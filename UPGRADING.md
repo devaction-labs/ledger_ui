@@ -8,7 +8,7 @@ Rode `mix ledger_ui.doctor` no app depois de atualizar: ele só lê e lista, com
 
 **Requisitos:** os mesmos da 0.13.0.
 
-**Nada quebra.** A versão acrescenta o `format="aurora"` do `sidebar/1`; os outros formatos renderizam igual.
+**Nada quebra.** A versão acrescenta o `format="aurora"` do `sidebar/1` e os gráficos de operação; os outros formatos do sidebar e o `kpi_card` sem os slots novos renderizam igual.
 
 **Para usar o sidebar recolhível:**
 
@@ -17,7 +17,13 @@ Rode `mix ledger_ui.doctor` no app depois de atualizar: ele só lê e lista, com
 - No `<.shell layout="aurora">`, ponha o sidebar no slot `:rail`; o painel acompanha a largura.
 - `active_link` não vale para esse formato (levanta, como no `rail`); use `current`.
 
-**O que você pode apagar:** um rail com submenu ou um menu recolhível feitos no app.
+**Para usar os gráficos de operação:**
+
+- `<.ring_month>` precisa de navegador com `:has()` para a interação de hover (o desenho funciona sem). Passe `month` (uma `Date`) para as datas saírem localizadas ("seg, 9 nov").
+- Para ligar a lista de origens ao anel, dê ao `breakdown_list` o `ring` com o id do `ring_month` e a cada linha a `series` correspondente.
+- As cores de série são os tokens novos `series-1` a `series-5` (`color: "c1".."c5"` nos componentes).
+
+**O que você pode apagar:** um rail com submenu ou um menu recolhível feitos no app; KPIs com mini gráficos e listas de variação feitos à mão (`kpi_card` com `:viz` e `:legend`, `tick_strip`, `target_sparkline`, `segment_bar`, `countdown_bar`, `breakdown_list`, `rank_list`).
 
 ## 0.13.0
 

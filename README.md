@@ -1288,6 +1288,25 @@ Charts drawn by the package itself, as SVG (axis labels, grid lines, legend, too
 <.waterfall_chart />
 ```
 
+`<.ring_month>` — O mês em anel: um raio por dia (dia 1 no topo, sentido horário), anel externo com a parte de cada série e círculo do ritmo. O centro é o tooltip (dia ou série sob o mouse ou o foco).
+
+```heex
+<.ring_month
+  id="receb"
+  days={30}
+  today={24}
+  month={~D[2026-11-01]}
+  series={[%{id: :direta, label: "Venda direta", color: "c1", pending: 3_500}]}
+  days_data={[%{direta: 10_000}, %{direta: 8_400}]}
+  last_month={[19_000, 15_100]}
+  target={400_000}
+  pace={313_300}
+  format={&LedgerUI.Components.Chart.format_brl_compact/1}
+>
+  <:center label="Recebimentos" value="R$ 303,6 mil" sub="76% de R$ 400 mil" />
+</.ring_month>
+```
+
 #### KpiCard
 
 Indicator card: a big tabular figure, its unit in `subtle` and a coloured delta in the footer.
@@ -1308,6 +1327,68 @@ The canvas's sparkline: a line with a soft fill under it, drawn on the server fr
 
 ```heex
 <.sparkline id="sparkline-1" values={@series} />
+```
+
+#### TickStrip
+
+One thin stroke per item, coloured by its status (`pos`, `warn`, `neg`): the mini chart of a `kpi_card`, drawn on the server.
+
+`<.tick_strip>`
+
+```heex
+<.tick_strip items={@skus} by={&(&1.status)} />
+```
+
+#### TargetSparkline
+
+A sparkline with a goal: a dashed line at the target with its label, and the points that miss it as `warn` dots.
+
+`<.target_sparkline>`
+
+```heex
+<.target_sparkline id="taxa" values={@taxa} target={95.0} target_label="Meta 95,0%" />
+```
+
+#### SegmentBar
+
+A thin bar split into segments as wide as their share, tinted by tone.
+
+`<.segment_bar>`
+
+```heex
+<.segment_bar segments={[%{value: 3, tone: "neg", label: "sem estoque"}, %{value: 3, tone: "warn", label: "em encomenda"}]} />
+```
+
+#### CountdownBar
+
+A thin bar with the fraction that is left (`0` to `1`) of a span of time or a stock.
+
+`<.countdown_bar>`
+
+```heex
+<.countdown_bar value={0.7} />
+```
+
+#### BreakdownList
+
+The breakdown of a total by origin: icon, label, share and detail, value, change with an arrow, a total row; `ring` links the rows to a `ring_month`.
+
+`<.breakdown_list>`
+
+```heex
+<.breakdown_list rows={@origens} total={@total} label="Origem" delta_label="vs mês passado" />
+```
+
+#### RankList
+
+A ranking with thumbs: name, `value · units` and the change with a trend arrow, under a header and over a footer.
+
+`<.rank_list>`
+
+```heex
+<.rank_list rows={@categorias} title="Principais categorias" footer="8 de 12 categorias">
+  <:action><.button size="sm" variant="outline">Ver todas</.button></:action>
+</.rank_list>
 ```
 
 #### Stat

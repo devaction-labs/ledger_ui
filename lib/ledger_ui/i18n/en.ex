@@ -58,6 +58,23 @@ defmodule LedgerUI.I18n.En do
     "chart.band" => "Uncertainty band",
     "chart.projection" => "Projection",
     "chart.total" => "TOTAL",
+    "ring_month.label" => "Month by day",
+    "ring_month.day" => "Day",
+    "ring_month.day_n" => "Day %{day}",
+    "ring_month.total" => "Total",
+    "ring_month.last_month" => "Last month",
+    "ring_month.below_pace" => "Below pace",
+    "ring_month.on_pace" => "On pace",
+    "ring_month.goal_met" => "Target met",
+    "ring_month.aria" => "%{label}: %{total}, day %{today} of %{days}",
+    "ring_month.of_target" => "%{pct}% of %{target}",
+    "ring_month.led" => "%{series} led",
+    "ring_month.counting" => "Still counting",
+    "ring_month.forecast" => "Expected",
+    "ring_month.last_same_day" => "last month, same day",
+    "ring_month.of_received" => "%{pct}% of received",
+    "ring_month.in_transit" => "%{value} in transit",
+    "ring_month.all_received" => "All received",
     "clipboard.label" => "Copy",
     "clipboard.toast" => "Text Copied",
     "clipboard.error" => "Error",
@@ -466,7 +483,17 @@ defmodule LedgerUI.I18n.En do
     "skeleton.loading" => "Loading…",
     "context_menu.actions" => "Actions",
     "chart.aria" => "Chart",
-    "chart.sum" => "Total"
+    "chart.sum" => "Total",
+    "ops.tone.pos" => "good",
+    "ops.tone.warn" => "warning",
+    "ops.tone.neg" => "critical",
+    "ops.tone.neutral" => "other",
+    "tick_strip.summary" => "%{count} items: %{parts}",
+    "target_sparkline.summary" =>
+      "%{count} points, last %{last}, target %{target}, %{below} off target",
+    "countdown_bar.summary" => "%{pct} left",
+    "rank_list.units" => "units",
+    "breakdown_list.total" => "Total"
     # <<END>>
   }
 

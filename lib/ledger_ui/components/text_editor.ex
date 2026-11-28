@@ -65,7 +65,7 @@ defmodule LedgerUI.Components.TextEditor do
           "hover:bg-selected hover:text-ink aria-pressed:bg-selected aria-pressed:text-ink"
   @footer "flex items-center gap-2 border-t border-line py-2 pr-2 pl-3"
   @btn_icon "inline-flex size-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent text-ink-2 hover:bg-hover hover:text-ink " <>
-              "focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-4"
+              "focus-visible:shadow-focus-control focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-4"
   @pop "fixed z-[60] min-w-[260px] rounded-lg border border-line bg-panel p-3.5 shadow-md"
   @menu "fixed z-[60] max-h-56 min-w-[220px] overflow-auto rounded-lg border border-line bg-panel p-[5px] shadow-md"
   @label "mb-1.5 flex items-center gap-1.5 text-[13px] font-medium text-ink"

@@ -109,7 +109,7 @@ defmodule LedgerUI.Components.BulkBar do
   @bar_sep "h-[22px] w-px bg-current opacity-20"
 
   # A `ghost` button of the pill (30px, 13px): the hover is a neutral veil that works on any fill.
-  @ghost "inline-flex h-[30px] cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap no-underline shadow-none transition-[background,border-color,box-shadow,transform] duration-150 hover:bg-[rgba(127,127,127,.22)] focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none active:translate-y-[.5px] [&_svg]:size-4"
+  @ghost "inline-flex h-[30px] cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap no-underline shadow-none transition-[background,border-color,box-shadow,transform] duration-150 hover:bg-[rgba(127,127,127,.22)] focus-visible:shadow-focus-control focus-visible:outline-none active:translate-y-[.5px] [&_svg]:size-4"
   @link_canvas "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border-0 bg-none px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-accent-300 shadow-none hover:underline hover:underline-offset-[3px]"
   @canvas_check "[&_input]:border-accent-500 [&_input]:bg-accent-500 [&_input[data-ind]]:border-accent-500 [&_input[data-ind]]:bg-accent-500"
   @link "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border-0 bg-none px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-accent-content shadow-none hover:underline hover:underline-offset-[3px]"

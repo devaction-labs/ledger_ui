@@ -61,7 +61,7 @@ defmodule LedgerUI.Components.MenuList do
 
   # a row of the canvas list: a flex row, a rule between rows, hover and focus ring when it acts
   @row "flex items-center gap-3 border-b border-line px-3 py-2.5 text-inherit no-underline last:border-b-0 " <>
-         "focus-visible:outline-0 focus-visible:shadow-[inset_0_0_0_2px_var(--lu-accent-500)] " <>
+         "focus-visible:outline-0 focus-visible:shadow-focus-inset " <>
          "[&:is(a,button,[role=button])]:hover:bg-hover"
 
   @demo "[&_a]:animate-[mo-mlhl_6s_infinite] [&_a]:[animation-delay:var(--dl)]"

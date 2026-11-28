@@ -232,7 +232,7 @@ defmodule LedgerUI.Components.Stat do
         <sup
           :if={@prefix}
           data-part="stat-prefix"
-          class="mt-0.5 self-start text-base/5 font-medium tracking-normal text-subtle"
+          class="mt-0.5 self-start text-base/5 font-medium tracking-normal text-muted"
         >{@prefix}</sup>{@value}<small
           :if={@unit}
           data-part="stat-unit"

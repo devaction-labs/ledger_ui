@@ -86,7 +86,7 @@ defmodule LedgerUI.Components.Button do
 
   @base "relative inline-flex items-center justify-center border font-medium leading-none whitespace-nowrap no-underline " <>
           "transition-[background,box-shadow,transform,filter] duration-150 not-disabled:active:translate-y-[.5px] " <>
-          "focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] [&_svg]:size-4"
+          "focus-visible:outline-none focus-visible:shadow-focus-control [&_svg]:size-4"
 
   @spinner_tone %{"solid" => "text-(--c-on)", "glow" => "text-(--c-on)", "dim" => "text-(--c-on)"}
 
@@ -396,7 +396,7 @@ defmodule LedgerUI.Components.Button do
 
   @canvas_base "inline-flex items-center justify-center border font-medium leading-none whitespace-nowrap no-underline cursor-pointer " <>
                  "transition-[background,border-color,box-shadow,transform] duration-150 not-disabled:active:translate-y-[.5px] " <>
-                 "focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] [&_svg]:size-4 " <>
+                 "focus-visible:outline-none focus-visible:shadow-focus-control [&_svg]:size-4 " <>
                  "disabled:opacity-45 disabled:cursor-not-allowed disabled:translate-y-0"
 
   @doc false

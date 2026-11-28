@@ -312,7 +312,7 @@ defmodule LedgerUI.Components.Form do
           <span
             :if={@label_hint}
             data-part="label-hint"
-            class="ml-auto text-[12.5px] font-normal text-subtle"
+            class="ml-auto text-[12.5px] font-normal text-muted"
           >{@label_hint}</span>
         </span>
         {render_slot(@label_aside)}
@@ -332,7 +332,7 @@ defmodule LedgerUI.Components.Form do
         <span
           :if={@label_hint}
           data-part="label-hint"
-          class="ml-auto text-[12.5px] font-normal text-subtle"
+          class="ml-auto text-[12.5px] font-normal text-muted"
         >{@label_hint}</span>
       </span>
       <div :if={@wrap} data-part="field-body" class="flex flex-col gap-1.5">

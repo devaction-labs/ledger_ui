@@ -39,7 +39,7 @@ defmodule LedgerUI.Components.StepGroup do
   @marks %{
     ok: "bg-pos text-white",
     waiting: "shadow-[inset_0_0_0_1.5px_var(--lu-line-strong)]",
-    failed: "bg-neg text-white",
+    failed: "bg-neg-count text-on-neg-count",
     skipped: "bg-selected text-muted",
     canceled: "text-muted shadow-[inset_0_0_0_1.5px_var(--lu-muted)]"
   }
@@ -238,7 +238,7 @@ defmodule LedgerUI.Components.StepGroup do
     >
       <.status_mark status={@step.status} /><span>{@step.title}</span><time
         data-part="step-group-result"
-        class="ml-auto font-mono text-[11.5px] text-subtle"
+        class="ml-auto font-mono text-[11.5px] text-muted"
       >{@step.result}</time>
     </div>
     """
@@ -267,7 +267,7 @@ defmodule LedgerUI.Components.StepGroup do
     >
       <.status_mark status={@step.status} /><span>{@step.title}</span><time
         data-part="step-group-result"
-        class="ml-auto font-mono text-[11.5px] text-subtle"
+        class="ml-auto font-mono text-[11.5px] text-muted"
       >{@step.result}</time><.icon
         name="chevron-down"
         size="sm"
@@ -304,7 +304,7 @@ defmodule LedgerUI.Components.StepGroup do
       <span data-part="step-group-line-n" class="text-muted">{@n}</span><time
         :if={@at}
         data-part="step-group-time"
-        class="ml-auto font-mono text-[11.5px] text-subtle"
+        class="ml-auto font-mono text-[11.5px] text-muted"
       >{@at}</time><span>{render_slot(@inner_block)}</span>
     </div>
     """

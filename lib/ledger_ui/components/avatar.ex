@@ -160,7 +160,7 @@ defmodule LedgerUI.Components.Avatar do
   # A group's avatars get a panel-coloured gap, unless they have a shadow of their own (a ring).
   @group_gap "[&>[data-part=avatar]:not([data-lu-shadow])]:shadow-[0_0_0_2px_var(--lu-bg-panel)]"
 
-  @spread "[&>[data-part=avatar]]:transition-[margin-left] [&>[data-part=avatar]]:duration-200 [&>[data-part=avatar]]:ease-[ease] motion-reduce:[&>[data-part=avatar]]:transition-none hover:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus-within:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus-visible:rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-500"
+  @spread "[&>[data-part=avatar]]:transition-[margin-left] [&>[data-part=avatar]]:duration-200 [&>[data-part=avatar]]:ease-[ease] motion-reduce:[&>[data-part=avatar]]:transition-none hover:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus-within:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus-visible:rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
 
   @doc false
   def size_px(size) when is_map_key(@sizes, size), do: @sizes[size]

@@ -71,7 +71,7 @@ defmodule LedgerUI.Components.Upload do
 
   @file_card "flex items-center gap-3 rounded-[12px] border bg-panel px-3 py-2.5"
   @ghost_icon "inline-flex size-[30px] flex-none cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent text-ink-2 " <>
-                "transition-[background,border-color,box-shadow] duration-150 hover:bg-hover hover:text-ink focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none [&_svg]:size-4"
+                "transition-[background,border-color,box-shadow] duration-150 hover:bg-hover hover:text-ink focus-visible:shadow-focus-control focus-visible:outline-none [&_svg]:size-4"
   @thumb "block size-16 rounded-md bg-[linear-gradient(135deg,var(--lu-accent-200),var(--lu-accent-500))]"
 
   @doc false

@@ -114,7 +114,7 @@ defmodule LedgerUI.Components.BreakdownListTest do
     assert length(Regex.scan(~r/tabindex="0"/, html)) == 1
 
     for c <-
-          ~w|hover:bg-hover focus-visible:bg-hover data-[active]:bg-hover duration-150 motion-reduce:transition-none focus-visible:shadow-[0_0_0_3px_var(--lu-focus)]| do
+          ~w|hover:bg-hover focus-visible:bg-hover data-[active]:bg-hover duration-150 motion-reduce:transition-none focus-visible:shadow-focus-control| do
       assert html =~ c, c
     end
   end

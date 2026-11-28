@@ -245,7 +245,7 @@ defmodule LedgerUI.Components.ButtonTest do
         assert html =~ c
       end
 
-      assert html =~ "focus-visible:shadow-[0_0_0_3px_var(--lu-focus)]"
+      assert html =~ "focus-visible:shadow-focus-control"
       refute html =~ "px-2.5"
       refute html =~ "shadow-btn"
     end

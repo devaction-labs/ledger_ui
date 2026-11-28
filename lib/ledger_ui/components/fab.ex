@@ -278,7 +278,7 @@ defmodule LedgerUI.Components.Fab do
         else: @label}</span><span
         :if={@badge}
         data-part="fab-badge"
-        class="absolute -top-0.5 left-[34px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-neg px-[5px] text-[11px] font-semibold text-white shadow-[0_0_0_2px_var(--lu-bg-tray)]"
+        class="absolute -top-0.5 left-[34px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-neg-count px-[5px] text-[11px] font-semibold text-on-neg-count shadow-[0_0_0_2px_var(--lu-bg-tray)]"
       >{@badge}</span>
     </a>
     <button
@@ -300,7 +300,7 @@ defmodule LedgerUI.Components.Fab do
         else: @label}</span><span
         :if={@badge}
         data-part="fab-badge"
-        class="absolute -top-0.5 left-[34px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-neg px-[5px] text-[11px] font-semibold text-white shadow-[0_0_0_2px_var(--lu-bg-tray)]"
+        class="absolute -top-0.5 left-[34px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-neg-count px-[5px] text-[11px] font-semibold text-on-neg-count shadow-[0_0_0_2px_var(--lu-bg-tray)]"
       >{@badge}</span>
     </button>
     """
@@ -503,7 +503,7 @@ defmodule LedgerUI.Components.Fab do
   end
 
   # The action rows: a menu row (`canvas`) or the round icon with a dark tag (`pill`).
-  @item "flex cursor-pointer items-center border-0 text-left text-[14px] focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none " <>
+  @item "flex cursor-pointer items-center border-0 text-left text-[14px] focus-visible:shadow-focus-control focus-visible:outline-none " <>
           "aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
   @item_menu "h-[34px] w-full gap-2.5 rounded-[8px] bg-transparent px-2.5 text-ink-2 hover:bg-hover hover:text-ink [&_svg]:size-4 [&_svg]:text-ink"
   @item_pill "h-auto w-auto flex-row-reverse gap-2.5 bg-transparent p-0 text-ink [&_svg]:size-[38px] [&_svg]:rounded-full [&_svg]:bg-panel [&_svg]:p-2.5 [&_svg]:text-ink [&_svg]:shadow-md"

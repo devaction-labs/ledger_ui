@@ -69,7 +69,7 @@ defmodule LedgerUI.Components.FolderTabs do
               "text-muted no-underline z-(--z) not-data-[state=on]:hover:text-ink-2 data-[state=on]:z-10 data-[state=on]:text-ink " <>
               "focus-visible:outline-none"
 
-  @path "stroke-transparent stroke-2 group-focus-visible/ft:stroke-ink-2 " <>
+  @path "stroke-transparent stroke-2 group-focus-visible/ft:stroke-focus-ring " <>
           "group-data-[state=on]/ft:fill-panel group-[:not([data-state=on]):hover]/ft:fill-tab-hov"
   @tone %{1 => "fill-tab-1", 2 => "fill-tab-2"}
 
@@ -208,7 +208,7 @@ defmodule LedgerUI.Components.FolderTabs do
               type="button"
               data-part="folder-tabs-more"
               aria-label={@more_label}
-              class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[10px] border border-line bg-panel px-2.5 text-[13px] text-ink-2 hover:text-ink focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none"
+              class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[10px] border border-line bg-panel px-2.5 text-[13px] text-ink-2 hover:text-ink focus-visible:shadow-focus-control focus-visible:outline-none"
               {trig}
             >
               +{length(@overflow)}

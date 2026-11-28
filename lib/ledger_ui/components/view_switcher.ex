@@ -34,7 +34,7 @@ defmodule LedgerUI.Components.ViewSwitcher do
 
   @seg "inline-flex gap-0.5 rounded-md bg-sunken p-[3px]"
   @view_base "h-7 cursor-pointer items-center gap-1.5 rounded-md border-0 px-3 text-[13.5px] font-medium text-muted no-underline transition-[color,background] duration-150 " <>
-               "hover:text-ink focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_var(--lu-focus)]"
+               "hover:text-ink focus-visible:outline-none focus-visible:shadow-focus-control"
   @view_on "bg-transparent aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)] " <>
              "aria-[current=page]:bg-panel aria-[current=page]:text-ink aria-[current=page]:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)]"
   # `loop`: the highlight is the sliding `before` of the control, not the pressed button
@@ -48,7 +48,7 @@ defmodule LedgerUI.Components.ViewSwitcher do
   # the toolbar buttons of the menus (the canvas `default` and `ghost` looks)
   @btn "inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md border px-3.5 text-sm font-medium leading-none whitespace-nowrap " <>
          "no-underline transition-[background,border-color,box-shadow,transform] duration-150 active:translate-y-[.5px] " <>
-         "focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] [&_svg]:size-4"
+         "focus-visible:outline-none focus-visible:shadow-focus-control [&_svg]:size-4"
   @btn_default "border-line-strong bg-panel text-ink shadow-xs hover:bg-hover"
   @btn_ghost "border-transparent bg-transparent text-ink-2 shadow-none hover:bg-hover hover:text-ink"
 

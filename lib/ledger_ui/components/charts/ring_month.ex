@@ -20,6 +20,7 @@ defmodule LedgerUI.Components.RingMonth do
       share of the total so far; the circle marks `elapsed * pace / total`, and the seal in the centre
       says "Below pace" (warn) when the total is under `pace`, "On pace" (pos) when it is over, and
       "Target met" when it reached `target`.
+    * a spoke's segments are 8px capsules with 3px between them; one too short to be a capsule joins the longest of the day.
     * `progress_only` draws only the ring (no spokes, no labels), for a compact card.
 
   ## Interaction
@@ -45,7 +46,10 @@ defmodule LedgerUI.Components.RingMonth do
   @ring_r 140.0
   @r0 80.0
   @lmax 45.0
-  @inset 4.5
+  # the capsules (8px wide, round caps) retreat 5.5 at each end: 3px of real gap between two segments of a spoke
+  @inset 5.5
+  # a segment shorter than this (2 * inset + 1) would be a dot: it merges into the largest one of the day
+  @min_seg 2 * @inset + 1
   @arc_inset 3.0 / 140 * 180 / :math.pi()
   @trail_gap 5.0 / 140 * 180 / :math.pi()
   @trail_end 2.5 / 140 * 180 / :math.pi()
@@ -502,8 +506,9 @@ defmodule LedgerUI.Components.RingMonth do
               series
               |> Enum.zip(vals)
               |> Enum.reject(fn {_, v} -> v <= 0 end)
-              |> Enum.map_reduce(@r0, fn {s, v}, cur ->
-                vk = v * k
+              |> Enum.map(fn {s, v} -> {s, v * k} end)
+              |> merge_short()
+              |> Enum.map_reduce(@r0, fn {s, vk}, cur ->
                 {seg_line(cur, cur + vk, s.s), cur + vk}
               end)
 
@@ -518,6 +523,26 @@ defmodule LedgerUI.Components.RingMonth do
         end
 
       %{day: d, rot: f(deg), segs: segs, panel: panel}
+    end
+  end
+
+  # `[{series, length}]` in stacking order: the segments too short to be a capsule (`@min_seg`) are added to the
+  # longest one, which keeps the total length of the spoke; the order and the colours of the others do not change
+  defp merge_short(segs) do
+    if Enum.all?(segs, fn {_, vk} -> vk >= @min_seg end) do
+      segs
+    else
+      {big, _} = Enum.max_by(segs, &elem(&1, 1))
+
+      extra =
+        segs
+        |> Enum.filter(fn {s, vk} -> s != big and vk < @min_seg end)
+        |> Enum.map(&elem(&1, 1))
+        |> Enum.sum()
+
+      for {s, vk} <- segs, s == big or vk >= @min_seg do
+        if s == big, do: {s, vk + extra}, else: {s, vk}
+      end
     end
   end
 
@@ -649,7 +674,9 @@ defmodule LedgerUI.Components.RingMonth do
   end
 
   defp pace_pt(pace, total, elapsed) when is_number(pace) and total > 0 do
-    deg = :math.fmod(elapsed * pace / total, 360.0)
+    # past the end of the track (pace above the total in a closed month) the circle stays at its end (the top), never
+    # wrapped back to the start: "the ring did not reach it" has to hold ("Below pace")
+    deg = min(elapsed * pace / total, 360.0)
     {x, y} = polar(@ring_r, deg)
     %{x: f(x), y: f(y)}
   end

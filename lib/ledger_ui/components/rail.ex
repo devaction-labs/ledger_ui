@@ -68,7 +68,7 @@ defmodule LedgerUI.Components.Rail do
   @stack "flex flex-col max-md:contents"
   @stack_gap %{"compact" => "items-center gap-3.5", "expanded" => "gap-3"}
 
-  @item "relative flex-none no-underline outline-none transition-colors [&_svg]:size-5 focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] max-md:size-11 max-md:justify-center max-md:px-0"
+  @item "relative flex-none no-underline outline-none transition-colors [&_svg]:size-5 focus-visible:shadow-focus-control max-md:size-11 max-md:justify-center max-md:px-0"
   @item_variant %{
     "compact" => "grid size-10 place-items-center",
     "expanded" => "flex h-10 w-full items-center gap-3 px-2.5 text-[14px] font-medium"
@@ -393,7 +393,7 @@ defmodule LedgerUI.Components.Rail do
 
   # -- user menu -----------------------------------------------------------------------------------
 
-  @menu_item "flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2 text-left text-[14px] text-ink no-underline outline-none hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] [&_svg]:size-[17px] [&_svg]:text-ink-2"
+  @menu_item "flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2 text-left text-[14px] text-ink no-underline outline-none hover:bg-hover focus-visible:shadow-focus-control [&_svg]:size-[17px] [&_svg]:text-ink-2"
 
   attr :id, :string, required: true
 
@@ -466,7 +466,7 @@ defmodule LedgerUI.Components.Rail do
           type="button"
           aria-label={@label}
           data-part="rail-user-trigger"
-          class="grid size-10 cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 outline-none focus-visible:shadow-[0_0_0_3px_var(--lu-focus)]"
+          class="grid size-10 cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 outline-none focus-visible:shadow-focus-control"
           {aria}
         >
           <Avatar.avatar name={@name} src={@src} size={36} shape="rounded" />

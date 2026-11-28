@@ -42,7 +42,7 @@ defmodule LedgerUI.Components.SignaturePad do
   @tabs "inline-flex gap-0.5 self-start rounded-md bg-sunken p-[3px]"
   @tab "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-[6px] border-0 bg-transparent px-[9px] text-[12.5px] font-medium text-muted transition-[color,background] duration-150 " <>
          "hover:text-ink aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)] " <>
-         "focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none disabled:cursor-not-allowed"
+         "focus-visible:shadow-focus-control focus-visible:outline-none disabled:cursor-not-allowed"
 
   # `{viewBox, [path d]}` read out of a stored signature; never rendered as raw markup.
   defp parse_svg(value) when is_binary(value) and value != "" do

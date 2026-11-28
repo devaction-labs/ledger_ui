@@ -819,7 +819,7 @@ defmodule LedgerUI.Components.Select do
         if chips? do
           [
             [
-              "flex items-center gap-1.5 border border-line-strong bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-ink-2 focus-within:shadow-[0_0_0_4px_var(--lu-focus)]",
+              "flex items-center gap-1.5 border border-line-strong bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-focus-ring focus-within:shadow-focus-field",
               box_radius(assigns.size, assigns.shape),
               if(assigns.shape == "pill", do: "px-2.5", else: "px-2")
             ],

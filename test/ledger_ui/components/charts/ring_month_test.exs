@@ -92,16 +92,66 @@ defmodule LedgerUI.Components.RingMonthTest do
       tof(deg)
     end
 
+    # day 1: 40/30/30 of the biggest day (100) = 18, 13.5 and 13.5 of the 45 of the spoke: three capsules
+    defp stacked do
+      data =
+        for d <- 1..24,
+            do: if(d == 1, do: %{direct: 40, cd: 30, online: 30}, else: %{direct: 100})
+
+      base(%{days_data: data, last_month: []})
+    end
+
     test "one group per day, the stack of day 1 starts at the top, a segment per series with a value" do
-      d = doc(base())
+      d = doc(stacked())
       assert count(d, "[data-tgt=day]") == 30
       segs = d |> q("[data-day='1'] path[data-n]") |> Enum.to_list()
-      assert Enum.map(segs, &attr(&1, "data-n")) == ~w(s1 s2)
+      assert Enum.map(segs, &attr(&1, "data-n")) == ~w(s1 s2 s3)
       assert rot(d, 1) == 0.0
-      assert count(d, "[data-day='3'] path[data-n]") == 3
+      assert count(d, "[data-day='3'] path[data-n]") == 1
       # going outwards: y gets smaller
       starts = Enum.map(segs, &(ys(&1) |> elem(0)))
       assert starts == Enum.sort(starts, :desc)
+    end
+
+    test "3px of real gap between the segments: the ends retreat 5.5 (capsules of 8px with round caps)" do
+      [a, b, c] = stacked() |> doc() |> q("[data-day='1'] path[data-n]") |> Enum.to_list()
+      {a1, a2} = ys(a)
+      {b1, b2} = ys(b)
+      {c1, _} = ys(c)
+      # centre line of the first capsule starts at r0 (80) + 5.5
+      assert_in_delta 160 - a1, 80 + 5.5, 0.1
+      # the end of one and the start of the next are 11 apart: 11 - 2 * 4 (cap) = 3
+      assert_in_delta a2 - b1, 11, 0.2
+      assert_in_delta b2 - c1, 11, 0.2
+    end
+
+    test "a segment too short for a capsule merges into the longest one: no dots, the length of the spoke is kept" do
+      # day 1: 90 / 6 / 4 of 100: 40.5 + 2.7 + 1.8 (the two short ones are under 12)
+      data =
+        for d <- 1..24,
+            do: if(d == 1, do: %{direct: 90, cd: 6, online: 4}, else: %{direct: 100})
+
+      d = doc(base(%{days_data: data, last_month: []}))
+      [seg] = d |> q("[data-day='1'] path[data-n]") |> Enum.to_list()
+      assert attr(seg, "data-n") == "s1"
+      {y1, y2} = ys(seg)
+      assert_in_delta 160 - y1, 80 + 5.5, 0.1
+      assert_in_delta 160 - y2, 80 + 45.0 - 5.5, 0.1
+
+      # the middle one is the longest: it takes what the short ones had, the others stay
+      data2 =
+        for d <- 1..24,
+            do: if(d == 1, do: %{direct: 3, cd: 60, online: 37}, else: %{direct: 100})
+
+      d2 = doc(base(%{days_data: data2, last_month: []}))
+      segs = d2 |> q("[data-day='1'] path[data-n]") |> Enum.to_list()
+      assert Enum.map(segs, &attr(&1, "data-n")) == ~w(s2 s3)
+      {_, y2a} = ys(hd(segs))
+      {b1, _} = ys(List.last(segs))
+      assert_in_delta y2a - b1, 11, 0.2
+      # the day total (3 + 60 + 37 = 100 of 100) still reaches the 45 of the spoke
+      {_, ye} = ys(List.last(segs))
+      assert_in_delta 160 - ye, 80 + 45.0 - 5.5, 0.1
     end
 
     test "day 2 is 12 degrees clockwise of day 1 (30 days) and 360/31 with 31 days" do
@@ -123,7 +173,7 @@ defmodule LedgerUI.Components.RingMonthTest do
       d = doc(base(%{last_month: [], days_data: data, series: [hd(@series)]}))
       [seg] = d |> q("[data-day='5'] path[data-n]") |> Enum.to_list()
       {_, y2} = ys(seg)
-      assert_in_delta 160 - y2, 125 - 4.5, 0.1
+      assert_in_delta 160 - y2, 125 - 5.5, 0.1
     end
 
     test "the outer ring: an arc per series with data, a trail for the rest, the pace circle" do
@@ -138,6 +188,36 @@ defmodule LedgerUI.Components.RingMonthTest do
              ) == 0
 
       assert count(doc(base(%{pace: nil})), "[data-part=ring-month-pace]") == 0
+    end
+
+    # clockwise angle from the top of the pace circle, in degrees
+    defp pace_deg(d) do
+      [c] = d |> q("[data-part=ring-month-pace]") |> Enum.to_list()
+      dx = tof(attr(c, "cx")) - 160
+      dy = 160 - tof(attr(c, "cy"))
+      deg = :math.atan2(dx, dy) * 180 / :math.pi()
+      if deg < 0, do: deg + 360, else: deg
+    end
+
+    test "the pace circle: the ring has not reached it = Below pace; it has passed it = On pace" do
+      elapsed = 360 * 24 / 30
+
+      # the total so far is 317.4 k: a pace of 330 k puts the circle at 288 * 330 / 317.4 = 299 degrees, past the ring
+      below = doc(base(%{pace: 330_000}))
+      assert summary(base(%{pace: 330_000})) =~ "Abaixo do ritmo"
+      assert pace_deg(below) > elapsed
+
+      on = doc(base(%{pace: 1}))
+      assert summary(base(%{pace: 1})) =~ "No ritmo"
+      assert pace_deg(on) < elapsed
+    end
+
+    test "closed month under the pace: the circle stays at the end of the track, it does not wrap to the start" do
+      closed = base(%{today: 30, days_data: days_data(30), target: 10_000_000, pace: 10_000_000})
+      assert summary(closed) =~ "Abaixo do ritmo"
+      [c] = closed |> doc() |> q("[data-part=ring-month-pace]") |> Enum.to_list()
+      assert_in_delta tof(attr(c, "cx")), 160, 0.1
+      assert_in_delta tof(attr(c, "cy")), 20, 0.1
     end
   end
 

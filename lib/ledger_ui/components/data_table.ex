@@ -869,13 +869,13 @@ defmodule LedgerUI.Components.DataTable do
   defp search_box(class) do
     [
       "flex h-8 min-w-0 items-center gap-2 rounded-md border border-transparent bg-sunken px-2.5 text-ink transition-[border-color,box-shadow] duration-150",
-      "focus-within:border-accent-500 focus-within:bg-panel focus-within:shadow-[0_0_0_3px_var(--lu-focus)]",
+      "focus-within:border-focus-ring focus-within:bg-panel focus-within:shadow-focus-field",
       class
     ]
   end
 
   defp search_input do
-    "h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-[14px] text-ink outline-0 placeholder:text-muted placeholder:opacity-85 focus:outline-0 [&::-webkit-search-cancel-button]:appearance-none"
+    "h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-[14px] text-ink outline-0 placeholder:text-muted focus:outline-0 [&::-webkit-search-cancel-button]:appearance-none"
   end
 
   # -- toolbar ----------------------------------------------------------------------------------

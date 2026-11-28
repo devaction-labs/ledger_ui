@@ -786,14 +786,14 @@ defmodule LedgerUI.Components.Sidebar do
   @au_col "pl-[15px] in-data-[collapsed]:pl-2.5"
   # What leaves in the first half of the change (100ms) and comes back in the second.
   @au_fade "transition-opacity duration-100 delay-100 in-data-[collapsed]:opacity-0 in-data-[collapsed]:delay-0"
-  @au_item "relative flex h-10 w-full flex-none cursor-pointer items-center gap-3 overflow-hidden rounded-md pr-2.5 text-left text-[14px] font-medium no-underline outline-none transition-[padding,background-color,color] duration-200 in-data-[collapsed]:pr-0 focus-visible:shadow-[inset_0_0_0_2px_var(--lu-focus)] [&_svg:not([data-caret])]:size-5 [&_svg:not([data-caret])]:flex-none"
+  @au_item "relative flex h-10 w-full flex-none cursor-pointer items-center gap-3 overflow-hidden rounded-md pr-2.5 text-left text-[14px] font-medium no-underline outline-none transition-[padding,background-color,color] duration-200 in-data-[collapsed]:pr-0 focus-visible:shadow-focus-inset [&_svg:not([data-caret])]:size-5 [&_svg:not([data-caret])]:flex-none"
   @au_on "bg-panel text-ink shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-xs)]"
   @au_off "bg-transparent text-ink-2 hover:bg-hover hover:text-ink"
-  @au_child "relative flex h-[34px] w-full items-center rounded-md pr-2.5 pl-[47px] text-left text-[13.5px] no-underline outline-none transition-colors before:absolute before:-inset-y-0.5 before:left-6 before:w-[1.5px] before:content-[''] focus-visible:shadow-[inset_0_0_0_2px_var(--lu-focus)]"
+  @au_child "relative flex h-[34px] w-full items-center rounded-md pr-2.5 pl-[47px] text-left text-[13.5px] no-underline outline-none transition-colors before:absolute before:-inset-y-0.5 before:left-6 before:w-[1.5px] before:content-[''] focus-visible:shadow-focus-inset"
   @au_child_on "bg-panel font-medium text-ink shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-xs)] before:bg-ink"
   @au_child_off "text-ink-2 before:bg-line-strong hover:bg-hover hover:text-ink"
   @au_menu "fixed top-0 left-0 z-50 hidden w-60 flex-col gap-0.5 rounded-lg border border-line bg-panel p-1.5 text-ink shadow-popover before:absolute before:top-(--ay) before:-left-[7px] before:size-3 before:rotate-45 before:rounded-bl-[3px] before:border-b before:border-l before:border-line before:bg-panel before:content-[''] md:data-[open]:flex"
-  @au_menu_item "flex h-[34px] w-full items-center rounded-[10px] px-2 text-[13.5px] no-underline outline-none hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:shadow-[inset_0_0_0_2px_var(--lu-focus)]"
+  @au_menu_item "flex h-[34px] w-full items-center rounded-[10px] px-2 text-[13.5px] no-underline outline-none hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:shadow-focus-inset"
 
   # The entries with a `uid` in each item (the ids of its children, submenu and preview), the lists
   # of the previews and of the submenus (drawn outside the glass cards: a `fixed` box inside a
@@ -961,7 +961,7 @@ defmodule LedgerUI.Components.Sidebar do
             data-lu-sb-toggle
             aria-label={@collapse_label}
             aria-keyshortcuts="Control+B Meta+B"
-            class="mr-0.5 grid size-10 flex-none cursor-pointer place-items-center rounded-md text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:shadow-[inset_0_0_0_2px_var(--lu-focus)] in-data-[collapsed]:mr-0 [&_svg]:size-[18px]"
+            class="mr-0.5 grid size-10 flex-none cursor-pointer place-items-center rounded-md text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-inset in-data-[collapsed]:mr-0 [&_svg]:size-[18px]"
           >
             <.icon name="sidebar" />
           </button>
@@ -973,7 +973,7 @@ defmodule LedgerUI.Components.Sidebar do
           phx-click={@search_click}
           data-lu-au-nav
           aria-label={@search[:label]}
-          class="flex h-10 w-full cursor-pointer items-center gap-3 overflow-hidden rounded-md bg-panel pr-2 pl-[15px] text-left text-[13.5px] text-muted shadow-[0_0_0_1px_var(--lu-line)] outline-none transition-[padding,background-color,box-shadow] duration-200 in-data-[collapsed]:bg-transparent in-data-[collapsed]:pl-2.5 in-data-[collapsed]:pr-0 in-data-[collapsed]:shadow-none hover:text-ink focus-visible:shadow-[inset_0_0_0_2px_var(--lu-focus)] [&_svg]:size-5 [&_svg]:flex-none"
+          class="flex h-10 w-full cursor-pointer items-center gap-3 overflow-hidden rounded-md bg-panel pr-2 pl-[15px] text-left text-[13.5px] text-muted shadow-[0_0_0_1px_var(--lu-line)] outline-none transition-[padding,background-color,box-shadow] duration-200 in-data-[collapsed]:bg-transparent in-data-[collapsed]:pl-2.5 in-data-[collapsed]:pr-0 in-data-[collapsed]:shadow-none hover:text-ink focus-visible:shadow-focus-inset [&_svg]:size-5 [&_svg]:flex-none"
         >
           <.icon name="search" />
           <span class={["min-w-0 flex-1 truncate", au_fade()]}>{@search[:label]}</span>
@@ -1078,7 +1078,7 @@ defmodule LedgerUI.Components.Sidebar do
           aria-expanded={to_string(h.open)}
           aria-controls={@body_id}
           class={[
-            "group/exp mt-1.5 flex h-7 w-full flex-none cursor-pointer items-center gap-1 overflow-hidden rounded-md pr-2.5 pl-[15px] text-left text-[12px] font-medium text-muted outline-none transition-[height,opacity,padding,margin,visibility] duration-200 hover:text-ink focus-visible:shadow-[inset_0_0_0_2px_var(--lu-focus)]",
+            "group/exp mt-1.5 flex h-7 w-full flex-none cursor-pointer items-center gap-1 overflow-hidden rounded-md pr-2.5 pl-[15px] text-left text-[12px] font-medium text-muted outline-none transition-[height,opacity,padding,margin,visibility] duration-200 hover:text-ink focus-visible:shadow-focus-inset",
             "in-data-[collapsed]:invisible in-data-[collapsed]:mt-0 in-data-[collapsed]:h-0 in-data-[collapsed]:opacity-0"
           ]}
         >
@@ -1353,7 +1353,7 @@ defmodule LedgerUI.Components.Sidebar do
           tabindex={@user[:menu] && "0"}
           phx-click={@user[:menu] && JS.toggle_attribute({"hidden", "hidden"}, to: "##{@id}-user")}
           class={[
-            "flex h-10 w-full items-center gap-3 overflow-hidden rounded-md pr-2 pl-[9px] outline-none transition-[padding] duration-200 in-data-[collapsed]:pl-1 focus-visible:shadow-[inset_0_0_0_2px_var(--lu-focus)]",
+            "flex h-10 w-full items-center gap-3 overflow-hidden rounded-md pr-2 pl-[9px] outline-none transition-[padding] duration-200 in-data-[collapsed]:pl-1 focus-visible:shadow-focus-inset",
             @user[:menu] && "cursor-pointer"
           ]}
         >

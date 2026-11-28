@@ -63,7 +63,7 @@ defmodule LedgerUI.Components.Checkbox do
     }
   }
 
-  @box "m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:border-ink-2 focus-visible:shadow-[0_0_0_4px_var(--lu-focus)] focus-visible:outline-none"
+  @box "m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:shadow-focus-control focus-visible:outline-none"
 
   @tick "checked:after:content-[''] checked:after:border-2 checked:after:border-t-0 checked:after:border-r-0 checked:after:border-(--c-on) checked:after:[transform:rotate(-45deg)_translate(1px,-1px)]"
 

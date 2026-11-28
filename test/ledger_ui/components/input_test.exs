@@ -10,8 +10,8 @@ defmodule LedgerUI.Components.InputTest do
     assert html =~ ~s(<span data-part="input" class="flex min-w-0 items-center gap-2 border)
     assert html =~ "h-10 rounded-md px-3"
     assert html =~ "bg-panel border-line-strong"
-    assert html =~ "focus-within:border-ink-2"
-    assert html =~ "focus-within:shadow-[0_0_0_4px_var(--lu-focus)]"
+    assert html =~ "focus-within:border-focus-ring"
+    assert html =~ "focus-within:shadow-focus-field"
     assert html =~ ~s(name="q")
     assert html =~ ~s(type="text")
     assert html =~ ~s(placeholder="Buscar")

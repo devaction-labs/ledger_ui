@@ -44,8 +44,8 @@ defmodule LedgerUI.Components.RingMonth do
   # geometry, in the units of a 320 box (the SVG scales with `size`)
   @c 160.0
   @ring_r 140.0
-  @r0 80.0
-  @lmax 45.0
+  @r0 78.0
+  @lmax 52.0
   # the capsules (8px wide, round caps) retreat 5.5 at each end: 3px of real gap between two segments of a spoke
   @inset 5.5
   # a segment shorter than this (2 * inset + 1) would be a dot: it merges into the largest one of the day

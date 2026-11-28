@@ -44,6 +44,145 @@ defmodule LedgerUI.Components.RingMonthTest do
     )
   end
 
+  # The data of the board "Gráficos de operação" (Aurora), rebuilt from its geometry: R$ per day for the four origins
+  # (direct, CD, suppliers, seasonal), 24 days, and the grey days to come (last month). The small origins are under 12
+  # units of spoke, so they join the longest one; the board shows two colours only where the second one is a capsule.
+  @board_days [
+    [5144, 2134, 2023, 688],
+    [1900, 4181, 1691, 575],
+    [7212, 5286, 3475, 1181],
+    [4724, 1959, 1858, 631],
+    [5409, 4848, 2852, 969],
+    [4135, 1715, 1626, 553],
+    [7457, 3093, 2933, 997],
+    [8546, 3545, 3362, 1142],
+    [7295, 4990, 3416, 1161],
+    [5863, 2432, 2306, 784],
+    [7302, 3029, 2872, 976],
+    [4777, 1982, 1879, 639],
+    [5615, 4949, 2937, 998],
+    [4297, 1782, 1690, 574],
+    [5988, 2484, 2356, 800],
+    [4207, 1745, 1655, 562],
+    [7462, 3431, 4061, 1105],
+    [4358, 1808, 1714, 582],
+    [5166, 2885, 4526, 930],
+    [8649, 3588, 3402, 1156],
+    [7126, 2956, 2803, 953],
+    [5064, 4069, 2539, 863],
+    [7292, 5088, 3442, 1170],
+    [5188, 4456, 2681, 911]
+  ]
+  @board_last [11640, 10650, 11920, 9950, 12090, 12270]
+  @board_series [
+    %{id: :direta, label: "Venda direta", color: "c1", pending: 3_500},
+    %{id: :cd, label: "Reposição do CD", color: "c2", pending: 4_300},
+    %{id: :forn, label: "Fornecedores", color: "c3", pending: 3_900},
+    %{id: :sazonal, label: "Coleção sazonal", color: "c4", pending: 0}
+  ]
+
+  defp board(extra \\ %{}) do
+    base(%{
+      series: @board_series,
+      days_data: @board_days,
+      last_month: List.duplicate(nil, 24) ++ @board_last,
+      target: 400_000,
+      pace: 313_300,
+      size: 320
+    })
+    |> Map.merge(extra)
+  end
+
+  # radius of the two ends of a spoke, from the centre of the ring
+  defp radii(seg) do
+    {y1, y2} = ys(seg)
+    {160 - y1, 160 - y2}
+  end
+
+  describe "the board of the operation panel (day 24)" do
+    test "the spokes have the radii of the board: capsules from r 83.5, 11 apart, the tiny origins gone" do
+      d = doc(board())
+      # day 1: all in one capsule 83.5 .. 102.7
+      [s] = d |> q("[data-day='1'] path[data-n]") |> Enum.to_list()
+      assert attr(s, "data-n") == "s1"
+      {a, b} = radii(s)
+      assert_in_delta a, 83.5, 0.2
+      assert_in_delta b, 102.7, 0.2
+
+      # day 3: two capsules (green, violet): 83.5 .. 108.4 and 119.4 .. 124.4
+      [g, v] = d |> q("[data-day='3'] path[data-n]") |> Enum.to_list()
+      assert {attr(g, "data-n"), attr(v, "data-n")} == {"s1", "s2"}
+      {_, ge} = radii(g)
+      {vs, ve} = radii(v)
+      assert_in_delta ge, 108.4, 0.2
+      assert_in_delta vs, 119.4, 0.2
+      assert_in_delta ve, 124.4, 0.2
+
+      # day 17: green + the third origin as a short capsule (1.2 long) 119.8 .. 121.1
+      [_, y] = d |> q("[data-day='17'] path[data-n]") |> Enum.to_list()
+      assert attr(y, "data-n") == "s3"
+      {ys0, ye} = radii(y)
+      assert_in_delta ys0, 119.8, 0.3
+      assert_in_delta ye, 121.1, 0.3
+
+      # day 2: the violet one is the longest of the day: one violet capsule 83.5 .. 97.7
+      [only] = d |> q("[data-day='2'] path[data-n]") |> Enum.to_list()
+      assert attr(only, "data-n") == "s2"
+      assert_in_delta elem(radii(only), 1), 97.7, 0.2
+    end
+
+    test "no dot in the whole ring: every capsule is at least 1 long" do
+      d = doc(board())
+
+      for seg <- q(d, "[data-tgt=day] path[data-n]") do
+        {a, b} = radii(seg)
+        assert abs(b - a) >= 0.95, "#{attr(seg, "data-n")} #{a} #{b}"
+      end
+    end
+
+    test "several origins stay stacked in capsules with 3px between them (days with a second colour)" do
+      d = doc(board())
+
+      two =
+        for day <- 1..24,
+            segs = d |> q("[data-day='#{day}'] path[data-n]") |> Enum.to_list(),
+            length(segs) == 2,
+            do: day
+
+      assert two == [3, 5, 9, 13, 17, 19, 22, 23, 24]
+    end
+
+    test "the pace circle is past the ring end (296.7 degrees vs 288): Below pace, as in the board" do
+      d = doc(board())
+      assert summary(board()) =~ "Abaixo do ritmo"
+      assert_in_delta pace_deg(d), 296.7, 0.6
+    end
+  end
+
+  describe "closed month (board)" do
+    # 24 days of the board + 6 more of 16.4 k: 402.1 k, over the 400 k target
+    defp closed_board do
+      more = for _ <- 1..6, do: [9_020, 3_280, 3_280, 820]
+
+      board(%{
+        today: 30,
+        days: 30,
+        days_data: @board_days ++ more,
+        last_month: [],
+        pace: 390_000
+      })
+    end
+
+    test "target met: seal Meta batida (pos) and the circle before the end of the ring, not contradicting it" do
+      a = closed_board()
+      assert summary(a) =~ "Meta batida"
+      assert doc(a) |> q("[data-p=s] [data-t=pos]") |> Enum.count() == 1
+      refute summary(a) =~ "Abaixo"
+      # 360 * 390 / 402.1 = 349 degrees: the ring (360) has passed it
+      assert_in_delta pace_deg(doc(a)), 349.2, 0.6
+    end
+  end
+
   defp render(assigns), do: html(&RingMonth.ring_month/1, assigns)
   defp doc(assigns), do: assigns |> render() |> LazyHTML.from_fragment()
   defp q(doc, sel), do: LazyHTML.query(doc, sel)
@@ -92,7 +231,7 @@ defmodule LedgerUI.Components.RingMonthTest do
       tof(deg)
     end
 
-    # day 1: 40/30/30 of the biggest day (100) = 18, 13.5 and 13.5 of the 45 of the spoke: three capsules
+    # day 1: 40/30/30 of the biggest day (100) = 18, 13.5 and 13.5 of the 52 of the spoke: three capsules
     defp stacked do
       data =
         for d <- 1..24,
@@ -118,8 +257,8 @@ defmodule LedgerUI.Components.RingMonthTest do
       {a1, a2} = ys(a)
       {b1, b2} = ys(b)
       {c1, _} = ys(c)
-      # centre line of the first capsule starts at r0 (80) + 5.5
-      assert_in_delta 160 - a1, 80 + 5.5, 0.1
+      # centre line of the first capsule starts at r0 (78) + 5.5
+      assert_in_delta 160 - a1, 78 + 5.5, 0.1
       # the end of one and the start of the next are 11 apart: 11 - 2 * 4 (cap) = 3
       assert_in_delta a2 - b1, 11, 0.2
       assert_in_delta b2 - c1, 11, 0.2
@@ -135,8 +274,8 @@ defmodule LedgerUI.Components.RingMonthTest do
       [seg] = d |> q("[data-day='1'] path[data-n]") |> Enum.to_list()
       assert attr(seg, "data-n") == "s1"
       {y1, y2} = ys(seg)
-      assert_in_delta 160 - y1, 80 + 5.5, 0.1
-      assert_in_delta 160 - y2, 80 + 45.0 - 5.5, 0.1
+      assert_in_delta 160 - y1, 78 + 5.5, 0.1
+      assert_in_delta 160 - y2, 78 + 52.0 - 5.5, 0.1
 
       # the middle one is the longest: it takes what the short ones had, the others stay
       data2 =
@@ -149,9 +288,9 @@ defmodule LedgerUI.Components.RingMonthTest do
       {_, y2a} = ys(hd(segs))
       {b1, _} = ys(List.last(segs))
       assert_in_delta y2a - b1, 11, 0.2
-      # the day total (3 + 60 + 37 = 100 of 100) still reaches the 45 of the spoke
+      # the day total (3 + 60 + 37 = 100 of 100) still reaches the 52 of the spoke
       {_, ye} = ys(List.last(segs))
-      assert_in_delta 160 - ye, 80 + 45.0 - 5.5, 0.1
+      assert_in_delta 160 - ye, 78 + 52.0 - 5.5, 0.1
     end
 
     test "day 2 is 12 degrees clockwise of day 1 (30 days) and 360/31 with 31 days" do
@@ -173,7 +312,7 @@ defmodule LedgerUI.Components.RingMonthTest do
       d = doc(base(%{last_month: [], days_data: data, series: [hd(@series)]}))
       [seg] = d |> q("[data-day='5'] path[data-n]") |> Enum.to_list()
       {_, y2} = ys(seg)
-      assert_in_delta 160 - y2, 125 - 5.5, 0.1
+      assert_in_delta 160 - y2, 130 - 5.5, 0.1
     end
 
     test "the outer ring: an arc per series with data, a trail for the rest, the pace circle" do

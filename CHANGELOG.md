@@ -1,5 +1,16 @@
 # Changelog
 
+## Não lançado
+
+### Contraste AA e foco
+
+- **Tokens (paleta Aurora):** `muted` passa a `#716c76` (claro) e `#928c96` (escuro), texto com 4,5:1+; `subtle` passa a `#88848c` / `#746f79`, só para o que não é texto (3:1+). Novos `focus-ring` (anel sólido de foco, 3:1+ contra `panel` e `bg-app`), `neg-count` e `on-neg-count` (contador do sino e de alertas; o número sobre o rosa do escuro passa de 2,1:1 para 8,5:1). `classic` e `crepusculo` não mudam `muted`/`subtle`; ganham `focus-ring` (o accent opaco que já usavam), `neg-count` (o `neg` delas) e `on-neg-count`.
+- **Foco:** um mecanismo só. Controles (botões, itens de menu, abas, chips, rail, sidebar, calendário, seletores...) usam `focus-visible:shadow-focus-control` (anel `focus-ring` de 2px com 2px de folga na cor do painel, sem halo, como no canvas); campos, `focus-within:border-focus-ring focus-within:shadow-focus-field` (borda e anel de 1px `focus-ring` + halo de 4px); itens cortados por overflow, `shadow-focus-inset`. Switch, range, rating e segmented usam `outline-focus-ring`. A base do tema ganha `:focus-visible { outline: 2px solid var(--lu-focus-ring); outline-offset: 2px }` para links e elementos soltos; `forced-colors` segue valendo.
+- **`subtle` só para o que não é texto:** o texto legível que usava `text-subtle` passou a `text-muted` (rótulos de ajuda do `form`, `select` e `autocomplete`, afixos do `kpi_card`, `stat`, `timeline`, `step_group`, datas fora do mês do `calendar` e `date_picker`, `text color="subtle"`); `subtle` fica em ícones, traços e sparklines.
+- **Contadores:** contador do sino (`navbar_bell`), do `notification_center`, do rail/sidebar, do `fab`, do `command_palette` e do `tag`, a contagem do `badge` (`error`) e o `step_group` falho usam `bg-neg-count text-on-neg-count`.
+- **Placeholder:** usa `muted` (a opacidade de 85% dos campos saiu, para não baixar o contraste).
+- **`ring_month`:** geometria do board novo (raios de r 78, 52 de comprimento máximo), folga real de 3px entre os segmentos de um raio (as pontas das cápsulas recuam 5,5, não 4,5); segmento curto demais para virar cápsula (menos de 12 unidades) se junta ao maior do dia, sem pontos soltos; o círculo de ritmo não dá mais a volta quando o ritmo passa de 100% num mês fechado (fica no fim da trilha).
+
 ## 0.14.0 — 2026-11-28
 
 ### Gráficos de operação

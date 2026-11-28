@@ -69,9 +69,9 @@ defmodule LedgerUI.Components.CommandPalette do
           "aria-[pressed=false]:hover:bg-hover aria-pressed:border-inverse aria-pressed:bg-inverse aria-pressed:text-on-inverse"
   @label "px-2.5 pt-2 pb-1 text-[11.5px] font-medium tracking-[.06em] text-muted uppercase"
   @item "flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2.5 text-left text-sm text-ink-2 [&_svg]:size-4 [&_svg]:text-ink " <>
-          "hover:bg-hover hover:text-ink data-[lu-hl]:bg-hover data-[lu-hl]:text-ink focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none"
+          "hover:bg-hover hover:text-ink data-[lu-hl]:bg-hover data-[lu-hl]:text-ink focus-visible:shadow-focus-control focus-visible:outline-none"
   @keys "ml-auto flex items-center gap-1 text-[12px] text-muted"
-  @count "inline-grid h-4 min-w-[18px] place-items-center rounded-[5px] bg-neg px-[5px] text-[11px] font-semibold text-white tabular-nums"
+  @count "inline-grid h-4 min-w-[18px] place-items-center rounded-[5px] bg-neg-count px-[5px] text-[11px] font-semibold text-on-neg-count tabular-nums"
   @avatar "relative inline-grid size-6 flex-none place-items-center rounded-[30%] text-[calc(24px*.36)] font-semibold tracking-[-.01em] text-ink-2"
   @sub "ml-2 text-xs/4 text-muted"
   @footer "flex gap-3.5 border-t border-line bg-tray px-3.5 py-[9px] text-[12px] text-muted"

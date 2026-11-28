@@ -128,7 +128,7 @@ defmodule LedgerUI.Components.SortPatchTest do
         [a] = Regex.run(~r/<a data-part="table-sort-link"[^>]*>/s, html)
         assert a =~ "after:absolute"
         assert a =~ "after:inset-0"
-        assert a =~ "focus-visible:after:shadow-[inset_0_0_0_2px_var(--lu-focus)]"
+        assert a =~ "focus-visible:after:shadow-focus-inset"
         assert a =~ "focus-visible:outline-none"
         # only that header: the other th is as before
         ths = Regex.scan(~r/<th\b[^>]*>/s, html) |> List.flatten()

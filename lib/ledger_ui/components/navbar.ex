@@ -647,7 +647,7 @@ defmodule LedgerUI.Components.Navbar do
   4px of padding and 2px between the pieces); the buttons inside have no border of their own (the
   cluster takes it off, so the pieces keep their HTML outside it). The search field is on the tray
   surface (32px tall, 8px corners, with its `kbd`), the icon buttons are 32x32 with 8px corners and
-  18px icons. The notification dot is 8px with a 2px ring in the panel colour; a `count` is a `bg-neg`
+  18px icons. The notification dot is 8px with a 2px ring in the panel colour; a `count` is a `bg-neg-count`
   badge with 5px corners. `shape="pill"` makes everything fully round; `size="sm"` shrinks the
   cells to 28px.
 
@@ -714,7 +714,7 @@ defmodule LedgerUI.Components.Navbar do
   attr :rest, :global, include: ~w(href navigate patch)
 
   @bell_tone LedgerUI.Helpers.tone_map(%{
-               "neg" => "bg-neg text-white",
+               "neg" => "bg-neg-count text-on-neg-count",
                "warn" => "bg-[#f59e0b] text-[#1b1300]",
                "pos" => "bg-pos text-white"
              })

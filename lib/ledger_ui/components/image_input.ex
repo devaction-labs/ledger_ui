@@ -43,7 +43,7 @@ defmodule LedgerUI.Components.ImageInput do
   @ring "absolute inset-1.5 rounded-full bg-[conic-gradient(#fff_var(--lu-sp,0%),rgba(255,255,255,.25)_0)] [-webkit-mask:radial-gradient(farthest-side,transparent_80%,#000_82%)] [mask:radial-gradient(farthest-side,transparent_80%,#000_82%)]"
   @cover "absolute inset-0 size-full object-cover"
   @reset "absolute -right-1.5 -bottom-1.5 inline-flex size-[30px] cursor-pointer items-center justify-center rounded-full border border-line-strong bg-panel text-ink shadow-xs " <>
-           "transition-[background,border-color,box-shadow] duration-150 hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none [&_svg]:size-4"
+           "transition-[background,border-color,box-shadow] duration-150 hover:bg-hover focus-visible:shadow-focus-control focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none [&_svg]:size-4"
 
   attr :id, :string, default: nil
 

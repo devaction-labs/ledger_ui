@@ -199,7 +199,7 @@ defmodule LedgerUI.Components.Badge do
   end
 
   @count_tones %{
-    "error" => "bg-neg text-white",
+    "error" => "bg-neg-count text-on-neg-count",
     "warning" => "bg-[#f59e0b] text-[#1b1300]",
     "primary" => "bg-accent text-accent-foreground",
     "success" => "bg-pos text-white",

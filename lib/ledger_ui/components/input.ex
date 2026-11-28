@@ -127,9 +127,9 @@ defmodule LedgerUI.Components.Input do
     ring =
       if state == "error",
         do: "focus-within:shadow-[0_0_0_4px_var(--lu-neg)]",
-        else: "focus-within:shadow-[0_0_0_4px_var(--lu-focus)]"
+        else: "focus-within:shadow-focus-field"
 
-    [ring, (variant == "outlined" and state == nil) && "focus-within:border-ink-2"]
+    [ring, (variant == "outlined" and state == nil) && "focus-within:border-focus-ring"]
   end
 
   attr :field, Phoenix.HTML.FormField,

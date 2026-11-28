@@ -87,7 +87,7 @@ defmodule LedgerUI.Components.DatePickerTest do
     html = rendered_to_string(~H|<.date_picker_panel month={~D[2026-10-01]} week_start={1} />|)
     assert html =~ ~r/<span class="[^"]*text-muted">M<\/span>/
     # Oct 1, 2026 is a Thursday: Monday-first grid starts on Sep 28
-    assert html =~ ~r/class="[^"]*text-subtle[^"]*"[^>]*>\s*28\s*</
+    assert html =~ ~r/class="[^"]*text-muted[^"]*"[^>]*>\s*28\s*</
   end
 
   test "pt_BR names months and uses dd/mm/aaaa" do

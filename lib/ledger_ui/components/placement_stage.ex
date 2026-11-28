@@ -54,7 +54,7 @@ defmodule LedgerUI.Components.PlacementStage do
   @stage "relative block w-full touch-none select-none"
   @image "pointer-events-none block w-full"
   @box "absolute flex items-center justify-center rounded-[5px] border border-dashed border-accent-500 bg-accent-soft text-xs text-accent-content " <>
-         "shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-accent)_14%,transparent)] focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none"
+         "shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-accent)_14%,transparent)] focus-visible:shadow-focus-control focus-visible:outline-none"
   @handle "absolute -right-1.5 -bottom-1.5 size-3.5 cursor-nwse-resize touch-none rounded-sm border-2 border-panel bg-accent-500 shadow-sm before:absolute before:-inset-2 before:content-['']"
 
   attr :id, :string, required: true

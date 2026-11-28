@@ -742,7 +742,7 @@ defmodule LedgerUI.VitrineApiTest do
           ~H|<.step_group steps={[%{title: "A", status: :failed}]} />|
         end)
 
-      assert explicit =~ "bg-neg text-white"
+      assert explicit =~ "bg-neg-count text-on-neg-count"
     end
 
     test "trace spans" do

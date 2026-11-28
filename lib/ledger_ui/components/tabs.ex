@@ -419,13 +419,13 @@ defmodule LedgerUI.Components.Tabs do
 
     # a link tab shows a focus ring on a rounded radius
     link_focus =
-      "[&:is(a)]:no-underline [&:is(a)]:focus-visible:rounded-md [&:is(a)]:focus-visible:outline-0 [&:is(a)]:focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] [&:is(a):not([data-state=on])]:hover:text-ink"
+      "[&:is(a)]:no-underline [&:is(a)]:focus-visible:rounded-md [&:is(a)]:focus-visible:outline-0 [&:is(a)]:focus-visible:shadow-focus-control [&:is(a):not([data-state=on])]:hover:text-ink"
 
     cond do
       a.variant == "classic" ->
         [
           base,
-          "h-10 p-0 text-[14px] hover:text-ink focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_var(--lu-focus)]",
+          "h-10 p-0 text-[14px] hover:text-ink focus-visible:outline-none focus-visible:shadow-focus-control",
           "data-[state=on]:text-ink",
           @underline,
           "data-[state=on]:after:inset-x-0 data-[state=on]:after:-bottom-px data-[state=on]:after:h-0.5"

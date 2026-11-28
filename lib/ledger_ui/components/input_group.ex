@@ -27,7 +27,7 @@ defmodule LedgerUI.Components.InputGroup do
 
   # The row draws the border and the ring; every child is flush with it: no radius, a divider
   # on its left (the first one is pushed under the border) and the text input takes the rest.
-  @row "items-stretch overflow-hidden border text-sm focus-within:shadow-[0_0_0_4px_var(--lu-focus)] [&>*]:rounded-none! [&>*]:border-y-0! [&>*]:border-r-0! [&>*]:border-l! [&>*]:border-solid! [&>*]:border-line! [&>:first-child]:-ml-px [&>[data-part=input]]:h-auto! [&>[data-part=input]]:min-w-[120px] [&>[data-part=input]]:flex-1 [&>[data-part=input]]:bg-transparent! [&>[data-part=input]]:px-3! [&>[data-part=input]]:shadow-none!"
+  @row "items-stretch overflow-hidden border text-sm focus-within:shadow-focus-field [&>*]:rounded-none! [&>*]:border-y-0! [&>*]:border-r-0! [&>*]:border-l! [&>*]:border-solid! [&>*]:border-line! [&>:first-child]:-ml-px [&>[data-part=input]]:h-auto! [&>[data-part=input]]:min-w-[120px] [&>[data-part=input]]:flex-1 [&>[data-part=input]]:bg-transparent! [&>[data-part=input]]:px-3! [&>[data-part=input]]:shadow-none!"
 
   defp row_class(variant, shape, size, state, extra) do
     [
@@ -42,9 +42,9 @@ defmodule LedgerUI.Components.InputGroup do
       if(variant == "filled", do: "bg-sunken", else: "bg-panel"),
       cond do
         state == "error" -> "border-neg focus-within:border-neg"
-        state == "success" -> "border-pos focus-within:border-ink-2"
-        variant == "filled" -> "border-transparent focus-within:border-ink-2"
-        true -> "border-line-strong focus-within:border-ink-2"
+        state == "success" -> "border-pos focus-within:border-focus-ring"
+        variant == "filled" -> "border-transparent focus-within:border-focus-ring"
+        true -> "border-line-strong focus-within:border-focus-ring"
       end
     ]
   end

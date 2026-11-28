@@ -123,6 +123,13 @@ theme += [f"  --color-{cname(n)}: var(--lu-{n});" for n in colors if n not in SK
 theme += ["  --color-star: var(--lu-star);"]
 theme += [f"  --color-accent-{st}: var(--lu-accent-{st});" for st in STEPS]
 theme += ["  --shadow-*: initial;"] + [f"  --{n}: var(--lu-{n});" for n in shadows]
+# Anéis de foco AA (um mecanismo só; os componentes usam shadow-focus-*): anel sólido focus-ring de 2px com 2px de folga na cor do
+# painel (sem halo, como .lu-btn:focus-visible do canvas). Campos: borda focus-ring + anel 1px + halo até 5px. Inset: para itens cortados
+# por overflow (sem folga). forced-colors descarta box-shadow; a regra de :focus-visible mais abaixo cobre.
+FOCUS_SHADOWS = {"focus-control": "0 0 0 2px var(--lu-bg-panel), 0 0 0 4px var(--lu-focus-ring)",
+                 "focus-field": "0 0 0 1px var(--lu-focus-ring), 0 0 0 5px var(--lu-focus)",
+                 "focus-inset": "inset 0 0 0 2px var(--lu-focus-ring)"}
+theme += [f"  --shadow-{n}: {v};" for n, v in FOCUS_SHADOWS.items()]
 theme += ["  --radius-*: initial;"] + [f"  --{n}: {v};" for n, v in radius.items()]
 theme += ["  --font-sans: var(--lu-font-sans);", "  --font-mono: var(--lu-font-mono);", "  --font-display: var(--lu-font-display);", "}"]
 
@@ -224,7 +231,10 @@ css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py 
   button, input, select, textarea {{ font: inherit; color: inherit; }}
   /* o bundle/canvas não tem preflight: <small> é o do navegador (`smaller`); o preflight do Tailwind põe 80% */
   small {{ font-size: smaller; }}
-  input::placeholder, textarea::placeholder {{ color: var(--lu-subtle); opacity: 1; }}
+  input::placeholder, textarea::placeholder {{ color: var(--lu-muted); opacity: 1; }}
+  /* foco AA padrão para o que não define o seu (links, chips, itens soltos): anel sólido 2px focus-ring com 2px de folga;
+     os controles do kit sobrepõem com outline-none + shadow-focus-* */
+  :focus-visible {{ outline: 2px solid var(--lu-focus-ring); outline-offset: 2px; }}
 
   /* portais do LiveView (teleport): o contêiner do destino não participa do layout */
   [data-phx-teleported-src] {{ display: contents; }}

@@ -144,7 +144,7 @@ defmodule LedgerUI.Components.NumberInput do
       if(round?,
         do: "gap-1.5 border-0",
         else:
-          "overflow-hidden border focus-within:border-ink-2 focus-within:shadow-[0_0_0_4px_var(--lu-focus)]"
+          "overflow-hidden border focus-within:border-focus-ring focus-within:shadow-focus-field"
       ),
       if(a.variant == "filled", do: "border-transparent", else: "border-line-strong"),
       cond do

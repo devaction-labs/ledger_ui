@@ -250,8 +250,11 @@ defmodule LedgerUI.ThemeCssTest do
     "line-strong" => {"#e1dde4", "#3a383e"},
     "ink" => {"#2a2530", "#f2eff4"},
     "ink-2" => {"#4a4450", "#cdc8d1"},
-    "muted" => {"#8a8490", "#8d8792"},
-    "subtle" => {"#b0aab4", "#6a646f"},
+    "muted" => {"#716c76", "#928c96"},
+    "subtle" => {"#88848c", "#746f79"},
+    "focus-ring" => {"#716c76", "#928c96"},
+    "neg-count" => {"#b8204e", "#ff8fae"},
+    "on-neg-count" => {"#ffffff", "#2a0a14"},
     "inverse" => {"#3b3440", "#f2eff4"},
     "on-inverse" => {"#ffffff", "#1d1c1f"},
     "accent-50" => {"#e6f9f1", "#10261f"},
@@ -370,8 +373,75 @@ defmodule LedgerUI.ThemeCssTest do
     assert decls(rules().classic_dark)["shadow-btn"] =~ "0 6px 14px rgba(0,0,0,0.5)"
   end
 
-  test "the placeholder is the subtle token at full opacity (no alpha that lowers the contrast)" do
+  test "the placeholder is the muted token (text, 4.5:1) at full opacity (no alpha that lowers the contrast)" do
     assert @css =~
-             "input::placeholder, textarea::placeholder { color: var(--lu-subtle); opacity: 1; }"
+             "input::placeholder, textarea::placeholder { color: var(--lu-muted); opacity: 1; }"
+
+    refute @css =~ "placeholder { color: var(--lu-subtle)"
+  end
+
+  # -- contrast AA of the Aurora default (muted, subtle, focus-ring, counters) -----------------
+
+  # the gradient of bg-app (light) is made of these stops over the shell: the ring has to read on all of them
+  @app_stops ["efe3f6", "e3f3ec", "e8f6e3", "f6e8ef"]
+
+  defp measured(set, th, name, bgs),
+    do: for(bg <- bgs, do: ratio(token(set, th, name), token(set, th, bg)))
+
+  test "Aurora: muted (text and placeholder) reaches 4.5:1 on page, panel, tray, sunken and shell" do
+    for th <- [:light, :dark],
+        r <- measured(:default, th, "muted", ~w(bg-page bg-panel bg-tray bg-sunken bg-shell)) do
+      assert r >= 4.5, "#{th} muted: #{Float.round(r, 2)}"
+    end
+
+    # and the placeholder is exactly that token: same resolved colour
+    assert resolve(:default, :light, "muted") == hex_rgb("716c76")
+    assert resolve(:default, :dark, "muted") == hex_rgb("928c96")
+  end
+
+  test "Aurora: subtle is for what is not text: 3:1 on page, panel, tray and sunken" do
+    for th <- [:light, :dark],
+        r <- measured(:default, th, "subtle", ~w(bg-page bg-panel bg-tray bg-sunken)) do
+      assert r >= 3.0, "#{th} subtle: #{Float.round(r, 2)}"
+    end
+  end
+
+  test "focus-ring: 3:1 on panel and on bg-app (shell and the stops of the light gradient), in the three palettes" do
+    for set <- [:default, :classic, :crepusculo], th <- [:light, :dark] do
+      for r <- measured(set, th, "focus-ring", ~w(bg-panel bg-shell bg-page)) do
+        assert r >= 3.0, "#{set} #{th} focus-ring: #{Float.round(r, 2)}"
+      end
+    end
+
+    for stop <- @app_stops do
+      {r, g, b} = hex_rgb(stop)
+
+      assert ratio(token(:default, :light, "focus-ring"), [r / 255, g / 255, b / 255]) >= 3.0,
+             stop
+    end
+  end
+
+  test "neg-count and on-neg-count (bell and alert counters) reach 4.5:1 in the three palettes" do
+    for set <- [:default, :classic, :crepusculo], th <- [:light, :dark] do
+      r = ratio(token(set, th, "on-neg-count"), token(set, th, "neg-count"))
+      assert r >= 4.5, "#{set} #{th} on-neg-count on neg-count: #{Float.round(r, 2)}"
+    end
+  end
+
+  test "the base layer draws a solid 2px focus-ring outline on :focus-visible (links, chips and the like)" do
+    [_, base] = Regex.run(~r/@layer base \{(.*?)\n\}\n/s, @css)
+
+    assert base =~
+             ":focus-visible { outline: 2px solid var(--lu-focus-ring); outline-offset: 2px; }"
+  end
+
+  test "the focus shadows of the kit: ring with a gap in the panel colour + halo, field ring + halo, inset ring" do
+    assert @css =~
+             "--shadow-focus-control: 0 0 0 2px var(--lu-bg-panel), 0 0 0 4px var(--lu-focus-ring);"
+
+    assert @css =~
+             "--shadow-focus-field: 0 0 0 1px var(--lu-focus-ring), 0 0 0 5px var(--lu-focus);"
+
+    assert @css =~ "--shadow-focus-inset: inset 0 0 0 2px var(--lu-focus-ring);"
   end
 end

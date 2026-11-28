@@ -44,7 +44,7 @@ defmodule LedgerUI.Components.BreakdownList do
   @row "flex items-center gap-3 border-b border-line py-2.5"
   @frame "grid size-[34px] flex-none place-items-center rounded-[10px]"
   @link "-mx-2 cursor-pointer rounded-[10px] px-2 transition-colors duration-150 outline-none " <>
-          "hover:bg-hover focus-visible:bg-hover focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] " <>
+          "hover:bg-hover focus-visible:bg-hover focus-visible:shadow-focus-control " <>
           "data-[active]:bg-hover motion-reduce:transition-none"
   @delta "inline-flex h-[22px] items-center gap-1 rounded-[7px] px-2 text-xs font-medium whitespace-nowrap tabular-nums [&_svg]:size-3"
 

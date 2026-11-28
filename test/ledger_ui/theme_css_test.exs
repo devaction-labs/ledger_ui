@@ -437,7 +437,7 @@ defmodule LedgerUI.ThemeCssTest do
 
   test "the focus shadows of the kit: ring with a gap in the panel colour + halo, field ring + halo, inset ring" do
     assert @css =~
-             "--shadow-focus-control: 0 0 0 2px var(--lu-bg-panel), 0 0 0 4px var(--lu-focus-ring), 0 0 0 7px var(--lu-focus);"
+             "--shadow-focus-control: 0 0 0 2px var(--lu-bg-panel), 0 0 0 4px var(--lu-focus-ring);"
 
     assert @css =~
              "--shadow-focus-field: 0 0 0 1px var(--lu-focus-ring), 0 0 0 5px var(--lu-focus);"

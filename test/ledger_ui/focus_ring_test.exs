@@ -32,7 +32,7 @@ defmodule LedgerUI.FocusRingTest do
     assert sources_matching(~r/outline-\(--lu-focus\)|focus-visible:outline-focus(?!-ring)/) == []
   end
 
-  test "controls: ring focus-ring 2px with a 2px gap + halo (shadow-focus-control), no default outline" do
+  test "controls: ring focus-ring 2px with a 2px gap, no halo (shadow-focus-control), no default outline" do
     assigns = %{}
     html = rendered_to_string(~H|<.button>Salvar</.button>|)
     assert html =~ "focus-visible:shadow-focus-control"

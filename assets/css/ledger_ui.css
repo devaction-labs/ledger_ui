@@ -111,7 +111,7 @@
   --shadow-md: var(--lu-shadow-md);
   --shadow-lg: var(--lu-shadow-lg);
   --shadow-btn: var(--lu-shadow-btn);
-  --shadow-focus-control: 0 0 0 2px var(--lu-bg-panel), 0 0 0 4px var(--lu-focus-ring), 0 0 0 7px var(--lu-focus);
+  --shadow-focus-control: 0 0 0 2px var(--lu-bg-panel), 0 0 0 4px var(--lu-focus-ring);
   --shadow-focus-field: 0 0 0 1px var(--lu-focus-ring), 0 0 0 5px var(--lu-focus);
   --shadow-focus-inset: inset 0 0 0 2px var(--lu-focus-ring);
   --radius-*: initial;

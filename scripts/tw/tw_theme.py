@@ -124,9 +124,9 @@ theme += ["  --color-star: var(--lu-star);"]
 theme += [f"  --color-accent-{st}: var(--lu-accent-{st});" for st in STEPS]
 theme += ["  --shadow-*: initial;"] + [f"  --{n}: var(--lu-{n});" for n in shadows]
 # Anéis de foco AA (um mecanismo só; os componentes usam shadow-focus-*): anel sólido focus-ring de 2px com 2px de folga na cor do
-# painel + halo translúcido (--lu-focus) por fora. Campos: borda focus-ring + anel 1px + halo até 5px. Inset: para itens cortados
+# painel (sem halo, como .lu-btn:focus-visible do canvas). Campos: borda focus-ring + anel 1px + halo até 5px. Inset: para itens cortados
 # por overflow (sem folga). forced-colors descarta box-shadow; a regra de :focus-visible mais abaixo cobre.
-FOCUS_SHADOWS = {"focus-control": "0 0 0 2px var(--lu-bg-panel), 0 0 0 4px var(--lu-focus-ring), 0 0 0 7px var(--lu-focus)",
+FOCUS_SHADOWS = {"focus-control": "0 0 0 2px var(--lu-bg-panel), 0 0 0 4px var(--lu-focus-ring)",
                  "focus-field": "0 0 0 1px var(--lu-focus-ring), 0 0 0 5px var(--lu-focus)",
                  "focus-inset": "inset 0 0 0 2px var(--lu-focus-ring)"}
 theme += [f"  --shadow-{n}: {v};" for n, v in FOCUS_SHADOWS.items()]

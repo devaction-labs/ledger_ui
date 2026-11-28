@@ -216,7 +216,7 @@ defmodule LedgerUI.Components.Timeline do
           data-part="timeline-description"
           class="text-[12.5px] text-muted"
         >{@description}</small>
-        <time :if={@time} data-part="timeline-time" class="font-mono text-[11.5px] text-subtle">{@time}</time>
+        <time :if={@time} data-part="timeline-time" class="font-mono text-[11.5px] text-muted">{@time}</time>
         {render_slot(@inner_block)}
       </div>
     </div>

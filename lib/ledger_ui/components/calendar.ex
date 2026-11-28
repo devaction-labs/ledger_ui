@@ -468,7 +468,7 @@ defmodule LedgerUI.Components.Calendar do
         %{
           iso: iso(d),
           day: d.day,
-          class: [@cell, !in_month? && "bg-tray text-subtle"],
+          class: [@cell, !in_month? && "bg-tray text-muted"],
           num_class: if(d == today, do: @today),
           events: shown,
           more: length(rest),
@@ -831,7 +831,7 @@ defmodule LedgerUI.Components.Calendar do
           rc == "r" -> "text-accent-content"
           sel? -> "text-on-inverse"
           in_month? -> "text-ink-2"
-          true -> "text-subtle"
+          true -> "text-muted"
         end,
         cond do
           tint -> @tints[tint]

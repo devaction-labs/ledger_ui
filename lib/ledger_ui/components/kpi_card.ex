@@ -89,7 +89,7 @@ defmodule LedgerUI.Components.KpiCard do
     "positive" => "text-ink"
   }
   @affix_tone %{
-    "default" => "text-subtle",
+    "default" => "text-muted",
     "highlight" => "text-highlight-ink/50",
     "dark" => "text-on-inverse/50",
     "positive" => "text-muted"
@@ -191,7 +191,7 @@ defmodule LedgerUI.Components.KpiCard do
   attr :value_tone, :string,
     default: nil,
     values: [nil, "warning", "error"],
-    doc: "Colours only the figure (the prefix and the unit stay `subtle`)."
+    doc: "Colours only the figure (the prefix and the unit stay `muted`)."
 
   attr :arrow, :boolean,
     default: true,

@@ -230,7 +230,7 @@ defmodule LedgerUI.Components.DatePicker do
   @day_dp "[&_[data-part=date-picker-day]]:relative [&_[data-part=date-picker-day]]:grid [&_[data-part=date-picker-day]]:h-[34px] [&_[data-part=date-picker-day]]:cursor-pointer [&_[data-part=date-picker-day]]:place-items-center [&_[data-part=date-picker-day]]:border-0 [&_[data-part=date-picker-day]]:text-[13.5px] [&_[data-part=date-picker-day]]:tabular-nums"
   @day_tones %{
     "normal" => "rounded-md bg-transparent text-ink hover:bg-hover",
-    "out" => "rounded-md bg-transparent text-subtle hover:bg-hover",
+    "out" => "rounded-md bg-transparent text-muted hover:bg-hover",
     "s" => "rounded-md bg-inverse font-semibold text-on-inverse",
     "r" => "rounded-none bg-accent-soft text-accent-content",
     "rs" => "rounded-l-[8px] rounded-r-none bg-accent-600 text-accent-foreground",

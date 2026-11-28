@@ -44,7 +44,7 @@ defmodule LedgerUI.Components.TypographyTest do
     assert html =~ "<span"
     assert html =~ "text-[18px]"
     assert html =~ "font-semibold"
-    assert html =~ "text-subtle"
+    assert html =~ "text-muted"
     assert html =~ "font-mono"
     assert html =~ "underline"
     assert html =~ ~s(style="x:y")

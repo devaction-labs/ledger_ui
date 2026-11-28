@@ -431,7 +431,7 @@ defmodule LedgerUI.Components.Select.Options do
             {@label}<span
               :if={@label_hint}
               data-part="label-hint"
-              class="ml-auto text-[12.5px] font-normal text-subtle"
+              class="ml-auto text-[12.5px] font-normal text-muted"
             >{@label_hint}</span>
           </span>
           {render_slot(@label_aside)}
@@ -445,7 +445,7 @@ defmodule LedgerUI.Components.Select.Options do
           {@label}<span
             :if={@label_hint}
             data-part="label-hint"
-            class="ml-auto text-[12.5px] font-normal text-subtle"
+            class="ml-auto text-[12.5px] font-normal text-muted"
           >{@label_hint}</span>
         </span>
         {render_slot(@inner_block)}

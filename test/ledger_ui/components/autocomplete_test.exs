@@ -138,7 +138,7 @@ defmodule LedgerUI.Components.AutocompleteTest do
       <.autocomplete id="c" name="c" label="Cliente" label_hint="opcional" options={["A"]} />
       """)
 
-    assert html =~ ~r|data-part="label-hint" class="[^"]*text-subtle">opcional</span>|
+    assert html =~ ~r|data-part="label-hint" class="[^"]*text-muted">opcional</span>|
     assert html =~ "Cliente"
 
     plain =

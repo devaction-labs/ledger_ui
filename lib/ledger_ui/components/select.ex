@@ -280,7 +280,7 @@ defmodule LedgerUI.Components.Select.Options do
   @more "shrink-0 font-mono text-xs text-muted"
 
   @doc false
-  def panel_class(min_width \\ "min-w-[220px]", padding \\ "p-[5px]"),
+  def panel_class(min_width \\ "min-w-[220px]", padding \\ "p-1.5"),
     do: [@panel, padding, min_width]
 
   @doc false

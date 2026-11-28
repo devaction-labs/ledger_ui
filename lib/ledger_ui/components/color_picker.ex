@@ -42,8 +42,8 @@ defmodule LedgerUI.Components.ColorPicker do
   # `variant="row"`: {size, radius} of the swatches of the wrapping row (bundle `lu-sw2`)
   @row_sizes %{
     "sm" => "size-5 rounded-[6px]",
-    "md" => "size-[26px] rounded-md",
-    "lg" => "size-[34px] rounded-md"
+    "md" => "size-[26px] rounded-sm",
+    "lg" => "size-[34px] rounded-[10px]"
   }
   @thumb "absolute size-3.5 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,.3)]"
 

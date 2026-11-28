@@ -250,7 +250,7 @@ defmodule LedgerUI.Components.ErrorPage do
             :if={@request_id && @copy}
             type="button"
             data-part="error-copy"
-            class="[:root:not([data-lu-js])_&]:hidden inline-flex size-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent p-0 text-ink-2 hover:bg-hover hover:text-ink"
+            class="[:root:not([data-lu-js])_&]:hidden inline-flex size-8 cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent p-0 text-ink-2 hover:bg-hover hover:text-ink"
             aria-label={@copy_label}
             data-copy={@request_id}
             data-lu-error-copy={@request_id}

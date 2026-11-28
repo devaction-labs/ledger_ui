@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.15.0 — 2026-11-29
 
 ### Contraste AA e foco
 
@@ -10,6 +10,10 @@
 - **Contadores:** contador do sino (`navbar_bell`), do `notification_center`, do rail/sidebar, do `fab`, do `command_palette` e do `tag`, a contagem do `badge` (`error`) e o `step_group` falho usam `bg-neg-count text-on-neg-count`.
 - **Placeholder:** usa `muted` (a opacidade de 85% dos campos saiu, para não baixar o contraste).
 - **`ring_month`:** geometria do board novo (raios de r 78, 52 de comprimento máximo), folga real de 3px entre os segmentos de um raio (as pontas das cápsulas recuam 5,5, não 4,5); segmento curto demais para virar cápsula (menos de 12 unidades) se junta ao maior do dia, sem pontos soltos; o círculo de ritmo não dá mais a volta quando o ritmo passa de 100% num mês fechado (fica no fim da trilha).
+
+### Paridade visual
+
+- A paridade passou a medir contra a camada Aurora do canvas (marcação legada mais a folha Aurora dos boards) e caiu de 672 para 493 células fora do limite. Correções que ela achou no kit: painéis de `dropdown`, `select` e `time_picker` com 6px de padding (eram 5px); botão `xl` com raio 16 (a escala nova tinha levado a 20); swatches do `color_picker` md r8 e lg r10; botões de ícone da página de erro e da central de notificações com 32px.
 
 ## 0.14.0 — 2026-11-28
 

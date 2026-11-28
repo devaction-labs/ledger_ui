@@ -4,6 +4,18 @@ Para cada versão: o que mudou de requisito e o que o seu app pode apagar ou tro
 
 Rode `mix ledger_ui.doctor` no app depois de atualizar: ele só lê e lista, com `arquivo:linha`, boa parte do que está abaixo (atributos iguais ao padrão do kit, wrappers com `{@rest}`, `:for` sem `:key`, `app.js` importando o pacote inteiro, endpoint sem `compress: true`). Código de saída `0` quando não há pendência.
 
+## 0.15.0
+
+**Requisitos:** os mesmos da 0.14.0.
+
+**Nada quebra na API.** A versão muda cores e foco para passar contraste AA:
+
+- **`muted` e `subtle` (paleta Aurora):** `muted` fica mais escuro (texto, 4,5:1 ou mais) e `subtle` passa a ser só para o que não é texto. Se o app usa `text-subtle` em texto legível, troque por `text-muted`.
+- **Foco:** os controles do kit usam um anel sólido de 2px com 2px de folga (`focus-visible:shadow-focus-control`) e os campos, borda e anel com halo (`shadow-focus-field`). Em componentes seus, use esses utilitários para ficar igual.
+- **Contadores e fundos de alerta:** use `bg-neg-count text-on-neg-count` no lugar de `bg-neg text-white` (no escuro o branco sobre o rosa ficava em 2,1:1).
+- **Placeholder:** usa `muted`; se você baixava a opacidade do placeholder, tire.
+- **Tamanhos:** painéis de menu com 6px de padding e botão `xl` com raio 16; telas que dependiam do pixel exato podem mover 1px.
+
 ## 0.14.0
 
 **Requisitos:** os mesmos da 0.13.0.

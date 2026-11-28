@@ -58,6 +58,23 @@ defmodule LedgerUI.I18n.PtBR do
     "chart.band" => "Faixa de incerteza",
     "chart.projection" => "Projeção",
     "chart.total" => "TOTAL",
+    "ring_month.label" => "Mês por dia",
+    "ring_month.day" => "Dia",
+    "ring_month.day_n" => "Dia %{day}",
+    "ring_month.total" => "Total",
+    "ring_month.last_month" => "Mês passado",
+    "ring_month.below_pace" => "Abaixo do ritmo",
+    "ring_month.on_pace" => "No ritmo",
+    "ring_month.goal_met" => "Meta batida",
+    "ring_month.aria" => "%{label}: %{total}, dia %{today} de %{days}",
+    "ring_month.of_target" => "%{pct}% de %{target}",
+    "ring_month.led" => "%{series} liderou",
+    "ring_month.counting" => "Ainda contando",
+    "ring_month.forecast" => "Previsto",
+    "ring_month.last_same_day" => "mês passado, mesmo dia",
+    "ring_month.of_received" => "%{pct}% do recebido",
+    "ring_month.in_transit" => "%{value} em trânsito",
+    "ring_month.all_received" => "Tudo recebido",
     "clipboard.label" => "Copiar",
     "clipboard.toast" => "Texto copiado",
     "clipboard.error" => "Erro ao copiar",
@@ -458,7 +475,17 @@ defmodule LedgerUI.I18n.PtBR do
     "skeleton.loading" => "Carregando…",
     "context_menu.actions" => "Ações",
     "chart.aria" => "Gráfico",
-    "chart.sum" => "Total"
+    "chart.sum" => "Total",
+    "ops.tone.pos" => "bom",
+    "ops.tone.warn" => "atenção",
+    "ops.tone.neg" => "crítico",
+    "ops.tone.neutral" => "outro",
+    "tick_strip.summary" => "%{count} itens: %{parts}",
+    "target_sparkline.summary" =>
+      "%{count} pontos, último %{last}, meta %{target}, %{below} fora da meta",
+    "countdown_bar.summary" => "%{pct} restante",
+    "rank_list.units" => "un",
+    "breakdown_list.total" => "Total"
     # <<END>>
   }
 

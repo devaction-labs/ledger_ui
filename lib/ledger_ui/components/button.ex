@@ -75,13 +75,13 @@ defmodule LedgerUI.Components.Button do
     "soft" => "border-transparent bg-tray text-ink hover:bg-sunken"
   }
 
-  # height, padding, width of the square button, font and gap, radius (sm r10, md r12, lg r14)
+  # height, padding, width of the square button, font and gap, radius (sm r10, md r12, lg r14, xl r16)
   @sizes %{
     "xs" => {"h-[26px]", "px-2", "w-[26px]", "text-xs gap-1", "rounded-[10px]"},
     "sm" => {"h-8", "px-2.5", "w-8", "text-[13px] gap-1.5", "rounded-[10px]"},
     "md" => {"h-9", "px-3.5", "w-9", "text-sm gap-2", "rounded-md"},
     "lg" => {"h-10", "px-[18px]", "w-10", "text-[15px] gap-2", "rounded-[14px]"},
-    "xl" => {"h-12", "px-[22px]", "w-12", "text-base gap-2", "rounded-xl"}
+    "xl" => {"h-12", "px-[22px]", "w-12", "text-base gap-2", "rounded-lg"}
   }
 
   @base "relative inline-flex items-center justify-center border font-medium leading-none whitespace-nowrap no-underline " <>

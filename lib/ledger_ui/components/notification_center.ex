@@ -88,7 +88,7 @@ defmodule LedgerUI.Components.NotificationCenter do
   @bell_badge "absolute -top-[5px] -right-[5px] grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-page bg-neg-count px-[5px] text-[11px] text-on-neg-count"
   @label "px-2.5 pt-2 pb-1 text-[11.5px] font-medium tracking-[.06em] text-muted uppercase"
   @link "inline-flex cursor-pointer items-center justify-center gap-1.5 px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-accent-content hover:underline hover:underline-offset-[3px]"
-  @icon_link "inline-flex size-[30px] cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ink-2 hover:bg-hover hover:text-ink [&_svg]:size-4"
+  @icon_link "inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-transparent bg-transparent text-ink-2 hover:bg-hover hover:text-ink [&_svg]:size-4"
   @tab "relative inline-flex h-10 cursor-pointer items-center gap-[7px] border-0 bg-transparent p-0 text-sm font-medium text-muted hover:text-ink " <>
          "after:absolute after:inset-x-0 after:-bottom-px after:hidden after:h-0.5 after:rounded-[2px] after:bg-ink after:content-[''] " <>
          "aria-selected:text-ink aria-selected:after:block"

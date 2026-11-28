@@ -143,7 +143,7 @@ defmodule LedgerUI.Components.TimePicker do
     assigns = settle(assigns, changed0, on: [:value], pop: [], list: [])
 
     ~H"""
-    <div data-part="time-picker-panel" class={[@pop, "p-[5px]", @class]} {@rest}>
+    <div data-part="time-picker-panel" class={[@pop, "p-1.5", @class]} {@rest}>
       <div data-part="time-picker-list" class={@list}>
         <button
           :for={t <- @times}
@@ -327,7 +327,7 @@ defmodule LedgerUI.Components.TimePicker do
           data-lu-placement="bottom-start"
           class="fixed m-0 w-[140px] overflow-visible border-0 bg-transparent p-0"
         >
-          <div data-part="time-picker-panel" class={[@pop, "p-[5px]"]}>
+          <div data-part="time-picker-panel" class={[@pop, "p-1.5"]}>
             <div data-part="time-picker-list" class={@list}></div>
           </div>
         </div>

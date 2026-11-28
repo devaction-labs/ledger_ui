@@ -26,12 +26,12 @@ defmodule LedgerUI.Components.TimePicker do
 
   # One time button (the chosen one has `aria-checked`), drawn by the hook with this class.
   @slot "h-8 cursor-pointer rounded-md border-0 bg-transparent font-mono text-[13.5px] text-ink-2 hover:bg-hover aria-checked:bg-inverse aria-checked:text-on-inverse " <>
-          "focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none"
+          "focus-visible:shadow-focus-control focus-visible:outline-none"
 
   # The same look for the list the server draws (`variant="list"` and the static panel): written once, on
   # the list, as descendant selectors, so each of the (up to 288) buttons carries no class. Written out
   # (not built) because Tailwind reads the source text.
-  @slots "[&_[data-part=time-picker-slot]]:h-8 [&_[data-part=time-picker-slot]]:cursor-pointer [&_[data-part=time-picker-slot]]:rounded-md [&_[data-part=time-picker-slot]]:border-0 [&_[data-part=time-picker-slot]]:bg-transparent [&_[data-part=time-picker-slot]]:font-mono [&_[data-part=time-picker-slot]]:text-[13.5px] [&_[data-part=time-picker-slot]]:text-ink-2 [&_[data-part=time-picker-slot]]:hover:bg-hover [&_[data-part=time-picker-slot]]:aria-checked:bg-inverse [&_[data-part=time-picker-slot]]:aria-checked:text-on-inverse [&_[data-part=time-picker-slot]]:focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] [&_[data-part=time-picker-slot]]:focus-visible:outline-none"
+  @slots "[&_[data-part=time-picker-slot]]:h-8 [&_[data-part=time-picker-slot]]:cursor-pointer [&_[data-part=time-picker-slot]]:rounded-md [&_[data-part=time-picker-slot]]:border-0 [&_[data-part=time-picker-slot]]:bg-transparent [&_[data-part=time-picker-slot]]:font-mono [&_[data-part=time-picker-slot]]:text-[13.5px] [&_[data-part=time-picker-slot]]:text-ink-2 [&_[data-part=time-picker-slot]]:hover:bg-hover [&_[data-part=time-picker-slot]]:aria-checked:bg-inverse [&_[data-part=time-picker-slot]]:aria-checked:text-on-inverse [&_[data-part=time-picker-slot]]:focus-visible:shadow-focus-control [&_[data-part=time-picker-slot]]:focus-visible:outline-none"
 
   @doc false
   # Class strings of the list of times, of one time button (drawn by the hooks, also `datetime_picker`'s)
@@ -143,7 +143,7 @@ defmodule LedgerUI.Components.TimePicker do
     assigns = settle(assigns, changed0, on: [:value], pop: [], list: [])
 
     ~H"""
-    <div data-part="time-picker-panel" class={[@pop, "p-[5px]", @class]} {@rest}>
+    <div data-part="time-picker-panel" class={[@pop, "p-1.5", @class]} {@rest}>
       <div data-part="time-picker-list" class={@list}>
         <button
           :for={t <- @times}
@@ -327,7 +327,7 @@ defmodule LedgerUI.Components.TimePicker do
           data-lu-placement="bottom-start"
           class="fixed m-0 w-[140px] overflow-visible border-0 bg-transparent p-0"
         >
-          <div data-part="time-picker-panel" class={[@pop, "p-[5px]"]}>
+          <div data-part="time-picker-panel" class={[@pop, "p-1.5"]}>
             <div data-part="time-picker-list" class={@list}></div>
           </div>
         </div>

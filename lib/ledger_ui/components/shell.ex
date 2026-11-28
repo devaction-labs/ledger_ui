@@ -769,7 +769,7 @@ defmodule LedgerUI.Components.Shell do
   @doc false
   def side_hidden, do: @side_hidden
 
-  @nav_item "flex w-full items-center gap-[11px] rounded-md border-0 pr-2.5 text-left no-underline focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none " <>
+  @nav_item "flex w-full items-center gap-[11px] rounded-md border-0 pr-2.5 text-left no-underline focus-visible:shadow-focus-control focus-visible:outline-none " <>
               "[&_svg:not([data-part=nav-caret])]:size-[19px] " <>
               "group-data-[collapsed]/side:relative group-data-[collapsed]/side:justify-center group-data-[collapsed]/side:gap-0 group-data-[collapsed]/side:p-0 group-data-[collapsed]/side:text-[0px]"
   @nav_on "bg-panel text-ink shadow-xs ring-1 ring-line [&_svg]:text-accent-content"
@@ -979,7 +979,10 @@ defmodule LedgerUI.Components.Shell do
   def rail_count_classes(tone \\ "neg"),
     do: [
       "absolute right-px top-0.5 inline-grid h-4 min-w-4 place-items-center rounded-[5px] px-[5px] text-[10px] font-semibold tabular-nums",
-      if(tone_short(tone) == "warn", do: "bg-[#f59e0b] text-[#1b1300]", else: "bg-neg text-white")
+      if(tone_short(tone) == "warn",
+        do: "bg-[#f59e0b] text-[#1b1300]",
+        else: "bg-neg-count text-on-neg-count"
+      )
     ]
 
   @doc false
@@ -992,7 +995,7 @@ defmodule LedgerUI.Components.Shell do
     [
       "flex min-w-0 items-center gap-2 border border-transparent bg-sunken",
       if(size == :sm, do: "px-2.5", else: "px-3"),
-      "text-ink focus-within:border-accent-500 focus-within:bg-panel focus-within:shadow-[0_0_0_3px_var(--lu-focus)] [&>svg]:text-ink",
+      "text-ink focus-within:border-focus-ring focus-within:bg-panel focus-within:shadow-focus-field [&>svg]:text-ink",
       case size do
         :header -> "h-10 rounded-[12px]"
         :sm -> "h-8 rounded-[8px]"

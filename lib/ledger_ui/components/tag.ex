@@ -47,7 +47,7 @@ defmodule LedgerUI.Components.Tag do
                   "acc" => "text-accent-content"
                 })
   @canvas_remove "grid size-[18px] cursor-pointer place-items-center rounded-[4px] border-0 bg-none p-0 text-muted hover:bg-hover hover:text-ink"
-  @count "inline-grid h-[18px] min-w-[18px] place-items-center rounded-[5px] bg-neg px-[5px] text-[11px] font-semibold text-white tabular-nums"
+  @count "inline-grid h-[18px] min-w-[18px] place-items-center rounded-[5px] bg-neg-count px-[5px] text-[11px] font-semibold text-on-neg-count tabular-nums"
 
   attr :color, :string,
     default: "neutral",

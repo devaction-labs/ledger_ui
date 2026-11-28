@@ -128,7 +128,7 @@ defmodule LedgerUI.Components.NavbarTest do
     assert rendered_to_string(~H|<.navbar_bell dot />|) =~ "after:bg-pos"
     neg = rendered_to_string(~H|<.navbar_bell dot tone="neg" />|)
     assert neg =~ "after:bg-neg"
-    assert rendered_to_string(~H|<.navbar_bell count={3} />|) =~ "bg-neg text-white"
+    assert rendered_to_string(~H|<.navbar_bell count={3} />|) =~ "bg-neg-count text-on-neg-count"
     warn = rendered_to_string(~H|<.navbar_bell dot tone="warn" />|)
     assert warn =~ "after:bg-[#f59e0b]"
     refute warn =~ "after:bg-neg"

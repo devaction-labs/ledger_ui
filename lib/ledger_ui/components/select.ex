@@ -280,7 +280,7 @@ defmodule LedgerUI.Components.Select.Options do
   @more "shrink-0 font-mono text-xs text-muted"
 
   @doc false
-  def panel_class(min_width \\ "min-w-[220px]", padding \\ "p-[5px]"),
+  def panel_class(min_width \\ "min-w-[220px]", padding \\ "p-1.5"),
     do: [@panel, padding, min_width]
 
   @doc false
@@ -431,7 +431,7 @@ defmodule LedgerUI.Components.Select.Options do
             {@label}<span
               :if={@label_hint}
               data-part="label-hint"
-              class="ml-auto text-[12.5px] font-normal text-subtle"
+              class="ml-auto text-[12.5px] font-normal text-muted"
             >{@label_hint}</span>
           </span>
           {render_slot(@label_aside)}
@@ -445,7 +445,7 @@ defmodule LedgerUI.Components.Select.Options do
           {@label}<span
             :if={@label_hint}
             data-part="label-hint"
-            class="ml-auto text-[12.5px] font-normal text-subtle"
+            class="ml-auto text-[12.5px] font-normal text-muted"
           >{@label_hint}</span>
         </span>
         {render_slot(@inner_block)}
@@ -819,7 +819,7 @@ defmodule LedgerUI.Components.Select do
         if chips? do
           [
             [
-              "flex items-center gap-1.5 border border-line-strong bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-ink-2 focus-within:shadow-[0_0_0_4px_var(--lu-focus)]",
+              "flex items-center gap-1.5 border border-line-strong bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-focus-ring focus-within:shadow-focus-field",
               box_radius(assigns.size, assigns.shape),
               if(assigns.shape == "pill", do: "px-2.5", else: "px-2")
             ],

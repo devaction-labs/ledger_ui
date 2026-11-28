@@ -79,11 +79,11 @@ defmodule LedgerUI.Components.Calendar do
 
   # the compact toolbar button of the canvas (`lu-btn icon sm`), plain or ghost
   @nav "inline-flex size-[30px] cursor-pointer items-center justify-center rounded-[8px] border leading-none transition-[background,border-color,box-shadow] duration-150 " <>
-         "focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-4"
+         "focus-visible:shadow-focus-control focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-4"
   @nav_plain "border-line-strong bg-panel text-ink shadow-xs hover:bg-hover disabled:shadow-none"
   @nav_ghost "border-transparent bg-transparent text-ink-2 hover:bg-hover hover:text-ink"
 
-  @tab "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-[6px] border-0 px-[9px] text-[12.5px] font-medium transition-[color,background] duration-150 focus-visible:shadow-[0_0_0_3px_var(--lu-focus)] focus-visible:outline-none"
+  @tab "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-[6px] border-0 px-[9px] text-[12.5px] font-medium transition-[color,background] duration-150 focus-visible:shadow-focus-control focus-visible:outline-none"
   @tab_on "bg-panel text-ink shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)]"
   @tab_off "bg-transparent text-muted hover:text-ink"
 
@@ -468,7 +468,7 @@ defmodule LedgerUI.Components.Calendar do
         %{
           iso: iso(d),
           day: d.day,
-          class: [@cell, !in_month? && "bg-tray text-subtle"],
+          class: [@cell, !in_month? && "bg-tray text-muted"],
           num_class: if(d == today, do: @today),
           events: shown,
           more: length(rest),
@@ -831,7 +831,7 @@ defmodule LedgerUI.Components.Calendar do
           rc == "r" -> "text-accent-content"
           sel? -> "text-on-inverse"
           in_month? -> "text-ink-2"
-          true -> "text-subtle"
+          true -> "text-muted"
         end,
         cond do
           tint -> @tints[tint]

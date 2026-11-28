@@ -65,7 +65,7 @@ defmodule LedgerUI.Components.Textarea do
           "focus-within:border-neg focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
 
         true ->
-          "focus-within:border-ink-2 focus-within:shadow-[0_0_0_4px_var(--lu-focus)]"
+          "focus-within:border-focus-ring focus-within:shadow-focus-field"
       end
 
     [@frame, bg, border, focus]
@@ -147,7 +147,7 @@ defmodule LedgerUI.Components.Textarea do
     frame_class = [frame_class(assigns.variant, state), assigns.frame_class]
 
     ta_class = [
-      "m-0 block w-full flex-1 border-0 bg-transparent leading-[21px] outline-0 placeholder:text-muted placeholder:opacity-85 disabled:cursor-not-allowed disabled:text-muted",
+      "m-0 block w-full flex-1 border-0 bg-transparent leading-[21px] outline-0 placeholder:text-muted disabled:cursor-not-allowed disabled:text-muted",
       text_class,
       @min_h[assigns.size || "md"],
       if(assigns.tokens,

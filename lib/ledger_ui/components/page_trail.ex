@@ -698,7 +698,7 @@ defmodule LedgerUI.Components.PageTrail do
         aria-current={@current && "page"}
         data-lu-href={@kind == :pinned && @item.href}
         title={@compact && @item.label}
-        class="flex h-full items-center gap-[7px] rounded-md px-2.5 text-inherit no-underline outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        class="flex h-full items-center gap-[7px] rounded-md px-2.5 text-inherit no-underline outline-none focus-visible:shadow-focus-control"
       >
         <.icon name={@lead} size="sm" class={["shrink-0", @lead_class]} />
         <span :if={!@compact}>{@item.label}</span>

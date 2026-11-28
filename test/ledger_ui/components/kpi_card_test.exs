@@ -319,7 +319,7 @@ defmodule LedgerUI.Components.KpiCardTest do
         )
 
       assert html =~ ~r/data-part="kpi-number" class="text-warn">9</
-      assert html =~ ~r/data-part="kpi-prefix" class="[^"]*text-subtle/
+      assert html =~ ~r/data-part="kpi-prefix" class="[^"]*text-muted/
 
       err = rendered_to_string(~H|<.kpi_card label="A" value="9" value_tone="error" />|)
       assert err =~ ~r/data-part="kpi-number" class="text-neg">9</

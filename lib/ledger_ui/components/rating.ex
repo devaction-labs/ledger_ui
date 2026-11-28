@@ -304,7 +304,7 @@ defmodule LedgerUI.Components.Rating do
           class={[
             "flex-none",
             @star_cls,
-            "rounded-xs peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-accent-500"
+            "rounded-xs peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring"
           ]}
           stroke-linejoin="round"
           stroke-width="1.5"

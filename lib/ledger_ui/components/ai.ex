@@ -1246,7 +1246,7 @@ defmodule LedgerUI.Components.Ai do
         aria-label={@placeholder}
         enterkeyhint="send"
         class={[
-          "min-h-11 resize-none border-0 bg-transparent px-0 py-0.5 text-[15px] leading-[22px] outline-none placeholder:text-muted placeholder:opacity-85",
+          "min-h-11 resize-none border-0 bg-transparent px-0 py-0.5 text-[15px] leading-[22px] outline-none placeholder:text-muted",
           @canvas? && "flex-1"
         ]}
       >{@field_value}</textarea>

@@ -1,5 +1,12 @@
 # Changelog
 
+## Não lançado
+
+### Abas-pasta (v2)
+
+- **`<.folder_tabs>`:** tons relativos, curva em S, contorno e sombra do canvas "Refino das abas-pasta (v2)". As abas inativas são `color-mix(in oklab, var(--lu-bg-panel) N%, var(--lu-tab-base))` (1ª inativa 55% claro / 66% escuro, 2ª 28% / 40%, da 3ª em diante 12% / 20%, hover 82% / 86%), calculado na própria aba: se o app sobrescreve `--lu-bg-panel` num container, a ordem dos tons se mantém. Novos tokens `tab-base`, `tab-edge`, `tab-hi` e `tab-shade` (utilitários `fill-`, `stroke-` e `bg-tab-*`); `tab-1`, `tab-2` e `tab-hov` continuam definidos, mas o `folder_tabs` não os usa mais. `classic` e `crepusculo` ganham `tab-base` próprio e deixam de usar tray/sunken nas abas.
+- **Contorno e foco:** cada aba tem um segundo `<path>` aberto (topo e curva, sem a base) com fio de 1px (`tab-edge` nas inativas, `tab-hi` na ativa); o anel de foco de 2px vai nele, não no preenchimento. Sombra lateral `drop-shadow` no preenchimento, com `clip-path` no SVG para não cair no painel. Caminhos `md` e `sm` novos; tamanhos e sobreposição iguais. Rótulo `muted` / `ink-2` no hover / `ink` na ativa; contador redondo de 20px. API igual; a aba a partir da 4ª usa o tom 3.
+
 ## 0.15.0 — 2026-11-29
 
 ### Contraste AA e foco

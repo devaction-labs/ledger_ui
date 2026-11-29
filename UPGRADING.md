@@ -4,6 +4,10 @@ Para cada versão: o que mudou de requisito e o que o seu app pode apagar ou tro
 
 Rode `mix ledger_ui.doctor` no app depois de atualizar: ele só lê e lista, com `arquivo:linha`, boa parte do que está abaixo (atributos iguais ao padrão do kit, wrappers com `{@rest}`, `:for` sem `:key`, `app.js` importando o pacote inteiro, endpoint sem `compress: true`). Código de saída `0` quando não há pendência.
 
+## Não lançado
+
+**Nada quebra na API.** O `folder_tabs/1` muda de visual (curva em S, contorno de 1px, sombra curta, contador redondo) e as cores das abas passam a ser calculadas na própria aba: `color-mix(in oklab, var(--lu-bg-panel) N%, var(--lu-tab-base))`. Se o app sobrescrevia `--lu-tab-1`, `--lu-tab-2` ou `--lu-tab-hov` para mudar as abas, isso não vale mais: troque o `--lu-tab-base` (e `--lu-tab-edge`, `--lu-tab-hi`, `--lu-tab-shade` para o fio e a sombra). Sobrescrever `--lu-bg-panel` num container continua funcionando e agora mantém a ordem dos tons. Telas que dependiam do pixel exato da aba podem mudar.
+
 ## 0.15.0
 
 **Requisitos:** os mesmos da 0.14.0.

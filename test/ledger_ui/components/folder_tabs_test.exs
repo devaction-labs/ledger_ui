@@ -60,23 +60,97 @@ defmodule LedgerUI.Components.FolderTabsTest do
     end
   end
 
-  test "inactive tabs: tab-1 on the first inactive, tab-2 on the others; z-index falls" do
+  defp closed_paths(html),
+    do: Regex.scan(~r/<path d="[^"]*Z" class="([^"]*)"/, html) |> Enum.map(&Enum.at(&1, 1))
+
+  defp open_paths(html),
+    do: Regex.scan(~r/<path d="[^"Z]*" class="([^"]*)"/, html) |> Enum.map(&Enum.at(&1, 1))
+
+  test "inactive tabs: relative tones (1, 2, 3 from the 4th tab), mixed with bg-panel; z-index falls" do
     html = render_page(%{active: "receita"})
-    paths = Regex.scan(~r/<path d="[^"]*" class="([^"]*)"/, html) |> Enum.map(&Enum.at(&1, 1))
-    tones = Enum.map(paths, &Regex.run(~r/fill-tab-[12]/, &1))
-    assert tones == [["fill-tab-1"], nil, ["fill-tab-2"], ["fill-tab-2"], ["fill-tab-2"]]
+    paths = closed_paths(html)
+
+    pct = fn c ->
+      Regex.run(~r/(?<![:\w-])fill-\[color-mix\(in_oklab,var\(--lu-bg-panel\)_(\d+)%,/, c)
+      |> Enum.at(1)
+    end
+
+    dark = fn c ->
+      Regex.run(~r/dark:fill-\[color-mix\(in_oklab,var\(--lu-bg-panel\)_(\d+)%,/, c) |> Enum.at(1)
+    end
+
+    assert length(paths) == 5
+    assert Enum.map([0, 2, 3, 4], &pct.(Enum.at(paths, &1))) == ~w(55 28 12 12)
+    assert Enum.map([0, 2, 3, 4], &dark.(Enum.at(paths, &1))) == ~w(66 40 20 20)
+    refute Enum.at(paths, 1) =~ "color-mix(in_oklab,var(--lu-bg-panel)_55%"
     assert Enum.at(paths, 1) =~ "fill-panel"
-    assert html =~ "group-[:not([data-state=on]):hover]/ft:fill-tab-hov"
+
+    for c <- paths -- [Enum.at(paths, 1)] do
+      assert c =~ "color-mix(in_oklab,var(--lu-bg-panel)_"
+      assert c =~ ",var(--lu-tab-base))"
+      refute c =~ "fill-tab-"
+    end
+
+    assert html =~
+             "group-[:not([data-state=on]):hover]/ft:fill-[color-mix(in_oklab,var(--lu-bg-panel)_82%"
+
+    assert html =~
+             "dark:group-[:not([data-state=on]):hover]/ft:fill-[color-mix(in_oklab,var(--lu-bg-panel)_86%"
+
     assert html =~ ~s(style="--z:5")
     assert html =~ ~s(style="--z:1")
+  end
+
+  test "the shadow is a drop-shadow on the fill and the svg is clipped" do
+    html = render_page()
+    assert html =~ "[filter:drop-shadow(3px_0_4px_var(--lu-tab-shade))]"
+    assert html =~ "group-data-[state=on]/ft:[filter:drop-shadow(3px_0_5px_var(--lu-tab-shade))]"
+    assert html =~ "[clip-path:inset(-12px_-24px_0_-12px)]"
+    assert html =~ "overflow-visible"
+  end
+
+  test "an open edge path per tab; the focus ring is on it, not on the filled path" do
+    html = render_page()
+    edges = open_paths(html)
+    closed = closed_paths(html)
+    assert length(edges) == 5
+
+    for e <- edges do
+      assert e =~ "fill-none"
+      assert e =~ "stroke-tab-edge"
+      assert e =~ "stroke-1"
+      assert e =~ "group-data-[state=on]/ft:stroke-tab-hi"
+      assert e =~ "group-focus-visible/ft:stroke-focus-ring"
+      assert e =~ "group-focus-visible/ft:stroke-2"
+    end
+
+    for c <- closed, do: refute(c =~ "stroke")
+
+    assert html =~
+             ~s(<path d="M0 54 L0 18 Q0 0 18 0 L192 0 C231 0 232.6 54 270 54" class="fill-none)
+  end
+
+  test "labels: muted, ink-2 on hover, ink when active; round counter" do
+    html = render_page()
+    t = tag(html, "folder-tab")
+    assert t =~ "text-muted"
+    assert t =~ "not-data-[state=on]:hover:text-ink-2"
+    assert t =~ "data-[state=on]:text-ink"
+    c = tag(html, "folder-tab-count")
+    assert c =~ "h-5"
+    assert c =~ "min-w-5"
+    assert c =~ "px-1.5"
+    assert c =~ "rounded-[10px]"
+    assert c =~ "text-[11.5px]"
+    assert c =~ "bg-[color-mix(in_oklab,var(--lu-ink)_7%,transparent)]"
+    assert c =~ "text-ink-2"
   end
 
   test "the SVG is decorative and has the md path" do
     html = render_page()
     assert html =~ ~s(aria-hidden="true")
 
-    assert html =~
-             ~s(d="M0 54 L0 18 Q0 0 18 0 L200 0 C218 0 224 5 231 16 L250 45 C256 52 261 54 270 54 Z")
+    assert html =~ ~s(d="M0 54 L0 18 Q0 0 18 0 L192 0 C231 0 232.6 54 270 54 Z")
 
     assert html =~ ~s(viewBox="0 0 270 54")
   end
@@ -91,7 +165,7 @@ defmodule LedgerUI.Components.FolderTabsTest do
     assert html =~ ~s(viewBox="0 0 220 44")
 
     assert html =~
-             ~s(d="M0 44 L0 18 Q0 0 18 0 L150 0 C168 0 174 5 181 16 L200 35 C206 42 211 44 220 44 Z")
+             ~s(d="M0 44 L0 14 Q0 0 14 0 L156 0 C188 0 189.3 44 220 44 Z")
   end
 
   test "size md: 270x54, overlap -46px, padding 52" do

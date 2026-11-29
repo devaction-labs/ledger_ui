@@ -34,7 +34,7 @@ def oklch(h):
     return L, math.hypot(A, B), math.degrees(math.atan2(B, A)) % 360
 TOK = {t["name"]: t["value"] for t in T["color"]["tokens"]}
 STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]
-NEUTRAL = ["bg-page", "bg-shell", "bg-tray", "bg-panel", "bg-sunken", "bg-hover", "bg-selected", "line", "line-strong",
+NEUTRAL = ["bg-page", "bg-shell", "bg-tray", "bg-panel", "bg-nest", "bg-raised", "bg-sunken", "bg-hover", "bg-selected", "line", "line-raised", "line-strong",
            "ink", "ink-2", "muted", "subtle", "inverse", "on-inverse", "chart-grid", "chart-ghost"]
 ACC = {th: TOK["teal-600"][th] for th in ("light", "dark")}
 # accent-content (accent-ink: text/icon in the brand colour) is its own input: light is slightly darker than the accent (#0a7a69 vs #0b8572)

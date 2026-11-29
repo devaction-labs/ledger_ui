@@ -26,7 +26,9 @@ defmodule LedgerUI.Components.DrawerTest do
     page = html(fn assigns -> ~H|<.drawer id="d" layout="page" open>x</.drawer>| end)
 
     for h <- [side, sheet, page] do
-      assert h =~ "bg-tray dark:bg-page"
+      assert h =~ "bg-nest"
+      refute h =~ "dark:bg-page"
+      assert h =~ ~s(data-surface="nest")
       refute h =~ "border-line bg-panel shadow"
     end
   end

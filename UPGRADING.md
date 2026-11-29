@@ -4,6 +4,12 @@ Para cada versão: o que mudou de requisito e o que o seu app pode apagar ou tro
 
 Rode `mix ledger_ui.doctor` no app depois de atualizar: ele só lê e lista, com `arquivo:linha`, boa parte do que está abaixo (atributos iguais ao padrão do kit, wrappers com `{@rest}`, `:for` sem `:key`, `app.js` importando o pacote inteiro, endpoint sem `compress: true`). Código de saída `0` quando não há pendência.
 
+## 0.16.1
+
+**Requisitos:** os mesmos da 0.16.0.
+
+**Superfície aninhada com os valores do quadro (sem mudança de API).** Tokens novos `bg-nest`, `bg-raised`, `line-raised` e `shadow-raised` (regere o tema: `assets/css/ledger_ui.css` já vem com eles). O quadro de `drawer`, `sheet` e `modal` passa a `bg-nest` com `data-surface="nest"`, e `card`, `card_table` e `mini_card` dentro dele usam `bg-raised`, `border-line-raised`, `shadow-raised` e raio de 16px. Se o app sobrescreve `bg-tray`/`bg-page` para ajustar o fundo do drawer ou do modal, passe a sobrescrever `bg-nest`; se sobrescreve paletas próprias, defina também `bg-nest`, `bg-raised` e `line-raised` (sem eles o card elevado fica sem fundo).
+
 ## 0.16.0
 
 **Requisitos:** os mesmos da 0.15.0.

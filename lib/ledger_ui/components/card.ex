@@ -115,10 +115,14 @@ defmodule LedgerUI.Components.Card do
 
   # {background/box look, colour of the <span>s inside}
   @surfaces %{
-    "default" => {"bg-panel border border-line shadow-xs", "[&_span]:text-muted"},
+    "default" =>
+      {"bg-panel border border-line shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl",
+       "[&_span]:text-muted"},
     "flat" => {"bg-sunken", "[&_span]:text-muted"},
     "canvas" => {"bg-sunken", "[&_span]:text-muted"},
-    "page" => {"bg-panel border border-line shadow-xs", "[&_span]:text-muted"},
+    "page" =>
+      {"bg-panel border border-line shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl",
+       "[&_span]:text-muted"},
     "bordered" => {"bg-panel border border-line-strong", "[&_span]:text-muted"},
     "outline" => {"bg-transparent border border-line-strong", "[&_span]:text-muted"},
     "muted" => {"bg-tray", "[&_span]:text-muted"},
@@ -301,7 +305,7 @@ defmodule LedgerUI.Components.Card do
         :if={@body?}
         data-part="card-body"
         class={[
-          "relative min-w-0 flex-1 bg-panel",
+          "relative min-w-0 flex-1 bg-panel in-data-[surface=nest]:bg-raised",
           if(@body_padded, do: "p-4", else: "p-0"),
           @body_class
         ]}
@@ -427,7 +431,7 @@ defmodule LedgerUI.Components.Card do
         :if={!@raw?}
         data-part="card-body"
         class={[
-          "relative min-w-0 flex-1 bg-panel",
+          "relative min-w-0 flex-1 bg-panel in-data-[surface=nest]:bg-raised",
           if(@body_padded, do: "p-4", else: "p-0"),
           @body_class
         ]}
@@ -474,7 +478,7 @@ defmodule LedgerUI.Components.Card do
   # the variables of its size; the treatments are descendant selectors of the root, so the parts
   # (`card_header/1`, `card_body/1`, `card_footer/1`) and the slots look the same, and the parts keep
   # their own classes when there is no `body`.
-  @composed_base "group/card relative flex min-w-0 flex-col rounded-(--card-r) text-ink [--card-band:color-mix(in_oklab,var(--lu-ink)_4%,transparent)] dark:[--card-band:color-mix(in_oklab,var(--lu-ink)_6.5%,transparent)] [--card-panel:var(--lu-bg-panel)] dark:[--card-panel:color-mix(in_oklab,var(--lu-bg-panel),white_3.5%)]"
+  @composed_base "group/card relative flex min-w-0 flex-col rounded-(--card-r) text-ink [--card-band:color-mix(in_oklab,var(--lu-ink)_4%,transparent)] dark:[--card-band:color-mix(in_oklab,var(--lu-ink)_6.5%,transparent)] [--card-panel:var(--lu-bg-panel)] dark:[--card-panel:color-mix(in_oklab,var(--lu-bg-panel),white_3.5%)] in-data-[surface=nest]:[--card-panel:var(--lu-bg-raised)] in-data-[surface=nest]:dark:[--card-panel:var(--lu-bg-raised)]"
 
   @composed_sizes %{
     "xs" =>
@@ -482,13 +486,14 @@ defmodule LedgerUI.Components.Card do
     "sm" =>
       "[--card-p:14px] [--card-py:12px] [--card-r:12px] [--card-gap:4px] [--card-line:18px] [--card-btn:26px] [--card-fs:14px] [--card-dfs:12.5px] text-[13px]",
     "md" =>
-      "[--card-p:16px] [--card-py:14px] [--card-r:18px] [--card-gap:6px] [--card-line:20px] [--card-btn:30px] [--card-fs:15px] [--card-dfs:13px] text-sm",
+      "[--card-p:16px] [--card-py:14px] [--card-r:18px] in-data-[surface=nest]:[--card-r:16px] [--card-gap:6px] [--card-line:20px] [--card-btn:30px] [--card-fs:15px] [--card-dfs:13px] text-sm",
     "lg" =>
-      "[--card-p:24px] [--card-py:20px] [--card-r:20px] [--card-gap:8px] [--card-line:24px] [--card-btn:30px] [--card-fs:17px] [--card-dfs:14px] text-sm"
+      "[--card-p:24px] [--card-py:20px] [--card-r:20px] in-data-[surface=nest]:[--card-r:16px] [--card-gap:8px] [--card-line:24px] [--card-btn:30px] [--card-fs:17px] [--card-dfs:14px] text-sm"
   }
 
   @composed_variant_classes %{
-    "default" => "border border-line bg-(--card-panel) shadow-xs",
+    "default" =>
+      "border border-line bg-(--card-panel) shadow-xs in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised",
     "muted" => "border border-line bg-(--card-band)",
     "soft" =>
       "border border-[color-mix(in_oklab,var(--lu-ink)_6%,transparent)] bg-[color-mix(in_oklab,var(--card-band)_55%,transparent)]",
@@ -546,7 +551,7 @@ defmodule LedgerUI.Components.Card do
 
   defp tray_classes(a) do
     [
-      "flex min-w-0 flex-col overflow-hidden border border-line bg-panel shadow-xs",
+      "flex min-w-0 flex-col overflow-hidden border border-line bg-panel shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl",
       if(a.shape == "xl", do: "rounded-xl", else: "rounded-[18px]")
     ]
   end
@@ -669,7 +674,7 @@ defmodule LedgerUI.Components.Card do
     <div
       data-part="card-body"
       class={[
-        "relative min-w-0 flex-1 bg-panel",
+        "relative min-w-0 flex-1 bg-panel in-data-[surface=nest]:bg-raised",
         if(@padded, do: "p-4", else: "p-0"),
         @class
       ]}

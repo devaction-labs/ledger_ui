@@ -39,6 +39,17 @@ defmodule LedgerUI.Components.ModalTest do
     assert html =~ ~s(data-lu-open="true")
   end
 
+  test "the card is a nested surface one level below panel (default, corner and page layout)" do
+    for html <- [
+          html(%{}, fn assigns -> ~H|<.modal id="m" title="T">x</.modal>| end),
+          html(%{}, fn assigns -> ~H|<.modal id="m">x</.modal>| end),
+          html(%{}, fn assigns -> ~H|<.modal id="m" layout="page" open title="T">x</.modal>| end)
+        ] do
+      assert html =~ "bg-tray dark:bg-page"
+      refute html =~ "border-line bg-panel shadow"
+    end
+  end
+
   test "size, placement, blur, role and prevent_close" do
     html =
       html(%{}, fn assigns ->

@@ -271,6 +271,7 @@ defmodule LedgerUI.Components.Avatar do
       |> assign(:icon_name, icon || assigns.icon)
       |> assign_dot(dot(assigns))
       |> assign(:alt_s, assigns.alt || assigns.name || "avatar")
+      |> assign(:fallback, assigns.src != nil and fallback?(assigns))
 
     # A new name, picture or slot must not send the classes again. What `mode/1` and the shadow
     # read (the look of the face):
@@ -284,7 +285,8 @@ defmodule LedgerUI.Components.Avatar do
         text: [:initials, :name],
         icon_name: [:variant, :gradient, :kind, :icon],
         dot_attrs: [:status, :status_position, :ping],
-        alt_s: [:alt, :name]
+        alt_s: [:alt, :name],
+        fallback: [:src, :name, :initials, :inner_block]
       )
 
     ~H"""
@@ -293,26 +295,33 @@ defmodule LedgerUI.Components.Avatar do
       data-lu-shadow={@own_shadow && ""}
       class={cx([@classes, !@src && @face_class])}
       style={@style_s}
+      role={@fallback && "img"}
+      aria-label={@fallback && @alt_s}
       {@rest}
     >
-      <img
-        :if={@src}
-        data-part="avatar-image"
-        src={@src}
-        alt={@alt_s}
-        class={["absolute inset-0 size-full rounded-[inherit] object-cover", @face_class]}
-      />
-      <%= if !@src do %>
+      <%= if !@src or @fallback do %>
         <%= if @inner_block != [] do %>
           {render_slot(@inner_block)}
         <% else %>
           <.icon :if={@icon_name} name={@icon_name} size="md" />{if !@icon_name, do: @text}
         <% end %>
       <% end %>
+      <img
+        :if={@src}
+        data-part="avatar-image"
+        src={@src}
+        alt={if @fallback, do: "", else: @alt_s}
+        class={["absolute inset-0 size-full rounded-[inherit] object-cover", @face_class]}
+      />
       <span :if={@dot_attrs} data-part="avatar-status" {@dot_attrs}></span>
     </span>
     """
   end
+
+  # With a picture and something to show in its place (initials or a slot), the face is drawn under the
+  # `<img alt="">` (absolute, on top): a picture that fails paints nothing, so the initials show through.
+  # The wrapper is then the one named `role="img"` (the picture is decorative: one name, not two).
+  defp fallback?(a), do: a.inner_block != [] or text(a) != nil
 
   defp assign_dot(assigns, nil), do: assign(assigns, dot_attrs: nil)
   defp assign_dot(assigns, class), do: assign(assigns, dot_attrs: %{class: class})

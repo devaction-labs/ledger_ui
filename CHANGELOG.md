@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.16.0 — 2026-11-29
+
+### Correções
+
+- **`sidebar`: a escolha de recolher/expandir persiste nos dois sentidos.** `collapsed` passa a ser só o estado inicial de um navegador sem escolha salva; com `persist` (padrão), o valor salvo em `localStorage["ledger-rail"]` (`"1"` ou `"0"`) vence, também para expandir um menu que o servidor renderiza recolhido (`collapsed={true}`). Antes só o `"1"` valia, e só com o servidor expandido. Um patch que não muda `data-lu-collapsed` nunca reverte a escolha; se o servidor muda o valor, ele continua vencendo.
+- **`sidebar_script/1`:** também grava `data-expanded` no `<html>` quando o salvo é `"0"`, e o visual recolhido do `format="aurora"` cede a ele (`not-in-data-[expanded]`), então o primeiro paint segue a escolha nos dois sentidos, sem piscar. O hook remove `data-expanded` ao montar. Sem escolha salva o HTML é o mesmo de antes.
+- **`avatar` com `src` e nome/iniciais:** as iniciais (ou o slot) ficam sob a imagem e a `<img>` passa a `alt=""`, com o nome acessível no `<span role="img" aria-label>`. Uma imagem que falha (URL quebrada) não pinta nada e as iniciais aparecem, em vez do texto alternativo. Sem nome, iniciais ou slot o HTML não muda. Uma imagem PNG com transparência deixa as iniciais aparecerem por baixo.
+
+### Superfície aninhada
+
+- **`drawer`, `sheet` e `modal`:** o quadro (e o corpo, que herda) passa de `bg-panel` para `bg-tray dark:bg-page` (também no `layout="page"`). Um `card`, `panel`, `card_table` ou campo dentro deles (que seguem em `bg-panel`) agora sobe um nível, como na página sobre o `bg-app`, em vez de ficar da mesma cor do contêiner e só separado pela borda (#140). Rodapé padrão (`bg-tray`) e cabeçalho acompanham o corpo; o rodapé do `layout="page"` segue `bg-panel`.
+
+### Abas-pasta (v2)
+
+- **`<.folder_tabs>`:** abas-pasta do canvas "Refino das abas-pasta (v2)". Os tons são calculados na própria aba, relativos ao painel: a 1ª inativa é `color-mix(in oklab, var(--lu-bg-panel), var(--lu-ink) 4%)` (4,5% no escuro), levemente mais clara que as demais, o hover 1,5% (8% no escuro) e da 2ª inativa em diante o tom é translúcido, `color-mix(in oklab, var(--lu-ink) 5%, transparent)` (4% no escuro), então o fundo aparece por trás. Cada aba da 2ª inativa em diante é recortada (`clip-path`) pela curva da aba anterior para a de trás não aparecer.
+- **Curva e preenchimento:** a curva é a original do kit; o preenchimento da aba ativa e da 1ª inativa (opacas) desce 1px abaixo da base para cobrir a emenda com o painel em zoom do navegador. As translúcidas terminam na base, para não deixar uma linha sobre o painel.
+- **Foco e acabamento:** sem sombra e sem contorno. Cada aba tem um segundo `<path>` aberto (topo e curva, sem a base) que só leva o anel de foco (`focus-ring`, 2px), visível apenas em `focus-visible`. Contador redondo de 20px. Tamanhos, sobreposição e API iguais; a aba a partir da 4ª usa o tom 3.
+- **Tokens:** `tab-1`, `tab-2` e `tab-hov` continuam definidos, mas o `folder_tabs` não os usa mais.
+
 ## 0.15.0 — 2026-11-29
 
 ### Contraste AA e foco

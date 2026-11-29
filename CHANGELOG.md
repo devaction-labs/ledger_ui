@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.1 — 2026-11-29
+
+### Correções
+
+- **`sidebar`: só o grupo ativo fica aberto:** quando um grupo contém o item ativo (`current` / `active`), todos os outros grupos colapsáveis começam fechados, mesmo com `open: true`, e o ativo começa aberto; o mesmo vale para itens com `children` (só o ramo ativo). Sem grupo ativo nada muda (`open` / padrão). No cliente, `restoreGroups()` não reabre um grupo/pai não ativo guardado em `persist_groups` quando há um ativo, e ao trocar de rota o grupo que passou a ser ativo abre e os demais fecham (o estado "grudado" do grupo antigo é descartado); abrir outro grupo no clique continua livre. Vale para `sections`, `tree`, `nested`, `rail` e `aurora`.
+
 ## 0.17.0 — 2026-11-29
 
 Inclui a 0.16.2 (`stat_group` elevado dentro de `drawer`/`modal`), que foi marcada (tag) mas não publicada no Hex; a 0.17.0 a substitui.

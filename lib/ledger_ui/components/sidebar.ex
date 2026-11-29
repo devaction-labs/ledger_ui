@@ -91,7 +91,7 @@ defmodule LedgerUI.Components.Sidebar do
   painting the line. Group titles open and close their group (`collapsible: true`; `open` or the
   active item decides the start, except that when a group holds the active item only that group starts
   open: every other collapsible group, and every other item with `children`, starts closed even with
-  `open: true`; with no active group `open` decides alone, and a click still opens any group). `alert: true` draws a red dot (also on the icon when collapsed).
+  `open: true`; with no active group `open` decides alone, and opening a group, by click or keyboard, closes the other open groups of the menu; the same for items with children). `alert: true` draws a red dot (also on the icon when collapsed).
 
   Keys of `brand`: `name`, `subtitle` (or `sub`), `logo` / `src` / `mark`. `search`: `label`, `kbd`,
   `click` (a `%JS{}` or an event name) or `navigate`. `peek` (with `peek_delay`, 300ms): collapsed, a

@@ -178,9 +178,10 @@ defmodule LedgerUI.Components.Stat do
     <div
       data-part="stat"
       class={[
-        "relative flex min-w-0 flex-col gap-1.5 [--d:0s] nth-2:[--d:.15s] nth-3:[--d:.3s] nth-4:[--d:.45s]",
+        "@container/si relative flex min-w-0 flex-col gap-1.5 [--d:0s] nth-2:[--d:.15s] nth-3:[--d:.3s] nth-4:[--d:.45s]",
         "group-data-[lu-card=true]/stats:px-5 group-data-[lu-card=true]/stats:pt-4 group-data-[lu-card=true]/stats:pb-[18px]",
         "border-line not-first:border-l",
+        "@max-[29.9rem]/sg:group-not-data-[lu-variant=tile]/stats:nth-[odd]:border-l-0 @max-[29.9rem]/sg:group-not-data-[lu-variant=tile]/stats:nth-[n+3]:border-t",
         "group-data-[lu-variant=sunken]/stats:border-[color-mix(in_srgb,var(--lu-line-strong)_70%,transparent)]",
         "group-data-[lu-card=false]/stats:px-6 group-data-[lu-card=false]/stats:py-0.5 group-data-[lu-card=false]/stats:first:pl-0",
         "group-data-[lu-variant=tile]/stats:gap-0.5 group-data-[lu-variant=tile]/stats:rounded-md group-data-[lu-variant=tile]/stats:bg-sunken group-data-[lu-variant=tile]/stats:px-3.5! group-data-[lu-variant=tile]/stats:py-3! group-data-[lu-variant=tile]/stats:border-l-0!",
@@ -223,7 +224,7 @@ defmodule LedgerUI.Components.Stat do
           "flex items-baseline gap-[5px] font-display leading-[1.1] font-medium whitespace-nowrap tabular-nums",
           "[animation-delay:var(--d)] group-data-[lu-animated=true]/stats:animate-[lu-st-up_6s_cubic-bezier(.2,.8,.2,1)_infinite]",
           !@sm? &&
-            "text-[32px] tracking-[-.03em]",
+            "text-[32px] tracking-[-.03em] @max-[10.5rem]/si:text-[26px] @max-[8.5rem]/si:text-[21px] @max-[6.5rem]/si:text-[17px]",
           @sm? && "text-lg tracking-[-.02em]",
           @tone == "accent" && "text-accent-content",
           @tone != "accent" && "text-ink"
@@ -373,9 +374,7 @@ defmodule LedgerUI.Components.Stat do
       data-lu-card={to_string(@framed?)}
       data-lu-animated={to_string(@animated)}
       class={[
-        "group/stats grid w-full",
-        !@tile? && "auto-cols-fr grid-flow-col",
-        @tile? && ["gap-2.5", @cols_class],
+        "@container/sg group/stats w-full",
         @framed? && "overflow-hidden rounded-[18px] border",
         @framed? && @variant == "default" &&
           "border-line bg-panel shadow-xs in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:bg-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl",
@@ -384,7 +383,17 @@ defmodule LedgerUI.Components.Stat do
       ]}
       {@rest}
     >
-      {render_slot(@inner_block)}
+      <div
+        data-part="stat-grid"
+        class={[
+          "grid w-full",
+          !@tile? &&
+            "auto-cols-fr grid-flow-col @max-[29.9rem]/sg:auto-cols-auto @max-[29.9rem]/sg:grid-flow-row @max-[29.9rem]/sg:grid-cols-2",
+          @tile? && ["gap-2.5", @cols_class]
+        ]}
+      >
+        {render_slot(@inner_block)}
+      </div>
     </div>
     """
   end

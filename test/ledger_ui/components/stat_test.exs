@@ -293,4 +293,42 @@ defmodule LedgerUI.Components.StatTest do
       assert html =~ "stroke-panel in-data-[surface=nest]:stroke-raised"
     end
   end
+
+  describe "contêiner estreito (#148)" do
+    test "o grupo é um contêiner e quebra em 2 colunas quando estreito" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.stat_group><.stat_item label="a" value="1" /><.stat_item label="b" value="2" /></.stat_group>|
+        )
+
+      assert html =~ "@container/sg"
+      assert html =~ "@max-[29.9rem]/sg:grid-cols-2"
+      assert html =~ "@max-[29.9rem]/sg:grid-flow-row"
+    end
+
+    test "o item é um contêiner e a fonte do valor encolhe com a coluna" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.stat_item label="a" value="R$ 3.120" />|)
+
+      assert html =~ "@container/si"
+      assert html =~ "@max-[10.5rem]/si:text-[26px]"
+      assert html =~ "@max-[8.5rem]/si:text-[21px]"
+      assert html =~ "@max-[6.5rem]/si:text-[17px]"
+      assert html =~ "text-[32px]"
+    end
+
+    test "tile não quebra em 2 colunas" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.stat_group variant="tile" cols={3}><.stat_item label="a" value="1" /></.stat_group>|
+        )
+
+      refute html =~ "@max-[29.9rem]/sg:grid-cols-2"
+      assert html =~ "grid-cols-3"
+    end
+  end
 end

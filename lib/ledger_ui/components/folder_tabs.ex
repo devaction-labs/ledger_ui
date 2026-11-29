@@ -3,7 +3,8 @@ defmodule LedgerUI.Components.FolderTabs do
   Folder tabs (Aurora): every tab is an SVG shaped like a folder tab (rounded top, the right side
   sloping down in a curve), overlapping the next one. The active tab takes the colour of the panel
   and merges with it (the panel loses its top-left corner); the inactive ones are solid colours that
-  fade (`tab-1` for the first inactive, `tab-2` for the next ones, `tab-hov` on hover).
+  fade (three tones for the first, the second and the next inactive tabs, and a lighter one on hover,
+  all `color-mix` of `bg-panel` and `tab-base` evaluated where the tab is drawn).
 
       <.folder_tabs id="painel" active={@tab} size="md" max={3} on_change="tab">
         <:tab id="geral" label="Visão geral" count={12} icon="map" />
@@ -42,7 +43,7 @@ defmodule LedgerUI.Components.FolderTabs do
   event is dispatched as in `tabs/1`.
 
   Parts: `folder-tabs`, `folder-tabs-list`, `folder-tab`, `folder-tab-count`, `folder-tabs-more`,
-  `folder-tabs-panel`. The colours are the tokens `tab-1`, `tab-2`, `tab-hov` and `bg-panel`.
+  `folder-tabs-panel`. The colours are the tokens `bg-panel`, `tab-base`, `tab-edge`, `tab-hi` and `tab-shade`.
   """
   use LedgerUI.Component
   @ledger_ui_event_guard true
@@ -53,9 +54,11 @@ defmodule LedgerUI.Components.FolderTabs do
 
   # the tab outline, per size (viewBox == the box of the tab)
   @paths %{
-    "md" => "M0 54 L0 18 Q0 0 18 0 L200 0 C218 0 224 5 231 16 L250 45 C256 52 261 54 270 54 Z",
-    "sm" => "M0 44 L0 18 Q0 0 18 0 L150 0 C168 0 174 5 181 16 L200 35 C206 42 211 44 220 44 Z"
+    "md" => "M0 54 L0 18 Q0 0 18 0 L192 0 C231 0 232.6 54 270 54 Z",
+    "sm" => "M0 44 L0 14 Q0 0 14 0 L156 0 C188 0 189.3 44 220 44 Z"
   }
+  # the same outline without the closing base (`Z`): the 1px edge and the focus ring are drawn on it
+  @edges Map.new(@paths, fn {k, d} -> {k, String.replace_suffix(d, " Z", "")} end)
   @boxes %{"md" => "0 0 270 54", "sm" => "0 0 220 44"}
 
   @tab_dims %{
@@ -69,11 +72,26 @@ defmodule LedgerUI.Components.FolderTabs do
               "text-muted no-underline z-(--z) not-data-[state=on]:hover:text-ink-2 data-[state=on]:z-10 data-[state=on]:text-ink " <>
               "focus-visible:outline-none"
 
-  @path "stroke-transparent stroke-2 group-focus-visible/ft:stroke-focus-ring " <>
-          "group-data-[state=on]/ft:fill-panel group-[:not([data-state=on]):hover]/ft:fill-tab-hov"
-  @tone %{1 => "fill-tab-1", 2 => "fill-tab-2"}
+  # The tones are mixed where the tab is drawn (not frozen at :root): an app that overrides
+  # `--lu-bg-panel` on a container still gets the right order. The classes are literal (Tailwind
+  # scans the source); light percentages, with the `dark:` ones.
+  @path "[filter:drop-shadow(3px_0_4px_var(--lu-tab-shade))] group-data-[state=on]/ft:[filter:drop-shadow(3px_0_5px_var(--lu-tab-shade))] " <>
+          "group-data-[state=on]/ft:fill-panel"
+  @tone %{
+    1 =>
+      "fill-[color-mix(in_oklab,var(--lu-bg-panel)_55%,var(--lu-tab-base))] dark:fill-[color-mix(in_oklab,var(--lu-bg-panel)_66%,var(--lu-tab-base))]",
+    2 =>
+      "fill-[color-mix(in_oklab,var(--lu-bg-panel)_28%,var(--lu-tab-base))] dark:fill-[color-mix(in_oklab,var(--lu-bg-panel)_40%,var(--lu-tab-base))]",
+    3 =>
+      "fill-[color-mix(in_oklab,var(--lu-bg-panel)_12%,var(--lu-tab-base))] dark:fill-[color-mix(in_oklab,var(--lu-bg-panel)_20%,var(--lu-tab-base))]"
+  }
+  @hover "group-[:not([data-state=on]):hover]/ft:fill-[color-mix(in_oklab,var(--lu-bg-panel)_82%,var(--lu-tab-base))] dark:group-[:not([data-state=on]):hover]/ft:fill-[color-mix(in_oklab,var(--lu-bg-panel)_86%,var(--lu-tab-base))]"
 
-  @count "ml-0.5 inline-grid h-5 min-w-5 place-items-center rounded-[7px] bg-sunken px-1.5 text-[11.5px] font-medium text-ink-2 " <>
+  # the open outline (edge + focus ring); the ring wins over the active edge (`!`)
+  @edge "fill-none stroke-tab-edge stroke-1 group-data-[state=on]/ft:stroke-tab-hi " <>
+          "group-focus-visible/ft:stroke-2 group-focus-visible/ft:stroke-focus-ring!"
+
+  @count "ml-0.5 inline-grid h-5 min-w-5 place-items-center rounded-[10px] bg-[color-mix(in_oklab,var(--lu-ink)_7%,transparent)] px-1.5 text-[11.5px] font-medium text-ink-2 " <>
            "group-data-[state=on]/ft:bg-ink group-data-[state=on]/ft:text-panel"
 
   attr :id, :string, required: true
@@ -133,6 +151,7 @@ defmodule LedgerUI.Components.FolderTabs do
       |> assign(:overflow, view.overflow)
       |> assign(:more_gap, @more_gap[assigns.size])
       |> assign(:path_d, @paths[assigns.size])
+      |> assign(:edge_d, @edges[assigns.size])
       |> assign(:box, @boxes[assigns.size])
       |> assign(:active_id, view.active)
       |> assign(:panel_id, assigns.id <> "-panel")
@@ -144,6 +163,7 @@ defmodule LedgerUI.Components.FolderTabs do
         overflow: [:tab, :active, :max, :id, :on_change, :target],
         more_gap: [:size],
         path_d: [:size],
+        edge_d: [:size],
         box: [:size],
         active_id: [:tab, :active, :max],
         panel_id: [:id]
@@ -174,7 +194,13 @@ defmodule LedgerUI.Components.FolderTabs do
               {t.link_rest}
               {t.attrs}
             >
-              <.shape box={@box} d={@path_d} class={t.path_class} />
+              <.shape
+                box={@box}
+                d={@path_d}
+                edge_d={@edge_d}
+                class={t.path_class}
+                edge_class={t.edge_class}
+              />
               <.label_inner t={t} />
             </a>
             <button
@@ -192,7 +218,13 @@ defmodule LedgerUI.Components.FolderTabs do
               tabindex={if(t.on?, do: "0", else: "-1")}
               {t.attrs}
             >
-              <.shape box={@box} d={@path_d} class={t.path_class} />
+              <.shape
+                box={@box}
+                d={@path_d}
+                edge_d={@edge_d}
+                class={t.path_class}
+                edge_class={t.edge_class}
+              />
               <.label_inner t={t} />
             </button>
           <% end %>
@@ -250,7 +282,7 @@ defmodule LedgerUI.Components.FolderTabs do
       |> Enum.with_index()
       |> Enum.map_reduce(0, fn {t, i}, inactive ->
         on? = t.id == active
-        tone = if on?, do: nil, else: if(inactive == 0, do: 1, else: 2)
+        tone = if on?, do: nil, else: min(inactive + 1, 3)
         {visible_tab(t, a, on?, tone, max(n - i, 1)), if(on?, do: inactive, else: inactive + 1)}
       end)
 
@@ -283,7 +315,8 @@ defmodule LedgerUI.Components.FolderTabs do
       on?: on?,
       class: [@tab_base, @tab_dims[a.size]],
       style: "--z:#{z}",
-      path_class: [@path, @tone[tone]],
+      path_class: [@path, tone && [@tone[tone], @hover]],
+      edge_class: @edge,
       label_class: ["truncate", @label_max[a.size]],
       count_class: @count,
       label: t.label,
@@ -311,17 +344,20 @@ defmodule LedgerUI.Components.FolderTabs do
 
   attr :box, :string, required: true
   attr :d, :string, required: true
-  attr :class, :string, required: true
+  attr :edge_d, :string, required: true
+  attr :class, :any, required: true
+  attr :edge_class, :string, required: true
 
   defp shape(assigns) do
     ~H"""
     <svg
-      class="pointer-events-none absolute inset-0 size-full overflow-visible"
+      class="pointer-events-none absolute inset-0 size-full overflow-visible [clip-path:inset(-12px_-24px_0_-12px)]"
       viewBox={@box}
       aria-hidden="true"
       focusable="false"
     >
       <path d={@d} class={@class} />
+      <path d={@edge_d} class={@edge_class} />
     </svg>
     """
   end

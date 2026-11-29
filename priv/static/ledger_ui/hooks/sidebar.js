@@ -4,8 +4,10 @@
 // Anything with data-rail-toggle="<id of the menu>" collapses it from anywhere.
 // The burger button is created here (as before) with the utilities the component sends in `data-lu-burger-class`;
 // the framed menu renders its own (`data-lu-sb-burger` already in the markup).
+// The saved choice (localStorage "ledger-rail", `persist`) wins over `collapsed` in both directions; `collapsed` is the
+// start of a browser with no saved choice.
 // `format="aurora"` (data-lu-format): the state also goes to `data-collapsed` of <html> (the pre-paint script of
-// `sidebar_script/1` writes it first), a pointer resting on the collapsed menu opens it over the page (`peek`),
+// `sidebar_script/1` writes it first, or `data-expanded` for a saved "expanded"), a pointer resting on the collapsed menu opens it over the page (`peek`),
 // an item with children opens a floating submenu on hover or focus, and the arrows move between the items.
 // Everything it listens to is on the menu element; the only listeners outside it are the two of every format.
 import {stickAttr} from "../lib/keep.js"
@@ -29,9 +31,11 @@ export default {
     this.serverCollapsed = attr("collapsed") === "true"
     this.persist = attr("persist") !== "false"
     this.collapsed = this.serverCollapsed
-    if (!this.serverCollapsed && this.persist) {
+    // `collapsed` is the start of a browser with no saved choice; a saved "1" / "0" wins in both directions
+    if (this.persist) {
       const saved = read(RAIL_KEY)
       if (saved === "1") this.collapsed = true
+      else if (saved === "0") this.collapsed = false
     }
     this.groupsKey = attr("groups") === "true" ? `ledger-sidebar-groups:${el.id}` : null
     this.groupState = this.groupsKey ? JSON.parse(read(this.groupsKey) || "{}") : {}
@@ -82,6 +86,8 @@ export default {
   updated() {
     this.ensureBurger()
     const now = this.el.getAttribute("data-lu-collapsed") === "true"
+    // only a change of the server value wins over the person's choice (an app that drives it); a patch that
+    // leaves `data-lu-collapsed` as it was keeps what the person chose
     if (now !== this.serverCollapsed) { this.serverCollapsed = now; this.collapsed = now }
     this.restoreGroups()
     this.apply()
@@ -232,6 +238,7 @@ export default {
     this.clearTimer("peek")
     this.closeMenu()
     document.documentElement.removeAttribute("data-collapsed")
+    document.documentElement.removeAttribute("data-expanded")
   },
   clearTimer(name) {
     if (this.timers && this.timers[name]) clearTimeout(this.timers[name])
@@ -261,6 +268,8 @@ export default {
     const root = document.documentElement
     if (visual) root.setAttribute("data-collapsed", "")
     else root.removeAttribute("data-collapsed")
+    // the hook owns the state now: the pre-paint "expanded" mark of the script is no longer needed
+    root.removeAttribute("data-expanded")
     stickAttr(this, this.el, "data-peek", this.peeking ? "" : null)
     for (const a of this.el.querySelectorAll("[data-lu-au-item]:not([aria-describedby])")) {
       const lab = a.querySelector("[data-lu-au-label]")

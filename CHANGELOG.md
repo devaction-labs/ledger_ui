@@ -1,5 +1,13 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **`sidebar`: a escolha de recolher/expandir persiste nos dois sentidos.** `collapsed` passa a ser só o estado inicial de um navegador sem escolha salva; com `persist` (padrão), o valor salvo em `localStorage["ledger-rail"]` (`"1"` ou `"0"`) vence, também para expandir um menu que o servidor renderiza recolhido (`collapsed={true}`). Antes só o `"1"` valia, e só com o servidor expandido. Um patch que não muda `data-lu-collapsed` nunca reverte a escolha; se o servidor muda o valor, ele continua vencendo.
+- **`sidebar_script/1`:** também grava `data-expanded` no `<html>` quando o salvo é `"0"`, e o visual recolhido do `format="aurora"` cede a ele (`not-in-data-[expanded]`), então o primeiro paint segue a escolha nos dois sentidos, sem piscar. O hook remove `data-expanded` ao montar. Sem escolha salva o HTML é o mesmo de antes.
+- **`avatar` com `src` e nome/iniciais:** as iniciais (ou o slot) ficam sob a imagem e a `<img>` passa a `alt=""`, com o nome acessível no `<span role="img" aria-label>`. Uma imagem que falha (URL quebrada) não pinta nada e as iniciais aparecem, em vez do texto alternativo. Sem nome, iniciais ou slot o HTML não muda. Uma imagem PNG com transparência deixa as iniciais aparecerem por baixo.
+
 ## 0.15.0 — 2026-11-29
 
 ### Contraste AA e foco

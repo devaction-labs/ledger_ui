@@ -95,9 +95,9 @@ defmodule LedgerUI.Components.Sidebar do
   inside a submenu); Right opens a group, a parent or the submenu; Left closes it (or goes back to
   the parent).
 
-  The state is applied before the first paint by the `data-collapsed` attribute of `<html>`, written
-  by `sidebar_script/1` in the `<head>` (like `theme_script/1`); without it the menu draws expanded
-  until the hook mounts. It is for `md` and up (below it the menu is the top bar with a hamburger).
+  The saved choice is applied before the first paint by the `data-collapsed` (saved collapsed) or
+  `data-expanded` (saved expanded) attribute of `<html>`, written by `sidebar_script/1` in the `<head>`
+  (like `theme_script/1`); without it the menu draws as `collapsed` says until the hook mounts. It is for `md` and up (below it the menu is the top bar with a hamburger).
   `active_link` does not work with this format (it raises, as with `rail`).
 
   ## Configuration
@@ -116,7 +116,8 @@ defmodule LedgerUI.Components.Sidebar do
 
   Styled only with utilities: the menu is the `group/side` of its parts, which read `data-collapsed`.
   Every format collapses to icons (tooltips with the label, counts turn into dots) with the
-  `LedgerUI.Sidebar` hook: `collapsed` is the start, `on_collapse` is pushed with
+  `LedgerUI.Sidebar` hook: `collapsed` is the start of a browser with no saved choice (with `persist`, a
+  saved choice wins in both directions), `on_collapse` is pushed with
   `%{"id" => id, "collapsed" => boolean}`, the choice is kept in `localStorage["ledger-rail"]`
   (`persist`), `rail_toggle/1` collapses it from anywhere and so does Ctrl/Cmd + `shortcut`.
   Below 768px the menu is a top bar with a hamburger.
@@ -243,7 +244,11 @@ defmodule LedgerUI.Components.Sidebar do
       "Marks the active item on the client (`LedgerUI.ActiveLink`) from the `match_path` of each item (or `<:item match_path>`), so the menu is not sent again when the route changes. Not for the `rail` format; the items of a `footer` group are left out."
 
   attr :persist_groups, :boolean, default: false
-  attr :collapsed, :boolean, default: false
+
+  attr :collapsed, :boolean,
+    default: false,
+    doc:
+      "The initial state, for a browser with no saved choice. With `persist`, what the person chose (collapsed or expanded) wins on the next visit; a change of this value by the server still wins."
 
   attr :search, :map,
     default: nil,
@@ -264,7 +269,10 @@ defmodule LedgerUI.Components.Sidebar do
     doc:
       "The width of the collapsed menu in px (default 60). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS."
 
-  attr :persist, :boolean, default: true
+  attr :persist, :boolean,
+    default: true,
+    doc:
+      "Keeps the person's choice in `localStorage[\"ledger-rail\"]` and applies it on load, in both directions, over `collapsed`. `false`: `collapsed` always decides (and `sidebar_script/1` must not be used)."
 
   attr :on_collapse, :string,
     default: nil,
@@ -541,7 +549,7 @@ defmodule LedgerUI.Components.Sidebar do
     cx([
       @root,
       "relative h-full w-[248px] flex-col transition-[width,padding] duration-200 ease-out",
-      "data-[collapsed]:w-16 data-[collapsed]:px-[5px] in-data-[collapsed]:w-16 in-data-[collapsed]:px-[5px] data-[peek]:w-16",
+      "data-[collapsed]:not-in-data-[expanded]:w-16 data-[collapsed]:not-in-data-[expanded]:px-[5px] in-data-[collapsed]:not-in-data-[expanded]:w-16 in-data-[collapsed]:not-in-data-[expanded]:px-[5px] data-[peek]:w-16",
       class
     ])
   end
@@ -783,10 +791,10 @@ defmodule LedgerUI.Components.Sidebar do
   @au_card "flex flex-col gap-1 rounded-[18px] border border-white/85 bg-panel/50 p-1.5 shadow-xs backdrop-blur-[14px] dark:border-white/7"
   # The column of the icons. The menu has 5px of padding more when collapsed, so the items give 5px
   # back: an icon is in the same place in both states, and while the 200ms go by (the same curve).
-  @au_col "pl-[15px] in-data-[collapsed]:pl-2.5"
+  @au_col "pl-[15px] in-data-[collapsed]:not-in-data-[expanded]:pl-2.5"
   # What leaves in the first half of the change (100ms) and comes back in the second.
-  @au_fade "transition-opacity duration-100 delay-100 in-data-[collapsed]:opacity-0 in-data-[collapsed]:delay-0"
-  @au_item "relative flex h-10 w-full flex-none cursor-pointer items-center gap-3 overflow-hidden rounded-md pr-2.5 text-left text-[14px] font-medium no-underline outline-none transition-[padding,background-color,color] duration-200 in-data-[collapsed]:pr-0 focus-visible:shadow-focus-inset [&_svg:not([data-caret])]:size-5 [&_svg:not([data-caret])]:flex-none"
+  @au_fade "transition-opacity duration-100 delay-100 in-data-[collapsed]:not-in-data-[expanded]:opacity-0 in-data-[collapsed]:not-in-data-[expanded]:delay-0"
+  @au_item "relative flex h-10 w-full flex-none cursor-pointer items-center gap-3 overflow-hidden rounded-md pr-2.5 text-left text-[14px] font-medium no-underline outline-none transition-[padding,background-color,color] duration-200 in-data-[collapsed]:not-in-data-[expanded]:pr-0 focus-visible:shadow-focus-inset [&_svg:not([data-caret])]:size-5 [&_svg:not([data-caret])]:flex-none"
   @au_on "bg-panel text-ink shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-xs)]"
   @au_off "bg-transparent text-ink-2 hover:bg-hover hover:text-ink"
   @au_child "relative flex h-[34px] w-full items-center rounded-md pr-2.5 pl-[47px] text-left text-[13.5px] no-underline outline-none transition-colors before:absolute before:-inset-y-0.5 before:left-6 before:w-[1.5px] before:content-[''] focus-visible:shadow-focus-inset"
@@ -906,7 +914,7 @@ defmodule LedgerUI.Components.Sidebar do
       <div data-part="sidebar-aurora-top" class={au_card()}>
         <div
           data-part="sidebar-aurora-head"
-          class="flex min-w-0 items-center pl-[5px] in-data-[collapsed]:flex-col in-data-[collapsed]:items-start in-data-[collapsed]:pl-0"
+          class="flex min-w-0 items-center pl-[5px] in-data-[collapsed]:not-in-data-[expanded]:flex-col in-data-[collapsed]:not-in-data-[expanded]:items-start in-data-[collapsed]:not-in-data-[expanded]:pl-0"
         >
           <div :if={@brand_mark != []} data-part="sidebar-aurora-brand" class="min-w-0 flex-1">
             {render_slot(@brand_mark)}
@@ -940,7 +948,7 @@ defmodule LedgerUI.Components.Sidebar do
             <span
               data-part="sidebar-aurora-brand-text"
               class={[
-                "ml-2 flex min-w-0 flex-1 flex-col transition-[opacity,display] transition-discrete duration-100 in-data-[collapsed]:hidden in-data-[collapsed]:opacity-0 starting:opacity-0"
+                "ml-2 flex min-w-0 flex-1 flex-col transition-[opacity,display] transition-discrete duration-100 in-data-[collapsed]:not-in-data-[expanded]:hidden in-data-[collapsed]:not-in-data-[expanded]:opacity-0 starting:opacity-0"
               ]}
             >
               <b
@@ -961,7 +969,7 @@ defmodule LedgerUI.Components.Sidebar do
             data-lu-sb-toggle
             aria-label={@collapse_label}
             aria-keyshortcuts="Control+B Meta+B"
-            class="mr-0.5 grid size-10 flex-none cursor-pointer place-items-center rounded-md text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-inset in-data-[collapsed]:mr-0 [&_svg]:size-[18px]"
+            class="mr-0.5 grid size-10 flex-none cursor-pointer place-items-center rounded-md text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-inset in-data-[collapsed]:not-in-data-[expanded]:mr-0 [&_svg]:size-[18px]"
           >
             <.icon name="sidebar" />
           </button>
@@ -973,7 +981,7 @@ defmodule LedgerUI.Components.Sidebar do
           phx-click={@search_click}
           data-lu-au-nav
           aria-label={@search[:label]}
-          class="flex h-10 w-full cursor-pointer items-center gap-3 overflow-hidden rounded-md bg-panel pr-2 pl-[15px] text-left text-[13.5px] text-muted shadow-[0_0_0_1px_var(--lu-line)] outline-none transition-[padding,background-color,box-shadow] duration-200 in-data-[collapsed]:bg-transparent in-data-[collapsed]:pl-2.5 in-data-[collapsed]:pr-0 in-data-[collapsed]:shadow-none hover:text-ink focus-visible:shadow-focus-inset [&_svg]:size-5 [&_svg]:flex-none"
+          class="flex h-10 w-full cursor-pointer items-center gap-3 overflow-hidden rounded-md bg-panel pr-2 pl-[15px] text-left text-[13.5px] text-muted shadow-[0_0_0_1px_var(--lu-line)] outline-none transition-[padding,background-color,box-shadow] duration-200 in-data-[collapsed]:not-in-data-[expanded]:bg-transparent in-data-[collapsed]:not-in-data-[expanded]:pl-2.5 in-data-[collapsed]:not-in-data-[expanded]:pr-0 in-data-[collapsed]:not-in-data-[expanded]:shadow-none hover:text-ink focus-visible:shadow-focus-inset [&_svg]:size-5 [&_svg]:flex-none"
         >
           <.icon name="search" />
           <span class={["min-w-0 flex-1 truncate", au_fade()]}>{@search[:label]}</span>
@@ -1079,7 +1087,7 @@ defmodule LedgerUI.Components.Sidebar do
           aria-controls={@body_id}
           class={[
             "group/exp mt-1.5 flex h-7 w-full flex-none cursor-pointer items-center gap-1 overflow-hidden rounded-md pr-2.5 pl-[15px] text-left text-[12px] font-medium text-muted outline-none transition-[height,opacity,padding,margin,visibility] duration-200 hover:text-ink focus-visible:shadow-focus-inset",
-            "in-data-[collapsed]:invisible in-data-[collapsed]:mt-0 in-data-[collapsed]:h-0 in-data-[collapsed]:opacity-0"
+            "in-data-[collapsed]:not-in-data-[expanded]:invisible in-data-[collapsed]:not-in-data-[expanded]:mt-0 in-data-[collapsed]:not-in-data-[expanded]:h-0 in-data-[collapsed]:not-in-data-[expanded]:opacity-0"
           ]}
         >
           <span class="min-w-0 flex-1 truncate">{h.label}</span>
@@ -1093,7 +1101,7 @@ defmodule LedgerUI.Components.Sidebar do
         <div
           :if={!h.collapsible}
           data-part="sidebar-group-heading"
-          class="mt-1.5 flex h-7 flex-none items-center overflow-hidden pr-2.5 pl-[15px] text-[12px] font-medium text-muted transition-[height,opacity,margin,visibility] duration-200 in-data-[collapsed]:invisible in-data-[collapsed]:mt-0 in-data-[collapsed]:h-0 in-data-[collapsed]:opacity-0"
+          class="mt-1.5 flex h-7 flex-none items-center overflow-hidden pr-2.5 pl-[15px] text-[12px] font-medium text-muted transition-[height,opacity,margin,visibility] duration-200 in-data-[collapsed]:not-in-data-[expanded]:invisible in-data-[collapsed]:not-in-data-[expanded]:mt-0 in-data-[collapsed]:not-in-data-[expanded]:h-0 in-data-[collapsed]:not-in-data-[expanded]:opacity-0"
         >
           <span class="truncate">{h.label}</span>
         </div>
@@ -1102,7 +1110,7 @@ defmodule LedgerUI.Components.Sidebar do
         id={@body_id}
         data-lu-au-body
         data-closed={@closed && ""}
-        class="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-200 not-in-data-[collapsed]:data-[closed]:invisible not-in-data-[collapsed]:data-[closed]:grid-rows-[0fr]"
+        class="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-200 not-in-data-[collapsed]:data-[closed]:invisible not-in-data-[collapsed]:data-[closed]:grid-rows-[0fr] in-data-[expanded]:data-[closed]:invisible in-data-[expanded]:data-[closed]:grid-rows-[0fr]"
       >
         <div class="min-h-0 overflow-hidden">
           <div data-part="sidebar-group-items" class="flex flex-col gap-1">
@@ -1179,7 +1187,7 @@ defmodule LedgerUI.Components.Sidebar do
         id={@item.kids_id}
         data-lu-au-body
         data-closed={!@open && ""}
-        class="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-200 in-data-[collapsed]:invisible in-data-[collapsed]:grid-rows-[0fr] data-[closed]:invisible data-[closed]:grid-rows-[0fr]"
+        class="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-200 in-data-[collapsed]:not-in-data-[expanded]:invisible in-data-[collapsed]:not-in-data-[expanded]:grid-rows-[0fr] data-[closed]:invisible data-[closed]:grid-rows-[0fr]"
       >
         <div class="min-h-0 overflow-hidden">
           <div data-part="sidebar-item-children" class="flex flex-col gap-1">
@@ -1259,7 +1267,7 @@ defmodule LedgerUI.Components.Sidebar do
       data-part="sidebar-aurora-alert"
       role={is_binary(@item[:badge]) && "img"}
       aria-label={is_binary(@item[:badge]) && @item[:badge]}
-      class="size-[7px] flex-none rounded-full bg-neg ring-2 ring-panel in-data-[collapsed]:absolute in-data-[collapsed]:top-2 in-data-[collapsed]:right-2"
+      class="size-[7px] flex-none rounded-full bg-neg ring-2 ring-panel in-data-[collapsed]:not-in-data-[expanded]:absolute in-data-[collapsed]:not-in-data-[expanded]:top-2 in-data-[collapsed]:not-in-data-[expanded]:right-2"
     ></span>
     """
   end
@@ -1353,7 +1361,7 @@ defmodule LedgerUI.Components.Sidebar do
           tabindex={@user[:menu] && "0"}
           phx-click={@user[:menu] && JS.toggle_attribute({"hidden", "hidden"}, to: "##{@id}-user")}
           class={[
-            "flex h-10 w-full items-center gap-3 overflow-hidden rounded-md pr-2 pl-[9px] outline-none transition-[padding] duration-200 in-data-[collapsed]:pl-1 focus-visible:shadow-focus-inset",
+            "flex h-10 w-full items-center gap-3 overflow-hidden rounded-md pr-2 pl-[9px] outline-none transition-[padding] duration-200 in-data-[collapsed]:not-in-data-[expanded]:pl-1 focus-visible:shadow-focus-inset",
             @user[:menu] && "cursor-pointer"
           ]}
         >
@@ -1397,10 +1405,12 @@ defmodule LedgerUI.Components.Sidebar do
   end
 
   @doc """
-  The inline script that applies the collapsed state of `format="aurora"` before the first paint: it
-  puts `data-collapsed` on `<html>` when the browser kept the menu collapsed (the same
-  `localStorage["ledger-rail"]` the `LedgerUI.Sidebar` hook writes), so the menu is drawn at 64px from
-  the first frame and does not flash 248px and shrink. Put it in the `<head>`, next to
+  The inline script that applies the saved choice of `format="aurora"` before the first paint, in both
+  directions (the same `localStorage["ledger-rail"]` the `LedgerUI.Sidebar` hook writes): `"1"` puts
+  `data-collapsed` on `<html>` (the menu is drawn at 64px from the first frame, no flash of 248px
+  that shrinks) and `"0"` puts `data-expanded` (the collapsed look of the menu yields to it, so a menu
+  rendered with `collapsed={true}` does not flash 64px and grow). With nothing saved it does nothing:
+  `collapsed` is the start. The hook removes `data-expanded` when it mounts and takes over. Put it in the `<head>`, next to
   `theme_script/1`:
 
       <head>
@@ -1428,7 +1438,7 @@ defmodule LedgerUI.Components.Sidebar do
 
   @doc false
   def sidebar_script_body do
-    ~S|(function(){try{if(localStorage.getItem("ledger-rail")==="1")document.documentElement.setAttribute("data-collapsed","")}catch(e){}})();|
+    ~S|(function(){try{var v=localStorage.getItem("ledger-rail"),r=document.documentElement;if(v==="1")r.setAttribute("data-collapsed","");else if(v==="0")r.setAttribute("data-expanded","")}catch(e){}})();|
   end
 
   ## Pieces

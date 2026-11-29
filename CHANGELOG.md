@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### Correções
+
+- **`sidebar`: a escolha de recolher/expandir persiste nos dois sentidos.** `collapsed` passa a ser só o estado inicial de um navegador sem escolha salva; com `persist` (padrão), o valor salvo em `localStorage["ledger-rail"]` (`"1"` ou `"0"`) vence, também para expandir um menu que o servidor renderiza recolhido (`collapsed={true}`). Antes só o `"1"` valia, e só com o servidor expandido. Um patch que não muda `data-lu-collapsed` nunca reverte a escolha; se o servidor muda o valor, ele continua vencendo.
+- **`sidebar_script/1`:** também grava `data-expanded` no `<html>` quando o salvo é `"0"`, e o visual recolhido do `format="aurora"` cede a ele (`not-in-data-[expanded]`), então o primeiro paint segue a escolha nos dois sentidos, sem piscar. O hook remove `data-expanded` ao montar. Sem escolha salva o HTML é o mesmo de antes.
+- **`avatar` com `src` e nome/iniciais:** as iniciais (ou o slot) ficam sob a imagem e a `<img>` passa a `alt=""`, com o nome acessível no `<span role="img" aria-label>`. Uma imagem que falha (URL quebrada) não pinta nada e as iniciais aparecem, em vez do texto alternativo. Sem nome, iniciais ou slot o HTML não muda. Uma imagem PNG com transparência deixa as iniciais aparecerem por baixo.
+
+### Superfície aninhada
+
+- **`drawer`, `sheet` e `modal`:** o quadro (e o corpo, que herda) passa de `bg-panel` para `bg-tray dark:bg-page` (também no `layout="page"`). Um `card`, `panel`, `card_table` ou campo dentro deles (que seguem em `bg-panel`) agora sobe um nível, como na página sobre o `bg-app`, em vez de ficar da mesma cor do contêiner e só separado pela borda (#140). Rodapé padrão (`bg-tray`) e cabeçalho acompanham o corpo; o rodapé do `layout="page"` segue `bg-panel`.
+
 ### Abas-pasta (v2)
 
 - **`<.folder_tabs>`:** tons relativos, curva em S, contorno e sombra do canvas "Refino das abas-pasta (v2)". As abas inativas são `color-mix(in oklab, var(--lu-bg-panel) N%, var(--lu-tab-base))` (1ª inativa 55% claro / 66% escuro, 2ª 28% / 40%, da 3ª em diante 12% / 20%, hover 82% / 86%), calculado na própria aba: se o app sobrescreve `--lu-bg-panel` num container, a ordem dos tons se mantém. Novos tokens `tab-base`, `tab-edge`, `tab-hi` e `tab-shade` (utilitários `fill-`, `stroke-` e `bg-tab-*`); `tab-1`, `tab-2` e `tab-hov` continuam definidos, mas o `folder_tabs` não os usa mais. `classic` e `crepusculo` ganham `tab-base` próprio e deixam de usar tray/sunken nas abas.

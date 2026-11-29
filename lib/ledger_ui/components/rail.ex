@@ -25,7 +25,7 @@ defmodule LedgerUI.Components.Rail do
 
   ## Look
 
-  Three floating groups (top, navigation, bottom) of glass (panel at 50% + blur), 1px light border,
+  Three floating groups (top, navigation, bottom) of glass (`bg-glass` + blur), 1px light border,
   radius 18, padding 6. `variant="compact"` is 64px wide (icons); `"expanded"` is 232px with the label
   and the `count`. An item is 40x40, radius 12, icon 20px; the active one is the panel surface with a
   line ring; `alert` draws a 7px red dot with a ring; `disabled` is dimmed (`opacity-35`), not
@@ -60,9 +60,9 @@ defmodule LedgerUI.Components.Rail do
   alias LedgerUI.Components.Popover
   alias LedgerUI.Components.ThemeSwitch
 
-  @root "relative flex h-full flex-col justify-between max-md:fixed max-md:inset-x-3.5 max-md:bottom-3.5 max-md:z-40 max-md:h-16 max-md:w-auto max-md:flex-row max-md:items-center max-md:justify-around max-md:rounded-xl max-md:border max-md:border-white/85 max-md:bg-panel/50 max-md:px-2 max-md:shadow-xs max-md:backdrop-blur-[14px] dark:max-md:border-white/7"
+  @root "relative flex h-full flex-col justify-between max-md:fixed max-md:inset-x-3.5 max-md:bottom-3.5 max-md:z-40 max-md:h-16 max-md:w-auto max-md:flex-row max-md:items-center max-md:justify-around max-md:rounded-xl max-md:border max-md:border-glass-line max-md:bg-glass max-md:px-2 max-md:shadow-xs max-md:backdrop-blur-[14px]"
   @width %{"compact" => "w-16 items-center", "expanded" => "w-[232px] items-stretch"}
-  @group "flex flex-col gap-1 border border-white/85 bg-panel/50 p-1.5 shadow-xs backdrop-blur-[14px] max-md:contents dark:border-white/7"
+  @group "flex flex-col gap-1 border border-glass-line bg-glass p-1.5 shadow-xs backdrop-blur-[14px] max-md:contents"
   # 27px = half the width of a compact group (a capsule); a fixed radius keeps the expanded one a stadium, not an ellipse
   @group_shape %{"rounded" => "rounded-[18px]", "pill" => "rounded-[27px]"}
   @stack "flex flex-col max-md:contents"

@@ -55,6 +55,7 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       |> Map.put_new(:persist, true)
       |> Map.put_new(:shortcut, "b")
       |> Map.put_new(:class, nil)
+      |> Map.put_new(:collapsed_width, nil)
 
     ~H"""
     <.sidebar
@@ -67,6 +68,7 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       persist={@persist}
       shortcut={@shortcut}
       class={@class}
+      collapsed_width={@collapsed_width}
       persist_groups
       on_collapse="saved"
       brand={%{name: "Orbit Cloud", subtitle: "orbit.startkit.app", logo: "O"}}
@@ -86,11 +88,31 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       assert html =~ ~s(<aside id="nav")
       assert html =~ ~s(phx-hook="LedgerUI.Sidebar")
       assert html =~ ~s(data-lu-format="aurora")
-      assert html =~ "w-[248px]"
-      assert html =~ "data-[collapsed]:not-in-data-[expanded]:w-16"
-      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-16"
+      assert html =~ "w-(--lu-sidebar-open-w,248px)"
+      assert html =~ "data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px)"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px)"
       assert html =~ ~s(data-lu-collapsed="false")
       refute html =~ ~s( data-collapsed)
+    end
+
+    test "the widths follow --lu-rail-collapsed (64px default) and --lu-sidebar-open-w (248px default)" do
+      html = render_aurora()
+      assert html =~ "data-[peek]:w-(--lu-rail-collapsed,64px)"
+      # 64 -> 5px of padding; 76 -> 11px: the 54px cards stay centred
+      assert html =~ "px-[calc((var(--lu-rail-collapsed,64px)_-_54px)_/_2)]"
+      assert html =~ "w-[calc(var(--lu-sidebar-open-w,248px)_+_16px)]"
+      refute html =~ "--lu-rail-collapsed:"
+    end
+
+    test "collapsed_width sets --lu-rail-collapsed on the aurora menu" do
+      html = render_aurora(%{collapsed_width: 76})
+      assert html =~ ~s(style="--lu-rail-collapsed: 76px")
+    end
+
+    test "the cards are glass (token), not panel/50" do
+      html = render_aurora()
+      assert html =~ "border-glass-line bg-glass"
+      refute html =~ "bg-panel/50"
     end
 
     test "collapsed: the root carries data-collapsed and the server state" do
@@ -127,7 +149,9 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       html = render_aurora()
       assert html =~ "pl-[15px]"
       assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:pl-2.5"
-      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:px-[5px]"
+
+      assert html =~
+               "in-data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,64px)_-_54px)_/_2)]"
     end
 
     test "labels fade in the first half of the 200ms (100ms) and come back in the second" do
@@ -379,7 +403,7 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       html = render_aurora(%{peek: true})
       assert html =~ ~s(data-lu-peek="true")
       assert html =~ ~s(data-lu-peek-delay="300")
-      assert html =~ "data-[peek]:w-16"
+      assert html =~ "data-[peek]:w-(--lu-rail-collapsed,64px)"
       assert html =~ "group-data-[peek]/side:absolute"
       assert html =~ "group-data-[peek]/side:shadow-popover"
     end
@@ -429,8 +453,8 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
         )
 
       assert html =~ "data-collapsed"
-      assert html =~ "data-[collapsed]:not-in-data-[expanded]:w-16"
-      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-16"
+      assert html =~ "data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px)"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px)"
       refute html =~ ~r/[" ]in-data-\[collapsed\]:(?!not-in-data)/
     end
 

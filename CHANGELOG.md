@@ -1,5 +1,13 @@
 # Changelog
 
+## Não lançado
+
+### Sidebar aurora: medidas e vidro da prancha (#142)
+
+- **Vidro do canvas (muda o visual)**: tokens novos `glass` e `glass-line` (`bg-glass`, `border-glass-line`): claro `rgba(255,255,255,.5)` / `.85`, escuro `rgba(40,38,42,.55)` / `.07` (antes `bg-panel/50`, `rgba(29,28,31,.5)` no escuro). Valem para os cartões do `sidebar` aurora, do `rail` e da coluna `:aside` do `shell` aurora. Regere o tema.
+- **`collapsed_width` vale no aurora**: largura recolhida (padrão 64px) e padding lateral `(largura - 54px) / 2` (5px a 64, 11px a 76); os cartões ficam com 54px e os ícones centrados. A largura aberta (padrão 248px) lê `--lu-sidebar-open-w`; o corpo do `peek` fica 16px mais largo que ela.
+- Sem mudança: raio do item (já 12px, igual ao canvas). Cartão único aberto, margem de 16px e deslocamento de 40px no recolhido não existem no canvas G13 e ficam no app.
+
 ## 0.16.2 — 2026-11-29
 
 ### Superfície aninhada: `stat_group`

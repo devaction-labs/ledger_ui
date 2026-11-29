@@ -59,6 +59,11 @@ defmodule LedgerUI.Components.Sidebar do
   open groups with `persist_groups`) is kept in the browser. Put it in the `:rail` slot of
   `<.shell layout="aurora">`: the grid column follows the width.
 
+  The measures are the kit's (the canvas "Sidebar recolhível"): 248px open, 64px collapsed. An app
+  with another menu sets `collapsed_width={76}` (the collapsed width; the 54px cards stay centred) and
+  `--lu-sidebar-open-w` (for example `style="--lu-sidebar-open-w: 256px"` on the menu, or in CSS) for
+  the open width. The peek body is 16px wider than the open width.
+
       <.sidebar id="app-nav" format="aurora" current={@current_path} peek persist_groups
         brand={%{name: "Orbit Cloud", subtitle: "Finance workspace", logo: "O"}}
         search={%{label: "Search", kbd: "⌘ K", click: JS.push("open-palette")}}
@@ -267,7 +272,7 @@ defmodule LedgerUI.Components.Sidebar do
   attr :collapsed_width, :integer,
     default: nil,
     doc:
-      "The width of the collapsed menu in px (default 60). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS."
+      "The width of the collapsed menu in px (default 60; `format=\"aurora\"`: 64, the Aurora board). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS. With `aurora` the cards stay 54px wide and the side padding grows with the width, so 76 gives 11px and the icons stay centred."
 
   attr :persist, :boolean,
     default: true,
@@ -548,8 +553,8 @@ defmodule LedgerUI.Components.Sidebar do
   defp root_classes("aurora", _variant, class) do
     cx([
       @root,
-      "relative h-full w-[248px] flex-col transition-[width,padding] duration-200 ease-out",
-      "data-[collapsed]:not-in-data-[expanded]:w-16 data-[collapsed]:not-in-data-[expanded]:px-[5px] in-data-[collapsed]:not-in-data-[expanded]:w-16 in-data-[collapsed]:not-in-data-[expanded]:px-[5px] data-[peek]:w-16",
+      "relative h-full w-(--lu-sidebar-open-w,248px) flex-col transition-[width,padding] duration-200 ease-out",
+      "data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px) data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,64px)_-_54px)_/_2)] in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px) in-data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,64px)_-_54px)_/_2)] data-[peek]:w-(--lu-rail-collapsed,64px)",
       class
     ])
   end
@@ -788,7 +793,7 @@ defmodule LedgerUI.Components.Sidebar do
 
   ## Aurora
 
-  @au_card "flex flex-col gap-1 rounded-[18px] border border-white/85 bg-panel/50 p-1.5 shadow-xs backdrop-blur-[14px] dark:border-white/7"
+  @au_card "flex flex-col gap-1 rounded-[18px] border border-glass-line bg-glass p-1.5 shadow-xs backdrop-blur-[14px]"
   # The column of the icons. The menu has 5px of padding more when collapsed, so the items give 5px
   # back: an icon is in the same place in both states, and while the 200ms go by (the same curve).
   @au_col "pl-[15px] in-data-[collapsed]:not-in-data-[expanded]:pl-2.5"
@@ -909,7 +914,7 @@ defmodule LedgerUI.Components.Sidebar do
     ~H"""
     <div
       data-part="sidebar-aurora"
-      class="group/aurora relative flex h-full min-h-0 flex-col gap-3 transition-[width,padding] duration-200 group-data-[peek]/side:absolute group-data-[peek]/side:inset-y-0 group-data-[peek]/side:-left-2 group-data-[peek]/side:z-40 group-data-[peek]/side:w-[264px] group-data-[peek]/side:rounded-2xl group-data-[peek]/side:bg-app group-data-[peek]/side:p-2 group-data-[peek]/side:shadow-popover"
+      class="group/aurora relative flex h-full min-h-0 flex-col gap-3 transition-[width,padding] duration-200 group-data-[peek]/side:absolute group-data-[peek]/side:inset-y-0 group-data-[peek]/side:-left-2 group-data-[peek]/side:z-40 group-data-[peek]/side:w-[calc(var(--lu-sidebar-open-w,248px)_+_16px)] group-data-[peek]/side:rounded-2xl group-data-[peek]/side:bg-app group-data-[peek]/side:p-2 group-data-[peek]/side:shadow-popover"
     >
       <div data-part="sidebar-aurora-top" class={au_card()}>
         <div

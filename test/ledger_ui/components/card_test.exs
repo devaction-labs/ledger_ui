@@ -44,6 +44,28 @@ defmodule LedgerUI.Components.CardTest do
     assert html =~ "rounded-[18px]"
   end
 
+  test "inside a nested surface (drawer, sheet, modal) the card rises to bg-raised" do
+    assigns = %{}
+    tray = rendered_to_string(~H|<.card title="T">x</.card>|)
+    surface = rendered_to_string(~H|<.card variant="default">x</.card>|)
+    composed = rendered_to_string(~H|<.card body="inset" title="T">x</.card>|)
+
+    for html <- [tray, surface] do
+      assert html =~ "in-data-[surface=nest]:bg-raised"
+      assert html =~ "in-data-[surface=nest]:border-line-raised"
+      assert html =~ "in-data-[surface=nest]:shadow-raised"
+      assert html =~ "in-data-[surface=nest]:rounded-2xl"
+    end
+
+    assert tray =~ "in-data-[surface=nest]:bg-raised"
+    assert composed =~ "in-data-[surface=nest]:[--card-panel:var(--lu-bg-raised)]"
+    assert composed =~ "in-data-[surface=nest]:dark:[--card-panel:var(--lu-bg-raised)]"
+    assert composed =~ "in-data-[surface=nest]:[--card-r:16px]"
+    assert composed =~ "in-data-[surface=nest]:border-line-raised"
+    # the card itself does not declare the frame
+    refute tray =~ ~s(data-surface=)
+  end
+
   test "the title slot and title_extra" do
     assigns = %{}
 

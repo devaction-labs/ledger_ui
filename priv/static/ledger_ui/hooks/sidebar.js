@@ -79,7 +79,8 @@ export default {
     el.addEventListener("click", this.onClick)
     document.addEventListener("click", this.onDoc)
     window.addEventListener("keydown", this.onKey)
-    this.restoreGroups()
+    this.restoreGroups(true)
+    this.watchActive()
     if (this.aurora) this.mountAurora()
     this.apply()
   },
@@ -101,6 +102,7 @@ export default {
   destroyed() {
     document.removeEventListener("click", this.onDoc)
     window.removeEventListener("keydown", this.onKey)
+    if (this.activeObserver) this.activeObserver.disconnect()
     if (this.aurora) this.unmountAurora()
   },
   // The button is made here, not by the server: a patch of the <aside> removes it, so `updated` puts it back.
@@ -151,21 +153,21 @@ export default {
     const b = this.el.querySelector("[data-lu-sb-burger]")
     if (b) b.setAttribute("aria-expanded", String(open))
   },
-  toggleGroup(head, force) {
+  toggleGroup(head, force, silent) {
     const body = document.getElementById(head.getAttribute("aria-controls"))
     if (!body) return
     const open = force !== undefined ? force : head.getAttribute("aria-expanded") !== "true"
     // sticky: a patch gives the group back the state the person chose (the server draws its own)
     stickAttr(this, head, "aria-expanded", String(open))
     this.setBody(body, open)
-    this.remember(head.getAttribute("data-lu-sb-group"), open)
+    if (!silent) this.remember(head.getAttribute("data-lu-sb-group"), open)
   },
   // aurora: the body is closed by `data-closed` (a grid row that goes to 0), the others by `hidden`
   setBody(body, open) {
     if (body.hasAttribute("data-lu-au-body")) stickAttr(this, body, "data-closed", open ? null : "")
     else stickAttr(this, body, "hidden", !open)
   },
-  toggleParent(parent, force) {
+  toggleParent(parent, force, silent) {
     const key = parent.getAttribute("data-lu-sb-parent")
     const kidsId = parent.getAttribute("data-lu-au-kids")
     if (kidsId) {
@@ -175,13 +177,13 @@ export default {
       const open = force !== undefined ? force : kids.hasAttribute("data-closed")
       this.setBody(kids, open)
       if (!this.visual()) stickAttr(this, parent, "aria-expanded", String(open))
-      this.remember(key, open)
+      if (!silent) this.remember(key, open)
       return
     }
     const open = force !== undefined ? force : parent.getAttribute("aria-expanded") !== "true"
     stickAttr(this, parent, "aria-expanded", String(open))
     for (const c of this.el.querySelectorAll("[data-lu-sb-child]")) if (c.getAttribute("data-lu-sb-child") === key) stickAttr(this, c, "hidden", !open)
-    this.remember(key, open)
+    if (!silent) this.remember(key, open)
   },
   remember(key, open) {
     if (!this.groupsKey) return
@@ -406,15 +408,65 @@ export default {
       if (owner) { e.preventDefault(); owner.focus() }
     }
   },
-  restoreGroups() {
+  // The group / parent that holds the active item (`aria-current="page"`, drawn by the server or marked by
+  // `active_link`): [{el, active}] for the groups and for the parents.
+  activeState() {
+    const els = this.el
+    const groups = [...els.querySelectorAll("[data-lu-sb-group]")].map((head) => {
+      const body = document.getElementById(head.getAttribute("aria-controls"))
+      return {el: head, key: head.getAttribute("data-lu-sb-group"), active: !!(body && body.querySelector('[aria-current="page"]'))}
+    })
+    const parents = [...els.querySelectorAll("[data-lu-sb-parent]")].map((p) => {
+      const key = p.getAttribute("data-lu-sb-parent")
+      const kidsId = p.getAttribute("data-lu-au-kids")
+      const kids = kidsId ? document.getElementById(kidsId) : null
+      const own = p.getAttribute("aria-current") === "page"
+      const child = kids
+        ? !!kids.querySelector('[aria-current="page"]')
+        : [...els.querySelectorAll("[data-lu-sb-child]")].some((c) => c.getAttribute("data-lu-sb-child") === key && c.getAttribute("aria-current") === "page")
+      return {el: p, key, active: own || child}
+    })
+    return {groups, parents}
+  },
+  // With an active group / parent only it is open; the others are closed (not remembered: it is not a choice)
+  enforceActive(st) {
+    if (st.groups.some((g) => g.active)) for (const g of st.groups) this.toggleGroup(g.el, g.active, true)
+    if (st.parents.some((p) => p.active)) for (const p of st.parents) this.toggleParent(p.el, p.active, true)
+  },
+  signature(st) {
+    const k = (l) => l.filter((x) => x.active).map((x) => x.key).join("|")
+    return `${k(st.groups)}#${k(st.parents)}`
+  },
+  // The route changed (the active item is in another group): the new group opens and the others close, and
+  // what the client had made sticky for the old one is replaced.
+  syncActive() {
     if (!this.groupsKey) return
-    for (const head of this.el.querySelectorAll("[data-lu-sb-group]")) {
-      const k = head.getAttribute("data-lu-sb-group")
-      if (k in this.groupState) this.toggleGroup(head, this.groupState[k])
-    }
-    for (const p of this.el.querySelectorAll("[data-lu-sb-parent]")) {
-      const k = p.getAttribute("data-lu-sb-parent")
-      if (k in this.groupState) this.toggleParent(p, this.groupState[k])
-    }
+    const st = this.activeState()
+    const sig = this.signature(st)
+    if (sig === this.activeSig) return false
+    this.activeSig = sig
+    if (sig !== "#") this.enforceActive(st)
+    return true
+  },
+  // `active_link` moves `aria-current` on the client, with no patch: watch it
+  watchActive() {
+    const MO = (this.el.ownerDocument.defaultView || {}).MutationObserver
+    if (!this.groupsKey || !MO) return
+    this.activeObserver = new MO(() => this.syncActive())
+    this.activeObserver.observe(this.el, {attributes: true, attributeFilter: ["aria-current"], subtree: true})
+  },
+  restoreGroups(initial) {
+    if (!this.groupsKey) return
+    const st = this.activeState()
+    const sig = this.signature(st)
+    const hasGroup = st.groups.some((g) => g.active)
+    const hasParent = st.parents.some((p) => p.active)
+    const changed = sig !== this.activeSig
+    this.activeSig = sig
+    // an active group / parent decides on mount and when the route changes; after that the person's clicks
+    // (sticky) stand, so no saved state reopens a group that is not the active one
+    if (initial || changed) this.enforceActive(st)
+    if (!hasGroup && (initial || !changed)) for (const g of st.groups) if (g.key in this.groupState) this.toggleGroup(g.el, this.groupState[g.key], true)
+    if (!hasParent && (initial || !changed)) for (const p of st.parents) if (p.key in this.groupState) this.toggleParent(p.el, this.groupState[p.key], true)
   },
 }

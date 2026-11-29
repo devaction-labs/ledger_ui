@@ -259,4 +259,69 @@ defmodule LedgerUI.Components.SidebarTest do
 
     assert wide =~ "--lu-rail-collapsed: 72px;color:red"
   end
+
+  describe "only the active group is open" do
+    defp two_groups(extra) do
+      [
+        %{group: "A", collapsible: true, open: true, items: [%{label: "A1", navigate: "/a"}]},
+        %{
+          group: "B",
+          collapsible: true,
+          open: true,
+          items: [
+            %{label: "B1", navigate: "/b"},
+            %{
+              label: "P",
+              navigate: "/p",
+              open: true,
+              children: [%{label: "P1", navigate: "/p/1"}]
+            },
+            %{
+              label: "Q",
+              navigate: "/q",
+              open: true,
+              children: [%{label: "Q1", navigate: "/q/1"}]
+            }
+          ]
+        }
+      ] ++ extra
+    end
+
+    defp expanded_any(html, key), do: attr_of(html, "data-lu-sb-group", key)
+    defp parent_expanded(html, key), do: attr_of(html, "data-lu-sb-parent", key)
+
+    defp attr_of(html, name, key) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s([#{name}="#{key}"]))
+      |> LazyHTML.attribute("aria-expanded")
+      |> List.first()
+    end
+
+    test "sections, tree and nested: the group with the active item is open, the others closed" do
+      for f <- ~w(sections tree nested) do
+        html = render_sidebar(f, %{nav: two_groups([]), current: "/b"})
+        assert expanded_any(html, "A") == "false", f
+        assert expanded_any(html, "B") == "true", f
+      end
+    end
+
+    test "aurora: the other group is closed despite open: true" do
+      html = render_sidebar("aurora", %{nav: two_groups([]), current: "/a"})
+      assert expanded_any(html, "A") == "true"
+      assert expanded_any(html, "B") == "false"
+    end
+
+    test "parents: only the active branch is open" do
+      html = render_sidebar("tree", %{nav: two_groups([]), current: "/p/1"})
+      assert parent_expanded(html, "P") == "true"
+      assert parent_expanded(html, "Q") == "false"
+    end
+
+    test "no active group: open decides as before" do
+      html = render_sidebar("sections", %{nav: two_groups([]), current: "/nowhere"})
+      assert expanded_any(html, "A") == "true"
+      assert expanded_any(html, "B") == "true"
+    end
+  end
 end

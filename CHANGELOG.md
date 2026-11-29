@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **`stat_group`/`stat_item` em contêiner estreito (#148):** valores grandes (`R$ 3.120`) não invadem mais a coluna vizinha. O grupo é um contêiner (`@container/sg`) e, abaixo de 30rem (480px), quebra em 2 colunas (`stat-grid` interno, com a divisória ajustada); o item é um contêiner (`@container/si`) e a fonte do valor (32px) desce para 26, 21 e 17px conforme a coluna estreita. Em contêineres largos o visual é idêntico. O quadro e os atributos `data-*` ficam no `stat_group`; as colunas passam a um `div data-part="stat-grid"` dentro dele (`variant="tile"` não muda).
+
 ## 0.16.2 — 2026-11-29
 
 ### Superfície aninhada: `stat_group`

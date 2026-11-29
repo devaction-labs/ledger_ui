@@ -196,12 +196,13 @@ test("groups: the title opens and closes (data-closed, aria-expanded) and it is 
   assert.deepEqual(JSON.parse(store["ledger-sidebar-groups:nav"]), {Sales: false})
   $("g-sales").click()
   assert.equal($("b-sales").hasAttribute("data-closed"), false)
-  $("g-admin").click()
+  $("g-admin").click() // Admin was closed at mount (two open groups): this opens it and closes Sales
+  assert.equal($("b-sales").hasAttribute("data-closed"), true)
   const saved = {"ledger-sidebar-groups:nav": store["ledger-sidebar-groups:nav"]}
   ctx = mount("", {saved})
-  assert.equal($("b-admin").hasAttribute("data-closed"), true)
-  assert.equal($("g-admin").getAttribute("aria-expanded"), "false")
-  assert.equal($("b-sales").hasAttribute("data-closed"), false)
+  assert.equal($("b-admin").hasAttribute("data-closed"), false)
+  assert.equal($("g-admin").getAttribute("aria-expanded"), "true")
+  assert.equal($("b-sales").hasAttribute("data-closed"), true)
 })
 
 test("parent: the children open and close; collapsed state keeps its own truth", {skip}, () => {
@@ -360,7 +361,7 @@ test("preview (RailPreview, data-lu-when=collapsed): only collapsed; closes on l
 
 test("arrows: Down and Up walk the items (wrapping), skipping the closed group", {skip}, () => {
   mount()
-  $("g-admin").click() // closed
+  // Admin is already closed: at mount only one of the two open groups stays open
   $("search").focus()
   key($("search"), "ArrowDown")
   assert.equal(document.activeElement, $("home"))

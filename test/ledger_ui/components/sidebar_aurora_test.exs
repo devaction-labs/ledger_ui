@@ -87,8 +87,8 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       assert html =~ ~s(phx-hook="LedgerUI.Sidebar")
       assert html =~ ~s(data-lu-format="aurora")
       assert html =~ "w-[248px]"
-      assert html =~ "data-[collapsed]:w-16"
-      assert html =~ "in-data-[collapsed]:w-16"
+      assert html =~ "data-[collapsed]:not-in-data-[expanded]:w-16"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-16"
       assert html =~ ~s(data-lu-collapsed="false")
       refute html =~ ~s( data-collapsed)
     end
@@ -126,15 +126,15 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
     test "the icons keep their column: items give back the 5px the collapsed menu pads" do
       html = render_aurora()
       assert html =~ "pl-[15px]"
-      assert html =~ "in-data-[collapsed]:pl-2.5"
-      assert html =~ "in-data-[collapsed]:px-[5px]"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:pl-2.5"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:px-[5px]"
     end
 
     test "labels fade in the first half of the 200ms (100ms) and come back in the second" do
       html = render_aurora()
 
       assert html =~
-               "duration-100 delay-100 in-data-[collapsed]:opacity-0 in-data-[collapsed]:delay-0"
+               "duration-100 delay-100 in-data-[collapsed]:not-in-data-[expanded]:opacity-0 in-data-[collapsed]:not-in-data-[expanded]:delay-0"
 
       assert html =~ "duration-200"
     end
@@ -192,8 +192,8 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
 
     test "the titles go away when collapsed" do
       html = render_aurora()
-      assert html =~ "in-data-[collapsed]:h-0"
-      assert html =~ "in-data-[collapsed]:opacity-0"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:h-0"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:opacity-0"
     end
 
     test "persist_groups reaches the hook" do
@@ -213,7 +213,7 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       assert html =~ ~s(data-part="sidebar-item-count")
       assert html =~ "214"
       assert html =~ ~s(data-part="sidebar-aurora-alert")
-      assert html =~ "in-data-[collapsed]:absolute"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:absolute"
     end
 
     test "the active item is aria-current and painted" do
@@ -273,7 +273,7 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
     end
 
     test "the children are hidden when collapsed (the grid row goes to 0)" do
-      assert render_aurora() =~ "in-data-[collapsed]:grid-rows-[0fr]"
+      assert render_aurora() =~ "in-data-[collapsed]:not-in-data-[expanded]:grid-rows-[0fr]"
     end
 
     test "a parent with a destination is a link, without one a button" do
@@ -413,8 +413,25 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       assigns = %{}
       html = rendered_to_string(~H|<.sidebar_script />|)
       assert html =~ "<script>"
-      assert html =~ ~s|localStorage.getItem("ledger-rail")==="1"|
-      assert html =~ ~s|setAttribute("data-collapsed","")|
+      assert html =~ ~s|localStorage.getItem("ledger-rail")|
+      assert html =~ ~s|v==="1")r.setAttribute("data-collapsed","")|
+      assert html =~ ~s|v==="0")r.setAttribute("data-expanded","")|
+      assert html =~ "try{"
+      assert html =~ "catch(e){}"
+    end
+
+    test "the collapsed look of the aurora menu yields to data-expanded on <html>" do
+      assigns = %{nav: @nav}
+
+      html =
+        rendered_to_string(
+          ~H|<.sidebar id="nav" format="aurora" nav={@nav} current="/" collapsed />|
+        )
+
+      assert html =~ "data-collapsed"
+      assert html =~ "data-[collapsed]:not-in-data-[expanded]:w-16"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-16"
+      refute html =~ ~r/[" ]in-data-\[collapsed\]:(?!not-in-data)/
     end
 
     test "takes the CSP nonce" do

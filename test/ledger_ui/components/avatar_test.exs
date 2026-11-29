@@ -166,4 +166,36 @@ defmodule LedgerUI.Components.AvatarTest do
     refute html =~ "keep-"
     refute html =~ "absolute top-full"
   end
+
+  test "a picture with a name keeps the initials under it, the picture is decorative" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.avatar src="/a.jpg" name="Ana Lima" />|)
+    assert html =~ ~s(alt="")
+    assert html =~ ~s(role="img")
+    assert html =~ ~s(aria-label="Ana Lima")
+    assert html =~ "AL"
+    {i_text, _} = :binary.match(html, "AL")
+    {i_img, _} = :binary.match(html, "avatar-image")
+    assert i_img > i_text
+  end
+
+  test "alt is the accessible name of the wrapper; no name and no initials keeps the img alt" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.avatar src="/a.jpg" name="Ana Lima" alt="Foto da Ana" />|)
+    assert html =~ ~s(aria-label="Foto da Ana")
+    assert html =~ ~s(alt="")
+
+    html = rendered_to_string(~H|<.avatar src="/a.jpg" alt="Ana" />|)
+    assert html =~ ~s(alt="Ana")
+    refute html =~ "role=\"img\""
+    refute html =~ "aria-label"
+  end
+
+  test "initials option and slot are also drawn under the picture" do
+    assigns = %{}
+    assert rendered_to_string(~H|<.avatar src="/a.jpg" initials="zz" />|) =~ "ZZ"
+    html = rendered_to_string(~H|<.avatar src="/a.jpg"><b>+3</b></.avatar>|)
+    assert html =~ "<b>+3</b>"
+    assert html =~ ~s(alt="")
+  end
 end

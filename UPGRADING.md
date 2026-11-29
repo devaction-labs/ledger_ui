@@ -4,6 +4,15 @@ Para cada versão: o que mudou de requisito e o que o seu app pode apagar ou tro
 
 Rode `mix ledger_ui.doctor` no app depois de atualizar: ele só lê e lista, com `arquivo:linha`, boa parte do que está abaixo (atributos iguais ao padrão do kit, wrappers com `{@rest}`, `:for` sem `:key`, `app.js` importando o pacote inteiro, endpoint sem `compress: true`). Código de saída `0` quando não há pendência.
 
+## Não lançado
+
+**Requisitos:** os mesmos da 0.15.0.
+
+**Muda o comportamento de `collapsed` + `persist` no `sidebar/1`.** Antes, com `collapsed={true}` a escolha salva do usuário era ignorada (só o `"1"` salvo valia, com o servidor expandido). Agora `collapsed` é o estado inicial de quem não tem escolha salva e, com `persist` (padrão), o que o usuário escolheu vence nos dois sentidos. Se o seu app depende de `collapsed` valer sempre, use `persist={false}` (e não use `sidebar_script/1`) ou mude o valor pelo servidor (uma mudança de `collapsed` ainda vence).
+
+- Quem usa `<.sidebar_script />` não precisa fazer nada: ele passa a tratar o `"0"` também (`data-expanded` no `<html>`).
+- `avatar` com `src` e `name`/`initials`: a `<img>` sai com `alt=""` e o nome vai em `role="img"` + `aria-label` no `<span>`; seletores de teste que buscavam o `alt` na imagem devem olhar o `aria-label` do avatar.
+
 ## 0.15.0
 
 **Requisitos:** os mesmos da 0.14.0.

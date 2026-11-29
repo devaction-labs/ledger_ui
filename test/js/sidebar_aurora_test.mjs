@@ -84,6 +84,7 @@ function mount(attrs = "", {saved} = {}) {
   for (const k of Object.keys(store)) delete store[k]
   if (saved) Object.assign(store, saved)
   document.documentElement.removeAttribute("data-collapsed")
+  document.documentElement.removeAttribute("data-expanded")
   document.body.innerHTML = html()
   const el = document.getElementById("nav")
   // `attrs` are written over the markup's own, as the server would have rendered them
@@ -132,6 +133,44 @@ test("restore: persist=false ignores what was saved and saves nothing", {skip}, 
   $("tog").click()
   assert.equal(store["ledger-rail"], "1") // untouched (it was the earlier value)
   assert.equal(ctx.el.hasAttribute("data-collapsed"), true)
+})
+
+test("persistence goes both ways: the saved choice wins over `collapsed`", {skip}, () => {
+  // server collapsed, saved "0" -> expanded (and the pre-paint `data-expanded` of the script is dropped)
+  document.documentElement.setAttribute("data-expanded", "")
+  let ctx = mount('data-lu-collapsed="true" data-collapsed=""', {saved: {"ledger-rail": "0"}})
+  assert.equal(ctx.h.collapsed, false)
+  assert.equal(ctx.el.hasAttribute("data-collapsed"), false)
+  assert.equal(ctx.root.hasAttribute("data-collapsed"), false)
+  assert.equal(ctx.root.hasAttribute("data-expanded"), false)
+  // server expanded, saved "1" -> collapsed
+  ctx = mount('data-lu-collapsed="false"', {saved: {"ledger-rail": "1"}})
+  assert.equal(ctx.h.collapsed, true)
+  assert.equal(ctx.el.hasAttribute("data-collapsed"), true)
+  // nothing saved -> the server value, both ways
+  assert.equal(mount('data-lu-collapsed="true"').h.collapsed, true)
+  assert.equal(mount('data-lu-collapsed="false"').h.collapsed, false)
+  // a value that is not "0" / "1" is no choice
+  assert.equal(mount('data-lu-collapsed="true"', {saved: {"ledger-rail": "x"}}).h.collapsed, true)
+})
+
+test("persist=false ignores the saved choice in both directions", {skip}, () => {
+  assert.equal(mount('data-lu-persist="false" data-lu-collapsed="true"', {saved: {"ledger-rail": "0"}}).h.collapsed, true)
+  assert.equal(mount('data-lu-persist="false" data-lu-collapsed="false"', {saved: {"ledger-rail": "1"}}).h.collapsed, false)
+})
+
+test("updated: a patch that keeps data-lu-collapsed keeps the person's choice; a change of it wins", {skip}, () => {
+  const ctx = mount('data-lu-collapsed="true"', {saved: {"ledger-rail": "0"}})
+  assert.equal(ctx.h.collapsed, false)
+  ctx.h.updated()
+  ctx.h.updated()
+  assert.equal(ctx.h.collapsed, false)
+  $("tog").click() // the person collapses
+  ctx.h.updated()
+  assert.equal(ctx.h.collapsed, true)
+  ctx.el.setAttribute("data-lu-collapsed", "false") // the server drives it
+  ctx.h.updated()
+  assert.equal(ctx.h.collapsed, false)
 })
 
 test("Ctrl+B and Cmd+B toggle; not while typing; another letter does nothing", {skip}, () => {

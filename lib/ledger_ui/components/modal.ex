@@ -261,7 +261,7 @@ defmodule LedgerUI.Components.Modal do
   # the card, as the canvas draws it over its backdrop: centred by `transform` (the hook animates the
   # separate `translate` / `scale` properties, so they compose with it). With only the corner ×
   # (no header) it stays a flex item of the backdrop instead, which centres it.
-  @card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-panel " <>
+  @card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-tray dark:bg-page " <>
           "shadow-lg"
 
   # `size="auto"` / `width`: the same card with `max-w-[calc(100%-56px)]` (the backdrop's `p-7` margin,
@@ -282,7 +282,7 @@ defmodule LedgerUI.Components.Modal do
     "top" => "top-3 [transform:translate(-50%,0)_var(--lu-m,)]",
     "bottom" => "bottom-3 [transform:translate(-50%,0)_var(--lu-m,)]"
   }
-  @card_corner "relative z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-panel " <>
+  @card_corner "relative z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-tray dark:bg-page " <>
                  "shadow-lg"
 
   @header "flex items-start gap-3 px-5 pt-5 pb-1.5"
@@ -294,7 +294,7 @@ defmodule LedgerUI.Components.Modal do
 
   # `layout="page"`: the dialog of the app templates
   @overlay "absolute inset-0 z-40 bg-[rgba(12,14,14,.38)] backdrop-blur-[2px] dark:bg-[rgba(0,0,0,.55)]"
-  @page_card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] w-[620px] max-w-full flex-col overflow-hidden rounded-2xl border border-line bg-panel " <>
+  @page_card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] w-[620px] max-w-full flex-col overflow-hidden rounded-2xl border border-line bg-tray dark:bg-page " <>
                "shadow-lg " <>
                "[&>[data-part=modal-body]>*]:shrink-0"
   @page_header "flex items-start gap-3 px-[22px] pt-5 pb-3.5 [&_h3]:m-0 [&_h3]:font-display [&_h3]:text-[18px] [&_h3]:font-[650] [&_h3]:tracking-[-.02em] " <>

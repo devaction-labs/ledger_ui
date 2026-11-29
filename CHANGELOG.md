@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Superfície aninhada
+
+- **`drawer`, `sheet` e `modal`:** o quadro (e o corpo, que herda) passa de `bg-panel` para `bg-tray dark:bg-page` (também no `layout="page"`). Um `card`, `panel`, `card_table` ou campo dentro deles (que seguem em `bg-panel`) agora sobe um nível, como na página sobre o `bg-app`, em vez de ficar da mesma cor do contêiner e só separado pela borda (#140). Rodapé padrão (`bg-tray`) e cabeçalho acompanham o corpo; o rodapé do `layout="page"` segue `bg-panel`.
+
 ## 0.15.0 — 2026-11-29
 
 ### Contraste AA e foco

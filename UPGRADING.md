@@ -4,6 +4,10 @@ Para cada versão: o que mudou de requisito e o que o seu app pode apagar ou tro
 
 Rode `mix ledger_ui.doctor` no app depois de atualizar: ele só lê e lista, com `arquivo:linha`, boa parte do que está abaixo (atributos iguais ao padrão do kit, wrappers com `{@rest}`, `:for` sem `:key`, `app.js` importando o pacote inteiro, endpoint sem `compress: true`). Código de saída `0` quando não há pendência.
 
+## Não lançado
+
+**Nada quebra na API.** O fundo do `drawer`, do `sheet` e do `modal` deixa de ser `bg-panel` e passa a `bg-tray` (claro) / `bg-page` (escuro), para que `card`, `panel` e campos dentro deles se destaquem. Se o app tinha cartões com `bg-tray`/`bg-sunken` só para se diferenciar do fundo do drawer, troque por `bg-panel`; se contava com o corpo do drawer/modal em `bg-panel` (por exemplo uma seção própria com `bg-panel` sem borda), ela agora sobe um nível e precisa de borda.
+
 ## 0.15.0
 
 **Requisitos:** os mesmos da 0.14.0.

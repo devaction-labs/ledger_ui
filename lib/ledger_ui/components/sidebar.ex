@@ -89,7 +89,9 @@ defmodule LedgerUI.Components.Sidebar do
   item with `children` opens a floating submenu on hover or focus (`role="menu"`) instead of the
   preview. Expanded, it is a disclosure with its children under a guide line, the active child
   painting the line. Group titles open and close their group (`collapsible: true`; `open` or the
-  active item decides the start). `alert: true` draws a red dot (also on the icon when collapsed).
+  active item decides the start, except that when a group holds the active item only that group starts
+  open: every other collapsible group, and every other item with `children`, starts closed even with
+  `open: true`; with no active group `open` decides alone, and a click still opens any group). `alert: true` draws a red dot (also on the icon when collapsed).
 
   Keys of `brand`: `name`, `subtitle` (or `sub`), `logo` / `src` / `mark`. `search`: `label`, `kbd`,
   `click` (a `%JS{}` or an event name) or `navigate`. `peek` (with `peek_delay`, 300ms): collapsed, a
@@ -2293,6 +2295,12 @@ defmodule LedgerUI.Components.Sidebar do
 
   # {:item, item} | {:group, group_with_items} | {:sep, nil}
   defp normalize(nav, format, current, match) do
+    nav
+    |> normalize_entries(format, current, match)
+    |> exclusive_open()
+  end
+
+  defp normalize_entries(nav, format, current, match) do
     for entry <- nav, entry == :separator or visible?(entry, format) do
       cond do
         entry == :separator ->
@@ -2335,6 +2343,61 @@ defmodule LedgerUI.Components.Sidebar do
     |> Map.put(:active, own)
     |> Map.put(:child_active, Enum.any?(kids, & &1.active))
   end
+
+  # With an active group (it holds the active item) only that group is open and every other group is
+  # closed, even one with `open: true`; the same for the parents with children. With no active group or
+  # parent nothing changes: `open` (or the default) decides, as before.
+  defp exclusive_open(entries) do
+    entries
+    |> then(fn es -> if any_active_group?(es), do: close_groups(es), else: es end)
+    |> then(fn es -> if any_active_parent?(es), do: close_parents(es), else: es end)
+  end
+
+  defp any_active_group?(entries) do
+    Enum.any?(entries, fn
+      {:group, g} -> g.active == true or any_active_group?(g.items)
+      %{items: _} = g -> g.active == true or any_active_group?(g.items)
+      _ -> false
+    end)
+  end
+
+  defp close_groups(entries) do
+    Enum.map(entries, fn
+      {:group, g} -> {:group, close_group(g)}
+      %{items: _} = g -> close_group(g)
+      other -> other
+    end)
+  end
+
+  defp close_group(g) do
+    g = Map.put(g, :open, g.active == true)
+    Map.put(g, :items, close_groups(g.items))
+  end
+
+  defp parent_entries(entries) do
+    Enum.flat_map(entries, fn
+      {:group, g} -> parent_entries(g.items)
+      %{items: items} -> parent_entries(items)
+      {:item, i} -> parent_entries([i])
+      %{children: [_ | _]} = i -> [i]
+      _ -> []
+    end)
+  end
+
+  defp any_active_parent?(entries),
+    do: Enum.any?(parent_entries(entries), &(&1.active or &1.child_active))
+
+  defp close_parents(entries) do
+    Enum.map(entries, fn
+      {:group, g} -> {:group, Map.put(g, :items, close_parents(g.items))}
+      %{items: items} = g -> Map.put(g, :items, close_parents(items))
+      {:item, i} -> {:item, close_parent(i)}
+      i -> close_parent(i)
+    end)
+  end
+
+  defp close_parent(%{children: [_ | _]} = i), do: Map.put(i, :open, i.active or i.child_active)
+  defp close_parent(i), do: i
 
   defp active_any?(%{items: items}), do: Enum.any?(items, &active_any?/1)
   defp active_any?(%{active: a, child_active: c}), do: a or c

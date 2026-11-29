@@ -165,12 +165,12 @@ export default {
       if (open) this.closeSiblings(head, true)
     }
   },
-  // The level of a group / parent: the body of the group it sits in, or the whole menu.
-  scopeOf(node) {
-    for (let a = node.parentElement; a && a !== this.el; a = a.parentElement) {
-      if (a.id && [...this.el.querySelectorAll("[data-lu-sb-group]")].some((h) => h.getAttribute("aria-controls") === a.id)) return a
-    }
-    return this.el
+  // Ancestor / descendant: one sits inside the body of the other (a group inside another group).
+  related(a, b) {
+    const body = (n) => n.hasAttribute("data-lu-sb-group") ? document.getElementById(n.getAttribute("aria-controls")) : null
+    const ba = body(a)
+    const bb = body(b)
+    return !!((ba && ba.contains(b)) || (bb && bb.contains(a)))
   },
   isOpen(node, group) {
     if (group) return node.getAttribute("aria-expanded") === "true"
@@ -178,12 +178,12 @@ export default {
     if (kidsId) { const kids = document.getElementById(kidsId); return !!kids && !kids.hasAttribute("data-closed") }
     return node.getAttribute("aria-expanded") === "true"
   },
+  // the others of its kind in the whole menu (any section), except its ancestors / descendants
   siblings(node, group) {
     const sel = group ? "[data-lu-sb-group]" : "[data-lu-sb-parent]"
-    const scope = this.scopeOf(node)
-    return [...this.el.querySelectorAll(sel)].filter((n) => n !== node && this.scopeOf(n) === scope)
+    return [...this.el.querySelectorAll(sel)].filter((n) => n !== node && !this.related(node, n))
   },
-  // Accordion: opening a group / parent closes the open ones at its level (saved as closed too). Nothing opens.
+  // Accordion: opening a group / parent closes the other open ones of its kind in the menu (saved as closed too). Nothing opens.
   // Aurora collapsed (floating submenus) is not a disclosure: nothing changes.
   closeSiblings(node, group) {
     if (this.aurora && this.visual()) return
@@ -505,22 +505,17 @@ export default {
       if (!hasParent) this.dedupe(st.parents.map((p) => p.el), false)
     }
   },
-  // Old saved data may leave two open siblings: keep one (the last one chosen, else the first in the page)
+  // Old saved data may leave two open: keep one per kind in the menu (the last one chosen, else the first in the
+  // page), plus the ancestors / descendants of the kept one
   dedupe(nodes, group) {
     const order = Object.keys(this.groupState)
     const attr = group ? "data-lu-sb-group" : "data-lu-sb-parent"
-    const byScope = new Map()
-    for (const n of nodes) {
-      if (!this.isOpen(n, group)) continue
-      const sc = this.scopeOf(n)
-      if (!byScope.has(sc)) byScope.set(sc, [])
-      byScope.get(sc).push(n)
-    }
-    for (const list of byScope.values()) {
-      if (list.length < 2) continue
-      let keep = list[0]
-      for (const n of list) if (order.indexOf(n.getAttribute(attr)) > order.indexOf(keep.getAttribute(attr))) keep = n
-      for (const n of list) if (n !== keep) group ? this.toggleGroup(n, false, true) : this.toggleParent(n, false, true)
-    }
-  },
+    const rank = (n) => order.indexOf(n.getAttribute(attr))
+    const open = nodes.filter((n) => this.isOpen(n, group))
+    const pref = open.map((n, i) => [n, i]).sort((x, y) => rank(y[0]) - rank(x[0]) || x[1] - y[1]).map((x) => x[0])
+    const kept = []
+    for (const n of pref) {
+      if (kept.every((k) => this.related(k, n))) kept.push(n)
+      else group ? this.toggleGroup(n, false, true) : this.toggleParent(n, false, true)
+    }  },
 }

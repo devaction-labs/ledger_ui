@@ -90,20 +90,32 @@ test("groups: closing a group does not open another", {skip}, () => {
   assert.equal(gopen("B") || gopen("C"), false)
 })
 
-test("parents: opening one closes its sibling only, never the group or parents of another group", {skip}, () => {
+test("parents: opening one closes the open parent of any section, never the group (ancestor)", {skip}, () => {
   const ctx = mount({open: {A: true, B: false, C: false}, popen: {P: true, Q: false, R: true, S: false}})
   ctx.h.toggleGroup($("h-B"), true, true) // silent: both groups open
   assert.equal(popen("P"), true)
   $("p-Q").click()
   assert.equal(popen("Q"), true)
   assert.equal(popen("P"), false)
-  assert.equal(popen("R"), true) // another level (group B)
+  assert.equal(popen("R"), false) // parent of another section: closes too (one per menu)
   assert.equal(gopen("A"), true) // the ancestor stays
   assert.equal(gopen("B"), true)
-  $("p-S").click()
+  $("p-S").click() // parent in another section
   assert.equal(popen("S"), true)
-  assert.equal(popen("R"), false)
+  assert.equal(popen("Q"), false)
+})
+
+test("parents in two different non-collapsible sections: one open in the whole menu", {skip}, () => {
+  for (const k of Object.keys(store)) delete store[k]
+  document.body.innerHTML = `<aside id="nav" data-lu-collapsed="false" data-lu-persist="true" data-lu-groups="true">
+    <section><a id="p-P" data-lu-sb-parent="P" aria-expanded="true"></a><a id="c-P" data-lu-sb-child="P"></a></section>
+    <section><a id="p-Q" data-lu-sb-parent="Q" aria-expanded="false"></a><a id="c-Q" data-lu-sb-child="Q" hidden></a></section></aside>`
+  const h = Object.assign(Object.create(Sidebar), {el: $("nav"), pushEvent() {}, pushEventTo() {}})
+  h.mounted()
+  $("p-Q").click()
   assert.equal(popen("Q"), true)
+  assert.equal(popen("P"), false)
+  assert.equal(saved().P, false)
 })
 
 test("persistence: the closed siblings are saved as closed", {skip}, () => {

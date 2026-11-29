@@ -8,6 +8,10 @@
 - **`sidebar_script/1`:** também grava `data-expanded` no `<html>` quando o salvo é `"0"`, e o visual recolhido do `format="aurora"` cede a ele (`not-in-data-[expanded]`), então o primeiro paint segue a escolha nos dois sentidos, sem piscar. O hook remove `data-expanded` ao montar. Sem escolha salva o HTML é o mesmo de antes.
 - **`avatar` com `src` e nome/iniciais:** as iniciais (ou o slot) ficam sob a imagem e a `<img>` passa a `alt=""`, com o nome acessível no `<span role="img" aria-label>`. Uma imagem que falha (URL quebrada) não pinta nada e as iniciais aparecem, em vez do texto alternativo. Sem nome, iniciais ou slot o HTML não muda. Uma imagem PNG com transparência deixa as iniciais aparecerem por baixo.
 
+### Superfície aninhada
+
+- **`drawer`, `sheet` e `modal`:** o quadro (e o corpo, que herda) passa de `bg-panel` para `bg-tray dark:bg-page` (também no `layout="page"`). Um `card`, `panel`, `card_table` ou campo dentro deles (que seguem em `bg-panel`) agora sobe um nível, como na página sobre o `bg-app`, em vez de ficar da mesma cor do contêiner e só separado pela borda (#140). Rodapé padrão (`bg-tray`) e cabeçalho acompanham o corpo; o rodapé do `layout="page"` segue `bg-panel`.
+
 ## 0.15.0 — 2026-11-29
 
 ### Contraste AA e foco

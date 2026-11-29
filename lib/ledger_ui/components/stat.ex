@@ -29,7 +29,7 @@ defmodule LedgerUI.Components.Stat do
   sets a word (`Boleto`) instead of a number. `stat_group` draws the strip: `card` (the default) frames it,
   `card={false}` leaves a bare row, `variant="sunken"` fills it with the sunken background, and
   `animated` adds the canvas loop: the figures rise, the lines draw and the changes pop in. Styled
-  only with Tailwind utilities; the figure is 32px (`text-[32px]`, tabular), the label plain text with an `ink` icon and the sparkline drawn at `opacity-55`; the card frame is `rounded-[18px]` with a 1px `border-line` and `shadow-xs`; the group exposes `data-variant`, `data-card` and `data-animated`,
+  only with Tailwind utilities; the figure is 32px (`text-[32px]`, tabular), the label plain text with an `ink` icon and the sparkline drawn at `opacity-55`; the card frame is `rounded-[18px]` with a 1px `border-line` and `shadow-xs` (inside a `data-surface="nest"` frame, the `default` strip is raised: `bg-raised`, `border-line-raised`, `shadow-raised`, `rounded-2xl`; the items have no surface of their own, `sunken`, `tile` and the bare row stay as they are); the group exposes `data-variant`, `data-card` and `data-animated`,
   which the items read with `group-data-[...]/stats:` variants.
 
   `stat_group variant="tile"` lays loose tiles out in a grid instead of a strip: `cols` (1..4,
@@ -309,7 +309,7 @@ defmodule LedgerUI.Components.Stat do
             cx={@spk.x}
             cy={@spk.y}
             r="2.6"
-            class="fill-(--s) stroke-panel stroke-[1.5] [vector-effect:non-scaling-stroke] group-data-[lu-animated=true]/stats:animate-[lu-st-fade_6s_ease-out_infinite]"
+            class="fill-(--s) stroke-panel in-data-[surface=nest]:stroke-raised stroke-[1.5] [vector-effect:non-scaling-stroke] group-data-[lu-animated=true]/stats:animate-[lu-st-fade_6s_ease-out_infinite]"
           />
         </svg>
       </span>
@@ -378,7 +378,7 @@ defmodule LedgerUI.Components.Stat do
         @tile? && ["gap-2.5", @cols_class],
         @framed? && "overflow-hidden rounded-[18px] border",
         @framed? && @variant == "default" &&
-          "border-line bg-panel shadow-xs",
+          "border-line bg-panel shadow-xs in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:bg-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl",
         @framed? && @variant == "sunken" && "border-transparent bg-sunken",
         @class
       ]}

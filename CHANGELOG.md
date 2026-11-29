@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.2 — 2026-11-29
+
+### Superfície aninhada: `stat_group`
+
+- **`stat_group` (variante `default`, com `card`)** dentro de um `data-surface="nest"` (`drawer`, `sheet`, `modal`) passa a `bg-raised`, `border-line-raised`, `shadow-raised` e raio de 16px (`in-data-[surface=nest]:`), como `card` e `mini_card`. Só o contêiner pinta: os `stat_item` não têm superfície própria, então não há pintura dupla. O ponto do `sparkline` usa o contorno `raised` ali dentro. `variant="sunken"`, `variant="tile"` e a linha solta (`card={false}`) não mudam. Os componentes são `stat_group`/`stat_item` (não há `stat_strip`/`stat`).
+
 ## 0.16.1 — 2026-11-29
 
 Segue o #140 (0.16.0) com os valores exatos do quadro "Empenhos e Pedidos".

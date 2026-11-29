@@ -4,9 +4,15 @@ Para cada versão: o que mudou de requisito e o que o seu app pode apagar ou tro
 
 Rode `mix ledger_ui.doctor` no app depois de atualizar: ele só lê e lista, com `arquivo:linha`, boa parte do que está abaixo (atributos iguais ao padrão do kit, wrappers com `{@rest}`, `:for` sem `:key`, `app.js` importando o pacote inteiro, endpoint sem `compress: true`). Código de saída `0` quando não há pendência.
 
-## Não lançado
+## 0.17.0
+
+**Requisitos:** os mesmos da 0.16.1.
+
+Inclui a 0.16.2, que não foi publicada no Hex.
 
 **Vidro do `sidebar` aurora, do `rail` e da coluna `:aside` do `shell` aurora (muda o visual no escuro).** Passa de `bg-panel/50` para os tokens novos `glass`/`glass-line` (escuro `rgba(40,38,42,.55)`, igual ao canvas). Regere o tema (`assets/css/ledger_ui.css` já vem com eles); se o app define paleta própria, defina `glass` e `glass-line` ou ele herda o padrão. `collapsed_width` agora vale no aurora (padrão 64px, padding lateral acompanha) e `--lu-sidebar-open-w` muda a largura aberta (248px).
+
+**`stat_group` com um nível a mais na grade (#148).** O quadro e os atributos `data-*` ficam no `stat_group`; as colunas passam a um `div data-part="stat-grid"` dentro dele (abaixo de 30rem quebra em 2 colunas). Seletores de CSS ou de teste que miram filhos diretos do `stat_group` podem precisar de ajuste. `variant="tile"` não muda.
 
 ## 0.16.2
 

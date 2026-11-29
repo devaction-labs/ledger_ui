@@ -89,7 +89,7 @@ defmodule LedgerUI.Components.Shell do
       `active` of the `folder_tabs`. Why not `folder_tabs/1` with `:content` as the panel: it has no
       border, no shadow and no height, and the shell would lose its own tracking of what changes.
     * `:aside` (optional, in this layout it is a column and not a layer over the shell): the
-      assistant or the detail, a `<aside>` of 440px on `lg` and up (glass: `bg-panel` at 50% and
+      assistant or the detail, a `<aside>` of 440px on `lg` and up (glass: `bg-glass` and
       blur, radius 24). Below `lg` it goes under the main panel (it is not hidden: it can be what
       the page is for). `aside_label` is its accessible name.
     * `:topbar` (optional): a row above the tabs, in the column of the main panel (the capsule
@@ -406,7 +406,7 @@ defmodule LedgerUI.Components.Shell do
         :if={@aside?}
         data-part="shell-aside"
         aria-label={@aside_label}
-        class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-white/85 bg-panel/50 shadow-xs backdrop-blur-[14px] md:col-start-2 lg:col-start-3 lg:row-start-1 dark:border-white/7"
+        class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-glass-line bg-glass shadow-xs backdrop-blur-[14px] md:col-start-2 lg:col-start-3 lg:row-start-1"
       >
         {render_slot(@aside)}
       </aside>

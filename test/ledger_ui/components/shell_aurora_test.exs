@@ -92,7 +92,7 @@ defmodule LedgerUI.Components.ShellAuroraTest do
 
     assert with =~ "lg:grid-cols-[auto_minmax(0,1fr)_440px]"
     assert aside =~ "rounded-2xl"
-    assert aside =~ "bg-panel/50"
+    assert aside =~ "bg-glass"
     assert aside =~ "backdrop-blur"
     assert aside =~ ~s(aria-label="Assistente")
     assert with =~ "assistente"

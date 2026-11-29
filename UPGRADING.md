@@ -4,6 +4,12 @@ Para cada versão: o que mudou de requisito e o que o seu app pode apagar ou tro
 
 Rode `mix ledger_ui.doctor` no app depois de atualizar: ele só lê e lista, com `arquivo:linha`, boa parte do que está abaixo (atributos iguais ao padrão do kit, wrappers com `{@rest}`, `:for` sem `:key`, `app.js` importando o pacote inteiro, endpoint sem `compress: true`). Código de saída `0` quando não há pendência.
 
+## 0.16.2
+
+**Requisitos:** os mesmos da 0.16.1.
+
+**`stat_group` elevado dentro do quadro (sem mudança de API).** O `stat_group` padrão (com `card`) dentro de `drawer`, `sheet` ou `modal` passa a `bg-raised`, `border-line-raised`, `shadow-raised` e raio de 16px, igual ao `card`. `sunken`, `tile` e a linha solta não mudam. Nada a trocar no app.
+
 ## 0.16.1
 
 **Requisitos:** os mesmos da 0.16.0.

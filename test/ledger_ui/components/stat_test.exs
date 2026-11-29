@@ -235,4 +235,62 @@ defmodule LedgerUI.Components.StatTest do
       refute html =~ "gap-2.5"
     end
   end
+
+  describe "surface aninhada (nest)" do
+    test "o grupo padrão vira elevado dentro de data-surface=nest" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.stat_group><.stat_item label="a" value="1" /></.stat_group>|)
+
+      for c <- ~w(bg-panel border-line shadow-xs
+                  in-data-[surface=nest]:bg-raised
+                  in-data-[surface=nest]:border-line-raised
+                  in-data-[surface=nest]:shadow-raised
+                  in-data-[surface=nest]:rounded-2xl) do
+        assert html =~ c
+      end
+    end
+
+    test "os itens não pintam superfície própria (sem pintura dupla)" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.stat_group><.stat_item label="a" value="1" /></.stat_group>|)
+
+      [_, item] = String.split(html, ~s(data-part="stat"), parts: 2)
+      [item_class | _] = String.split(item, ~s(data-part="stat-label"))
+      refute item_class =~ "bg-raised"
+      refute item_class =~ "shadow-raised"
+      refute item_class =~ "bg-panel"
+    end
+
+    test "sunken, tile e linha solta ficam como estão" do
+      assigns = %{}
+
+      for html <- [
+            rendered_to_string(
+              ~H|<.stat_group variant="sunken"><.stat_item label="a" value="1" /></.stat_group>|
+            ),
+            rendered_to_string(
+              ~H|<.stat_group variant="tile"><.stat_item label="a" value="1" /></.stat_group>|
+            ),
+            rendered_to_string(
+              ~H|<.stat_group card={false}><.stat_item label="a" value="1" /></.stat_group>|
+            )
+          ] do
+        refute html =~ "bg-raised"
+        refute html =~ "line-raised"
+      end
+    end
+
+    test "o ponto do sparkline usa a cor do card elevado" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.stat_item label="a" value="1" spark={[1, 2, 3]} />|)
+
+      assert html =~ "stroke-panel in-data-[surface=nest]:stroke-raised"
+    end
+  end
 end

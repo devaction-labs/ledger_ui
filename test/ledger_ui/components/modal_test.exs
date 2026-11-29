@@ -45,7 +45,9 @@ defmodule LedgerUI.Components.ModalTest do
           html(%{}, fn assigns -> ~H|<.modal id="m">x</.modal>| end),
           html(%{}, fn assigns -> ~H|<.modal id="m" layout="page" open title="T">x</.modal>| end)
         ] do
-      assert html =~ "bg-tray dark:bg-page"
+      assert html =~ "bg-nest"
+      refute html =~ "dark:bg-page"
+      assert html =~ ~s(data-surface="nest")
       refute html =~ "border-line bg-panel shadow"
     end
   end

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.1 — 2026-11-29
+
+Segue o #140 (0.16.0) com os valores exatos do quadro "Empenhos e Pedidos".
+
+### Superfície aninhada (valores do quadro)
+
+- **Tokens novos** (em todas as paletas e nos dois temas): `bg-nest` (corpo rebaixado de `drawer`, `sheet` e `modal`), `bg-raised` (card elevado dentro deles), `line-raised` (borda do card elevado) e `shadow-raised` (`0 1px 2px rgba(20,15,30,.05)`). Ledger/Aurora: `bg-nest` `#f6f4f7` / `#141316`, `bg-raised` `#ffffff` / `#212024`, `line-raised` `#ece9ee` (igual a `line`) / `#2f2d33`. Crepúsculo: `bg-nest` `#f1f1f8` / `#0a0e28`, `bg-raised` `#ffffff` / `#181d4a`, `line-raised` `rgba(40,50,110,.12)` / `rgba(170,180,230,.19)`. Classic: no claro `bg-nest` = `bg-tray` e `bg-raised` = `bg-panel`; no escuro derivados da escala `gray` (`gray-950` L 0.1876, `gray-900` L 0.249, `gray-800` L 0.2983). Utilitários: `bg-nest`, `bg-raised`, `border-line-raised`, `shadow-raised`.
+- **`drawer`, `sheet` e `modal`:** o quadro (e o corpo, que herda) usa `bg-nest` (antes `bg-tray dark:bg-page`) e leva `data-surface="nest"` (também no `layout="page"`). Rodapé inalterado: `bg-tray` no padrão e `bg-panel` no `layout="page"`, uma faixa que acompanha o corpo.
+- **Regra:** `card` (bandeja, superfícies `default`/`page` e o composto com `body`, incluindo `card_body`/`card_header`), `card_table` e `mini_card` dentro de um `data-surface="nest"` (variante `in-data-[surface=nest]:`) passam a `bg-raised`, `border-line-raised`, `shadow-raised` e raio de 16px (`rounded-2xl`; no `card` composto só nos tamanhos `md` e `lg`). Um card dentro de outro card dentro do quadro também casa com a regra. Campos (`input`, `field_box`) seguem em `bg-panel`: direto no corpo sobem sobre o `bg-nest`, e dentro de um card ficam um pouco mais escuros que ele, como um campo rebaixado.
+
 ## 0.16.0 — 2026-11-29
 
 ### Correções

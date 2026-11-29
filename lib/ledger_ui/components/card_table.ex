@@ -66,7 +66,7 @@ defmodule LedgerUI.Components.CardTable do
   alias LedgerUI.Components.Table
 
   @tray "flex min-w-0 flex-col overflow-hidden rounded-[18px]"
-  @tray_look "border border-line bg-panel shadow-xs"
+  @tray_look "border border-line bg-panel shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl"
   @tray_bare "border-0 bg-transparent"
   @head "flex min-h-12 items-center gap-2.5 border-b border-line px-4 py-3"
   @title "inline-flex items-center gap-2 font-display text-sm leading-5 font-semibold text-ink"

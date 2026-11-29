@@ -6,7 +6,14 @@ Rode `mix ledger_ui.doctor` no app depois de atualizar: ele só lê e lista, com
 
 ## Não lançado
 
-**Nada quebra na API.** O fundo do `drawer`, do `sheet` e do `modal` deixa de ser `bg-panel` e passa a `bg-tray` (claro) / `bg-page` (escuro), para que `card`, `panel` e campos dentro deles se destaquem. Se o app tinha cartões com `bg-tray`/`bg-sunken` só para se diferenciar do fundo do drawer, troque por `bg-panel`; se contava com o corpo do drawer/modal em `bg-panel` (por exemplo uma seção própria com `bg-panel` sem borda), ela agora sobe um nível e precisa de borda.
+**Requisitos:** os mesmos da 0.15.0.
+
+**Muda o comportamento de `collapsed` + `persist` no `sidebar/1`.** Antes, com `collapsed={true}` a escolha salva do usuário era ignorada (só o `"1"` salvo valia, com o servidor expandido). Agora `collapsed` é o estado inicial de quem não tem escolha salva e, com `persist` (padrão), o que o usuário escolheu vence nos dois sentidos. Se o seu app depende de `collapsed` valer sempre, use `persist={false}` (e não use `sidebar_script/1`) ou mude o valor pelo servidor (uma mudança de `collapsed` ainda vence).
+
+- Quem usa `<.sidebar_script />` não precisa fazer nada: ele passa a tratar o `"0"` também (`data-expanded` no `<html>`).
+- `avatar` com `src` e `name`/`initials`: a `<img>` sai com `alt=""` e o nome vai em `role="img"` + `aria-label` no `<span>`; seletores de teste que buscavam o `alt` na imagem devem olhar o `aria-label` do avatar.
+
+**Superfície aninhada (sem mudança de API).** O fundo do `drawer`, do `sheet` e do `modal` deixa de ser `bg-panel` e passa a `bg-tray` (claro) / `bg-page` (escuro), para que `card`, `panel` e campos dentro deles se destaquem. Se o app tinha cartões com `bg-tray`/`bg-sunken` só para se diferenciar do fundo do drawer, troque por `bg-panel`; se contava com o corpo do drawer/modal em `bg-panel` (por exemplo uma seção própria com `bg-panel` sem borda), ela agora sobe um nível e precisa de borda.
 
 ## 0.15.0
 

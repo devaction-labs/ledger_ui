@@ -1,6 +1,8 @@
 # Changelog
 
-## Não lançado
+## 0.17.0 — 2026-11-29
+
+Inclui a 0.16.2 (`stat_group` elevado dentro de `drawer`/`modal`), que foi marcada (tag) mas não publicada no Hex; a 0.17.0 a substitui.
 
 ### Sidebar aurora: medidas e vidro da prancha (#142)
 

@@ -92,7 +92,7 @@ test("mount: with no active group the saved state still restores (as before)", {
 test("route change: the new active group opens and the old one closes", {skip}, () => {
   const ctx = mount("b1")
   assert.equal(open("B"), true)
-  $("h-C").click() // the person opens C by hand: allowed
+  $("h-C").click() // the person opens C by hand: allowed (B closes)
   assert.equal(open("C"), true)
   patch(ctx, "b1") // same route: the choice stands
   assert.equal(open("C"), true)
@@ -113,11 +113,11 @@ test("route change by aria-current only (active_link): same rule, no patch", {sk
   assert.equal(ctx.h.syncActive(), false)
 })
 
-test("clicking a header still opens another group, and it is remembered", {skip}, () => {
+test("clicking a header opens another group (closing the open one), and it is remembered", {skip}, () => {
   mount("b1")
   assert.equal(open("A"), false)
   $("h-A").click()
   assert.equal(open("A"), true)
-  assert.equal(open("B"), true)
+  assert.equal(open("B"), false)
   assert.equal(JSON.parse(store["ledger-sidebar-groups:nav"]).A, true)
 })

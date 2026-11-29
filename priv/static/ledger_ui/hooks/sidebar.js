@@ -160,7 +160,38 @@ export default {
     // sticky: a patch gives the group back the state the person chose (the server draws its own)
     stickAttr(this, head, "aria-expanded", String(open))
     this.setBody(body, open)
-    if (!silent) this.remember(head.getAttribute("data-lu-sb-group"), open)
+    if (!silent) {
+      this.remember(head.getAttribute("data-lu-sb-group"), open)
+      if (open) this.closeSiblings(head, true)
+    }
+  },
+  // Ancestor / descendant: one sits inside the body of the other (a group inside another group).
+  related(a, b) {
+    const body = (n) => n.hasAttribute("data-lu-sb-group") ? document.getElementById(n.getAttribute("aria-controls")) : null
+    const ba = body(a)
+    const bb = body(b)
+    return !!((ba && ba.contains(b)) || (bb && bb.contains(a)))
+  },
+  isOpen(node, group) {
+    if (group) return node.getAttribute("aria-expanded") === "true"
+    const kidsId = node.getAttribute("data-lu-au-kids")
+    if (kidsId) { const kids = document.getElementById(kidsId); return !!kids && !kids.hasAttribute("data-closed") }
+    return node.getAttribute("aria-expanded") === "true"
+  },
+  // the others of its kind in the whole menu (any section), except its ancestors / descendants
+  siblings(node, group) {
+    const sel = group ? "[data-lu-sb-group]" : "[data-lu-sb-parent]"
+    return [...this.el.querySelectorAll(sel)].filter((n) => n !== node && !this.related(node, n))
+  },
+  // Accordion: opening a group / parent closes the other open ones of its kind in the menu (saved as closed too). Nothing opens.
+  // Aurora collapsed (floating submenus) is not a disclosure: nothing changes.
+  closeSiblings(node, group) {
+    if (this.aurora && this.visual()) return
+    for (const sib of this.siblings(node, group)) {
+      if (!this.isOpen(sib, group)) continue
+      group ? this.toggleGroup(sib, false, true) : this.toggleParent(sib, false, true)
+      this.remember(sib.getAttribute(group ? "data-lu-sb-group" : "data-lu-sb-parent"), false)
+    }
   },
   // aurora: the body is closed by `data-closed` (a grid row that goes to 0), the others by `hidden`
   setBody(body, open) {
@@ -177,16 +208,17 @@ export default {
       const open = force !== undefined ? force : kids.hasAttribute("data-closed")
       this.setBody(kids, open)
       if (!this.visual()) stickAttr(this, parent, "aria-expanded", String(open))
-      if (!silent) this.remember(key, open)
+      if (!silent) { this.remember(key, open); if (open) this.closeSiblings(parent, false) }
       return
     }
     const open = force !== undefined ? force : parent.getAttribute("aria-expanded") !== "true"
     stickAttr(this, parent, "aria-expanded", String(open))
     for (const c of this.el.querySelectorAll("[data-lu-sb-child]")) if (c.getAttribute("data-lu-sb-child") === key) stickAttr(this, c, "hidden", !open)
-    if (!silent) this.remember(key, open)
+    if (!silent) { this.remember(key, open); if (open) this.closeSiblings(parent, false) }
   },
   remember(key, open) {
     if (!this.groupsKey) return
+    delete this.groupState[key] // the order of the keys is the order of the last choice
     this.groupState[key] = open
     write(this.groupsKey, JSON.stringify(this.groupState))
   },
@@ -468,5 +500,22 @@ export default {
     if (initial || changed) this.enforceActive(st)
     if (!hasGroup && (initial || !changed)) for (const g of st.groups) if (g.key in this.groupState) this.toggleGroup(g.el, this.groupState[g.key], true)
     if (!hasParent && (initial || !changed)) for (const p of st.parents) if (p.key in this.groupState) this.toggleParent(p.el, this.groupState[p.key], true)
+    if (initial) {
+      if (!hasGroup) this.dedupe(st.groups.map((g) => g.el), true)
+      if (!hasParent) this.dedupe(st.parents.map((p) => p.el), false)
+    }
   },
+  // Old saved data may leave two open: keep one per kind in the menu (the last one chosen, else the first in the
+  // page), plus the ancestors / descendants of the kept one
+  dedupe(nodes, group) {
+    const order = Object.keys(this.groupState)
+    const attr = group ? "data-lu-sb-group" : "data-lu-sb-parent"
+    const rank = (n) => order.indexOf(n.getAttribute(attr))
+    const open = nodes.filter((n) => this.isOpen(n, group))
+    const pref = open.map((n, i) => [n, i]).sort((x, y) => rank(y[0]) - rank(x[0]) || x[1] - y[1]).map((x) => x[0])
+    const kept = []
+    for (const n of pref) {
+      if (kept.every((k) => this.related(k, n))) kept.push(n)
+      else group ? this.toggleGroup(n, false, true) : this.toggleParent(n, false, true)
+    }  },
 }

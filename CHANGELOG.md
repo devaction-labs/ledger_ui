@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.2 — 2026-11-29
+
+### Melhorias
+
+- **`sidebar`: acordeão nos grupos e itens com `children`:** abrir um grupo colapsável (clique ou teclado) fecha os outros grupos abertos do menu, e abrir um item com `children` fecha os demais itens com `children` abertos do menu inteiro, mesmo em seções diferentes (nunca os ancestrais/descendentes). Fechar não abre nada. Vale para `sections`, `tree`, `nested` e `aurora` expandido; no `aurora` recolhido (submenus flutuantes) nada muda. Com `persist_groups`, os irmãos fechados são salvos como fechados, e ao restaurar um estado antigo com mais de um irmão aberto (sem grupo/pai ativo) só um grupo e um item com `children` ficam abertos por menu (o último escolhido, senão o primeiro da página). Os fechamentos são "grudados" como as demais escolhas, então um patch do LiveView não os reabre. O HTML do servidor não muda.
+
 ## 0.17.1 — 2026-11-29
 
 ### Correções

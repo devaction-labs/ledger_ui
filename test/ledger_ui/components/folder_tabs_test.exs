@@ -125,6 +125,25 @@ defmodule LedgerUI.Components.FolderTabsTest do
     refute sm =~ @md_clip
   end
 
+  test "the fill goes 1px below the base only on the opaque tabs (active, tab-1); translucent ones end at the base" do
+    long =
+      "M0 55 L0 18 Q0 0 18 0 L200 0 C218 0 224 5 231 16 L250 45 C256 52 261 54 270 54 L270 55 Z"
+
+    short = "M0 54 L0 18 Q0 0 18 0 L200 0 C218 0 224 5 231 16 L250 45 C256 52 261 54 270 54 Z"
+
+    # receita active: geral = tab-1, then 3 translucent
+    ds = render_page(%{active: "receita"}) |> then(&Regex.scan(~r/<path d="(M0 [^"]*Z)"/, &1))
+    assert Enum.map(ds, &Enum.at(&1, 1)) == [long, long, short, short, short]
+
+    sm = render_page(%{size: "sm", active: "geral"})
+
+    assert sm =~
+             ~s(d="M0 45 L0 14 Q0 0 14 0 L150 0 C168 0 174 5 181 16 L200 35 C206 42 211 44 220 44 L220 45 Z")
+
+    assert sm =~
+             ~s(d="M0 44 L0 14 Q0 0 14 0 L150 0 C168 0 174 5 181 16 L200 35 C206 42 211 44 220 44 Z")
+  end
+
   test "no drop-shadow, no svg clip inset, no edge stroke; the svg is overflow-visible" do
     html = render_page()
     refute html =~ "drop-shadow"

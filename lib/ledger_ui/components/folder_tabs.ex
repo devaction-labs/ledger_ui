@@ -55,12 +55,19 @@ defmodule LedgerUI.Components.FolderTabs do
   @sizes ~w(md sm)
 
   # the tab outline, per size (viewBox == the box of the tab). The fill goes 1px below the base
-  # (`L.. 55 Z`) so it covers the hairline seam with the panel at browser zoom.
+  # (`L.. 55 Z`) so it covers the hairline seam with the panel at browser zoom (the active tab and
+  # tab-1, which are opaque).
   @paths %{
     "md" =>
       "M0 55 L0 18 Q0 0 18 0 L200 0 C218 0 224 5 231 16 L250 45 C256 52 261 54 270 54 L270 55 Z",
     "sm" =>
       "M0 45 L0 14 Q0 0 14 0 L150 0 C168 0 174 5 181 16 L200 35 C206 42 211 44 220 44 L220 45 Z"
+  }
+  # the translucent tabs (2nd inactive onward) end at the base: a translucent fill 1px below it
+  # would tint the top of the panel with a visible line
+  @short_paths %{
+    "md" => "M0 54 L0 18 Q0 0 18 0 L200 0 C218 0 224 5 231 16 L250 45 C256 52 261 54 270 54 Z",
+    "sm" => "M0 44 L0 14 Q0 0 14 0 L150 0 C168 0 174 5 181 16 L200 35 C206 42 211 44 220 44 Z"
   }
   # the same outline without the base: only the focus ring is drawn on it
   @edges %{
@@ -163,7 +170,6 @@ defmodule LedgerUI.Components.FolderTabs do
       |> assign(:visible, view.visible)
       |> assign(:overflow, view.overflow)
       |> assign(:more_gap, @more_gap[assigns.size])
-      |> assign(:path_d, @paths[assigns.size])
       |> assign(:edge_d, @edges[assigns.size])
       |> assign(:box, @boxes[assigns.size])
       |> assign(:active_id, view.active)
@@ -175,7 +181,6 @@ defmodule LedgerUI.Components.FolderTabs do
         visible: [:tab, :active, :max, :size, :id, :on_change, :target],
         overflow: [:tab, :active, :max, :id, :on_change, :target],
         more_gap: [:size],
-        path_d: [:size],
         edge_d: [:size],
         box: [:size],
         active_id: [:tab, :active, :max],
@@ -209,7 +214,7 @@ defmodule LedgerUI.Components.FolderTabs do
             >
               <.shape
                 box={@box}
-                d={@path_d}
+                d={t.path_d}
                 edge_d={@edge_d}
                 class={t.path_class}
                 edge_class={t.edge_class}
@@ -234,7 +239,7 @@ defmodule LedgerUI.Components.FolderTabs do
             >
               <.shape
                 box={@box}
-                d={@path_d}
+                d={t.path_d}
                 edge_d={@edge_d}
                 class={t.path_class}
                 edge_class={t.edge_class}
@@ -332,6 +337,7 @@ defmodule LedgerUI.Components.FolderTabs do
       style: "--z:#{z}",
       path_class: [@path, tone && [@tone[tone], @hover]],
       svg_class: tone == 2 && @clips[a.size],
+      path_d: if(tone == 2, do: @short_paths[a.size], else: @paths[a.size]),
       edge_class: @edge,
       label_class: ["truncate", @label_max[a.size]],
       count_class: @count,

@@ -145,7 +145,8 @@ export default {
     floatShow(this, this.pop(), () => this.anchor())
     this.input().setAttribute("aria-expanded", "true")
     const list = this.pop().querySelector("[data-part=time-picker-list]")
-    const target = list.querySelector("[aria-checked=true]") || list.querySelector(`[data-value="${pad(this.cfg.defaultHour)}:00"]`) || list.firstElementChild
+    // the button in the tab order is the chosen time, or the nearest one (a value off the step grid)
+    const target = list.querySelector("[tabindex=\"0\"]") || list.firstElementChild
     if (target) list.scrollTop = target.offsetTop - list.clientHeight / 2
   },
   close(back) {

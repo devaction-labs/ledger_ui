@@ -62,6 +62,7 @@ const INF = Infinity
 const FORMATS = {status: true, card: true}
 const MAX_STACKED = 3 // the blades of a stack: the CSS shows three
 const ACTION_MS = 8000
+const MIN_READ_MS = 7000 // a pill that goes away sooner than this gets a close button (keyboard users cannot race it)
 const LIVE = ["show", "update", "dismiss"]
 
 // The kind that names a colour: `kind` is a format ("status", "card") or a colour kind; `color` then names it.
@@ -303,7 +304,7 @@ export default {
 
     const duration = this.durationOf(d, cfg, fmt)
     const course = inCourse(d)
-    const el = fmt === "template" ? this.fromTemplate(d) : fmt === "status" ? this.statusEl(d, cfg) : this.cardEl(d, cfg, course)
+    const el = fmt === "template" ? this.fromTemplate(d) : fmt === "status" ? this.statusEl(d, cfg, duration) : this.cardEl(d, cfg, course)
     el.dataset.toastId = d.id
     el.dataset.format = fmt
     el.style.pointerEvents = "auto"
@@ -412,7 +413,7 @@ export default {
     if (a.dismiss !== false) this.dismiss(d.id)
   },
 
-  statusEl(d, cfg) {
+  statusEl(d, cfg, duration) {
     const C = this.cls
     const status = this.pillStatus(d)
     const el = document.createElement("div")
@@ -429,7 +430,8 @@ export default {
     const working = status === "run" || status === "queue"
     const cls = (a) => (a.variant === "ghost" || (working && !a.variant) ? C.act_ghost : C.act)
     const pct = level != null && status === "run" ? `<span data-part="status-toast-pct" class="${C.st_pct}">${Math.round(level)}%</span>` : ""
-    const showClose = d.close === true
+    // `close` wins; otherwise a pill that times out in under 7 s is closable, so it can be dismissed by keyboard
+    const showClose = d.close != null ? d.close === true : duration < MIN_READ_MS
     el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.msg}">${rich(d.title)}</span>${pct}${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, cls)}${showClose ? this.closeBtn(cfg.closeLabel) : ""}`
     return el
   },
@@ -458,7 +460,7 @@ export default {
     const pct = d.value != null && !d.bar && !failed ? `<span data-part="toast-pct" class="${C.pct}${done ? " text-pos" : ""}">${Math.round(d.value)}%</span>` : ""
     const fill = d.value != null && !d.bar ? `<span data-part="toast-fill" class="${C.fill} ${done ? C.fill_done : C.fill_run}" style="transform:scaleX(${Math.max(0, Math.min(1, d.value / 100))})"></span>` : ""
     const bar = d.value != null && d.bar ? `<span data-part="toast-bar" class="${C.bar}"><i class="${C.bar_fill}" style="width:${Math.max(0, Math.min(100, d.value))}%"></i></span>` : ""
-    const segs = d.steps ? `<div data-part="toast-segs" class="${C.segs}">${Array.from({length: d.steps}, (_, i) => `<i data-part="toast-seg" class="${i < d.step ? C.seg_done : i === d.step ? C.seg_cur : C.seg}"></i>`).join("")}</div>` : ""
+    const segs = d.steps ? `<div data-part="toast-segs" class="${C.segs}" role="progressbar" aria-label="${esc(String(d.title == null ? "" : d.title).replace(/\*\*/g, ""))}" aria-valuemin="0" aria-valuemax="${d.steps}" aria-valuenow="${Math.min(d.step, d.steps)}">${Array.from({length: d.steps}, (_, i) => `<i data-part="toast-seg" class="${i < d.step ? C.seg_done : i === d.step ? C.seg_cur : C.seg}"></i>`).join("")}</div>` : ""
     const counter = d.steps ? ` <span class="${C.counter}">${Math.min(d.step, d.steps)}/${d.steps}</span>` : ""
     const abtn = (a) => C.buttons[`${a.color === "primary" ? "primary" : a.color === "error" ? "error" : "neutral"}:${a.variant || "outline"}`] || C.buttons["neutral:outline"]
     const closable = d.close != null ? d.close : !course

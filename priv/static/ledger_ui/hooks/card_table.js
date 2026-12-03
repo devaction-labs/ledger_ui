@@ -57,8 +57,14 @@ export default {
     const s = this.state
     if (!s) return
     const row = s.id ? document.getElementById(s.id) : s.row
-    if (row && row.isConnected && this.panelOf(row)) this.apply(row, s)
-    else this.state = null
+    if (row && row.isConnected && this.panelOf(row)) {
+      // the stream may have changed the rows: measure again
+      this.panelOf(row).hidden = false
+      s.row = row
+      s.rh = row.offsetHeight
+      s.up = this.goesUp(row, this.panelOf(row).querySelector("[data-part=table-panel]"))
+      this.apply(row, s)
+    } else this.state = null
   },
 
   // `updated` for a hook that is not on the element the patch touches: only when the state was lost
@@ -130,10 +136,25 @@ export default {
     const rect = row.getBoundingClientRect()
     let x = clientX == null ? (rect.width < 720 ? 72 : 96) : clientX - rect.left - 16
     x = Math.max(8, Math.min(x, rect.width - box.offsetWidth - 8))
-    const rows = this.rows()
-    const up = rows.indexOf(row) >= rows.length - 2
+    const up = this.goesUp(row, box)
     this.state = {row, id: row.id || null, x, up, rh: row.offsetHeight}
     this.apply(row, this.state)
+  },
+
+  // Up when the panel does not fit under the row inside the tray (`overflow-hidden` clips it) and there is more
+  // room above. Measured with the panel shown; without layout (height 0) the old rule: the last two rows.
+  goesUp(row, box) {
+    const h = box.offsetHeight + 4
+    const tray = row.closest("[data-part=card-table]") || this.root
+    const t = tray.getBoundingClientRect()
+    const r = row.getBoundingClientRect()
+    if (h <= 4 || (t.height === 0 && t.bottom === 0)) {
+      const rows = this.rows()
+      return rows.indexOf(row) >= rows.length - 2
+    }
+    const below = t.bottom - r.bottom
+    const above = r.top - t.top
+    return below < h && above > below
   },
 
   apply(row, s) {

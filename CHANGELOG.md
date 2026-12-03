@@ -1,9 +1,22 @@
 # Changelog
 
-## Unreleased
+## Não lançado
+
+### Novidades
+
+- **`chart/1` (#158):** `plotOptions.bar.columnWidth` (percentual) e `plotOptions.bar.maxColumnWidth` (teto em px, `false` sem teto) são respeitados em barras empilhadas e agrupadas; `area: true` / `type: "area"` por série. `bar_chart/1`: `tones` (`warn`, `muted`, `pos`, `neg`, `accent`; ou `tone:` no item) e `value_labels`. `line_chart/1`: `bands` (`%{from, to, tone}`).
+- **`ai_proposal` (#155):** novos attrs `edit_disabled`/`approve_disabled`/`reject_disabled` e `edit_title`/`approve_title`/`reject_title` nas ações do rodapé.
+- **`ai_proposal` (#156):** em pt_BR mostra "Recusar" em vez de "Rejeitar"; novos attrs `reject_label`, `approve_label` e `edit_label`.
+
+### Melhorias
+
+- **`sidebar` `format="aurora"` segue a prancha (#142):** recolhido com 76px (padding 16px 10px, cartões com raio 18px, 40px entre marca e navegação); aberto com 256px, margem esquerda de 16px e um único cartão de vidro com raio 20px, itens com raio 12px; `collapsed_width` passa a valer no aurora. **Muda o visual:** o recuo de ícones, títulos e filhos do aurora mudou.
+- **`sidebar` aurora (#151):** itens de grupos `footer: true` vão para o cartão do usuário, acima do avatar.
 
 ### Correções
 
+- **`card_table` (#154):** o painel de detalhes mede o espaço dentro da bandeja e abre para cima quando não cabe embaixo, em vez de ser cortado pelo overflow.
+- **`prompt_suggestions` (#157):** perdia o texto no navegador (`phx-value-value` virava vazio pelo `el.value` do `<button>`); o botão agora leva o atributo `value` nativo.
 - **`select multiple` com `placeholder`: zerar a seleção não falha mais (#159):** desmarcar a última opção (clicar nela de novo, no X do chip ou em limpar) lançava `NotFoundError` em `renderControl()`, porque o nó de referência do `insertBefore` era o campo de busca do painel (fora do controle). O `<select>` oculto não era sincronizado, o `input` não saía e o hook ficava dessincronizado. Agora o placeholder volta ao controle com a seleção vazia, como o servidor o desenha, com a busca no controle, no painel ou sem busca.
 
 ## 0.17.2 — 2026-11-29

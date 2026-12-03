@@ -110,7 +110,9 @@ defmodule LedgerUI.Components.Shell do
 
   The root also exposes `--lu-sidebar-w`, the current width of the left menu (open, closed or
   collapsed, switched by CSS, so it follows the hook). Defaults: 248px open and 60px closed or
-  collapsed (`sideblock`: 260px and 0; `minimal`: 60px; `horizontal`: 0). Override
+  collapsed (`sideblock`: 260px and 0; `minimal`: 60px; `horizontal`: 0; data mode with
+  `format="aurora"`: 272px open, the 256px card plus its 16px margin, and 76px closed or collapsed,
+  which follow `--lu-sidebar-open-w` (+16px) and `--lu-rail-collapsed`). Override
   `--lu-sidebar-open-w`, `--lu-sidebar-closed-w` and `--lu-sidebar-collapsed-w` for another menu.
   `--lu-aside-w` (not set by the shell, 0 by default) is the width of a panel an app docks on the
   right; set it on the shell or any ancestor. `bulk_bar` with `offset="auto"` reads both.
@@ -446,7 +448,7 @@ defmodule LedgerUI.Components.Shell do
             "rounded-2xl border border-line shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-700)_25%,transparent)] dark:shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-300)_25%,transparent)]",
           float? && "py-2 pr-2",
           open && "open is-sidebar-open",
-          side_width_classes(layout),
+          side_width_classes(layout, assigns.format, slot?),
           layout == "minimal" && "has-min-sidebar",
           layout == "sideblock" && "navigation:sideblock",
           layout == "horizontal" && "navigation:horizontal",
@@ -595,6 +597,21 @@ defmodule LedgerUI.Components.Shell do
   # hook toggles it) and a collapsed menu (`data-collapsed`). The widths are the kit's defaults per
   # layout; an app with a different menu overrides `--lu-sidebar-open-w`, `--lu-sidebar-closed-w`
   # and `--lu-sidebar-collapsed-w`.
+  #
+  # Data mode with `format="aurora"`: the card is `--lu-sidebar-open-w` (256px) plus its 16px left
+  # margin when open, and `--lu-rail-collapsed` (76px) when collapsed, as `sidebar/1` draws it.
+  defp side_width_classes(layout, format, slot?) do
+    if not slot? and format in ["aurora", :aurora] do
+      [
+        "[--lu-sidebar-w:calc(var(--lu-sidebar-open-w,256px)_+_16px)]",
+        "not-[.open]:[--lu-sidebar-w:var(--lu-sidebar-closed-w,var(--lu-rail-collapsed,76px))]",
+        "has-[aside[data-collapsed]]:[--lu-sidebar-w:var(--lu-sidebar-collapsed-w,var(--lu-rail-collapsed,76px))]"
+      ]
+    else
+      side_width_classes(layout)
+    end
+  end
+
   defp side_width_classes(layout) do
     {open, closed} = side_widths(layout)
 

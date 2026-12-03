@@ -101,3 +101,61 @@ test("a failed copy shows no toast", {skip}, async () => {
   assert.ok(!btn.hasAttribute("data-copied"))
   h.destroyed()
 })
+
+// the direction of the panel is measured against the tray (#154)
+const panelTable = ({tray, row, panelH}) => {
+  document.body.innerHTML = `<div data-part="card-table" id="tray"><table><tbody id="b">
+    <tr id="r1" data-ct-row></tr><tr data-part="table-panel-row" hidden><td><div data-part="table-panel"><span data-part="table-panel-item">x</span></div></td></tr>
+    <tr id="r2" data-ct-row></tr><tr id="r3" data-ct-row></tr><tr id="r4" data-ct-row></tr></tbody></table></div>`
+  const rect = (top, bottom) => ({top, bottom, left: 0, right: 100, width: 100, height: bottom - top})
+  document.getElementById("tray").getBoundingClientRect = () => rect(tray[0], tray[1])
+  const r1 = document.getElementById("r1")
+  r1.getBoundingClientRect = () => rect(row[0], row[1])
+  const box = document.querySelector("[data-part=table-panel]")
+  Object.defineProperty(box, "offsetHeight", {value: panelH, configurable: true})
+  Object.defineProperty(document.querySelector("[data-part=table-panel-item]"), "offsetParent", {value: document.body, configurable: true})
+  return {h: mount(document.getElementById("b")), r1, box}
+}
+
+test("panel opens up when it does not fit below the row and there is more room above", {skip}, () => {
+  const {h, r1} = panelTable({tray: [0, 300], row: [200, 240], panelH: 120})
+  h.open(r1, null)
+  assert.equal(h.state.up, true)
+  h.destroyed()
+})
+
+test("panel opens down when it fits below the row, even on a row at the end", {skip}, () => {
+  const {h, r1} = panelTable({tray: [0, 400], row: [200, 240], panelH: 120})
+  h.open(r1, null)
+  assert.equal(h.state.up, false)
+  h.destroyed()
+})
+
+test("panel stays on the side with more room when it fits on neither", {skip}, () => {
+  const {h, r1} = panelTable({tray: [0, 300], row: [50, 90], panelH: 400})
+  h.open(r1, null)
+  assert.equal(h.state.up, false)
+  h.destroyed()
+})
+
+test("without layout (height 0) the old rule applies: the last two rows go up", {skip}, () => {
+  const {h, r1} = panelTable({tray: [0, 0], row: [0, 0], panelH: 0})
+  h.open(r1, null)
+  assert.equal(h.state.up, false)
+  const r4 = document.getElementById("r4")
+  r4.after(r1.nextElementSibling.cloneNode(true))
+  Object.defineProperty(document.querySelector("#r4 + tr [data-part=table-panel-item]"), "offsetParent", {value: document.body, configurable: true})
+  h.open(r4, null)
+  assert.equal(h.state.up, true)
+  h.destroyed()
+})
+
+test("updated() measures again with the panel open", {skip}, () => {
+  const {h, r1} = panelTable({tray: [0, 300], row: [200, 240], panelH: 120})
+  h.open(r1, null)
+  assert.equal(h.state.up, true)
+  r1.getBoundingClientRect = () => ({top: 10, bottom: 50, left: 0, right: 100, width: 100, height: 40})
+  h.updated()
+  assert.equal(h.state.up, false)
+  h.destroyed()
+})

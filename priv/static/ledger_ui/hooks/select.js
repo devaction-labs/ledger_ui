@@ -281,16 +281,16 @@ export default {
       ctrl.querySelectorAll('[data-part="select-value"][data-ph]').forEach((n) => n.remove())
       const ref = ctrl.querySelector('[data-part="select-value"], input[data-lu-q], [data-lu-clear], :scope > svg')
       for (const o of this.sel) ctrl.insertBefore(this.chip(o), ref)
-      if (!this.sel.length && this.qInput()) {
-        const ph = this.d().luPlaceholder
-        if (ph) {
-          const s = document.createElement("span")
-          s.className = "min-w-0 flex-1 truncate text-sm text-muted"
-          s.dataset.part = "select-value"
-          s.setAttribute("data-ph", "")
-          s.textContent = ph
-          ctrl.insertBefore(s, this.qInput())
-        }
+      if (this.wantPlaceholder()) {
+        const s = document.createElement("span")
+        s.className = "min-w-0 flex-1 truncate text-sm text-muted"
+        s.dataset.part = "select-value"
+        s.setAttribute("data-ph", "")
+        s.textContent = this.d().luPlaceholder
+        // The reference must be a child of the control: with the search in the panel (`multiple`) the
+        // field is not, and `insertBefore` would throw (#159).
+        const qi = this.qInput()
+        ctrl.insertBefore(s, qi && ctrl.contains(qi) ? qi : ref || null)
       }
     } else {
       const val = ctrl.querySelector('[data-part="select-value"]')
@@ -313,8 +313,13 @@ export default {
       if (c.dataset.luLabel !== this.sel[i].label) return false
     }
     const ph = ctrl.querySelector('[data-part="select-value"][data-ph]')
-    const wantPh = !this.sel.length && this.qInput() && this.d().luPlaceholder
-    return !!ph === !!wantPh
+    return !!ph === this.wantPlaceholder()
+  },
+
+  // The chips control shows the placeholder when nothing is chosen, as the server draws it (search in
+  // the control, in the panel or none): it does not depend on where the search field is (#159).
+  wantPlaceholder() {
+    return !this.sel.length && !!this.d().luPlaceholder
   },
 
   clearBtn() {

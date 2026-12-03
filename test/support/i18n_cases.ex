@@ -224,7 +224,7 @@ defmodule LedgerUI.I18nCases do
          title: "Do it",
          on_approve: "a",
          on_reject: "r"
-       }, "Reject", "Rejeitar", :pt},
+       }, "Reject", "Recusar", :pt},
       {"ai_composer", C.Ai, :ai_composer,
        %{id: "comp", on_send: "s", mic: true, variant: "canvas"}, ~s(aria-label="Microphone"),
        ~s(aria-label="Microfone"), :pt},

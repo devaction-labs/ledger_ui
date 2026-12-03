@@ -83,25 +83,67 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
   defp doc(html), do: LazyHTML.from_fragment(html)
 
   describe "open and collapsed" do
-    test "the root is the hooked aside, 248px, with the format marked" do
+    test "the root is the hooked aside, 256px, with the format marked" do
       html = render_aurora()
       assert html =~ ~s(<aside id="nav")
       assert html =~ ~s(phx-hook="LedgerUI.Sidebar")
       assert html =~ ~s(data-lu-format="aurora")
-      assert html =~ "w-(--lu-sidebar-open-w,248px)"
-      assert html =~ "data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px)"
-      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px)"
+      assert html =~ "w-(--lu-sidebar-open-w,256px)"
+      assert html =~ "data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,76px)"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,76px)"
       assert html =~ ~s(data-lu-collapsed="false")
       refute html =~ ~s( data-collapsed)
     end
 
-    test "the widths follow --lu-rail-collapsed (64px default) and --lu-sidebar-open-w (248px default)" do
+    test "the widths follow --lu-rail-collapsed (76px default) and --lu-sidebar-open-w (256px default)" do
       html = render_aurora()
-      assert html =~ "data-[peek]:w-(--lu-rail-collapsed,64px)"
-      # 64 -> 5px of padding; 76 -> 11px: the 54px cards stay centred
-      assert html =~ "px-[calc((var(--lu-rail-collapsed,64px)_-_54px)_/_2)]"
-      assert html =~ "w-[calc(var(--lu-sidebar-open-w,248px)_+_16px)]"
+      assert html =~ "data-[peek]:w-(--lu-rail-collapsed,76px)"
+      # 76 -> 10px of side padding (and 16px above and below): the 56px cards stay centred
+      assert html =~ "px-[calc((var(--lu-rail-collapsed,76px)_-_56px)_/_2)]"
+      assert html =~ "py-4"
+      assert html =~ "w-[calc(var(--lu-sidebar-open-w,256px)_+_16px)]"
       refute html =~ "--lu-rail-collapsed:"
+    end
+
+    test "open: 16px of margin on the left, none collapsed or peeking" do
+      html = render_aurora()
+      assert html =~ " ml-4 "
+      assert html =~ "data-[collapsed]:not-in-data-[expanded]:ml-0"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:ml-0"
+      assert html =~ "data-[peek]:ml-0"
+    end
+
+    test "open it is one glass card (radius 20, padding 10); collapsed it has no box" do
+      doc = doc(render_aurora())
+      card = LazyHTML.query(doc, ~s([data-part="sidebar-aurora-card"]))
+      [cls] = LazyHTML.attribute(card, "class")
+      assert cls =~ "rounded-[20px]"
+      assert cls =~ "p-2.5"
+      assert cls =~ "bg-glass"
+      assert cls =~ "in-data-[collapsed]:not-in-data-[expanded]:contents"
+    end
+
+    test "collapsed the three groups are cards of radius 18, 7px of padding (56px wide)" do
+      doc = doc(render_aurora())
+
+      for part <- ~w(sidebar-aurora-top sidebar-aurora-nav sidebar-aurora-user) do
+        [cls] = doc |> LazyHTML.query(~s([data-part="#{part}"])) |> LazyHTML.attribute("class")
+        assert cls =~ "in-data-[collapsed]:not-in-data-[expanded]:rounded-[18px]", part
+        assert cls =~ "in-data-[collapsed]:not-in-data-[expanded]:bg-glass", part
+        assert cls =~ "in-data-[collapsed]:not-in-data-[expanded]:p-[7px]", part
+        refute cls =~ "rounded-[20px]", part
+      end
+    end
+
+    test "collapsed the navigation is 40px below the brand group" do
+      doc = doc(render_aurora())
+      [cls] = doc |> LazyHTML.query("nav#nav-nav") |> LazyHTML.attribute("class")
+      assert cls =~ "in-data-[collapsed]:not-in-data-[expanded]:mt-10"
+    end
+
+    test "the item has a radius of 12px" do
+      html = render_aurora()
+      assert html =~ "overflow-hidden rounded-[12px] pr-2.5"
     end
 
     test "collapsed_width sets --lu-rail-collapsed on the aurora menu" do
@@ -109,7 +151,7 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       assert html =~ ~s(style="--lu-rail-collapsed: 76px")
     end
 
-    test "the cards are glass (token), not panel/50" do
+    test "the cards are glass (token, dark rgba(40,38,42,.55)), not panel/50" do
       html = render_aurora()
       assert html =~ "border-glass-line bg-glass"
       refute html =~ "bg-panel/50"
@@ -145,13 +187,13 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       assert html =~ "sidebar-aurora-toggle"
     end
 
-    test "the icons keep their column: items give back the 5px the collapsed menu pads" do
+    test "the icons are 10px from the edge of the item, in both states" do
       html = render_aurora()
-      assert html =~ "pl-[15px]"
-      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:pl-2.5"
+      assert html =~ "pl-2.5"
+      refute html =~ "pl-[15px]"
 
       assert html =~
-               "in-data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,64px)_-_54px)_/_2)]"
+               "in-data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,76px)_-_56px)_/_2)]"
     end
 
     test "labels fade in the first half of the 200ms (100ms) and come back in the second" do
@@ -224,10 +266,54 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       assert render_aurora() =~ ~s(data-lu-groups="true")
     end
 
-    test "the footer group is the last run, after a line" do
-      html = render_aurora()
+    test "the footer group is in the user card, above the avatar, not in the navigation (#151)" do
+      doc = doc(render_aurora())
+      nav = doc |> LazyHTML.query(~s([data-part="sidebar-aurora-nav"])) |> LazyHTML.text()
+      user = LazyHTML.query(doc, ~s([data-part="sidebar-aurora-user"]))
+      refute nav =~ "Docs"
+      assert LazyHTML.text(user) =~ "Docs"
+
+      html = LazyHTML.to_html(user)
+      {docs, _} = :binary.match(html, "Docs")
+      {avatar, _} = :binary.match(html, ~s(data-part="user"))
+      assert docs < avatar
+    end
+
+    test "the footer items still have their preview and submenu outside the cards" do
+      nav = [
+        %{group: "Main", items: [%{label: "Home", icon: "home", navigate: "/"}]},
+        %{
+          group: "Settings",
+          footer: true,
+          items: [
+            %{
+              label: "Config",
+              icon: "settings",
+              children: [%{label: "Billing", navigate: "/billing"}]
+            }
+          ]
+        }
+      ]
+
+      html = render_aurora(%{nav: nav})
+      assert html =~ ~s(data-part="sidebar-aurora-submenu")
+      assert html =~ "Billing"
+    end
+
+    test "without a footer group the user card is only the user" do
+      nav = [%{group: "Main", items: [%{label: "Home", icon: "home", navigate: "/"}]}]
+      doc = doc(render_aurora(%{nav: nav}))
+      user = LazyHTML.query(doc, ~s([data-part="sidebar-aurora-user"]))
+      assert LazyHTML.text(user) =~ "Alex Nogueira"
+      assert LazyHTML.query(user, ~s([data-part^="sidebar-item"])) |> Enum.count() == 0
+      refute LazyHTML.to_html(doc) =~ ~s(data-part="sidebar-aurora-separator")
+    end
+
+    test "only footer groups: no navigation card, the footer in the user card" do
+      nav = [%{group: "Help", footer: true, items: [%{label: "Docs", icon: "help", href: "/d"}]}]
+      html = render_aurora(%{nav: nav})
+      refute html =~ ~s(data-part="sidebar-aurora-nav")
       assert html =~ "Docs"
-      assert html =~ ~s(data-part="sidebar-aurora-separator")
     end
   end
 
@@ -266,7 +352,7 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       assert LazyHTML.attribute(parent, "data-lu-sb-parent") == ["Orders"]
       [kids] = LazyHTML.attribute(parent, "aria-controls")
       assert LazyHTML.attribute(LazyHTML.query(doc, "##{kids}"), "data-lu-au-body") == [""]
-      assert render_aurora() =~ "before:left-6 before:w-[1.5px]"
+      assert render_aurora() =~ "before:left-[19px] before:w-[1.5px]"
     end
 
     test "the active child paints the line and is aria-current" do
@@ -403,7 +489,7 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       html = render_aurora(%{peek: true})
       assert html =~ ~s(data-lu-peek="true")
       assert html =~ ~s(data-lu-peek-delay="300")
-      assert html =~ "data-[peek]:w-(--lu-rail-collapsed,64px)"
+      assert html =~ "data-[peek]:w-(--lu-rail-collapsed,76px)"
       assert html =~ "group-data-[peek]/side:absolute"
       assert html =~ "group-data-[peek]/side:shadow-popover"
     end
@@ -453,8 +539,8 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
         )
 
       assert html =~ "data-collapsed"
-      assert html =~ "data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px)"
-      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px)"
+      assert html =~ "data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,76px)"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,76px)"
       refute html =~ ~r/[" ]in-data-\[collapsed\]:(?!not-in-data)/
     end
 

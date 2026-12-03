@@ -272,3 +272,34 @@ test("stacked: the automatic top is a round step (29.5k -> 30k, ticks 0, 7.5k...
   const {svg} = mount({chart: {type: "bar", stacked: true}, series: [{name: "A", data: [22000, 29500]}, {name: "B", data: [0, 0]}], xaxis: {categories: ["a", "b"]}})
   assert.deepEqual(parts(svg, "chart-axis").map((t) => t.textContent).slice(0, 5), ["0", "7500", "15000", "22500", "30000"])
 })
+
+test("columnWidth (percent) and maxColumnWidth drive the column width; default is unchanged", {skip}, () => {
+  const base = {chart: {type: "bar", stacked: true, height: 300, width: 800}, series: [{name: "A", data: [10, 20]}], xaxis: {categories: ["x", "y"]}}
+  const w = (o) => num(parts(mount(o).svg, "chart-stack-segment")[0], "width")
+  const def = w(base)
+  assert.equal(def, 40) // capped at 40
+  const wide = w({...base, plotOptions: {bar: {columnWidth: "45%", maxColumnWidth: false}}})
+  assert.ok(wide > 40)
+  const capped = w({...base, plotOptions: {bar: {columnWidth: "45%", maxColumnWidth: 60}}})
+  assert.ok(capped <= 60 && capped > 40)
+  const narrow = w({...base, plotOptions: {bar: {columnWidth: "10%"}}})
+  assert.ok(narrow < def)
+  assert.ok(Math.abs(wide / narrow - 4.5) < 0.01)
+})
+
+test("columnWidth also applies to grouped columns", {skip}, () => {
+  const {svg} = mount({chart: {type: "bar", height: 300}, series: [{name: "A", data: [10]}, {name: "B", data: [5]}], xaxis: {categories: ["x"]}, plotOptions: {bar: {columnWidth: "20%"}}})
+  const rects = [...svg.querySelectorAll("rect")].filter((r) => r.getAttribute("rx") === "4")
+  assert.equal(rects.length, 2)
+})
+
+test("area per series: only the marked series fill in a line chart; type area fills all", {skip}, () => {
+  const series = [{name: "A", data: [1, 2, 3], area: true}, {name: "B", data: [3, 2, 1]}, {name: "C", data: [2, 2, 2], type: "area"}]
+  const line = mount({chart: {type: "line"}, series, xaxis: {categories: ["a", "b", "c"]}})
+  assert.deepEqual(parts(line.svg, "chart-area").map((p) => p.dataset.series), ["0", "2"])
+  assert.equal(parts(line.svg, "chart-line").length, 3)
+  const all = mount({chart: {type: "area"}, series, xaxis: {categories: ["a", "b", "c"]}})
+  assert.equal(parts(all.svg, "chart-area").length, 3)
+  const none = mount({chart: {type: "line"}, series: [{name: "A", data: [1, 2]}], xaxis: {categories: ["a", "b"]}})
+  assert.equal(parts(none.svg, "chart-area").length, 0)
+})

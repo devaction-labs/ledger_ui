@@ -264,4 +264,35 @@ defmodule LedgerUI.Components.ShellTest do
     assert html =~
              "has-[aside[data-collapsed]]:[--lu-sidebar-w:var(--lu-sidebar-collapsed-w,60px)]"
   end
+
+  test "the root --lu-sidebar-w follows the aurora sidebar format" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(
+        ~H|<.shell nav={[%{label: "Home", href: "/"}]} format="aurora">page</.shell>|
+      )
+
+    assert html =~ "[--lu-sidebar-w:calc(var(--lu-sidebar-open-w,256px)_+_16px)]"
+
+    assert html =~
+             "not-[.open]:[--lu-sidebar-w:var(--lu-sidebar-closed-w,var(--lu-rail-collapsed,76px))]"
+
+    assert html =~
+             "has-[aside[data-collapsed]]:[--lu-sidebar-w:var(--lu-sidebar-collapsed-w,var(--lu-rail-collapsed,76px))]"
+
+    refute html =~ "open-w,248px"
+  end
+
+  test "other formats keep the default --lu-sidebar-w" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(
+        ~H|<.shell nav={[%{label: "Home", href: "/"}]} format="rail">page</.shell>|
+      )
+
+    assert html =~ "[--lu-sidebar-w:var(--lu-sidebar-open-w,248px)]"
+    refute html =~ "256px)_+_16px"
+  end
 end

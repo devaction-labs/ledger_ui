@@ -206,6 +206,11 @@ defmodule LedgerUI.Components.Chart do
     doc:
       "`%{at: index, before: \"realizado\", after: \"projeção\"}`: a dashed vertical line between the points `at` and `at + 1`, with a text on each side (default: the translated \"actual\" / \"projection\")."
 
+  attr :bands, :list,
+    default: [],
+    doc:
+      "Vertical bands over the plot, on the X axis: `[%{from: 3, to: 5, tone: \"neg\"}]`. `from` / `to` are point indexes (inclusive; `from == to` is a band one slot wide); `tone` is `neg`, `warn`, `pos` or `info` (default); `opacity` defaults to `.15`. Drawn behind the lines, as `data-part=\"line-chart-range\"` (not to be confused with the uncertainty `band` of a series)."
+
   attr :width, :integer,
     default: 640,
     doc:
@@ -309,6 +314,7 @@ defmodule LedgerUI.Components.Chart do
           :label_every,
           :axis_width,
           :split,
+          :bands,
           :pin,
           :axis_format,
           :value_format,
@@ -423,6 +429,19 @@ defmodule LedgerUI.Components.Chart do
           d={b.d}
           fill={b.color}
           fill-opacity={b.opacity}
+        />
+        <rect
+          :for={{r, ri} <- Enum.with_index(@geo.ranges)}
+          data-part="line-chart-range"
+          class="pointer-events-none"
+          data-r={ri}
+          data-tone={r.tone}
+          x={r.x}
+          y={@geo.pt}
+          width={r.w}
+          height={@geo.ih}
+          fill={r.color}
+          fill-opacity={r.opacity}
         />
         <%= if @geo.split do %>
           <line
@@ -568,6 +587,7 @@ defmodule LedgerUI.Components.Chart do
       xlabels: [],
       lines: [],
       bands: [],
+      ranges: [],
       split: nil,
       band_legend: false,
       pin: nil,
@@ -669,6 +689,7 @@ defmodule LedgerUI.Components.Chart do
       end)
 
     bands = line_bands(a.series, x, y, a.locale)
+    ranges = line_ranges(a.bands, x, n, iw)
     split = line_split(a.split, x, pt, a.locale)
 
     tip = a.tip || fn i -> default_tip(a.series, i, a.value_format, a.locale) end
@@ -729,6 +750,7 @@ defmodule LedgerUI.Components.Chart do
       }
       |> put_band_json(a.series, bands)
       |> put_split_json(a.split)
+      |> Map.put(:ranges, Enum.map(ranges, &Map.take(&1, [:from, :to])))
       |> Jason.encode!()
 
     legend =
@@ -770,6 +792,7 @@ defmodule LedgerUI.Components.Chart do
       xlabels: xlabels,
       lines: lines,
       bands: bands,
+      ranges: ranges,
       split: split,
       band_legend: band_items != [],
       pin: pin,
@@ -784,6 +807,39 @@ defmodule LedgerUI.Components.Chart do
       iw: iw,
       ih: ih
     }
+  end
+
+  @range_tones %{
+    "neg" => "var(--lu-neg)",
+    "warn" => "var(--lu-warn)",
+    "pos" => "var(--lu-pos)",
+    "info" => "var(--lu-info)"
+  }
+
+  # `bands: [%{from: i, to: j, tone: ..}]`: a vertical strip from the point `i` to the point `j` (a single
+  # index is one slot wide). Same geometry as the hook (`ranges` in the JSON): it only moves the x and width.
+  defp line_ranges(bands, x, n, iw) do
+    slot = if n > 1, do: iw / (n - 1), else: iw
+
+    for b <- bands || [],
+        i0 = b[:from],
+        i1 = b[:to] || i0,
+        is_integer(i0) and is_integer(i1) do
+      {lo, hi} = if i0 <= i1, do: {i0, i1}, else: {i1, i0}
+      {x0, x1} = {x.(lo), x.(hi)}
+      {x0, x1} = if x0 == x1, do: {x0 - slot / 2, x1 + slot / 2}, else: {x0, x1}
+      tone = to_string(b[:tone] || "info")
+
+      %{
+        from: lo,
+        to: hi,
+        tone: tone,
+        x: num(x0 * 1.0),
+        w: num(max(x1 - x0, 0) * 1.0),
+        color: Map.get(@range_tones, tone, @range_tones["info"]),
+        opacity: b[:opacity] || 0.15
+      }
+    end
   end
 
   defp band_limits(%{} = band), do: List.wrap(band[:lower]) ++ List.wrap(band[:upper])
@@ -1489,6 +1545,20 @@ defmodule LedgerUI.Components.Chart do
     default: :last,
     doc: "Index of the highlighted bar, or its label (`:last`, `nil` for none)."
 
+  attr :tones, :list,
+    default: [],
+    doc:
+      "A tone per bar, parallel to the data (`nil` or a missing entry: the default colour): `\"warn\"` (amber), " <>
+        "`\"muted\"` (sunken with a border), `\"pos\"`, `\"neg\"` or `\"accent\"`. With `data` maps the same goes in a " <>
+        "`tone:` key of each item (`%{label: \"Jan\", value: 3, tone: \"warn\"}`); `tones` wins when both are given. " <>
+        "A tone beats `highlight` on that bar; the other bars still follow `highlight`."
+
+  attr :value_labels, :boolean,
+    default: false,
+    doc:
+      "Writes the value above each bar (`data-part=\"bar-chart-value\"`), formatted by `y_format` " <>
+        "(default: the number, with a decimal comma)."
+
   attr :shape, :string, default: "round", values: ~w(round square)
 
   attr :loop, :boolean,
@@ -1529,6 +1599,7 @@ defmodule LedgerUI.Components.Chart do
   def bar_chart(assigns) do
     changed0 = assigns.__changed__
     {values, labels} = bar_data(assigns)
+    item_tones = bar_item_tones(assigns)
 
     ticks =
       cond do
@@ -1559,6 +1630,9 @@ defmodule LedgerUI.Components.Chart do
       |> Enum.map(fn {v, i} ->
         %{
           on: i == hi,
+          tone: bar_tone(Enum.at(assigns.tones, i) || Enum.at(item_tones, i)),
+          tone_name: bar_tone_name(Enum.at(assigns.tones, i) || Enum.at(item_tones, i)),
+          value: if(assigns.value_labels, do: tick_label(v, assigns.y_format)),
           style:
             "height:#{num(min(v / assigns.max * 100, if(ticks == [], do: 1.0e9, else: 100)))}%;#{if assigns.loop, do: "animation", else: "transition"}-delay:#{Float.round(min(i, 13) * 0.08, 2)}s",
           title: Enum.at(assigns.titles, i)
@@ -1657,12 +1731,18 @@ defmodule LedgerUI.Components.Chart do
       class={[
         @bar,
         @radius,
-        if(@b.on, do: "bg-accent-500", else: "bg-chart-5"),
+        @b.tone || if(@b.on, do: "bg-accent-500", else: "bg-chart-5"),
         @loop && "origin-bottom animate-[mo-bar_6s_cubic-bezier(.2,.8,.2,1)_infinite]"
       ]}
+      data-tone={@b.tone_name}
       style={@b.style}
       title={@b.title}
     >
+      <span
+        :if={@b.value}
+        data-part="bar-chart-value"
+        class="absolute inset-x-0 bottom-full mb-1 text-center text-xs leading-4 whitespace-nowrap text-ink-2 tabular-nums"
+      >{@b.value}</span>
     </div>
     """
   end
@@ -1694,6 +1774,29 @@ defmodule LedgerUI.Components.Chart do
   defp tick_label(v, "brl_thousands"), do: format_brl_thousands(v)
   defp tick_label(v, "brl_compact"), do: format_brl_compact(v)
   defp tick_label(v, "brl_full"), do: format_brl_full(v)
+
+  @bar_tones %{
+    "warn" => "bg-warn",
+    "muted" => "bg-sunken border border-line",
+    "pos" => "bg-pos",
+    "neg" => "bg-neg",
+    "accent" => "bg-accent-500"
+  }
+
+  # the tone of a bar: the classes, or `nil` for the default colour (and `highlight`)
+  defp bar_tone(nil), do: nil
+  defp bar_tone(tone), do: Map.get(@bar_tones, to_string(tone))
+
+  defp bar_tone_name(tone), do: if(bar_tone(tone), do: to_string(tone))
+
+  defp bar_item_tones(%{data: [_ | _] = data}) do
+    Enum.map(data, fn
+      %{tone: tone} -> tone
+      _ -> nil
+    end)
+  end
+
+  defp bar_item_tones(_), do: []
 
   defp bar_data(%{data: [], values: values, labels: labels}), do: {values, labels}
 
@@ -1972,6 +2075,16 @@ defmodule LedgerUI.Components.Chart do
   from point to point. `tone` is `neg`, `warn`, `pos` or `info` (default) and uses the theme
   tokens; `fillColor` is accepted only as a theme variable (`"var(--lu-chart-3)"`), a loose hex is
   ignored. `label.text` is written at the top of the band.
+
+  ## Column width and per-series area
+
+    * `plotOptions: %{bar: %{columnWidth: "45%"}}` (a percentage of the category slot, a string or a
+      number; default `60%`) sets the width of the columns (stacked) or of the group (grouped).
+      `maxColumnWidth` is the cap in px (default `40`; `false` removes the cap). Without them the
+      columns are `min(slot * 0.6, 40)` wide, as always.
+    * `type: "area"` in `chart` fills every series. To fill only some, keep `type: "line"` and mark the
+      series: `%{name: "Stock", data: [..], area: true}` (or `type: "area"`). The fill is
+      `data-part="chart-area"`.
 
   ## Projection bars, whiskers and the "today" line (bar)
 

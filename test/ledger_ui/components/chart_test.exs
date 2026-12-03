@@ -923,4 +923,86 @@ defmodule LedgerUI.Components.ChartTest do
       assert html =~ "&quot;show&quot;:&quot;always&quot;"
     end
   end
+
+  describe "issue 158" do
+    test "bar_chart: tones per bar (list or tone key), value_labels, highlight still works" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.bar_chart
+  values={[3, 5, 8]}
+  tones={["warn", "muted", nil]}
+  value_labels
+  highlight={2}
+/>|)
+
+      assert html =~ "bg-warn"
+      assert html =~ "bg-sunken border border-line"
+      assert html =~ ~s(data-tone="warn")
+      assert html =~ ~s(data-tone="muted")
+      # the third bar keeps the highlight
+      assert html =~ "bg-accent-500"
+      assert length(String.split(html, ~s(data-part="bar-chart-value"))) == 4
+      assert html =~ ">8<"
+
+      html =
+        rendered_to_string(~H|<.bar_chart
+  data={[%{label: "a", value: 1, tone: "warn"}, %{label: "b", value: 2}]}
+  highlight={nil}
+/>|)
+
+      assert html =~ "bg-warn"
+      assert html =~ "bg-chart-5"
+      refute html =~ ~s(data-part="bar-chart-value")
+    end
+
+    test "bar_chart: without tones/value_labels nothing changes" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.bar_chart values={[10, 20]} />|)
+      refute html =~ "data-tone"
+      refute html =~ "bar-chart-value"
+    end
+
+    test "line_chart: bands draw a strip over the X axis" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.line_chart
+  id="lb"
+  labels={~w(a b c d e)}
+  bands={[%{from: 1, to: 3, tone: "warn"}, %{from: 4, to: 4}]}
+  series={[%{name: "x", values: [1, 2, 3, 2, 1]}]}
+/>|)
+
+      assert length(String.split(html, ~s(data-part="line-chart-range"))) == 3
+      assert html =~ "var(--lu-warn)"
+      assert html =~ "var(--lu-info)"
+      assert html =~ "&quot;ranges&quot;:[{&quot;to&quot;:3,&quot;from&quot;:1}"
+
+      plain =
+        rendered_to_string(
+          ~H|<.line_chart id="lp" labels={~w(a b)} series={[%{values: [1, 2]}]} />|
+        )
+
+      refute plain =~ "line-chart-range"
+    end
+
+    test "chart: docs and hook options are passed through as JSON" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.chart
+  id="c1"
+  options={
+    %{
+      chart: %{type: "bar", stacked: true},
+      plotOptions: %{bar: %{columnWidth: "45%", maxColumnWidth: false}},
+      series: [%{name: "a", data: [1], area: true}]
+    }
+  }
+/>|)
+
+      assert html =~ "columnWidth"
+    end
+  end
 end

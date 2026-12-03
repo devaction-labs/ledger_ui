@@ -133,6 +133,19 @@ export default {
         }).join(" "))
       })
     }
+    if (d.ranges) {
+      // `bands` (X-axis strips): the same geometry as the server, redone for the measured width
+      const slot = xs.length > 1 ? iw / (xs.length - 1) : iw
+      parts(svg, "range").forEach((r) => {
+        const rd = d.ranges[+r.dataset.r]
+        if (!rd) return
+        let x0 = xs[rd.from], x1 = xs[rd.to]
+        if (x0 == null || x1 == null) return
+        if (x0 === x1) { x0 -= slot / 2; x1 += slot / 2 }
+        r.setAttribute("x", f(x0)); r.setAttribute("width", f(Math.max(0, x1 - x0)))
+        r.setAttribute("y", pt); r.setAttribute("height", ih)
+      })
+    }
     if (d.split) {
       const at = d.split.at, gx = (xs[at] + xs[at + 1]) / 2
       const sl = part(svg, "split")

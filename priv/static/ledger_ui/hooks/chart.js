@@ -3,7 +3,7 @@
 // chart.height, chart.stacked (bar: series pile up in order, one `chart-stack-segment` rect each), series
 // (a null value is a hole: the line breaks), xaxis.categories, labels, colors, stroke.curve (string or per series)
 // /width/dashArray, markers.size, annotations.xaxis (range bands: x, x2, tone|fillColor, label.text), grid.show,
-// plotOptions.bar.projectedFrom (+ series[].error whiskers, annotations.xaxis split/line, legend.projection/error), yaxis.min/max/tickAmount, xaxis.tickAmount (about N category labels), tooltip (shared tooltip: y.formatter, total),
+// plotOptions.bar.columnWidth/maxColumnWidth, series[].area|type:"area" (a filled series in a line chart), plotOptions.bar.projectedFrom (+ series[].error whiskers, annotations.xaxis split/line, legend.projection/error), yaxis.min/max/tickAmount, xaxis.tickAmount (about N category labels), tooltip (shared tooltip: y.formatter, total),
 // yaxis.width (left margin in px; by default the widest Y label), legend.show (false | "always"). Anything else is ignored. Formatters are named
 // (see `FORMATTERS`: thousands, thousands_round, dollars, number_br, brl, brl_full, thousands_br, k, brl_thousands, brl_compact, percent, percent_round, round, hours, minutes, none). Server push: push_event(socket, "ledger:chart", %{id: id, series: [...]}).
 // The nodes it draws take their utility classes from `data-lu-cls` (JSON, written by the Elixir component)
@@ -258,11 +258,15 @@ export default {
     })
     this.bands(svg, o, cats, {horizontal, bar: type === "bar", pl, pt, iw, ih, n, step: type === "bar" ? step : iw / Math.max(n - 1, 1)})
     const posAcc = Array(n).fill(0), negAcc = Array(n).fill(0)
+    // plotOptions.bar.columnWidth ("45%" or 45: share of the slot, default 60%) and maxColumnWidth (px cap, default 40; false = no cap)
+    const cw = parseFloat(bo?.columnWidth)
+    const frac = cw > 0 ? cw / 100 : 0.6
+    const mcw = bo?.maxColumnWidth === false ? Infinity : (Number(bo?.maxColumnWidth) > 0 ? Number(bo.maxColumnWidth) : 40)
     series.forEach((s, si) => {
       const vals = s.data.map(yOf)
       if (stacked) {
         // series go from the baseline outwards in order (bottom to top, or left to right); one rect each
-        const bw = Math.min(step * 0.6, 40)
+        const bw = Math.min(step * frac, mcw)
         const radius = o.plotOptions?.bar?.borderRadius ?? 0
         vals.forEach((v, i) => {
           if (v == null || v === 0) return
@@ -280,7 +284,7 @@ export default {
         return
       }
       if (type === "bar") {
-        const bw = Math.min(step * 0.6 / series.length, 40), off = (si - (series.length - 1) / 2) * bw
+        const bw = Math.min(step * frac / series.length, mcw), off = (si - (series.length - 1) / 2) * bw
         vals.forEach((v, i) => {
           if (v == null) return
           const base = V(Math.max(min, 0)), tip = V(v)
@@ -322,7 +326,8 @@ export default {
         return d
       }
       const ds = runs.map(dOf)
-      if (type === "area") svg.appendChild(el("path", {d: runs.map((r, k) => `${ds[k]} L${r.at(-1)[0]} ${pt + ih} L${r[0][0]} ${pt + ih}Z`).join(" "), fill: cols[si], "fill-opacity": ".15"}))
+      // area: chart.type "area" fills every series; otherwise only the series with `area: true` or `type: "area"`
+      if (type === "area" || s.area === true || s.type === "area") svg.appendChild(el("path", {d: runs.map((r, k) => `${ds[k]} L${r.at(-1)[0]} ${pt + ih} L${r[0][0]} ${pt + ih}Z`).join(" "), fill: cols[si], "fill-opacity": ".15", "data-part": "chart-area", "data-series": si}))
       const w = pick(o.stroke?.width, si)
       const dash = pick(o.stroke?.dashArray, si)
       svg.appendChild(el("path", {d: ds.join(" "), class: this.cls.line, "data-part": "chart-line", style: `stroke:${cols[si]}${w ? `;stroke-width:${w}` : ""}${dash ? `;stroke-dasharray:${dash}` : ""}`}))

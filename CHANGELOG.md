@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Correções
+
+- **`select multiple` com `placeholder`: zerar a seleção não falha mais (#159):** desmarcar a última opção (clicar nela de novo, no X do chip ou em limpar) lançava `NotFoundError` em `renderControl()`, porque o nó de referência do `insertBefore` era o campo de busca do painel (fora do controle). O `<select>` oculto não era sincronizado, o `input` não saía e o hook ficava dessincronizado. Agora o placeholder volta ao controle com a seleção vazia, como o servidor o desenha, com a busca no controle, no painel ou sem busca.
+
 ## 0.17.2 — 2026-11-29
 
 ### Melhorias

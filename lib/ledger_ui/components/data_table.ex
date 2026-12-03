@@ -41,6 +41,13 @@ defmodule LedgerUI.Components.DataTable do
   (`%{"id" => key, "selected" => "true" | "false"}`), `on_select_all` (`%{"selected" => ..}`).
   With `page_path` (a function of the page number) the pager renders `patch` links instead.
 
+  ## Keyboard scrolling
+
+  `scroll_label` is passed to the table (off by default). With a table that scrolls sideways, give
+  it a name (`scroll_label="Users, scrolls sideways"`): the scrolling box becomes a `role="region"`
+  with `tabindex="0"`, which the keyboard can reach and axe requires
+  (`scrollable-region-focusable`). See `LedgerUI.Components.Table.table/1`.
+
   ## Extras over the README
 
   A `:toolbar` slot (a row with a rule under it, for a search and buttons written by hand),

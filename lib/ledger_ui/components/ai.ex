@@ -861,6 +861,15 @@ defmodule LedgerUI.Components.Ai do
     doc: "Column headers of the `table` layout."
 
   attr :editable, :boolean, default: false
+  attr :approve_label, :string, default: nil, doc: "Default: the translated \"Approve\"."
+  attr :reject_label, :string, default: nil, doc: "Default: the translated \"Reject\"."
+  attr :edit_label, :string, default: nil, doc: "Default: the translated \"Edit\"."
+  attr :approve_disabled, :boolean, default: false
+  attr :reject_disabled, :boolean, default: false
+  attr :edit_disabled, :boolean, default: false
+  attr :approve_title, :string, default: nil, doc: "`title` (tooltip) of the approve button."
+  attr :reject_title, :string, default: nil, doc: "`title` (tooltip) of the reject button."
+  attr :edit_title, :string, default: nil, doc: "`title` (tooltip) of the edit button."
   attr :note, :string, default: nil
   attr :on_approve, :any, default: nil
   attr :on_reject, :any, default: nil
@@ -902,6 +911,9 @@ defmodule LedgerUI.Components.Ai do
       I18n.texts(assigns,
         heading: {:pt, "ai.proposal"},
         pending_label: {:pt, "ai.pending"},
+        approve_label: {:pt, "ai.approve"},
+        reject_label: {:pt, "ai.reject"},
+        edit_label: {:pt, "ai.edit"},
         headers: {:pt_list, "ai.headers"}
       )
 
@@ -1072,31 +1084,37 @@ defmodule LedgerUI.Components.Ai do
             canvas
             size="sm"
             appearance="ghost"
+            disabled={@reject_disabled}
+            title={@reject_title}
             phx-click={@on_reject}
             phx-value-id={@id}
             phx-target={@target}
           >
-            {I18n.tp("ai.reject", @locale)}
+            {@reject_label}
           </.button>
           <.button
             :if={@editable}
             canvas
             size="sm"
+            disabled={@edit_disabled}
+            title={@edit_title}
             phx-click={@on_edit}
             phx-value-id={@id}
             phx-target={@target}
           >
-            <.icon name="huge-edit" />{I18n.tp("ai.edit", @locale)}
+            <.icon name="huge-edit" />{@edit_label}
           </.button>
           <.button
             canvas
             size="sm"
             appearance="primary"
+            disabled={@approve_disabled}
+            title={@approve_title}
             phx-click={@on_approve}
             phx-value-id={@id}
             phx-target={@target}
           >
-            <.icon name="huge-check" />{I18n.tp("ai.approve", @locale)}
+            <.icon name="huge-check" />{@approve_label}
           </.button>
         <% end %>
         <.button
@@ -1392,7 +1410,8 @@ defmodule LedgerUI.Components.Ai do
 
   attr :on_pick, :any,
     default: nil,
-    doc: "Event name (payload `%{value, title}`) or `JS` command."
+    doc:
+      "Event name (payload `%{\"value\" => ..., \"title\" => ...}`) or `JS` command. The button also carries the native `value` attribute, because the LiveView JS overwrites `phx-value-value` with `el.value`."
 
   attr :target, :any, default: nil
   attr :class, :any, default: nil
@@ -1440,6 +1459,7 @@ defmodule LedgerUI.Components.Ai do
             data-part="prompt-suggestion"
             class={@pill_class}
             phx-click={@on_pick}
+            value={item[:value] || item[:text]}
             phx-value-value={item[:value] || item[:text]}
             phx-value-title={item[:title]}
             phx-target={@target}
@@ -1483,6 +1503,7 @@ defmodule LedgerUI.Components.Ai do
         class={item_class}
         {sa(delay && "--dl:#{delay}")}
         phx-click={@on_pick}
+        value={item[:text]}
         phx-value-value={item[:text]}
         phx-value-title={item[:title]}
         phx-target={@target}

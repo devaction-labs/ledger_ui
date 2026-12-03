@@ -462,7 +462,7 @@ defmodule LedgerUI.I18n.PtBR do
     "ai.action.regenerate" => "Gerar de novo",
     "ai.message" => "Mensagem",
     "ai.impact" => "Impacto",
-    "ai.reject" => "Rejeitar",
+    "ai.reject" => "Recusar",
     "ai.edit" => "Editar",
     "ai.approve" => "Aprovar",
     "ai.undo" => "Desfazer",

@@ -284,6 +284,78 @@ defmodule LedgerUI.Components.AiTest do
     refute out =~ "text-accent-content"
   end
 
+  test "ai_proposal: reject_label, approve_label and edit_label override the translation" do
+    assigns = %{}
+
+    default = html(~H|<.ai_proposal id="l1" title="T" editable on_approve="a" on_reject="r" />|)
+    assert default =~ "Recusar"
+    refute default =~ "Rejeitar"
+
+    custom =
+      html(~H"""
+      <.ai_proposal
+        id="l2"
+        title="T"
+        editable
+        reject_label="Descartar"
+        approve_label="Confirmar"
+        edit_label="Ajustar"
+      />
+      """)
+
+    assert custom =~ "Descartar"
+    assert custom =~ "Confirmar"
+    assert custom =~ "Ajustar"
+    refute custom =~ "Recusar"
+  end
+
+  test "ai_proposal: disabled and title on the footer actions" do
+    assigns = %{}
+
+    out =
+      html(~H"""
+      <.ai_proposal
+        id="d1"
+        title="T"
+        editable
+        edit_disabled
+        edit_title="Em breve"
+        approve_disabled
+        approve_title="Sem permissão"
+        reject_title="Descarta a proposta"
+      />
+      """)
+
+    assert out =~ ~s(title="Em breve")
+    assert out =~ ~s(title="Sem permissão")
+    assert out =~ ~s(title="Descarta a proposta")
+    assert out =~ ~s(disabled title="Em breve")
+    assert out =~ ~s(disabled title="Sem permissão")
+    refute out =~ ~s(disabled title="Descarta a proposta")
+
+    plain = html(~H|<.ai_proposal id="d2" title="T" editable />|)
+    refute plain =~ ~r/\sdisabled[\s>]/
+  end
+
+  test "prompt_suggestions: the button carries the native value attribute" do
+    assigns = %{items: [%{title: "T", text: "Resuma", value: nil}, %{text: "Outro"}]}
+
+    for variant <- ~w(card grid pill) do
+      assigns = Map.put(assigns, :variant, variant)
+      out = html(~H|<.prompt_suggestions items={@items} variant={@variant} on_pick="ask" />|)
+      assert out =~ ~s(value="Resuma")
+      assert out =~ ~s(phx-value-value="Resuma")
+      assert out =~ ~s(value="Outro")
+    end
+
+    pill =
+      html(
+        ~H|<.prompt_suggestions items={[%{text: "x", value: "k:v"}]} variant="pill" on_pick="a" />|
+      )
+
+    assert pill =~ ~s( value="k:v")
+  end
+
   test "conversation_list groups by day, marks active and filters" do
     assigns = %{
       convs: [

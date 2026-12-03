@@ -430,8 +430,10 @@ export default {
     const working = status === "run" || status === "queue"
     const cls = (a) => (a.variant === "ghost" || (working && !a.variant) ? C.act_ghost : C.act)
     const pct = level != null && status === "run" ? `<span data-part="status-toast-pct" class="${C.st_pct}">${Math.round(level)}%</span>` : ""
-    // `close` wins; otherwise a pill that times out in under 7 s is closable, so it can be dismissed by keyboard
-    const showClose = d.close != null ? d.close === true : duration < MIN_READ_MS
+    // `close` wins; otherwise a pill that times out in under 7 s is closable, so it can be dismissed by keyboard.
+    // The automatic end of a progress pill (done, 1.6 s) is the exception: it only confirms what was followed.
+    const autoDone = d.duration == null && ((d.value != null && d.value >= 100) || (d.steps && d.step >= d.steps))
+    const showClose = d.close != null ? d.close === true : duration < MIN_READ_MS && !autoDone
     el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.msg}">${rich(d.title)}</span>${pct}${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, cls)}${showClose ? this.closeBtn(cfg.closeLabel) : ""}`
     return el
   },

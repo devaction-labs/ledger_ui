@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.18.1 — 2026-12-03
+
+### Correções
+
+- **Toast (#122):** a pílula de status que some em menos de 7 s ganha botão de fechar, para ser dispensada pelo teclado (`close: false` desliga; o fim automático de uma pílula de progresso não ganha o botão).
+- **Toast (#122):** a barra de passos desenhada pelo hook ganha `role="progressbar"` com nome e valores.
+- **`time_picker` (#122):** ao abrir, a lista rola até o horário atual ou o mais próximo da grade, o mesmo que recebe o Tab.
+
+### Documentação
+
+- **`table`/`data_table` (#122):** `scroll_label` documentado (região focável por teclado, exigida pelo axe `scrollable-region-focusable`), com exemplo.
+
 ## 0.18.0 — 2026-12-03
 
 ### Novidades

@@ -181,3 +181,22 @@ test("time_picker: one button of the list is in the tab order, the chosen time o
   assert.deepEqual(tabbable(odd), ["10:35"], "no slot at the default hour: the nearest one")
   assert.equal(none.el.querySelectorAll("[data-part=time-picker-slot]").length, 288)
 })
+
+test("time_picker: opening scrolls the list to the chosen time, or the nearest one when the value is off the grid", {skip}, () => {
+  const cfg = {variant: "input", h24: true, format: null, min: 0, max: 1439, step: 30, defaultHour: 12, classes: {slot: "s"}, labels: {}}
+  const html = (v) => `<input type="hidden" data-value value="${v}"><input type="text" id="t" aria-expanded="false"><div role="dialog" hidden><div data-part="time-picker-list"></div></div>`
+  const proto = document.defaultView.HTMLElement.prototype
+  const saved = Object.getOwnPropertyDescriptor(proto, "offsetTop")
+  Object.defineProperty(proto, "offsetTop", {configurable: true, get() { const [h, m] = (this.dataset.value || "0:0").split(":").map(Number); return h * 60 + m }})
+  try {
+    const exact = mount(hooks.time_picker, html("14:30"), cfg)
+    exact.h.openPop()
+    assert.equal(exact.el.querySelector("[data-part=time-picker-list]").scrollTop, 14 * 60 + 30)
+    const off = mount(hooks.time_picker, html("14:40"), cfg)
+    off.h.openPop()
+    assert.equal(off.el.querySelector("[data-part=time-picker-list]").scrollTop, 14 * 60 + 30, "14:40 is nearest to 14:30")
+  } finally {
+    if (saved) Object.defineProperty(proto, "offsetTop", saved)
+    else delete proto.offsetTop
+  }
+})

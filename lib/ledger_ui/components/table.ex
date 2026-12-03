@@ -27,6 +27,19 @@ defmodule LedgerUI.Components.Table do
   set once on the `<table>` with descendant selectors; a cell only carries what varies (alignment,
   `class`, priority, card role). The hand-written table keeps them on each cell.
 
+  ## Keyboard scrolling (`scroll_label`)
+
+  The scrolling box (`[data-part=table-wrap]`) scrolls on its own when the table is wider or taller
+  than it, but a scrolling box the keyboard cannot focus fails the axe rule
+  `scrollable-region-focusable`. `scroll_label` is off by default (a table that always fits does not
+  need it); give it to a table that can scroll. It makes the box `role="region"` with
+  `tabindex="0"` and that accessible name, so Tab reaches it and the arrow keys scroll it:
+
+      <.table id="invoices" rows={@invoices} scroll_label="Invoices, scrolls sideways">
+        <:col :let={i} label="Number">{i.number}</:col>
+        <:col :let={i} label="Customer">{i.customer}</:col>
+      </.table>
+
   ## Events
 
   Every event attr takes an event name or a `%JS{}`; `target` sets `phx-target`.
@@ -483,7 +496,7 @@ defmodule LedgerUI.Components.Table do
   attr :scroll_label, :string,
     default: nil,
     doc:
-      "The accessible name that makes the scrolling box of the table (`wrapper`) a focusable `region` (`role=\"region\"`, `tabindex=\"0\"`), so the keyboard can scroll it. Off by default: give it to a table that can be wider or taller than its box (without it a scrolling box cannot be reached with the keyboard, and axe reports `scrollable-region-focusable`)."
+      "The accessible name that makes the scrolling box of the table (`wrapper`) a focusable `region` (`role=\"region\"`, `tabindex=\"0\"`), so the keyboard can scroll it. Off by default: give it to a table that can be wider or taller than its box (without it a scrolling box cannot be reached with the keyboard, and axe reports `scrollable-region-focusable`). Example: `scroll_label=\"Invoices, scrolls sideways\"`."
 
   attr :on_viewport_top, :any,
     default: nil,

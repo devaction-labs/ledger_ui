@@ -52,16 +52,18 @@ defmodule LedgerUI.Components.Sidebar do
 
   ## The aurora format
 
-  Three glass cards (the brand with a collapse button and a search button, the navigation, the user)
-  that go from 248px (labels, group titles, counts, children with a guide line) to a 64px rail of icons
-  with the same icons in the same column. The toggle button, Ctrl/Cmd + `shortcut` (default `b`) and
+  Open, one glass card (radius 20, padding 10, 16px from the edge) with the brand, a collapse button and
+  a search button, the navigation and the user, 256px wide (labels, group titles, counts, children with
+  a guide line). Collapsed, a 76px rail of icons (padding 16px 10px) where the same three groups are
+  three cards of their own (radius 18), the navigation 40px lower. The items of a `footer: true` group
+  are in the last card, above the user. The toggle button, Ctrl/Cmd + `shortcut` (default `b`) and
   `rail_toggle/1` switch the two states on the client with no round trip, and the choice (and the
   open groups with `persist_groups`) is kept in the browser. Put it in the `:rail` slot of
   `<.shell layout="aurora">`: the grid column follows the width.
 
-  The measures are the kit's (the canvas "Sidebar recolhível"): 248px open, 64px collapsed. An app
-  with another menu sets `collapsed_width={76}` (the collapsed width; the 54px cards stay centred) and
-  `--lu-sidebar-open-w` (for example `style="--lu-sidebar-open-w: 256px"` on the menu, or in CSS) for
+  The measures are the kit's (the board "Nexus Pro Redesign"): 256px open, 76px collapsed. An app
+  with another menu sets `collapsed_width` (the collapsed width; the cards stay centred) and
+  `--lu-sidebar-open-w` (for example `style="--lu-sidebar-open-w: 240px"` on the menu, or in CSS) for
   the open width. The peek body is 16px wider than the open width.
 
       <.sidebar id="app-nav" format="aurora" current={@current_path} peek persist_groups
@@ -274,7 +276,7 @@ defmodule LedgerUI.Components.Sidebar do
   attr :collapsed_width, :integer,
     default: nil,
     doc:
-      "The width of the collapsed menu in px (default 60; `format=\"aurora\"`: 64, the Aurora board). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS. With `aurora` the cards stay 54px wide and the side padding grows with the width, so 76 gives 11px and the icons stay centred."
+      "The width of the collapsed menu in px (default 60; `format=\"aurora\"`: 76, the Aurora board). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS. With `aurora` the cards stay 56px wide and the side padding grows with the width (76 gives 10px), so the icons stay centred."
 
   attr :persist, :boolean,
     default: true,
@@ -550,13 +552,13 @@ defmodule LedgerUI.Components.Sidebar do
     cx([@root, "w-auto flex-row p-0", rail_look(variant), class])
   end
 
-  # the width goes 248 -> 64 (`data-collapsed` of the menu, or of `<html>` before the hook mounts); in
+  # the width goes 256 -> 76 (`data-collapsed` of the menu, or of `<html>` before the hook mounts); in
   # `data-peek` it stays 64 so the page does not move and the body floats over it
   defp root_classes("aurora", _variant, class) do
     cx([
       @root,
-      "relative h-full w-(--lu-sidebar-open-w,248px) flex-col transition-[width,padding] duration-200 ease-out",
-      "data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px) data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,64px)_-_54px)_/_2)] in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px) in-data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,64px)_-_54px)_/_2)] data-[peek]:w-(--lu-rail-collapsed,64px)",
+      "relative ml-4 h-full w-(--lu-sidebar-open-w,256px) flex-col transition-[width,padding,margin] duration-200 ease-out",
+      "data-[collapsed]:not-in-data-[expanded]:ml-0 data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,76px) data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,76px)_-_56px)_/_2)] data-[collapsed]:not-in-data-[expanded]:py-4 in-data-[collapsed]:not-in-data-[expanded]:ml-0 in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,76px) in-data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,76px)_-_56px)_/_2)] in-data-[collapsed]:not-in-data-[expanded]:py-4 data-[peek]:ml-0 data-[peek]:w-(--lu-rail-collapsed,76px)",
       class
     ])
   end
@@ -795,16 +797,19 @@ defmodule LedgerUI.Components.Sidebar do
 
   ## Aurora
 
-  @au_card "flex flex-col gap-1 rounded-[18px] border border-glass-line bg-glass p-1.5 shadow-xs backdrop-blur-[14px]"
-  # The column of the icons. The menu has 5px of padding more when collapsed, so the items give 5px
-  # back: an icon is in the same place in both states, and while the 200ms go by (the same curve).
-  @au_col "pl-[15px] in-data-[collapsed]:not-in-data-[expanded]:pl-2.5"
+  # Open, the three groups (brand and search, navigation, user) are one glass card (`@au_shell`, radius
+  # 20, padding 10); collapsed, that card has no box (`contents`) and each group is a card of its own
+  # (`@au_card`, radius 18, 56px wide with the rail padding).
+  @au_card "flex flex-col gap-1 border border-transparent in-data-[collapsed]:not-in-data-[expanded]:rounded-[18px] in-data-[collapsed]:not-in-data-[expanded]:border-glass-line in-data-[collapsed]:not-in-data-[expanded]:bg-glass in-data-[collapsed]:not-in-data-[expanded]:p-[7px] in-data-[collapsed]:not-in-data-[expanded]:shadow-xs in-data-[collapsed]:not-in-data-[expanded]:backdrop-blur-[14px]"
+  @au_shell "flex h-full min-h-0 flex-col gap-2 rounded-[20px] border border-glass-line bg-glass p-2.5 shadow-xs backdrop-blur-[14px] in-data-[collapsed]:not-in-data-[expanded]:contents"
+  # The column of the icons: 10px from the edge of the item (the 20px icon centres in the 40px item).
+  @au_col "pl-2.5"
   # What leaves in the first half of the change (100ms) and comes back in the second.
   @au_fade "transition-opacity duration-100 delay-100 in-data-[collapsed]:not-in-data-[expanded]:opacity-0 in-data-[collapsed]:not-in-data-[expanded]:delay-0"
-  @au_item "relative flex h-10 w-full flex-none cursor-pointer items-center gap-3 overflow-hidden rounded-md pr-2.5 text-left text-[14px] font-medium no-underline outline-none transition-[padding,background-color,color] duration-200 in-data-[collapsed]:not-in-data-[expanded]:pr-0 focus-visible:shadow-focus-inset [&_svg:not([data-caret])]:size-5 [&_svg:not([data-caret])]:flex-none"
+  @au_item "relative flex h-10 w-full flex-none cursor-pointer items-center gap-3 overflow-hidden rounded-[12px] pr-2.5 text-left text-[14px] font-medium no-underline outline-none transition-[padding,background-color,color] duration-200 in-data-[collapsed]:not-in-data-[expanded]:pr-0 focus-visible:shadow-focus-inset [&_svg:not([data-caret])]:size-5 [&_svg:not([data-caret])]:flex-none"
   @au_on "bg-panel text-ink shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-xs)]"
   @au_off "bg-transparent text-ink-2 hover:bg-hover hover:text-ink"
-  @au_child "relative flex h-[34px] w-full items-center rounded-md pr-2.5 pl-[47px] text-left text-[13.5px] no-underline outline-none transition-colors before:absolute before:-inset-y-0.5 before:left-6 before:w-[1.5px] before:content-[''] focus-visible:shadow-focus-inset"
+  @au_child "relative flex h-[34px] w-full items-center rounded-md pr-2.5 pl-[42px] text-left text-[13.5px] no-underline outline-none transition-colors before:absolute before:-inset-y-0.5 before:left-[19px] before:w-[1.5px] before:content-[''] focus-visible:shadow-focus-inset"
   @au_child_on "bg-panel font-medium text-ink shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-xs)] before:bg-ink"
   @au_child_off "text-ink-2 before:bg-line-strong hover:bg-hover hover:text-ink"
   @au_menu "fixed top-0 left-0 z-50 hidden w-60 flex-col gap-0.5 rounded-lg border border-line bg-panel p-1.5 text-ink shadow-popover before:absolute before:top-(--ay) before:-left-[7px] before:size-3 before:rotate-45 before:rounded-bl-[3px] before:border-b before:border-l before:border-line before:bg-panel before:content-[''] md:data-[open]:flex"
@@ -861,17 +866,14 @@ defmodule LedgerUI.Components.Sidebar do
     |> Map.put(:pv_id, pv? && "#{uid}-pv")
   end
 
-  # `[%{key:, kind: :items | :loose | :sep | :group, items:, group:}]`; the footer groups are the
-  # last run of items, after a line.
+  # `[%{key:, kind: :items | :loose | :sep | :group, items:, group:}]` of the navigation card. The
+  # footer groups are not in it: their items go to the user card (`au_foot_items/1`, #151).
   defp au_runs(entries, flat?) do
-    {foot, rest} = Enum.split_with(entries, &match?({:group, %{footer: true}}, &1))
-
-    foot_items = Enum.flat_map(foot, fn {:group, g} -> g.items end)
+    {_foot, rest} = Enum.split_with(entries, &match?({:group, %{footer: true}}, &1))
 
     runs =
       rest
       |> runs(flat?)
-      |> Kernel.++(if foot_items == [], do: [], else: [{:sep, nil}, {:items, foot_items}])
       |> Enum.with_index()
       |> Enum.map(fn
         {{:items, items}, n} -> %{key: "r#{n}", kind: :items, items: items, group: nil}
@@ -881,6 +883,10 @@ defmodule LedgerUI.Components.Sidebar do
       end)
 
     runs
+  end
+
+  defp au_foot_items(entries) do
+    for {:group, %{footer: true} = g} <- entries, i <- g.items, !Map.has_key?(i, :group), do: i
   end
 
   defp sb_aurora(assigns) do
@@ -896,10 +902,11 @@ defmodule LedgerUI.Components.Sidebar do
         previews: previews,
         menus: menus,
         runs: runs,
+        foot_items: au_foot_items(entries),
         subtitle: brand[:subtitle] || brand[:sub],
         search_click: au_search_click(assigns.search),
         user_on: assigns.user != nil and assigns.footer_mode in ["user", "plan"],
-        has_nav: entries != []
+        has_nav: runs != []
       )
 
     assigns =
@@ -907,128 +914,137 @@ defmodule LedgerUI.Components.Sidebar do
         previews: [:entries, :id, :flat],
         menus: [:entries, :id, :flat],
         runs: [:entries, :id, :flat],
+        foot_items: [:entries, :id, :flat],
         subtitle: [:brand_map],
         search_click: [:search],
         user_on: [:user, :footer_mode],
-        has_nav: [:entries]
+        has_nav: [:entries, :id, :flat]
       )
 
     ~H"""
     <div
       data-part="sidebar-aurora"
-      class="group/aurora relative flex h-full min-h-0 flex-col gap-3 transition-[width,padding] duration-200 group-data-[peek]/side:absolute group-data-[peek]/side:inset-y-0 group-data-[peek]/side:-left-2 group-data-[peek]/side:z-40 group-data-[peek]/side:w-[calc(var(--lu-sidebar-open-w,248px)_+_16px)] group-data-[peek]/side:rounded-2xl group-data-[peek]/side:bg-app group-data-[peek]/side:p-2 group-data-[peek]/side:shadow-popover"
+      class="group/aurora relative flex h-full min-h-0 flex-col gap-3 transition-[width,padding] duration-200 group-data-[peek]/side:absolute group-data-[peek]/side:inset-y-0 group-data-[peek]/side:-left-2 group-data-[peek]/side:z-40 group-data-[peek]/side:w-[calc(var(--lu-sidebar-open-w,256px)_+_16px)] group-data-[peek]/side:rounded-2xl group-data-[peek]/side:bg-app group-data-[peek]/side:p-2 group-data-[peek]/side:shadow-popover"
     >
-      <div data-part="sidebar-aurora-top" class={au_card()}>
-        <div
-          data-part="sidebar-aurora-head"
-          class="flex min-w-0 items-center pl-[5px] in-data-[collapsed]:not-in-data-[expanded]:flex-col in-data-[collapsed]:not-in-data-[expanded]:items-start in-data-[collapsed]:not-in-data-[expanded]:pl-0"
-        >
-          <div :if={@brand_mark != []} data-part="sidebar-aurora-brand" class="min-w-0 flex-1">
-            {render_slot(@brand_mark)}
-          </div>
+      <div data-part="sidebar-aurora-card" class={au_shell()}>
+        <div data-part="sidebar-aurora-top" class={au_card()}>
           <div
-            :if={@brand_mark == []}
-            data-part="brand"
-            class="flex min-w-0 flex-1 items-center"
+            data-part="sidebar-aurora-head"
+            class="flex min-w-0 items-center in-data-[collapsed]:not-in-data-[expanded]:flex-col in-data-[collapsed]:not-in-data-[expanded]:items-start"
           >
-            <span
-              data-part="sidebar-aurora-logo-cell"
-              class="grid size-10 flex-none place-items-center"
+            <div :if={@brand_mark != []} data-part="sidebar-aurora-brand" class="min-w-0 flex-1">
+              {render_slot(@brand_mark)}
+            </div>
+            <div
+              :if={@brand_mark == []}
+              data-part="brand"
+              class="flex min-w-0 flex-1 items-center"
             >
               <span
-                data-part="sidebar-brand-logo"
-                class="relative grid size-8 place-items-center overflow-hidden rounded-[10px] bg-inverse text-[12.5px] leading-4 text-on-inverse"
+                data-part="sidebar-aurora-logo-cell"
+                class="grid size-10 flex-none place-items-center"
               >
-                <img
-                  :if={@brand_map[:src]}
-                  data-part="sidebar-brand-img"
-                  src={@brand_map[:src]}
-                  alt=""
-                  class="absolute inset-0 size-full rounded-[inherit] object-cover"
-                />
-                <.chart_mark :if={!@brand_map[:src] and @brand_map[:mark]} />
-                <%= if !@brand_map[:src] and !@brand_map[:mark] do %>
-                  {@brand_map[:logo] || first_letter(@brand_map[:name])}
-                <% end %>
+                <span
+                  data-part="sidebar-brand-logo"
+                  class="relative grid size-8 place-items-center overflow-hidden rounded-[10px] bg-inverse text-[12.5px] leading-4 text-on-inverse"
+                >
+                  <img
+                    :if={@brand_map[:src]}
+                    data-part="sidebar-brand-img"
+                    src={@brand_map[:src]}
+                    alt=""
+                    class="absolute inset-0 size-full rounded-[inherit] object-cover"
+                  />
+                  <.chart_mark :if={!@brand_map[:src] and @brand_map[:mark]} />
+                  <%= if !@brand_map[:src] and !@brand_map[:mark] do %>
+                    {@brand_map[:logo] || first_letter(@brand_map[:name])}
+                  <% end %>
+                </span>
               </span>
-            </span>
-            <span
-              data-part="sidebar-aurora-brand-text"
-              class={[
-                "ml-2 flex min-w-0 flex-1 flex-col transition-[opacity,display] transition-discrete duration-100 in-data-[collapsed]:not-in-data-[expanded]:hidden in-data-[collapsed]:not-in-data-[expanded]:opacity-0 starting:opacity-0"
-              ]}
-            >
-              <b
-                data-part="sidebar-brand-name"
-                class="truncate text-[14.5px] leading-[19px] font-semibold text-ink"
-              >{@brand_map[:name]}</b>
               <span
-                :if={@subtitle}
-                data-part="sidebar-brand-sub"
-                class="truncate text-[12px] leading-4 text-muted"
-              >{@subtitle}</span>
-            </span>
+                data-part="sidebar-aurora-brand-text"
+                class={[
+                  "ml-2 flex min-w-0 flex-1 flex-col transition-[opacity,display] transition-discrete duration-100 in-data-[collapsed]:not-in-data-[expanded]:hidden in-data-[collapsed]:not-in-data-[expanded]:opacity-0 starting:opacity-0"
+                ]}
+              >
+                <b
+                  data-part="sidebar-brand-name"
+                  class="truncate text-[14.5px] leading-[19px] font-semibold text-ink"
+                >{@brand_map[:name]}</b>
+                <span
+                  :if={@subtitle}
+                  data-part="sidebar-brand-sub"
+                  class="truncate text-[12px] leading-4 text-muted"
+                >{@subtitle}</span>
+              </span>
+            </div>
+            <button
+              :if={@collapsible}
+              data-part="sidebar-aurora-toggle"
+              type="button"
+              data-lu-sb-toggle
+              aria-label={@collapse_label}
+              aria-keyshortcuts="Control+B Meta+B"
+              class="mr-0.5 grid size-10 flex-none cursor-pointer place-items-center rounded-md text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-inset in-data-[collapsed]:not-in-data-[expanded]:mr-0 [&_svg]:size-[18px]"
+            >
+              <.icon name="sidebar" />
+            </button>
           </div>
           <button
-            :if={@collapsible}
-            data-part="sidebar-aurora-toggle"
+            :if={@search}
+            data-part="sidebar-aurora-search"
             type="button"
-            data-lu-sb-toggle
-            aria-label={@collapse_label}
-            aria-keyshortcuts="Control+B Meta+B"
-            class="mr-0.5 grid size-10 flex-none cursor-pointer place-items-center rounded-md text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-inset in-data-[collapsed]:not-in-data-[expanded]:mr-0 [&_svg]:size-[18px]"
+            phx-click={@search_click}
+            data-lu-au-nav
+            aria-label={@search[:label]}
+            class="flex h-10 w-full cursor-pointer items-center gap-3 overflow-hidden rounded-md bg-panel pr-2 pl-2.5 text-left text-[13.5px] text-muted shadow-[0_0_0_1px_var(--lu-line)] outline-none transition-[padding,background-color,box-shadow] duration-200 in-data-[collapsed]:not-in-data-[expanded]:bg-transparent in-data-[collapsed]:not-in-data-[expanded]:pr-0 in-data-[collapsed]:not-in-data-[expanded]:shadow-none hover:text-ink focus-visible:shadow-focus-inset [&_svg]:size-5 [&_svg]:flex-none"
           >
-            <.icon name="sidebar" />
+            <.icon name="search" />
+            <span class={["min-w-0 flex-1 truncate", au_fade()]}>{@search[:label]}</span>
+            <span
+              :if={@search[:kbd]}
+              data-part="sidebar-aurora-search-kbd"
+              class={[
+                "rounded-[5px] border border-line px-1.5 py-px font-mono text-[11px] text-ink-2",
+                au_fade()
+              ]}
+            >{@search[:kbd]}</span>
           </button>
         </div>
-        <button
-          :if={@search}
-          data-part="sidebar-aurora-search"
-          type="button"
-          phx-click={@search_click}
-          data-lu-au-nav
-          aria-label={@search[:label]}
-          class="flex h-10 w-full cursor-pointer items-center gap-3 overflow-hidden rounded-md bg-panel pr-2 pl-[15px] text-left text-[13.5px] text-muted shadow-[0_0_0_1px_var(--lu-line)] outline-none transition-[padding,background-color,box-shadow] duration-200 in-data-[collapsed]:not-in-data-[expanded]:bg-transparent in-data-[collapsed]:not-in-data-[expanded]:pl-2.5 in-data-[collapsed]:not-in-data-[expanded]:pr-0 in-data-[collapsed]:not-in-data-[expanded]:shadow-none hover:text-ink focus-visible:shadow-focus-inset [&_svg]:size-5 [&_svg]:flex-none"
+        <nav
+          :if={@has_nav}
+          id={"#{@id}-nav"}
+          aria-label={@label}
+          phx-hook="LedgerUI.RailPreview"
+          data-lu-when="collapsed"
+          data-lu-delay="150"
+          class="flex min-h-0 flex-col in-data-[collapsed]:not-in-data-[expanded]:mt-10"
         >
-          <.icon name="search" />
-          <span class={["min-w-0 flex-1 truncate", au_fade()]}>{@search[:label]}</span>
-          <span
-            :if={@search[:kbd]}
-            data-part="sidebar-aurora-search-kbd"
-            class={[
-              "rounded-[5px] border border-line px-1.5 py-px font-mono text-[11px] text-ink-2",
-              au_fade()
-            ]}
-          >{@search[:kbd]}</span>
-        </button>
+          <div
+            data-part="sidebar-aurora-nav"
+            class={[au_card(), "min-h-0 overflow-x-hidden overflow-y-auto", @nav_class]}
+          >
+            <.au_run :for={r <- @runs} :key={r.key} run={r} id={@id} />
+          </div>
+          <.au_preview :for={p <- @previews} :key={p.id} id={p.id} preview={p.preview} />
+          <.au_menu :for={m <- @menus} :key={m.id} menu={m} />
+        </nav>
+        <div data-part="sidebar-spacer" class="min-h-0 flex-1"></div>
+        <.au_user
+          :if={@user_on or @foot_items != []}
+          user={@user_on && @user}
+          foot={@foot_items}
+          id={@id}
+        />
+        {render_slot(@sidebar_footer)}
+        <.drawer drawer={@mobile_drawer} />
       </div>
-      <nav
-        :if={@has_nav}
-        id={"#{@id}-nav"}
-        aria-label={@label}
-        phx-hook="LedgerUI.RailPreview"
-        data-lu-when="collapsed"
-        data-lu-delay="150"
-        class="flex min-h-0 flex-col"
-      >
-        <div
-          data-part="sidebar-aurora-nav"
-          class={[au_card(), "min-h-0 overflow-x-hidden overflow-y-auto", @nav_class]}
-        >
-          <.au_run :for={r <- @runs} :key={r.key} run={r} id={@id} />
-        </div>
-        <.au_preview :for={p <- @previews} :key={p.id} id={p.id} preview={p.preview} />
-        <.au_menu :for={m <- @menus} :key={m.id} menu={m} />
-      </nav>
-      <div data-part="sidebar-spacer" class="min-h-0 flex-1"></div>
-      <.au_user :if={@user_on} user={@user} id={@id} />
-      {render_slot(@sidebar_footer)}
-      <.drawer drawer={@mobile_drawer} />
     </div>
     """
   end
 
   defp au_card, do: @au_card
+  defp au_shell, do: @au_shell
   defp au_fade, do: @au_fade
 
   defp au_search_click(nil), do: nil
@@ -1093,7 +1109,7 @@ defmodule LedgerUI.Components.Sidebar do
           aria-expanded={to_string(h.open)}
           aria-controls={@body_id}
           class={[
-            "group/exp mt-1.5 flex h-7 w-full flex-none cursor-pointer items-center gap-1 overflow-hidden rounded-md pr-2.5 pl-[15px] text-left text-[12px] font-medium text-muted outline-none transition-[height,opacity,padding,margin,visibility] duration-200 hover:text-ink focus-visible:shadow-focus-inset",
+            "group/exp mt-1.5 flex h-7 w-full flex-none cursor-pointer items-center gap-1 overflow-hidden rounded-md pr-2.5 pl-2.5 text-left text-[12px] font-medium text-muted outline-none transition-[height,opacity,padding,margin,visibility] duration-200 hover:text-ink focus-visible:shadow-focus-inset",
             "in-data-[collapsed]:not-in-data-[expanded]:invisible in-data-[collapsed]:not-in-data-[expanded]:mt-0 in-data-[collapsed]:not-in-data-[expanded]:h-0 in-data-[collapsed]:not-in-data-[expanded]:opacity-0"
           ]}
         >
@@ -1108,7 +1124,7 @@ defmodule LedgerUI.Components.Sidebar do
         <div
           :if={!h.collapsible}
           data-part="sidebar-group-heading"
-          class="mt-1.5 flex h-7 flex-none items-center overflow-hidden pr-2.5 pl-[15px] text-[12px] font-medium text-muted transition-[height,opacity,margin,visibility] duration-200 in-data-[collapsed]:not-in-data-[expanded]:invisible in-data-[collapsed]:not-in-data-[expanded]:mt-0 in-data-[collapsed]:not-in-data-[expanded]:h-0 in-data-[collapsed]:not-in-data-[expanded]:opacity-0"
+          class="mt-1.5 flex h-7 flex-none items-center overflow-hidden pr-2.5 pl-2.5 text-[12px] font-medium text-muted transition-[height,opacity,margin,visibility] duration-200 in-data-[collapsed]:not-in-data-[expanded]:invisible in-data-[collapsed]:not-in-data-[expanded]:mt-0 in-data-[collapsed]:not-in-data-[expanded]:h-0 in-data-[collapsed]:not-in-data-[expanded]:opacity-0"
         >
           <span class="truncate">{h.label}</span>
         </div>
@@ -1355,20 +1371,24 @@ defmodule LedgerUI.Components.Sidebar do
   defp au_menu, do: @au_menu
   defp au_menu_item, do: @au_menu_item
 
-  attr :user, :map, required: true
+  attr :user, :any, required: true
+  attr :foot, :list, default: []
   attr :id, :string, required: true
 
+  # The last card: the items of the `footer: true` groups, then the user (when there is one).
   defp au_user(assigns) do
     ~H"""
     <div data-part="sidebar-aurora-user-wrap" class="relative flex-none">
       <div data-part="sidebar-aurora-user" class={au_card()}>
+        <.au_item :for={i <- @foot} :key={i.uid} item={i} id={@id} />
         <div
+          :if={@user}
           data-part="user"
           role={@user[:menu] && "button"}
           tabindex={@user[:menu] && "0"}
           phx-click={@user[:menu] && JS.toggle_attribute({"hidden", "hidden"}, to: "##{@id}-user")}
           class={[
-            "flex h-10 w-full items-center gap-3 overflow-hidden rounded-md pr-2 pl-[9px] outline-none transition-[padding] duration-200 in-data-[collapsed]:not-in-data-[expanded]:pl-1 focus-visible:shadow-focus-inset",
+            "flex h-10 w-full items-center gap-3 overflow-hidden rounded-md pr-2 pl-1 outline-none transition-[padding] duration-200 focus-visible:shadow-focus-inset",
             @user[:menu] && "cursor-pointer"
           ]}
         >
@@ -1385,7 +1405,7 @@ defmodule LedgerUI.Components.Sidebar do
         </div>
       </div>
       <div
-        :if={@user[:menu]}
+        :if={@user && @user[:menu]}
         data-part="sidebar-user-menu-popover"
         id={"#{@id}-user"}
         class={cx([Dropdown.pop_classes(), "absolute bottom-0 left-full z-50 ml-2"])}

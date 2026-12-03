@@ -15,6 +15,7 @@
 
 ### Correções
 
+- **`shell` com `format="aurora"`:** `--lu-sidebar-w` passa a 272px aberto (256px + 16px de margem, segue `--lu-sidebar-open-w`) e 76px recolhido (segue `--lu-rail-collapsed`), então o `bulk_bar offset="auto"` centraliza certo na área principal.
 - **`card_table` (#154):** o painel de detalhes mede o espaço dentro da bandeja e abre para cima quando não cabe embaixo, em vez de ser cortado pelo overflow.
 - **`prompt_suggestions` (#157):** perdia o texto no navegador (`phx-value-value` virava vazio pelo `el.value` do `<button>`); o botão agora leva o atributo `value` nativo.
 - **`select multiple` com `placeholder`: zerar a seleção não falha mais (#159):** desmarcar a última opção (clicar nela de novo, no X do chip ou em limpar) lançava `NotFoundError` em `renderControl()`, porque o nó de referência do `insertBefore` era o campo de busca do painel (fora do controle). O `<select>` oculto não era sincronizado, o `input` não saía e o hook ficava dessincronizado. Agora o placeholder volta ao controle com a seleção vazia, como o servidor o desenha, com a busca no controle, no painel ou sem busca.

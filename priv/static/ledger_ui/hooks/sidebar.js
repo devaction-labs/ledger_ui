@@ -10,7 +10,10 @@
 // `sidebar_script/1` writes it first, or `data-expanded` for a saved "expanded"), a pointer resting on the collapsed menu opens it over the page (`peek`),
 // an item with children opens a floating submenu on hover or focus, and the arrows move between the items.
 // Everything it listens to is on the menu element; the only listeners outside it are the two of every format.
+// An item with `data-lu-hotkey="g c"` (the `hotkey` of the item) is clicked by that shortcut from anywhere in
+// the page, in every format (`linkHotkeys` of hotkey.js, on the `keydown` listener the menu already has).
 import {stickAttr} from "../lib/keep.js"
+import {linkHotkeys} from "./hotkey.js"
 
 const BURGER = '<svg viewBox="0 0 24 24" aria-hidden="true" class="size-[18px] flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round]"><path d="M4 5L20 5"/><path d="M4 12L20 12"/><path d="M4 19L20 19"/></svg>'
 const RAIL_KEY = "ledger-rail"
@@ -67,7 +70,9 @@ export default {
       const b = e.target.closest && e.target.closest("[data-rail-toggle]")
       if (b && b.getAttribute("data-rail-toggle") === el.id && !el.contains(b)) this.setCollapsed(!this.collapsed)
     }
+    this.onHotkey = linkHotkeys(el)
     this.onKey = (e) => {
+      this.onHotkey(e)
       const key = attr("shortcut")
       if (!key || editable(e.target)) return
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === key.toLowerCase()) {
@@ -400,14 +405,17 @@ export default {
       if (had) e.stopPropagation()
       return
     }
-    if (k !== "ArrowDown" && k !== "ArrowUp" && k !== "ArrowRight" && k !== "ArrowLeft") return
+    const edge = k === "Home" || k === "End"
+    if (k !== "ArrowDown" && k !== "ArrowUp" && k !== "ArrowRight" && k !== "ArrowLeft" && !edge) return
     const down = k === "ArrowDown"
-    if (k === "ArrowDown" || k === "ArrowUp") {
+    if (k === "ArrowDown" || k === "ArrowUp" || edge) {
       const list = box ? [...box.querySelectorAll("[role=menuitem]")] : this.navItems()
       if (!list.length) return
       const at = list.indexOf(t.closest ? (box ? t.closest("[role=menuitem]") : t.closest("[data-lu-au-nav]")) : t)
       let next
-      if (at < 0) next = down ? 0 : list.length - 1
+      // Home / End: the first and the last item, only from an item (elsewhere the page scrolls as usual)
+      if (edge) { if (at < 0) return; next = k === "Home" ? 0 : list.length - 1 }
+      else if (at < 0) next = down ? 0 : list.length - 1
       else next = (at + (down ? 1 : -1) + list.length) % list.length
       e.preventDefault()
       list[next].focus()

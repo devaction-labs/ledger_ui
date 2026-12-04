@@ -591,6 +591,12 @@ defmodule LedgerUI.Perf.NavTest do
 
   defp trail_item(p), do: %{path: p, href: p, label: String.upcase(p), icon: "home"}
 
+  defp t_trail_menu(assigns) do
+    ~H"""
+    <.page_trail id="pt" trail={@trail} variant="menu" nav={@nav} locale="pt_BR" />
+    """
+  end
+
   describe "page_trail" do
     test "(b) every source" do
       base = %{
@@ -620,6 +626,25 @@ defmodule LedgerUI.Perf.NavTest do
         max_pinned: 1,
         demo: true,
         state_storage: "local"
+      )
+    end
+
+    test "(b) variant menu: trail and nav (the shortcuts of the sidebar)" do
+      base = %{
+        trail: %{
+          current: "/a",
+          pinned: [trail_item("/p")],
+          recent: [trail_item("/a"), trail_item("/b")]
+        },
+        nav: [%{label: "A", navigate: "/a", hotkey: "g a"}]
+      }
+
+      each_source(&t_trail_menu/1, base,
+        trail: %{current: "/b", pinned: [], recent: [trail_item("/a"), trail_item("/b")]},
+        nav: [
+          %{label: "A", navigate: "/a", hotkey: "g x"},
+          %{label: "P", navigate: "/p", hotkey: "g p"}
+        ]
       )
     end
   end

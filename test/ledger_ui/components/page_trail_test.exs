@@ -759,4 +759,55 @@ defmodule LedgerUI.Components.PageTrailTest do
     render_patch(view, "/clientes/3")
     assert [] = state_attr(view)
   end
+
+  describe "variant=\"menu\" with nav: the shortcut of the menu item" do
+    @hot_nav [
+      %{label: "Analytics", navigate: "/analytics?tab=1", hotkey: "g a, Alt+a"},
+      %{
+        group: "Sales",
+        items: [
+          %{
+            label: "Clientes",
+            navigate: "/clientes",
+            hotkey: "g c",
+            children: [%{label: "Kanban", patch: "/kanban", hotkey: "g k"}]
+          },
+          %{label: "Pedido", navigate: "/pedidos/4812", hotkey: "g p", disabled: true}
+        ]
+      }
+    ]
+
+    defp hot_menu(nav) do
+      assigns = %{trail: trail(), nav: nav}
+
+      ~H"""
+      <.page_trail id="trail" trail={@trail} variant="menu" nav={@nav} />
+      """
+      |> rendered_to_string()
+    end
+
+    defp hints(html) do
+      for row <-
+            html |> LazyHTML.from_fragment() |> LazyHTML.query("[data-part=page-trail-menu-row]"),
+          hint = LazyHTML.query(row, "[data-part=page-trail-hotkey] kbd"),
+          Enum.count(hint) > 0 do
+        {row |> LazyHTML.query("a span.truncate") |> Enum.at(0) |> LazyHTML.text(),
+         Enum.map(hint, &LazyHTML.text/1)}
+      end
+    end
+
+    test "pinned and recent pages show the keys of their item, one kbd per key" do
+      assert hints(hot_menu(@hot_nav)) == [
+               {"Analytics", ["g", "a"]},
+               {"Kanban", ["g", "k"]},
+               {"Clientes", ["g", "c"]}
+             ]
+    end
+
+    test "no nav, or a nav without hotkeys: the menu is the same as before" do
+      plain = hot_menu(nil)
+      refute plain =~ "page-trail-hotkey"
+      assert hot_menu([%{label: "Clientes", navigate: "/clientes"}]) == plain
+    end
+  end
 end

@@ -4,6 +4,10 @@
 //   data-lu-on-press-js  encoded %JS{} executed on the element
 //   data-lu-in-inputs    "true": also fires while the focus is in a field
 // `Mod` is Cmd on macOS and Ctrl elsewhere. Modifiers must match exactly.
+// A combination with spaces is a sequence, pressed one key after the other: "g c" (each step within
+// SEQUENCE_TIMEOUT of the one before). `data-lu-on-press` gets the whole text ("g c") as {key}.
+// `linkHotkeys(root)` is the same for links: any element with `data-lu-hotkey="g c"` inside `root` is
+// clicked by its shortcut (the menu items of LedgerUI.Sidebar).
 const ALIASES = {esc: "escape", space: " ", spacebar: " ", del: "delete", up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright", plus: "+", return: "enter"}
 export const FIELD = "input, textarea, select, [contenteditable]:not([contenteditable=false])"
 
@@ -48,19 +52,91 @@ export function matches(combo, e) {
     e.shiftKey === combo.shift && keyOf(e) === combo.key
 }
 
+export const SEQUENCE_TIMEOUT = 1000
+const MODIFIER = /^(shift|control|alt|altgraph|meta|os)$/i
+
+// "g c, Mod+k" -> [[g, c], [Mod+k]]: each sequence is a list of combinations and carries its `text`.
+export function parseSequences(spec, mac = isMac()) {
+  const out = []
+  for (const raw of String(spec || "").split(",")) {
+    const text = raw.trim()
+    if (!text) continue
+    // "Mod + j" is one combination, as it always was: only a space between two keys starts a new step
+    const steps = text.replace(/\s*\+\s*(?=\S)/g, "+").split(/\s+/).map((step) => parseKeys(step, mac)[0])
+    if (!steps.length || steps.some((s) => !s)) continue
+    steps.text = text
+    out.push(steps)
+  }
+  return out
+}
+
+// Follows the keys pressed against a list of sequences. `step(e, sequences)` gives back the sequence
+// this key completes (or null) and remembers the keys that may still be the start of one.
+export function tracker(timeout = SEQUENCE_TIMEOUT) {
+  let keys = []
+  let last = 0
+  return {
+    reset() { keys = [] },
+    step(e, sequences, now = Date.now()) {
+      if (now - last > timeout) keys = []
+      if (keys.length && MODIFIER.test(e.key || "")) return null // holding Shift between two steps is not a step
+      last = now
+      keys.push(e)
+      // the longest run of the last keys that is, or starts, a sequence
+      for (let from = 0; from < keys.length; from++) {
+        const run = keys.slice(from)
+        const fits = sequences.filter((seq) => seq.length >= run.length && run.every((k, i) => matches(seq[i], k)))
+        if (!fits.length) continue
+        const done = fits.find((seq) => seq.length === run.length)
+        keys = done ? [] : run
+        return done || null
+      }
+      keys = []
+      return null
+    },
+  }
+}
+
+// Shortcuts of links: `data-lu-hotkey` on any element inside `root`. Gives back the `keydown` handler
+// (the caller owns the listener); a completed shortcut clicks the element, unless it is the current
+// page (`aria-current="page"`) or disabled. Keys typed in a field are ignored.
+export function linkHotkeys(root, timeout = SEQUENCE_TIMEOUT) {
+  const track = tracker(timeout)
+  const cache = new Map()
+  const parsed = (spec) => {
+    if (!cache.has(spec)) cache.set(spec, parseSequences(spec))
+    return cache.get(spec)
+  }
+  return (e, now = Date.now()) => {
+    if (e.defaultPrevented || e.target?.closest?.(FIELD)) return track.reset()
+    const owner = new Map()
+    for (const node of root.querySelectorAll("[data-lu-hotkey]")) {
+      for (const seq of parsed(node.getAttribute("data-lu-hotkey"))) if (!owner.has(seq)) owner.set(seq, node)
+    }
+    if (!owner.size) return
+    const done = track.step(e, [...owner.keys()], now)
+    if (!done) return
+    const node = owner.get(done)
+    e.preventDefault()
+    if (node.getAttribute("aria-current") === "page" || node.getAttribute("aria-disabled") === "true" || node.disabled) return
+    node.click()
+  }
+}
+
 export default {
   mounted() {
     this.parsed = null
     this.parsedFrom = null
+    this.track = tracker()
     this.onKey = (e) => {
       const el = this.el
       const spec = el.getAttribute("data-lu-keys")
-      if (spec !== this.parsedFrom) { this.parsed = parseKeys(spec); this.parsedFrom = spec }
-      const combo = this.parsed.find((c) => matches(c, e))
-      if (!combo) return
-      if (el.getAttribute("data-lu-in-inputs") !== "true" && e.target?.closest?.(FIELD)) return
+      if (spec !== this.parsedFrom) { this.parsed = parseSequences(spec); this.parsedFrom = spec }
+      if (el.getAttribute("data-lu-in-inputs") !== "true" && e.target?.closest?.(FIELD)) return this.track.reset()
+      const seq = this.track.step(e, this.parsed)
+      if (!seq) return
       e.preventDefault()
-      this.fire(combo.text)
+      this.fire(seq.text)
     }
     document.addEventListener("keydown", this.onKey)
   },

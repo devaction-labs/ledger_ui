@@ -1,5 +1,37 @@
 # Changelog
 
+## Não lançado
+
+Fase SPA: o shell Aurora passa a se comportar como uma SPA (cromo que não remonta, transição entre páginas, navegação otimista, prefetch, estado de interface no navegador, reconexão silenciosa, teclado e recolher sem relayout). Ver `guides/shell-live.md`, seções 6 e 7.
+
+### Mudanças de comportamento
+
+- **`<.connection_banner>`: a reconexão silenciosa vira o padrão. Muda o HTML padrão.** Sem `variant`, o componente desenha a faixa discreta (`variant="banner"`), que só aparece com `html[data-lu-offline]`: o `ledger_ui/base.js` espera 3 s depois da queda antes de mostrar "Reconectando…" e, na volta, mostra "Conectado" por 1,5 s. Não precisa de `<.toaster>`, mas precisa do `base.js` (vem com `import {Hooks, DOM} from "ledger_ui"`) e de estar dentro da LiveView. O toast imediato de antes continua em `variant="toast"` (com `title`, `description` e `color`): quem quer o comportamento antigo passa esse attr. `position` sem valor agora é a base da janela (faixa fixa); `"inline"` a deixa onde foi escrita.
+- **`shell layout="aurora"`: a grade mudou.** A coluna do menu é a variável `--lu-rail-w` (64px com rail `compact`, 232px com `expanded`, `--lu-rail-collapsed-w` recolhido) e a troca é animada em `grid-template-columns` (200 ms; nada com movimento reduzido). Quem sobrescrevia `grid-template-columns` do shell aurora deve conferir.
+
+### Novidades
+
+- **Shell persistente:** `shell layout="aurora"` ganha `sticky` (o cromo num LiveView sticky) e há o novo `shell_main/1`, a página sem o cromo, com `focus_on_patch` (foco no título depois de navegar), `scroll_memory` (rolagem lembrada por rota) e `contain` (ligado por padrão: `contain: layout paint` no `<main>`). Hooks novos: `LedgerUI.ScrollMemory` e `LedgerUI.FocusOnPatch`.
+- **Transição de página (View Transitions):** opt-in com `<html data-lu-transitions>`. O painel `[data-part=shell-main]` é `lu-main` (o antigo esmaece, o novo sobe 8px) e a aba ativa das `folder_tabs` é `lu-tab` (desliza). Com `dom: DOM` no `LiveSocket` a transição abre quando a resposta chega. Tema: `::view-transition-*`, keyframes `lu-in`/`lu-out`.
+- **Navegação otimista (`LedgerUI.ActiveLink`):** o item do menu é marcado no `pointerdown` (o ativo passa a ter `data-state="on"`); uma navegação com mais de 150 ms ganha uma linha de 2px no topo do `shell-main` (`[data-part=shell-progress]`); a marca volta em erro, em `lu:revert` ou depois de 8 s.
+- **`lu:revert`:** contrato para desfazer um estado otimista: `push_event(socket, "lu:revert", %{id: id})` dispara o evento no elemento (ou no `window`, sem `id`) e roda o comando do `data-lu-revert`.
+- **`rail`: `prefetch`.** Depois de 80 ms de hover ou foco num item com destino o hook manda `"lu:prefetch"`; desligado com `saveData`. O contrato do `handle_event` está no guia.
+- **`folder_tabs`: `persist` e `view_transition`.** `persist` guarda a aba escolhida em `sessionStorage`, por rota e `id`; `view_transition={false}` tira o `view-transition-name: lu-tab` da aba ativa (o nome tem de ser único na página). `hooks/persist.js` exporta `load`/`save`.
+- **`sidebar`: `hotkey` nos itens.** `hotkey: "g c"` (em `nav`, `children` ou `<:item>`) abre o item pelo teclado; sai como `data-lu-hotkey` no link, em todos os formatos. No aurora, `Home`/`End` vão ao primeiro e ao último item.
+- **`hotkey/1`: sequências.** `keys` aceita sequências (`"g c"`) além de combinações; `hooks/hotkey.js` exporta `parseSequences`, `tracker` e `linkHotkeys`.
+- **`page_trail`: `nav`.** Com `variant="menu"` e o `nav` do `sidebar/1`, a página cujo item tem `hotkey` mostra as teclas no menu.
+- **Tema: `.lu-enter`.** Entrada animada de itens de lista e de stream com `@starting-style` (a única classe `lu-*` do kit); respeita `prefers-reduced-motion`.
+
+### Melhorias
+
+- **`rail` `variant="expanded"` recolhe sem hook:** com `data-collapsed` num ancestral vai a 64px; rótulo e contagem ganham `data-part="rail-label"`/`"rail-meta"` e somem com `opacity` + `clip-path` (continuam no DOM, então os nomes acessíveis ficam).
+- **`sidebar` `format="aurora"`:** os rótulos somem com `opacity` + `clip-path` ao recolher, sem animar largura.
+- **CONVENTIONS:** nova seção "Estado de UI no cliente, dados no servidor".
+
+### Correções
+
+- **Tema:** o `view-transition-name: lu-tab` vem só da classe que o `folder_tabs` põe na aba ativa; não há regra global que anule o `view_transition={false}`.
+
 ## 0.18.2 — 2026-12-04
 
 ### Novidades

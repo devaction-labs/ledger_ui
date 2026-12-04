@@ -1699,7 +1699,7 @@ Ring of light that runs along the border of any element while something works in
 
 #### ConnectionBanner
 
-The notice of a lost connection, as a toast: while the LiveView socket is down the toaster shows a `loading` toast with the ring of light (`aura`), and…
+The notice of a lost connection.
 
 `<.connection_banner>`
 

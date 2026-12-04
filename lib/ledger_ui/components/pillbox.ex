@@ -15,7 +15,8 @@ defmodule LedgerUI.Components.Pillbox do
   and the list away; `disabled` also leaves them out of the form.
 
   Options may carry `:count` (a faint mono number at the right of the row) and `:color` /
-  `:initials` (a person: the pill gets a 22px avatar).
+  `:initials` (a person: the pill gets a 22px avatar), `:hint` (a badge at the right of the row) and
+  `:description` (a second line, `text-xs text-muted`). `search={false}` leaves the filter box out.
   """
   use LedgerUI.Component
 
@@ -62,6 +63,17 @@ defmodule LedgerUI.Components.Pillbox do
     doc: "Shape of the field; the chips follow it."
 
   attr :disabled, :boolean, default: false
+
+  attr :search, :any,
+    default: "panel",
+    values: ["panel", "none", false],
+    doc:
+      "Where the filter box is: `\"panel\"` (default) or `false` / `\"none\"` for a list without a search field."
+
+  slot :option,
+    doc:
+      "Content of a row (receives the normalized option). Without it a row draws the label and, when " <>
+        "the option has a `description`, that text under it (`text-xs text-muted`)."
 
   attr :on_search, :string,
     default: nil,
@@ -124,7 +136,7 @@ defmodule LedgerUI.Components.Pillbox do
       |> assign(:overflow, if(assigns.overflow == "wrap", do: "wrap", else: "count"))
       |> assign(:more_label, assigns.hidden_label)
       |> assign(:no_results, assigns.empty_label)
-      |> assign(:search, "panel")
+      |> assign(:search, if(assigns.search in [false, "none"], do: "none", else: "panel"))
       |> assign(:persist, true)
       |> assign(:restore_on_backspace, false)
       |> assign(:max, nil)
@@ -134,7 +146,6 @@ defmodule LedgerUI.Components.Pillbox do
       |> assign(:variant, "outline")
       |> assign(:icon, nil)
       |> assign(:item, [])
-      |> assign(:option, [])
 
     # The constants and what is computed from attrs are assigned again on each call: without this
     # `Select.select_listbox/1` finds them changed and sends the classes and `data-lu-*` again.
@@ -146,7 +157,7 @@ defmodule LedgerUI.Components.Pillbox do
         overflow: [],
         more_label: [:hidden_label],
         no_results: [:empty_label],
-        search: [],
+        search: [:search],
         persist: [],
         restore_on_backspace: [],
         max: [],
@@ -155,8 +166,7 @@ defmodule LedgerUI.Components.Pillbox do
         footer_hint: [],
         variant: [],
         icon: [],
-        item: [],
-        option: []
+        item: []
       )
 
     Select.select_listbox(assigns)

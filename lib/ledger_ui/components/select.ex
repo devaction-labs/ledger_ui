@@ -781,7 +781,7 @@ defmodule LedgerUI.Components.Select do
 
     search =
       cond do
-        pillbox? -> "panel"
+        pillbox? -> if assigns.search == "none", do: "none", else: "panel"
         assigns.search == "auto" -> if multiple?, do: "panel", else: "control"
         true -> assigns.search
       end
@@ -1299,7 +1299,8 @@ defmodule LedgerUI.Components.Select do
       id={Options.opt_id(@pop_id, @o.value)}
       data-part="listbox-option"
       data-lu-value={@o.value}
-      data-lu-label={@option != [] && @o.label}
+      data-lu-label={(@option != [] || (@pillbox && @o.description)) && @o.label}
+      {if @pillbox && @o.description && @option == [], do: [class: "h-auto! min-h-[34px] py-1.5"], else: []}
       aria-selected={to_string(@sel)}
       aria-disabled={@o.disabled && "true"}
     >
@@ -1318,10 +1319,18 @@ defmodule LedgerUI.Components.Select do
         initials={@o.initials || Options.initials(@o.label)}
         size={24}
       />
-      <%= if @option != [] do %>
-        {render_slot(@option, @o)}
-      <% else %>
-        {@o.label}
+      <%= cond do %>
+        <% @option != [] -> %>
+          {render_slot(@option, @o)}
+        <% @pillbox && @o.description -> %>
+          <span data-part="listbox-option-text" class="flex min-w-0 flex-col items-start">
+            <span>{@o.label}</span>
+            <span data-part="listbox-option-description" class="text-xs text-muted">
+              {@o.description}
+            </span>
+          </span>
+        <% true -> %>
+          {@o.label}
       <% end %>
       <span
         :if={@o.count || @o.hint || (@sel && !@pillbox)}

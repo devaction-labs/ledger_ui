@@ -371,6 +371,94 @@ defmodule LedgerUI.Components.FolderTabsTest do
     assert html =~ ~s(aria-label="Mais abas")
   end
 
+  describe "persist" do
+    defp persisted(assigns) do
+      ~H"""
+      <.folder_tabs id="p" active={@active} on_change="tab" persist={@persist}>
+        <:tab id="geral" label="Visão geral" />
+        <:tab id="receita" label="Receita" />
+      </.folder_tabs>
+      """
+    end
+
+    test "off by default: the root has no data-lu-persist" do
+      refute render_page() =~ "data-lu-persist"
+    end
+
+    test "persist marks the root for the hook" do
+      assigns = %{}
+      html = norm(~H|<.persisted active="geral" persist />|)
+      assert tag(html, "folder-tabs") =~ ~s(phx-hook="LedgerUI.Tabs")
+      assert tag(html, "folder-tabs") =~ "data-lu-persist"
+    end
+
+    test "persist is ignored when a tab is a link: the URL is the state" do
+      assigns = %{}
+
+      html =
+        norm(~H"""
+        <.folder_tabs id="p" active="geral" on_change="tab" persist>
+          <:tab id="geral" label="Visão geral" />
+          <:tab id="receita" label="Receita" patch="/painel?aba=receita" />
+        </.folder_tabs>
+        """)
+
+      refute html =~ "data-lu-persist"
+    end
+
+    test "persist patches like a fresh render" do
+      import LedgerUI.DiffCase, only: [check: 3, each_source: 3]
+      base = %{active: "geral", persist: false}
+      check(&persisted/1, base, persist: true)
+      check(&persisted/1, %{base | persist: true}, persist: false)
+      each_source(&persisted/1, base, active: "receita", persist: true)
+    end
+  end
+
+  describe "view transition" do
+    @name "data-[state=on]:[view-transition-name:lu-tab]"
+
+    test "every tab carries the name for its active state, and only for it" do
+      html = render_page()
+      tabs = tabs_of(html)
+      assert length(tabs) == 5
+      for [t] <- tabs, do: assert(t =~ @name)
+      # the utility is conditional on data-state, which only the active tab has
+      assert Enum.count(tabs, fn [t] -> t =~ ~s(data-state="on") end) == 1
+      refute html =~ ~r/(?<!:)\[view-transition-name:lu-tab\]/
+    end
+
+    test "view_transition={false} leaves the name out" do
+      assigns = %{}
+
+      html =
+        norm(~H"""
+        <.folder_tabs id="p" active="geral" on_change="tab" view_transition={false}>
+          <:tab id="geral" label="Visão geral" />
+          <:tab id="receita" label="Receita" />
+        </.folder_tabs>
+        """)
+
+      refute html =~ "view-transition-name"
+    end
+
+    test "view_transition patches like a fresh render" do
+      import LedgerUI.DiffCase, only: [check: 3]
+
+      fun = fn assigns ->
+        ~H"""
+        <.folder_tabs id="p" active="geral" on_change="tab" view_transition={@vt}>
+          <:tab id="geral" label="Visão geral" />
+          <:tab id="receita" label="Receita" />
+        </.folder_tabs>
+        """
+      end
+
+      check(fun, %{vt: true}, vt: false)
+      check(fun, %{vt: false}, vt: true)
+    end
+  end
+
   describe "tracked changes" do
     import LedgerUI.DiffCase, only: [check: 3, each_source: 3]
 

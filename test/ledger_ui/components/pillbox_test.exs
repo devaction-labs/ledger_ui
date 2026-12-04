@@ -146,4 +146,81 @@ defmodule LedgerUI.Components.PillboxTest do
       assert js =~ "ctrl.insertBefore(more, ref)"
     end
   end
+
+  describe "description, option slot and search (#162)" do
+    @described [
+      %{label: "A1", value: "a1", description: "Carteira de motorista", hint: "sugerida"},
+      %{label: "B1", value: "b1"}
+    ]
+
+    test "draws the description under the label and keeps the hint at the right" do
+      assigns = %{options: @described}
+
+      html =
+        rendered_to_string(~H"""
+        <.pillbox name="lic" options={@options} />
+        """)
+
+      assert html =~ ~r/data-part="listbox-option-description"[^>]*>\s*Carteira de motorista\s*</
+      assert html =~ ~r/data-part="listbox-option-right"[^>]*>\s*sugerida\s*</
+      # the label of the row is explicit: the hook must not read the description as part of it
+      assert html =~ ~s(data-lu-label="A1")
+      refute html =~ ~s(data-lu-label="B1")
+    end
+
+    test "an option without description draws as before" do
+      assigns = %{options: [%{label: "B1", value: "b1"}]}
+
+      html =
+        rendered_to_string(~H"""
+        <.pillbox name="lic" options={@options} />
+        """)
+
+      refute html =~ "listbox-option-description"
+      refute html =~ "h-auto!"
+    end
+
+    test "the :option slot draws the row" do
+      assigns = %{options: @described}
+
+      html =
+        rendered_to_string(~H"""
+        <.pillbox name="lic" options={@options}>
+          <:option :let={o}>[{o.label}]</:option>
+        </.pillbox>
+        """)
+
+      assert html =~ "[A1]"
+      assert html =~ ~s(data-lu-label="A1")
+      refute html =~ "listbox-option-description"
+    end
+
+    test "search={false} leaves the filter box out; the default keeps it" do
+      assigns = %{options: @options}
+
+      off =
+        rendered_to_string(~H"""
+        <.pillbox name="c" options={@options} search={false} />
+        """)
+
+      refute off =~ "data-lu-q"
+      refute off =~ "select-panel-search"
+      assert off =~ ~s(data-lu-search="none")
+
+      none =
+        rendered_to_string(~H"""
+        <.pillbox name="c" options={@options} search="none" />
+        """)
+
+      refute none =~ "data-lu-q"
+
+      on =
+        rendered_to_string(~H"""
+        <.pillbox name="c" options={@options} />
+        """)
+
+      assert on =~ "data-lu-q"
+      assert on =~ ~s(data-lu-search="panel")
+    end
+  end
 end

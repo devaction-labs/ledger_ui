@@ -30,12 +30,25 @@ defmodule LedgerUI.Components.Sidebar do
 
   Item keys: `label`, `icon` (a short name of the table in the README, or any icon name), `navigate`
   / `patch` / `href`, `count`, `badge`, `color`, `children`, `collapsible`, `open`, `active`,
-  `kbd` (a shortcut at the right), `caret` (`"down"` | `"right"`: a chevron at the end without children), `loose` (drawn outside the column of the items around it), `current`, `match` (`"exact"` | `"prefix"`), `disabled` (a "coming soon" item: a `span` with
+  `kbd` (a shortcut at the right), `hotkey` (see "Shortcuts"), `caret` (`"down"` | `"right"`: a chevron at the end without children), `loose` (drawn outside the column of the items around it), `current`, `match` (`"exact"` | `"prefix"`), `disabled` (a "coming soon" item: a `span` with
   `aria-disabled="true"`), `title`, `formats`, `style`, and for `format="aurora"` `preview` and `alert`.
 
   Group keys: `group`, `icon`, `items`, `collapsible`, `open`, `navigate` / `patch` / `href`,
   `footer: true` (the foot of the menu), `action` (`%{label, navigate, icon}`) and `try`
   (`%{label, items}`) for the rail panel.
+
+  ## Shortcuts
+
+  `hotkey: "g c"` on an item (of `nav`, of `children`, or `<:item hotkey="g c">`) opens it from the
+  keyboard: the keys are pressed one after the other (each within a second of the one before), outside
+  a field, and the `LedgerUI.Sidebar` hook clicks the link of the item, so a `navigate` / `patch` stays
+  a live navigation. The value follows `hotkey/1` (`"g c"` a sequence, `"Mod+Shift+c"` a combination,
+  `"g c, Alt+c"` either). It is written as `data-lu-hotkey` on the link, in every format; nothing is drawn in
+  the item (`kbd` is the text at the right, when you want one) and an item without `hotkey` renders
+  as before. The shortcut of the current page does nothing, a `disabled` item has none, and
+  `page_trail/1` shows the keys in its Shortcuts menu when it gets the same `nav`.
+
+      %{label: "Contacts", navigate: ~p"/contacts", icon: "users", hotkey: "g c"}
 
   ## The active item on the client (#105)
 
@@ -100,9 +113,10 @@ defmodule LedgerUI.Components.Sidebar do
   pointer resting on the menu opens the full version over the page, without pushing it; it closes
   when the pointer leaves.
 
-  Keyboard: Esc closes the submenu, the preview and the peek; Up / Down move between the items (and
-  inside a submenu); Right opens a group, a parent or the submenu; Left closes it (or goes back to
-  the parent).
+  Keyboard: Esc closes the submenu, the preview and the peek; Up / Down move the focus between the
+  items (and inside a submenu), Home / End go to the first and the last; Right opens a group, a parent
+  or, collapsed, the submenu (the focus goes to its first item); Left closes it (or goes back to the
+  parent).
 
   The saved choice is applied before the first paint by the `data-collapsed` (saved collapsed) or
   `data-expanded` (saved expanded) attribute of `<html>`, written by `sidebar_script/1` in the `<head>`
@@ -327,6 +341,9 @@ defmodule LedgerUI.Components.Sidebar do
 
     attr :active, :boolean
 
+    attr :hotkey, :string,
+      doc: "A shortcut that opens the item, as in `hotkey/1`: `\"g c\"` (see \"Shortcuts\")."
+
     attr :label, :string,
       doc:
         "The text, also the tooltip and the accessible name of the collapsed and rail menus; the content when not given."
@@ -341,6 +358,7 @@ defmodule LedgerUI.Components.Sidebar do
     attr :count, :any
     attr :label, :string
     attr :match_path, :string, doc: "As in `<:item>`."
+    attr :hotkey, :string, doc: "As in `<:item>`."
   end
 
   slot :brand_mark, doc: "Replaces the logo and the name of the brand."
@@ -1189,6 +1207,7 @@ defmodule LedgerUI.Components.Sidebar do
         data-lu-sb-dest="1"
         data-lu-au-kids={@item.kids_id}
         data-lu-au-menu={@item.menu_id}
+        data-lu-hotkey={@item[:hotkey]}
         aria-expanded={to_string(@open)}
         aria-controls={@item.kids_id}
         aria-current={@item[:active] && "page"}
@@ -1226,6 +1245,7 @@ defmodule LedgerUI.Components.Sidebar do
               data-lu-au-nav
               data-lu-au-of={@key}
               data-lu-match={k[:match_path]}
+              data-lu-hotkey={k[:hotkey]}
               aria-current={k[:active] && "page"}
               class={au_child_class(k[:active] == true)}
             >
@@ -1249,6 +1269,7 @@ defmodule LedgerUI.Components.Sidebar do
       data-lu-au-nav
       data-rail-item={@item.pv_id && ""}
       data-lu-match={@item[:match_path]}
+      data-lu-hotkey={@item[:hotkey]}
       aria-describedby={@item.pv_id}
       aria-current={@item[:active] && "page"}
       class={au_item_class(@item[:active] == true, @item[:class])}
@@ -1912,6 +1933,7 @@ defmodule LedgerUI.Components.Sidebar do
       {anchor(@dest)}
       data-lu-sb-item
       data-lu-match={@item[:match_path]}
+      data-lu-hotkey={@item[:hotkey]}
       class={cx(["group/exp", nav_item_classes(on: @item[:active]), @item[:class]])}
       aria-current={@item[:active] && "page"}
       aria-expanded={@collapsible && to_string(@open)}
@@ -1938,6 +1960,7 @@ defmodule LedgerUI.Components.Sidebar do
           class={nav_item_classes(sub: true, on: k[:active])}
           aria-current={k[:active] && "page"}
           data-lu-match={k[:match_path]}
+          data-lu-hotkey={k[:hotkey]}
           id={@collapsible && "#{kids_id(@id, @key)}-#{n}"}
           hidden={@collapsible && !@open}
           data-lu-sb-child={@collapsible && @key}
@@ -1956,6 +1979,7 @@ defmodule LedgerUI.Components.Sidebar do
             class={nav_item_classes(sub: true, tight: true, on: k[:active])}
             aria-current={k[:active] && "page"}
             data-lu-match={k[:match_path]}
+            data-lu-hotkey={k[:hotkey]}
           >
             <span
               :if={k[:color]}
@@ -2020,6 +2044,7 @@ defmodule LedgerUI.Components.Sidebar do
       aria-label={@item[:label]}
       aria-current={@on && "page"}
       title={@item[:label]}
+      data-lu-hotkey={@item[:hotkey]}
     >
       <.icon name={sb_icon(@item[:icon] || "doc")} />
       <span :if={@item[:count] != nil} data-part="rail-btn-count" class={rail_count_classes()}>{@item[
@@ -2283,6 +2308,7 @@ defmodule LedgerUI.Components.Sidebar do
       count: slot[:count],
       badge: slot[:badge],
       match_path: slot[:match_path],
+      hotkey: slot[:hotkey],
       color: @tones[slot[:tone]],
       active: slot[:active] == true or (slot[:name] != nil and to_string(slot[:name]) == current)
     }

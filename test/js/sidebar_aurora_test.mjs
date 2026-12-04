@@ -56,13 +56,13 @@ const html = (attrs = "") => `
     <nav id="nav-nav" phx-hook="LedgerUI.RailPreview" data-lu-when="collapsed" data-lu-delay="150">
       <div data-part="sidebar-aurora-nav">
         <a id="home" href="/" data-lu-au-item data-lu-au-nav data-rail-item aria-describedby="pv-home"><span data-lu-au-label>Home</span></a>
-        <a id="plain" href="/p" data-lu-au-item data-lu-au-nav><span data-lu-au-label>Plain</span></a>
+        <a id="plain" href="/p" data-lu-au-item data-lu-au-nav data-lu-hotkey="g p"><span data-lu-au-label>Plain</span></a>
         <button id="g-sales" data-lu-sb-group="Sales" data-lu-au-nav aria-expanded="true" aria-controls="b-sales"></button>
         <div id="b-sales" data-lu-au-body>
           <button id="orders" type="button" data-lu-au-item data-lu-au-nav data-lu-sb-parent="Orders" data-lu-au-kids="k-orders" data-lu-au-menu="m-orders" aria-expanded="true" aria-controls="k-orders">Orders</button>
           <div id="k-orders" data-lu-au-body>
             <a id="c1" href="/p1" data-lu-au-nav data-lu-au-of="Orders">Proposals</a>
-            <a id="c2" href="/p2" data-lu-au-nav data-lu-au-of="Orders">Contracts</a>
+            <a id="c2" href="/p2" data-lu-au-nav data-lu-au-of="Orders" data-lu-hotkey="g c">Contracts</a>
           </div>
           <a id="rep" href="/r" data-lu-au-item data-lu-au-nav>Reports</a>
         </div>
@@ -420,6 +420,52 @@ test("arrows: collapsed, Right on a parent opens the submenu on its first item; 
   key($("mi1"), "ArrowLeft")
   assert.equal($("m-orders").hasAttribute("data-open"), false)
   assert.equal(document.activeElement, $("orders"))
+})
+
+test("arrows: Home and End go to the first and the last item, in the rail and in the submenu", {skip}, () => {
+  mount("", {saved: {"ledger-rail": "1"}})
+  const items = [...document.querySelectorAll("#nav [data-lu-au-item]")]
+  $("orders").focus()
+  assert.equal(key($("orders"), "End").defaultPrevented, true)
+  assert.equal(document.activeElement, items[items.length - 1])
+  key(document.activeElement, "Home")
+  assert.equal(document.activeElement, $("search"))
+  $("orders").focus()
+  key($("orders"), "ArrowRight")
+  key($("mi1"), "End")
+  assert.equal(document.activeElement, $("mi2"))
+  key($("mi2"), "Home")
+  assert.equal(document.activeElement, $("mi1"))
+  // outside an item the key is left alone
+  assert.equal(key($("tog"), "End").defaultPrevented, false)
+})
+
+test("hotkey: the keys of an item click its link from anywhere, expanded or collapsed, not from a field", {skip}, () => {
+  // the menus of the tests above were never destroyed: their listeners would take the keys first
+  for (const f of [...(winListeners.get("keydown") || [])]) w.removeEventListener("keydown", f)
+  const ctx = mount()
+  const clicks = []
+  ctx.el.addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) { clicks.push(a.id); e.preventDefault() } })
+  const field = document.body.appendChild(document.createElement("input"))
+  key(document.body, "g")
+  assert.equal(key(document.body, "p").defaultPrevented, true)
+  assert.deepEqual(clicks, ["plain"])
+  key(document.body, "g"); key(document.body, "c") // a child, inside its parent
+  assert.deepEqual(clicks, ["plain", "c2"])
+  key(field, "g"); key(field, "p")
+  key(document.body, "p")
+  assert.equal(clicks.length, 2)
+  $("tog").click() // collapsed: the same
+  key($("home"), "g"); key($("home"), "p")
+  assert.deepEqual(clicks, ["plain", "c2", "plain"])
+  // the current page is not opened again
+  $("plain").setAttribute("aria-current", "page")
+  key(document.body, "g")
+  assert.equal(key(document.body, "p").defaultPrevented, true)
+  assert.equal(clicks.length, 3)
+  ctx.h.destroyed()
+  key(document.body, "g"); key(document.body, "c")
+  assert.equal(clicks.length, 3)
 })
 
 test("at rest: only the two listeners every format has on document and window; none for peek, submenu or arrows", {skip}, () => {

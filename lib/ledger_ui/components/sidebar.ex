@@ -804,8 +804,10 @@ defmodule LedgerUI.Components.Sidebar do
   @au_shell "flex h-full min-h-0 flex-col gap-2 rounded-[20px] border border-glass-line bg-glass p-2.5 shadow-xs backdrop-blur-[14px] in-data-[collapsed]:not-in-data-[expanded]:contents"
   # The column of the icons: 10px from the edge of the item (the 20px icon centres in the 40px item).
   @au_col "pl-2.5"
-  # What leaves in the first half of the change (100ms) and comes back in the second.
-  @au_fade "transition-opacity duration-100 delay-100 in-data-[collapsed]:not-in-data-[expanded]:opacity-0 in-data-[collapsed]:not-in-data-[expanded]:delay-0"
+  # What leaves in the first half of the change (100ms) and comes back in the second: with opacity and
+  # a clip (`inset(0)` open, so the two ends interpolate), never `display: none` or a width, so the
+  # labels are not laid out again and stay there for screen readers.
+  @au_fade "transition-[opacity,clip-path] duration-100 delay-100 [clip-path:inset(0)] in-data-[collapsed]:not-in-data-[expanded]:opacity-0 in-data-[collapsed]:not-in-data-[expanded]:[clip-path:inset(0_100%_0_0)] in-data-[collapsed]:not-in-data-[expanded]:delay-0"
   @au_item "relative flex h-10 w-full flex-none cursor-pointer items-center gap-3 overflow-hidden rounded-[12px] pr-2.5 text-left text-[14px] font-medium no-underline outline-none transition-[padding,background-color,color] duration-200 in-data-[collapsed]:not-in-data-[expanded]:pr-0 focus-visible:shadow-focus-inset [&_svg:not([data-caret])]:size-5 [&_svg:not([data-caret])]:flex-none"
   @au_on "bg-panel text-ink shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-xs)]"
   @au_off "bg-transparent text-ink-2 hover:bg-hover hover:text-ink"

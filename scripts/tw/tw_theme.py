@@ -199,6 +199,27 @@ def keyframes():
         out.append(f"@keyframes {name} " + KEYFRAME_OVERRIDES.get(name, re.sub(r"\s+", " ", src[m.end()-1:j])))
     return pref(no_color_mix("\n".join(out)))
 
+# ---------- Fase SPA · frente A (início): entrada animada de itens de lista ----------
+# Exceção pedida à regra "nenhuma classe lu-*": `.lu-enter` é a única classe de componente do CSS gerado. O resto do
+# "recolher sem relayout" (grid-template-columns com --lu-rail-w, contain no painel, rótulos com opacity + clip-path)
+# são utilitários nos componentes (shell.ex, rail.ex, sidebar.ex), não CSS daqui.
+# Em @layer components: um utilitário no mesmo elemento (`duration-300`, `opacity-50`) vence a classe.
+# Chaves simples (não é f-string): o bloco entra no CSS como está.
+SPA_ENTER = """/* Fase SPA: entrada animada de itens de lista e de stream (`class="lu-enter"` na linha de um `phx-update="stream"`).
+   O item novo nasce 6px abaixo e transparente (@starting-style) e assenta em 180ms; uma linha só atualizada não anima,
+   porque @starting-style vale apenas no primeiro estilo do elemento. Sem @starting-style no navegador: aparece no lugar.
+   Movimento reduzido: sem transição. */
+@layer components {
+  .lu-enter {
+    transition: opacity .18s ease-out, translate .18s cubic-bezier(.2,.8,.2,1);
+    @starting-style { opacity: 0; translate: 0 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lu-enter { transition: none; }
+  }
+}"""
+# ---------- Fase SPA · frente A (fim) ----------
+
 css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py (tokens.json + @keyframes do bundle). Não edite à mão.
    Regerar: python3 scripts/tw/tw_theme.py (precisa do repo ../ledger_ui_ref, ou LEDGER_REF=...: dele vêm gen/bundle.css e bundle.js).
    test/ledger_ui/theme_generator_test.exs falha se este arquivo divergir do gerado (pula se a referência não existir).
@@ -266,6 +287,8 @@ css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py 
   [data-part="checkbox-input"]:checked::after, [data-part="checkbox-input"]:indeterminate::after {{ border-color: HighlightText; }}
   [data-part="checkbox-input"]:indeterminate::after {{ background: HighlightText; }}
 }}
+
+{SPA_ENTER}
 
 /* variáveis animadas (registradas: interpolam nos @keyframes) */
 {properties()}

@@ -40,7 +40,8 @@ O showcase, os exemplos, a paridade, a comparação visual e a publicação (rec
 ## Regras do kit (obrigatórias)
 
 1. Só utilitários nos componentes; valores arbitrários valem (`h-[30px]`, `shadow-[…]`, `[--c:var(--lu-ink)]`, `bg-(--c-soft)`).
-   Nenhuma classe CSS nova. Exceções no CSS: tokens, `@theme`, `@layer base` mínimo e `@keyframes`.
+   Nenhuma classe CSS nova. Exceções no CSS: tokens, `@theme`, `@layer base` mínimo, `@keyframes` e a classe `.lu-enter`
+   (entrada animada de item de lista com `@starting-style`; bloco "Fase SPA" de `tw_theme.py`, a única classe `lu-*` do kit).
 2. Variáveis de runtime com prefixo `--lu-`, trocadas por `data-theme="light|dark"` e `data-palette="crepusculo"`.
 3. `dark:` = `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *))`.
 4. **Tema como no Flux**: nunca cor de marca nem cinza fixos, e nunca escreva `teal`. Accent: `bg-accent`, `text-accent-content`,

@@ -51,8 +51,8 @@ defmodule LedgerUI.Components.ShellAuroraTest do
     assert html =~ "bg-app"
     assert html =~ "min-h-dvh"
     assert html =~ "gap-4"
-    assert html =~ "md:grid-cols-[auto_minmax(0,1fr)]"
-    refute html =~ "lg:grid-cols-[auto_minmax(0,1fr)_440px]"
+    assert html =~ "md:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)]"
+    refute html =~ "lg:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)_440px]"
     assert html =~ ~s(data-part="rail")
     assert html =~ ~s(data-part="shell-panel")
     assert html =~ "conteudo"
@@ -90,7 +90,7 @@ defmodule LedgerUI.Components.ShellAuroraTest do
     with = render(%{with_aside: true, aside_label: "Assistente"})
     [aside] = Regex.run(~r/<aside[^>]*>/, with)
 
-    assert with =~ "lg:grid-cols-[auto_minmax(0,1fr)_440px]"
+    assert with =~ "lg:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)_440px]"
     assert aside =~ "rounded-2xl"
     assert aside =~ "bg-glass"
     assert aside =~ "backdrop-blur"

@@ -32,6 +32,19 @@ defmodule LedgerUI.Components.Rail do
   navigable and `aria-disabled`. `shape="pill"` makes the items fully round and the groups a capsule (radius 27, half the width of a compact
   group; fixed, so an expanded group is a stadium and not an ellipse).
 
+  ## Collapsing `expanded` on the client
+
+  `variant="expanded"` reads `data-collapsed` of an ancestor (`<html>` by convention, the attribute
+  `sidebar_script/1` and the `LedgerUI.Sidebar` hook also use): with it, on `md` and up, the rail is
+  64px, the icons sit where `compact` has them, and the labels and counts leave with `opacity` and
+  `clip-path` (120ms; they are not removed, so the accessible names stay). No hook and no round trip:
+
+      <.button phx-click={JS.toggle_attribute({"data-collapsed", ""}, to: "html")}>Collapse</.button>
+
+  Inside `shell layout="aurora"` the rail fills its column and the shell animates the column
+  (`grid-template-columns`, 200ms), so the page is not laid out by a `width` animation. `compact`
+  ignores `data-collapsed`. What you put in `:top` and `:bottom` must fit in 64px by itself.
+
   Below `md` the rail becomes a floating bottom bar (glass, radius 20, 64px high): the `:top` group
   and the labels go away, the previews are off.
 
@@ -61,18 +74,32 @@ defmodule LedgerUI.Components.Rail do
   alias LedgerUI.Components.ThemeSwitch
 
   @root "relative flex h-full flex-col justify-between max-md:fixed max-md:inset-x-3.5 max-md:bottom-3.5 max-md:z-40 max-md:h-16 max-md:w-auto max-md:flex-row max-md:items-center max-md:justify-around max-md:rounded-xl max-md:border max-md:border-glass-line max-md:bg-glass max-md:px-2 max-md:shadow-xs max-md:backdrop-blur-[14px]"
-  @width %{"compact" => "w-16 items-center", "expanded" => "w-[232px] items-stretch"}
+  # `expanded` collapses on the client (`data-collapsed` on an ancestor, `<html>` by convention): 232px -> 64px.
+  # Inside the rail column of `shell layout="aurora"` it fills the column, whose width the shell
+  # animates with `grid-template-columns`; alone, it animates its own width.
+  # (The classes are written out in full: Tailwind reads them from this file.)
+  @width %{
+    "compact" => "w-16 items-center",
+    "expanded" =>
+      "w-[232px] items-stretch md:in-data-[collapsed]:w-16 md:in-[[data-part=shell-rail]]:w-full md:transition-[width] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+  }
   @group "flex flex-col gap-1 border border-glass-line bg-glass p-1.5 shadow-xs backdrop-blur-[14px] max-md:contents"
   # 27px = half the width of a compact group (a capsule); a fixed radius keeps the expanded one a stadium, not an ellipse
   @group_shape %{"rounded" => "rounded-[18px]", "pill" => "rounded-[27px]"}
   @stack "flex flex-col max-md:contents"
   @stack_gap %{"compact" => "items-center gap-3.5", "expanded" => "gap-3"}
 
-  @item "relative flex-none no-underline outline-none transition-colors [&_svg]:size-5 focus-visible:shadow-focus-control max-md:size-11 max-md:justify-center max-md:px-0"
+  @item "relative flex-none no-underline outline-none [&_svg]:size-5 focus-visible:shadow-focus-control max-md:size-11 max-md:justify-center max-md:px-0"
   @item_variant %{
-    "compact" => "grid size-10 place-items-center",
-    "expanded" => "flex h-10 w-full items-center gap-3 px-2.5 text-[14px] font-medium"
+    "compact" => "grid size-10 place-items-center transition-colors",
+    # collapsed: 15px of padding puts the 20px icon where `compact` has it (the centre of the 64px rail)
+    "expanded" =>
+      "flex h-10 w-full items-center gap-3 px-2.5 text-[14px] font-medium md:in-data-[collapsed]:overflow-hidden md:in-data-[collapsed]:px-[15px] transition-[padding,background-color,color] duration-200 motion-reduce:transition-none"
   }
+  # The label and the count of `expanded` leave with opacity and a clip (never `display: none` or a
+  # width): nothing is laid out again and the name stays there for screen readers.
+  # (`inset(0)` open: the two ends of the clip interpolate.)
+  @label_out "md:transition-[opacity,clip-path] md:duration-[120ms] md:[clip-path:inset(0)] md:in-data-[collapsed]:opacity-0 md:in-data-[collapsed]:[clip-path:inset(0_100%_0_0)] motion-reduce:transition-none"
   @item_shape %{"rounded" => "rounded-md", "pill" => "rounded-full"}
   @item_on "cursor-pointer bg-panel text-ink shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-xs)]"
   @item_off "cursor-pointer text-ink-2 hover:bg-hover hover:text-ink"
@@ -335,8 +362,12 @@ defmodule LedgerUI.Components.Rail do
   defp item_body(%{variant: "expanded"} = assigns) do
     ~H"""
     <.icon name={@icon} />
-    <span class="max-md:sr-only min-w-0 flex-1 truncate">{@label}</span>
-    <span :if={@count || @alert} class="flex items-center gap-2 max-md:hidden">
+    <span data-part="rail-label" class={["max-md:sr-only min-w-0 flex-1 truncate", label_out()]}>{@label}</span>
+    <span
+      :if={@count || @alert}
+      data-part="rail-meta"
+      class={["flex items-center gap-2 max-md:hidden", label_out()]}
+    >
       <span :if={@count} class="text-[12px] font-normal text-muted tabular-nums">{@count}</span>
       <span :if={@alert} data-part="rail-alert" class={dot()}></span>
     </span>
@@ -354,6 +385,7 @@ defmodule LedgerUI.Components.Rail do
   end
 
   defp dot, do: @dot
+  defp label_out, do: @label_out
 
   attr :id, :string, required: true
   attr :title, :string, default: nil

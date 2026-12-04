@@ -41,4 +41,98 @@ defmodule LedgerUI.Components.ConnectionBannerTest do
     assert bottom =~ "center-bottom"
     refute none =~ "center-"
   end
+
+  describe "variant=\"banner\" (silent reconnection)" do
+    test "the default HTML is still the hidden span that drives the toaster" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.connection_banner />|)
+      assert html =~ "<span"
+      refute html =~ "data-variant"
+      refute html =~ "lu-offline"
+    end
+
+    test "a strip hidden until an ancestor has data-lu-offline, with both states" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.connection_banner variant="banner" />|)
+      doc = LazyHTML.from_fragment(html)
+
+      root = LazyHTML.query(doc, ~s([data-part="connection-banner"]))
+      assert LazyHTML.attribute(root, "id") == ["ledger-connection-banner"]
+      assert LazyHTML.attribute(root, "data-variant") == ["banner"]
+      assert LazyHTML.attribute(root, "role") == ["status"]
+      [class] = LazyHTML.attribute(root, "class")
+      classes = String.split(class)
+      assert "hidden" in classes
+      assert "in-data-[lu-offline]:flex" in classes
+      assert "fixed" in classes
+      assert "bottom-3" in classes
+      assert "bg-tip" in classes
+
+      [dot] =
+        LazyHTML.attribute(LazyHTML.query(doc, ~s([data-part="connection-banner-dot"])), "class")
+
+      assert dot =~ "bg-warn"
+      assert dot =~ "in-data-[lu-offline=on]:bg-pos"
+
+      re = LazyHTML.query(doc, ~s([data-part="connection-banner-text"][data-state="re"]))
+      on = LazyHTML.query(doc, ~s([data-part="connection-banner-text"][data-state="on"]))
+      assert LazyHTML.text(re) == "Reconnecting…"
+      assert LazyHTML.attribute(re, "class") == ["in-data-[lu-offline=on]:hidden"]
+      assert LazyHTML.text(on) == "Connected"
+      assert LazyHTML.attribute(on, "class") == ["hidden in-data-[lu-offline=on]:block"]
+
+      refute html =~ "ledger:toast"
+    end
+
+    test "the bindings dispatch the events base.js listens to" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.connection_banner variant="banner" />|)
+
+      root =
+        html |> LazyHTML.from_fragment() |> LazyHTML.query(~s([data-part="connection-banner"]))
+
+      [down] = LazyHTML.attribute(root, "phx-disconnected")
+      [up] = LazyHTML.attribute(root, "phx-connected")
+
+      assert [["dispatch", %{"event" => "phx:disconnected"}]] =
+               Phoenix.json_library().decode!(down)
+
+      assert [["dispatch", %{"event" => "phx:connected"}]] = Phoenix.json_library().decode!(up)
+    end
+
+    test "position: top, bottom or inline (not fixed)" do
+      assigns = %{}
+      top = rendered_to_string(~H|<.connection_banner variant="banner" position="top" />|)
+      bottom = rendered_to_string(~H|<.connection_banner variant="banner" position="bottom" />|)
+      inline = rendered_to_string(~H|<.connection_banner variant="banner" position="inline" />|)
+      assert top =~ "top-3"
+      refute top =~ "bottom-3"
+      assert bottom =~ "bottom-3"
+      refute inline =~ "fixed"
+      refute inline =~ "bottom-3"
+      assert inline =~ "in-data-[lu-offline]:flex"
+    end
+
+    test "texts: the labels given, or the locale" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.connection_banner
+  variant="banner"
+  reconnecting_label="Voltando"
+  connected_label="Pronto"
+  id="cb"
+  class="mx-2"
+/>|)
+
+      assert html =~ "Voltando"
+      assert html =~ "Pronto"
+      assert html =~ ~s(id="cb")
+      assert html =~ "mx-2"
+
+      pt = rendered_to_string(~H|<.connection_banner variant="banner" locale="pt_BR" />|)
+      assert pt =~ "Reconectando…"
+      assert pt =~ "Conectado"
+    end
+  end
 end

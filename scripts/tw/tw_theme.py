@@ -184,6 +184,34 @@ def no_color_mix(css):
 KEYFRAME_OVERRIDES = {"lu-timer": "{ from { transform: scaleX(1); transform-origin: left; } to { transform: scaleX(0); transform-origin: left; } }",
                       "lu-timerloop": "{ from { transform: scaleX(1); transform-origin: left; } to { transform: scaleX(0); transform-origin: left; } }"}
 
+# --- SPA (frente B): View Transitions e linha de progresso da navegação -------------------------------------------------
+# Bloco próprio, sem dependência do resto do gerador: base.js abre a transição e hooks/active_link.js cria a linha.
+SPA_NAV = """/* === SPA: transição de página e progresso da navegação (início) ===
+   View Transitions, opt-in com <html data-lu-transitions> (priv/static/ledger_ui/base.js abre a transição na navegação do
+   LiveView): o painel [data-part=shell-main] é `lu-main` (o antigo esmaece em 120ms, o novo sobe 8px e assenta em 220ms) e a
+   aba ativa [data-part=folder-tab][data-state=on] é `lu-tab` (desliza até a nova posição). O resto da página troca seco.
+   Cada nome só pode estar em UM elemento visível da página (um shell-main, um grupo de abas com aba ativa).
+   Linha de progresso: [data-part=shell-progress] (criada por hooks/active_link.js no topo do shell-main). */
+@layer base {
+  [data-lu-transitions] [data-part="shell-main"] { view-transition-name: lu-main; }
+  [data-lu-transitions] [data-part="folder-tab"][data-state="on"] { view-transition-name: lu-tab; }
+
+  [data-part="shell-main"]:has(> [data-part="shell-progress"]) { position: relative; }
+  [data-part="shell-progress"] { position: absolute; left: 0; top: 0; z-index: 1; width: 0; height: 2px; border-radius: 2px; background: var(--lu-ink); box-shadow: 0 0 8px var(--lu-ink); pointer-events: none; transition: width .2s ease, opacity .2s ease .1s; }
+  [data-part="shell-progress"][data-state="loading"] { width: 80%; transition: width 8s cubic-bezier(.1, .6, .2, 1); }
+  [data-part="shell-progress"][data-state="done"] { width: 100%; opacity: 0; background: var(--lu-pos); box-shadow: none; }
+}
+html[data-lu-transitions]::view-transition-old(root), html[data-lu-transitions]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(lu-main) { animation: lu-out .12s ease both; mix-blend-mode: normal; }
+::view-transition-new(lu-main) { animation: lu-in .22s cubic-bezier(.2, .8, .2, 1) both; mix-blend-mode: normal; }
+::view-transition-group(lu-tab) { animation-duration: .22s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  html[data-lu-transitions]::view-transition-group(*), html[data-lu-transitions]::view-transition-old(*), html[data-lu-transitions]::view-transition-new(*) { animation: none !important; }
+}
+@keyframes lu-out { to { opacity: 0; } }
+@keyframes lu-in { from { opacity: 0; transform: translateY(8px); } }
+/* === SPA: transição de página e progresso da navegação (fim) === */"""
+
 def keyframes():
     src = open(ref.BUNDLE_CSS).read()
     out, seen, i = [], set(), 0
@@ -289,6 +317,8 @@ css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py 
 }}
 
 {SPA_ENTER}
+
+{SPA_NAV}
 
 /* variáveis animadas (registradas: interpolam nos @keyframes) */
 {properties()}

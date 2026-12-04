@@ -43,7 +43,7 @@ export const DOM = {
 
 // ---------------------------------------------------------------------------------------------------
 // View Transitions, opt-in with `<html data-lu-transitions>` (the CSS is in ledger_ui.css: `lu-main` on
-// `[data-part=shell-main]`, `lu-tab` on the active `[data-part=folder-tab]`).
+// `[data-part=shell-main]`; `lu-tab` comes from a class `folder_tabs/1` puts on its active tab).
 // A LiveView navigation (`phx:page-loading-start` with `kind` "redirect" or "patch") is animated:
 //   - with `dom: DOM` in the LiveSocket, `DOM.onDocumentPatch` opens `document.startViewTransition` when
 //     the answer arrives and LiveView patches inside it: the page stays alive while the server works;

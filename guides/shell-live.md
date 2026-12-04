@@ -160,13 +160,15 @@ new LiveSocket("/live", Socket, {hooks: Hooks, dom: DOM, params: {_csrf_token: c
 Sem `dom: DOM` a transição abre no `phx:page-loading-start` e o navegador segura o quadro antigo
 até o `phx:page-loading-stop` (ou 2 s). Nada é animado com `prefers-reduced-motion: reduce` nem em
 navegador sem a API. Os nomes `lu-main` e `lu-tab` têm de ser únicos na página: um `shell-main` e
-um grupo de abas com aba ativa.
+um grupo de abas com aba ativa. O `lu-tab` vem do próprio `folder_tabs` (classe na aba ativa); com
+dois grupos visíveis ao mesmo tempo, passe `view_transition={false}` num deles.
 
 **Reconexão silenciosa.** `<.connection_banner variant="banner" />` dentro da LiveView. O cliente
 espera 3 s depois da queda antes de escrever `data-lu-offline="re"` no `<html>` (a faixa mostra
 "Reconectando…"); quando o servidor volta, `data-lu-offline="on"` ("Conectado") por 1,5 s e o
 atributo some. Uma queda curta não mostra nada. Deixe sem estilo as classes `.phx-error` e
 `.phx-client-error` do LiveView se não quiser a página escurecida.
+
 ## 7. Prefetch no hover do menu
 
 A prévia do item já abre no hover; o mesmo pouso pode aquecer o destino. Com `prefetch`, o hook

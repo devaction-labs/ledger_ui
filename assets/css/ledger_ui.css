@@ -213,12 +213,12 @@
 /* === SPA: transição de página e progresso da navegação (início) ===
    View Transitions, opt-in com <html data-lu-transitions> (priv/static/ledger_ui/base.js abre a transição na navegação do
    LiveView): o painel [data-part=shell-main] é `lu-main` (o antigo esmaece em 120ms, o novo sobe 8px e assenta em 220ms) e a
-   aba ativa [data-part=folder-tab][data-state=on] é `lu-tab` (desliza até a nova posição). O resto da página troca seco.
+   aba ativa das folder_tabs é `lu-tab` (desliza até a nova posição): o nome vem da classe que o componente põe na aba
+   (`view_transition={false}` tira), não daqui. O resto da página troca seco.
    Cada nome só pode estar em UM elemento visível da página (um shell-main, um grupo de abas com aba ativa).
    Linha de progresso: [data-part=shell-progress] (criada por hooks/active_link.js no topo do shell-main). */
 @layer base {
   [data-lu-transitions] [data-part="shell-main"] { view-transition-name: lu-main; }
-  [data-lu-transitions] [data-part="folder-tab"][data-state="on"] { view-transition-name: lu-tab; }
 
   [data-part="shell-main"]:has(> [data-part="shell-progress"]) { position: relative; }
   [data-part="shell-progress"] { position: absolute; left: 0; top: 0; z-index: 1; width: 0; height: 2px; border-radius: 2px; background: var(--lu-ink); box-shadow: 0 0 8px var(--lu-ink); pointer-events: none; transition: width .2s ease, opacity .2s ease .1s; }

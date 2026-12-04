@@ -288,7 +288,7 @@ defmodule LedgerUI.Components.Modal do
   @header "flex items-start gap-3 px-5 pt-5 pb-1.5"
   @title "m-0 text-[18px]/[26px] font-semibold tracking-[-.01em]"
   @desc "mt-1 mb-0 text-[14px] text-muted"
-  @body "flex flex-col gap-3.5 px-5 py-3.5"
+  @body "flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-3.5"
   @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5"
   @x "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
 

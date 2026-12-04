@@ -4,9 +4,9 @@ defmodule LedgerUI.Components.ConnectionBannerTest do
   import Phoenix.LiveViewTest
   import LedgerUI.Components.ConnectionBanner
 
-  test "draws nothing, binds disconnected/connected to the toaster" do
+  test "variant=\"toast\" draws nothing, binds disconnected/connected to the toaster" do
     assigns = %{}
-    html = rendered_to_string(~H|<.connection_banner />|)
+    html = rendered_to_string(~H|<.connection_banner variant="toast" />|)
     assert html =~ ~s(id="ledger-connection-banner")
     assert html =~ ~s(data-part="connection-banner")
     assert html =~ "hidden"
@@ -18,13 +18,17 @@ defmodule LedgerUI.Components.ConnectionBannerTest do
     assert html =~ "warning"
   end
 
-  test "custom texts, colour and id" do
+  test "variant=\"toast\": custom texts, colour and id" do
     assigns = %{}
 
     html =
-      rendered_to_string(
-        ~H|<.connection_banner id="cb" title="Sem conexão" description="Tentando" color="error" />|
-      )
+      rendered_to_string(~H|<.connection_banner
+  variant="toast"
+  id="cb"
+  title="Sem conexão"
+  description="Tentando"
+  color="error"
+/>|)
 
     assert html =~ "Sem conexão"
     assert html =~ "Tentando"
@@ -32,28 +36,35 @@ defmodule LedgerUI.Components.ConnectionBannerTest do
     assert html =~ ~s(id="cb")
   end
 
-  test "position puts the toast at the top or the bottom centre" do
+  test "variant=\"toast\": position puts the toast at the top or the bottom centre" do
     assigns = %{}
-    top = rendered_to_string(~H|<.connection_banner position="top" />|)
-    bottom = rendered_to_string(~H|<.connection_banner position="bottom" />|)
-    none = rendered_to_string(~H|<.connection_banner />|)
+    top = rendered_to_string(~H|<.connection_banner variant="toast" position="top" />|)
+    bottom = rendered_to_string(~H|<.connection_banner variant="toast" position="bottom" />|)
+    none = rendered_to_string(~H|<.connection_banner variant="toast" />|)
     assert top =~ "center-top"
     assert bottom =~ "center-bottom"
     refute none =~ "center-"
   end
 
-  describe "variant=\"banner\" (silent reconnection)" do
-    test "the default HTML is still the hidden span that drives the toaster" do
+  describe "silent reconnection (the default)" do
+    test "the default HTML is the strip, the same as variant=\"banner\"; the toast is opt-in" do
       assigns = %{}
       html = rendered_to_string(~H|<.connection_banner />|)
-      assert html =~ "<span"
-      refute html =~ "data-variant"
-      refute html =~ "lu-offline"
+      assert html == rendered_to_string(~H|<.connection_banner variant="banner" />|)
+      assert html =~ ~s(data-variant="banner")
+      assert html =~ "in-data-[lu-offline]:flex"
+      refute html =~ "ledger:toast"
+
+      toast = rendered_to_string(~H|<.connection_banner variant="toast" />|)
+      assert toast =~ "<span"
+      assert toast =~ "ledger:toast"
+      refute toast =~ "data-variant"
+      refute toast =~ "lu-offline"
     end
 
     test "a strip hidden until an ancestor has data-lu-offline, with both states" do
       assigns = %{}
-      html = rendered_to_string(~H|<.connection_banner variant="banner" />|)
+      html = rendered_to_string(~H|<.connection_banner />|)
       doc = LazyHTML.from_fragment(html)
 
       root = LazyHTML.query(doc, ~s([data-part="connection-banner"]))
@@ -86,7 +97,7 @@ defmodule LedgerUI.Components.ConnectionBannerTest do
 
     test "the bindings dispatch the events base.js listens to" do
       assigns = %{}
-      html = rendered_to_string(~H|<.connection_banner variant="banner" />|)
+      html = rendered_to_string(~H|<.connection_banner />|)
 
       root =
         html |> LazyHTML.from_fragment() |> LazyHTML.query(~s([data-part="connection-banner"]))
@@ -102,9 +113,9 @@ defmodule LedgerUI.Components.ConnectionBannerTest do
 
     test "position: top, bottom or inline (not fixed)" do
       assigns = %{}
-      top = rendered_to_string(~H|<.connection_banner variant="banner" position="top" />|)
-      bottom = rendered_to_string(~H|<.connection_banner variant="banner" position="bottom" />|)
-      inline = rendered_to_string(~H|<.connection_banner variant="banner" position="inline" />|)
+      top = rendered_to_string(~H|<.connection_banner position="top" />|)
+      bottom = rendered_to_string(~H|<.connection_banner position="bottom" />|)
+      inline = rendered_to_string(~H|<.connection_banner position="inline" />|)
       assert top =~ "top-3"
       refute top =~ "bottom-3"
       assert bottom =~ "bottom-3"
@@ -118,7 +129,6 @@ defmodule LedgerUI.Components.ConnectionBannerTest do
 
       html =
         rendered_to_string(~H|<.connection_banner
-  variant="banner"
   reconnecting_label="Voltando"
   connected_label="Pronto"
   id="cb"
@@ -130,7 +140,7 @@ defmodule LedgerUI.Components.ConnectionBannerTest do
       assert html =~ ~s(id="cb")
       assert html =~ "mx-2"
 
-      pt = rendered_to_string(~H|<.connection_banner variant="banner" locale="pt_BR" />|)
+      pt = rendered_to_string(~H|<.connection_banner locale="pt_BR" />|)
       assert pt =~ "Reconectando…"
       assert pt =~ "Conectado"
     end

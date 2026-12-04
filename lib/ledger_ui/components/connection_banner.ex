@@ -1,34 +1,38 @@
 defmodule LedgerUI.Components.ConnectionBanner do
   @moduledoc """
-  The notice of a lost connection, as a toast: while the LiveView socket is down the toaster shows
-  a `loading` toast with the ring of light (`aura`), and removes it when the socket is back.
+  The notice of a lost connection. By default it is the silent reconnection of the Aurora shell: a
+  small dark strip that only shows while `<html>` has `data-lu-offline`.
 
       <.connection_banner />
-      <.connection_banner title="Sem conexão" description="Tentando reconectar..." />
+      <.connection_banner position="top" reconnecting_label="Sem conexão…" />
 
-  `position="top"` or `"bottom"` puts that toast at the top or the bottom centre (the toaster's own place
-  when omitted).
-
-  Put it once in the root layout, next to the `<.toaster>` (it needs one on the page). It draws
-  nothing by itself and has no JavaScript of its own: `phx-disconnected` runs `show_toast/2` and
-  `phx-connected` runs `dismiss_toast/1` (see `LedgerUI.Components.Toast`).
-
-  ## Silent reconnection (`variant="banner"`)
-
-  `variant="banner"` is the quiet notice of the Aurora shell: a small dark strip that only shows while
-  `<html>` has `data-lu-offline`. The client (`ledger_ui/base.js`, part of `import {Hooks, DOM} from
-  "ledger_ui"`) waits 3s after the connection drops before it writes `data-lu-offline="re"`
-  ("Reconnecting…"), so a short drop shows nothing; when the server is back the attribute turns to
-  `"on"` ("Connected") for 1.5s and goes away. No toaster needed.
-
-      <.connection_banner variant="banner" />
-      <.connection_banner variant="banner" position="top" reconnecting_label="Sem conexão…" />
+  The client (`ledger_ui/base.js`, part of `import {Hooks, DOM} from "ledger_ui"`) waits 3s after the
+  connection drops before it writes `data-lu-offline="re"` ("Reconnecting…"), so a short drop shows
+  nothing; when the server is back the attribute turns to `"on"` ("Connected") for 1.5s and goes
+  away. No toaster needed.
 
   It is fixed at the bottom centre of the window (`position="top"`: the top); `position="inline"` leaves
   it where it is written, for a wrapper that places it (the foot of the main panel, for example). Put it
   inside the LiveView: its `phx-disconnected` / `phx-connected` bindings dispatch the `phx:disconnected`
   and `phx:connected` events the client also listens to. LiveView's own `.phx-error` /
   `.phx-client-error` classes are yours to leave unstyled.
+
+  ## The immediate toast (`variant="toast"`)
+
+  `variant="toast"` is the notice this component drew by default before the silent reconnection: as
+  soon as the LiveView socket drops the toaster shows a `loading` toast with the ring of light
+  (`aura`), and removes it when the socket is back. No grace period and no "connected" state.
+
+      <.connection_banner variant="toast" />
+      <.connection_banner variant="toast" title="Sem conexão" description="Tentando reconectar..." />
+
+  `position="top"` or `"bottom"` puts that toast at the top or the bottom centre (the toaster's own place
+  when omitted). Put it once in the root layout, next to the `<.toaster>` (it needs one on the page).
+  It draws nothing by itself and has no JavaScript of its own: `phx-disconnected` runs `show_toast/2`
+  and `phx-connected` runs `dismiss_toast/1` (see `LedgerUI.Components.Toast`). `title`, `description`
+  and `color` are read only by this variant.
+
+  ## Preview
 
   With `preview` it draws the strip of each state instead (for docs and design reviews; it has no
   behaviour): `state` is `off` (no connection), `re` (reconnecting, with a turning ring), `on`
@@ -42,33 +46,33 @@ defmodule LedgerUI.Components.ConnectionBanner do
   import LedgerUI.Components.Toast, only: [show_toast: 2, dismiss_toast: 1]
 
   attr :id, :string, default: "ledger-connection-banner"
-  attr :title, :string, default: nil
-  attr :description, :string, default: nil
+  attr :title, :string, default: nil, doc: "Only with `variant=\"toast\"` (and `preview`)."
+  attr :description, :string, default: nil, doc: "Only with `variant=\"toast\"`."
 
   attr :color, :string,
     default: "warning",
     values: ~w(assistant primary secondary info success warning error),
-    doc: "The light of the ring."
+    doc: "Only with `variant=\"toast\"`: the light of the ring."
 
   attr :variant, :string,
-    default: "toast",
-    values: ~w(toast banner),
+    default: "banner",
+    values: ~w(banner toast),
     doc:
-      "`toast`: a toast of the toaster, as soon as the socket drops. `banner`: the quiet strip, shown only under `[data-lu-offline]` (3s of grace)."
+      "`banner` (default): the quiet strip, shown only under `[data-lu-offline]` (3s of grace, then \"reconnecting\" and \"connected\"). `toast`: a toast of the toaster, as soon as the socket drops."
 
   attr :position, :string,
     default: nil,
     values: [nil, "top", "bottom", "inline"],
     doc:
-      "Where the toast sits: `top` (`center-top`) or `bottom` (`center-bottom`); the toaster's own when `nil`. With `variant=\"banner\"`: fixed at the `bottom` (default) or `top` centre, or `inline` (where it is written)."
+      "The strip is fixed at the `bottom` (default) or `top` centre, or `inline` (where it is written). With `variant=\"toast\"`: `top` (`center-top`) or `bottom` (`center-bottom`); the toaster's own when `nil`."
 
   attr :reconnecting_label, :string,
     default: nil,
-    doc: "Only with `variant=\"banner\"`: the text while reconnecting."
+    doc: "The text while reconnecting (not with `variant=\"toast\"`)."
 
   attr :connected_label, :string,
     default: nil,
-    doc: "Only with `variant=\"banner\"`: the text shown for 1.5s when the connection is back."
+    doc: "The text shown for 1.5s when the connection is back (not with `variant=\"toast\"`)."
 
   attr :preview, :boolean,
     default: false,
@@ -103,7 +107,7 @@ defmodule LedgerUI.Components.ConnectionBanner do
     "animate-[mo-connt3_9s_steps(1)_infinite]"
   ]
 
-  # variant="banner": hidden until an ancestor (the <html>) has data-lu-offline; "on" = connected again.
+  # variant="banner" (the default): hidden until an ancestor (the <html>) has data-lu-offline; "on" = connected again.
   # The strip is dark in both themes (`bg-tip`), so the dot reads the dark tokens (`data-theme="dark"`).
   @banner "hidden h-10 items-center gap-2.5 whitespace-nowrap rounded-[12px] bg-tip px-3.5 text-[13px] text-white in-data-[lu-offline]:flex"
   @banner_fixed "fixed left-1/2 z-[var(--ledger-z-toast,60)] -translate-x-1/2 shadow-lg"
@@ -160,7 +164,9 @@ defmodule LedgerUI.Components.ConnectionBanner do
     """
   end
 
-  def connection_banner(%{variant: "banner"} = assigns) do
+  def connection_banner(%{variant: "toast"} = assigns), do: toast_banner(assigns)
+
+  def connection_banner(assigns) do
     assigns =
       I18n.texts(assigns,
         reconnecting_label: "connection_banner.re",
@@ -195,7 +201,8 @@ defmodule LedgerUI.Components.ConnectionBanner do
     """
   end
 
-  def connection_banner(assigns) do
+  # variant="toast": the notice before the silent reconnection (a toast as soon as the socket drops)
+  defp toast_banner(assigns) do
     changed0 = assigns.__changed__
 
     assigns =

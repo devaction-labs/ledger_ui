@@ -163,7 +163,8 @@ navegador sem a API. Os nomes `lu-main` e `lu-tab` têm de ser únicos na págin
 um grupo de abas com aba ativa. O `lu-tab` vem do próprio `folder_tabs` (classe na aba ativa); com
 dois grupos visíveis ao mesmo tempo, passe `view_transition={false}` num deles.
 
-**Reconexão silenciosa.** `<.connection_banner variant="banner" />` dentro da LiveView. O cliente
+**Reconexão silenciosa.** `<.connection_banner />` dentro da LiveView (é o padrão; o toast
+imediato de antes é `variant="toast"`). O cliente
 espera 3 s depois da queda antes de escrever `data-lu-offline="re"` no `<html>` (a faixa mostra
 "Reconectando…"); quando o servidor volta, `data-lu-offline="on"` ("Conectado") por 1,5 s e o
 atributo some. Uma queda curta não mostra nada. Deixe sem estilo as classes `.phx-error` e

@@ -70,8 +70,44 @@ defmodule LedgerUI.Components.RailTest do
     html = basic(variant: "expanded")
     assert html =~ "w-[232px]"
     assert html =~ "w-full"
-    assert html =~ ~r/<span class="max-md:sr-only[^"]*">Contatos<\/span>/
+    assert html =~ ~r/<span data-part="rail-label" class="max-md:sr-only[^"]*">Contatos<\/span>/
     assert html =~ ~r/tabular-nums">214<\/span>/
+  end
+
+  describe "expanded collapses on the client (data-collapsed on an ancestor)" do
+    test "the rail goes to 64px and fills the rail column of the aurora shell" do
+      [nav] = Regex.run(~r/<nav[^>]*>/, basic(variant: "expanded"))
+
+      assert nav =~ "md:in-data-[collapsed]:w-16"
+      assert nav =~ "md:in-[[data-part=shell-rail]]:w-full"
+      assert nav =~ "md:transition-[width]"
+      assert nav =~ "md:ease-[cubic-bezier(.2,.8,.2,1)]"
+      assert nav =~ "motion-reduce:transition-none"
+    end
+
+    test "labels and counts leave with opacity and a clip, and stay in the DOM" do
+      html = basic(variant: "expanded")
+      [label] = Regex.run(~r/<span[^>]*data-part="rail-label"[^>]*>/, html)
+      [meta] = Regex.run(~r/<span[^>]*data-part="rail-meta"[^>]*>/, html)
+
+      for part <- [label, meta] do
+        assert part =~ "md:[clip-path:inset(0)]"
+        assert part =~ "md:in-data-[collapsed]:opacity-0"
+        assert part =~ "md:in-data-[collapsed]:[clip-path:inset(0_100%_0_0)]"
+        assert part =~ "md:transition-[opacity,clip-path]"
+        refute part =~ "in-data-[collapsed]:hidden"
+      end
+    end
+
+    test "the icon of a collapsed item sits where compact has it" do
+      [item] = Regex.run(~r/<a[^>]*href="\/contatos"[^>]*>/, basic(variant: "expanded"))
+      assert item =~ "md:in-data-[collapsed]:px-[15px]"
+      assert item =~ "md:in-data-[collapsed]:overflow-hidden"
+    end
+
+    test "compact ignores data-collapsed" do
+      refute basic() =~ "in-data-[collapsed]"
+    end
   end
 
   test "compact: the label is for screen readers, no visible count" do

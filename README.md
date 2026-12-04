@@ -117,6 +117,8 @@ Sem `splitting` o `lazyHook` funciona igual, só não economiza nada.
 
 (`@conn` no layout raiz, que é renderizado fora do LiveView; dentro de um template de LiveView use `@socket`.)
 
+No layout Aurora o kit já traz as duas metades: `<.shell layout="aurora" sticky>` desenha só o cromo (o rail, fixo ao lado da página) no `ShellLive`, e cada página renderiza `<.shell_main>`, o painel na mesma grade, sem o cromo (com `focus_on_patch` e `scroll_memory`). O exemplo completo (layout raiz, roteador e `ShellLive`) está na doc de `LedgerUI.Components.Shell`, "Persistent shell".
+
 **`live_session` e o cromo persistente.** Um LiveView sticky só sobrevive à navegação dentro da mesma `live_session`: o LiveView documenta que "Redirecting between `live_session`s will always force a full page reload". Se o roteador tem uma `live_session` por módulo ou por plano, quase todo clique no menu troca de `live_session` e recarrega a página, e o shell sticky não ajuda. Nesse caso junte as rotas numa só `live_session` e decida o requisito por rota num `on_mount` (lendo `socket.view` ou o `metadata:` da rota), em vez de uma sessão por requisito.
 
 **`command_palette` com `defer_items`.** Com a paleta fechada, os itens não vão no HTML: `defer_items` manda um JSON compacto e o hook monta as linhas ao abrir (abrir continua instantâneo; 40 itens passam de ~54 KB para ~10 KB por montagem). Ponha em toda paleta que tenha mais que alguns itens:
@@ -2309,6 +2311,15 @@ Aurora layout (`layout="aurora"`): rail, panel and an optional aside column on t
   <:aside>Assistente</:aside>
   Conteúdo do painel
 </.shell>
+```
+
+`<.shell_main>` — The page of a persistent shell: the panel of `layout="aurora"` on the same grid, without the chrome. The shell (`<.shell layout="aurora" sticky>`, only the rail) lives in a sticky LiveView of the root layout and each page renders this. `focus_on_patch` moves the focus to `[data-lu-page-title]` after a navigation; `scroll_memory` keeps the scroll per route in `sessionStorage`.
+
+```heex
+<.shell_main id="page" rail="compact" focus_on_patch scroll_memory>
+  <h1 data-lu-page-title>Contatos</h1>
+  Conteúdo do painel
+</.shell_main>
 ```
 
 `<.framed_sidebar>` — The menu of the framed shell: the brand, an optional workspace and search, the navigation (`rail_link/1`, `rail_module/1`) and the bottom items.

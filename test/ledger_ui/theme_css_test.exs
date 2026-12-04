@@ -40,6 +40,21 @@ defmodule LedgerUI.ThemeCssTest do
     assert base =~ ~s([data-part="button-auto-spinner"])
   end
 
+  test ".lu-enter (SPA phase): the entry of a list item with @starting-style, in @layer components, none with reduced motion" do
+    [_, block] = Regex.run(~r/@layer components \{(.*?)\n\}\n/s, @css)
+
+    assert block =~ ".lu-enter {"
+    assert block =~ "transition: opacity .18s ease-out, translate .18s cubic-bezier(.2,.8,.2,1);"
+    assert block =~ "@starting-style { opacity: 0; translate: 0 6px; }"
+
+    assert block =~
+             ~r/@media \(prefers-reduced-motion: reduce\) \{\s*\.lu-enter \{ transition: none; \}/
+
+    # the one component class of the theme: the rest of the SPA phase is utilities in the components
+    classes = Regex.scan(~r/(?<![\w-])\.(lu-[a-z0-9-]+)\s*[{,]/, @css) |> Enum.map(&List.last/1)
+    assert Enum.uniq(classes) == ["lu-enter"]
+  end
+
   # -- contrast of the text tokens (#117): WCAG 1.4.3, 4.5:1 -----------------------------------
 
   defp rules do

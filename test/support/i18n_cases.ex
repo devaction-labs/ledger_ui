@@ -74,6 +74,8 @@ defmodule LedgerUI.I18nCases do
        "Busque ou digite um comando", :en},
       {"connection_banner", C.ConnectionBanner, :connection_banner, %{preview: true, state: "re"},
        "Reconnecting…", "Reconectando…", :en},
+      {"connection_banner banner", C.ConnectionBanner, :connection_banner, %{variant: "banner"},
+       "Connected", "Conectado", :en},
       {"context_menu", C.ContextMenu, :context_menu,
        %{id: "cm", inner_block: [s(:inner_block, "x")], item: [slot(:item, "I")]},
        ~s(aria-label="Actions"), ~s(aria-label="Ações"), :en},

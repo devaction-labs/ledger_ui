@@ -114,6 +114,60 @@ e o sino se atualiza sem recarregar nada. Marcar como lido é do servidor: `on_r
 chegam ao `ShellLive`, que troca `read` nos itens. Para listas longas, `items` também aceita um
 stream.
 
+## 6. Navegação otimista, transição de página e reconexão silenciosa
+
+Tudo abaixo vem com `import {Hooks, DOM} from "ledger_ui"` (o `ledger_ui/base.js` é carregado junto).
+
+**Marca otimista e progresso (`LedgerUI.ActiveLink`).** No `pointerdown` (ou no clique, pelo
+teclado) sobre um link do LiveView dentro de um menu com `active_link`, o item recebe na hora
+`data-state="on"`, `aria-current="page"` e as classes de ativo, e fica assim até a navegação
+terminar (um patch do menu não desfaz). A marca volta para o item da URL se o ponteiro for solto
+fora do link, se o LiveView avisar erro, se chegar um `lu:revert` ou depois de 8 s sem resposta
+(o hook dispara `lu:revert` no item, com `detail: {reason: "timeout", href}`: é onde o app mostra
+um aviso). Uma navegação com mais de 150 ms ganha uma linha de 2px no topo do
+`[data-part=shell-main]` (`[data-part=shell-progress]`), que completa e some no fim.
+
+**`lu:revert`: desfazer um estado otimista.** O mesmo contrato vale para ações locais: aplique no
+DOM, confirme no servidor e, se falhar, peça o desfazer.
+
+```heex
+<.button id={"pin-#{@id}"}
+  phx-click={JS.toggle_attribute({"data-pinned", "true", "false"}) |> JS.push("pin", value: %{id: @id})}
+  data-lu-revert={JS.toggle_attribute({"data-pinned", "true", "false"})}>Fixar</.button>
+```
+
+```elixir
+# no handle_event, em caso de erro
+{:noreply, push_event(socket, "lu:revert", %{id: "pin-" <> id})}
+```
+
+O cliente dispara o evento `lu:revert` (borbulha, cancelável, payload em `detail`) no elemento do
+`id` e, se ninguém chamar `preventDefault()`, roda o comando do `data-lu-revert`. Sem `id` o evento
+sai no `window` e vale para todos os estados pendentes; uma queda de conexão dispara esse global
+com `detail.reason = "error"`. Um hook que guarda estado otimista escuta `lu:revert` no `window` e
+desfaz quando o alvo é o `window` ou um elemento seu.
+
+**Transição de página (View Transitions).** Opt-in com `<html data-lu-transitions>`. Numa navegação
+(`navigate` ou `patch`) o painel `[data-part=shell-main]` esmaece (120 ms) e o novo sobe 8px e
+assenta (220 ms); a aba ativa das `folder_tabs` desliza até a nova posição; o cromo não pisca. Passe
+`dom: DOM` ao `LiveSocket`: a transição abre só quando a resposta chega e a página segue viva
+enquanto o servidor trabalha.
+
+```js
+new LiveSocket("/live", Socket, {hooks: Hooks, dom: DOM, params: {_csrf_token: csrfToken}})
+```
+
+Sem `dom: DOM` a transição abre no `phx:page-loading-start` e o navegador segura o quadro antigo
+até o `phx:page-loading-stop` (ou 2 s). Nada é animado com `prefers-reduced-motion: reduce` nem em
+navegador sem a API. Os nomes `lu-main` e `lu-tab` têm de ser únicos na página: um `shell-main` e
+um grupo de abas com aba ativa.
+
+**Reconexão silenciosa.** `<.connection_banner variant="banner" />` dentro da LiveView. O cliente
+espera 3 s depois da queda antes de escrever `data-lu-offline="re"` no `<html>` (a faixa mostra
+"Reconectando…"); quando o servidor volta, `data-lu-offline="on"` ("Conectado") por 1,5 s e o
+atributo some. Uma queda curta não mostra nada. Deixe sem estilo as classes `.phx-error` e
+`.phx-client-error` do LiveView se não quiser a página escurecida.
+
 ## Limites
 
 - Navegar entre `live_session`s diferentes remonta o shell.

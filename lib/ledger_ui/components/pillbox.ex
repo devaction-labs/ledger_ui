@@ -149,6 +149,8 @@ defmodule LedgerUI.Components.Pillbox do
 
     # The constants and what is computed from attrs are assigned again on each call: without this
     # `Select.select_listbox/1` finds them changed and sends the classes and `data-lu-*` again.
+    # `search` has no source: the default of the attr counts as a change in `assigns`, and only a
+    # `search` passed by the caller (a key of `changed0`) may send `data-lu-search` again.
     assigns =
       settle(assigns, changed0,
         pillbox: [],
@@ -157,7 +159,7 @@ defmodule LedgerUI.Components.Pillbox do
         overflow: [],
         more_label: [:hidden_label],
         no_results: [:empty_label],
-        search: [:search],
+        search: [],
         persist: [],
         restore_on_backspace: [],
         max: [],

@@ -27,6 +27,23 @@ defmodule LedgerUI.Components.ModalTest do
     assert html =~ ~s(data-lu-open="false")
   end
 
+  test "default layout: the body scrolls (min-h-0 flex-1 overflow-y-auto) between header and footer" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.modal id="m" title="Export" body_class="extra-x">
+        body<:footer>f</:footer>
+      </.modal>
+      """)
+
+    [_, body] = Regex.run(~r/<div[^>]*data-part="modal-body"[^>]*class="([^"]*)"/, html)
+    assert body =~ "min-h-0"
+    assert body =~ "flex-1"
+    assert body =~ "overflow-y-auto"
+    assert body =~ "extra-x"
+  end
+
   test "open renders without display:none" do
     html =
       html(%{}, fn assigns ->

@@ -135,6 +135,27 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       end
     end
 
+    test "the nav card scrolls with a thin themed bar, hidden on the collapsed rail" do
+      doc = doc(render_aurora())
+
+      [cls] =
+        doc |> LazyHTML.query(~s([data-part="sidebar-aurora-nav"])) |> LazyHTML.attribute("class")
+
+      assert cls =~ "overflow-y-auto"
+      assert cls =~ "[scrollbar-width:thin]"
+      assert cls =~ "[scrollbar-color:var(--lu-line-strong)_transparent]"
+      assert cls =~ "in-data-[collapsed]:not-in-data-[expanded]:[scrollbar-width:none]"
+      assert cls =~ "in-data-[collapsed]:not-in-data-[expanded]:[&::-webkit-scrollbar]:hidden"
+
+      [cls] =
+        render_aurora(%{collapsed: true})
+        |> doc()
+        |> LazyHTML.query(~s([data-part="sidebar-aurora-nav"]))
+        |> LazyHTML.attribute("class")
+
+      assert cls =~ "in-data-[collapsed]:not-in-data-[expanded]:[scrollbar-width:none]"
+    end
+
     test "collapsed the navigation is 40px below the brand group" do
       doc = doc(render_aurora())
       [cls] = doc |> LazyHTML.query("nav#nav-nav") |> LazyHTML.attribute("class")

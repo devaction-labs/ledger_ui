@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.18.2 — 2026-12-04
+
+### Novidades
+
+- **`<.pillbox>` (#162):** desenha a `description` das opções em segunda linha (`text-xs text-muted`) e aceita o slot `<:option>`; o `hint` da opção segue como selo à direita.
+- **`<.pillbox>` (#162):** `search={false}` (ou `"none"`) tira o campo de busca do painel; o padrão continua `"panel"`.
+
+### Correções
+
+- **`<.modal>` (#160):** no layout padrão, o corpo rola (`min-h-0 flex-1 overflow-y-auto`) e cabeçalho e rodapé ficam fixos quando o conteúdo passa da altura.
+- **`sidebar format="aurora"` (#161):** o cartão de navegação usa barra de rolagem fina na cor do tema e não mostra barra no trilho recolhido, mantendo a rolagem.
+
 ## 0.18.1 — 2026-12-03
 
 ### Correções

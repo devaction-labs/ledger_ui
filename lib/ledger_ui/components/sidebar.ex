@@ -1022,7 +1022,12 @@ defmodule LedgerUI.Components.Sidebar do
         >
           <div
             data-part="sidebar-aurora-nav"
-            class={[au_card(), "min-h-0 overflow-x-hidden overflow-y-auto", @nav_class]}
+            class={[
+              au_card(),
+              "min-h-0 overflow-x-hidden overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--lu-line-strong)_transparent]",
+              "in-data-[collapsed]:not-in-data-[expanded]:[scrollbar-width:none] in-data-[collapsed]:not-in-data-[expanded]:[&::-webkit-scrollbar]:hidden",
+              @nav_class
+            ]}
           >
             <.au_run :for={r <- @runs} :key={r.key} run={r} id={@id} />
           </div>

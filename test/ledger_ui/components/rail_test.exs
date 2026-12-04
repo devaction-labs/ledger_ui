@@ -211,6 +211,17 @@ defmodule LedgerUI.Components.RailTest do
     refute html =~ "data-group"
   end
 
+  test "prefetch is opt-in: data-lu-prefetch on the nav only when asked" do
+    assigns = %{}
+    refute basic() =~ "data-lu-prefetch"
+
+    on = html(fn _ -> ~H|<.rail id="r" prefetch />| end)
+    assert on =~ ~r/<nav id="r"[^>]*data-lu-prefetch/
+
+    off = html(fn _ -> ~H|<.rail id="r" prefetch={false} />| end)
+    refute off =~ "data-lu-prefetch"
+  end
+
   test "pt_BR texts" do
     assigns = %{}
 

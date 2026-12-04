@@ -167,6 +167,68 @@ espera 3 s depois da queda antes de escrever `data-lu-offline="re"` no `<html>` 
 "Reconectando…"); quando o servidor volta, `data-lu-offline="on"` ("Conectado") por 1,5 s e o
 atributo some. Uma queda curta não mostra nada. Deixe sem estilo as classes `.phx-error` e
 `.phx-client-error` do LiveView se não quiser a página escurecida.
+## 7. Prefetch no hover do menu
+
+A prévia do item já abre no hover; o mesmo pouso pode aquecer o destino. Com `prefetch`, o hook
+`LedgerUI.RailPreview` manda o evento `"lu:prefetch"` depois de 80 ms de hover (ou de foco pelo
+teclado) num item com destino. O kit não guarda nada: quem decide o que aquecer é o app.
+
+```heex
+<.rail id="rail" current={@current_path} prefetch>
+  <:item path={~p"/contatos"} icon="users" label="Contatos" />
+</.rail>
+```
+
+No `sidebar format="aurora"` (e em qualquer menu que use o hook), ponha `data-lu-prefetch` no
+próprio componente ou num elemento que o contém: o hook procura o atributo nos ancestrais.
+
+### O que o cliente manda
+
+- O evento vai para o LiveView que renderiza o menu (o `ShellLive`), com `%{"to" => to}`. `to` é o
+  `href` do item como está no HTML: caminho e query do próprio site (`"/contatos?aba=ativos"`).
+- Uma vez por destino e por hover: sair antes dos 80 ms cancela, e nada é reenviado enquanto o
+  ponteiro continua no mesmo item. Voltar ao item depois de sair manda de novo.
+- Não manda para a página atual (`aria-current="page"`), item desabilitado, link para outro site,
+  `target="_blank"` nem `download`; nem com `navigator.connection.saveData` ligado ou com o socket
+  desconectado.
+- Sem `prefetch` (o padrão) o hook não manda nada. Ligue só depois de escrever o `handle_event`:
+  um evento sem tratador derruba o LiveView.
+
+### O contrato do `handle_event`
+
+```elixir
+def handle_event("lu:prefetch", %{"to" => to}, socket) do
+  MyApp.Prefetch.warm(to, socket.assigns.current_user)
+  {:noreply, socket}
+end
+```
+
+`MyApp.Prefetch.warm/2` é do app. Um desenho que funciona: casar `to` com as rotas conhecidas, rodar
+numa `Task` supervisionada a mesma consulta que o `mount/3` da página faz e guardar o resultado num
+cache com validade curta (ETS ou Cachex, uns 30 s), com o usuário (ou o tenant) na chave. O `mount/3`
+da página lê do cache primeiro e, se achar, entrega o `assign_async` já resolvido
+(`Phoenix.LiveView.AsyncResult.ok/1`); se não achar, carrega como sempre.
+
+O que o tratador pode fazer:
+
+- aquecer um cache de leitura do destino (a consulta do `mount/3`, contadores, a primeira página
+  de uma lista);
+- ignorar o pedido: destino desconhecido, cache ainda quente, servidor ocupado. O prefetch é uma
+  dica; a página tem de abrir igual sem ele.
+
+O que ele não deve fazer:
+
+- navegar (`push_navigate`, `push_patch`, `redirect`) ou mudar o que o shell mostra: o usuário só
+  pousou o ponteiro;
+- efeito colateral: gravar, marcar como lido, registrar visita, enviar e-mail, publicar no PubSub;
+- confiar em `to`: ele vem do navegador. Valide contra as rotas do app (um `case` com os caminhos
+  conhecidos ou `Phoenix.Router.route_info/4`) e aplique a mesma autorização do `mount/3` da página
+  de destino, senão o cache guarda dados que o usuário não poderia ver;
+- bloquear o `ShellLive`: consulta lenta vai para uma `Task`, não para dentro do `handle_event`;
+- responder (`{:reply, ...}`): o hook não espera resposta.
+
+Passar o ponteiro pelo menu gera um evento por item em que ele pousa 80 ms. Se o aquecimento for
+caro, o próprio cache resolve: destino já quente não consulta de novo.
 
 ## Limites
 

@@ -64,6 +64,22 @@ defmodule LedgerUI.Components.Rail do
   leaves it and on Esc. It keeps no listener on `document` or `window` while closed. With reduced
   motion there is no animation.
 
+  ## Prefetch
+
+  With `prefetch`, 80 ms of hover or keyboard focus on an item pushes `"lu:prefetch"` with
+  `%{"to" => path}` to the LiveView that renders the rail, once per destination and per hover (not
+  for the current page, a disabled item, or with `navigator.connection.saveData`). The kit keeps
+  no cache: the LiveView **must** handle the event (an unhandled event crashes it) and only warm
+  what the page will read. The contract is in the guide "Cromo persistente", section "Prefetch no
+  hover do menu".
+
+      <.rail id="rail" current={@current_path} prefetch>
+
+      def handle_event("lu:prefetch", %{"to" => to}, socket) do
+        MyApp.Prefetch.warm(to, socket.assigns.current_user)
+        {:noreply, socket}
+      end
+
   Styled only with Tailwind utilities; elements carry `data-part` (`rail`, `rail-group`, `rail-item`,
   `rail-alert`, `rail-preview`, `rail-user-menu`...).
   """
@@ -131,6 +147,11 @@ defmodule LedgerUI.Components.Rail do
     default: 150,
     doc: "Milliseconds of hover or focus before a preview opens."
 
+  attr :prefetch, :boolean,
+    default: false,
+    doc:
+      "Pushes `\"lu:prefetch\"` (`%{\"to\" => path}`) after 80 ms of hover or focus on an item; the LiveView must handle it (see \"Prefetch\")."
+
   attr :label, :string,
     default: nil,
     doc: "`aria-label` of the `nav` (default: \"Main navigation\")."
@@ -192,6 +213,7 @@ defmodule LedgerUI.Components.Rail do
       data-variant={@variant}
       data-shape={@shape}
       data-lu-delay={@preview_delay}
+      data-lu-prefetch={@prefetch}
       class={@root_class}
       {@rest}
     >

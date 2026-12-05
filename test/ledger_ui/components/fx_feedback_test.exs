@@ -88,11 +88,12 @@ defmodule LedgerUI.Components.FxFeedbackTest do
       assert html =~ "Reconnecting…"
     end
 
-    test "without preview it is still the hidden hook" do
+    test "without preview it is the strip of the silent reconnection, hidden until offline" do
       assigns = %{}
       html = rendered_to_string(~H|<.connection_banner />|)
       assert html =~ "phx-disconnected"
       assert html =~ "hidden"
+      assert html =~ "in-data-[lu-offline]:flex"
     end
   end
 

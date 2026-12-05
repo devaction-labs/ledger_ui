@@ -20,6 +20,7 @@ import HookFab from "./ledger_ui/hooks/fab.js"
 import HookFabDial from "./ledger_ui/hooks/fab_dial.js"
 import HookFilterMenu from "./ledger_ui/hooks/filter_menu.js"
 import HookFloat from "./ledger_ui/hooks/float.js"
+import HookFocusOnPatch from "./ledger_ui/hooks/focus_on_patch.js"
 import HookHotkey from "./ledger_ui/hooks/hotkey.js"
 import HookIndeterminate from "./ledger_ui/hooks/indeterminate.js"
 import HookInputMask from "./ledger_ui/hooks/input_mask.js"
@@ -38,6 +39,7 @@ import HookRating from "./ledger_ui/hooks/rating.js"
 import HookRightSidebar from "./ledger_ui/hooks/right_sidebar.js"
 import HookRingMonth from "./ledger_ui/hooks/ring_month.js"
 import HookScrollBottom from "./ledger_ui/hooks/scroll_bottom.js"
+import HookScrollMemory from "./ledger_ui/hooks/scroll_memory.js"
 import HookScrollTarget from "./ledger_ui/hooks/scroll_target.js"
 import HookScrollspy from "./ledger_ui/hooks/scrollspy.js"
 import HookSearchShortcut from "./ledger_ui/hooks/search_shortcut.js"
@@ -77,6 +79,7 @@ export const Hooks = {
   "LedgerUI.FabDial": HookFabDial,
   "LedgerUI.FilterMenu": HookFilterMenu,
   "LedgerUI.Float": HookFloat,
+  "LedgerUI.FocusOnPatch": HookFocusOnPatch,
   "LedgerUI.Hotkey": HookHotkey,
   "LedgerUI.Indeterminate": HookIndeterminate,
   "LedgerUI.InputMask": HookInputMask,
@@ -95,6 +98,7 @@ export const Hooks = {
   "LedgerUI.RightSidebar": HookRightSidebar,
   "LedgerUI.RingMonth": HookRingMonth,
   "LedgerUI.ScrollBottom": HookScrollBottom,
+  "LedgerUI.ScrollMemory": HookScrollMemory,
   "LedgerUI.ScrollTarget": HookScrollTarget,
   "LedgerUI.Scrollspy": HookScrollspy,
   "LedgerUI.SearchShortcut": HookSearchShortcut,

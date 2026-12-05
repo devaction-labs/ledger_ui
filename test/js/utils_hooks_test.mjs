@@ -124,6 +124,87 @@ test("hotkey: Mod is Cmd on macOS", {skip}, () => {
   assert.equal(hotkeyMod.parseKeys("Mod++")[0].key, "+")
 })
 
+test("hotkey: a sequence fires on its last key, within the timeout of the one before", {skip}, () => {
+  const el = node(`<span data-lu-keys="g c, Mod+k" data-lu-on-press="go"></span>`)
+  const log = calls()
+  const h = instance(hotkey, el, log)
+  h.mounted()
+  assert.equal(press(document.body, {key: "g"}).defaultPrevented, false)
+  assert.equal(press(document.body, {key: "c"}).defaultPrevented, true)
+  assert.deepEqual(log.push, [["go", {key: "g c"}]])
+  // the second key alone, another key in between, a modifier on a step: nothing
+  press(document.body, {key: "c"})
+  press(document.body, {key: "g"}); press(document.body, {key: "x"}); press(document.body, {key: "c"})
+  press(document.body, {key: "g"}); press(document.body, {key: "c", ctrlKey: true})
+  assert.equal(log.push.length, 1)
+  // "g g c": the second g starts over; Shift held between the two keys is not a step
+  press(document.body, {key: "g"}); press(document.body, {key: "g"}); press(document.body, {key: "c"})
+  press(document.body, {key: "g"}); press(document.body, {key: "Shift", shiftKey: true}); press(document.body, {key: "c"})
+  assert.equal(log.push.length, 3)
+  // a key typed in a field breaks the sequence; the plain combination of the same element still works
+  const input = node(`<input>`)
+  press(document.body, {key: "g"}); press(input, {key: "c"}); press(document.body, {key: "c"})
+  assert.equal(log.push.length, 3)
+  press(document.body, {key: "k", ctrlKey: true})
+  assert.deepEqual(log.push[3], ["go", {key: "Mod+k"}])
+  h.destroyed()
+  input.remove()
+  el.remove()
+})
+
+test("hotkey: parseSequences and the tracker's timeout", {skip}, () => {
+  const seqs = hotkeyMod.parseSequences("g c, Mod + j, Mod++, g +", false)
+  assert.deepEqual(seqs.map((s) => [s.text, s.map((c) => c.key)]), [["g c", ["g", "c"]], ["Mod + j", ["j"]], ["Mod++", ["+"]], ["g +", ["g", "+"]]])
+  assert.equal(seqs[1][0].ctrl, true)
+  const k = (key) => ({key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false})
+  const t = hotkeyMod.tracker(1000)
+  assert.equal(t.step(k("g"), seqs, 0), null)
+  assert.equal(t.step(k("c"), seqs, 1000), seqs[0])
+  assert.equal(t.step(k("g"), seqs, 2000), null)
+  assert.equal(t.step(k("c"), seqs, 3001), null) // too late
+  assert.equal(t.step(k("g"), seqs, 4000), null)
+  t.reset()
+  assert.equal(t.step(k("c"), seqs, 4001), null)
+})
+
+test("linkHotkeys: the shortcut clicks the element with data-lu-hotkey inside the root", {skip}, () => {
+  const root = node(`<nav>
+    <a id="lh-c" href="#c" data-lu-hotkey="g c">Contacts</a>
+    <a id="lh-c2" href="#c2" data-lu-hotkey="g c">Contacts again</a>
+    <a id="lh-f" href="#f" data-lu-hotkey="g f, Alt+f">Funnel</a>
+    <a id="lh-d" href="#d" data-lu-hotkey="g d" aria-current="page">Overview</a>
+    <input id="lh-in">
+  </nav>`)
+  const outside = node(`<a id="lh-out" href="#o" data-lu-hotkey="g o">Out</a>`)
+  const clicks = []
+  const onClick = (e) => { clicks.push(e.target.id); e.preventDefault() }
+  document.addEventListener("click", onClick)
+  const onKey = hotkeyMod.linkHotkeys(root)
+  document.addEventListener("keydown", onKey)
+  const seq = (...keys) => keys.map((k) => press(document.body, typeof k === "string" ? {key: k} : k))
+  const [g, c] = seq("g", "c")
+  assert.deepEqual([g.defaultPrevented, c.defaultPrevented], [false, true])
+  assert.deepEqual(clicks, ["lh-c"]) // the first with that shortcut, once
+  seq("g", "f")
+  seq({key: "f", altKey: true, code: "KeyF"})
+  assert.deepEqual(clicks, ["lh-c", "lh-f", "lh-f"])
+  // the current page: the key is taken, nothing is clicked; outside the root and in a field: nothing
+  assert.equal(seq("g", "d")[1].defaultPrevented, true)
+  seq("g", "o")
+  press(document.getElementById("lh-in"), {key: "g"}); press(document.getElementById("lh-in"), {key: "c"})
+  press(document.body, {key: "g"}); press(document.getElementById("lh-in"), {key: "c"})
+  assert.equal(clicks.length, 3)
+  // the attribute is read on each key: a patch that changes it is followed
+  document.getElementById("lh-c").setAttribute("data-lu-hotkey", "g x")
+  seq("g", "x")
+  seq("g", "c")
+  assert.deepEqual(clicks.slice(3), ["lh-c", "lh-c2"])
+  document.removeEventListener("keydown", onKey)
+  document.removeEventListener("click", onClick)
+  root.remove()
+  outside.remove()
+})
+
 function persistEl(attrs) {
   return node(`<span id="p" data-lu-key="k" ${attrs}></span>`)
 }

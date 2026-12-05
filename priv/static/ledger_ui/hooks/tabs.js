@@ -8,8 +8,16 @@
 //
 // A choice made in the browser survives patches; when the server changes the selected tab the
 // server wins.
+//
+// `data-lu-persist` (tabs that are not links: no `patch`, no route per tab): the chosen tab is UI state, so
+// it lives in the browser. It is kept with the storage of `LedgerUI.Persist` (sessionStorage, or localStorage
+// with `data-lu-storage="local"`) under `lu:tabs:<location.pathname>:<id>` and, on mount, a saved tab that
+// differs from the server's one is chosen again with a click on it: the hook selects it and LiveView pushes
+// what the tab pushes (`phx-click` of `folder_tabs/1`, `data-on-change` of `tabs/1`). A saved tab that no
+// longer exists or is disabled is ignored. Tabs that are links keep their state in the URL: nothing is stored.
 
 import {keep} from "../lib/keep.js"
+import {load, save} from "./persist.js"
 
 export default {
   mounted() {
@@ -25,6 +33,7 @@ export default {
     this.serverSel = this.selectedName()
     this.current = this.serverSel
     this.sync()
+    if (!this.restore()) this.remember()
   },
 
   updated() {
@@ -42,6 +51,7 @@ export default {
       this.current = fromServer
     }
     this.sync()
+    this.remember()
   },
 
   destroyed() {
@@ -103,7 +113,46 @@ export default {
     const changed = name !== this.current
     this.current = name
     this.sync()
+    this.remember()
     if (report && changed) this.report(name)
+  },
+
+  // ---- the chosen tab per route (`data-lu-persist`)
+
+  persists() {
+    return this.el.hasAttribute("data-lu-persist") && !!this.el.id &&
+      !this.tabs().some((t) => t.hasAttribute("data-phx-link"))
+  },
+
+  storeKey() {
+    return `lu:tabs:${window.location.pathname}:${this.el.id}`
+  },
+
+  // Chooses the saved tab again; true when it asked for one (the answer writes the storage).
+  restore() {
+    if (!this.persists()) return false
+    const saved = load(this.storeKey(), this.el.getAttribute("data-lu-storage"))
+    if (!saved || typeof saved.value !== "string" || saved.value === this.current) return false
+    const tab = this.tabs().find((t) => this.nameOf(t) === saved.value)
+    if (tab) {
+      if (tab.disabled) return false
+      tab.click()
+      return true
+    }
+    // folder_tabs: the tab is in the `+N` menu, where the item carries the same `phx-value-tab`
+    const item = Array.from(this.el.querySelectorAll("[phx-value-tab]"))
+      .find((n) => n.getAttribute("phx-value-tab") === saved.value)
+    if (!item) return false
+    item.click()
+    return true
+  },
+
+  remember() {
+    if (this.current == null || !this.persists()) return
+    const key = this.storeKey()
+    const raw = JSON.stringify(this.current)
+    if (this.kept === key + raw) return
+    if (save(key, raw, this.el.getAttribute("data-lu-storage"))) this.kept = key + raw
   },
 
   report(name) {

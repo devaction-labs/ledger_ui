@@ -220,10 +220,23 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
     test "labels fade in the first half of the 200ms (100ms) and come back in the second" do
       html = render_aurora()
 
+      assert html =~ "transition-[opacity,clip-path] duration-100 delay-100"
+
       assert html =~
-               "duration-100 delay-100 in-data-[collapsed]:not-in-data-[expanded]:opacity-0 in-data-[collapsed]:not-in-data-[expanded]:delay-0"
+               "in-data-[collapsed]:not-in-data-[expanded]:opacity-0 in-data-[collapsed]:not-in-data-[expanded]:[clip-path:inset(0_100%_0_0)] in-data-[collapsed]:not-in-data-[expanded]:delay-0"
 
       assert html =~ "duration-200"
+    end
+
+    test "labels leave with opacity and a clip, never display or width (#shell-spa)" do
+      html = render_aurora()
+      [label] = Regex.run(~r/<span[^>]*data-part="sidebar-aurora-label"[^>]*>/, html)
+
+      # open: `inset(0)`, so the clip interpolates to `inset(0 100% 0 0)`
+      assert label =~ "[clip-path:inset(0)]"
+      assert label =~ "in-data-[collapsed]:not-in-data-[expanded]:opacity-0"
+      refute label =~ "hidden"
+      refute label =~ ":w-0"
     end
 
     test "the mobile top bar still works: the body is the only child below md" do
@@ -584,7 +597,9 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
         """)
 
       assert html =~ ~s(data-layout="aurora")
-      assert html =~ "md:grid-cols-[auto_minmax(0,1fr)]"
+      # `--lu-rail-w` is only set for a `rail/1`: with the sidebar the column stays `auto`
+      assert html =~ "md:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)]"
+      refute html =~ ~s(data-part="rail")
       assert html =~ ~r/data-part="shell-rail".*<aside id="nav"/s
     end
   end

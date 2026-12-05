@@ -14,6 +14,10 @@ defmodule LedgerUI.Components.Hotkey do
   `Escape`, `ArrowUp`, `/`, `Space`...). `Mod` is Cmd on macOS and Ctrl elsewhere. The modifiers
   must match exactly (`Mod+j` does not fire on `Mod+Shift+j`).
 
+  A combination with spaces is a sequence, pressed one key after the other (each within a second of
+  the one before): `keys="g c"` fires on `c` right after `g`, and `on_press` gets `"g c"`. The
+  items of `sidebar/1` take the same syntax in their `hotkey` and need no `hotkey/1`.
+
   A press while the focus is in an `input`, `select`, `textarea` or `contenteditable` element is
   ignored, unless `in_inputs` is set. A matching press calls `preventDefault`, so the browser's own
   shortcut (Ctrl+J opens the downloads in Chrome) does not run.
@@ -28,7 +32,8 @@ defmodule LedgerUI.Components.Hotkey do
 
   attr :keys, :string,
     required: true,
-    doc: ~s(Combinations separated by commas, e.g. `"Mod+j, Mod+Shift+k"`.)
+    doc:
+      ~s(Combinations separated by commas, e.g. `"Mod+j, Mod+Shift+k"`; a space makes a sequence: `"g c"`.)
 
   attr :on_press, :any, required: true, doc: "An event name or a `%JS{}`."
 

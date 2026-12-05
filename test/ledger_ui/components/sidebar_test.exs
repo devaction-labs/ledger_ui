@@ -324,4 +324,101 @@ defmodule LedgerUI.Components.SidebarTest do
       assert expanded_any(html, "B") == "true"
     end
   end
+
+  describe "hotkey" do
+    @hot [
+      %{label: "Home", icon: "home", navigate: "/", hotkey: "g d"},
+      %{
+        group: "Work",
+        items: [
+          %{
+            label: "Tasks",
+            icon: "kanban",
+            navigate: "/t",
+            hotkey: "g t",
+            children: [%{label: "Mine", navigate: "/t/m", hotkey: "g m"}]
+          },
+          %{label: "Soon", disabled: true, hotkey: "g s"}
+        ]
+      },
+      %{
+        group: "Help",
+        footer: true,
+        items: [%{label: "Docs", icon: "help", href: "/d", hotkey: "g h"}]
+      }
+    ]
+
+    defp hot_link(html, hotkey) do
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s([data-lu-hotkey="#{hotkey}"]))
+    end
+
+    defp strip_hotkeys(nav) when is_list(nav), do: Enum.map(nav, &strip_hotkeys/1)
+
+    defp strip_hotkeys(%{} = entry) do
+      entry
+      |> Map.delete(:hotkey)
+      |> Map.new(fn {k, v} ->
+        {k, if(k in [:items, :children], do: strip_hotkeys(v), else: v)}
+      end)
+    end
+
+    test "every format writes data-lu-hotkey on the link of the item, once" do
+      for f <- ~w(sections tree nested aurora) do
+        html = render_sidebar(f, %{nav: @hot, current: "/x"})
+
+        for {keys, href} <- [{"g d", "/"}, {"g t", "/t"}, {"g m", "/t/m"}, {"g h", "/d"}] do
+          link = hot_link(html, keys)
+          assert LazyHTML.tag(link) == ["a"], "#{f}: #{keys}"
+          assert LazyHTML.attribute(link, "href") == [href], "#{f}: #{keys}"
+        end
+      end
+    end
+
+    test "rail: the icon of an item carries its shortcut" do
+      html = render_sidebar("rail", %{nav: @hot, current: "/x"})
+      assert LazyHTML.attribute(hot_link(html, "g d"), "href") == ["/"]
+      assert LazyHTML.attribute(hot_link(html, "g h"), "href") == ["/d"]
+    end
+
+    test "a disabled item has no shortcut and nothing is drawn in the item" do
+      for f <- ~w(sections tree nested aurora rail) do
+        html = render_sidebar(f, %{nav: @hot, current: "/x"})
+        refute html =~ ~s(data-lu-hotkey="g s")
+        refute html =~ "sidebar-item-kbd"
+      end
+    end
+
+    test "without hotkey the HTML is the same as before" do
+      for f <- ~w(sections tree nested aurora rail) do
+        plain = render_sidebar(f, %{nav: strip_hotkeys(@hot), current: "/x"})
+        refute plain =~ "data-lu-hotkey"
+
+        with_keys =
+          render_sidebar(f, %{nav: @hot, current: "/x"})
+          |> String.replace(~r/ data-lu-hotkey="[^"]*"/, "")
+
+        assert LedgerUI.HTMLNormalizer.normalize(with_keys) ==
+                 LedgerUI.HTMLNormalizer.normalize(plain)
+      end
+    end
+
+    test "<:item hotkey> and <:view hotkey>" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.sidebar id="m">
+          <:item navigate="/a" hotkey="g a">A</:item>
+          <:item navigate="/b">B</:item>
+          <:view navigate="/v" hotkey="g v" label="V" />
+        </.sidebar>
+        """)
+
+      assert LazyHTML.attribute(hot_link(html, "g a"), "href") == ["/a"]
+      assert LazyHTML.attribute(hot_link(html, "g v"), "href") == ["/v"]
+      assert length(Regex.scan(~r/data-lu-hotkey=/, html)) == 2
+    end
+  end
 end

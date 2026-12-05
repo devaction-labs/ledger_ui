@@ -27,6 +27,31 @@ defmodule LedgerUI.Components.FolderTabs do
 
   Both can be used together. Switching never reloads the page.
 
+  ## Keeping the chosen tab (`persist`)
+
+  With `patch` the tab is in the URL and comes back with it. With `on_change` alone the tab is UI
+  state that the server forgets when the user leaves the page. `persist` keeps it in the browser:
+  the hook stores the id of the active tab in `sessionStorage`, per route and per `id`
+  (`lu:tabs:<location.pathname>:<id>`, the storage of `LedgerUI.Persist`), and when the page is
+  mounted again with another tab active it clicks the saved one, so the `on_change` event arrives
+  as if the user had chosen it:
+
+      <.folder_tabs id="painel" active={@tab} on_change="tab" persist>
+
+      def handle_event("tab", %{"tab" => id}, socket), do: {:noreply, assign(socket, :tab, id)}
+
+  The first render shows the tab the server chose and the saved one replaces it on connect, so
+  keep `mount/3` cheap for the default tab. A saved tab that no longer exists is ignored. `persist`
+  does nothing when a `:tab` has `patch` (the URL already is the state). `data-lu-storage="local"`
+  on the component keeps it in `localStorage` instead.
+
+  ## View transition
+
+  The active tab carries `view-transition-name: lu-tab`, so in a page that runs View Transitions
+  on navigation the tab slides to its new place instead of blinking. A view transition name must
+  be unique in the page: with two `folder_tabs` visible at once, give `view_transition={false}`
+  to all but one.
+
   ## Size, overflow
 
     * `size="md"` (default): 270×54 tabs, overlap -46px, 52px of left padding. `size="sm"`: 220×44,
@@ -108,6 +133,10 @@ defmodule LedgerUI.Components.FolderTabs do
   }
   @hover "group-[:not([data-state=on]):hover]/ft:fill-[color-mix(in_oklab,var(--lu-bg-panel),var(--lu-ink)_1.5%)] dark:group-[:not([data-state=on]):hover]/ft:fill-[color-mix(in_oklab,var(--lu-bg-panel),var(--lu-ink)_8%)]"
 
+  # the active tab is one shared element of the page's view transition (the name follows `data-state`,
+  # which the hook moves before the server answers)
+  @view_transition "data-[state=on]:[view-transition-name:lu-tab]"
+
   # the open outline: invisible, it only draws the focus ring
   @edge "fill-none stroke-transparent stroke-2 group-focus-visible/ft:stroke-focus-ring"
 
@@ -136,6 +165,16 @@ defmodule LedgerUI.Components.FolderTabs do
       "Event name sent on click, with `phx-value-tab=<id>` (`%{\"tab\" => id}`). Not a `%JS{}`: the event carries the id."
 
   attr :target, :any, default: nil, doc: "The `phx-target` of the `on_change` event."
+
+  attr :persist, :boolean,
+    default: false,
+    doc:
+      "Keeps the active tab in `sessionStorage` per route and restores it when the page is mounted again (tabs without `patch`; see \"Keeping the chosen tab\")."
+
+  attr :view_transition, :boolean,
+    default: true,
+    doc:
+      "`view-transition-name: lu-tab` on the active tab. `false` when another `folder_tabs` of the page already has it (the name must be unique)."
 
   attr :label, :string,
     default: nil,
@@ -174,21 +213,30 @@ defmodule LedgerUI.Components.FolderTabs do
       |> assign(:box, @boxes[assigns.size])
       |> assign(:active_id, view.active)
       |> assign(:panel_id, assigns.id <> "-panel")
+      |> assign(:persist?, persist?(assigns.persist, assigns.tab))
 
     assigns =
       settle(assigns, changed0,
         root_class: [:class],
-        visible: [:tab, :active, :max, :size, :id, :on_change, :target],
+        visible: [:tab, :active, :max, :size, :id, :on_change, :target, :view_transition],
         overflow: [:tab, :active, :max, :id, :on_change, :target],
         more_gap: [:size],
         edge_d: [:size],
         box: [:size],
         active_id: [:tab, :active, :max],
-        panel_id: [:id]
+        panel_id: [:id],
+        persist?: [:persist, :tab]
       )
 
     ~H"""
-    <div id={@id} data-part="folder-tabs" class={@root_class} phx-hook="LedgerUI.Tabs" {@rest}>
+    <div
+      id={@id}
+      data-part="folder-tabs"
+      class={@root_class}
+      phx-hook="LedgerUI.Tabs"
+      data-lu-persist={@persist?}
+      {@rest}
+    >
       <div class="flex items-end">
         <div
           data-part="folder-tabs-list"
@@ -290,6 +338,10 @@ defmodule LedgerUI.Components.FolderTabs do
   # ---------------------------------------------------------------------------------------
   # which tabs show, which go to the menu
 
+  # the tab is kept in the browser only when no tab is a link (with `patch` the URL is the state)
+  defp persist?(persist, tabs),
+    do: persist == true and not Enum.any?(tabs, &is_binary(&1[:patch]))
+
   defp view(a) do
     tabs = a.tab
     first = tabs |> List.first() |> Map.fetch!(:id)
@@ -333,7 +385,7 @@ defmodule LedgerUI.Components.FolderTabs do
       dom_id: "#{a.id}-tab-#{t.id}",
       link?: link?,
       on?: on?,
-      class: [@tab_base, @tab_dims[a.size]],
+      class: [@tab_base, @tab_dims[a.size], a.view_transition && @view_transition],
       style: "--z:#{z}",
       path_class: [@path, tone && [@tone[tone], @hover]],
       svg_class: tone == 2 && @clips[a.size],

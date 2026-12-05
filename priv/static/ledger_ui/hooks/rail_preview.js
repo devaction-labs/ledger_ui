@@ -9,9 +9,21 @@
 //     arrow points at the icon (`--ay`).
 // Nothing listens on `document` or `window` while no card is open: the Esc listener is added on open and
 // removed on close. Cards are off below `md` (CSS) and with reduced motion they do not animate.
+//
+// Prefetch (opt-in: `data-lu-prefetch` on the element or on an ancestor): after 80ms of hover or focus on a
+// link of the rail (`a[href]` with a path of this site, not the current page), the hook pushes
+// `lu:prefetch` with `{to: href}` so the app can warm what the page needs (the kit keeps no cache).
+// Once per destination and per hover: leaving before the 80ms cancels it, and nothing is pushed again
+// while the same destination stays hovered. Off with `navigator.connection.saveData` and while the
+// socket is down. It does not depend on the cards (`data-lu-when`, an item without a preview).
 const GAP = 12
 const MARGIN = 8
 const ARROW = 6 // half the 12px arrow
+const PREFETCH_MS = 80
+const saveData = () => {
+  const c = typeof navigator !== "undefined" ? navigator.connection : null
+  return !!(c && c.saveData)
+}
 const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
 
 export default {
@@ -19,20 +31,25 @@ export default {
     this.cur = null // {item, card}
     this.timer = null
     this.target = null
+    this.pf = null // {to, link, timer}: the destination under the pointer or the focus
     this.onKey = (e) => { if (e.key === "Escape") this.close() }
     this.onOver = (e) => {
+      this.warm(e.target)
       const item = this.item(e.target)
       if (item) this.want(item)
     }
     this.onOut = (e) => {
+      this.cool(e.relatedTarget)
       // the pointer left an item for a gap: no preview is due any more (an open card stays until the rail is left)
       if (this.item(e.target) && !this.item(e.relatedTarget)) this.cancel()
     }
     this.onFocusIn = (e) => {
+      this.warm(e.target)
       const item = this.item(e.target)
       if (item) this.want(item)
     }
     this.onFocusOut = (e) => {
+      this.cool(e.relatedTarget)
       if (!e.relatedTarget || !this.el.contains(e.relatedTarget)) this.close()
     }
     this.onLeave = () => this.close()
@@ -56,6 +73,7 @@ export default {
   },
 
   destroyed() {
+    this.cool()
     this.close()
     this.el.removeEventListener("mouseover", this.onOver)
     this.el.removeEventListener("mouseout", this.onOut)
@@ -64,6 +82,54 @@ export default {
     this.el.removeEventListener("mouseleave", this.onLeave)
     this.el.removeEventListener("ledger:preview-off", this.onLeave)
   },
+
+  // ---- prefetch
+
+  prefetches() {
+    if (!this.el.closest("[data-lu-prefetch]") || saveData()) return false
+    const ls = this.liveSocket
+    return !(ls && typeof ls.isConnected === "function" && !ls.isConnected())
+  },
+
+  link(node) {
+    const a = node && node.closest ? node.closest("a[href]") : null
+    return a && this.el.contains(a) ? a : null
+  },
+
+  // The path to warm, or null: the current page, a disabled item, a download, another window, another site.
+  dest(link) {
+    if (link.getAttribute("aria-current") === "page" || link.getAttribute("aria-disabled") === "true") return null
+    if (link.hasAttribute("download")) return null
+    const target = link.getAttribute("target")
+    if (target && target !== "_self") return null
+    const href = link.getAttribute("href")
+    return href && href[0] === "/" && href[1] !== "/" ? href : null
+  },
+
+  warm(node) {
+    const link = this.link(node)
+    const to = link && this.dest(link)
+    if (!to) return
+    if (this.pf && this.pf.to === to) return // still on the same destination: asked (or about to) already
+    this.cool()
+    if (!this.prefetches()) return
+    const pf = {to, link, timer: null}
+    pf.timer = setTimeout(() => {
+      pf.timer = null
+      if (this.pf === pf && link.isConnected && this.prefetches()) this.pushEvent("lu:prefetch", {to})
+    }, PREFETCH_MS)
+    this.pf = pf
+  },
+
+  // The pointer or the focus went to `next` (null: nowhere): forget the destination unless it is still inside its link.
+  cool(next) {
+    if (!this.pf) return
+    if (next && this.pf.link.contains(next)) return
+    if (this.pf.timer) clearTimeout(this.pf.timer)
+    this.pf = null
+  },
+
+  // ---- preview cards
 
   item(node) {
     const el = node && node.closest ? node.closest("[data-rail-item]") : null

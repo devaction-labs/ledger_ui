@@ -5,11 +5,37 @@
 //   data-lu-on-restore  LiveView event pushed with {value: saved}; data-lu-target its target
 // On mount a saved value that differs from the current one is pushed BEFORE anything is written,
 // and the current value is not written over it. Invalid JSON and blocked storage are ignored.
-function store(el) {
+//
+// `load/2` and `save/3` are the storage part alone, for the hooks that keep a piece of UI state of
+// their own (`LedgerUI.Tabs` with `data-lu-persist`): same storages, same JSON values, same tolerance.
+function store(kind) {
   try {
-    return el.getAttribute("data-lu-storage") === "local" ? window.localStorage : window.sessionStorage
+    return kind === "local" ? window.localStorage : window.sessionStorage
   } catch (_e) {
     return null // access to the storage itself can throw (blocked cookies)
+  }
+}
+
+// {raw, value} of a valid saved JSON, else null. `kind`: "local" or "session" (default).
+export function load(key, kind) {
+  try {
+    const raw = store(kind)?.getItem(key)
+    if (raw == null) return null
+    return {raw, value: JSON.parse(raw)}
+  } catch (_e) {
+    return null
+  }
+}
+
+// Writes `raw` (a JSON string); false when the storage is blocked or full.
+export function save(key, raw, kind) {
+  try {
+    const s = store(kind)
+    if (!s) return false
+    s.setItem(key, raw)
+    return true
+  } catch (_e) {
+    return false
   }
 }
 
@@ -41,13 +67,7 @@ export default {
 
   // {raw, value} of a valid saved JSON, else null.
   read(key) {
-    try {
-      const raw = store(this.el)?.getItem(key)
-      if (raw == null) return null
-      return {raw, value: JSON.parse(raw)}
-    } catch (_e) {
-      return null
-    }
+    return load(key, this.el.getAttribute("data-lu-storage"))
   },
 
   write() {
@@ -55,9 +75,7 @@ export default {
     const key = el.getAttribute("data-lu-key")
     const value = el.getAttribute("data-lu-value")
     if (!key || value == null || value === this.written) return
-    try {
-      store(el)?.setItem(key, value)
-      this.written = value
-    } catch (_e) { /* blocked or full: the state just is not kept */ }
+    // blocked or full: the state just is not kept
+    if (save(key, value, el.getAttribute("data-lu-storage"))) this.written = value
   },
 }

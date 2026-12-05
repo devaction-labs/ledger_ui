@@ -43,6 +43,13 @@ defmodule LedgerUI.Components.PageTrail do
             <.navbar_cluster>...</.navbar_cluster>
           </:end>
 
+      Give it the `nav` of `sidebar/1` and a page whose menu item has a `hotkey` shows its keys beside the
+      label (`g` `c`), in the pinned and in the recent pages: the menu is where the shortcuts of the
+      sidebar are listed. The page is found by its path (the query string is ignored). Without `nav`, or
+      for a page with no `hotkey`, the row is the same as before.
+
+          <.page_trail id="trail" trail={@page_trail} variant="menu" nav={MyAppWeb.Nav.items(assigns)} />
+
     * `variant="inline"` (the same as `"default"`, the bar this component always had): the pinned pages
       loose in the bar, a divider, the recent ones, the excess in `+N`.
     * `variant="compact"`: see below.
@@ -115,6 +122,11 @@ defmodule LedgerUI.Components.PageTrail do
   attr :hotkeys, :boolean,
     default: true,
     doc: "`⌘1` to `⌘6` (`Ctrl+1` to `Ctrl+6`) open the pinned pages in order."
+
+  attr :nav, :list,
+    default: nil,
+    doc:
+      "Only for `variant=\"menu\"`: the `nav` of `sidebar/1`. A page whose item has a `hotkey` (`\"g c\"`) shows the keys in the menu."
 
   attr :key, :string, default: "lu:trail", doc: "`localStorage` key; scope it per user."
   attr :state_storage, :string, default: "session", values: ~w(session local)
@@ -218,6 +230,7 @@ defmodule LedgerUI.Components.PageTrail do
       |> assign(:state_json, state_json(Map.get(trail, :state)))
       |> assign(:hook, if(assigns.demo, do: nil, else: "LedgerUI.PageTrail"))
       |> assign(:storage, if(assigns.state_storage == "local", do: "local"))
+      |> assign(:hints, nav_hints(assigns.nav))
 
     # `count_label` and `limit_text` read the process locale when `locale` is not given.
     trail_src = [:trail, :recent]
@@ -243,7 +256,8 @@ defmodule LedgerUI.Components.PageTrail do
           json: trail_src,
           state_json: [:trail],
           hook: [:demo],
-          storage: [:state_storage]
+          storage: [:state_storage],
+          hints: [:nav]
         ] ++
           if(assigns.locale,
             do: [
@@ -354,6 +368,7 @@ defmodule LedgerUI.Components.PageTrail do
           index={idx}
           demo={@demo}
           unpin_label={@unpin_label}
+          hotkey={@hints[item.path]}
         />
         <div role="separator" class={@menu_sep}></div>
         <div data-part="page-trail-menu-head" role="presentation" class={@menu_head}>
@@ -376,6 +391,7 @@ defmodule LedgerUI.Components.PageTrail do
           max_pinned={@max_pinned}
           demo={@demo}
           pin_label={@pin_label}
+          hotkey={@hints[item.path]}
         />
         <div role="separator" class={@menu_sep}></div>
         <div
@@ -792,6 +808,7 @@ defmodule LedgerUI.Components.PageTrail do
   attr :index, :integer, required: true
   attr :demo, :boolean, required: true
   attr :unpin_label, :string, required: true
+  attr :hotkey, :list, default: nil
 
   # A pinned page of the menu: its shortcut (`⌘1`..`⌘6`) that the `x` that unpins replaces on hover and focus.
   defp shortcut_row(assigns) do
@@ -814,6 +831,7 @@ defmodule LedgerUI.Components.PageTrail do
       >
         <.icon name={@item.icon} size="md" class="shrink-0 text-ink-2" />
         <span class="truncate">{@item.label}</span>
+        <.hotkey_hint :if={@hotkey} keys={@hotkey} />
       </a>
       <span class="relative ml-1.5 grid h-[22px] min-w-[30px] shrink-0 place-items-center">
         <kbd
@@ -847,6 +865,7 @@ defmodule LedgerUI.Components.PageTrail do
   attr :max_pinned, :integer, required: true
   attr :demo, :boolean, required: true
   attr :pin_label, :string, required: true
+  attr :hotkey, :list, default: nil
 
   # A recent page of the menu: the path and the pin (disabled at the limit).
   defp recent_row(assigns) do
@@ -868,6 +887,7 @@ defmodule LedgerUI.Components.PageTrail do
       >
         <.icon name={@item.icon} size="md" class="shrink-0 text-ink-2" />
         <span class="truncate">{@item.label}</span>
+        <.hotkey_hint :if={@hotkey} keys={@hotkey} />
         <span class="ml-auto truncate pl-2 font-mono text-[11.5px] text-muted">{@item.path}</span>
       </a>
       <button
@@ -888,4 +908,45 @@ defmodule LedgerUI.Components.PageTrail do
     </div>
     """
   end
+
+  attr :keys, :list, required: true
+
+  # The shortcut of the menu item of the page (`hotkey` in the `nav` of the sidebar), one key per `kbd`.
+  defp hotkey_hint(assigns) do
+    ~H"""
+    <span data-part="page-trail-hotkey" class="inline-flex shrink-0 items-center gap-[3px]"><kbd
+      :for={k <- @keys}
+      class="inline-grid h-5 min-w-5 place-items-center rounded-[5px] border border-line bg-tray px-[5px] font-mono text-[11px] text-ink"
+    >{k}</kbd></span>
+    """
+  end
+
+  # `nav` of the sidebar -> %{path => keys}: the first shortcut of each item that has a destination.
+  defp nav_hints(nav) when is_list(nav), do: nav_hints(nav, %{})
+  defp nav_hints(_), do: %{}
+
+  defp nav_hints(entries, acc) when is_list(entries), do: Enum.reduce(entries, acc, &nav_hint/2)
+  defp nav_hints(_, acc), do: acc
+
+  defp nav_hint(%{} = entry, acc) do
+    acc = nav_hints(entry[:items], acc)
+    acc = nav_hints(entry[:children], acc)
+
+    with false <- entry[:disabled] not in [nil, false],
+         keys when keys != [] <- hotkey_keys(entry[:hotkey]),
+         path when is_binary(path) <- entry[:navigate] || entry[:patch] || entry[:href] do
+      Map.put_new(acc, path |> String.split(["?", "#"]) |> hd(), keys)
+    else
+      _ -> acc
+    end
+  end
+
+  defp nav_hint(_, acc), do: acc
+
+  # "g c, Alt+c" -> ["g", "c"]: the first alternative, one entry per key of the sequence.
+  defp hotkey_keys(hotkey) when is_binary(hotkey) do
+    hotkey |> String.split(",") |> hd() |> String.split()
+  end
+
+  defp hotkey_keys(_), do: []
 end

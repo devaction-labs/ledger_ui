@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.18.2"}]
+  [{:ledger_ui, "~> 0.19.0"}]
 end
 ```
 
@@ -50,6 +50,8 @@ porque os hooks usam a API do LiveView 1.2 (`this.js().ignoreAttributes`, `setAt
 A opção `dom: {onBeforeElUpdated(from, to) { LedgerDOM.onBeforeElUpdated(from, to) }}` é legada e não faz mais nada (o `DOM` continua
 exportado e pode ficar configurada em apps que a 0.12.0 já tinham; os atributos `keep-*` e o evento `lu:sync` não existem mais):
 os campos (cor, data, hora, número e intervalo) mantêm o valor do cliente sozinhos, com ou sem ela.
+`dom: DOM` é recomendado só para as transições de página (`<html data-lu-transitions>`, View Transitions): o `DOM.onDocumentPatch` abre a
+transição quando a resposta da navegação chega (ver `guides/shell-live.md`, seção 6).
 
 As chaves de `Hooks` são `"LedgerUI.<Nome>"`. O módulo ES é `priv/static/ledger_ui.esm.js` (o `package.json` aponta para ele).
 Sem bundler, sirva `priv/static` (`Plug.Static at: "/ledger_ui", from: {:ledger_ui, "priv/static"}`) e use
@@ -116,6 +118,8 @@ Sem `splitting` o `lazyHook` funciona igual, só não economiza nada.
 ```
 
 (`@conn` no layout raiz, que é renderizado fora do LiveView; dentro de um template de LiveView use `@socket`.)
+
+No layout Aurora o kit já traz as duas metades: `<.shell layout="aurora" sticky>` desenha só o cromo (o rail, fixo ao lado da página) no `ShellLive`, e cada página renderiza `<.shell_main>`, o painel na mesma grade, sem o cromo (com `focus_on_patch` e `scroll_memory`). O exemplo completo (layout raiz, roteador e `ShellLive`) está na doc de `LedgerUI.Components.Shell`, "Persistent shell".
 
 **`live_session` e o cromo persistente.** Um LiveView sticky só sobrevive à navegação dentro da mesma `live_session`: o LiveView documenta que "Redirecting between `live_session`s will always force a full page reload". Se o roteador tem uma `live_session` por módulo ou por plano, quase todo clique no menu troca de `live_session` e recarrega a página, e o shell sticky não ajuda. Nesse caso junte as rotas numa só `live_session` e decida o requisito por rota num `on_mount` (lendo `socket.view` ou o `metadata:` da rota), em vez de uma sessão por requisito.
 
@@ -1695,7 +1699,7 @@ Ring of light that runs along the border of any element while something works in
 
 #### ConnectionBanner
 
-The notice of a lost connection, as a toast: while the LiveView socket is down the toaster shows a `loading` toast with the ring of light (`aura`), and…
+The notice of a lost connection.
 
 `<.connection_banner>`
 
@@ -2309,6 +2313,15 @@ Aurora layout (`layout="aurora"`): rail, panel and an optional aside column on t
   <:aside>Assistente</:aside>
   Conteúdo do painel
 </.shell>
+```
+
+`<.shell_main>` — The page of a persistent shell: the panel of `layout="aurora"` on the same grid, without the chrome. The shell (`<.shell layout="aurora" sticky>`, only the rail) lives in a sticky LiveView of the root layout and each page renders this. `focus_on_patch` moves the focus to `[data-lu-page-title]` after a navigation; `scroll_memory` keeps the scroll per route in `sessionStorage`.
+
+```heex
+<.shell_main id="page" rail="compact" focus_on_patch scroll_memory>
+  <h1 data-lu-page-title>Contatos</h1>
+  Conteúdo do painel
+</.shell_main>
 ```
 
 `<.framed_sidebar>` — The menu of the framed shell: the brand, an optional workspace and search, the navigation (`rail_link/1`, `rail_module/1`) and the bottom items.

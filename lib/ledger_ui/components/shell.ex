@@ -97,6 +97,68 @@ defmodule LedgerUI.Components.Shell do
 
   The one navigation landmark is the one of `rail/1`; the shell adds none.
 
+  The rail column is the variable `--lu-rail-w`: 64px with a `compact` rail, 232px with an
+  `expanded` one and 64px (`--lu-rail-collapsed-w`) while that one is collapsed (`data-collapsed`
+  on `<html>`, see `LedgerUI.Components.Rail`). The grid animates the change
+  (`grid-template-columns`, 200ms `cubic-bezier(.2,.8,.2,1)`; none with reduced motion). With
+  something else in `:rail` the column is `auto`, or the `--lu-rail-w` an ancestor sets.
+
+  ## Persistent shell: `sticky` and `shell_main/1`
+
+  A `push_navigate` mounts a new LiveView, and a shell drawn by each page is mounted again with it:
+  the hooks of the rail start over, an open preview closes, the scroll of the menu is lost. Put the
+  shell in a LiveView of its own, rendered once by the root layout with `sticky: true`, and leave
+  only the panel to the pages. A navigation then swaps the page and the chrome stays as it is.
+
+      # root.html.heex
+      <body>
+        {live_render(@conn, AppWeb.ShellLive, sticky: true, id: "app-shell", session: %{"nav" => "main"})}
+        {@inner_content}
+      </body>
+
+      # router.ex
+      live_session :app, on_mount: [AppWeb.Nav] do   # on_mount only assigns current_path (handle_params)
+        live "/", DashboardLive
+        live "/contatos", ContactsLive
+      end
+
+      # AppWeb.ShellLive: the chrome, nothing else
+      def render(assigns) do
+        ~H\"""
+        <.shell layout="aurora" sticky>
+          <:rail>
+            <.rail id="rail" variant="expanded" current={@current_path}>
+              <:item path="/" icon="home" label="Overview" />
+              <:item path="/contatos" icon="users" label="Contacts" />
+            </.rail>
+          </:rail>
+        </.shell>
+        \"""
+      end
+
+      # every page: the panel, on the same grid, without the chrome
+      <.shell_main id="page" focus_on_patch scroll_memory>
+        <h1 data-lu-page-title>Contacts</h1>
+        ...
+      </.shell_main>
+
+  With `sticky` the shell draws only the `:rail`, fixed where the grid has it on `md` and up (below
+  it the rail is the bottom bar already); `:topbar`, `:tabs`, `:aside` and the content belong to the
+  page and are slots of `shell_main/1`, which leaves the first column of the same grid empty for the
+  rail (`rail="expanded"` or `"compact"`, the `variant` of the rail).
+
+  Rendered with `@conn` in the root layout, the shell is a LiveView of its own beside the main one:
+  LiveView ignores `id` and `sticky` there (the container gets a generated id) and a navigation only
+  replaces the main LiveView, so the shell stays. In a live layout, render it with `@socket`: there
+  `sticky: true` and the `id` are what keep it, and the `id` must not be the one of the shell
+  (`"shell"` by default).
+
+  The shell LiveView gets no `handle_params`: it does not know the path of the page. Tell it from
+  the pages (the `on_mount` of the `live_session` broadcasts the path of `handle_params` on a
+  `Phoenix.PubSub` topic of the session and the shell subscribes when `connected?/1`). That
+  `on_mount` also runs for the shell LiveView, where `attach_hook(socket, ..., :handle_params, ...)`
+  raises: skip it there by `socket.view`.
+
   ## State and the hook
 
   The root is the `group/shell` of its parts and carries the state other kits keep in `<body>`
@@ -162,6 +224,16 @@ defmodule LedgerUI.Components.Shell do
   ## The frame
 
   @layouts ~w(sidebar minimal sideblock horizontal framed rail aurora)
+
+  # `layout="aurora"`: the width of the rail column. The shell knows it from the `rail/1` it holds:
+  # 64px for `compact`, 232px for `expanded`, and 64px again while `expanded` is collapsed
+  # (`data-collapsed` on an ancestor, `<html>` by convention). The three cases exclude each other,
+  # so no rule depends on the order of the classes. Anything else in `:rail` leaves the variable
+  # alone (`auto`, or what an ancestor sets).
+  @aurora_rail_w "has-[>[data-part=shell-rail]_[data-part=rail][data-variant=compact]]:[--lu-rail-w:64px] " <>
+                   "not-in-data-[collapsed]:has-[>[data-part=shell-rail]_[data-part=rail][data-variant=expanded]]:[--lu-rail-w:232px] " <>
+                   "in-data-[collapsed]:has-[>[data-part=shell-rail]_[data-part=rail][data-variant=expanded]]:[--lu-rail-w:var(--lu-rail-collapsed-w,64px)]"
+  @aurora_cols_motion "md:transition-[grid-template-columns] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
 
   attr :id, :string, default: "shell"
   attr :variant, :string, default: "app", values: ~w(app preview)
@@ -254,6 +326,11 @@ defmodule LedgerUI.Components.Shell do
     default: nil,
     doc: "`layout=\"aurora\"`: the `aria-label` of the `<aside>` column."
 
+  attr :sticky, :boolean,
+    default: false,
+    doc:
+      "`layout=\"aurora\"`: only the chrome (the `:rail`, fixed beside the page), for a shell that lives in a sticky LiveView of the root layout; the page is a `shell_main/1`. See \"Persistent shell\"."
+
   attr :class, :any, default: nil
   attr :main_class, :any, default: nil
   attr :rest, :global
@@ -333,6 +410,26 @@ defmodule LedgerUI.Components.Shell do
       <.wire_bar :if={@layout == "minimal"} />
       <.wire_bar :if={@layout == "horizontal"} nav />
       <.wire_main :if={@layout in ~w(minimal horizontal)} />
+    </div>
+    """
+  end
+
+  def shell(%{layout: "aurora", sticky: true} = assigns) do
+    if assigns.rail == [],
+      do: raise(ArgumentError, ~s|shell layout="aurora" needs the :rail slot (a <.rail>)|)
+
+    ~H"""
+    <div
+      id={@id}
+      data-part="shell"
+      data-layout="aurora"
+      data-sticky
+      class={[aurora_sticky_class(), @class]}
+      {@rest}
+    >
+      <div data-part="shell-rail" class="max-md:contents md:h-full">
+        {render_slot(@rail)}
+      </div>
     </div>
     """
   end
@@ -572,14 +669,180 @@ defmodule LedgerUI.Components.Shell do
     """
   end
 
+  @doc """
+  The page of a persistent shell: the panel of `layout="aurora"` without the chrome.
+
+  With the shell in a sticky LiveView (`shell layout="aurora" sticky`, see "Persistent shell" in the
+  module doc) every page renders only this. It draws the same grid as the Aurora shell (`bg-app`,
+  gap 16, padding 20) with the first column left empty for the fixed rail, and the same `<main>`
+  (`data-part="shell-main"`), tabs, panel and `:aside`.
+
+      <.shell_main id="page" rail="compact" focus_on_patch scroll_memory>
+        <h1 data-lu-page-title>Contacts</h1>
+        ...
+      </.shell_main>
+
+    * `rail`: the `variant` of the `rail/1` of the shell. `expanded` (the default) leaves 232px, and
+      64px while the rail is collapsed (`data-collapsed` on `<html>`); `compact` leaves 64px. The
+      column is `--lu-rail-w`: for another menu set it on an ancestor (and `--lu-rail-collapsed-w`).
+      The change is animated on the grid (`grid-template-columns`, 200ms), never on a `width`.
+    * `focus_on_patch`: after a navigation or a patch (never on the first load) the hook
+      `LedgerUI.FocusOnPatch` moves the focus to the title of the page, `[data-lu-page-title]` (or
+      the first `h1`), and without one to the panel, so a screen reader starts at the new content
+      and not at the `<body>`. The panel gets `tabindex="-1"`.
+    * `scroll_memory`: the hook `LedgerUI.ScrollMemory` keeps the scroll of the page and of the
+      panel per `location.pathname` in `sessionStorage` and gives it back when the route comes
+      back (link, back and forward, reload).
+    * `contain` (on by default): `contain: layout paint` on the `<main>`. What is `position: fixed`
+      inside it is placed and clipped by it, so a `modal/1` or a `drawer/1` written inside goes with
+      `portal` (or after `</.shell_main>`). `contain={false}` turns it off.
+    * `:topbar`, `:tabs` (with `tabs_id` and `tab`), `:aside` (with `aside_label`), `class` and
+      `main_class`: as in `shell layout="aurora"`.
+  """
+  attr :id, :string,
+    default: "shell-main",
+    doc: "The `<main>` is `<id>-main` and the panel `<id>-panel` (or `<tabs_id>-panel`)."
+
+  attr :rail, :string,
+    default: "expanded",
+    values: ~w(expanded compact),
+    doc: "The `variant` of the `rail/1` of the shell: the width left for it (232px or 64px)."
+
+  attr :focus_on_patch, :boolean,
+    default: false,
+    doc:
+      "After a navigation or a patch, focus the page title (`[data-lu-page-title]`, the first `h1`, or the panel)."
+
+  attr :scroll_memory, :boolean,
+    default: false,
+    doc: "Keep and restore the scroll per route (`LedgerUI.ScrollMemory`, `sessionStorage`)."
+
+  attr :contain, :boolean,
+    default: true,
+    doc: "`contain: layout paint` on the `<main>`; fixed overlays written inside need `portal`."
+
+  attr :tabs_id, :string,
+    default: nil,
+    doc: "The `id` of the `folder_tabs/1` in `:tabs`; makes the panel its `tabpanel`."
+
+  attr :tab, :string, default: nil, doc: "The id of the active tab; the panel is labelled by it."
+  attr :aside_label, :string, default: nil, doc: "The `aria-label` of the `<aside>` column."
+  attr :class, :any, default: nil
+  attr :main_class, :any, default: nil, doc: "Classes of the panel."
+  attr :rest, :global
+
+  slot :topbar, doc: "A row above the tabs, in the column of the panel."
+  slot :tabs, doc: "A `folder_tabs/1` without `:content`, at the top of the panel."
+  slot :aside, doc: "The right column (440px, glass) from `lg`; below it, under the panel."
+  slot :inner_block, required: true
+
+  def shell_main(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      data-part="shell-page"
+      data-layout="aurora"
+      data-rail={@rail}
+      phx-hook={@focus_on_patch && "LedgerUI.FocusOnPatch"}
+      class={shell_page_class(@rail, @aside != [], @class)}
+      {@rest}
+    >
+      <div data-part="shell-rail-space" aria-hidden="true" class="max-md:hidden"></div>
+      <div data-part="shell-column" class="flex min-h-0 min-w-0 flex-col">
+        {render_slot(@topbar)}
+        <main
+          id={"#{@id}-main"}
+          data-part="shell-main"
+          phx-hook={@scroll_memory && "LedgerUI.ScrollMemory"}
+          class={shell_main_class(@contain)}
+        >
+          <div
+            :if={@tabs != []}
+            data-part="shell-tabs"
+            class="relative min-w-0 max-md:overflow-x-auto"
+          >
+            {render_slot(@tabs)}
+          </div>
+          <div
+            id={shell_main_panel_id(@id, @tabs_id)}
+            data-part="shell-panel"
+            role={@tabs_id && "tabpanel"}
+            aria-labelledby={@tabs_id && @tab && "#{@tabs_id}-tab-#{@tab}"}
+            tabindex={@focus_on_patch && "-1"}
+            class={shell_main_panel_class(@tabs != [], @focus_on_patch, @main_class)}
+          >
+            {render_slot(@inner_block)}
+          </div>
+        </main>
+      </div>
+      <aside
+        :if={@aside != []}
+        data-part="shell-aside"
+        aria-label={@aside_label}
+        class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-glass-line bg-glass shadow-xs backdrop-blur-[14px] md:col-start-2 lg:col-start-3 lg:row-start-1"
+      >
+        {render_slot(@aside)}
+      </aside>
+    </div>
+    """
+  end
+
+  defp shell_main_panel_id(id, nil), do: id <> "-panel"
+  defp shell_main_panel_id(_id, tabs_id), do: tabs_id <> "-panel"
+
   # the page: rail | main | aside on `bg-app`; below `md` one column with room under it for the
   # bottom bar of the rail (64px + 14px of margin + air); the aside docks as a column from `lg`
+  #
+  # The rail column is `--lu-rail-w` and the change of its width is animated on the grid
+  # (`grid-template-columns`, 200ms): nothing animates `width`, so the page is laid out by the grid
+  # and not by each frame of a growing box.
   defp aurora_class(aside?, class) do
     cx([
-      "grid min-h-dvh gap-4 bg-app p-3 text-ink max-md:pb-24 md:grid-cols-[auto_minmax(0,1fr)] md:p-5",
-      aside? && "lg:grid-cols-[auto_minmax(0,1fr)_440px]",
+      "grid min-h-dvh gap-4 bg-app p-3 text-ink max-md:pb-24 md:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)] md:p-5",
+      aside? && "lg:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)_440px]",
+      @aurora_cols_motion,
+      @aurora_rail_w,
       class
     ])
+  end
+
+  # the chrome alone (`sticky`): the rail fixed where the grid has it (20px from the edges), as wide
+  # as `--lu-rail-w`, over the empty first column of `shell_main/1`; below `md` the rail is the
+  # bottom bar by itself
+  defp aurora_sticky_class do
+    [
+      "text-ink max-md:contents md:fixed md:top-5 md:bottom-5 md:left-5 md:z-30 md:w-[var(--lu-rail-w,auto)]",
+      "md:transition-[width] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+      @aurora_rail_w
+    ]
+  end
+
+  # the page of a sticky shell: the same grid, with the first column left empty for the fixed rail
+  defp shell_page_class(rail, aside?, class) do
+    cx([
+      "grid min-h-dvh gap-4 bg-app p-3 text-ink max-md:pb-24 md:grid-cols-[var(--lu-rail-w,232px)_minmax(0,1fr)] md:p-5",
+      aside? && "lg:grid-cols-[var(--lu-rail-w,232px)_minmax(0,1fr)_440px]",
+      @aurora_cols_motion,
+      if(rail == "compact",
+        do: "[--lu-rail-w:64px]",
+        else: "in-data-[collapsed]:[--lu-rail-w:var(--lu-rail-collapsed-w,64px)]"
+      ),
+      class
+    ])
+  end
+
+  # `contain: layout paint`: what happens inside the panel (and the panel growing when the rail
+  # collapses) is laid out and painted inside it. Paint containment clips at the padding box, so
+  # 3px of padding with the same negative margin keep the panel where it was and its shadow whole.
+  defp shell_main_class(contain?) do
+    cx([
+      "flex min-h-0 min-w-0 flex-1 flex-col",
+      contain? && "-m-[3px] p-[3px] [contain:layout_paint]"
+    ])
+  end
+
+  defp shell_main_panel_class(tabs?, focus?, main_class) do
+    cx([aurora_panel_class(tabs?, nil), focus? && "outline-none", main_class])
   end
 
   # the panel: radius 24 on the four corners; with tabs it loses the top-left corner and the

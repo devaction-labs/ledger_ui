@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.19.0 — 2026-12-04
 
 Fase SPA: o shell Aurora passa a se comportar como uma SPA (cromo que não remonta, transição entre páginas, navegação otimista, prefetch, estado de interface no navegador, reconexão silenciosa, teclado e recolher sem relayout). Ver `guides/shell-live.md`, seções 6 e 7.
 

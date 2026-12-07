@@ -74,6 +74,57 @@ defmodule LedgerUI.Components.ErrorPageTest do
     assert html =~ ~s(data-part="error-page")
   end
 
+  test "defaults keep the decorative art (aria-hidden, absolute card, big code on the right)" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.error_page code={404}>
+        <:card>c</:card><:status>ok</:status>
+      </.error_page>
+      """)
+
+    assert html =~ ~s(aria-hidden="true")
+    assert html =~ "absolute inset-x-6 bottom-6"
+    refute html =~ "order-first"
+    refute html =~ "rounded-full border border-line"
+  end
+
+  test "art=start puts the code on the left; card_layout=flow shows a real card" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.error_page code={404} art="start" card_layout="flow">
+        <:card>real card</:card>
+        <:card_below>more</:card_below>
+      </.error_page>
+      """)
+
+    assert html =~ "order-first"
+    refute html =~ ~s(data-part="error-art" aria-hidden)
+    refute html =~ "absolute inset-x-6"
+    assert html =~ "relative z-10 w-full"
+    assert html =~ ~s(data-part="error-card-below")
+  end
+
+  test "status takes data-* and can be a badge; the footer can have a separator" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.error_page code={500} status_style="badge" footer_separator="dot">
+        <:status href="/s" id="st" data={%{"test" => "x"}}>Up</:status>
+        <:footer><a href="/a">A</a><a href="/b">B</a></:footer>
+      </.error_page>
+      """)
+
+    assert html =~ ~s(id="st")
+    assert html =~ ~s(data-test="x")
+    assert html =~ "rounded-full border border-line"
+    assert html =~ "before:content-[&#39;·&#39;]"
+  end
+
   test "error_state shows the description unless an inner block is given" do
     assigns = %{}
 

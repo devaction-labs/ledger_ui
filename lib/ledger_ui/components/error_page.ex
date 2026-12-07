@@ -40,6 +40,23 @@ defmodule LedgerUI.Components.ErrorPage do
 
   @status_dot %{"ok" => "text-pos", "warning" => "text-warn", "down" => "text-neg"}
 
+  @art_side %{"end" => nil, "start" => "order-first"}
+  @card_layout %{
+    "overlay" => "absolute inset-x-6 bottom-6",
+    "flow" => "relative z-10 w-full"
+  }
+  @separators %{
+    "none" => nil,
+    "dot" => "[&>*+*]:before:mr-3 [&>*+*]:before:content-['·']",
+    "slash" => "[&>*+*]:before:mr-3 [&>*+*]:before:content-['/']",
+    "pipe" => "[&>*+*]:before:mr-3 [&>*+*]:before:content-['|']"
+  }
+  @status_style %{
+    "link" => "gap-2 text-muted no-underline",
+    "badge" =>
+      "gap-2 rounded-full border border-line bg-panel px-2.5 py-1 text-ink-2 no-underline"
+  }
+
   @row "flex flex-wrap items-center"
   @small "text-[13px] leading-[18px]"
 
@@ -55,6 +72,9 @@ defmodule LedgerUI.Components.ErrorPage do
     "OFF" => {"warning", "wifi"}
   }
   @fallback {"error", "alert"}
+
+  defp status_data(nil), do: []
+  defp status_data(data), do: Enum.map(data, fn {k, v} -> {"data-#{k}", v} end)
 
   defp blank?(slot), do: LedgerUI.Components.Modal.Support.blank?(slot)
 
@@ -86,6 +106,27 @@ defmodule LedgerUI.Components.ErrorPage do
     default: "/",
     doc: "Where the back link goes without JS (or with no history to go back to)."
 
+  attr :art, :string,
+    default: "end",
+    values: ~w(end start),
+    doc: "Side of the big code column: `start` puts it on the left (the 404/500 boards)."
+
+  attr :card_layout, :string,
+    default: "overlay",
+    values: ~w(overlay flow),
+    doc:
+      "`overlay` (default) is the decorative card laid over the code (the column is `aria-hidden`). `flow` is a card with real content: in the flow, under the code, and the column is not hidden from assistive tech."
+
+  attr :status_style, :string,
+    default: "link",
+    values: ~w(link badge),
+    doc: "`badge` draws the status as a pill (border, panel background) instead of a plain link."
+
+  attr :footer_separator, :string,
+    default: "none",
+    values: ~w(none dot slash pipe),
+    doc: "A mark between the links of the `:footer` slot."
+
   attr :timestamp, :string, default: nil
   attr :id, :string, default: "error-page"
   attr :class, :any, default: nil
@@ -94,12 +135,18 @@ defmodule LedgerUI.Components.ErrorPage do
   slot :actions
   slot :brand
   slot :card
+  slot :card_below, doc: "In the code column, after the `:card` (always in the flow)."
   slot :footer
   slot :inner_block
 
   slot :status do
     attr :href, :string
     attr :status, :string
+    attr :id, :string
+    attr :class, :any
+
+    attr :data, :map,
+      doc: "`data-*` attributes: `%{\"test\" => \"x\"}` renders `data-test=\"x\"`."
   end
 
   attr :locale, :string,
@@ -127,6 +174,10 @@ defmodule LedgerUI.Components.ErrorPage do
       |> assign(:title_t, assigns.title || title)
       |> assign(:description_t, assigns.description || description)
       |> assign(:dots, @status_dot)
+      |> assign(:status_cls, @status_style[assigns.status_style])
+      |> assign(:art_cls, @art_side[assigns.art])
+      |> assign(:card_cls, @card_layout[assigns.card_layout])
+      |> assign(:sep_cls, @separators[assigns.footer_separator])
       |> assign(:row, @row)
       |> assign(:small, @small)
       |> assign(
@@ -140,6 +191,10 @@ defmodule LedgerUI.Components.ErrorPage do
         tone_cls: [:code, :tone],
         tone_name: [:code, :tone],
         dots: [],
+        status_cls: [:status_style],
+        art_cls: [:art],
+        card_cls: [:card_layout],
+        sep_cls: [:footer_separator],
         row: [],
         small: [],
         back_cls: []
@@ -167,8 +222,10 @@ defmodule LedgerUI.Components.ErrorPage do
         <a
           :for={s <- @status}
           data-part="error-status"
-          class={[@row, @small, "gap-2 text-muted no-underline"]}
+          id={s[:id]}
+          class={[@row, @small, @status_cls, s[:class]]}
           href={s[:href]}
+          {status_data(s[:data])}
         >
           <span
             data-part="error-status-dot"
@@ -218,9 +275,14 @@ defmodule LedgerUI.Components.ErrorPage do
           {render_slot(@inner_block)}
         </div>
         <aside
-          aria-hidden="true"
+          aria-hidden={@card_layout == "overlay" && "true"}
           data-part="error-art"
-          class="relative grid min-h-80 place-items-center overflow-hidden rounded-2xl bg-tray bg-[radial-gradient(var(--lu-line-strong)_1px,transparent_1px)] bg-[size:18px_18px]"
+          class={
+            cx([
+              "relative grid min-h-80 place-items-center overflow-hidden rounded-2xl bg-tray bg-[radial-gradient(var(--lu-line-strong)_1px,transparent_1px)] bg-[size:18px_18px]",
+              @art_cls
+            ])
+          }
         >
           <span
             data-part="error-numeral"
@@ -228,8 +290,15 @@ defmodule LedgerUI.Components.ErrorPage do
           >
             {@code}
           </span>
-          <div :if={@card != []} data-part="error-card" class="absolute inset-x-6 bottom-6">
+          <div :if={@card != []} data-part="error-card" class={@card_cls}>
             {render_slot(@card)}
+          </div>
+          <div
+            :if={@card_below != []}
+            data-part="error-card-below"
+            class="relative z-10 w-full px-6 pb-6"
+          >
+            {render_slot(@card_below)}
           </div>
         </aside>
       </div>
@@ -259,7 +328,9 @@ defmodule LedgerUI.Components.ErrorPage do
           </button>
           <span :if={@timestamp} data-part="error-timestamp">{@timestamp}</span>
         </span>
-        <span data-part="error-links-footer" class={[@row, "gap-3"]}>{render_slot(@footer)}</span>
+        <span data-part="error-links-footer" class={cx([@row, "gap-3", @sep_cls])}>{render_slot(
+          @footer
+        )}</span>
       </footer>
     </main>
     """

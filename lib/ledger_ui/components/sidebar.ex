@@ -317,6 +317,18 @@ defmodule LedgerUI.Components.Sidebar do
     default: false,
     doc: "Draws the items straight in the menu, without the column that wraps a run of them."
 
+  attr :item_size, :string,
+    default: "sm",
+    values: ~w(sm md),
+    doc:
+      "Height of the menu items: `sm` is 36px, `md` is 38px. The children and the collapsed rail keep their own."
+
+  attr :active_style, :string,
+    default: "raised",
+    values: ~w(raised flat),
+    doc:
+      "The active item: `raised` is the panel with a hairline ring and a shadow; `flat` is the quiet `bg-selected` fill, no shadow and no ring. Works for the server's mark and for `active_link`."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -399,7 +411,14 @@ defmodule LedgerUI.Components.Sidebar do
     assigns =
       assigns
       |> assign(:fmt, format)
-      |> assign(:classes, root_classes(format, assigns.variant, assigns.class))
+      |> assign(
+        :classes,
+        root_classes(
+          format,
+          assigns.variant,
+          cx([assigns.class, item_look(assigns.item_size, assigns.active_style)])
+        )
+      )
       |> assign(:burger_class, burger_class())
       |> assign(:persist_attr, if(assigns.persist, do: "true", else: "false"))
       |> assign(:shortcut_attr, assigns.shortcut)
@@ -414,7 +433,7 @@ defmodule LedgerUI.Components.Sidebar do
         changed0,
         opt(assigns.format, fmt: [:format]) ++
           [
-            classes: [:fmt, :variant, :class],
+            classes: [:fmt, :variant, :class, :item_size, :active_style],
             burger_class: [],
             persist_attr: [:persist],
             shortcut_attr: [:shortcut],
@@ -554,6 +573,18 @@ defmodule LedgerUI.Components.Sidebar do
   end
 
   ## Root look
+
+  # The item height and the active look are set from the root, as descendant utilities (they have
+  # more specificity than the item's own `h-9` / `bg-panel`), so every format and the `active_link`
+  # hook share them without threading an attr through each private piece.
+  @item_sizes %{"sm" => nil, "md" => "[&_[data-lu-sb-item]]:h-[38px]"}
+  @active_styles %{
+    "raised" => nil,
+    "flat" =>
+      "[&_a[aria-current=page]]:bg-selected [&_a[aria-current=page]]:shadow-none [&_a[aria-current=page]]:ring-0"
+  }
+
+  defp item_look(size, style), do: cx([@item_sizes[size], @active_styles[style]])
 
   @root "group/side flex flex-none " <>
           "max-md:m-0 max-md:min-h-0! max-md:w-auto! max-md:flex-col max-md:rounded-none max-md:shadow-none " <>
@@ -2632,4 +2663,52 @@ defmodule LedgerUI.Components.Sidebar do
   defp style_attr(false), do: []
   defp style_attr(""), do: []
   defp style_attr(style), do: [style: style]
+
+  attr :label, :string,
+    default: nil,
+    doc:
+      "The visible text (default: \"Collapse\", translated). It leaves while the menu is collapsed."
+
+  attr :icon, :string, default: "sidebar"
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  attr :locale, :string,
+    default: nil,
+    doc:
+      "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
+
+  @doc """
+  A button with a label that collapses and expands the menu (the `data-lu-sb-toggle` the `LedgerUI.Sidebar`
+  hook listens to). Put it **inside** the menu, in the `<:sidebar_footer>` slot or among the items; outside
+  it is the hamburger of the shell (`sidebar_toggle/1`). The label hides when the menu is collapsed (the
+  accessible name stays) and `aria-pressed` follows the state.
+
+      <.sidebar id="menu" nav={@nav}>
+        <:sidebar_footer><.sidebar_collapse label="Recolher" /></:sidebar_footer>
+      </.sidebar>
+  """
+  def sidebar_collapse(assigns) do
+    assigns = I18n.texts(assigns, label: "sidebar.collapse")
+
+    ~H"""
+    <button
+      type="button"
+      data-part="sidebar-collapse"
+      data-lu-sb-toggle
+      aria-label={@label}
+      aria-pressed="false"
+      class={
+        cx([
+          "flex h-9 w-full cursor-pointer items-center gap-[11px] rounded-md border-0 bg-transparent pr-2.5 pl-2.5 text-left text-[14.5px] font-medium text-ink-2 hover:bg-hover hover:text-ink focus-visible:shadow-focus-control focus-visible:outline-none [&_svg]:size-[19px] [&_svg]:flex-none",
+          "group-data-[collapsed]/side:justify-center group-data-[collapsed]/side:gap-0 group-data-[collapsed]/side:p-0",
+          @class
+        ])
+      }
+      {@rest}
+    >
+      <.icon name={@icon} /><span data-part="sidebar-collapse-label" class={side_hidden()}>{@label}</span>
+    </button>
+    """
+  end
 end

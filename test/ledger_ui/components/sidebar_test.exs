@@ -421,4 +421,38 @@ defmodule LedgerUI.Components.SidebarTest do
       assert length(Regex.scan(~r/data-lu-hotkey=/, html)) == 2
     end
   end
+
+  test "item_size=md and active_style=flat are descendant utilities on the root" do
+    plain = render_sidebar("sections")
+    refute plain =~ "h-[38px]"
+    refute plain =~ "bg-selected"
+
+    html = render_sidebar("sections", %{})
+    assert html =~ ~s(data-lu-sb-item)
+
+    assigns = %{nav: @nav}
+
+    custom =
+      rendered_to_string(~H|<.sidebar nav={@nav} item_size="md" active_style="flat" />|)
+
+    assert custom =~ "[&amp;_[data-lu-sb-item]]:h-[38px]"
+    assert custom =~ "[&amp;_a[aria-current=page]]:bg-selected"
+    assert custom =~ "[&amp;_a[aria-current=page]]:shadow-none"
+    assert custom =~ "[&amp;_a[aria-current=page]]:ring-0"
+  end
+
+  test "sidebar_collapse is a labelled data-lu-sb-toggle button that hides its text when collapsed" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.sidebar_collapse />|)
+    assert html =~ "data-lu-sb-toggle"
+    assert html =~ ~s(aria-label="Collapse")
+    assert html =~ "group-data-[collapsed]/side:hidden"
+    assert html =~ ">Collapse</span>"
+
+    pt = rendered_to_string(~H|<.sidebar_collapse locale="pt_BR" />|)
+    assert pt =~ "Recolher"
+
+    custom = rendered_to_string(~H|<.sidebar_collapse label="Fechar" icon="x" />|)
+    assert custom =~ "Fechar"
+  end
 end

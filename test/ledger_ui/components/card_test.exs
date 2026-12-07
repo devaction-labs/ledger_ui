@@ -412,4 +412,33 @@ defmodule LedgerUI.Components.CardTest do
     refute html =~ "corpo-real"
     assert html =~ ~s(data-part="skeleton")
   end
+
+  test "frame=tray: bg-tray frame, uppercase title without a rule, body as an inner panel" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.card frame="tray" title="Open tasks">
+        <:actions>act</:actions>
+        body
+        <:footer>foot</:footer>
+      </.card>
+      """)
+
+    assert html =~ "bg-tray p-1.5"
+    assert html =~ "uppercase"
+    assert html =~ "rounded-xl border border-line bg-panel"
+    refute html =~ "border-b border-line"
+    refute html =~ "border-t border-line"
+  end
+
+  test "the default frame keeps the single surface card" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.card title="T">
+  b<:footer>f</:footer>
+</.card>|)
+    refute html =~ "bg-tray"
+    assert html =~ "border-b border-line"
+    assert html =~ "border-t border-line"
+  end
 end

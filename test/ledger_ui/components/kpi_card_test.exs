@@ -387,4 +387,32 @@ defmodule LedgerUI.Components.KpiCardTest do
       assert html =~ "kpi-skeleton"
     end
   end
+
+  test "frame=tray frames the card in bg-tray with the figure in an inner panel" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(
+        ~H|<.kpi_card label="MRR" value="10" delta="1%" compare="vs Sep" frame="tray" />|
+      )
+
+    assert html =~ "bg-tray p-1.5"
+    assert html =~ "rounded-xl border border-line bg-panel"
+    assert html =~ "uppercase"
+    refute html =~ "border-t px-4"
+
+    loading = rendered_to_string(~H|<.kpi_card loading frame="tray" />|)
+    assert loading =~ "bg-tray p-1.5"
+  end
+
+  test "frame=tray is ignored on a tinted tone, and the default frame is the plain card" do
+    assigns = %{}
+
+    dark = rendered_to_string(~H|<.kpi_card label="M" value="1" tone="dark" frame="tray" />|)
+    refute dark =~ "bg-tray"
+
+    plain = rendered_to_string(~H|<.kpi_card label="M" value="1" delta="1%" />|)
+    refute plain =~ "bg-tray"
+    assert plain =~ "border-t px-4"
+  end
 end

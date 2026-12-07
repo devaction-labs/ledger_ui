@@ -330,4 +330,30 @@ defmodule LedgerUI.Components.TableTest do
     assert html =~ "[:where(&amp;&gt;thead&gt;tr&gt;th)]:text-[length:var(--th-fs,12.5px)]"
     assert html =~ "[:where(&amp;&gt;thead&gt;tr&gt;th)]:text-muted"
   end
+
+  test "head=compact makes a dense uppercase header; the default is untouched" do
+    assigns = %{rows: [%{id: 1, n: "a"}]}
+
+    compact =
+      rendered_to_string(~H"""
+      <.table id="t" rows={@rows} head="compact" compact>
+        <:col :let={r} label="N">{r.n}</:col>
+      </.table>
+      """)
+
+    assert compact =~ "[--th-fs:11px]"
+    assert compact =~ "[--th-py:8px]"
+    assert compact =~ "th]:uppercase"
+    refute compact =~ "[--th-py:9px]"
+
+    plain =
+      rendered_to_string(~H"""
+      <.table id="t" rows={@rows} compact>
+        <:col :let={r} label="N">{r.n}</:col>
+      </.table>
+      """)
+
+    refute plain =~ "uppercase"
+    assert plain =~ "[--th-py:9px]"
+  end
 end

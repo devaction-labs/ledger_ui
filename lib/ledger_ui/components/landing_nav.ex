@@ -30,6 +30,28 @@ defmodule LedgerUI.Components.LandingNav do
       margin) and turns solid after `stuck_after` px; put it outside the hero element, or it only sticks
       while the hero is in view.
 
+  ## The float bar, dressed
+
+  `float` takes more attrs for the app-like bar (all default to the plain look):
+
+    * `links_style="pill"` - the links share one rounded track (`bg-sunken`), the active one (and the
+      section in view with `spy`) is a raised pill;
+    * `glass` - the bar is translucent with a backdrop blur instead of the solid panel;
+    * `radius` - the corner of the bar (`md`, `xl`, `2xl`, `full`); the default is `lg`. Not for `default` and `hero`,
+      which are square;
+    * a `:link` with `dot` shows a small status dot after its label (`dot` or `dot="pos"`);
+    * `<.landing_login variant="outline">` draws "Entrar" as an outline button;
+    * `<.landing_cta icon="arrow-right" icon_box>` puts the icon in an accent box at the right of the label.
+
+      <.landing_nav id="nav" variant="float" links_style="pill" glass radius="full" brand={%{name: "Nexus"}}>
+        <:link label="Recursos" href="#r" active />
+        <:link label="Status" href="#s" dot="pos" />
+        <:actions>
+          <.landing_login href="/entrar" variant="outline">Entrar</.landing_login>
+          <.landing_cta href="/cadastro" icon="arrow-right" icon_box>Começar</.landing_cta>
+        </:actions>
+      </.landing_nav>
+
   ## Theme and alignment
 
     * `theme` (`hero` only) - `"dark"` (default, as in 0.5.8: the bar is a dark scope over a dark hero),
@@ -99,6 +121,22 @@ defmodule LedgerUI.Components.LandingNav do
   # the link pills of the hero bar (the active one and the section in view are lit)
   @hero_link "rounded-full px-3.5 py-2 text-[14.5px] text-muted opacity-100 transition-colors hover:bg-hover hover:text-ink aria-[current]:bg-hover aria-[current]:text-ink"
   @spy_link "aria-[current=true]:font-semibold aria-[current=true]:opacity-100"
+  @pill_link "rounded-full px-3.5 py-1.5 text-[14px] text-muted opacity-100 transition-colors hover:text-ink aria-[current]:bg-panel aria-[current]:text-ink aria-[current]:shadow-xs"
+  @radii %{
+    "md" => "rounded-md",
+    "xl" => "rounded-xl",
+    "2xl" => "rounded-2xl",
+    "full" => "rounded-full"
+  }
+  @dots %{
+    true => "bg-accent-500",
+    "accent" => "bg-accent-500",
+    "pos" => "bg-pos",
+    "warn" => "bg-warn",
+    "neg" => "bg-neg",
+    "info" => "bg-info"
+  }
+  @glass "bg-[color-mix(in_srgb,var(--lu-bg-panel)_70%,transparent)] backdrop-blur-[14px] shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-md)]"
   @looks %{
     "default" => "gap-[22px] rounded-none border-b border-line",
     "float" => "gap-[22px] bg-panel shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-md)]",
@@ -121,6 +159,22 @@ defmodule LedgerUI.Components.LandingNav do
     default: "start",
     values: ~w(start center),
     doc: "`center` centers the links between the logo and the actions."
+
+  attr :links_style, :string,
+    default: "plain",
+    values: ~w(plain pill),
+    doc:
+      "`pill` groups the links in one rounded track and lights the active one (and the spy one) as a raised pill."
+
+  attr :glass, :boolean,
+    default: false,
+    doc: "`float` only: a translucent bar with a backdrop blur instead of the solid panel."
+
+  attr :radius, :string,
+    default: nil,
+    values: [nil, "md", "xl", "2xl", "full"],
+    doc:
+      "The corner of the bar; `nil` is the default `rounded-lg`. Ignored by the square variants (`default`, `hero`)."
 
   attr :open_on, :string, default: "hover", values: ~w(hover click)
   attr :sticky, :boolean, default: false
@@ -165,6 +219,10 @@ defmodule LedgerUI.Components.LandingNav do
 
     attr :caret, :boolean,
       doc: "Adds the ▾ after the label, for a link that has its mega menu apart."
+
+    attr :dot, :any,
+      doc:
+        "A status dot after the label: `true` (accent) or a tone (`\"pos\"`, `\"warn\"`, `\"neg\"`, `\"info\"`, `\"accent\"`)."
   end
 
   slot :logo
@@ -206,14 +264,16 @@ defmodule LedgerUI.Components.LandingNav do
         :end_slot,
         if(assigns.signed_in != [], do: assigns.signed_in, else: assigns.actions)
       )
-      |> assign(:link_cls, link_classes(assigns.spy, hero?))
+      |> assign(:link_cls, link_classes(assigns.spy, hero?, assigns.links_style))
+      |> assign(:pill?, assigns.links_style == "pill" and not hero? and not mobile?)
+      |> assign(:dots, @dots)
       |> assign(:autohide?, assigns.sticky and assigns.autohide)
       |> assign(:hook, if(hook?, do: "LedgerUI.LandingNav"))
       |> assign(
         :classes,
         cx([
-          if(hero?, do: @bar_hero, else: @bar),
-          @looks[assigns.variant],
+          bar_class(hero?, assigns.radius),
+          look(assigns.variant, assigns.glass),
           if(assigns.sticky, do: "sticky top-0 z-40", else: "relative"),
           hero? and assigns.sticky and "-mb-20",
           assigns.sticky and assigns.autohide and @autohide,
@@ -244,10 +304,12 @@ defmodule LedgerUI.Components.LandingNav do
         center?: [:align, :hero?, :mobile?],
         spy_cls: [],
         end_slot: [:signed_in, :actions],
-        link_cls: [:spy, :hero?],
+        link_cls: [:spy, :hero?, :links_style],
+        pill?: [:links_style, :hero?, :mobile?],
+        dots: [],
         autohide?: [:sticky, :autohide],
         hook: [:links, :sticky, :menu?, :spy],
-        classes: [:hero?, :variant, :sticky, :autohide, :class],
+        classes: [:hero?, :variant, :sticky, :autohide, :class, :radius, :glass],
         ham: [:mobile?, :responsive],
         panel_target: [:id],
         interactive: [:link, :actions, :signed_in]
@@ -276,37 +338,43 @@ defmodule LedgerUI.Components.LandingNav do
       </div>
       <.ln_start :if={!@hero?} logo={@logo} brand={@brand} />
       <span :if={@center?} data-part="landing-nav-spacer" class="min-w-0 flex-1"></span>
-      <%= for l <- @links do %>
-        <a
-          :if={has_target?(l.slot)}
-          data-part="landing-nav-link"
-          {LedgerUI.LinkAttrs.resolve(
-            Keyword.put(
-              target(l.slot),
-              :class,
-              cx([@link_cls, l.slot[:active] && "font-semibold opacity-100"]) |> blank_nil()
-            )
-          )}
-          aria-current={l.slot[:active] && "page"}
-        >
-          {l.slot[:label]}{l.slot[:caret] && " ▾"}
-        </a>
-        <button
-          :if={l.trigger}
-          data-part="landing-nav-button"
-          type="button"
-          data-lnav-trigger={l.i}
-          aria-expanded="false"
-          aria-controls={"#{@id}-panel-#{l.i}"}
-          aria-haspopup="true"
-          class="cursor-pointer border-0 bg-transparent p-0 text-inherit opacity-80 [font:inherit]"
-        >
-          {l.slot[:label]} ▾
-        </button>
-        <a :if={!has_target?(l.slot) and !l.trigger} href="#">
-          {l.slot[:label]}{l.slot[:caret] && " ▾"}
-        </a>
-      <% end %>
+      <.ln_links pill?={@pill?}>
+        <%= for l <- @links do %>
+          <a
+            :if={has_target?(l.slot)}
+            data-part="landing-nav-link"
+            {LedgerUI.LinkAttrs.resolve(
+              Keyword.put(
+                target(l.slot),
+                :class,
+                cx([@link_cls, l.slot[:active] && "font-semibold opacity-100"]) |> blank_nil()
+              )
+            )}
+            aria-current={l.slot[:active] && "page"}
+          >
+            {l.slot[:label]}{l.slot[:caret] && " ▾"}<span
+              :if={l.slot[:dot]}
+              data-part="landing-nav-dot"
+              class={["ml-1.5 inline-block size-1.5 rounded-full align-middle", @dots[l.slot[:dot]]]}
+            ></span>
+          </a>
+          <button
+            :if={l.trigger}
+            data-part="landing-nav-button"
+            type="button"
+            data-lnav-trigger={l.i}
+            aria-expanded="false"
+            aria-controls={"#{@id}-panel-#{l.i}"}
+            aria-haspopup="true"
+            class="cursor-pointer border-0 bg-transparent p-0 text-inherit opacity-80 [font:inherit]"
+          >
+            {l.slot[:label]} ▾
+          </button>
+          <a :if={!has_target?(l.slot) and !l.trigger} href="#">
+            {l.slot[:label]}{l.slot[:caret] && " ▾"}
+          </a>
+        <% end %>
+      </.ln_links>
       <span :if={!@mobile? and !@hero?} data-part="landing-nav-spacer" class="min-w-0 flex-1"></span>
       <div
         :if={@hero?}
@@ -372,6 +440,31 @@ defmodule LedgerUI.Components.LandingNav do
     """
   end
 
+  attr :pill?, :boolean, required: true
+  slot :inner_block, required: true
+
+  defp ln_links(%{pill?: true} = assigns) do
+    ~H"""
+    <div
+      data-part="landing-nav-links"
+      class="inline-flex items-center gap-1 rounded-full bg-sunken p-1"
+    >
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  defp ln_links(assigns), do: ~H"{render_slot(@inner_block)}"
+
+  defp bar_class(true, _radius), do: @bar_hero
+  defp bar_class(false, nil), do: @bar
+
+  defp bar_class(false, radius),
+    do: String.replace(@bar, " rounded-lg", " " <> @radii[radius])
+
+  defp look("float", true), do: "gap-[22px] " <> @glass
+  defp look(variant, _glass), do: @looks[variant]
+
   defp ln_start(assigns) do
     ~H"""
     <%= if @logo != [] do %>
@@ -382,7 +475,13 @@ defmodule LedgerUI.Components.LandingNav do
     """
   end
 
-  defp link_classes(spy?, hero?), do: cx([hero? && @hero_link, spy? && @spy_link])
+  defp link_classes(spy?, hero?, links_style),
+    do:
+      cx([
+        hero? && @hero_link,
+        (!hero? and links_style == "pill") && @pill_link,
+        spy? && @spy_link
+      ])
 
   defp blank_nil(""), do: nil
   defp blank_nil(class), do: class
@@ -465,6 +564,11 @@ defmodule LedgerUI.Components.LandingNav do
 
   ## Actions
 
+  attr :variant, :string,
+    default: "link",
+    values: ~w(link outline),
+    doc: "`outline` draws the link as a small outline button."
+
   attr :href, :string, default: "#"
   attr :navigate, :string, default: nil
   attr :patch, :string, default: nil
@@ -480,19 +584,33 @@ defmodule LedgerUI.Components.LandingNav do
       assign(
         assigns,
         :to,
-        link_attrs(assigns, Map.put(assigns.rest, :class, assigns.class), ["data-part"])
+        link_attrs(
+          assigns,
+          Map.put(assigns.rest, :class, login_class(assigns.variant, assigns.class)),
+          ["data-part"]
+        )
       )
 
-    assigns = settle(assigns, changed0, to: [:rest, :class | link_src(assigns)])
+    assigns = settle(assigns, changed0, to: [:rest, :class, :variant | link_src(assigns)])
 
     ~H"""
     <a data-part="landing-login-link" {@to}>{render_slot(@inner_block)}</a>
     """
   end
 
+  defp login_class("outline", class),
+    do: cx([LedgerUI.Components.Button.classes("neutral", "outline", "sm", "rounded"), class])
+
+  defp login_class(_, class), do: class
+
   attr :size, :string, default: "md", values: ~w(md lg)
   attr :block, :boolean, default: false
   attr :icon, :string, default: nil
+
+  attr :icon_box, :boolean,
+    default: false,
+    doc: "With `icon`: the icon sits at the right of the label in a small accent box."
+
   attr :href, :string, default: nil
   attr :navigate, :string, default: nil
   attr :patch, :string, default: nil
@@ -522,6 +640,25 @@ defmodule LedgerUI.Components.LandingNav do
   # A call of `<.button>` with a spread (`{@rest}`) is never "unchanged": it sends the whole button
   # when only the label changes. With no extra attributes (the usual case) it is called with the
   # attributes written out, one clause per kind of target (`<.button href={nil}>` would be a link).
+  defp cta(%{icon_box: true, icon: icon} = assigns) when is_binary(icon) do
+    assigns = assign(assigns, :to, target(assigns) || [])
+
+    ~H"""
+    <.button
+      color="mono"
+      variant="solid"
+      size={@btn_size}
+      shape="rounded"
+      class={["pr-1", @block && "w-full", @class]}
+      {@to}
+      {@rest}
+    >{render_slot(@inner_block)}<span
+      data-part="landing-cta-icon"
+      class="ml-1 inline-grid size-6 flex-none place-items-center rounded-md bg-accent text-accent-foreground"
+    ><.icon name={@icon} size="sm" /></span></.button>
+    """
+  end
+
   defp cta(%{rest: rest, kind: kind} = assigns) when map_size(rest) == 0 do
     case kind do
       :navigate -> cta_navigate(assigns)

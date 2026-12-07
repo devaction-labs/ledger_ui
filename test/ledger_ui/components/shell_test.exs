@@ -183,6 +183,32 @@ defmodule LedgerUI.Components.ShellTest do
              ) =~ "border-l border-line"
     end
 
+    test "float_gap, main_border, item_size and active_style" do
+      assigns = %{}
+
+      md =
+        rendered_to_string(
+          ~H|<.shell id="s" float float_gap="md"><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      assert md =~ "py-3 pr-3"
+      refute md =~ "py-2 pr-2"
+
+      full =
+        rendered_to_string(~H|<.shell id="s" main_border="full"><:sidebar>m</:sidebar>x</.shell>|)
+
+      assert full =~ ~s(class="flex min-w-0 flex-1 flex-col bg-page p-0 border border-line)
+      refute full =~ "border-l border-line"
+
+      built_in =
+        rendered_to_string(
+          ~H|<.shell id="s" nav={[%{label: "A", navigate: "/a"}]} item_size="md" active_style="flat" />|
+        )
+
+      assert built_in =~ "h-[38px]"
+      assert built_in =~ "bg-selected"
+    end
+
     test "min_height goes through a variable and keeps the caller's style" do
       assigns = %{}
 

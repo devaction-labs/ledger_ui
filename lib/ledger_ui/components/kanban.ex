@@ -19,6 +19,9 @@ defmodule LedgerUI.Components.Kanban do
   browser: the server's render is the new order. `data-list`/`data-id` are only rendered when
   `list`/`item` are given; the hook falls back to the element ids.
 
+  `drop_label` and `drop_tone` of `kanban_column/1` dress the dashed slot that shows where a dragged card lands
+  (`drop_label="Drop in Doing" drop_tone="pos"`); `radius="lg"` of `kanban_card/1` rounds the card to 12px.
+
   A column with a `limit` turns its pill and bar red (`data-wip="exceeded"`) when `count` goes over
   it. The board is `role="group"` when it has an `aria-label`. `--cols` in `style` sets the grid
   columns; without it the columns are 272px wide in a row that scrolls sideways (`fluid` shares
@@ -145,6 +148,17 @@ defmodule LedgerUI.Components.Kanban do
   attr :total, :string, default: nil
   attr :progress, :integer, default: nil
   attr :disabled, :boolean, default: false
+
+  attr :drop_label, :string,
+    default: nil,
+    doc:
+      "The text of the dashed slot that shows where a dragged card lands in this column (e.g. `\"Drop in Doing\"`); `nil` leaves the slot empty."
+
+  attr :drop_tone, :string,
+    default: nil,
+    values: [nil, "pos", "neg", "warn", "info"],
+    doc: "Colour of that slot: border, text and a light tint; `nil` is the neutral dashed box."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -194,7 +208,7 @@ defmodule LedgerUI.Components.Kanban do
       settle(assigns, changed0,
         exceeded?: [:over_limit, :limit, :count],
         classes: [:color, :disabled, :class],
-        attrs: [:rest, :list, :disabled, :active, :exceeded?],
+        attrs: [:rest, :list, :disabled, :active, :exceeded?, :drop_label, :drop_tone],
         pill: [:count_label, :count],
         show_empty?: [:empty, :count, :hint],
         bar_class: [:exceeded?]
@@ -273,6 +287,8 @@ defmodule LedgerUI.Components.Kanban do
     |> put_attr(:"data-wip", exceeded? && "exceeded")
     |> put_attr(:"data-disabled", a.disabled && "true")
     |> put_attr(:"data-phone-active", a.active && "true")
+    |> put_attr(:"data-lu-drop-label", a.drop_label)
+    |> put_attr(:"data-lu-drop-tone", a.drop_tone)
   end
 
   # ---------------------------------------------------------------------------
@@ -284,6 +300,13 @@ defmodule LedgerUI.Components.Kanban do
   attr :risk, :boolean, default: false
   attr :dense, :boolean, default: false
   attr :grip, :boolean, default: false
+
+  attr :radius, :string,
+    default: "md",
+    values: ~w(md lg),
+    doc:
+      "`md` is the default 8px corner (`rounded-lg`); `lg` is 12px (`rounded-[12px]`), as in the app's board."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -300,7 +323,7 @@ defmodule LedgerUI.Components.Kanban do
 
     assigns =
       settle(assigns, changed0,
-        classes: [:dense, :risk, :grip, :actions, :class],
+        classes: [:dense, :risk, :grip, :actions, :class, :radius],
         attrs: [:rest, :item]
       )
 
@@ -330,7 +353,8 @@ defmodule LedgerUI.Components.Kanban do
 
   defp card_classes(a) do
     cx([
-      "flex cursor-grab flex-col rounded-lg border border-line bg-panel",
+      "flex cursor-grab flex-col border border-line bg-panel",
+      if(a.radius == "lg", do: "rounded-[12px]", else: "rounded-lg"),
       if(a.dense, do: "gap-2 p-2", else: "gap-2.5 p-3"),
       if(a.risk, do: "shadow-[0_0_0_2px_var(--lu-warn)]", else: "shadow-xs"),
       (a.grip or a.actions != []) && "relative",

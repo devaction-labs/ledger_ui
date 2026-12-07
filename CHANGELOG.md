@@ -1,5 +1,23 @@
 # Changelog
 
+## Não lançado
+
+Lacunas do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML atual (nenhum muda o que já é desenhado).
+
+### Novidades
+
+- **`shell`:** `float_gap` (`sm` 8px, padrão, ou `md` 12px) para o respiro do modo `float`; `main_border` (`start`, padrão, ou `full`) para a borda completa da coluna da página; `item_size` (`sm` 36px ou `md` 38px) e `active_style` (`raised` ou `flat`) repassados ao menu embutido.
+- **`sidebar`:** `item_size` e `active_style="flat"` (o item ativo em `bg-selected`, sem sombra nem anel). Novo `sidebar_collapse/1`: botão com rótulo que recolhe o menu (`data-lu-sb-toggle`; o rótulo some recolhido).
+- **`alert`:** `layout="banner"`, faixa de largura total (sem raio, só `border-b`).
+- **`error_page`:** `art="start"` (código gigante à esquerda), `card_layout="flow"` (card com conteúdo real: no fluxo e sem `aria-hidden`), slot `:card_below`, `:status` com `id`, `class` e `data` (`data-*`), `status_style="badge"` e `footer_separator` (`dot`, `slash`, `pipe`).
+- **`landing_nav`:** `links_style="pill"`, `glass`, `radius`, `dot` por link, `landing_login variant="outline"` e `landing_cta icon_box`.
+- **`card` e `kpi_card`:** `frame="tray"` (moldura `bg-tray` com o painel interno, título em versalete e ações à direita; o `kpi_card` só com `tone="default"`).
+- **`page_header`:** `eyebrow` e `eyebrow_dot` (legenda mono com ponto de estado) e `title_size="display"` (30px). **`tabs`:** `divider={false}` tira a linha sob a lista (variantes `line` e `classic`).
+- **`table`:** `head="compact"` (cabeçalho de 11px em maiúsculas, 8px de respiro).
+- **`radio_group`, `radio_choice` e `radio`:** `cols` (grade de 1 a 6 colunas).
+- **`kanban_column`:** `drop_label` e `drop_tone` vestem o espaço tracejado de soltar (`data-lu-drop-label` e `data-lu-drop-tone`, lidos por `hooks/sortable.js`). **`kanban_card`:** `radius="lg"` (12px).
+- **`modal`:** `placement="bottom-right"` (card no canto, margem de 12px), também em `layout="page"`.
+
 ## 0.19.0 — 2026-12-04
 
 Fase SPA: o shell Aurora passa a se comportar como uma SPA (cromo que não remonta, transição entre páginas, navegação otimista, prefetch, estado de interface no navegador, reconexão silenciosa, teclado e recolher sem relayout). Ver `guides/shell-live.md`, seções 6 e 7.

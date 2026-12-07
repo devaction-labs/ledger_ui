@@ -175,4 +175,34 @@ defmodule LedgerUI.Components.KanbanTest do
     for c <- ["Lost · R$ 6", ~s(data-list="lost"), ~s(aria-label="Lost"), ">3<", "w-[52px]"],
         do: assert(html =~ c)
   end
+
+  test "drop_label and drop_tone go to the column; radius=lg rounds the card to 12px" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.kanban_column id="c" list="doing" label="Doing" drop_label="Drop in Doing" drop_tone="pos">
+        <.kanban_card id="k" radius="lg">x</.kanban_card>
+      </.kanban_column>
+      """)
+
+    assert html =~ ~s(data-lu-drop-label="Drop in Doing")
+    assert html =~ ~s(data-lu-drop-tone="pos")
+    assert html =~ "bg-panel rounded-[12px]"
+    refute html =~ "bg-panel rounded-lg"
+  end
+
+  test "without drop_label/radius the HTML has no new attributes and the card is rounded-lg" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.kanban_column id="c" label="Doing">
+        <.kanban_card id="k">x</.kanban_card>
+      </.kanban_column>
+      """)
+
+    refute html =~ "data-lu-drop"
+    assert html =~ "rounded-lg"
+  end
 end

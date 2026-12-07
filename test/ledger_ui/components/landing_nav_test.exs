@@ -243,4 +243,52 @@ defmodule LedgerUI.Components.LandingNavTest do
     assert compact =~ "min-h-0 gap-1.5 rounded-xl bg-panel p-2.5"
     refute compact =~ "<a"
   end
+
+  test "float bar dressed: pill links, glass, radius, dot, outline login and boxed CTA icon" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.landing_nav id="n" variant="float" links_style="pill" glass radius="full">
+        <:link label="A" href="/a" active />
+        <:link label="B" href="/b" dot="pos" />
+        <:actions>
+          <.landing_login variant="outline">Entrar</.landing_login>
+          <.landing_cta href="/s" icon="arrow-right" icon_box>Go</.landing_cta>
+        </:actions>
+      </.landing_nav>
+      """)
+
+    assert html =~ ~s(data-part="landing-nav-links")
+    assert html =~ "rounded-full bg-sunken p-1"
+    assert html =~ "aria-[current]:bg-panel"
+    assert html =~ "backdrop-blur-[14px]"
+    assert html =~ "rounded-full"
+    refute html =~ "rounded-lg px-5"
+    assert html =~ ~s(data-part="landing-nav-dot")
+    assert html =~ "bg-pos"
+    assert html =~ ~s(data-part="landing-login-link")
+    assert html =~ "border"
+    assert html =~ ~s(data-part="landing-cta-icon")
+    assert html =~ "bg-accent text-accent-foreground"
+  end
+
+  test "the default float bar has no track, no glass and keeps the rounded-lg corner" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.landing_nav id="n" variant="float">
+        <:link label="A" href="/a" /><:actions>
+          <.landing_login>Entrar</.landing_login>
+        </:actions>
+      </.landing_nav>
+      """)
+
+    refute html =~ "landing-nav-links"
+    refute html =~ "backdrop-blur"
+    refute html =~ "landing-nav-dot"
+    assert html =~ "rounded-lg"
+    assert html =~ "bg-panel shadow-[0_0_0_1px"
+  end
 end

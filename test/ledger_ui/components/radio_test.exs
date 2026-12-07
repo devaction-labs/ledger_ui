@@ -210,4 +210,22 @@ defmodule LedgerUI.Components.RadioTest do
     assert html =~ ~s(<label data-part="choice")
     refute html =~ "choice-trailing"
   end
+
+  test "cols makes a grid of choices; the default stays a column" do
+    assigns = %{opts: [{"A", "a"}, {"B", "b"}]}
+
+    grid =
+      rendered_to_string(~H|<.radio_group name="g" variant="card" cols={2} options={@opts} />|)
+
+    assert grid =~ "grid gap-2.5 grid-cols-2"
+
+    plain = rendered_to_string(~H|<.radio_group name="g" variant="card" options={@opts} />|)
+    assert plain =~ "flex flex-col gap-2.5"
+    refute plain =~ "grid-cols"
+
+    given =
+      rendered_to_string(~H|<.radio_group name="g" cols={3} class="flex" options={@opts} />|)
+
+    refute given =~ "grid-cols"
+  end
 end

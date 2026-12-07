@@ -6,7 +6,7 @@ Lacunas do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML 
 
 ### Novidades
 
-- **`shell`:** `float_gap` (`sm` 8px, padrão, ou `md` 12px) para o respiro do modo `float`; `main_border` (`start`, padrão, ou `full`) para a borda completa da coluna da página; `item_size` (`sm` 36px ou `md` 38px) e `active_style` (`raised` ou `flat`) repassados ao menu embutido.
+- **`shell`:** `fill="parent"` (com `full`, preenche a coluna do pai em vez da tela, para uma faixa acima do shell), `float_gap` (`sm` 8px, padrão, ou `md` 12px) para o respiro do modo `float`; `main_border` (`start`, padrão, ou `full`) para a borda completa da coluna da página; `item_size` (`sm` 36px ou `md` 38px) e `active_style` (`raised` ou `flat`) repassados ao menu embutido.
 - **`sidebar`:** `item_size` e `active_style="flat"` (o item ativo em `bg-selected`, sem sombra nem anel). Novo `sidebar_collapse/1`: botão com rótulo que recolhe o menu (`data-lu-sb-toggle`; o rótulo some recolhido).
 - **`alert`:** `layout="banner"`, faixa de largura total (sem raio, só `border-b`).
 - **`error_page`:** `art="start"` (código gigante à esquerda), `card_layout="flow"` (card com conteúdo real: no fluxo e sem `aria-hidden`), slot `:card_below`, `:status` com `id`, `class` e `data` (`data-*`), `status_style="badge"` (pílula suave no tom do `status`: `ok`, `warning`, `down`) e `footer_separator` (`dot`, `slash`, `pipe`). Novo `layout="split"`: coluna de texto com a legenda `código · rótulo`, o código sólido grande sobre o título e o `:card` e o `:card_below` numa coluna de 420px à direita; cabeçalho e rodapé (mono, sem dois-pontos no ID) como nos boards 404/500.

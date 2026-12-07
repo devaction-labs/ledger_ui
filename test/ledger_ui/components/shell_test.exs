@@ -183,6 +183,23 @@ defmodule LedgerUI.Components.ShellTest do
              ) =~ "border-l border-line"
     end
 
+    test "fill=parent fills the parent column instead of the viewport" do
+      assigns = %{}
+
+      screen =
+        rendered_to_string(~H|<.shell id="s" full nav={[%{label: "A", navigate: "/a"}]} />|)
+
+      parent =
+        rendered_to_string(
+          ~H|<.shell id="s" full fill="parent" nav={[%{label: "A", navigate: "/a"}]} />|
+        )
+
+      assert screen =~ "min-h-screen"
+      refute screen =~ "min-h-0 flex-1"
+      assert parent =~ "min-h-0 flex-1"
+      refute parent =~ "min-h-screen"
+    end
+
     test "collapsed_style=rail reaches the built-in menu" do
       assigns = %{}
 

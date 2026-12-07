@@ -311,6 +311,12 @@ defmodule LedgerUI.Components.Shell do
     doc:
       "The collapsed built-in menu: `default` or `rail` (68px, brand with no box, 40px items, counts as dots, group titles as lines; see `sidebar/1`)."
 
+  attr :fill, :string,
+    default: "screen",
+    values: ~w(screen parent),
+    doc:
+      "How `full` takes its height: `screen` is the viewport (`min-h-screen`); `parent` fills what its parent flex column leaves (`min-h-0 flex-1`), for a page with a banner above the shell."
+
   attr :min_height, :string,
     default: nil,
     doc:
@@ -570,7 +576,7 @@ defmodule LedgerUI.Components.Shell do
         cx([
           # `overflow-clip`, never `hidden`: the focus a page drawer takes must not scroll the app
           "group/shell flex overflow-clip bg-shell",
-          min_height_class(full?, assigns.min_height),
+          min_height_class(full?, assigns.min_height, assigns.fill),
           assigns.tab_bar != [] && "max-md:pb-16",
           !full? &&
             "rounded-2xl border border-line shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-700)_25%,transparent)] dark:shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-300)_25%,transparent)]",
@@ -612,6 +618,7 @@ defmodule LedgerUI.Components.Shell do
         open: [:sidebar_open, :layout],
         classes: [
           :min_height,
+          :fill,
           :full,
           :tab_bar,
           :float,
@@ -926,9 +933,10 @@ defmodule LedgerUI.Components.Shell do
   defp side_widths("minimal"), do: {60, 60}
   defp side_widths(_), do: {248, 60}
 
-  defp min_height_class(_full, h) when is_binary(h), do: "min-h-(--lu-shell-min)"
-  defp min_height_class(true, _), do: "min-h-screen"
-  defp min_height_class(false, _), do: "min-h-[520px]"
+  defp min_height_class(_full, h, _fill) when is_binary(h), do: "min-h-(--lu-shell-min)"
+  defp min_height_class(true, _, "parent"), do: "min-h-0 flex-1"
+  defp min_height_class(true, _, _), do: "min-h-screen"
+  defp min_height_class(false, _, _), do: "min-h-[520px]"
 
   # `min_height` goes through a variable; the caller's own `style` is kept
   defp shell_style(%{min_height: nil, rest: rest}), do: rest[:style]

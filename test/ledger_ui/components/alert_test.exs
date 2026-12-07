@@ -5,6 +5,26 @@ defmodule LedgerUI.Components.AlertTest do
   import LedgerUI.Components.Alert
   import LedgerUI.Components.Icon
 
+  test "layout banner is a full-width strip with only a bottom border" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H|<.alert layout="banner" color="warning" variant="soft">x</.alert>|)
+
+    assert html =~ "w-full"
+    assert html =~ "rounded-none"
+    assert html =~ "border-b"
+    refute html =~ "rounded-lg"
+  end
+
+  test "the default layout keeps the boxed look" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.alert>x</.alert>|)
+    assert html =~ "rounded-lg"
+    assert html =~ "px-3.5 py-3"
+    refute html =~ "rounded-none"
+  end
+
   test "colour, variant, shape and accent become utilities" do
     assigns = %{}
 

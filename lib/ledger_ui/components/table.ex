@@ -260,10 +260,10 @@ defmodule LedgerUI.Components.Table do
   # rows and the header checkbox are made of), the sort (the header reads it straight from the
   # assigns), the density, the classes and the labels of the shell, the foot. A call that changed
   # only these leaves `ctx`, `cols`, `cells`... as they were.
-  @struct_ignore ~w(on_viewport_top on_viewport_bottom rows selected all_selected empty sort_by sort_dir on_sort sort_patch compact class wrapper_class variant rounded bleed container scroll_label sort_label select_all_label expand_label headless foot hoverable borderless peek peek_label wrapper rest)a
+  @struct_ignore ~w(on_viewport_top on_viewport_bottom rows selected all_selected empty sort_by sort_dir on_sort sort_patch compact head class wrapper_class variant rounded bleed container scroll_label sort_label select_all_label expand_label headless foot hoverable borderless peek peek_label wrapper rest)a
   # `shell` (the table's classes) is the one that reads the density, the variant, the classes...
   @shell_ignore @struct_ignore --
-                  ~w(compact class wrapper_class variant rounded bleed container on_viewport_top on_viewport_bottom)a
+                  ~w(compact head class wrapper_class variant rounded bleed container on_viewport_top on_viewport_bottom)a
   # the entries and the header checkbox are made of the rows and the selection
   @entries_ignore @struct_ignore -- ~w(rows selected all_selected)a
 
@@ -334,6 +334,7 @@ defmodule LedgerUI.Components.Table do
                 ],
                 " "
               )
+  @head_compact "[--th-fs:11px] [--th-py:8px] [&>thead>tr>th]:uppercase [&>thead>tr>th]:tracking-[.06em]"
   @lean_last "[&>tbody>tr:last-child>td]:[border-bottom:0_none]"
   # `row_groups`: every row is the `:last-child` of its own <tbody>, so only the last group drops it
   @group_last "[&>tbody:last-of-type>tr:last-child>td]:[border-bottom:0_none]"
@@ -421,6 +422,13 @@ defmodule LedgerUI.Components.Table do
 
   attr :hoverable, :boolean, default: nil
   attr :compact, :boolean, default: false
+
+  attr :head, :string,
+    default: "default",
+    values: ~w(default compact),
+    doc:
+      "`compact` is the dense header of the app tables: 11px uppercase labels with letter spacing and 8px of vertical padding (it wins over `compact`'s header padding)."
+
   attr :headless, :boolean, default: false
   attr :sticky_header, :boolean, default: false
   attr :borderless, :boolean, default: false
@@ -1900,7 +1908,9 @@ defmodule LedgerUI.Components.Table do
       hover? && "[&_tbody_tr:hover]:[--h:var(--lu-bg-hover)]",
       @rounded[a.rounded],
       Map.get(a, :bleed) && @bleed_edges,
-      a.compact && "[--tpx:12px] [--th-py:9px]",
+      a.compact && "[--tpx:12px]",
+      a.compact && Map.get(a, :head) != "compact" && "[--th-py:9px]",
+      Map.get(a, :head) == "compact" && @head_compact,
       a.compact && a.variant not in ["data", "data-grid"] && "[--td-py:8px]",
       a.class
     ])

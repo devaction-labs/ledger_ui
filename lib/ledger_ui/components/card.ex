@@ -41,6 +41,14 @@ defmodule LedgerUI.Components.Card do
         <.table id="orders" rows={@orders}>...</.table>
       </.card>
 
+  `frame="tray"` is the framed card of the app (a `bg-tray` frame, the header on it with a small
+  uppercase title and the actions at the right, the body as an inner panel):
+
+      <.card frame="tray" title="Open tasks">
+        <:actions><.button size="xs" variant="ghost">All</.button></:actions>
+        ...
+      </.card>
+
   `navigate`, `patch` or `href` make the whole card a link (a surface), a row that ends in an arrow.
   `size` (`xs`/`sm`/`lg`) and `padded={false}` act on the plain surfaces (`padded` is a no-op on the
   default card, which has no tray to drop: use `body_padded={false}` for an edge-to-edge body);
@@ -154,6 +162,15 @@ defmodule LedgerUI.Components.Card do
 
   attr :gradient, :string, default: "purple-indigo", values: [nil | Map.keys(@gradients)]
   attr :shape, :string, default: "rounded", values: ~w(rounded xl)
+
+  attr :frame, :string,
+    default: "none",
+    values: ~w(none tray),
+    doc:
+      "`tray` is the framed look of the app: a `bg-tray` frame with the header on it (small uppercase " <>
+        "title, `actions` at the right, no rule under it) and the body as an inner panel. " <>
+        "Only the default card (not `canvas`'s bare parts, not `body`, not a link or a plain surface variant)."
+
   attr :padded, :boolean, default: true
 
   attr :loading, :boolean,
@@ -382,7 +399,18 @@ defmodule LedgerUI.Components.Card do
         link?: [:navigate, :patch, :href],
         link_attrs: [:rest, :navigate, :patch, :href],
         tray_variant: [:variant],
-        cls: [:variant, :navigate, :patch, :href, :color, :gradient, :shape, :padded, :size],
+        cls: [
+          :variant,
+          :navigate,
+          :patch,
+          :href,
+          :color,
+          :gradient,
+          :shape,
+          :padded,
+          :size,
+          :frame
+        ],
         header?: [:text, :title, :actions],
         raw?: [:canvas, :header?]
       )
@@ -413,12 +441,9 @@ defmodule LedgerUI.Components.Card do
       <header
         :if={@header?}
         data-part="card-header"
-        class={[
-          "flex min-h-12 items-center gap-2.5 px-4 py-3",
-          !@raw? && "border-b border-line"
-        ]}
+        class={header_classes(@frame, @raw?)}
       >
-        <h3 data-part="card-heading" class={heading_classes("base")}>
+        <h3 data-part="card-heading" class={heading_classes(heading_size(@frame))}>
           <span :for={t <- @title} data-part="card-title" class={t[:class]}>{render_slot(t)}</span>{@text}{render_slot(
             @title_extra
           )}
@@ -431,7 +456,7 @@ defmodule LedgerUI.Components.Card do
         :if={!@raw?}
         data-part="card-body"
         class={[
-          "relative min-w-0 flex-1 bg-panel in-data-[surface=nest]:bg-raised",
+          body_classes(@frame),
           if(@body_padded, do: "p-4", else: "p-0"),
           @body_class
         ]}
@@ -448,7 +473,7 @@ defmodule LedgerUI.Components.Card do
       <footer
         :if={@footer != []}
         data-part="card-footer"
-        class="flex items-center gap-2 border-t border-line px-4 py-3 text-[13px] text-muted"
+        class={footer_classes(@frame)}
       >
         {render_slot(@footer)}
       </footer>
@@ -549,6 +574,33 @@ defmodule LedgerUI.Components.Card do
 
   defp surface?(variant), do: variant in @surface_variants
 
+  defp header_classes("tray", _raw?), do: "flex min-h-8 items-center gap-2.5 px-3 pt-1 pb-2"
+
+  defp header_classes(_, raw?),
+    do: ["flex min-h-12 items-center gap-2.5 px-4 py-3", !raw? && "border-b border-line"]
+
+  defp body_classes("tray"),
+    do:
+      "relative min-w-0 flex-1 overflow-hidden rounded-xl border border-line bg-panel shadow-xs in-data-[surface=nest]:bg-raised"
+
+  defp body_classes(_), do: "relative min-w-0 flex-1 bg-panel in-data-[surface=nest]:bg-raised"
+
+  defp footer_classes("tray"),
+    do: "flex items-center gap-2 px-3 pt-2 pb-1 text-[13px] text-muted"
+
+  defp footer_classes(_),
+    do: "flex items-center gap-2 border-t border-line px-4 py-3 text-[13px] text-muted"
+
+  defp heading_size("tray"), do: "tray"
+  defp heading_size(_), do: "base"
+
+  defp tray_classes(%{frame: "tray"} = a) do
+    [
+      "flex min-w-0 flex-col overflow-hidden border border-line bg-tray p-1.5 in-data-[surface=nest]:rounded-2xl",
+      if(a.shape == "xl", do: "rounded-xl", else: "rounded-[18px]")
+    ]
+  end
+
   defp tray_classes(a) do
     [
       "flex min-w-0 flex-col overflow-hidden border border-line bg-panel shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl",
@@ -575,6 +627,10 @@ defmodule LedgerUI.Components.Card do
 
   defp heading_classes("base"),
     do: "m-0 inline-flex items-center gap-2 font-display text-sm leading-5 font-semibold text-ink"
+
+  defp heading_classes("tray"),
+    do:
+      "m-0 inline-flex items-center gap-2 text-[11px] leading-4 font-semibold tracking-[.08em] text-muted uppercase"
 
   defp heading_classes("lg"),
     do:

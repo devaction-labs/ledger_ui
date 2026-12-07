@@ -216,6 +216,7 @@ defmodule LedgerUI.I18n.En do
     "shell.sections" => "Sections",
     "shell.collapse_menu" => "Collapse menu",
     "shell.monochrome" => "Monochrome mode",
+    "sidebar.collapse" => "Collapse",
     "sidebar.views" => "Views",
     "sidebar.try" => "Try",
     "labels.signature" => %{

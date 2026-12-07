@@ -12,6 +12,10 @@ defmodule LedgerUI.Components.Alert do
 
       <.alert id="saved" color="success" dismissible on_dismiss="hide_notice">Changes saved.</.alert>
 
+  `layout="banner"` makes it a full-width strip (no radius, `border-b` only):
+
+      <.alert layout="banner" color="warning" variant="soft">Maintenance tonight at 22:00.</.alert>
+
   `loop` plays the canvas loop of the alert entering (`mo-alin`, CSS only).
 
   `title` is the bold line and `description` the line under it; any other content goes in the
@@ -57,6 +61,12 @@ defmodule LedgerUI.Components.Alert do
   attr :variant, :string, default: "canvas", values: [nil | @variants]
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
 
+  attr :layout, :string,
+    default: "box",
+    values: ~w(box banner),
+    doc:
+      "`banner` is a full-width strip: no radius, only a bottom border (`shape` is ignored). Put it at the top of a page or a card."
+
   attr :accent, :any,
     default: nil,
     values: [nil, "", true, "top", "left", "right"],
@@ -98,7 +108,6 @@ defmodule LedgerUI.Components.Alert do
 
     # `title` is a global HTML attribute, so it arrives in `rest`: here it is the bold line
     {title, rest} = Map.pop(assigns.rest, :title)
-    pill? = assigns.shape == "pill"
 
     assigns =
       assigns
@@ -107,11 +116,8 @@ defmodule LedgerUI.Components.Alert do
       |> assign(
         :classes,
         cx([
-          "flex gap-3 border text-sm leading-5 [&_b]:font-semibold",
-          if(pill?,
-            do: "items-center rounded-full px-[18px] py-2.5",
-            else: "items-start rounded-lg px-3.5 py-3"
-          ),
+          "flex gap-3 text-sm leading-5 [&_b]:font-semibold",
+          shape_cls(assigns.layout, assigns.shape),
           assigns.color && LedgerUI.Color.vars(assigns.color),
           assigns.variant && @variant_cls[assigns.variant],
           !assigns.variant && "border-transparent",
@@ -131,7 +137,7 @@ defmodule LedgerUI.Components.Alert do
       settle(assigns, changed0,
         rest: [],
         title_text: [:rest],
-        classes: [:shape, :color, :variant, :accent, :loop],
+        classes: [:layout, :shape, :color, :variant, :accent, :loop],
         quiet?: [:variant],
         attrs: [:rest],
         close_cls: [],
@@ -182,6 +188,12 @@ defmodule LedgerUI.Components.Alert do
     </div>
     """
   end
+
+  defp shape_cls("banner", _),
+    do: "w-full items-center rounded-none border-x-0 border-t-0 border-b px-6 py-3"
+
+  defp shape_cls(_, "pill"), do: "items-center rounded-full border px-[18px] py-2.5"
+  defp shape_cls(_, _), do: "items-start rounded-lg border px-3.5 py-3"
 
   defp assign_body(%{title_text: title, description: description} = assigns)
        when not is_nil(title) or not is_nil(description) do

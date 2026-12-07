@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.19.0"}]
+  [{:ledger_ui, "~> 0.20.0"}]
 end
 ```
 
@@ -2443,6 +2443,12 @@ Aurora layout (`layout="aurora"`): rail, panel and an optional aside column on t
 
 ```heex
 <.right_sidebar_toggle target="target" />
+```
+
+`<.sidebar_collapse>` — A button with a label that collapses and expands the menu (the `data-lu-sb-toggle` the `LedgerUI.Sidebar` hook listens to).
+
+```heex
+<.sidebar_collapse />
 ```
 
 `<.sidebar_min_divider>` — The line between the lists of the minimized panel.

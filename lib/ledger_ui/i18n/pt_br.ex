@@ -216,6 +216,7 @@ defmodule LedgerUI.I18n.PtBR do
     "shell.sections" => "Seções",
     "shell.collapse_menu" => "Recolher menu",
     "shell.monochrome" => "Modo monocromático",
+    "sidebar.collapse" => "Recolher",
     "sidebar.views" => "Visões",
     "sidebar.try" => "Experimente",
     "labels.signature" => %{

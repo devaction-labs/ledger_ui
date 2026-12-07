@@ -190,4 +190,22 @@ defmodule LedgerUI.Components.TabsTest do
     assert html =~ ~s(href="/p")
     refute html =~ ~s(role="tab")
   end
+
+  test "divider={false} drops the rule under a line tab list; the default keeps it" do
+    assigns = %{}
+
+    with_rule =
+      rendered_to_string(~H|<.tabs id="a">
+  <:tab name="x">X</:tab>
+</.tabs>|)
+
+    without =
+      rendered_to_string(~H|<.tabs id="b" divider={false}>
+  <:tab name="x">X</:tab>
+</.tabs>|)
+
+    assert with_rule =~ "border-b border-line"
+    refute without =~ ~s(gap-[22px] border-b)
+    assert without =~ "gap-[22px]"
+  end
 end

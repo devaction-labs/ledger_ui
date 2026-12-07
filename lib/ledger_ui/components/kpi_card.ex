@@ -113,6 +113,11 @@ defmodule LedgerUI.Components.KpiCard do
     "positive" => "bg-inverse text-on-inverse"
   }
   @body "relative flex min-w-0 flex-1 flex-col gap-2.5 overflow-hidden px-4 py-4"
+  @card_tray "flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-[18px] border border-line bg-tray p-1.5"
+  @body_tray "relative flex min-w-0 flex-1 flex-col gap-2.5 overflow-hidden rounded-xl border border-line bg-panel px-4 py-4 shadow-xs"
+  @footer_tray "flex flex-wrap items-center gap-2 px-2.5 pt-1 pb-1.5 text-[13px] text-muted"
+  @footer_tray_stack "flex flex-col items-start gap-2 px-2.5 pt-1 pb-1.5 text-[13px] text-muted"
+  @label_tray "flex items-center gap-2 text-[11px] leading-4 font-semibold tracking-[.08em] uppercase"
   @footer "flex flex-wrap items-center gap-2 border-t px-4 py-3 text-[13px]"
   @footer_stack "flex flex-col items-start gap-2 border-t px-4 py-3 text-[13px]"
   @value_tones %{nil => nil, "warning" => "text-warn", "error" => "text-neg"}
@@ -210,6 +215,12 @@ defmodule LedgerUI.Components.KpiCard do
   attr :variant, :string, default: "canvas", values: ~w(canvas badge)
   attr :layout, :string, default: "inline", values: ~w(stack inline)
 
+  attr :frame, :string,
+    default: "none",
+    values: ~w(none tray),
+    doc:
+      "`tray` is the framed look of the app (same as `card`'s `frame`): a `bg-tray` frame, the figure in an inner panel, the footer on the frame without a rule, and a small uppercase label. Only with `tone=\"default\"`."
+
   attr :count, :integer,
     default: nil,
     doc: "`badge` variant: the figure counts up to this number, in CSS."
@@ -279,8 +290,14 @@ defmodule LedgerUI.Components.KpiCard do
   def kpi_card(%{loading: true} = assigns) do
     assigns = I18n.texts(assigns, live_label: "kpi_card.live")
 
+    tray? = assigns.frame == "tray" and assigns.tone == "default"
+
     assigns =
-      assign(assigns, card: cx([@card_base, @card_tone[assigns.tone]]), body: @body, skel: @skel)
+      assign(assigns,
+        card: if(tray?, do: @card_tray, else: cx([@card_base, @card_tone[assigns.tone]])),
+        body: if(tray?, do: @body_tray, else: @body),
+        skel: @skel
+      )
 
     ~H"""
     <section
@@ -304,28 +321,29 @@ defmodule LedgerUI.Components.KpiCard do
     dtone = assigns.delta_tone || default_tone(assigns.trend)
     ui = assigns.tone
     tinted? = ui != "default"
+    tray? = assigns.frame == "tray" and not tinted?
     badge? = assigns.variant == "badge"
     icon? = assigns.icon != []
     inline? = icon? and assigns.layout == "inline"
 
     assigns =
       assigns
-      |> assign(:classes, cx([@card_base, @card_tone[ui], assigns.class]))
+      |> assign(
+        :classes,
+        if(tray?,
+          do: cx([@card_tray, assigns.class]),
+          else: cx([@card_base, @card_tone[ui], assigns.class])
+        )
+      )
       |> assign(:dtone, dtone)
       |> assign(:badge?, badge?)
       |> assign(:inline?, inline?)
-      |> assign(:body, @body)
-      |> assign(
-        :footer_class,
-        cx([
-          if(assigns.footer_layout == "stack", do: @footer_stack, else: @footer),
-          @footer_tone[ui]
-        ])
-      )
+      |> assign(:body, if(tray?, do: @body_tray, else: @body))
+      |> assign(:footer_class, footer_class(assigns.footer_layout, tray?, ui))
       |> assign(:stack?, assigns.footer_layout == "stack")
       |> assign(:tone_class, @value_tones[assigns.value_tone])
       |> assign(:dot?, assigns.spark_variant != "corner")
-      |> assign(:label_class, cx([@label, @label_tone[ui]]))
+      |> assign(:label_class, cx([if(tray?, do: @label_tray, else: @label), @label_tone[ui]]))
       |> assign(
         :arr_class,
         cx([
@@ -374,16 +392,16 @@ defmodule LedgerUI.Components.KpiCard do
     # A new value, label or slot must not send the classes again.
     assigns =
       settle(assigns, changed0,
-        classes: [:class, :tone],
+        classes: [:class, :tone, :frame],
         dtone: [:delta_tone, :trend],
         badge?: [:variant],
         inline?: [:icon, :layout],
-        body: [],
-        footer_class: [:footer_layout, :tone],
+        body: [:frame, :tone],
+        footer_class: [:footer_layout, :tone, :frame],
         stack?: [:footer_layout],
         tone_class: [:value_tone],
         dot?: [:spark_variant],
-        label_class: [:tone],
+        label_class: [:tone, :frame],
         arr_class: [:dtone, :tone],
         glyph: [:trend],
         arrow_icon: [:trend],
@@ -590,6 +608,16 @@ defmodule LedgerUI.Components.KpiCard do
       </div>
     </section>
     """
+  end
+
+  defp footer_class(layout, true, _ui),
+    do: if(layout == "stack", do: @footer_tray_stack, else: @footer_tray)
+
+  defp footer_class(layout, false, ui) do
+    cx([
+      if(layout == "stack", do: @footer_stack, else: @footer),
+      @footer_tone[ui]
+    ])
   end
 
   # The big number with its prefix, unit and arrow.

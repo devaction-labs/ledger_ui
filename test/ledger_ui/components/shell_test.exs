@@ -183,6 +183,17 @@ defmodule LedgerUI.Components.ShellTest do
              ) =~ "border-l border-line"
     end
 
+    test "collapsed_style=rail reaches the built-in menu" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.shell id="s" nav={[%{label: "A", navigate: "/a"}]} collapsed_style="rail" />|
+        )
+
+      assert html =~ "--lu-rail-collapsed: 68px"
+    end
+
     test "float_gap, main_border, item_size and active_style" do
       assigns = %{}
 

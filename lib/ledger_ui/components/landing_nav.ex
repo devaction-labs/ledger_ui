@@ -38,7 +38,7 @@ defmodule LedgerUI.Components.LandingNav do
       section in view with `spy`) is a raised pill; `"tray"` draws the track as a bordered `bg-tray` box
       with 9px items;
     * `glass` - the bar is translucent with a backdrop blur instead of the solid panel;
-    * `radius` - the corner of the bar (`md`, `xl`, `2xl`, `full`); the default is `lg`. Not for `default` and `hero`,
+    * `radius` - the corner of the bar (`md`, `xl`, `2xl`, `card` = 18px, `full`); the default is `lg`. Not for `default` and `hero`,
       which are square;
     * a `:link` with `dot` shows a small status dot after its label (`dot` or `dot="pos"`);
     * `<.landing_login variant="outline">` draws "Entrar" as an outline button;
@@ -128,6 +128,7 @@ defmodule LedgerUI.Components.LandingNav do
     "md" => "rounded-md",
     "xl" => "rounded-xl",
     "2xl" => "rounded-2xl",
+    "card" => "rounded-[18px]",
     "full" => "rounded-full"
   }
   @dots %{
@@ -174,9 +175,9 @@ defmodule LedgerUI.Components.LandingNav do
 
   attr :radius, :string,
     default: nil,
-    values: [nil, "md", "xl", "2xl", "full"],
+    values: [nil, "md", "xl", "2xl", "card", "full"],
     doc:
-      "The corner of the bar; `nil` is the default `rounded-lg`. Ignored by the square variants (`default`, `hero`)."
+      "The corner of the bar (`card` is 18px); `nil` is the default `rounded-lg`. Ignored by the square variants (`default`, `hero`)."
 
   attr :open_on, :string, default: "hover", values: ~w(hover click)
   attr :sticky, :boolean, default: false
@@ -664,7 +665,7 @@ defmodule LedgerUI.Components.LandingNav do
       variant="solid"
       size={@btn_size}
       shape="rounded"
-      class={["pr-1 opacity-100", @block && "w-full", @class]}
+      class={["pr-1 font-semibold opacity-100", @block && "w-full", @class]}
       {@to}
       {@rest}
     >{render_slot(@inner_block)}<span

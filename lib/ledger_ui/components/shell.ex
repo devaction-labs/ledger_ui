@@ -305,6 +305,12 @@ defmodule LedgerUI.Components.Shell do
     doc:
       "The active item of the built-in menu: `raised` (panel, ring, shadow) or `flat` (`bg-selected`, no shadow, no ring)."
 
+  attr :collapsed_style, :string,
+    default: "default",
+    values: ~w(default rail),
+    doc:
+      "The collapsed built-in menu: `default` or `rail` (68px, brand with no box, 40px items, counts as dots, group titles as lines; see `sidebar/1`)."
+
   attr :min_height, :string,
     default: nil,
     doc:
@@ -674,6 +680,7 @@ defmodule LedgerUI.Components.Shell do
           flat={@flat}
           item_size={@item_size}
           active_style={@active_style}
+          collapsed_style={@collapsed_style}
         >
           <:brand_mark :if={@brand_mark != []}>{render_slot(@brand_mark)}</:brand_mark>
           <:mobile_drawer :if={@mobile_drawer != []}>{render_slot(@mobile_drawer)}</:mobile_drawer>

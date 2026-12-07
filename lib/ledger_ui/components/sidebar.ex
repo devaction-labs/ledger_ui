@@ -329,6 +329,12 @@ defmodule LedgerUI.Components.Sidebar do
     doc:
       "The active item: `raised` is the panel with a hairline ring and a shadow; `flat` is the quiet `bg-selected` fill, no shadow and no ring. Works for the server's mark and for `active_link`."
 
+  attr :collapsed_style, :string,
+    default: "default",
+    values: ~w(default rail),
+    doc:
+      "The collapsed menu: `default` keeps the boxed brand and the wide items; `rail` is the slim rail of the DevAction board: 68px wide (unless `collapsed_width`), brand with no box, 40px square items, each count as a 7px accent dot at the corner of its item, each group title as a short line, and the `sidebar_collapse` button as a 40px square."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -416,13 +422,23 @@ defmodule LedgerUI.Components.Sidebar do
         root_classes(
           format,
           assigns.variant,
-          cx([assigns.class, item_look(assigns.item_size, assigns.active_style)])
+          cx([
+            assigns.class,
+            item_look(assigns.item_size, assigns.active_style),
+            collapsed_look(assigns.collapsed_style)
+          ])
         )
       )
       |> assign(:burger_class, burger_class())
       |> assign(:persist_attr, if(assigns.persist, do: "true", else: "false"))
       |> assign(:shortcut_attr, assigns.shortcut)
-      |> assign(:style_attrs, style_attrs(assigns.collapsed_width, assigns.rest[:style]))
+      |> assign(
+        :style_attrs,
+        style_attrs(
+          assigns.collapsed_width || (assigns.collapsed_style == "rail" && 68),
+          assigns.rest[:style]
+        )
+      )
       |> assign(:peek_delay_attr, assigns.peek && assigns.peek_delay)
 
     # `fmt` reads the `:shell` config when `format` is not given: it is derived from `format` only
@@ -433,11 +449,11 @@ defmodule LedgerUI.Components.Sidebar do
         changed0,
         opt(assigns.format, fmt: [:format]) ++
           [
-            classes: [:fmt, :variant, :class, :item_size, :active_style],
+            classes: [:fmt, :variant, :class, :item_size, :active_style, :collapsed_style],
             burger_class: [],
             persist_attr: [:persist],
             shortcut_attr: [:shortcut],
-            style_attrs: [:collapsed_width, :rest],
+            style_attrs: [:collapsed_width, :collapsed_style, :rest],
             peek_delay_attr: [:peek, :peek_delay]
           ]
       )
@@ -583,6 +599,19 @@ defmodule LedgerUI.Components.Sidebar do
     "flat" =>
       "[&_a[aria-current=page]]:bg-selected [&_a[aria-current=page]]:shadow-none [&_a[aria-current=page]]:ring-0"
   }
+
+  @collapsed_looks %{
+    "default" => nil,
+    "rail" =>
+      "data-[collapsed]:items-center " <>
+        "data-[collapsed]:[&_[data-part=brand]]:mb-3 data-[collapsed]:[&_[data-part=brand]]:size-10 data-[collapsed]:[&_[data-part=brand]]:border-0 data-[collapsed]:[&_[data-part=brand]]:bg-transparent data-[collapsed]:[&_[data-part=brand]]:p-0 data-[collapsed]:[&_[data-part=brand]]:shadow-none " <>
+        "data-[collapsed]:[&_[data-lu-sb-item]]:size-10 data-[collapsed]:[&_[data-lu-sb-item]]:rounded-[12px] " <>
+        "data-[collapsed]:[&_[data-part=sidebar-collapse]]:size-10 data-[collapsed]:[&_[data-part=sidebar-collapse]]:rounded-[12px] " <>
+        "data-[collapsed]:[&_[data-part=sidebar-item-count]]:absolute! data-[collapsed]:[&_[data-part=sidebar-item-count]]:top-1.5 data-[collapsed]:[&_[data-part=sidebar-item-count]]:right-1.5 data-[collapsed]:[&_[data-part=sidebar-item-count]]:block! data-[collapsed]:[&_[data-part=sidebar-item-count]]:size-[7px] data-[collapsed]:[&_[data-part=sidebar-item-count]]:rounded-full data-[collapsed]:[&_[data-part=sidebar-item-count]]:bg-accent-500 data-[collapsed]:[&_[data-part=sidebar-item-count]]:p-0 data-[collapsed]:[&_[data-part=sidebar-item-count]]:text-[0px] " <>
+        "data-[collapsed]:[&_[data-part=sidebar-group-heading]]:my-1.5 data-[collapsed]:[&_[data-part=sidebar-group-heading]]:block! data-[collapsed]:[&_[data-part=sidebar-group-heading]]:h-px data-[collapsed]:[&_[data-part=sidebar-group-heading]]:w-6 data-[collapsed]:[&_[data-part=sidebar-group-heading]]:overflow-hidden data-[collapsed]:[&_[data-part=sidebar-group-heading]]:bg-line data-[collapsed]:[&_[data-part=sidebar-group-heading]]:p-0 data-[collapsed]:[&_[data-part=sidebar-group-heading]]:text-[0px]"
+  }
+
+  defp collapsed_look(style), do: @collapsed_looks[style]
 
   defp item_look(size, style), do: cx([@item_sizes[size], @active_styles[style]])
 
@@ -2664,12 +2693,22 @@ defmodule LedgerUI.Components.Sidebar do
   defp style_attr(""), do: []
   defp style_attr(style), do: [style: style]
 
+  defp collapse_size("sm"), do: "h-8 gap-2 text-[12.5px] [&_svg]:size-4"
+  defp collapse_size(_), do: "h-9 gap-[11px] text-[14.5px] [&_svg]:size-[19px]"
+
   attr :label, :string,
     default: nil,
     doc:
       "The visible text (default: \"Collapse\", translated). It leaves while the menu is collapsed."
 
   attr :icon, :string, default: "sidebar"
+
+  attr :size, :string,
+    default: "md",
+    values: ~w(md sm),
+    doc:
+      "`md` is a menu item (36px, 14.5px text, 19px icon); `sm` is the quiet footer button (32px, 12.5px text, 16px icon)."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -2700,7 +2739,8 @@ defmodule LedgerUI.Components.Sidebar do
       aria-pressed="false"
       class={
         cx([
-          "flex h-9 w-full cursor-pointer items-center gap-[11px] rounded-md border-0 bg-transparent pr-2.5 pl-2.5 text-left text-[14.5px] font-medium text-ink-2 hover:bg-hover hover:text-ink focus-visible:shadow-focus-control focus-visible:outline-none [&_svg]:size-[19px] [&_svg]:flex-none",
+          "flex w-full cursor-pointer items-center rounded-md border-0 bg-transparent pr-2.5 pl-2.5 text-left font-medium text-ink-2 hover:bg-hover hover:text-ink focus-visible:shadow-focus-control focus-visible:outline-none [&_svg]:flex-none",
+          collapse_size(@size),
           "group-data-[collapsed]/side:justify-center group-data-[collapsed]/side:gap-0 group-data-[collapsed]/side:p-0",
           @class
         ])

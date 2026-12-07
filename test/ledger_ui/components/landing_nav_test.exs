@@ -289,6 +289,22 @@ defmodule LedgerUI.Components.LandingNavTest do
     refute html =~ "rounded-full bg-sunken"
   end
 
+  test "radius=card is 18px and the boxed CTA is semibold" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.landing_nav id="n" variant="float" radius="card">
+        <:actions>
+          <.landing_cta href="/s" icon="arrow-right" icon_box>Go</.landing_cta>
+        </:actions>
+      </.landing_nav>
+      """)
+
+    assert html =~ "rounded-[18px]"
+    assert html =~ "font-semibold opacity-100"
+  end
+
   test "the default float bar has no track, no glass and keeps the rounded-lg corner" do
     assigns = %{}
 

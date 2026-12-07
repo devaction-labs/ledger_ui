@@ -441,6 +441,37 @@ defmodule LedgerUI.Components.SidebarTest do
     assert custom =~ "[&amp;_a[aria-current=page]]:ring-0"
   end
 
+  test "collapsed_style=rail: 68px, brand with no box, 40px items, count dots, group lines" do
+    assigns = %{nav: @nav}
+
+    plain = rendered_to_string(~H|<.sidebar nav={@nav} />|)
+    refute plain =~ "sidebar-item-count]]:absolute!"
+    refute plain =~ "--lu-rail-collapsed:"
+
+    html = rendered_to_string(~H|<.sidebar nav={@nav} collapsed_style="rail" />|)
+    assert html =~ "--lu-rail-collapsed: 68px"
+    assert html =~ "data-[collapsed]:[&amp;_[data-part=brand]]:border-0"
+    assert html =~ "data-[collapsed]:[&amp;_[data-lu-sb-item]]:size-10"
+    assert html =~ "[data-part=sidebar-item-count]]:absolute!"
+    assert html =~ "[data-part=sidebar-group-heading]]:h-px"
+
+    wide =
+      rendered_to_string(~H|<.sidebar nav={@nav} collapsed_style="rail" collapsed_width={72} />|)
+
+    assert wide =~ "--lu-rail-collapsed: 72px"
+  end
+
+  test "sidebar_collapse size=sm is the quiet footer button" do
+    assigns = %{}
+    sm = rendered_to_string(~H|<.sidebar_collapse size="sm" />|)
+    assert sm =~ "h-8"
+    assert sm =~ "text-[12.5px]"
+    assert sm =~ "[&amp;_svg]:size-4"
+    md = rendered_to_string(~H|<.sidebar_collapse />|)
+    assert md =~ "h-9"
+    assert md =~ "[&amp;_svg]:size-[19px]"
+  end
+
   test "sidebar_collapse is a labelled data-lu-sb-toggle button that hides its text when collapsed" do
     assigns = %{}
     html = rendered_to_string(~H|<.sidebar_collapse />|)

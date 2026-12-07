@@ -121,8 +121,44 @@ defmodule LedgerUI.Components.ErrorPageTest do
 
     assert html =~ ~s(id="st")
     assert html =~ ~s(data-test="x")
-    assert html =~ "rounded-full border border-line"
+    assert html =~ "bg-pos-soft text-pos"
     assert html =~ "before:content-[&#39;·&#39;]"
+  end
+
+  test "layout=split: eyebrow, solid code, card column on the right and a mono footer" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.error_page
+        code={500}
+        label="Erro interno"
+        layout="split"
+        status_style="badge"
+        request_id="req_1"
+        request_id_label="ID"
+        timestamp="09/11/2026"
+        copy={false}
+      >
+        <:status status="warning">Instável</:status>
+        <:card>real card</:card>
+        <:card_below>below</:card_below>
+        <:footer><a href="/a">A</a></:footer>
+      </.error_page>
+      """)
+
+    assert html =~ "500 · Erro interno"
+    assert html =~ ~s(data-part="error-numeral" aria-hidden="true")
+    assert html =~ "text-line-strong"
+    assert html =~ "lg:grid-cols-[minmax(0,1fr)_420px]"
+    assert html =~ ~s(data-part="error-side")
+    assert html =~ "real card"
+    assert html =~ "below"
+    assert html =~ "bg-warn-soft text-warn"
+    assert html =~ "font-mono text-xs"
+    refute html =~ "ID:"
+    refute html =~ ~s(data-part="error-art")
+    refute html =~ "error-code"
   end
 
   test "error_state shows the description unless an inner block is given" do

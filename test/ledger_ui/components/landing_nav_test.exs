@@ -273,6 +273,22 @@ defmodule LedgerUI.Components.LandingNavTest do
     assert html =~ "bg-accent text-accent-foreground"
   end
 
+  test "links_style=tray: bordered bg-tray track, 9px items, ringed active link" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.landing_nav id="n" variant="float" links_style="tray">
+        <:link label="A" href="/a" active />
+      </.landing_nav>
+      """)
+
+    assert html =~ "rounded-xl border border-line bg-tray p-1"
+    assert html =~ "rounded-[9px]"
+    assert html =~ "aria-[current]:ring-1"
+    refute html =~ "rounded-full bg-sunken"
+  end
+
   test "the default float bar has no track, no glass and keeps the rounded-lg corner" do
     assigns = %{}
 

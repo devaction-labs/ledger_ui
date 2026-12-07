@@ -35,7 +35,8 @@ defmodule LedgerUI.Components.LandingNav do
   `float` takes more attrs for the app-like bar (all default to the plain look):
 
     * `links_style="pill"` - the links share one rounded track (`bg-sunken`), the active one (and the
-      section in view with `spy`) is a raised pill;
+      section in view with `spy`) is a raised pill; `"tray"` draws the track as a bordered `bg-tray` box
+      with 9px items;
     * `glass` - the bar is translucent with a backdrop blur instead of the solid panel;
     * `radius` - the corner of the bar (`md`, `xl`, `2xl`, `full`); the default is `lg`. Not for `default` and `hero`,
       which are square;
@@ -121,6 +122,7 @@ defmodule LedgerUI.Components.LandingNav do
   # the link pills of the hero bar (the active one and the section in view are lit)
   @hero_link "rounded-full px-3.5 py-2 text-[14.5px] text-muted opacity-100 transition-colors hover:bg-hover hover:text-ink aria-[current]:bg-hover aria-[current]:text-ink"
   @spy_link "aria-[current=true]:font-semibold aria-[current=true]:opacity-100"
+  @tray_link "rounded-[9px] px-3.5 py-[7px] text-[13.5px] font-medium text-ink-2 opacity-100 transition-colors hover:text-ink aria-[current]:bg-panel aria-[current]:text-ink aria-[current]:shadow-xs aria-[current]:ring-1 aria-[current]:ring-line-strong"
   @pill_link "rounded-full px-3.5 py-1.5 text-[14px] text-muted opacity-100 transition-colors hover:text-ink aria-[current]:bg-panel aria-[current]:text-ink aria-[current]:shadow-xs"
   @radii %{
     "md" => "rounded-md",
@@ -162,9 +164,9 @@ defmodule LedgerUI.Components.LandingNav do
 
   attr :links_style, :string,
     default: "plain",
-    values: ~w(plain pill),
+    values: ~w(plain pill tray),
     doc:
-      "`pill` groups the links in one rounded track and lights the active one (and the spy one) as a raised pill."
+      "`pill` groups the links in one rounded track and lights the active one (and the spy one) as a raised pill. `tray` is the same in a bordered `bg-tray` track with 9px items and the active one ringed (the DevAction landing)."
 
   attr :glass, :boolean,
     default: false,
@@ -265,7 +267,8 @@ defmodule LedgerUI.Components.LandingNav do
         if(assigns.signed_in != [], do: assigns.signed_in, else: assigns.actions)
       )
       |> assign(:link_cls, link_classes(assigns.spy, hero?, assigns.links_style))
-      |> assign(:pill?, assigns.links_style == "pill" and not hero? and not mobile?)
+      |> assign(:pill?, assigns.links_style in ~w(pill tray) and not hero? and not mobile?)
+      |> assign(:tray?, assigns.links_style == "tray")
       |> assign(:dots, @dots)
       |> assign(:autohide?, assigns.sticky and assigns.autohide)
       |> assign(:hook, if(hook?, do: "LedgerUI.LandingNav"))
@@ -306,6 +309,7 @@ defmodule LedgerUI.Components.LandingNav do
         end_slot: [:signed_in, :actions],
         link_cls: [:spy, :hero?, :links_style],
         pill?: [:links_style, :hero?, :mobile?],
+        tray?: [:links_style],
         dots: [],
         autohide?: [:sticky, :autohide],
         hook: [:links, :sticky, :menu?, :spy],
@@ -338,7 +342,7 @@ defmodule LedgerUI.Components.LandingNav do
       </div>
       <.ln_start :if={!@hero?} logo={@logo} brand={@brand} />
       <span :if={@center?} data-part="landing-nav-spacer" class="min-w-0 flex-1"></span>
-      <.ln_links pill?={@pill?}>
+      <.ln_links pill?={@pill?} tray?={@tray?}>
         <%= for l <- @links do %>
           <a
             :if={has_target?(l.slot)}
@@ -441,13 +445,18 @@ defmodule LedgerUI.Components.LandingNav do
   end
 
   attr :pill?, :boolean, required: true
+  attr :tray?, :boolean, default: false
   slot :inner_block, required: true
 
   defp ln_links(%{pill?: true} = assigns) do
     ~H"""
     <div
       data-part="landing-nav-links"
-      class="inline-flex items-center gap-1 rounded-full bg-sunken p-1"
+      class={[
+        "inline-flex items-center",
+        (@tray? && "gap-0.5 rounded-xl border border-line bg-tray p-1") ||
+          "gap-1 rounded-full bg-sunken p-1"
+      ]}
     >
       {render_slot(@inner_block)}
     </div>
@@ -480,6 +489,7 @@ defmodule LedgerUI.Components.LandingNav do
       cx([
         hero? && @hero_link,
         (!hero? and links_style == "pill") && @pill_link,
+        (!hero? and links_style == "tray") && @tray_link,
         spy? && @spy_link
       ])
 
@@ -599,7 +609,12 @@ defmodule LedgerUI.Components.LandingNav do
   end
 
   defp login_class("outline", class),
-    do: cx([LedgerUI.Components.Button.classes("neutral", "outline", "sm", "rounded"), class])
+    do:
+      cx([
+        LedgerUI.Components.Button.classes("neutral", "outline", "sm", "rounded"),
+        "opacity-100",
+        class
+      ])
 
   defp login_class(_, class), do: class
 
@@ -649,7 +664,7 @@ defmodule LedgerUI.Components.LandingNav do
       variant="solid"
       size={@btn_size}
       shape="rounded"
-      class={["pr-1", @block && "w-full", @class]}
+      class={["pr-1 opacity-100", @block && "w-full", @class]}
       {@to}
       {@rest}
     >{render_slot(@inner_block)}<span

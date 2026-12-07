@@ -241,7 +241,12 @@ defmodule LedgerUI.Components.Modal do
     "xl" => "w-[960px] rounded-2xl",
     "full" => "h-full w-full rounded-none"
   }
-  @align %{"top" => "items-start", "center" => "items-center", "bottom" => "items-end"}
+  @align %{
+    "top" => "items-start",
+    "center" => "items-center",
+    "bottom" => "items-end",
+    "bottom-right" => "items-end justify-end"
+  }
   @tones %{
     "neutral" => "neutral",
     "accent" => "acc",
@@ -275,12 +280,14 @@ defmodule LedgerUI.Components.Modal do
   @card_at %{
     "center" => "top-1/2 [transform:translate(-50%,-50%)]",
     "top" => "top-3 [transform:translate(-50%,0)]",
-    "bottom" => "bottom-3 [transform:translate(-50%,0)]"
+    "bottom" => "bottom-3 [transform:translate(-50%,0)]",
+    "bottom-right" => "right-3 bottom-3 [transform:none]"
   }
   @page_card_at %{
     "center" => "top-1/2 [transform:translate(-50%,-50%)_var(--lu-m,)]",
     "top" => "top-3 [transform:translate(-50%,0)_var(--lu-m,)]",
-    "bottom" => "bottom-3 [transform:translate(-50%,0)_var(--lu-m,)]"
+    "bottom" => "bottom-3 [transform:translate(-50%,0)_var(--lu-m,)]",
+    "bottom-right" => "right-3 bottom-3 [transform:none_var(--lu-m,)]"
   }
   @card_corner "relative z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest " <>
                  "shadow-lg"
@@ -349,7 +356,12 @@ defmodule LedgerUI.Components.Modal do
       "A width: an integer (px) or a CSS value (`\"56rem\"`, `\"min(90vw, 900px)\"`), limited to " <>
         "the screen. It wins over `size`. A value with anything but a CSS value is ignored."
 
-  attr :placement, :string, default: "center", values: ~w(bottom center top)
+  attr :placement, :string,
+    default: "center",
+    values: ~w(bottom bottom-right center top),
+    doc:
+      "Where the card sits in its backdrop. `bottom-right` pins it to the corner (12px margin), as a composer or a chat window."
+
   attr :origin, :string, default: "center", values: ~w(bottom center top)
   attr :blur, :boolean, default: false
   attr :backdrop_class, :any, default: nil
@@ -756,6 +768,12 @@ defmodule LedgerUI.Components.Modal do
 
   defp fit?(a), do: a.size == "auto" or Support.panel_width(a.width) != nil
 
+  @card_free String.replace(@card, " left-1/2", "")
+  @card_fit_free String.replace(@card_fit, " left-1/2", "")
+
+  defp card(%{placement: "bottom-right"} = a),
+    do: if(fit?(a), do: @card_fit_free, else: @card_free)
+
   defp card(a), do: if(fit?(a), do: @card_fit, else: @card)
 
   defp size_class(a) do
@@ -767,6 +785,9 @@ defmodule LedgerUI.Components.Modal do
   end
 
   @page_card_fit String.replace(@page_card, "max-w-full", "max-w-[calc(100%-32px)]")
+  defp page_card(%{placement: "bottom-right"} = a),
+    do: String.replace(page_card(%{a | placement: "center"}), " left-1/2", "")
+
   defp page_card(a) do
     cond do
       Support.panel_width(a.width) ->

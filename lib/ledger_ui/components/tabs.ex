@@ -117,6 +117,12 @@ defmodule LedgerUI.Components.Tabs do
   attr :color, :string, default: nil, values: [nil, "primary", "neutral"]
   attr :orientation, :string, default: "horizontal", values: ~w(horizontal vertical)
   attr :bordered, :boolean, default: false
+
+  attr :divider, :boolean,
+    default: true,
+    doc:
+      "`false` drops the line under the tab list (`border-b`) of the `line` and `classic` variants, e.g. tabs inside a `page_header` that already has its own rule."
+
   attr :overlap, :boolean, default: false
   attr :grow, :boolean, default: false
   attr :transition, :string, default: "left", values: ~w(left up none)
@@ -214,7 +220,7 @@ defmodule LedgerUI.Components.Tabs do
     # (fixed by the call site); a new body of a tab or of a panel changes `tab` / `panel`, not these.
     assigns =
       settle(assigns, changed0,
-        list_classes: [:orientation, :variant, :loop, :list_class, :class],
+        list_classes: [:orientation, :variant, :loop, :list_class, :class, :divider],
         tabs: [
           :tab,
           :panel,
@@ -390,12 +396,19 @@ defmodule LedgerUI.Components.Tabs do
     """
   end
 
+  defp undivided(classes, true), do: classes
+  defp undivided(classes, false), do: String.replace(classes, " border-b border-line", "")
+
   defp list_classes(a) do
     vertical? = a.orientation == "vertical"
 
     cond do
       a.variant == "classic" ->
-        cx(["flex gap-[22px] border-b border-line", a.list_class, a.panel == [] && a.class])
+        cx([
+          undivided("flex gap-[22px] border-b border-line", a.divider),
+          a.list_class,
+          a.panel == [] && a.class
+        ])
 
       true ->
         {horizontal, vertical} = @lists[a.variant]
@@ -405,7 +418,10 @@ defmodule LedgerUI.Components.Tabs do
             do: "relative grid grid-cols-[repeat(var(--n),auto)] justify-start",
             else: "relative flex"
           ),
-          if(vertical?, do: ["flex-col w-[180px] gap-0", vertical], else: horizontal),
+          if(vertical?,
+            do: ["flex-col w-[180px] gap-0", vertical],
+            else: undivided(horizontal, a.divider)
+          ),
           a.list_class,
           a.panel == [] && a.class
         ])

@@ -282,6 +282,41 @@ defmodule LedgerUI.Components.Shell do
     doc:
       "The floating page (a bordered, rounded card beside the menu); `layout=\"framed\"` implies it."
 
+  attr :float_gap, :string,
+    default: "sm",
+    values: ~w(sm md),
+    doc:
+      "The space around the floating page: `sm` is 8px (`py-2 pr-2`), `md` is 12px (`py-3 pr-3`). Only with `float`."
+
+  attr :main_border, :string,
+    default: "start",
+    values: ~w(start full),
+    doc:
+      "The border of the page column when it is not a floating card: `start` is the line on its left side (`border-l`), `full` is all four sides."
+
+  attr :item_size, :string,
+    default: "sm",
+    values: ~w(sm md),
+    doc: "Height of the menu items (the built-in menu): `sm` is 36px, `md` is 38px."
+
+  attr :active_style, :string,
+    default: "raised",
+    values: ~w(raised flat),
+    doc:
+      "The active item of the built-in menu: `raised` (panel, ring, shadow) or `flat` (`bg-selected`, no shadow, no ring)."
+
+  attr :collapsed_style, :string,
+    default: "default",
+    values: ~w(default rail),
+    doc:
+      "The collapsed built-in menu: `default` or `rail` (68px, brand with no box, 40px items, counts as dots, group titles as lines; see `sidebar/1`)."
+
+  attr :fill, :string,
+    default: "screen",
+    values: ~w(screen parent),
+    doc:
+      "How `full` takes its height: `screen` is the viewport (`min-h-screen`); `parent` fills what its parent flex column leaves (`min-h-0 flex-1`), for a page with a banner above the shell."
+
   attr :min_height, :string,
     default: nil,
     doc:
@@ -513,6 +548,8 @@ defmodule LedgerUI.Components.Shell do
     """
   end
 
+  @float_gaps %{"sm" => "py-2 pr-2", "md" => "py-3 pr-3"}
+
   def shell(assigns) do
     changed0 = assigns.__changed__
     slot? = assigns.sidebar != []
@@ -539,11 +576,11 @@ defmodule LedgerUI.Components.Shell do
         cx([
           # `overflow-clip`, never `hidden`: the focus a page drawer takes must not scroll the app
           "group/shell flex overflow-clip bg-shell",
-          min_height_class(full?, assigns.min_height),
+          min_height_class(full?, assigns.min_height, assigns.fill),
           assigns.tab_bar != [] && "max-md:pb-16",
           !full? &&
             "rounded-2xl border border-line shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-700)_25%,transparent)] dark:shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-300)_25%,transparent)]",
-          float? && "py-2 pr-2",
+          float? && @float_gaps[assigns.float_gap],
           open && "open is-sidebar-open",
           side_width_classes(layout, assigns.format, slot?),
           layout == "minimal" && "has-min-sidebar",
@@ -559,10 +596,11 @@ defmodule LedgerUI.Components.Shell do
         cx([
           # `p-0`: a page stylesheet that styles the bare `main` element must not pad the shell's column
           "flex min-w-0 flex-1 flex-col bg-page p-0",
-          if(float? and not full?,
-            do: "rounded-2xl border border-line shadow-sm",
-            else: "border-l border-line"
-          ),
+          cond do
+            float? and not full? -> "rounded-2xl border border-line shadow-sm"
+            assigns.main_border == "full" -> "border border-line"
+            true -> "border-l border-line"
+          end,
           assigns.main_class
         ])
       )
@@ -580,9 +618,11 @@ defmodule LedgerUI.Components.Shell do
         open: [:sidebar_open, :layout],
         classes: [
           :min_height,
+          :fill,
           :full,
           :tab_bar,
           :float,
+          :float_gap,
           :slot?,
           :layout,
           :open,
@@ -590,7 +630,7 @@ defmodule LedgerUI.Components.Shell do
           :header_sticky,
           :class
         ],
-        main_classes: [:float, :slot?, :layout, :full, :main_class],
+        main_classes: [:float, :slot?, :layout, :full, :main_class, :main_border],
         on_toggle_event: [:on_toggle],
         on_toggle_js: [:on_toggle],
         style: [:min_height, :rest]
@@ -645,6 +685,9 @@ defmodule LedgerUI.Components.Shell do
           collapsed={@collapsed}
           variant="sidebar"
           flat={@flat}
+          item_size={@item_size}
+          active_style={@active_style}
+          collapsed_style={@collapsed_style}
         >
           <:brand_mark :if={@brand_mark != []}>{render_slot(@brand_mark)}</:brand_mark>
           <:mobile_drawer :if={@mobile_drawer != []}>{render_slot(@mobile_drawer)}</:mobile_drawer>
@@ -890,9 +933,10 @@ defmodule LedgerUI.Components.Shell do
   defp side_widths("minimal"), do: {60, 60}
   defp side_widths(_), do: {248, 60}
 
-  defp min_height_class(_full, h) when is_binary(h), do: "min-h-(--lu-shell-min)"
-  defp min_height_class(true, _), do: "min-h-screen"
-  defp min_height_class(false, _), do: "min-h-[520px]"
+  defp min_height_class(_full, h, _fill) when is_binary(h), do: "min-h-(--lu-shell-min)"
+  defp min_height_class(true, _, "parent"), do: "min-h-0 flex-1"
+  defp min_height_class(true, _, _), do: "min-h-screen"
+  defp min_height_class(false, _, _), do: "min-h-[520px]"
 
   # `min_height` goes through a variable; the caller's own `style` is kept
   defp shell_style(%{min_height: nil, rest: rest}), do: rest[:style]
@@ -2958,6 +3002,22 @@ defmodule LedgerUI.Components.Shell do
 
   attr :variant, :string, default: "inline", values: ~w(inline page)
 
+  attr :eyebrow, :string,
+    default: nil,
+    doc:
+      "A small mono caption above the title (e.g. `SISTEMAS · NXP`), with an optional state dot."
+
+  attr :eyebrow_dot, :string,
+    default: nil,
+    values: [nil, "neutral", "success", "warning", "error", "info", "accent"],
+    doc: "Colour of the dot before the `eyebrow`; `nil` draws no dot."
+
+  attr :title_size, :string,
+    default: "default",
+    values: ~w(default display),
+    doc:
+      "`default` is the 34px title; `display` is the 30px display title (`text-[30px] leading-9`)."
+
   attr :show_heading, :boolean,
     default: true,
     doc:
@@ -3002,6 +3062,16 @@ defmodule LedgerUI.Components.Shell do
   @ph_compact String.replace(@ph, "pt-[26px]", "pt-6")
   @ph_page_compact String.replace(@ph_page, "pt-[26px]", "pt-6")
   @ph_h1 "m-0 font-display text-[34px] font-semibold leading-10 tracking-[-.03em]"
+  @ph_h1_display "m-0 font-display text-[30px] font-semibold leading-9 tracking-[-.03em]"
+  @eyebrow "mb-1.5 flex items-center gap-2 font-mono text-[11px] uppercase leading-4 tracking-[.08em] text-muted"
+  @eyebrow_dots %{
+    "neutral" => "bg-subtle",
+    "success" => "bg-pos",
+    "warning" => "bg-warn",
+    "error" => "bg-neg",
+    "info" => "bg-info",
+    "accent" => "bg-accent"
+  }
   @ph_p "mb-0 mt-1 text-[15px] text-muted"
   @ph_act "ml-auto flex flex-wrap gap-2"
 
@@ -3018,17 +3088,18 @@ defmodule LedgerUI.Components.Shell do
     assigns =
       assign(assigns,
         ph: if(assigns.density == "compact", do: @ph_compact, else: @ph),
-        h1: @ph_h1,
+        h1: h1_classes(assigns.title_size),
         p: @ph_p,
         act: @ph_act
       )
 
-    assigns = settle(assigns, changed0, ph: [:density], h1: [], p: [], act: [])
+    assigns = settle(assigns, changed0, ph: [:density], h1: [:title_size], p: [], act: [])
 
     ~H"""
     <div data-part="page-header" class={cx([@ph, @class])} {@rest}>
       <div>
         <.ph_crumbs :if={@crumb != []} crumb={@crumb} locale={@locale} />
+        <.ph_eyebrow :if={@eyebrow} text={@eyebrow} dot={@eyebrow_dot} />
         <h1 :if={@show_heading} data-part="page-header-title" class={cx([@h1, @title_class])}>
           {if @heading != [], do: render_slot(@heading), else: @title}
         </h1>
@@ -3056,7 +3127,7 @@ defmodule LedgerUI.Components.Shell do
         top?: assigns.crumb != [] or assigns.clock or assigns.bell or assigns.leading != [],
         bell_click: bell_click(assigns.on_bell),
         ph: if(assigns.density == "compact", do: @ph_page_compact, else: @ph_page),
-        h1: @ph_h1,
+        h1: h1_classes(assigns.title_size),
         p: @ph_p,
         act: @ph_act
       )
@@ -3066,7 +3137,7 @@ defmodule LedgerUI.Components.Shell do
         top?: [:crumb, :clock, :bell, :leading],
         bell_click: [:on_bell],
         ph: [:density],
-        h1: [],
+        h1: [:title_size],
         p: [],
         act: []
       )
@@ -3117,6 +3188,7 @@ defmodule LedgerUI.Components.Shell do
         <div data-part="page-header-heading" class="flex items-center gap-3.5">
           <div :if={@icon != []}>{render_slot(@icon)}</div>
           <div>
+            <.ph_eyebrow :if={@eyebrow} text={@eyebrow} dot={@eyebrow_dot} />
             <h1 :if={@show_heading} data-part="page-header-title" class={cx([@h1, @title_class])}>
               {if @heading != [], do: render_slot(@heading), else: @title}<span
                 :if={@badge != [] and @badge_position == "inline"}
@@ -3139,6 +3211,27 @@ defmodule LedgerUI.Components.Shell do
     </div>
     """
   end
+
+  attr :text, :string, required: true
+  attr :dot, :string, default: nil
+
+  defp ph_eyebrow(assigns) do
+    assigns = assign(assigns, eyebrow: @eyebrow, dot_cls: @eyebrow_dots[assigns.dot])
+
+    ~H"""
+    <div data-part="page-header-eyebrow" class={@eyebrow}>
+      <span
+        :if={@dot_cls}
+        data-part="page-header-eyebrow-dot"
+        class={["inline-block size-1.5 flex-none rounded-full", @dot_cls]}
+        aria-hidden="true"
+      ></span>{@text}
+    </div>
+    """
+  end
+
+  defp h1_classes("display"), do: @ph_h1_display
+  defp h1_classes(_), do: @ph_h1
 
   attr :crumb, :list, required: true
 

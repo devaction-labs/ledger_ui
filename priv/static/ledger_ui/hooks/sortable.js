@@ -208,6 +208,7 @@ export default {
       })
       d.slot.style.borderRadius = getComputedStyle(d.item).borderRadius
     }
+    this.styleSlot(d.slot, list)
     const ref = items[index] || null
     const sameSpot = d.slot.parentElement === list && (ref ? d.slot.nextElementSibling === ref : this.isLast(d.slot, list))
     if (sameSpot) return
@@ -218,6 +219,21 @@ export default {
       if (last && last.nextSibling) list.insertBefore(d.slot, last.nextSibling)
       else list.appendChild(d.slot)
     }
+  },
+
+  // The list can ask for its own slot: `data-lu-drop-label` (a text, e.g. "Drop in Doing") and
+  // `data-lu-drop-tone="pos|neg|warn|info"` (a semantic colour). Without them the slot stays the plain dashed box.
+  styleSlot(slot, list) {
+    const label = list.getAttribute("data-lu-drop-label") || ""
+    const tone = list.getAttribute("data-lu-drop-tone")
+    const color = {pos: "--lu-pos", neg: "--lu-neg", warn: "--lu-warn", info: "--lu-info"}[tone]
+    if (slot.textContent !== label) slot.textContent = label
+    Object.assign(slot.style, {
+      display: label ? "grid" : "", placeItems: label ? "center" : "", fontSize: label ? "12.5px" : "",
+      color: color ? `var(${color})` : label ? "var(--lu-muted, inherit)" : "",
+      borderColor: color ? `var(${color})` : "var(--lu-line-strong, currentColor)",
+      background: color ? `color-mix(in oklab, var(${color}) 10%, transparent)` : "var(--lu-bg-sunken, transparent)",
+    })
   },
 
   isLast(slot, list) {

@@ -183,6 +183,60 @@ defmodule LedgerUI.Components.ShellTest do
              ) =~ "border-l border-line"
     end
 
+    test "fill=parent fills the parent column instead of the viewport" do
+      assigns = %{}
+
+      screen =
+        rendered_to_string(~H|<.shell id="s" full nav={[%{label: "A", navigate: "/a"}]} />|)
+
+      parent =
+        rendered_to_string(
+          ~H|<.shell id="s" full fill="parent" nav={[%{label: "A", navigate: "/a"}]} />|
+        )
+
+      assert screen =~ "min-h-screen"
+      refute screen =~ "min-h-0 flex-1"
+      assert parent =~ "min-h-0 flex-1"
+      refute parent =~ "min-h-screen"
+    end
+
+    test "collapsed_style=rail reaches the built-in menu" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.shell id="s" nav={[%{label: "A", navigate: "/a"}]} collapsed_style="rail" />|
+        )
+
+      assert html =~ "--lu-rail-collapsed: 68px"
+    end
+
+    test "float_gap, main_border, item_size and active_style" do
+      assigns = %{}
+
+      md =
+        rendered_to_string(
+          ~H|<.shell id="s" float float_gap="md"><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      assert md =~ "py-3 pr-3"
+      refute md =~ "py-2 pr-2"
+
+      full =
+        rendered_to_string(~H|<.shell id="s" main_border="full"><:sidebar>m</:sidebar>x</.shell>|)
+
+      assert full =~ ~s(class="flex min-w-0 flex-1 flex-col bg-page p-0 border border-line)
+      refute full =~ "border-l border-line"
+
+      built_in =
+        rendered_to_string(
+          ~H|<.shell id="s" nav={[%{label: "A", navigate: "/a"}]} item_size="md" active_style="flat" />|
+        )
+
+      assert built_in =~ "h-[38px]"
+      assert built_in =~ "bg-selected"
+    end
+
     test "min_height goes through a variable and keeps the caller's style" do
       assigns = %{}
 

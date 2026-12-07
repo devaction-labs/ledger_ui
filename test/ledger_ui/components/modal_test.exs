@@ -318,4 +318,25 @@ defmodule LedgerUI.Components.ModalTest do
       assert fixed =~ "w-(--lu-panel-w)"
     end
   end
+
+  test "placement bottom-right pins the card to the corner, with no horizontal centring" do
+    assigns = %{}
+
+    html = rendered_to_string(~H|<.modal id="m" title="T" placement="bottom-right">x</.modal>|)
+    assert html =~ "items-end justify-end"
+    assert html =~ "right-3 bottom-3 [transform:none]"
+    refute html =~ "left-1/2"
+
+    page =
+      rendered_to_string(
+        ~H|<.modal id="p" layout="page" open title="T" placement="bottom-right">x</.modal>|
+      )
+
+    assert page =~ "right-3 bottom-3"
+    refute page =~ "left-1/2"
+
+    centred = rendered_to_string(~H|<.modal id="c" title="T">x</.modal>|)
+    assert centred =~ "left-1/2"
+    refute centred =~ "right-3"
+  end
 end

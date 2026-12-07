@@ -282,6 +282,8 @@ defmodule LedgerUI.Components.Radio do
         <:radio value="error" color="error" disabled>Error</:radio>
       </.radio_group>
 
+      <.radio_group field={@form[:plan]} variant="card" cols={2} options={@plans} />
+
       <.radio_group field={@form[:status]} variant="chip" options={[
         %{label: "Todos", value: "all", count: 128}, %{label: "Draft", value: "draft"}]} />
 
@@ -316,6 +318,15 @@ defmodule LedgerUI.Components.Radio do
 
   @colors ~w(neutral primary secondary info success warning error)
 
+  @cols %{
+    1 => "grid-cols-1",
+    2 => "grid-cols-2",
+    3 => "grid-cols-3",
+    4 => "grid-cols-4",
+    5 => "grid-cols-5",
+    6 => "grid-cols-6"
+  }
+
   attr :id, :string, default: nil
   attr :name, :string, default: nil
   attr :value, :any, default: nil
@@ -333,6 +344,13 @@ defmodule LedgerUI.Components.Radio do
   attr :help, :string, default: nil
   attr :errors, :list, default: []
   attr :disabled, :boolean, default: false
+
+  attr :cols, :integer,
+    default: nil,
+    values: [nil, 1, 2, 3, 4, 5, 6],
+    doc:
+      "A grid of `cols` equal columns for the choices (cards, tiles, chips); `nil` keeps the column (or the wrapping row of `chip`/`tile`). Ignored by `segmented` and when `class` is given."
+
   attr :wrapper_class, :any, default: nil
   attr :radio_class, :any, default: nil
   attr :class, :any, default: nil
@@ -388,7 +406,7 @@ defmodule LedgerUI.Components.Radio do
           :value
         ],
         selected: [:value],
-        container: [:variant, :class],
+        container: [:variant, :class, :cols],
         hook: [:variant]
       )
 
@@ -613,6 +631,8 @@ defmodule LedgerUI.Components.Radio do
 
   defp container_class(%{class: class}) when not is_nil(class), do: class
 
+  defp container_class(%{cols: cols}) when not is_nil(cols), do: ["grid gap-2.5", @cols[cols]]
+
   defp container_class(%{variant: v}) when v in ["chip", "tile"],
     do: "flex flex-wrap items-center gap-2.5"
 
@@ -645,6 +665,13 @@ defmodule LedgerUI.Components.Radio do
   attr :help, :string, default: nil
   attr :errors, :list, default: []
   attr :disabled, :boolean, default: false
+
+  attr :cols, :integer,
+    default: nil,
+    values: [nil, 1, 2, 3, 4, 5, 6],
+    doc:
+      "A grid of `cols` equal columns for the choices (cards, tiles, chips); `nil` keeps the column (or the wrapping row of `chip`/`tile`). Ignored by `segmented` and when `class` is given."
+
   attr :wrapper_class, :any, default: nil
   attr :radio_class, :any, default: nil
   attr :class, :any, default: nil
@@ -696,6 +723,13 @@ defmodule LedgerUI.Components.Radio do
   attr :help, :string, default: nil
   attr :errors, :list, default: []
   attr :disabled, :boolean, default: false
+
+  attr :cols, :integer,
+    default: nil,
+    values: [nil, 1, 2, 3, 4, 5, 6],
+    doc:
+      "A grid of `cols` equal columns for the choices (cards, tiles, chips); `nil` keeps the column (or the wrapping row of `chip`/`tile`). Ignored by `segmented` and when `class` is given."
+
   attr :wrapper_class, :any, default: nil
   attr :radio_class, :any, default: nil
   attr :class, :any, default: nil

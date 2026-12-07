@@ -338,4 +338,33 @@ defmodule LedgerUI.Components.ShellPartsTest do
 
     refute sans =~ "font-mono"
   end
+
+  test "page_header eyebrow with a state dot and the display title" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.page_header title="T" eyebrow="SISTEMAS" eyebrow_dot="success" title_size="display" />
+      """)
+
+    assert html =~ ~s(data-part="page-header-eyebrow")
+    assert html =~ "font-mono"
+    assert html =~ "bg-pos"
+    assert html =~ "text-[30px]"
+    refute html =~ "text-[34px]"
+  end
+
+  test "page_header defaults: no eyebrow, 34px title" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.page_header title="T" />|)
+    refute html =~ "page-header-eyebrow"
+    assert html =~ "text-[34px]"
+  end
+
+  test "page_header variant page also draws the eyebrow without a dot" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.page_header variant="page" title="T" eyebrow="X" />|)
+    assert html =~ "page-header-eyebrow"
+    refute html =~ "page-header-eyebrow-dot"
+  end
 end

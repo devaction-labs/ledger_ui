@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.20.0 — 2026-12-07
 
 Lacunas do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML atual (nenhum muda o que já é desenhado).
 

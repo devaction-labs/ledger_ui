@@ -223,4 +223,19 @@ defmodule LedgerUI.Components.InputTest do
     html = rendered_to_string(~H|<.input type="search" id="q" name="q" shortcut="" />|)
     refute html =~ "kbd"
   end
+
+  describe "size compact" do
+    test "is 38px with 13px text; the other sizes keep 14px" do
+      assigns = %{}
+      compact = rendered_to_string(~H|<.input name="q" size="compact" />|)
+      assert compact =~ "h-[38px]"
+      assert compact =~ "text-[13px]"
+      refute compact =~ "text-sm"
+
+      default = rendered_to_string(~H|<.input name="q" />|)
+      assert default =~ "h-10"
+      assert default =~ "text-sm"
+      refute default =~ "h-[38px]"
+    end
+  end
 end

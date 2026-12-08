@@ -295,4 +295,30 @@ defmodule LedgerUI.Components.DropdownTest do
     link = rendered_to_string(~H|<.dropdown_item navigate="/a" phx-click="x">X</.dropdown_item>|)
     refute link =~ "phx-click-loading"
   end
+
+  describe "item size lg and label case" do
+    test "lg is 40px with 12px corners; the default is 34px" do
+      assigns = %{}
+      lg = rendered_to_string(~H|<.dropdown_item size="lg">A</.dropdown_item>|)
+      assert lg =~ "h-10"
+      assert lg =~ "px-3"
+      assert lg =~ "rounded-[12px]"
+      refute lg =~ "rounded-[10px]"
+
+      default = rendered_to_string(~H|<.dropdown_item>A</.dropdown_item>|)
+      assert default =~ "h-[34px]"
+      assert default =~ "rounded-[10px]"
+    end
+
+    test "label case=normal is 12.5px semibold without uppercase" do
+      assigns = %{}
+      normal = rendered_to_string(~H|<.dropdown_label case="normal">Grupo</.dropdown_label>|)
+      assert normal =~ "text-[12.5px]"
+      assert normal =~ "font-semibold"
+      refute normal =~ "uppercase"
+
+      default = rendered_to_string(~H|<.dropdown_label>Grupo</.dropdown_label>|)
+      assert default =~ "uppercase"
+    end
+  end
 end

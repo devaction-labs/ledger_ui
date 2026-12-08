@@ -113,14 +113,18 @@ defmodule LedgerUI.Components.Dropdown do
     ]
   end
 
+  defp item_base("lg"), do: String.replace(@item, "rounded-[10px]", "rounded-[12px]")
+  defp item_base(_size), do: @item
+
   @doc false
   # `tone`: nil, `"primary"` or `"danger"`; `media`: the two-line item with a picture.
   def item_classes(opts \\ []) do
     [
-      @item,
+      item_base(opts[:size]),
       @item_tone[if(opts[:selected] && !opts[:tone], do: :selected, else: opts[:tone])],
       cond do
         opts[:media] -> "h-auto px-2 py-[7px]"
+        opts[:size] == "lg" -> "h-10 px-3"
         opts[:tall] -> "h-9 px-2.5"
         true -> "h-[34px] px-2.5"
       end,
@@ -140,7 +144,12 @@ defmodule LedgerUI.Components.Dropdown do
   def separator_classes, do: "-mx-[5px] my-[5px] h-px bg-line"
 
   @doc false
-  def label_classes,
+  def label_classes(letters \\ "upper")
+
+  def label_classes("normal"),
+    do: "px-2.5 pt-2 pb-1 text-[12.5px] font-semibold text-muted"
+
+  def label_classes(_letters),
     do: "px-2.5 pt-2 pb-1 text-[11.5px] font-medium uppercase tracking-[.06em] text-muted"
 
   @doc false
@@ -499,6 +508,13 @@ defmodule LedgerUI.Components.Dropdown do
 
   attr :color, :string, default: "neutral", values: ~w(neutral primary error)
   attr :variant, :string, default: "default", values: ~w(default media)
+
+  attr :size, :string,
+    default: "md",
+    values: ~w(md lg),
+    doc:
+      "`lg`: 40px high item with 12px corners and 12px side padding (`md` is 34px, 10px corners)."
+
   attr :disabled, :boolean, default: false
   attr :shortcut, :string, default: nil
 
@@ -563,6 +579,7 @@ defmodule LedgerUI.Components.Dropdown do
         item_classes(
           tone: tone,
           media: assigns.variant == "media" or two_line?(assigns),
+          size: assigns.size,
           selected: assigns.selected,
           check: assigns.selected,
           class: assigns.class
@@ -591,7 +608,7 @@ defmodule LedgerUI.Components.Dropdown do
     assigns =
       settle(assigns, changed0,
         classes:
-          [:danger, :color, :variant, :two_line, :selected, :class] ++
+          [:danger, :color, :variant, :two_line, :selected, :class, :size] ++
             if(assigns.two_line == "auto", do: [:description], else: []),
         keys: [:shortcut, :kbd],
         link?: [:rest],
@@ -761,14 +778,19 @@ defmodule LedgerUI.Components.Dropdown do
     """
   end
 
+  attr :case, :string,
+    default: "upper",
+    values: ~w(upper normal),
+    doc: "`normal`: the title is in normal case, 12.5px semibold, without tracking."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
 
   def dropdown_label(assigns) do
     changed0 = assigns.__changed__
-    assigns = assign(assigns, :classes, [label_classes(), assigns.class])
-    assigns = settle(assigns, changed0, classes: [:class])
+    assigns = assign(assigns, :classes, [label_classes(assigns.case), assigns.class])
+    assigns = settle(assigns, changed0, classes: [:class, :case])
 
     ~H"""
     <div data-part="pop-label" class={@classes} role="presentation" {@rest}>

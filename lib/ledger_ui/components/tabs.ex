@@ -114,6 +114,22 @@ defmodule LedgerUI.Components.Tabs do
     doc:
       "Corner shape of the `pill` variant tabs; `pill` is fully round, `rounded` (default) is 8px."
 
+  attr :density, :string,
+    default: "default",
+    values: ~w(default compact),
+    doc:
+      "`compact`: the `line`, `text` and `classic` tabs are 36px high (`h-9`) with 13px text and 16px between tabs."
+
+  attr :count_style, :string,
+    default: "badge",
+    values: ~w(badge plain),
+    doc: "`plain`: the count of a tab is plain muted text (no badge, no background)."
+
+  attr :count_shape, :string,
+    default: "pill",
+    values: ~w(pill rounded),
+    doc: "`rounded`: the neutral count of a tab has 8px corners instead of the full pill."
+
   attr :color, :string, default: nil, values: [nil, "primary", "neutral"]
   attr :orientation, :string, default: "horizontal", values: ~w(horizontal vertical)
   attr :bordered, :boolean, default: false
@@ -207,6 +223,7 @@ defmodule LedgerUI.Components.Tabs do
         |> Enum.map(fn {t, i} -> tab_attrs(t, assigns, selected, i) end)
       )
       |> assign(:count_size, if(classic?, do: "sm", else: "md"))
+      |> assign(:count_opts, %{style: assigns.count_style, shape: assigns.count_shape})
       |> assign(:hook_attrs, hook_attrs(assigns))
       |> assign(:list_rest, Map.merge(list_aria(assigns), assigns.rest))
       |> assign(:vertical_aria, list_aria(assigns))
@@ -220,7 +237,8 @@ defmodule LedgerUI.Components.Tabs do
     # (fixed by the call site); a new body of a tab or of a panel changes `tab` / `panel`, not these.
     assigns =
       settle(assigns, changed0,
-        list_classes: [:orientation, :variant, :loop, :list_class, :class, :divider],
+        list_classes: [:orientation, :variant, :loop, :list_class, :class, :divider, :density],
+        count_opts: [:count_style, :count_shape],
         tabs: [
           :tab,
           :panel,
@@ -229,6 +247,7 @@ defmodule LedgerUI.Components.Tabs do
           :color,
           :size,
           :shape,
+          :density,
           :orientation,
           :loop,
           :soon_label,
@@ -256,7 +275,12 @@ defmodule LedgerUI.Components.Tabs do
       {@hook_attrs}
       {@list_rest}
     >
-      <.tab_list_items tabs={@tabs} soon_label={@soon_label} count_size={@count_size} />
+      <.tab_list_items
+        tabs={@tabs}
+        soon_label={@soon_label}
+        count_size={@count_size}
+        count_opts={@count_opts}
+      />
       <.indicator :if={@loop} style={@ind_style} />
     </div>
     <div
@@ -270,7 +294,12 @@ defmodule LedgerUI.Components.Tabs do
       {@rest}
     >
       <div data-part="tabs-list" class={@list_classes} style={@loop_style} {@vertical_aria}>
-        <.tab_list_items tabs={@tabs} soon_label={@soon_label} count_size={@count_size} />
+        <.tab_list_items
+          tabs={@tabs}
+          soon_label={@soon_label}
+          count_size={@count_size}
+          count_opts={@count_opts}
+        />
         <.indicator :if={@loop} style={@ind_style} />
       </div>
       <div data-part="tabs-panels" class={@panels_classes}>
@@ -339,6 +368,7 @@ defmodule LedgerUI.Components.Tabs do
   attr :tabs, :list, required: true
   attr :soon_label, :string, required: true
   attr :count_size, :string, required: true
+  attr :count_opts, :map, required: true
 
   defp tab_list_items(assigns) do
     ~H"""
@@ -352,7 +382,12 @@ defmodule LedgerUI.Components.Tabs do
         {tab.rest}
       >
         {render_slot_full(tab.slot)}
-        <.tab_count count={tab.count} color={tab.count_color} size={@count_size} />
+        <.tab_count
+          count={tab.count}
+          color={tab.count_color}
+          size={@count_size}
+          opts={@count_opts}
+        />
       </a>
       <button
         :if={!tab.link?}
@@ -366,7 +401,12 @@ defmodule LedgerUI.Components.Tabs do
         {tab.rest}
       >
         {render_slot_full(tab.slot)}
-        <.tab_count count={tab.count} color={tab.count_color} size={@count_size} />
+        <.tab_count
+          count={tab.count}
+          color={tab.count_color}
+          size={@count_size}
+          opts={@count_opts}
+        />
       </button>
     <% end %>
     """
@@ -376,14 +416,25 @@ defmodule LedgerUI.Components.Tabs do
   attr :count, :any, required: true
   attr :color, :string, required: true
   attr :size, :string, required: true
+  attr :opts, :map, required: true
 
   defp tab_count(%{count: nil} = assigns), do: ~H""
+
+  defp tab_count(%{opts: %{style: "plain"}} = assigns) do
+    ~H"""
+    <span data-part="tab-count" class="text-xs font-normal text-muted tabular-nums">{@count}</span>
+    """
+  end
 
   defp tab_count(%{color: "neutral"} = assigns) do
     ~H"""
     <span
       data-part="tab-count"
-      class="inline-grid h-5 min-w-5 place-items-center rounded-full bg-line-strong px-1 text-[11.5px] leading-none font-medium text-ink-2 tabular-nums"
+      class={[
+        "inline-grid h-5 min-w-5 place-items-center",
+        (@opts.shape == "rounded" && "rounded-lg") || "rounded-full",
+        "bg-line-strong px-1 text-[11.5px] leading-none font-medium text-ink-2 tabular-nums"
+      ]}
     >{@count}</span>
     """
   end
@@ -396,6 +447,11 @@ defmodule LedgerUI.Components.Tabs do
     """
   end
 
+  defp compact_gap(classes, "compact"),
+    do: classes |> String.replace("gap-[22px]", "gap-4") |> String.replace("gap-[18px]", "gap-4")
+
+  defp compact_gap(classes, _), do: classes
+
   defp undivided(classes, true), do: classes
   defp undivided(classes, false), do: String.replace(classes, " border-b border-line", "")
 
@@ -405,13 +461,14 @@ defmodule LedgerUI.Components.Tabs do
     cond do
       a.variant == "classic" ->
         cx([
-          undivided("flex gap-[22px] border-b border-line", a.divider),
+          undivided(compact_gap("flex gap-[22px] border-b border-line", a.density), a.divider),
           a.list_class,
           a.panel == [] && a.class
         ])
 
       true ->
         {horizontal, vertical} = @lists[a.variant]
+        horizontal = compact_gap(horizontal, a.density)
 
         cx([
           if(a.loop,
@@ -441,7 +498,7 @@ defmodule LedgerUI.Components.Tabs do
       a.variant == "classic" ->
         [
           base,
-          "h-10 p-0 text-[14px] hover:text-ink focus-visible:outline-none focus-visible:shadow-focus-control",
+          classic_dims(a.density),
           "data-[state=on]:text-ink",
           @underline,
           "data-[state=on]:after:inset-x-0 data-[state=on]:after:-bottom-px data-[state=on]:after:h-0.5"
@@ -451,7 +508,7 @@ defmodule LedgerUI.Components.Tabs do
         [
           base,
           link_focus,
-          dims(a.variant, a.size, a.orientation == "vertical", a.shape),
+          dims(a.variant, a.size, a.orientation == "vertical", a.shape, a.density),
           on_classes(a)
         ]
     end
@@ -459,11 +516,21 @@ defmodule LedgerUI.Components.Tabs do
 
   # height, padding, font and radius: the variant gives the base, `sm`/`xs` and vertical tabs
   # change the height (the boxed ones follow the size), one utility per property
-  defp dims(variant, size, vertical?, shape) do
+  defp classic_dims("compact"),
+    do:
+      "h-9 p-0 text-[13px] hover:text-ink focus-visible:outline-none focus-visible:shadow-focus-control"
+
+  defp classic_dims(_),
+    do:
+      "h-10 p-0 text-[14px] hover:text-ink focus-visible:outline-none focus-visible:shadow-focus-control"
+
+  defp dims(variant, size, vertical?, shape, density) do
     boxed? = variant == "boxed"
+    compact? = density == "compact" and variant in ["line", "text"] and not vertical?
 
     height =
       cond do
+        compact? -> "h-9"
         boxed? and size == "sm" -> "h-[26px]"
         boxed? and size == "xs" -> "h-[22px]"
         vertical? -> "h-[34px]"
@@ -481,6 +548,7 @@ defmodule LedgerUI.Components.Tabs do
 
     font =
       cond do
+        compact? -> "text-[13px]"
         boxed? and size == "sm" -> "text-[12.5px]"
         size == "sm" -> "text-[13px]"
         size == "xs" -> "text-[12px]"

@@ -339,4 +339,40 @@ defmodule LedgerUI.Components.ModalTest do
     assert centred =~ "left-1/2"
     refute centred =~ "right-3"
   end
+
+  describe "backdrop_blur, title_tag and desc" do
+    test "page layout: backdrop_blur=none drops the blur; the default keeps it" do
+      assigns = %{}
+
+      none =
+        rendered_to_string(
+          ~H|<.modal id="m" layout="page" open backdrop_blur="none" title="T">x</.modal>|
+        )
+
+      default = rendered_to_string(~H|<.modal id="m" layout="page" open title="T">x</.modal>|)
+      assert default =~ "backdrop-blur-[2px]"
+      refute none =~ "backdrop-blur-[2px]"
+    end
+
+    test "title_tag changes the element; h3 is the default" do
+      assigns = %{}
+      h2 = rendered_to_string(~H|<.modal id="m" title="T" title_tag="h2">x</.modal>|)
+      assert h2 =~ ~r/<h2[^>]*data-part="modal-title"/
+      default = rendered_to_string(~H|<.modal id="m" title="T">x</.modal>|)
+      assert default =~ ~r/<h3[^>]*data-part="modal-title"/
+    end
+
+    test "desc slot holds markup and names the dialog description" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.modal id="m" title="T"><:desc>Arquivo <code class="font-mono">a.csv</code></:desc>x</.modal>
+        """)
+
+      assert html =~ ~s(data-part="modal-description")
+      assert html =~ ~s(<code class="font-mono">a.csv</code>)
+      assert html =~ ~s(aria-describedby="m-desc")
+    end
+  end
 end

@@ -208,4 +208,50 @@ defmodule LedgerUI.Components.TabsTest do
     refute without =~ ~s(gap-[22px] border-b)
     assert without =~ "gap-[22px]"
   end
+
+  describe "density, count_style and count_shape" do
+    defp tabs_html(extra) do
+      assigns = %{extra: extra}
+
+      rendered_to_string(~H"""
+      <.tabs id="t" selected="a" {@extra}>
+        <:tab name="a" count={3}>A</:tab>
+        <:tab name="b">B</:tab>
+      </.tabs>
+      """)
+    end
+
+    test "defaults keep the 40px line tabs, 22px gap and the pill count" do
+      html = tabs_html(%{})
+      assert html =~ "h-10"
+      assert html =~ "gap-[22px]"
+      assert html =~ "rounded-full"
+      refute html =~ "h-9"
+      refute html =~ "gap-4"
+    end
+
+    test "density=compact: 36px, 13px and 16px gap, for line, text and classic" do
+      for variant <- ~w(line text classic) do
+        html = tabs_html(%{density: "compact", variant: variant})
+        assert html =~ "h-9", variant
+        assert html =~ "text-[13px]", variant
+        assert html =~ "gap-4", variant
+        refute html =~ "gap-[22px]", variant
+        refute html =~ "gap-[18px]", variant
+      end
+    end
+
+    test "count_style=plain is muted text, count_shape=rounded is 8px" do
+      plain = tabs_html(%{count_style: "plain"})
+
+      assert plain =~
+               ~s(data-part="tab-count" class="text-xs font-normal text-muted tabular-nums")
+
+      refute plain =~ "bg-line-strong"
+
+      rounded = tabs_html(%{count_shape: "rounded"})
+      assert rounded =~ "rounded-lg"
+      refute rounded =~ "rounded-full"
+    end
+  end
 end

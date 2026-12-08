@@ -27,6 +27,29 @@ defmodule LedgerUI.Components.Kanban do
   columns; without it the columns are 272px wide in a row that scrolls sideways (`fluid` shares
   the width instead).
 
+  ## Long columns: scroll and infinite load
+
+  A column grows with its cards. `scroll` on `kanban_column/1` makes the column itself the scroll box
+  (thin scrollbar): the header, meta and progress stay fixed (sticky), only the cards scroll, and the drop
+  slot and the edge auto-scroll of the hook keep working. Its height is `--lu-kanban-max-h` (set it with a
+  `style` on a layout wrapper, e.g. `style="--lu-kanban-max-h: calc(100dvh - 12rem)"`; default
+  `calc(100dvh - 14rem)`). `height="fill"` on `kanban/1` makes the board take the height of its container
+  (`h-full min-h-0`; give the container a height, e.g. a flex column) and the columns `100%` of it.
+
+  `more` adds, after the cards, a sentinel with `phx-viewport-bottom={on_more}` (LiveView watches the nearest
+  scrolling ancestor: the column when it scrolls, the page otherwise) and a "Carregar mais" button as the
+  click/keyboard fallback; `loading` swaps the button for a loading row while the app fetches. The sentinel
+  is not a card (no `data-id`), so the hook never drags it and the drop slot lands before it.
+
+      <div class="h-[calc(100dvh-8rem)]">
+        <.kanban id="board" event="move" height="fill">
+          <.kanban_column id="col-open" list="open" label="Open" count={@open_total} scroll
+            more={@open_more?} on_more="load_more" more_target={@myself} loading={@loading == "open"}>
+            <.kanban_card :for={c <- @open} id={"card-\#{c.id}"} item={c.id}><b>{c.title}</b></.kanban_card>
+          </.kanban_column>
+        </.kanban>
+      </div>
+
   The same hook sorts any list: put `phx-hook="LedgerUI.Sortable"` on it with `data-list`,
   `data-event`, `data-group`, `data-handle`, `data-axis`, `data-target`, `data-disabled`; items
   carry `data-id`.
@@ -47,6 +70,8 @@ defmodule LedgerUI.Components.Kanban do
 
   @column "flex flex-col gap-1.5 rounded-xl border border-line bg-tray p-1.5 data-[disabled=true]:pointer-events-none data-[over]:-outline-offset-2 data-[over]:outline-2 data-[over]:outline-dashed data-[over]:outline-accent-500"
 
+  @scroll "max-h-[var(--lu-kanban-col-h,var(--lu-kanban-max-h,calc(100dvh-14rem)))] overflow-y-auto overscroll-contain [scrollbar-width:thin] [scrollbar-color:var(--lu-line-strong)_transparent]"
+
   # ---------------------------------------------------------------------------
   # kanban
   # ---------------------------------------------------------------------------
@@ -62,6 +87,13 @@ defmodule LedgerUI.Components.Kanban do
     doc: "The board moves the dropped card itself (and the counters), besides pushing `event`."
 
   attr :fluid, :boolean, default: false
+
+  attr :height, :string,
+    default: "auto",
+    values: ~w(auto fill),
+    doc:
+      "`auto` is the height of the content; `fill` takes the height of the container (`h-full min-h-0`, one row of `minmax(0,1fr)`) and caps its `scroll` columns at 100% of it."
+
   attr :active, :string, default: nil, doc: "Phone mode: the column shown below 640px."
   attr :class, :any, default: nil
   attr :rest, :global
@@ -77,7 +109,7 @@ defmodule LedgerUI.Components.Kanban do
 
     assigns =
       settle(assigns, changed0,
-        classes: [:rest, :fluid, :class],
+        classes: [:rest, :fluid, :class, :height],
         attrs: [:rest, :event, :group, :disabled, :local, :active]
       )
 
@@ -120,6 +152,7 @@ defmodule LedgerUI.Components.Kanban do
           if(a.fluid, do: "auto-cols-[minmax(0,1fr)]", else: "auto-cols-[272px]")
         ]
       ),
+      a.height == "fill" && "h-full min-h-0 grid-rows-[minmax(0,1fr)] [--lu-kanban-col-h:100%]",
       "data-[phone]:snap-x data-[phone]:snap-mandatory data-[phone]:*:snap-start",
       "max-[639px]:data-[phone]:block max-[639px]:data-[phone]:overflow-visible max-[639px]:data-[phone]:*:not-data-[phone-active=true]:hidden max-[639px]:data-[phone]:*:data-[phone-active=true]:w-full",
       a.class
@@ -149,6 +182,41 @@ defmodule LedgerUI.Components.Kanban do
   attr :progress, :integer, default: nil
   attr :disabled, :boolean, default: false
 
+  attr :scroll, :boolean,
+    default: false,
+    doc:
+      "The column scrolls its cards (thin scrollbar) up to `--lu-kanban-max-h` (default `calc(100dvh - 14rem)`) or, in a `height=\"fill\"` board, up to the board; the header stays fixed."
+
+  attr :more, :boolean,
+    default: false,
+    doc:
+      "Renders the load-more sentinel after the cards (`phx-viewport-bottom={on_more}` plus a button)."
+
+  attr :on_more, :any,
+    default: nil,
+    doc:
+      "Event name (or `%JS{}`) of the sentinel: sent when it reaches the bottom of the scroll box and on click."
+
+  attr :more_target, :any, default: nil, doc: "`phx-target` of `on_more`."
+
+  attr :loading, :boolean,
+    default: false,
+    doc:
+      "With `more`: shows the loading row instead of the button while the app fetches the next page."
+
+  attr :more_label, :string,
+    default: nil,
+    doc:
+      "Text of the load-more button; default from `LedgerUI.I18n` (\"Carregar mais\" / \"Load more\")."
+
+  attr :loading_label, :string,
+    default: nil,
+    doc: "Text of the loading row; default from `LedgerUI.I18n` (\"Carregando\" / \"Loading\")."
+
+  attr :locale, :string,
+    default: nil,
+    doc: "`\"en\"` or `\"pt_BR\"` (see `LedgerUI.I18n`)."
+
   attr :drop_label, :string,
     default: nil,
     doc:
@@ -175,6 +243,12 @@ defmodule LedgerUI.Components.Kanban do
   def kanban_column(assigns) do
     changed0 = assigns.__changed__
 
+    assigns =
+      LedgerUI.I18n.texts(assigns,
+        more_label: "kanban.more",
+        loading_label: "common.loading"
+      )
+
     exceeded? =
       assigns.over_limit or
         (is_integer(assigns.limit) and is_integer(assigns.count) and assigns.count > assigns.limit)
@@ -189,9 +263,11 @@ defmodule LedgerUI.Components.Kanban do
           @column,
           assigns.color && ["shadow-[inset_0_3px_0_var(--kc)]", @column_colors[assigns.color]],
           assigns.disabled && "opacity-60",
+          assigns.scroll && @scroll,
           assigns.class
         ])
       )
+      |> assign(:head_class, head_class(assigns))
       |> assign(:attrs, column_attrs(assigns, exceeded?))
       |> assign(:pill, pill)
       |> assign(:exceeded?, exceeded?)
@@ -207,7 +283,8 @@ defmodule LedgerUI.Components.Kanban do
     assigns =
       settle(assigns, changed0,
         exceeded?: [:over_limit, :limit, :count],
-        classes: [:color, :disabled, :class],
+        classes: [:color, :disabled, :class, :scroll],
+        head_class: [:color, :scroll],
         attrs: [:rest, :list, :disabled, :active, :exceeded?, :drop_label, :drop_tone],
         pill: [:count_label, :count],
         show_empty?: [:empty, :count, :hint],
@@ -216,36 +293,33 @@ defmodule LedgerUI.Components.Kanban do
 
     ~H"""
     <div id={@id} data-part="kanban-column" class={@classes} {@attrs}>
-      <div
-        data-part="kanban-column-header"
-        class="flex items-center gap-2 px-2 pt-2 pb-1.5 text-[13px] font-medium"
-      >
-        {render_slot(@icon)}{@label}<span
-          :if={@pill != nil}
-          data-part="kanban-column-count"
-          class={["tabular-nums", (@exceeded? && "text-neg") || "text-muted"]}
-        >{@pill}</span><span data-part="kanban-column-spacer" class="min-w-0 flex-1"></span>{render_slot(
-          @actions
-        )}
-      </div>
-      <div
-        :if={@meta || @total}
-        data-part="kanban-column-meta"
-        class="flex flex-wrap items-center justify-between gap-2.5 px-2 text-xs text-muted"
-      >
-        <span data-part="kanban-column-total">{@meta}</span><b class="font-bold">{@total}</b>
-      </div>
-      <div
-        :if={@progress}
-        data-part="kanban-column-progress"
-        class={["mx-2 h-1 w-full overflow-hidden rounded-full bg-sunken", @bar_class]}
-      >
-        <i
-          data-part="kanban-column-bar"
-          class="block h-full rounded-full bg-(--c)"
-          style={"width:#{@progress}%"}
-        ></i>
-      </div>
+      <%= if @scroll do %>
+        <div data-part="kanban-column-head" class={@head_class}>
+          <.column_head
+            icon={@icon}
+            actions={@actions}
+            label={@label}
+            pill={@pill}
+            exceeded?={@exceeded?}
+            meta={@meta}
+            total={@total}
+            progress={@progress}
+            bar_class={@bar_class}
+          />
+        </div>
+      <% else %>
+        <.column_head
+          icon={@icon}
+          actions={@actions}
+          label={@label}
+          pill={@pill}
+          exceeded?={@exceeded?}
+          meta={@meta}
+          total={@total}
+          progress={@progress}
+          bar_class={@bar_class}
+        />
+      <% end %>
       {render_slot(@inner_block)}
       <%= if @show_empty? do %>
         <%= for e <- @empty do %>
@@ -277,8 +351,73 @@ defmodule LedgerUI.Components.Kanban do
         <% end %>
       <% end %>
       {render_slot(@footer)}
+      <div
+        :if={@more}
+        id={"#{@id}-more"}
+        data-part="kanban-column-more"
+        phx-viewport-bottom={@on_more}
+        phx-target={@more_target}
+        class="flex shrink-0 justify-center py-1"
+      >
+        <span
+          :if={@loading}
+          data-part="kanban-column-loading"
+          role="status"
+          class="animate-pulse py-1.5 text-xs text-muted"
+        >{@loading_label}…</span>
+        <button
+          :if={!@loading}
+          type="button"
+          data-part="kanban-column-more-button"
+          phx-click={@on_more}
+          phx-target={@more_target}
+          class="cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium text-muted outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-control"
+        >{@more_label}</button>
+      </div>
     </div>
     """
+  end
+
+  defp column_head(assigns) do
+    ~H"""
+    <div
+      data-part="kanban-column-header"
+      class="flex items-center gap-2 px-2 pt-2 pb-1.5 text-[13px] font-medium"
+    >
+      {render_slot(@icon)}{@label}<span
+        :if={@pill != nil}
+        data-part="kanban-column-count"
+        class={["tabular-nums", (@exceeded? && "text-neg") || "text-muted"]}
+      >{@pill}</span><span data-part="kanban-column-spacer" class="min-w-0 flex-1"></span>{render_slot(
+        @actions
+      )}
+    </div>
+    <div
+      :if={@meta || @total}
+      data-part="kanban-column-meta"
+      class="flex flex-wrap items-center justify-between gap-2.5 px-2 text-xs text-muted"
+    >
+      <span data-part="kanban-column-total">{@meta}</span><b class="font-bold">{@total}</b>
+    </div>
+    <div
+      :if={@progress}
+      data-part="kanban-column-progress"
+      class={["mx-2 h-1 w-full overflow-hidden rounded-full bg-sunken", @bar_class]}
+    >
+      <i
+        data-part="kanban-column-bar"
+        class="block h-full rounded-full bg-(--c)"
+        style={"width:#{@progress}%"}
+      ></i>
+    </div>
+    """
+  end
+
+  defp head_class(a) do
+    cx([
+      "sticky top-0 z-10 -mx-1.5 -mt-1.5 flex flex-col gap-1.5 rounded-t-xl bg-tray px-1.5 pt-1.5 pb-1",
+      a.color && "shadow-[inset_0_3px_0_var(--kc)]"
+    ])
   end
 
   defp column_attrs(a, exceeded?) do

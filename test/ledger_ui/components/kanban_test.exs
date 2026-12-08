@@ -205,4 +205,117 @@ defmodule LedgerUI.Components.KanbanTest do
     refute html =~ "data-lu-drop"
     assert html =~ "rounded-lg"
   end
+
+  describe "scroll and infinite load" do
+    test "defaults render no scroll, fill or sentinel" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.kanban id="b">
+          <.kanban_column id="c" label="L" count={1}>x</.kanban_column>
+        </.kanban>
+        """)
+
+      for c <- [
+            "overflow-y-auto",
+            "h-full",
+            ~s(kanban-column-head"),
+            "kanban-column-more",
+            "viewport-bottom",
+            "lu-kanban"
+          ],
+          do: refute(html =~ c)
+    end
+
+    test "board height=fill takes the container and caps the columns at 100%" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.kanban id="b" height="fill">x</.kanban>|)
+
+      for c <- ["h-full", "min-h-0", "grid-rows-[minmax(0,1fr)]", "[--lu-kanban-col-h:100%]"],
+          do: assert(html =~ c)
+    end
+
+    test "column scroll caps the height with the token, scrolls thin and keeps the head sticky" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.kanban_column id="c" label="L" count={96} color="info" scroll>
+          <.kanban_card id="k1" item="1">a</.kanban_card>
+        </.kanban_column>
+        """)
+
+      for c <- [
+            "overflow-y-auto",
+            "var(--lu-kanban-max-h,calc(100dvh-14rem))",
+            "[scrollbar-width:thin]",
+            ~s(data-part="kanban-column-head"),
+            "sticky top-0",
+            ~s(data-part="kanban-column-header"),
+            ~s(data-part="kanban-card")
+          ],
+          do: assert(html =~ c)
+    end
+
+    test "more renders the sentinel inside the list with the viewport event and the pt_BR fallback button" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.kanban_column id="c" label="L" scroll more on_more="load" more_target="#board" locale="pt_BR">
+          <.kanban_card id="k1" item="1">a</.kanban_card>
+        </.kanban_column>
+        """)
+
+      for c <- [
+            ~s(id="c-more"),
+            ~s(phx-viewport-bottom="load"),
+            ~s(phx-click="load"),
+            ~s(phx-target="#board"),
+            ~s(type="button"),
+            "Carregar mais"
+          ],
+          do: assert(html =~ c)
+
+      refute html =~ "data-id=\"c-more\""
+      refute html =~ "kanban-column-loading"
+    end
+
+    test "loading swaps the button for the loading row; labels can be overridden" do
+      assigns = %{}
+
+      loading =
+        rendered_to_string(
+          ~H|<.kanban_column id="c" label="L" more on_more="load" loading locale="en">x</.kanban_column>|
+        )
+
+      assert loading =~ ~s(data-part="kanban-column-loading")
+      assert loading =~ "Loading"
+      refute loading =~ "kanban-column-more-button"
+
+      custom =
+        rendered_to_string(
+          ~H|<.kanban_column id="c" label="L" more on_more="load" more_label="Mais">x</.kanban_column>|
+        )
+
+      assert custom =~ ">Mais<"
+    end
+
+    test "the sentinel is not a sortable item and follows the footer" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.kanban_column id="c" label="L" more on_more="load">
+          <:footer>F</:footer>
+        </.kanban_column>
+        """)
+
+      [_, sentinel] = String.split(html, ~s(id="c-more"))
+      refute sentinel =~ "data-id"
+      refute sentinel =~ ~s(data-part="kanban-card")
+      assert html =~ ~r/F.*c-more/s
+    end
+  end
 end

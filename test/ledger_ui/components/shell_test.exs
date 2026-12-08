@@ -180,7 +180,70 @@ defmodule LedgerUI.Components.ShellTest do
 
       assert rendered_to_string(
                ~H|<.shell id="s" layout="framed" full><:sidebar>m</:sidebar>x</.shell>|
-             ) =~ "border-l border-line"
+             ) =~ "overflow-clip rounded-2xl border border-line shadow-sm"
+    end
+
+    test "full float is the floating page, edge to edge below md" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.shell id="s" full float float_gap="lg"><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      assert html =~ "py-4 pr-4"
+      assert html =~ "max-md:p-0"
+      assert html =~ "overflow-clip rounded-2xl border border-line shadow-sm"
+      assert html =~ "max-md:rounded-none max-md:border-0 max-md:shadow-none"
+      refute html =~ "pl-"
+      refute html =~ "border-l border-line"
+
+      sm = rendered_to_string(~H|<.shell id="s" full float><:sidebar>m</:sidebar>x</.shell>|)
+      assert sm =~ "py-2 pr-2"
+      assert sm =~ "max-md:p-0"
+    end
+
+    test "float without full and the default HTML do not change" do
+      assigns = %{}
+
+      float = rendered_to_string(~H|<.shell id="s" float><:sidebar>m</:sidebar>x</.shell>|)
+      refute float =~ "max-md"
+      assert float =~ "py-2 pr-2"
+      assert float =~ ~s(bg-page p-0 rounded-2xl border border-line shadow-sm")
+
+      full = rendered_to_string(~H|<.shell id="s" full><:sidebar>m</:sidebar>x</.shell>|)
+      refute full =~ "max-md:p-0"
+      refute full =~ "max-md:rounded-none"
+      assert full =~ "border-l border-line"
+
+      plain = rendered_to_string(~H|<.shell id="s"><:sidebar>m</:sidebar>x</.shell>|)
+      refute plain =~ "max-md:p-0"
+      refute plain =~ "py-4 pr-4"
+    end
+
+    test "aurora with full float drops the frame below md and the aside is a column" do
+      assigns = %{}
+
+      plain =
+        rendered_to_string(~H"""
+        <.shell layout="aurora"><:rail>r</:rail>x</.shell>
+        """)
+
+      edge =
+        rendered_to_string(~H"""
+        <.shell layout="aurora" full float>
+          <:rail>r</:rail>
+          <:aside>a</:aside>
+          x
+        </.shell>
+        """)
+
+      refute plain =~ "max-md:p-0"
+      refute plain =~ "max-md:rounded-none"
+      assert edge =~ "max-md:p-0 max-md:pb-24"
+      assert edge =~ "max-md:rounded-none max-md:border-0 max-md:shadow-none"
+      assert edge =~ "lg:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)_440px]"
+      assert edge =~ ~s(data-part="shell-aside")
     end
 
     test "fill=parent fills the parent column instead of the viewport" do

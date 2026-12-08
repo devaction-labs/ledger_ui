@@ -1,5 +1,13 @@
 # Changelog
 
+## Não lançado
+
+### Novidades
+
+- **`shell`:** `float_gap="lg"` (16px, `py-4 pr-4`, o respiro da prancha Aurora); `full float` é a página flutuante em tela inteira: cartão `overflow-clip rounded-2xl border border-line shadow-sm` no desktop e, abaixo de `md`, de borda a borda (raiz `max-md:p-0`, página sem raio, borda nem sombra). Nunca há respiro à esquerda (é do menu), então o menu recolhido não deixa espaço ali.
+- **`shell layout="aurora"`:** aceita `full float`: abaixo de `md` tira a moldura (raiz sem padding, painel sem raio, borda e sombra; o rail segue como barra inferior). O `:aside` já é uma coluna da grade a partir de `lg`, então o painel do assistente estreita a página sem seletor do app (documentado e testado).
+- O HTML padrão (sem `full float` nem `float_gap="lg"`) não muda.
+
 ## 0.23.1 — 2026-12-08
 
 Corrige o HTML padrão do alert e do drawer; 0.23.0 não foi publicada no Hex.

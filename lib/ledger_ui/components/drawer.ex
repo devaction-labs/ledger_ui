@@ -152,6 +152,13 @@ defmodule LedgerUI.Components.Drawer do
   attr :on_open, :any, default: nil
   attr :on_close, :any, default: nil
   attr :target, :any, default: nil
+
+  attr :radius, :string,
+    default: "default",
+    values: ~w(default lg),
+    doc:
+      "The corners of a floating panel, a sheet and the `page` layout: `lg` is 18px (default 16px)."
+
   attr :class, :any, default: nil, doc: "Merged into the sliding frame."
   attr :panel_class, :any, default: nil
   attr :body_class, :any, default: nil
@@ -242,6 +249,19 @@ defmodule LedgerUI.Components.Drawer do
     """
   end
 
+  defp drawer_radius(classes, "lg") when is_binary(classes),
+    do: String.replace(classes, "rounded-2xl", "rounded-[18px]")
+
+  defp drawer_radius(classes, "lg") do
+    classes
+    |> List.flatten()
+    |> Enum.map(
+      &if(is_binary(&1), do: String.replace(&1, "rounded-2xl", "rounded-[18px]"), else: &1)
+    )
+  end
+
+  defp drawer_radius(classes, _radius), do: classes
+
   defp fixed_width?(a), do: Support.panel_width(a.width) != nil
 
   defp width_class(a, flush?) do
@@ -280,7 +300,10 @@ defmodule LedgerUI.Components.Drawer do
     assigns =
       assigns
       |> assign(:overlay_class, @overlay)
-      |> assign(:panel_class, cx([page_panel(assigns), assigns.class]))
+      |> assign(
+        :panel_class,
+        cx([drawer_radius(page_panel(assigns), assigns.radius), assigns.class])
+      )
       |> assign(:rest, Support.merge_width(assigns.rest, assigns.width))
       |> assign(:header_class, @page_header)
       |> assign(:body_class_s, cx([@page_body, assigns.body_class]))
@@ -306,7 +329,7 @@ defmodule LedgerUI.Components.Drawer do
         title_text: [:rest, :title],
         titled?: [:title_text, :title],
         overlay_class: [],
-        panel_class: [:size, :width, :class],
+        panel_class: [:size, :width, :radius, :class],
         header_class: [],
         body_class_s: [:body_class],
         footer_class: [],
@@ -437,7 +460,7 @@ defmodule LedgerUI.Components.Drawer do
       |> assign(
         :panel_class_s,
         cx([
-          panel_class,
+          drawer_radius(panel_class, assigns.radius),
           !assigns.overlay && !assigns.inline && "pointer-events-auto",
           assigns.class,
           assigns.panel_class
@@ -477,6 +500,7 @@ defmodule LedgerUI.Components.Drawer do
           :width,
           :size,
           :overlay,
+          :radius,
           :class,
           :panel_class
         ],
@@ -605,6 +629,13 @@ defmodule LedgerUI.Components.Drawer do
   attr :on_open, :any, default: nil
   attr :on_close, :any, default: nil
   attr :target, :any, default: nil
+
+  attr :radius, :string,
+    default: "default",
+    values: ~w(default lg),
+    doc:
+      "The corners of a floating panel, a sheet and the `page` layout: `lg` is 18px (default 16px)."
+
   attr :class, :any, default: nil, doc: "Merged into the sliding frame."
   attr :panel_class, :any, default: nil
   attr :body_class, :any, default: nil

@@ -82,6 +82,12 @@ defmodule LedgerUI.Components.Segmented do
     ]
   end
 
+  @count_plain "text-xs tabular-nums opacity-70"
+
+  @doc false
+  def count_class("plain"), do: @count_plain
+  def count_class(_), do: @count
+
   @doc false
   def count_class, do: @count
 
@@ -100,6 +106,11 @@ defmodule LedgerUI.Components.Segmented do
   attr :size, :string, default: "md", values: ~w(sm md lg)
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
   attr :full, :boolean, default: false
+
+  attr :count_style, :string,
+    default: "badge",
+    values: ~w(badge plain),
+    doc: "The `count` of an option: a `badge` (a gray pill) or `plain` text at 70% opacity."
 
   attr :icons, :boolean,
     default: false,
@@ -173,6 +184,7 @@ defmodule LedgerUI.Components.Segmented do
         :btn_class,
         button_class(assigns.size, pill?, assigns.full, assigns.stretch, assigns.icons)
       )
+      |> assign(:count_cls, count_class(assigns.count_style))
       |> assign(:tab?, assigns.role == "tablist")
       |> assign(:on_change_attr, on_change(assigns.on_change))
       |> assign(:cap_id, assigns.id <> "-label")
@@ -185,6 +197,7 @@ defmodule LedgerUI.Components.Segmented do
         pill?: [:shape],
         seg_class: [:shape, :full, :stretch, :class],
         btn_class: [:size, :shape, :full, :stretch, :icons],
+        count_cls: [:count_style],
         tab?: [:role],
         on_change_attr: [:on_change],
         cap_id: [:id]
@@ -235,7 +248,7 @@ defmodule LedgerUI.Components.Segmented do
             <% true -> %>
               {o.label}
           <% end %>
-          <span :if={o.count} data-part="segmented-count" class={count_class()}>{o.count}</span>
+          <span :if={o.count} data-part="segmented-count" class={@count_cls}>{o.count}</span>
         </button>
         <input :if={@name} type="hidden" name={@name} value={@val || ""} data-lu-v />
       </div>

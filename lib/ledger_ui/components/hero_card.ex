@@ -43,8 +43,30 @@ defmodule LedgerUI.Components.HeroCard do
   use LedgerUI.Component
 
   @sizes %{
-    "md" => %{root: "min-h-[230px]", tx: "gap-2.5 px-[34px] py-[30px]", h: "text-[26px]"},
-    "lg" => %{root: "min-h-[300px]", tx: "gap-3 px-11 py-[42px]", h: "text-[34px]"}
+    "sm" => %{
+      radius: "rounded-[20px]",
+      root: nil,
+      tx: "max-w-[60%] gap-2.5 px-8 py-7",
+      h: "text-2xl",
+      h_max: nil,
+      desc_max: nil
+    },
+    "md" => %{
+      radius: "rounded-xl",
+      root: "min-h-[230px]",
+      tx: "gap-2.5 px-[34px] py-[30px]",
+      h: "text-[26px]",
+      h_max: "max-w-[22ch]",
+      desc_max: "max-w-[46ch]"
+    },
+    "lg" => %{
+      radius: "rounded-xl",
+      root: "min-h-[300px]",
+      tx: "gap-3 px-11 py-[42px]",
+      h: "text-[34px]",
+      h_max: "max-w-[22ch]",
+      desc_max: "max-w-[46ch]"
+    }
   }
 
   @variants %{
@@ -93,7 +115,23 @@ defmodule LedgerUI.Components.HeroCard do
     values: ~w(summit none),
     doc: "The picture when there is no `src` nor `:art` slot."
 
-  attr :size, :string, default: "md", values: ~w(md lg)
+  attr :size, :string,
+    default: "md",
+    values: ~w(sm md lg),
+    doc:
+      "`sm` is the compact card of the portal (radius 20, no minimum height, 24px title, the text at most 60% wide)."
+
+  attr :layout, :string,
+    default: "default",
+    values: ~w(default split),
+    doc:
+      "`split`: the picture takes 46% of the card and the text 62% (description up to 50ch, title up to 26ch)."
+
+  attr :icon_tone, :string,
+    default: "ink",
+    values: ~w(ink accent),
+    doc: "The color of the `:icon` before the eyebrow (the `ai` variant stays violet)."
+
   attr :variant, :string, default: "soft", values: ~w(soft panel ai)
   attr :heading, :string, default: "h2", values: ~w(h1 h2 h3)
   attr :meta, :string, default: nil, doc: "The label of the goal line (needs `meta_value`)."
@@ -113,6 +151,7 @@ defmodule LedgerUI.Components.HeroCard do
   slot :actions
   slot :art, doc: "The picture as markup (an SVG), instead of `src`."
   slot :icon, doc: "An icon before the eyebrow."
+  slot :dots, doc: "A row (carousel dots) under the actions, 8px below them."
   slot :inner_block, doc: "Under the description: a note, a form, anything of your own."
 
   def hero_card(assigns) do
@@ -133,28 +172,43 @@ defmodule LedgerUI.Components.HeroCard do
       |> assign(
         :classes,
         cx([
-          "relative isolate flex w-full overflow-hidden rounded-xl text-ink",
+          "relative isolate flex w-full overflow-hidden",
+          size.radius,
+          "text-ink",
           size.root,
           @variants[assigns.variant],
           assigns.animated && @loop,
           assigns.class
         ])
       )
-      |> assign(:tx_class, ["relative z-2 flex flex-[0_1_60%] flex-col items-start", size.tx])
+      |> assign(:tx_class, [
+        "relative z-2 flex",
+        tx_basis(assigns.layout),
+        "flex-col items-start",
+        size.tx
+      ])
       |> assign(
         :h_class,
         [
-          "m-0 max-w-[22ch] font-display leading-[1.15] font-[650] tracking-[-.03em]",
+          "m-0",
+          h_max(assigns.layout, size.h_max),
+          "font-display leading-[1.15] font-[650] tracking-[-.03em]",
           size.h
         ]
       )
+      |> assign(:desc_class, [
+        "m-0",
+        desc_max(assigns.layout, size.desc_max),
+        "text-[14.5px] leading-normal text-ink-2"
+      ])
+      |> assign(:art_class, art_class(assigns.layout))
       |> assign(
         :eb_class,
         [
           "inline-flex items-center gap-[7px] font-mono text-[11.5px] leading-none font-semibold tracking-[.09em] uppercase [&_svg]:size-[15px]",
           if(assigns.variant == "ai",
             do: "text-violet [&_svg]:text-violet",
-            else: "text-muted [&_svg]:text-ink"
+            else: ["text-muted", icon_color(assigns.icon_tone)]
           )
         ]
       )
@@ -169,9 +223,11 @@ defmodule LedgerUI.Components.HeroCard do
     assigns =
       settle(assigns, changed0,
         classes: [:size, :variant, :animated, :class],
-        tx_class: [:size],
-        h_class: [:size],
-        eb_class: [:variant],
+        tx_class: [:size, :layout],
+        h_class: [:size, :layout],
+        desc_class: [:size, :layout],
+        art_class: [:layout],
+        eb_class: [:variant, :icon_tone],
         steps: [:steps],
         show_meta: [:meta, :meter],
         has_in: [:meta, :meter, :steps, :inner_block],
@@ -197,7 +253,7 @@ defmodule LedgerUI.Components.HeroCard do
         <p
           :if={@description}
           data-part="hero-description"
-          class="m-0 max-w-[46ch] text-[14.5px] leading-normal text-ink-2"
+          class={@desc_class}
         >
           {@description}
         </p>
@@ -234,22 +290,42 @@ defmodule LedgerUI.Components.HeroCard do
         <div :if={@actions != []} data-part="hero-actions" class="mt-2 flex flex-wrap gap-2">
           {render_slot(@actions)}
         </div>
+        <div :if={@dots != []} data-part="hero-dots" class="mt-2 flex items-center gap-1.5">
+          {render_slot(@dots)}
+        </div>
       </div>
-      <div :if={@src} data-part="hero-art" class={art_class()}>
+      <div :if={@src} data-part="hero-art" class={@art_class}>
         <img src={@src} alt={@alt} style={@img_style} />
       </div>
-      <div :if={@art != []} data-part="hero-art" class={art_class()}>{render_slot(@art)}</div>
-      <div :if={@summit?} data-part="hero-art" class={art_class()}>
+      <div :if={@art != []} data-part="hero-art" class={@art_class}>{render_slot(@art)}</div>
+      <div :if={@summit?} data-part="hero-art" class={@art_class}>
         <.hero_summit id={@art_id} class="size-full" />
       </div>
     </section>
     """
   end
 
+  defp tx_basis("split"), do: "flex-[0_1_62%]"
+  defp tx_basis(_), do: "flex-[0_1_60%]"
+
+  defp h_max("split", _), do: "max-w-[26ch]"
+  defp h_max(_, max), do: max
+
+  defp desc_max("split", _), do: "max-w-[50ch]"
+  defp desc_max(_, max), do: max
+
+  defp icon_color("accent"), do: "[&_svg]:text-accent-500"
+  defp icon_color(_), do: "[&_svg]:text-ink"
+
+  defp art_width("split"), do: "w-[46%]"
+  defp art_width(_), do: "w-[56%]"
+
   # The picture fades into the card from the left.
-  defp art_class do
+  defp art_class(layout) do
     [
-      "absolute inset-y-0 right-0 z-1 w-[56%] [-webkit-mask-image:linear-gradient(90deg,transparent_0%,#000_42%)] [mask-image:linear-gradient(90deg,transparent_0%,#000_42%)]",
+      "absolute inset-y-0 right-0 z-1",
+      art_width(layout),
+      "[-webkit-mask-image:linear-gradient(90deg,transparent_0%,#000_42%)] [mask-image:linear-gradient(90deg,transparent_0%,#000_42%)]",
       "[&_svg]:block [&_svg]:size-full [&_img]:block [&_img]:size-full [&_img]:object-cover"
     ]
   end

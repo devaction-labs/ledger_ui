@@ -1,5 +1,25 @@
 # Changelog
 
+## Não lançado
+
+Variantes visuais do canvas do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML atual (nenhum muda o que já é desenhado).
+
+### Novidades
+
+- **`hero_card`:** `size="sm"` (cartão compacto: raio 20, sem altura mínima, título de 24px, texto em até 60%), `layout="split"` (imagem em 46%, texto em 62%, descrição até 50ch e título até 26ch), `icon_tone="accent"` (ícone do eyebrow no acento) e o slot `:dots` (linha de pontos, 8px abaixo das ações).
+- **`chip`:** `density="roomy"` (12px nas laterais e a contagem em 13px a 70% de opacidade em todo estado).
+- **`select`:** `size="compact"` (38px), nativo e personalizado; também em `FieldBox`. **`textarea`:** `size="compact"` (altura mínima de 60px).
+- **`description_list`:** `density="relaxed"` (rótulo de 12,5px, valor sem negrito, 4px entre rótulo e valor, 16px entre linhas).
+- **`timeline`:** `marker="ring"` (ponto de 9px com anel da cor do painel); `timeline_item` e `items` ganham `layout="inline"` (hora mono de 12px ao lado do título, descrição de 13px; `item_layout` na linha do tempo para os itens dados).
+- **`navbar_crumbs`:** `link_padding="flush"` (migalha com link sem respiro lateral) e `radius="compact"` (pílula de 7px). **`navbar_search`:** `size="tall"` (38px) e `icon_tone="muted"`. **`navbar_icon`, `navbar_bell` e `theme_toggle`:** `radius="lg"` (12px); `theme_toggle icon="moon"` (a lua sempre, sem o sol no escuro).
+- **`navbar_user`:** `menu_width="lg"` (280px). **`navbar_menu_head`:** `gap="lg"` (12px). **`navbar_menu_item`:** `size="lg"` (36px).
+- **`input`:** `icon_tone="muted"` (ícone de 16px em `text-muted`) e `focus_ring="accent"` (halo de 3px `--lu-focus` e borda no acento; o teste do foco antigo abre essa exceção). **`password_input`:** `icon` (nome do ícone, `nil` não desenha nenhum), `icon_tone` e `focus_ring`.
+- **`otp_input`:** `size="fill"` (as caixas dividem a largura: 56px de altura, raio 12, fonte display de 24px).
+- **`error_page`:** `footer_leading="relaxed"` (rodapé do `split` com linha de 20px).
+- **`command_palette`:** `variant="spotlight"` (cartão de 640px com raio 20, abertura a 110px do topo, linha de busca folgada com texto de 17px e tecla `esc`, linhas de 60px com o ícone num bloco de 30px e o `sub` embaixo, títulos de grupo em mono 11px, sem rodapé; também com `defer_items`).
+- **`shell`:** `surface="page"` (fundo `bg-page` em vez de `bg-shell`), `phone="topbar"` (abaixo de `md`: coluna, sem o menu embutido) e `brand_radius="lg"` (marca de 14px). **`sidebar`:** `brand_radius="lg"`. **`tab_bar`:** `active_style="ink"` (aba atual em `ink` e semibold) e `size="lg"` (barra do celular: `pb-5`, painel translúcido com blur).
+- **`drawer` e `sheet`:** `radius="lg"` (cantos de 18px no painel flutuante, na folha e no layout `page`). **`segmented`:** `count_style="plain"` (contagem em texto). **`theme_switch`:** `labels` (largura total, com o texto Claro / Escuro / Sistema em cada opção).
+
 ## 0.20.0 — 2026-12-07
 
 Lacunas do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML atual (nenhum muda o que já é desenhado).

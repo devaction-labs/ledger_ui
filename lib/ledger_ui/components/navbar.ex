@@ -44,7 +44,7 @@ defmodule LedgerUI.Components.Navbar do
       person_name_classes: 0,
       person_text_classes: 0,
       person_sub_classes: 0,
-      search_box_classes: 1,
+      search_box_classes: 2,
       search_input_classes: 0,
       tbtn_classes: 1,
       topbar_classes: 0,
@@ -187,6 +187,18 @@ defmodule LedgerUI.Components.Navbar do
     doc: "`plain` is the bare trail of the app top bar (larger text, no chips)."
 
   attr :icon, :string, default: nil, doc: "An icon before the trail (`grid`)."
+
+  attr :link_padding, :string,
+    default: "default",
+    values: ~w(default flush),
+    doc:
+      "`flush`: a linked crumb of the `canvas` variant has no side padding (the current one keeps it)."
+
+  attr :radius, :string,
+    default: "md",
+    values: ~w(md compact),
+    doc: "The corners of the crumb pills of the `canvas` variant: `md` or `compact` (7px)."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -212,9 +224,17 @@ defmodule LedgerUI.Components.Navbar do
       assign(assigns,
         link_cls: [
           "text-muted no-underline hover:text-ink",
-          canvas? && "rounded-md px-2 py-[3px] hover:bg-hover"
+          canvas? &&
+            [
+              crumb_radius(assigns.radius),
+              crumb_px(assigns.link_padding),
+              "py-[3px] hover:bg-hover"
+            ]
         ],
-        cur_cls: ["font-medium text-ink", canvas? && "rounded-md bg-sunken px-2 py-[3px]"],
+        cur_cls: [
+          "font-medium text-ink",
+          canvas? && [crumb_radius(assigns.radius), "bg-sunken px-2 py-[3px]"]
+        ],
         root_cls: [
           "flex items-center text-muted group-data-[part=navbar]/navbar:flex-1",
           if(canvas?, do: "gap-1 text-[13.5px]", else: "gap-2 text-[15px]")
@@ -225,8 +245,8 @@ defmodule LedgerUI.Components.Navbar do
       settle(assigns, changed0,
         rows: [:items],
         last: [:items],
-        link_cls: [:variant],
-        cur_cls: [:variant],
+        link_cls: [:variant, :radius, :link_padding],
+        cur_cls: [:variant, :radius],
         root_cls: [:variant]
       )
 
@@ -257,6 +277,12 @@ defmodule LedgerUI.Components.Navbar do
     </nav>
     """
   end
+
+  defp crumb_radius("compact"), do: "rounded-[7px]"
+  defp crumb_radius(_), do: "rounded-md"
+
+  defp crumb_px("flush"), do: "px-0"
+  defp crumb_px(_), do: "px-2"
 
   attr :name, :string, required: true
   attr :sub, :string, default: nil
@@ -481,8 +507,14 @@ defmodule LedgerUI.Components.Navbar do
 
   attr :size, :string,
     default: "md",
-    values: ~w(md sm),
-    doc: "`md` is 36px tall; `sm` is the compact field: 32px (`h-8`), 8px radius, `px-2.5`."
+    values: ~w(md sm tall),
+    doc:
+      "`md` is 36px tall; `sm` is the compact field: 32px (`h-8`), 8px radius, `px-2.5`; `tall` is 38px."
+
+  attr :icon_tone, :string,
+    default: "ink",
+    values: ~w(ink muted),
+    doc: "The color of the search icon."
 
   attr :input, :boolean,
     default: false,
@@ -525,7 +557,8 @@ defmodule LedgerUI.Components.Navbar do
     assigns =
       assigns
       |> assign(:style, search_style(assigns))
-      |> assign(:box, if(assigns.size == "sm", do: :sm, else: :navbar))
+      |> assign(:box, box_size(assigns.size))
+      |> assign(:icon_tone, if(assigns.icon_tone == "muted", do: :muted, else: :ink))
       |> assign(:typing, assigns.demo == "typing" or assigns.loop)
       |> assign(:steps, String.length(assigns.value || assigns.placeholder))
       |> assign(:role, clickable && "button")
@@ -539,6 +572,7 @@ defmodule LedgerUI.Components.Navbar do
         [
           style: [:width, :rest],
           box: [:size],
+          icon_tone: [:icon_tone],
           typing: [:demo, :loop],
           role: [:rest],
           tabindex: [:rest]
@@ -550,7 +584,7 @@ defmodule LedgerUI.Components.Navbar do
       data-part="navbar-search"
       class={
         cx([
-          if(@icon_only, do: icon_only_classes(@size), else: search_box_classes(@box)),
+          if(@icon_only, do: icon_only_classes(@size), else: search_box_classes(@box, @icon_tone)),
           @wide && !@icon_only && "w-full max-w-[520px]",
           @class
         ])
@@ -590,6 +624,10 @@ defmodule LedgerUI.Components.Navbar do
     </span>
     """
   end
+
+  defp box_size("sm"), do: :sm
+  defp box_size("tall"), do: :tall
+  defp box_size(_), do: :navbar
 
   # The pieces inside the capsule: no border of their own, 8px corners, 18px icons, the search field on
   # the tray surface. The names of the parts are the contract (`navbar_icon`, `theme_toggle`,
@@ -696,6 +734,9 @@ defmodule LedgerUI.Components.Navbar do
     """
   end
 
+  defp bell_radius("lg"), do: "rounded-[12px]"
+  defp bell_radius(_), do: "rounded-md"
+
   attr :dot, :boolean, default: false, doc: "There is something unread."
 
   attr :tone, :string,
@@ -710,6 +751,12 @@ defmodule LedgerUI.Components.Navbar do
 
   attr :label, :string, default: nil
   attr :size, :string, default: "md", values: ~w(md sm)
+
+  attr :radius, :string,
+    default: "default",
+    values: ~w(default lg),
+    doc: "`lg`: 12px corners."
+
   attr :class, :any, default: nil
   attr :rest, :global, include: ~w(href navigate patch)
 
@@ -741,7 +788,9 @@ defmodule LedgerUI.Components.Navbar do
       data-part="navbar-bell"
       class={
         cx([
-          "relative inline-grid size-9 place-items-center rounded-md border border-line-strong bg-panel",
+          "relative inline-grid size-9 place-items-center",
+          bell_radius(@radius),
+          "border border-line-strong bg-panel",
           @class
         ])
       }
@@ -769,6 +818,7 @@ defmodule LedgerUI.Components.Navbar do
       name="bell"
       label={@label}
       size={@size}
+      radius={@radius}
       dot={@dot}
       tone={@tone || "pos"}
       class={@class}
@@ -780,13 +830,19 @@ defmodule LedgerUI.Components.Navbar do
   attr :name, :string, required: true, doc: "A Hugeicons name."
   attr :label, :string, required: true
   attr :size, :string, default: "md", values: ~w(md sm)
+
+  attr :radius, :string,
+    default: "default",
+    values: ~w(default lg),
+    doc: "`lg`: 12px corners."
+
   attr :class, :any, default: nil
   attr :rest, :global, include: ~w(href navigate patch)
 
   @doc "An icon button of the bar (search on a small screen, help, the menu of the mobile bar)."
   def navbar_icon(assigns) do
     ~H"""
-    <.nb_btn name={@name} label={@label} size={@size} class={@class} rest={@rest} />
+    <.nb_btn name={@name} label={@label} size={@size} radius={@radius} class={@class} rest={@rest} />
     """
   end
 
@@ -853,6 +909,7 @@ defmodule LedgerUI.Components.Navbar do
   attr :name, :string, required: true
   attr :label, :string, required: true
   attr :size, :string, default: "md"
+  attr :radius, :string, default: "default"
   attr :dot, :boolean, default: false
   attr :tone, :string, default: "neg"
   attr :class, :any, default: nil
@@ -869,11 +926,12 @@ defmodule LedgerUI.Components.Navbar do
         tbtn_classes(
           dot: assigns.dot,
           tone: assigns.tone,
-          size: if(assigns.size == "sm", do: :sm)
+          size: if(assigns.size == "sm", do: :sm),
+          radius: if(assigns.radius == "lg", do: :lg)
         )
       )
 
-    assigns = settle(assigns, changed0, link: [:rest], cls: [:dot, :tone, :size])
+    assigns = settle(assigns, changed0, link: [:rest], cls: [:dot, :tone, :size, :radius])
 
     ~H"""
     <a :if={@link} {@link} data-part="navbar-icon" aria-label={@label} class={cx([@cls, @class])}>
@@ -1082,6 +1140,12 @@ defmodule LedgerUI.Components.Navbar do
   attr :user, :map, required: true, doc: "`%{name, email, role, initials, avatar, color}`."
   attr :variant, :string, default: "avatar", values: ~w(avatar ring named)
   attr :size, :integer, default: nil, doc: "Avatar size in px (32; 26 for `named`)."
+
+  attr :menu_width, :string,
+    default: "md",
+    values: ~w(md lg),
+    doc: "The width of the `:menu` panel: `md` 260px or `lg` 280px."
+
   attr :id, :string, default: nil, doc: "Required with a `:menu`."
   attr :label, :string, default: nil
   attr :class, :any, default: nil
@@ -1177,7 +1241,8 @@ defmodule LedgerUI.Components.Navbar do
         class={
           cx([
             Dropdown.pop_classes(),
-            "absolute right-0 top-[calc(100%+8px)] z-50 w-[260px] text-left"
+            "absolute right-0 top-[calc(100%+8px)] z-50 text-left",
+            if(@menu_width == "lg", do: "w-[280px]", else: "w-[260px]")
           ])
         }
         hidden
@@ -1207,7 +1272,16 @@ defmodule LedgerUI.Components.Navbar do
     """
   end
 
+  defp head_classes("lg"), do: Enum.map(person_classes(), &String.replace(&1, "gap-2.5", "gap-3"))
+  defp head_classes(_), do: person_classes()
+
   attr :user, :map, required: true
+
+  attr :gap, :string,
+    default: "md",
+    values: ~w(md lg),
+    doc: "Space between the avatar and the text: `md` 10px or `lg` 12px."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :badge
@@ -1221,7 +1295,7 @@ defmodule LedgerUI.Components.Navbar do
     ~H"""
     <div
       data-part="navbar-menu-head"
-      class={cx([person_classes(), "px-2.5 py-2", @class])}
+      class={cx([head_classes(@gap), "px-2.5 py-2", @class])}
       {@rest}
     >
       <.nb_av user={@user} size={36} tone={@tone} />
@@ -1281,6 +1355,12 @@ defmodule LedgerUI.Components.Navbar do
   attr :icon, :string, default: nil
   attr :kbd, :string, default: nil
   attr :danger, :boolean, default: false
+
+  attr :size, :string,
+    default: "md",
+    values: ~w(md lg),
+    doc: "The height: `md` 34px or `lg` 36px."
+
   attr :class, :any, default: nil
   attr :rest, :global, include: ~w(href navigate patch method download target rel)
   slot :inner_block, required: true
@@ -1299,9 +1379,12 @@ defmodule LedgerUI.Components.Navbar do
         target(assigns.rest) &&
           LedgerUI.LinkAttrs.resolve(assigns.rest, ["data-part", "role", "class"])
       )
-      |> assign(:cls, Dropdown.item_classes(tone: assigns.danger && "danger"))
+      |> assign(
+        :cls,
+        Dropdown.item_classes(tone: assigns.danger && "danger", tall: assigns.size == "lg")
+      )
 
-    assigns = settle(assigns, changed0, link: [:rest], cls: [:danger])
+    assigns = settle(assigns, changed0, link: [:rest], cls: [:danger, :size])
 
     ~H"""
     <a

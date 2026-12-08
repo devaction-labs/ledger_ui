@@ -323,6 +323,11 @@ defmodule LedgerUI.Components.Sidebar do
     doc:
       "Height of the menu items: `sm` is 36px, `md` is 38px. The children and the collapsed rail keep their own."
 
+  attr :brand_radius, :string,
+    default: "default",
+    values: ~w(default lg),
+    doc: "The corners of the brand block: `lg` is 14px."
+
   attr :active_style, :string,
     default: "raised",
     values: ~w(raised flat),
@@ -425,6 +430,7 @@ defmodule LedgerUI.Components.Sidebar do
           cx([
             assigns.class,
             item_look(assigns.item_size, assigns.active_style),
+            brand_look(assigns.brand_radius),
             collapsed_look(assigns.collapsed_style)
           ])
         )
@@ -449,7 +455,15 @@ defmodule LedgerUI.Components.Sidebar do
         changed0,
         opt(assigns.format, fmt: [:format]) ++
           [
-            classes: [:fmt, :variant, :class, :item_size, :active_style, :collapsed_style],
+            classes: [
+              :fmt,
+              :variant,
+              :class,
+              :item_size,
+              :active_style,
+              :brand_radius,
+              :collapsed_style
+            ],
             burger_class: [],
             persist_attr: [:persist],
             shortcut_attr: [:shortcut],
@@ -612,6 +626,9 @@ defmodule LedgerUI.Components.Sidebar do
   }
 
   defp collapsed_look(style), do: @collapsed_looks[style]
+
+  defp brand_look("lg"), do: "[&_[data-part=brand]]:rounded-[14px]"
+  defp brand_look(_), do: nil
 
   defp item_look(size, style), do: cx([@item_sizes[size], @active_styles[style]])
 

@@ -76,6 +76,22 @@ defmodule LedgerUI.Components.CommandPalette do
   @sub "ml-2 text-xs/4 text-muted"
   @footer "flex gap-3.5 border-t border-line bg-tray px-3.5 py-[9px] text-[12px] text-muted"
 
+  @spotlight %{
+    scrim: String.replace(@scrim_hooked, "pt-[12vh]", "pt-[110px]"),
+    card: String.replace(@card, "w-[560px]", "w-[640px]"),
+    input_row: "flex items-center gap-2.5 border-b border-line px-4 py-3.5",
+    input: String.replace(@input, "text-base", "text-[17px]"),
+    label:
+      "px-2.5 pt-2 pb-1 font-mono text-[11px] font-medium tracking-[.06em] text-muted uppercase",
+    item:
+      "grid h-[60px] w-full cursor-pointer grid-cols-[30px_minmax(0,1fr)_auto] content-center items-center gap-x-3 rounded-[12px] border-0 bg-transparent px-2.5 text-left text-sm text-ink " <>
+        "[&>svg]:row-span-2 [&>svg]:size-[30px] [&>svg]:rounded-md [&>svg]:bg-sunken [&>svg]:p-[7px] [&>svg]:text-ink " <>
+        "[&>[data-part=palette-avatar]]:row-span-2 [&>[data-part=palette-keys]]:col-start-3 [&>[data-part=palette-keys]]:row-span-2 [&>[data-part=palette-keys]]:row-start-1 " <>
+        "hover:bg-hover data-[lu-hl]:bg-hover focus-visible:shadow-focus-control focus-visible:outline-none",
+    sub: "col-start-2 row-start-2 text-[12.5px] leading-4 text-muted",
+    list: "p-2"
+  }
+
   attr :id, :string, required: true
   attr :open, :boolean, default: false
   attr :label, :string, default: nil
@@ -95,7 +111,13 @@ defmodule LedgerUI.Components.CommandPalette do
   attr :on_close, :any, default: nil
   attr :target, :any, default: nil
   attr :shortcut, :any, default: "Mod+k"
-  attr :variant, :string, default: "canvas", values: ~w(canvas classic)
+
+  attr :variant, :string,
+    default: "canvas",
+    values: ~w(canvas classic spotlight),
+    doc:
+      "`spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer."
+
   attr :hints, :boolean, default: true
   attr :highlight, :string, default: "always", values: ~w(always typed)
   attr :hint_navigate, :string, default: nil
@@ -166,10 +188,16 @@ defmodule LedgerUI.Components.CommandPalette do
 
     assigns =
       assigns
-      |> assign(:item_class, @item)
+      |> assign(:item_class, style(assigns.variant, :item))
+      |> assign(:sub_class, style(assigns.variant, :sub))
       |> assign(:assistant_label, label)
 
-    assigns = settle(assigns, changed0, item_class: [], assistant_label: [:assistant, :query])
+    assigns =
+      settle(assigns, changed0,
+        item_class: [:variant],
+        sub_class: [:variant],
+        assistant_label: [:assistant, :query]
+      )
 
     ~H"""
     <div
@@ -190,7 +218,7 @@ defmodule LedgerUI.Components.CommandPalette do
           <.icon name={assistant_icon(@assistant)} />{@assistant_label}<span
             :if={@assistant[:sub]}
             data-part="palette-sub"
-            class={sub_class()}
+            class={@sub_class}
           >{@assistant[:sub]}</span>
         </button>
       </div>
@@ -239,7 +267,7 @@ defmodule LedgerUI.Components.CommandPalette do
     assigns =
       assigns
       |> assign(:cfg, cfg)
-      |> assign(:root_class, if(assigns.inline, do: @scrim_inline, else: @scrim_hooked))
+      |> assign(:root_class, root_class(assigns.inline, assigns.variant))
       |> assign(:hook, if(static?, do: nil, else: "LedgerUI.Overlay"))
       |> assign(:overlay_attr, if(static?, do: nil, else: ""))
       |> assign(:defer, !static? and assigns.defer_items and assigns.item_icon == [])
@@ -267,7 +295,7 @@ defmodule LedgerUI.Components.CommandPalette do
           :query,
           :target
         ],
-        root_class: [:inline],
+        root_class: [:inline, :variant],
         hook: [:inline, :bare],
         overlay_attr: [:inline, :bare],
         defer: [:inline, :bare, :defer_items, :item_icon],
@@ -280,6 +308,10 @@ defmodule LedgerUI.Components.CommandPalette do
     render = if assigns.defer, do: &palette_deferred/1, else: &palette_markup/1
     Support.with_portal(assigns, render, !static?)
   end
+
+  defp root_class(true, _variant), do: @scrim_inline
+  defp root_class(false, "spotlight"), do: @spotlight.scrim
+  defp root_class(false, _variant), do: @scrim_hooked
 
   # `defer_items`: the same root, without the rows, plus the data the hook builds them from.
   defp palette_deferred(assigns) do
@@ -397,8 +429,6 @@ defmodule LedgerUI.Components.CommandPalette do
   defp card_body(assigns) do
     changed0 = assigns.__changed__
     static? = assigns.inline or assigns.bare
-    canvas? = assigns.variant == "canvas"
-
     root_attrs = if assigns.bare, do: %{"id" => assigns.id}, else: %{}
 
     card_attrs = %{
@@ -413,11 +443,11 @@ defmodule LedgerUI.Components.CommandPalette do
       |> assign(:card_attrs, card_attrs)
       |> assign(
         :card_class,
-        cx([@card, if(canvas?, do: "rounded-lg", else: "rounded-2xl"), assigns.class])
+        cx([card_base(assigns.variant), card_radius(assigns.variant), assigns.class])
       )
       |> assign(
         :list_class,
-        cx(["max-h-[300px] overflow-auto", if(canvas?, do: "p-1", else: "p-1.5")])
+        cx(["max-h-[300px] overflow-auto", list_padding(assigns.variant)])
       )
       |> assign(
         :list_attrs,
@@ -449,14 +479,17 @@ defmodule LedgerUI.Components.CommandPalette do
         )
       )
       |> assign(:scope_list, Enum.map(assigns.scopes, &scope/1))
-      |> assign(:ft?, assigns.hints or assigns.footer != [])
+      |> assign(:ft?, footer?(assigns.variant, assigns.hints, assigns.footer))
       |> assign(:both?, assigns.hints and assigns.footer != [])
+      |> assign(:esc, esc_text(assigns.variant))
+      |> assign(:item_class, style(assigns.variant, :item))
+      |> assign(:sub_class, style(assigns.variant, :sub))
       |> assign(:static?, static?)
-      |> assign(:input_row, @input_row)
-      |> assign(:input_class, @input)
+      |> assign(:input_row, style(assigns.variant, :input_row))
+      |> assign(:input_class, style(assigns.variant, :input))
       |> assign(:kbd_class, @kbd)
       |> assign(:chip_class, @chip)
-      |> assign(:label_class, @label)
+      |> assign(:label_class, style(assigns.variant, :label))
       |> assign(:footer_class, @footer)
 
     # deferred: no rows (and no assistant row) from the server; the hook builds them from the data
@@ -472,6 +505,9 @@ defmodule LedgerUI.Components.CommandPalette do
         card_attrs: [:inline, :bare, :label],
         card_class: [:variant, :class],
         list_class: [:variant],
+        esc: [:variant],
+        item_class: [:variant],
+        sub_class: [:variant],
         list_attrs: [:list_style],
         groups: [:items, :highlight, :defer],
         assistant_row: [:assistant, :defer],
@@ -479,14 +515,14 @@ defmodule LedgerUI.Components.CommandPalette do
         list_aria: [:inline, :bare, :id, :label],
         combo: [:inline, :bare, :id],
         scope_list: [:scopes],
-        ft?: [:hints, :footer],
+        ft?: [:variant, :hints, :footer],
         both?: [:hints, :footer],
         static?: [:inline, :bare],
-        input_row: [],
-        input_class: [],
+        input_row: [:variant],
+        input_class: [:variant],
         kbd_class: [],
         chip_class: [],
-        label_class: [],
+        label_class: [:variant],
         footer_class: []
       )
 
@@ -511,7 +547,7 @@ defmodule LedgerUI.Components.CommandPalette do
           value={@query}
           {@combo}
         />
-        <kbd data-part="palette-kbd" class={@kbd_class}>Esc</kbd>
+        <kbd data-part="palette-kbd" class={@kbd_class}>{@esc}</kbd>
       </div>
       <div
         :if={@scope_list != []}
@@ -547,6 +583,8 @@ defmodule LedgerUI.Components.CommandPalette do
               item={item}
               hl={hl}
               item_icon={@item_icon}
+              item_class={@item_class}
+              sub_class={@sub_class}
               role={@row_role}
               opt_id={!@static? && @id <> "-opt-" <> Integer.to_string(i)}
             />
@@ -556,7 +594,7 @@ defmodule LedgerUI.Components.CommandPalette do
           :if={@assistant_row}
           type="button"
           data-part="palette-item"
-          class={item_class()}
+          class={@item_class}
           role={@row_role}
           hidden
           data-lu-assistant=""
@@ -565,7 +603,7 @@ defmodule LedgerUI.Components.CommandPalette do
           <.icon name={assistant_icon(@assistant_row)} />{@assistant_row[:label]}<span
             :if={@assistant_row[:sub]}
             data-part="palette-sub"
-            class={sub_class()}
+            class={@sub_class}
           >{@assistant_row[:sub]}</span>
         </button>
       </div>
@@ -590,14 +628,14 @@ defmodule LedgerUI.Components.CommandPalette do
     <a
       data-part="palette-item"
       data-lu-hl={@hl && ""}
-      class={item_class()}
+      class={@item_class}
       role={@role}
       id={@opt_id}
       {Support.st(@item[:style])}
       {@link_attrs}
       {row_attrs(@item)}
     >
-      <.row_body item={@item} item_icon={@item_icon} />
+      <.row_body item={@item} item_icon={@item_icon} sub_class={@sub_class} />
     </a>
     """
   end
@@ -609,14 +647,14 @@ defmodule LedgerUI.Components.CommandPalette do
     <a
       data-part="palette-item"
       data-lu-hl={@hl && ""}
-      class={item_class()}
+      class={@item_class}
       role={@role}
       id={@opt_id}
       {Support.st(@item[:style])}
       {@link_attrs}
       {row_attrs(@item)}
     >
-      <.row_body item={@item} item_icon={@item_icon} />
+      <.row_body item={@item} item_icon={@item_icon} sub_class={@sub_class} />
     </a>
     """
   end
@@ -628,14 +666,14 @@ defmodule LedgerUI.Components.CommandPalette do
     <a
       data-part="palette-item"
       data-lu-hl={@hl && ""}
-      class={item_class()}
+      class={@item_class}
       role={@role}
       id={@opt_id}
       {Support.st(@item[:style])}
       {@link_attrs}
       {row_attrs(@item)}
     >
-      <.row_body item={@item} item_icon={@item_icon} />
+      <.row_body item={@item} item_icon={@item_icon} sub_class={@sub_class} />
     </a>
     """
   end
@@ -645,14 +683,14 @@ defmodule LedgerUI.Components.CommandPalette do
     <button
       data-part="palette-item"
       data-lu-hl={@hl && ""}
-      class={item_class()}
+      class={@item_class}
       role={@role}
       id={@opt_id}
       {Support.st(@item[:style])}
       type="button"
       {row_attrs(@item)}
     >
-      <.row_body item={@item} item_icon={@item_icon} />
+      <.row_body item={@item} item_icon={@item_icon} sub_class={@sub_class} />
     </button>
     """
   end
@@ -663,8 +701,7 @@ defmodule LedgerUI.Components.CommandPalette do
         avatar_class: @avatar,
         kbd_class: @kbd,
         count_class: @count,
-        keys_class: @keys,
-        sub_class: @sub
+        keys_class: @keys
       )
 
     ~H"""
@@ -800,13 +837,15 @@ defmodule LedgerUI.Components.CommandPalette do
     # only the classes of the parts the items use
     attrs =
       [
-        {"data-lu-c-item", @item},
-        {"data-lu-c-label", used.(:g) && @label},
+        {"data-lu-c-item", style(assigns.variant, :item)},
+        {"data-lu-c-label", used.(:g) && style(assigns.variant, :label)},
         {"data-lu-c-avatar", used.(:a) && @avatar},
         {"data-lu-c-kbd", used.(:k) && @kbd},
         {"data-lu-c-keys", (used.(:k) or used.(:c)) && @keys},
         {"data-lu-c-count", used.(:c) && @count},
-        {"data-lu-c-sub", (used.(:s) or (assistant != nil and assistant[:sub] != nil)) && @sub}
+        {"data-lu-c-sub",
+         (used.(:s) or (assistant != nil and assistant[:sub] != nil)) &&
+           style(assigns.variant, :sub)}
       ]
       |> Enum.filter(&elem(&1, 1))
       |> Map.new()
@@ -847,8 +886,29 @@ defmodule LedgerUI.Components.CommandPalette do
 
   defp compact(map), do: map |> Enum.reject(fn {_, v} -> v in [nil, false] end) |> Map.new()
 
-  defp item_class, do: @item
-  defp sub_class, do: @sub
+  defp style("spotlight", key), do: Map.fetch!(@spotlight, key)
+  defp style(_variant, :item), do: @item
+  defp style(_variant, :sub), do: @sub
+  defp style(_variant, :label), do: @label
+  defp style(_variant, :input_row), do: @input_row
+  defp style(_variant, :input), do: @input
+
+  defp card_base("spotlight"), do: @spotlight.card
+  defp card_base(_variant), do: @card
+
+  defp card_radius("canvas"), do: "rounded-lg"
+  defp card_radius("spotlight"), do: "rounded-[20px]"
+  defp card_radius(_variant), do: "rounded-2xl"
+
+  defp list_padding("canvas"), do: "p-1"
+  defp list_padding("spotlight"), do: @spotlight.list
+  defp list_padding(_variant), do: "p-1.5"
+
+  defp footer?("spotlight", _hints, footer), do: footer != []
+  defp footer?(_variant, hints, footer), do: hints or footer != []
+
+  defp esc_text("spotlight"), do: "esc"
+  defp esc_text(_variant), do: "Esc"
 
   defp row_attrs(item) do
     %{
@@ -908,7 +968,7 @@ defmodule LedgerUI.Components.CommandPalette do
   attr :on_close, :any, default: nil
   attr :target, :any, default: nil
   attr :shortcut, :any, default: "Mod+k"
-  attr :variant, :string, default: "canvas", values: ["canvas", "classic"]
+  attr :variant, :string, default: "canvas", values: ["canvas", "classic", "spotlight"]
   attr :hints, :boolean, default: true
   attr :highlight, :string, default: "always", values: ["always", "typed"]
   attr :hint_navigate, :string, default: nil

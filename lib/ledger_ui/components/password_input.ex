@@ -86,6 +86,12 @@ defmodule LedgerUI.Components.PasswordInput do
     doc:
       "Defaults to the field id, then `name`; characters that break a CSS selector are replaced."
 
+  attr :icon, :any,
+    default: "lock",
+    doc: "A Hugeicons name for the icon at the start of the field; `nil` draws none."
+
+  attr :icon_tone, :string, default: "ink", values: ~w(ink muted), doc: "See `input/1`."
+  attr :focus_ring, :string, default: "default", values: ~w(default accent), doc: "See `input/1`."
   attr :show_label, :string, default: nil
   attr :hide_label, :string, default: nil
   attr :class, :any, default: nil
@@ -192,7 +198,9 @@ defmodule LedgerUI.Components.PasswordInput do
       maxlength={@maxlength}
       form={@form}
       class={@box_class}
-      icon="lock"
+      icon={@icon}
+      icon_tone={@icon_tone}
+      focus_ring={@focus_ring}
       {@rest}
     >
       <:leading :if={@loop}>

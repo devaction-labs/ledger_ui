@@ -196,7 +196,7 @@ defmodule LedgerUI.Components.ShellTest do
         )
 
       [main] = Regex.run(~r/<main [^>]*>/, html)
-      assert main =~ "overflow-clip rounded-2xl border border-line shadow-sm"
+      assert main =~ "overflow-clip rounded-2xl border border-line shadow-xs"
       refute main =~ "border-l "
       assert html =~ "min-h-screen"
       assert html =~ "py-3 pr-3"
@@ -226,14 +226,177 @@ defmodule LedgerUI.Components.ShellTest do
 
       assert html =~ "py-4 pr-4"
       assert html =~ "max-md:p-0"
-      assert html =~ "overflow-clip rounded-2xl border border-line shadow-sm"
+      assert html =~ "overflow-clip rounded-2xl border border-line shadow-xs"
       assert html =~ "max-md:rounded-none max-md:border-0 max-md:shadow-none"
       refute html =~ "pl-"
       refute html =~ "border-l border-line"
 
       sm = rendered_to_string(~H|<.shell id="s" full float><:sidebar>m</:sidebar>x</.shell>|)
-      assert sm =~ "py-2 pr-2"
+      assert sm =~ "py-5 pr-5"
       assert sm =~ "max-md:p-0"
+    end
+
+    test "full float defaults to the board: xl gap and xs shadow; overrides win" do
+      assigns = %{}
+
+      html = rendered_to_string(~H|<.shell id="s" full float><:sidebar>m</:sidebar>x</.shell>|)
+      [main] = Regex.run(~r/<main [^>]*>/, html)
+      assert html =~ "py-5 pr-5"
+      assert main =~ "shadow-xs"
+      refute main =~ "shadow-sm"
+
+      lg_sm =
+        rendered_to_string(
+          ~H|<.shell id="s" full float float_gap="lg" float_shadow="sm"><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      [lg_main] = Regex.run(~r/<main [^>]*>/, lg_sm)
+      assert lg_sm =~ "py-4 pr-4"
+      refute lg_sm =~ "py-5 pr-5"
+      assert lg_main =~ "shadow-sm"
+      refute lg_main =~ "shadow-xs"
+
+      none =
+        rendered_to_string(
+          ~H|<.shell id="s" full float float_shadow="none"><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      [none_main] = Regex.run(~r/<main [^>]*>/, none)
+      assert none_main =~ "shadow-none"
+
+      sm_gap =
+        rendered_to_string(
+          ~H|<.shell id="s" full float float_gap="sm"><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      assert sm_gap =~ "py-2 pr-2"
+
+      xl =
+        rendered_to_string(
+          ~H|<.shell id="s" float float_gap="xl"><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      assert xl =~ "py-5 pr-5"
+    end
+
+    test "auto is the default behavior" do
+      assigns = %{}
+
+      for {a, b} <- [
+            {rendered_to_string(~H|<.shell id="s" full float><:sidebar>m</:sidebar>x</.shell>|),
+             rendered_to_string(
+               ~H|<.shell id="s" full float float_gap="auto" float_shadow="auto"><:sidebar>m</:sidebar>x</.shell>|
+             )},
+            {rendered_to_string(~H|<.shell id="s" float><:sidebar>m</:sidebar>x</.shell>|),
+             rendered_to_string(
+               ~H|<.shell id="s" float float_gap="auto" float_shadow="auto"><:sidebar>m</:sidebar>x</.shell>|
+             )},
+            {rendered_to_string(
+               ~H|<.shell id="s" layout="framed"><:sidebar>m</:sidebar>x</.shell>|
+             ),
+             rendered_to_string(
+               ~H|<.shell id="s" layout="framed" float_gap="auto" float_shadow="auto">
+  <:sidebar>m</:sidebar>x
+</.shell>|
+             )}
+          ] do
+        assert String.replace(a, ~r/\s+/, "") == String.replace(b, ~r/\s+/, "")
+      end
+    end
+
+    test "float alone, framed, full alone and no attrs keep the default HTML" do
+      assigns = %{}
+
+      float = rendered_to_string(~H|<.shell id="s" float><:sidebar>m</:sidebar>x</.shell>|)
+      assert float =~ "py-2 pr-2"
+      assert float =~ "shadow-sm"
+      refute float =~ "shadow-xs"
+
+      framed =
+        rendered_to_string(~H|<.shell id="s" layout="framed"><:sidebar>m</:sidebar>x</.shell>|)
+
+      assert framed =~ "py-2 pr-2"
+      assert framed =~ "shadow-sm"
+
+      full = rendered_to_string(~H|<.shell id="s" full><:sidebar>m</:sidebar>x</.shell>|)
+      refute full =~ "shadow-xs"
+      refute full =~ "py-5 pr-5"
+
+      plain = rendered_to_string(~H|<.shell id="s"><:sidebar>m</:sidebar>x</.shell>|)
+      refute plain =~ "data-aside-mode"
+      refute plain =~ "--lu-aside"
+    end
+
+    test "aside overlay is the default and renders the slot as it was" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell id="s">
+  <:sidebar>m</:sidebar>x<:aside><i id="ov"></i></:aside>
+</.shell>|)
+
+      assert html =~ ~r/<\/main>\s*<i id="ov"><\/i>/
+      refute html =~ "shell-aside"
+      refute html =~ "data-aside-mode"
+      refute html =~ "--lu-aside"
+    end
+
+    test "aside push is a column from lg that narrows the page" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell id="s" aside_mode="push">
+  <:sidebar>m</:sidebar>x<:aside><i id="ov"></i></:aside>
+</.shell>|)
+
+      [col] = Regex.run(~r/<div data-part="shell-aside"[^>]*>/, html)
+      assert col =~ ~s(data-aside-mode="push")
+      assert col =~ "max-lg:contents"
+      assert col =~ "lg:w-(--lu-aside-w)"
+      assert col =~ "lg:flex-none"
+      assert col =~ "motion-safe:lg:transition-[width]"
+      assert col =~ "motion-reduce:transition-none"
+      assert html =~ "lg:[--lu-aside-w:var(--lu-aside-size)]"
+      assert html =~ "--lu-aside-size:440px"
+      assert html =~ ~s(<i id="ov"></i>)
+    end
+
+    test "aside push with a custom width" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.shell id="s" aside_mode="push" aside_width="30rem" style="color:red">
+  <:sidebar>m</:sidebar>x<:aside>a</:aside>
+</.shell>|
+        )
+
+      assert html =~ "--lu-aside-size:30rem;color:red"
+    end
+
+    test "aside push with the slot empty reserves nothing" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell id="s" aside_mode="push"><:sidebar>m</:sidebar>x</.shell>|)
+
+      refute html =~ "shell-aside"
+      refute html =~ "--lu-aside"
+    end
+
+    test "aside push with full float keeps the card and the space" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell id="s" full float aside_mode="push">
+  <:sidebar>m</:sidebar>x<:aside>a</:aside>
+</.shell>|)
+
+      [main] = Regex.run(~r/<main [^>]*>/, html)
+      [col] = Regex.run(~r/<div data-part="shell-aside"[^>]*>/, html)
+      assert main =~ "overflow-clip rounded-2xl border border-line shadow-xs"
+      assert html =~ "py-5 pr-5"
+      assert col =~ "lg:ml-4"
     end
 
     test "float without full and the default HTML do not change" do

@@ -283,7 +283,16 @@ defmodule LedgerUI.Components.Drawer do
   defp title_content(assigns) do
     ~H"""
     <div data-part="drawer-heading">
-      <.dynamic_tag tag_name={@tag} id={@id} data-part="drawer-title" class={@h_class}>
+      <h3 :if={@tag == "h3"} id={@id} data-part="drawer-title" class={@h_class}>
+        {if @title != [], do: render_slot(@title), else: @text}
+      </h3>
+      <.dynamic_tag
+        :if={@tag != "h3"}
+        tag_name={@tag}
+        id={@id}
+        data-part="drawer-title"
+        class={@h_class}
+      >
         {if @title != [], do: render_slot(@title), else: @text}
       </.dynamic_tag>
       <p :if={@description} data-part="drawer-description" class={@p_class}>{@description}</p>
@@ -827,9 +836,11 @@ defmodule LedgerUI.Components.Drawer do
       |> assign(:x_class, if(assigns.close_size == "lg", do: @x_lg, else: @x))
       |> assign(:x_icon, if(assigns.close_size == "lg", do: "base", else: "md"))
       |> assign(:icon_attrs, if(assigns.icon_style == "tile", do: @tile, else: []))
+      |> assign(:h3?, assigns.title_tag == "h3")
 
     assigns =
       settle(assigns, changed0,
+        h3?: [:title_tag],
         close_js: [:drawer],
         header_class: [],
         title_class: [],
@@ -851,7 +862,14 @@ defmodule LedgerUI.Components.Drawer do
       <.icon :if={@icon} name={@icon} boxed tone={@icon_tone} {@icon_attrs} />
       <%= if @content == [] do %>
         <div data-part="drawer-heading">
-          <.dynamic_tag tag_name={@title_tag} id={@id} data-part="drawer-title" class={@title_class}>
+          <h3 :if={@h3?} id={@id} data-part="drawer-title" class={@title_class}>{@title}</h3>
+          <.dynamic_tag
+            :if={!@h3?}
+            tag_name={@title_tag}
+            id={@id}
+            data-part="drawer-title"
+            class={@title_class}
+          >
             {@title}
           </.dynamic_tag>
           <p :if={@description} data-part="drawer-description" class={@desc_class}>{@description}</p>

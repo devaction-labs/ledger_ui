@@ -592,10 +592,19 @@ defmodule LedgerUI.Components.Select do
 
   attr :rest, :global, include: ~w(form autocomplete required)
 
+  attr :truncate, :boolean,
+    default: true,
+    doc:
+      "`false`: the chosen text of a single select wraps instead of ending in an ellipsis, and the box grows with it (at least the height of `size`)."
+
   slot :below
   slot :item
   slot :label_aside
-  slot :option
+
+  slot :option,
+    doc:
+      "The content of a row. A single select (without `:item`) also draws the chosen value with it (a leading dot, an icon...)."
+
   slot :suffix
 
   # `wrap` grows with the chips (min height, vertical padding); `count` is one line, so its
@@ -605,6 +614,12 @@ defmodule LedgerUI.Components.Select do
     "compact" => "min-h-[38px] py-[5px]",
     "md" => "min-h-10 py-[5px]",
     "lg" => "min-h-11 py-[5px]"
+  }
+  @wrap_sizes %{
+    "sm" => "h-auto! min-h-9 py-[5px]",
+    "compact" => "h-auto! min-h-[38px] py-[5px]",
+    "md" => "h-auto! min-h-10 py-[5px]",
+    "lg" => "h-auto! min-h-11 py-[5px]"
   }
   @pbox_fixed %{
     "sm" => "h-9 py-0",
@@ -825,6 +840,8 @@ defmodule LedgerUI.Components.Select do
       |> assign(:readonly, Map.get(assigns, :readonly, false))
       |> assign(:chevron, Map.get(assigns, :chevron, true))
       |> assign(:single_label, chosen |> List.first() |> then(&(&1 && &1.label)))
+      |> assign(:truncate?, Map.get(assigns, :truncate, true))
+      |> assign(:rich?, assigns.item == [] and assigns.option != [] and !chips?)
       |> assign(
         :box_class,
         if chips? do
@@ -846,7 +863,8 @@ defmodule LedgerUI.Components.Select do
               state,
               assigns.disabled
             ),
-            !assigns.disabled && "cursor-pointer"
+            !assigns.disabled && "cursor-pointer",
+            !Map.get(assigns, :truncate, true) && @wrap_sizes[assigns.size]
           ]
         end
       )
@@ -885,7 +903,18 @@ defmodule LedgerUI.Components.Select do
         readonly: own.(:readonly),
         chevron: own.(:chevron),
         single_label: [:chosen],
-        box_class: [:chips?, :size, :shape, :one_line?, :variant, :errors, :disabled],
+        truncate?: own.(:truncate),
+        rich?: [:item, :option, :chips?],
+        box_class:
+          [
+            :chips?,
+            :size,
+            :shape,
+            :one_line?,
+            :variant,
+            :errors,
+            :disabled
+          ] ++ own.(:truncate),
         pop_style: [:panel_min_width],
         total: [:options],
         pop_id: [:id],
@@ -991,11 +1020,14 @@ defmodule LedgerUI.Components.Select do
             <span
               data-part="select-value"
               data-ph={@chosen == [] && ""}
-              class="min-w-0 flex-1 truncate text-sm data-ph:text-muted"
+              data-lu-rich={@rich? && ""}
+              class={value_class(@truncate?)}
             >
               <%= cond do %>
                 <% @chosen != [] && @item != [] -> %>
                   {render_slot(@item, hd(@chosen))}
+                <% @chosen != [] && @rich? -> %>
+                  {render_slot(@option, hd(@chosen))}
                 <% @chosen != [] -> %>
                   {@single_label}
                 <% true -> %>
@@ -1227,6 +1259,9 @@ defmodule LedgerUI.Components.Select do
     </div>
     """
   end
+
+  defp value_class(false), do: "min-w-0 flex-1 text-sm leading-5 data-ph:text-muted"
+  defp value_class(_), do: "min-w-0 flex-1 truncate text-sm data-ph:text-muted"
 
   defp static_rows(%{o: %{group: group, options: options}} = assigns) do
     assigns = assign(assigns, group: group, options: options)

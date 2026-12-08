@@ -91,6 +91,19 @@ defmodule LedgerUI.Components.Drawer do
   @body "flex flex-1 flex-col gap-3.5 overflow-auto px-5 py-3.5"
   @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5"
   @x "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
+  @x_lg "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
+  @tile [box_size: "40", box_radius: "md", box_icon: "18"]
+  @flat_shadow "shadow-[0_30px_80px_rgba(0,0,0,.22),0_2px_8px_rgba(0,0,0,.08)]"
+  @tones %{
+    "neutral" => "neutral",
+    "accent" => "acc",
+    "success" => "pos",
+    "error" => "neg",
+    "warning" => "warn",
+    "info" => "info",
+    "lime" => "lime",
+    "violet" => "violet"
+  }
 
   # `layout="page"`: the sheet of the app templates
   @overlay "absolute inset-0 z-40 bg-[rgba(12,14,14,.38)] backdrop-blur-[2px] dark:bg-[rgba(0,0,0,.55)]"
@@ -158,6 +171,34 @@ defmodule LedgerUI.Components.Drawer do
     values: ~w(default lg),
     doc:
       "The corners of a floating panel, a sheet and the `page` layout: `lg` is 18px (default 16px)."
+
+  attr :title_tag, :string,
+    default: "h3",
+    values: ~w(h1 h2 h3 h4 h5 h6 div p),
+    doc: "The element of the title (`h3` by default)."
+
+  attr :surface, :string,
+    default: "nest",
+    values: ~w(nest panel),
+    doc:
+      "The panel's background: `nest` (default, the nesting surface) or `panel` (the flat white card of the canvas boards, with its soft shadow). Not with `layout=\"page\"`."
+
+  attr :close_size, :string,
+    default: "md",
+    values: ~w(md lg),
+    doc:
+      "`lg`: the × button with 9px corners and an 18px icon (default: `rounded-md`, 16px icon)."
+
+  attr :icon, :string, default: nil, doc: "An icon tile before the title (needs `title`)."
+
+  attr :icon_tone, :string,
+    default: "neutral",
+    values: ~w(neutral accent success error warning info lime violet)
+
+  attr :icon_style, :string,
+    default: "circle",
+    values: ~w(circle tile),
+    doc: "`tile`: a 40px box with 12px corners and an 18px icon (default: a 36px circle)."
 
   attr :class, :any, default: nil, doc: "Merged into the sliding frame."
   attr :panel_class, :any, default: nil
@@ -237,13 +278,14 @@ defmodule LedgerUI.Components.Drawer do
   attr :description, :string, default: nil
   attr :h_class, :string, default: nil
   attr :p_class, :string, default: nil
+  attr :tag, :string, default: "h3"
 
   defp title_content(assigns) do
     ~H"""
     <div data-part="drawer-heading">
-      <h3 id={@id} data-part="drawer-title" class={@h_class}>
+      <.dynamic_tag tag_name={@tag} id={@id} data-part="drawer-title" class={@h_class}>
         {if @title != [], do: render_slot(@title), else: @text}
-      </h3>
+      </.dynamic_tag>
       <p :if={@description} data-part="drawer-description" class={@p_class}>{@description}</p>
     </div>
     """
@@ -261,6 +303,20 @@ defmodule LedgerUI.Components.Drawer do
   end
 
   defp drawer_radius(classes, _radius), do: classes
+
+  defp drawer_surface(classes, "panel") do
+    classes
+    |> List.flatten()
+    |> Enum.map(
+      &if(is_binary(&1),
+        do:
+          &1 |> String.replace("bg-nest", "bg-panel") |> String.replace("shadow-lg", @flat_shadow),
+        else: &1
+      )
+    )
+  end
+
+  defp drawer_surface(classes, _surface), do: classes
 
   defp fixed_width?(a), do: Support.panel_width(a.width) != nil
 
@@ -376,6 +432,7 @@ defmodule LedgerUI.Components.Drawer do
             title={@title}
             text={@title_text}
             description={@description}
+            tag={@title_tag}
           />
         <% else %>
           {render_slot(@header)}
@@ -460,7 +517,7 @@ defmodule LedgerUI.Components.Drawer do
       |> assign(
         :panel_class_s,
         cx([
-          drawer_radius(panel_class, assigns.radius),
+          drawer_surface(drawer_radius(panel_class, assigns.radius), assigns.surface),
           !assigns.overlay && !assigns.inline && "pointer-events-auto",
           assigns.class,
           assigns.panel_class
@@ -481,9 +538,13 @@ defmodule LedgerUI.Components.Drawer do
       |> assign(:title_class, @title)
       |> assign(:desc_class, @desc)
       |> assign(:body_class_s, cx([@body, assigns.body_class]))
+      |> assign(:icon_tone_s, @tones[assigns.icon_tone])
+      |> assign(:nest, if(assigns.surface == "nest", do: "nest"))
 
     assigns =
       settle(assigns, changed0,
+        icon_tone_s: [:icon_tone],
+        nest: [:surface],
         rest: [:header, :layout],
         title: [],
         title_text: [:rest, :title],
@@ -501,6 +562,7 @@ defmodule LedgerUI.Components.Drawer do
           :size,
           :overlay,
           :radius,
+          :surface,
           :class,
           :panel_class
         ],
@@ -539,7 +601,7 @@ defmodule LedgerUI.Components.Drawer do
     >
       <div
         data-part="drawer"
-        data-surface="nest"
+        data-surface={@nest}
         data-lu-side={@side}
         class={@panel_class_s}
         {@panel_style}
@@ -557,9 +619,14 @@ defmodule LedgerUI.Components.Drawer do
           id_on_root={@header != []}
           drawer={@id}
           title={@title_text}
+          title_tag={@title_tag}
           description={@description}
           close_button={@close_button}
           close_label={@close_label}
+          close_size={@close_size}
+          icon={@icon}
+          icon_tone={@icon_tone_s}
+          icon_style={@icon_style}
           class={@header_slot && @header_slot[:class]}
           style={@header_slot && @header_slot[:style]}
         >
@@ -573,6 +640,7 @@ defmodule LedgerUI.Components.Drawer do
               description={@description}
               h_class={@title_class}
               p_class={@desc_class}
+              tag={@title_tag}
             />
           </:content>
         </.sheet_header>
@@ -636,6 +704,34 @@ defmodule LedgerUI.Components.Drawer do
     doc:
       "The corners of a floating panel, a sheet and the `page` layout: `lg` is 18px (default 16px)."
 
+  attr :title_tag, :string,
+    default: "h3",
+    values: ~w(h1 h2 h3 h4 h5 h6 div p),
+    doc: "The element of the title (`h3` by default)."
+
+  attr :surface, :string,
+    default: "nest",
+    values: ~w(nest panel),
+    doc:
+      "The panel's background: `nest` (default, the nesting surface) or `panel` (the flat white card of the canvas boards, with its soft shadow). Not with `layout=\"page\"`."
+
+  attr :close_size, :string,
+    default: "md",
+    values: ~w(md lg),
+    doc:
+      "`lg`: the × button with 9px corners and an 18px icon (default: `rounded-md`, 16px icon)."
+
+  attr :icon, :string, default: nil, doc: "An icon tile before the title (needs `title`)."
+
+  attr :icon_tone, :string,
+    default: "neutral",
+    values: ~w(neutral accent success error warning info lime violet)
+
+  attr :icon_style, :string,
+    default: "circle",
+    values: ~w(circle tile),
+    doc: "`tile`: a 40px box with 12px corners and an 18px icon (default: a 36px circle)."
+
   attr :class, :any, default: nil, doc: "Merged into the sliding frame."
   attr :panel_class, :any, default: nil
   attr :body_class, :any, default: nil
@@ -692,6 +788,11 @@ defmodule LedgerUI.Components.Drawer do
   attr :description, :string, default: nil
   attr :close_button, :boolean, default: true
   attr :close_label, :string, default: nil
+  attr :close_size, :string, default: "md", values: ~w(md lg)
+  attr :icon, :string, default: nil
+  attr :icon_tone, :string, default: "neutral"
+  attr :icon_style, :string, default: "circle", values: ~w(circle tile)
+  attr :title_tag, :string, default: "h3", values: ~w(h1 h2 h3 h4 h5 h6 div p)
   attr :class, :any, default: nil
   attr :style, :string, default: nil
   attr :rest, :global
@@ -723,7 +824,9 @@ defmodule LedgerUI.Components.Drawer do
       |> assign(:header_class, @header)
       |> assign(:title_class, @title)
       |> assign(:desc_class, @desc)
-      |> assign(:x_class, @x)
+      |> assign(:x_class, if(assigns.close_size == "lg", do: @x_lg, else: @x))
+      |> assign(:x_icon, if(assigns.close_size == "lg", do: "base", else: "md"))
+      |> assign(:icon_attrs, if(assigns.icon_style == "tile", do: @tile, else: []))
 
     assigns =
       settle(assigns, changed0,
@@ -731,7 +834,9 @@ defmodule LedgerUI.Components.Drawer do
         header_class: [],
         title_class: [],
         desc_class: [],
-        x_class: []
+        x_class: [:close_size],
+        x_icon: [:close_size],
+        icon_attrs: [:icon_style]
       )
 
     ~H"""
@@ -743,9 +848,12 @@ defmodule LedgerUI.Components.Drawer do
       {@rest}
     >
       {render_slot(@back)}
+      <.icon :if={@icon} name={@icon} boxed tone={@icon_tone} {@icon_attrs} />
       <%= if @content == [] do %>
         <div data-part="drawer-heading">
-          <h3 id={@id} data-part="drawer-title" class={@title_class}>{@title}</h3>
+          <.dynamic_tag tag_name={@title_tag} id={@id} data-part="drawer-title" class={@title_class}>
+            {@title}
+          </.dynamic_tag>
           <p :if={@description} data-part="drawer-description" class={@desc_class}>{@description}</p>
         </div>
       <% else %>
@@ -760,7 +868,7 @@ defmodule LedgerUI.Components.Drawer do
         type="button"
         phx-click={@close_js}
       >
-        <.icon name="x" size="md" />
+        <.icon name="x" size={@x_icon} />
       </button>
     </div>
     """

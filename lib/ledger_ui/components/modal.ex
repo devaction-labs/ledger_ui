@@ -254,7 +254,8 @@ defmodule LedgerUI.Components.Modal do
     "error" => "neg",
     "warning" => "warn",
     "info" => "info",
-    "lime" => "lime"
+    "lime" => "lime",
+    "violet" => "violet"
   }
 
   # the backdrop: closed = `hidden`; open (the `open` class LedgerUI.open sets, or data-state="open") and
@@ -298,6 +299,8 @@ defmodule LedgerUI.Components.Modal do
   @body "flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-3.5"
   @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5"
   @x "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
+  @x_lg "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
+  @tile [box_size: "40", box_radius: "md", box_icon: "18"]
 
   # `layout="page"`: the dialog of the app templates
   @overlay "absolute inset-0 z-40 bg-[rgba(12,14,14,.38)] backdrop-blur-[2px] dark:bg-[rgba(0,0,0,.55)]"
@@ -390,6 +393,29 @@ defmodule LedgerUI.Components.Modal do
   attr :class, :any, default: nil, doc: "Merged into the card."
   attr :icon, :string, default: nil, doc: "An icon tile before the title (needs `title`)."
   attr :icon_tone, :string, default: "neutral", values: Map.keys(@tones)
+
+  attr :icon_style, :string,
+    default: "circle",
+    values: ~w(circle tile),
+    doc:
+      "`tile`: the icon in a 40px box with 12px corners and an 18px icon (default: a 36px circle)."
+
+  attr :surface, :string,
+    default: "nest",
+    values: ~w(nest panel tray),
+    doc:
+      "The card's background: `nest` (default, the nesting surface), `panel` (the flat white card of the canvas boards, with its soft shadow) or `tray`."
+
+  attr :radius, :string,
+    default: "default",
+    values: ~w(default lg),
+    doc: "`lg`: 18px corners on the card (default 16px; not with `size=\"full\"`)."
+
+  attr :close_size, :string,
+    default: "md",
+    values: ~w(md lg),
+    doc:
+      "`lg`: the × button with 9px corners and an 18px icon (default: `rounded-md` and a 16px icon)."
 
   attr :card_style, :string,
     default: nil,
@@ -682,13 +708,18 @@ defmodule LedgerUI.Components.Modal do
           size_class(assigns),
           assigns.class
         ])
+        |> surface(assigns.surface)
+        |> radius(assigns.radius)
       )
       |> assign(:card_attrs, card_attrs)
       |> assign(:card_style_s, Support.panel_style(assigns.width, assigns.card_style))
       |> assign(:header_class, @header)
       |> assign(:title_class, @title)
       |> assign(:desc_class, @desc)
-      |> assign(:x_class, @x)
+      |> assign(:x_class, if(assigns.close_size == "lg", do: @x_lg, else: @x))
+      |> assign(:x_icon, if(assigns.close_size == "lg", do: "base", else: "md"))
+      |> assign(:icon_attrs, if(assigns.icon_style == "tile", do: @tile, else: []))
+      |> assign(:nest, if(assigns.surface == "nest", do: "nest"))
       |> assign(:body_class_s, @body)
       |> assign(:footer_class, @footer)
       |> assign(:cfg, cfg)
@@ -706,13 +737,16 @@ defmodule LedgerUI.Components.Modal do
         root_class: [:inline, :blur, :placement, :backdrop_class],
         state: [:open],
         corner?: [:close_button, :header, :titled?],
-        card_class: [:corner?, :size, :width, :placement, :class],
+        card_class: [:corner?, :size, :width, :placement, :class, :surface, :radius],
         card_attrs: [:role, :inline, :labelled?, :aria_label, :id, :description, :desc, :header],
         card_style_s: [:width, :card_style],
         header_class: [],
         title_class: [],
         desc_class: [],
-        x_class: [],
+        x_class: [:close_size],
+        x_icon: [:close_size],
+        icon_attrs: [:icon_style],
+        nest: [:surface],
         body_class_s: [],
         footer_class: [],
         cfg: [
@@ -745,7 +779,7 @@ defmodule LedgerUI.Components.Modal do
     >
       <div
         data-part="modal"
-        data-surface="nest"
+        data-surface={@nest}
         class={@card_class}
         {@card_style_s}
         {@card_attrs}
@@ -757,7 +791,7 @@ defmodule LedgerUI.Components.Modal do
           class={cx([@header_class, header_class(@header)])}
           {Support.st(header_style(@header))}
         >
-          <.icon :if={@icon} name={@icon} boxed tone={@icon_tone_s} />
+          <.icon :if={@icon} name={@icon} boxed tone={@icon_tone_s} {@icon_attrs} />
           <div :if={@header == []} data-part="modal-heading">
             <.title_text
               id={@id <> "-title"}
@@ -786,7 +820,7 @@ defmodule LedgerUI.Components.Modal do
             type="button"
             phx-click={@close_js}
           >
-            <.icon name="x" size="md" />
+            <.icon name="x" size={@x_icon} />
           </button>
         </div>
         <button
@@ -814,6 +848,19 @@ defmodule LedgerUI.Components.Modal do
     </div>
     """
   end
+
+  @flat_shadow "shadow-[0_30px_80px_rgba(0,0,0,.24),0_2px_8px_rgba(0,0,0,.08)]"
+
+  defp surface(cls, "panel"),
+    do: cls |> String.replace("bg-nest", "bg-panel") |> String.replace("shadow-lg", @flat_shadow)
+
+  defp surface(cls, "tray"),
+    do: cls |> String.replace("bg-nest", "bg-tray") |> String.replace("shadow-lg", @flat_shadow)
+
+  defp surface(cls, _), do: cls
+
+  defp radius(cls, "lg"), do: String.replace(cls, "rounded-2xl", "rounded-[18px]")
+  defp radius(cls, _), do: cls
 
   defp fit?(a), do: a.size == "auto" or Support.panel_width(a.width) != nil
 

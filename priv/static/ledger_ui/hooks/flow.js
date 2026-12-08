@@ -52,6 +52,16 @@ const route = (a, b, side) => {
   return `M${x1} ${y1} C${x1 + k} ${y1} ${x2 - k} ${y2} ${x2} ${y2}`
 }
 
+// The curve of `variant="compact"`: both control points at the middle of the gap.
+const bezier = (sx, sy, ex, ey) => {
+  const mid = sy + Math.max(ey - sy, 2) / 2
+  return `M${sx} ${sy} C${sx} ${mid} ${ex} ${mid} ${ex} ${ey}`
+}
+
+const ZOOM_MIN = 0.5
+const ZOOM_MAX = 2
+const ZOOM_STEP = 0.1
+
 const box = (n) => ({x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight})
 
 const path = (sx, sy, ex, ey) => {
@@ -66,12 +76,18 @@ const path = (sx, sy, ex, ey) => {
 export default {
   mounted() {
     this.drag = null
+    this.scale = 1
     this.count = 0
     this.menuCtx = null
     this.onDown = (e) => this.down(e)
     this.onMove = (e) => this.move(e)
     this.onUp = (e) => this.up(e)
     this.el.addEventListener("pointerdown", this.onDown)
+    this.onZoom = (e) => {
+      const b = e.target.closest("[data-flow-zoom]")
+      if (b && this.el.contains(b)) this.zoom(b.dataset.flowZoom)
+    }
+    this.el.addEventListener("click", this.onZoom)
     if (this.branching()) {
       this.onClick = (e) => this.click(e)
       this.onKey = (e) => this.key(e)
@@ -84,17 +100,36 @@ export default {
   },
 
   updated() {
+    this.applyScale()
     this.redraw()
   },
 
   destroyed() {
     this.el.removeEventListener("pointerdown", this.onDown)
+    this.el.removeEventListener("click", this.onZoom)
     if (this.onClick) {
       this.el.removeEventListener("click", this.onClick)
       document.removeEventListener("click", this.onOutside)
       document.removeEventListener("keydown", this.onKey)
     }
     this.stop()
+  },
+
+  // Zoom of the stage (`data-flow-zoom="in|out|fit"` buttons): a CSS scale from the top centre, so
+  // the offsets of the cards stay in stage pixels and a drag divides the pointer movement by it.
+  zoom(kind) {
+    const next = kind === "fit" ? 1 : this.scale + (kind === "in" ? ZOOM_STEP : -ZOOM_STEP)
+    this.scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(next * 100) / 100))
+    this.applyScale()
+  },
+
+  applyScale() {
+    const stage = this.stage()
+    if (!stage) return
+    stage.style.transformOrigin = "top center"
+    stage.style.transform = this.scale === 1 ? "" : `scale(${this.scale})`
+    const value = this.el.querySelector("[data-flow-zoom-value]")
+    if (value) value.textContent = Math.round(this.scale * 100) + "%"
   },
 
   branching() { return this.el.hasAttribute("data-branch") },
@@ -133,8 +168,12 @@ export default {
       let sy = a.offsetTop + a.offsetHeight
       const ex = b.offsetLeft + b.offsetWidth / 2
       const ey = b.offsetTop
-      if (ey - sy > GAP + 8) sy = ey - GAP
-      p.setAttribute("d", path(sx, sy, ex, ey))
+      if (this.el.dataset.luCurve === "bezier") {
+        p.setAttribute("d", bezier(sx, sy, ex, ey))
+      } else {
+        if (ey - sy > GAP + 8) sy = ey - GAP
+        p.setAttribute("d", path(sx, sy, ex, ey))
+      }
       if (label) {
         label.style.left = (sx + ex) / 2 + "px"
         label.style.top = sy + Math.max(ey - sy, 2) / 2 + "px"
@@ -170,8 +209,8 @@ export default {
   move(e) {
     const d = this.drag
     if (!d || e.pointerId !== d.pointer) return
-    const dx = e.clientX - d.x0
-    const dy = e.clientY - d.y0
+    const dx = (e.clientX - d.x0) / this.scale
+    const dy = (e.clientY - d.y0) / this.scale
     if (!d.active) {
       if (Math.hypot(dx, dy) < 4) return
       d.active = true

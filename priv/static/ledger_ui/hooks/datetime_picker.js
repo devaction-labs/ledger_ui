@@ -58,6 +58,7 @@ export default {
     const text = v.map(show).join(this.range() ? c.sep : "")
     const t = this.el.querySelector("[data-field=text]")
     if (t) t.value = text
+    this.el.querySelectorAll("[data-lu-text]").forEach((n) => { n.textContent = text || n.dataset.luEmpty || "" })
     const d = this.el.querySelector("[data-field=date]"), tm = this.el.querySelector("[data-field=time]")
     if (d && v[0]) d.value = fmt(v[0].d, c.labels.datetime_title ? (c.format.split(",").slice(0, 2).join(",")) : "Y-m-d", c.months, c.weekdays)
     if (tm && v[0]) tm.value = this.timeText(v[0].m || 0)

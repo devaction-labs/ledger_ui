@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.22.0"}]
+  [{:ledger_ui, "~> 0.23.0"}]
 end
 ```
 
@@ -1140,6 +1140,19 @@ The pixel card: a card to choose from (a model, a module, an integration) that, 
 <.pixel_card title="title" />
 ```
 
+#### Prose
+
+Typography for rendered text you do not control the markup of (a Markdown body, a task description, an article): the wrapper styles `h1`-`h4`, `p`, lists, `blockquote`, `code`, `pre`, `table`, `hr`, `a` and `img` with theme tokens. `size` is `base` or `lg`.
+
+`<.prose>`
+
+```heex
+<.prose>
+  <h2>Título</h2>
+  <p>Texto com <a href="#">link</a> e <code>código</code>.</p>
+</.prose>
+```
+
 #### StepGroup
 
 A framed card for processes in steps (a build, a deploy, issuing an invoice, an import).
@@ -1591,6 +1604,14 @@ Workflow editor: steps on a dotted board joined by connections that carry the co
 <.flow_chips>
   Texto
 </.flow_chips>
+```
+
+`<.flow_inspector>` — The inspector of a step for `<.flow variant="compact">`: a 400px column with the kicker and title, an optional tab bar, the fields and a footer bar.
+
+```heex
+<.flow_inspector title="title">
+  Texto
+</.flow_inspector>
 ```
 
 `<.flow_panel_body>`

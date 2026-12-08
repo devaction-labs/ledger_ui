@@ -199,7 +199,12 @@ defmodule LedgerUI.Components.Steps do
   attr :orientation, :string, default: "horizontal", values: ~w(horizontal vertical)
   attr :current, :integer, default: nil
   attr :error, :boolean, default: false
-  attr :variant, :string, default: "canvas", values: ~w(canvas classic)
+
+  attr :variant, :string,
+    default: "canvas",
+    values: ~w(canvas classic inline),
+    doc:
+      "`inline`: the wizard bar of the app boards, an `<ol>` of 24px markers (a check on the inverse colour when done, a ringed one when current) and the label beside each, joined by 40px lines."
 
   attr :state_names, :map,
     default: nil,
@@ -257,6 +262,32 @@ defmodule LedgerUI.Components.Steps do
         </div>
       <% end %>
     </div>
+    """
+  end
+
+  def stepper(%{variant: "inline"} = assigns) do
+    assigns = I18n.texts(assigns, state_names: {:labels, "steps_states"})
+
+    changed0 = assigns.__changed__
+    assigns = assign(assigns, :items, inline_items(assigns))
+    assigns = settle(assigns, changed0, items: [:step, :current, :error, :state_names])
+
+    ~H"""
+    <ol data-part="steps" class={cx(["m-0 flex list-none items-center gap-3 p-0", @class])} {@rest}>
+      <%= for s <- @items do %>
+        <li :if={s.line} aria-hidden="true" class={s.line}></li>
+        <li data-part="step" class={s.class} aria-current={s.current} aria-label={s.aria_label}>
+          <span data-part="step-marker" class={s.marker_class}><.icon
+            :if={s.check?}
+            name="check"
+          />
+          <%= if !s.check? do %>
+            {s.marker}
+          <% end %></span>
+          <span>{s.label}</span>
+        </li>
+      <% end %>
+    </ol>
     """
   end
 
@@ -372,6 +403,59 @@ defmodule LedgerUI.Components.Steps do
   end
 
   defp aria_label(_, _, _), do: nil
+
+  @inline_marker "z-[1] grid size-6 place-items-center rounded-full text-[11.5px] font-semibold [&>svg]:size-[13px]"
+
+  defp inline_items(a) do
+    a.step
+    |> Enum.with_index()
+    |> Enum.map(fn {step, i} ->
+      state = state_of(step, i, a)
+      prev = if i > 0, do: state_of(Enum.at(a.step, i - 1), i - 1, a)
+
+      %{
+        label: step[:label],
+        marker: step[:marker] || Integer.to_string(i + 1),
+        check?: state == "done" and is_nil(step[:marker]),
+        current: state in ["current", "error"] && "step",
+        aria_label: aria_label(step[:label], state, a.state_names),
+        class:
+          cx([
+            "flex items-center gap-2.5 text-[13.5px]",
+            case state do
+              "done" -> "text-ink-2"
+              "current" -> "font-medium text-ink"
+              "error" -> "text-neg"
+              _ -> "text-muted"
+            end,
+            step[:class]
+          ]),
+        marker_class: [
+          @inline_marker,
+          case state do
+            "done" ->
+              "bg-inverse text-on-inverse"
+
+            "error" ->
+              "border-[1.5px] border-neg bg-neg-soft text-neg"
+
+            "current" ->
+              "border-[1.5px] border-inverse bg-panel text-ink shadow-[0_0_0_4px_var(--lu-focus)]"
+
+            _ ->
+              "border-[1.5px] border-line-strong bg-panel text-muted"
+          end
+        ],
+        line:
+          if(i > 0,
+            do: [
+              "h-0.5 w-10 flex-none rounded-full",
+              if(prev == "done", do: "bg-inverse", else: "bg-line-strong")
+            ]
+          )
+      }
+    end)
+  end
 
   @classic_step "flex items-center gap-2.5 whitespace-nowrap text-[14px]"
   @classic_marker "grid size-[26px] place-items-center rounded-md border text-[12.5px] font-semibold"

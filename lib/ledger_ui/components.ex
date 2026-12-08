@@ -85,6 +85,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.PlacementStage,
     LedgerUI.Components.Popover,
     LedgerUI.Components.Progress,
+    LedgerUI.Components.Prose,
     LedgerUI.Components.Radio,
     LedgerUI.Components.Rail,
     LedgerUI.Components.Range,

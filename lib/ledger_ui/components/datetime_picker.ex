@@ -295,7 +295,10 @@ defmodule LedgerUI.Components.DatetimePicker do
   attr :rest, :global
 
   slot :icon, doc: "Replaces the calendar icon."
-  slot :trigger, doc: "Replaces the input: any button inside opens the panel."
+
+  slot :trigger,
+    doc:
+      "Replaces the input: any button inside opens the panel. The slot receives the formatted value (the placeholder while empty): `<:trigger :let={text}><button><span data-lu-text data-lu-empty=\"Pick a day\">{text}</span></button></:trigger>`; the hook keeps every `[data-lu-text]` in step with the choice (its text, or its `data-lu-empty` when nothing is chosen)."
 
   @doc "Renders the date and time input with its panel."
   def datetime_picker(assigns) do
@@ -492,7 +495,7 @@ defmodule LedgerUI.Components.DatetimePicker do
             data-trigger
             role={@label && "group"}
             aria-labelledby={@label && @id <> "-label"}
-          >{render_slot(@trigger)}</span>
+          >{render_slot(@trigger, if(@text in [nil, ""], do: @placeholder, else: @text))}</span>
         <% @split and not @range? -> %>
           <span class="flex gap-2">
             <span class="flex min-w-0 flex-1 flex-col gap-1.5">

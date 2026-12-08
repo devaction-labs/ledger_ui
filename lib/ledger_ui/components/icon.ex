@@ -74,7 +74,7 @@ defmodule LedgerUI.Components.Icon do
   @base "inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle"
 
   # the icon inside a box is always 20px (the descendant selector outranks the svg's own size class)
-  @box "inline-grid flex-none place-items-center border [&>svg]:size-5"
+  @box "inline-grid flex-none place-items-center border"
 
   # the tone sets background + icon colour; `neutral` is the Aurora frame: a transparent circle with a 1px `line-strong` ring (36px; `lg` 48px); the others keep a soft fill
   @tones %{
@@ -88,10 +88,15 @@ defmodule LedgerUI.Components.Icon do
     "warning" => "bg-warn-soft text-warn border-transparent",
     "warn" => "bg-warn-soft text-warn border-transparent",
     "info" => "bg-info-soft text-info border-transparent",
-    "lime" => "bg-lime-soft text-lime border-transparent"
+    "lime" => "bg-lime-soft text-lime border-transparent",
+    "violet" => "bg-violet-soft text-violet border-transparent"
   }
 
-  @box_sizes %{"md" => "size-9 rounded-full", "lg" => "size-12 rounded-full"}
+  @box_radii %{"md" => "rounded-md", "lg" => "rounded-lg"}
+  @box_icons %{"16" => "[&>svg]:size-4", "18" => "[&>svg]:size-[18px]"}
+  @box_icon_default "[&>svg]:size-5"
+
+  @box_sizes %{"md" => "size-9", "lg" => "size-12"}
 
   @doc "Names of all icons in the built-in dictionary."
   def names, do: Map.keys(@icons)
@@ -194,6 +199,17 @@ defmodule LedgerUI.Components.Icon do
 
   attr :box_size, :any, default: nil, doc: ~s(`"lg"` or a size in pixels.)
   attr :box_class, :any, default: nil
+
+  attr :box_radius, :string,
+    default: "full",
+    values: ~w(full md lg),
+    doc: "Corners of the box: `full` (round, default), `md` (12px) or `lg` (16px)."
+
+  attr :box_icon, :string,
+    default: nil,
+    values: [nil, "16", "18"],
+    doc: "Size of the icon inside the box in pixels (default 20)."
+
   attr :rest, :global
 
   slot :inner_block, doc: "Own SVG inside the box, instead of `name`."
@@ -238,9 +254,10 @@ defmodule LedgerUI.Components.Icon do
 
     cx([
       @box,
+      @box_icons[a.box_icon] || @box_icon_default,
       # an explicit pixel size comes as inline style: no `size-*` class to compete with
       !sized? && (@box_sizes[a.box_size] || @box_sizes["md"]),
-      sized? && "rounded-full",
+      @box_radii[a.box_radius] || "rounded-full",
       @tones[a.tone || "neutral"],
       a.box_class
     ])

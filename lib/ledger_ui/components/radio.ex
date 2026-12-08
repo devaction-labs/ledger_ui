@@ -34,6 +34,12 @@ defmodule LedgerUI.Components.Radio.Choice do
   attr :control, :string, default: "start"
   attr :shape, :string, default: "circle"
   attr :aria_label, :string, default: nil
+
+  attr :label_weight, :string,
+    default: "bold",
+    values: ~w(bold medium),
+    doc: "Card label: `bold` (the `<b>` default) or `medium` (font-medium, the app boards)."
+
   attr :class, :any, default: nil
   attr :input_class, :any, default: nil
   attr :style, :string, default: nil
@@ -95,7 +101,10 @@ defmodule LedgerUI.Components.Radio.Choice do
           !@disabled && "cursor-pointer"
         ]}
       >
-        <b data-part="choice-label" class="text-sm">
+        <b
+          data-part="choice-label"
+          class={if(@label_weight == "medium", do: "text-sm font-medium", else: "text-sm")}
+        >
           <%= if @content != [] do %>
             {render_slot(@content)}
           <% else %>
@@ -166,7 +175,10 @@ defmodule LedgerUI.Components.Radio.Choice do
         box_class="group-has-checked:bg-accent-soft group-has-checked:text-accent-content"
       />
       <span data-part="choice-text" class="flex flex-col gap-0.5">
-        <b data-part="choice-label" class="text-sm">
+        <b
+          data-part="choice-label"
+          class={if(@label_weight == "medium", do: "text-sm font-medium", else: "text-sm")}
+        >
           <%= if @content != [] do %>
             {render_slot(@content)}
           <% else %>
@@ -340,6 +352,12 @@ defmodule LedgerUI.Components.Radio do
   attr :size, :string, default: "md", values: ~w(xs sm md lg)
   attr :label, :string, default: nil
   attr :label_class, :any, default: nil
+
+  attr :label_weight, :string,
+    default: "bold",
+    values: ~w(bold medium),
+    doc: "The label of a `card` choice: `bold` (default) or `medium`."
+
   attr :label_hint, :string, default: nil
   attr :help, :string, default: nil
   attr :errors, :list, default: []
@@ -546,6 +564,7 @@ defmodule LedgerUI.Components.Radio do
       icon={i.icon}
       color={i.color_name}
       control={@control}
+      label_weight={@label_weight}
       shape={i.shape || @shape}
       aria_label={i.aria_label}
       input_class={@radio_class}
@@ -661,6 +680,12 @@ defmodule LedgerUI.Components.Radio do
   attr :size, :string, default: "md", values: ["xs", "sm", "md", "lg"]
   attr :label, :string, default: nil
   attr :label_class, :any, default: nil
+
+  attr :label_weight, :string,
+    default: "bold",
+    values: ~w(bold medium),
+    doc: "The label of a `card` choice: `bold` (default) or `medium`."
+
   attr :label_hint, :string, default: nil
   attr :help, :string, default: nil
   attr :errors, :list, default: []

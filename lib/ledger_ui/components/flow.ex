@@ -34,6 +34,23 @@ defmodule LedgerUI.Components.Flow do
   Events: `on_add` (the + button under nodes with no outgoing edge, `phx-value-id` of the node),
   `on_move` (a node was dragged).
 
+  ## The editor board (`variant="compact"`)
+
+  The board of the automation editor: 228px cards (kind line with an icon box, title, two lines of text,
+  metrics), tight rows (16px between rows, 48px under a branch, 52px under a labelled connection), connections
+  drawn as curves with a pill label on them, no frame around the board, a `zoom` control at the bottom left
+  and the `:panel` slot rendered as it is, so it takes a `flow_inspector/1`. A card's `status` is `done` (a
+  check), `waiting` or `error` (a coloured ring and a badge with its `status_label`), `running` or `skipped`.
+  `:stage` places extra content in stage pixels, `:overlay` over the board.
+
+      <.flow id="auto" variant="compact" zoom edges={@edges}>
+        <:node id="t" kind="Trigger" icon="zap" tone="info" title="New request" status="done"
+               metrics={[%{label: "runs", value: "21/wk"}]}>
+          A customer opens a request in the portal.
+        </:node>
+        <:panel label="Step"><.flow_inspector kicker="Agent" title="Understand">fields</.flow_inspector></:panel>
+      </.flow>
+
   ## Branching in the browser
 
   With `steps` (the kinds of step a person may add) every card gets a `+` at its bottom, right and
@@ -67,6 +84,31 @@ defmodule LedgerUI.Components.Flow do
   @gap_y_branch 104
   @radius 16
 
+  @dims %{
+    "default" => %{
+      pad_x: @pad,
+      pad_y: @pad,
+      pad_b: @pad + 24,
+      gap_x: @gap_x,
+      node_h: @node_h,
+      gap_y: @gap_y,
+      gap_y_branch: @gap_y_branch,
+      gap_y_label: @gap_y_branch,
+      curve: :elbow
+    },
+    "compact" => %{
+      pad_x: 16,
+      pad_y: 24,
+      pad_b: 16,
+      gap_x: 11,
+      node_h: 136,
+      gap_y: 16,
+      gap_y_branch: 48,
+      gap_y_label: 52,
+      curve: :bezier
+    }
+  }
+
   # ---------------------------------------------------------------------------
   # Layout (pure)
   # ---------------------------------------------------------------------------
@@ -79,7 +121,9 @@ defmodule LedgerUI.Components.Flow do
   """
   @spec layout([String.t()], [map()], keyword()) :: map()
   def layout(node_ids, edges, opts \\ []) do
-    width = Keyword.get(opts, :node_width, 300)
+    variant = to_string(Keyword.get(opts, :variant, "default"))
+    dims = Map.fetch!(@dims, variant)
+    width = Keyword.get(opts, :node_width, node_width(variant))
     overrides = Keyword.get(opts, :positions, %{})
     selected = Keyword.get(opts, :selected)
 
@@ -88,23 +132,28 @@ defmodule LedgerUI.Components.Flow do
 
     base =
       if edges == [],
-        do: grid(node_ids, width),
-        else: tree(node_ids, edges, width)
+        do: grid(node_ids, width, dims),
+        else: tree(node_ids, edges, width, dims)
 
     positions = Map.merge(base.positions, overrides)
 
     {w, h} =
       positions
       |> Map.values()
-      |> Enum.reduce({0, 0}, fn {x, y}, {mw, mh} -> {max(mw, x + width), max(mh, y + @node_h)} end)
+      |> Enum.reduce({0, 0}, fn {x, y}, {mw, mh} ->
+        {max(mw, x + width), max(mh, y + dims.node_h)}
+      end)
 
     %{
       positions: positions,
-      width: w + @pad,
-      height: h + @pad + 24,
-      edges: Enum.map(edges, &edge_path(&1, positions, width, selected))
+      width: w + dims.pad_x,
+      height: h + dims.pad_b,
+      edges: Enum.map(edges, &edge_path(&1, positions, width, selected, dims))
     }
   end
+
+  defp node_width("compact"), do: 228
+  defp node_width(_), do: 300
 
   defp norm_edge(e) do
     %{
@@ -115,18 +164,20 @@ defmodule LedgerUI.Components.Flow do
     }
   end
 
-  defp grid(ids, width) do
+  defp grid(ids, width, dims) do
     positions =
       ids
       |> Enum.with_index()
       |> Map.new(fn {id, i} ->
-        {id, {@pad + rem(i, 4) * (width + @gap_x), @pad + div(i, 4) * (@node_h + @gap_y)}}
+        {id,
+         {dims.pad_x + rem(i, 4) * (width + dims.gap_x),
+          dims.pad_y + div(i, 4) * (dims.node_h + dims.gap_y)}}
       end)
 
     %{positions: positions}
   end
 
-  defp tree(ids, edges, width) do
+  defp tree(ids, edges, width, dims) do
     depth = depths(ids, edges)
     parents = Enum.group_by(edges, & &1.to, & &1.from)
     # A node hangs under its first parent that sits one row above.
@@ -144,18 +195,20 @@ defmodule LedgerUI.Components.Flow do
     {units, _next} =
       Enum.reduce(roots, {%{}, 0}, fn root, {acc, next} -> place(root, children, acc, next) end)
 
-    gaps = row_gaps(edges, depth)
+    gaps = row_gaps(edges, depth, dims)
     rows = depth |> Map.values() |> Enum.max(fn -> 0 end)
 
     ys =
       Enum.reduce(0..rows, %{}, fn r, acc ->
-        y = if r == 0, do: @pad, else: acc[r - 1] + @node_h + Map.get(gaps, r, @gap_y)
+        y =
+          if r == 0, do: dims.pad_y, else: acc[r - 1] + dims.node_h + Map.get(gaps, r, dims.gap_y)
+
         Map.put(acc, r, y)
       end)
 
     positions =
       Map.new(ids, fn id ->
-        {id, {round(@pad + units[id] * (width + @gap_x)), ys[depth[id]]}}
+        {id, {round(dims.pad_x + units[id] * (width + dims.gap_x)), ys[depth[id]]}}
       end)
 
     %{positions: positions}
@@ -190,7 +243,7 @@ defmodule LedgerUI.Components.Flow do
   end
 
   # A gap with a branch or a label is taller than a plain one.
-  defp row_gaps(edges, depth) do
+  defp row_gaps(edges, depth, dims) do
     branches =
       edges
       |> Enum.group_by(& &1.from)
@@ -199,16 +252,19 @@ defmodule LedgerUI.Components.Flow do
 
     edges
     |> Enum.filter(fn e -> e.label || Map.has_key?(branches, e.from) end)
-    |> Map.new(fn e -> {depth[e.to], @gap_y_branch} end)
+    |> Map.new(fn e ->
+      gap = if Map.has_key?(branches, e.from), do: dims.gap_y_branch, else: dims.gap_y_label
+      {depth[e.to], gap}
+    end)
   end
 
-  defp edge_path(e, positions, width, selected) do
+  defp edge_path(e, positions, width, selected, dims) do
     {fx, fy} = positions[e.from]
     {tx, ty} = positions[e.to]
     sx = fx + div(width, 2)
     ex = tx + div(width, 2)
-    sy = fy + @node_h
-    gap = if e.label, do: @gap_y_branch, else: @gap_y
+    sy = fy + dims.node_h
+    gap = if e.label, do: dims.gap_y_label, else: dims.gap_y
     # An edge that skips rows is drawn in the gap above its target.
     sy = if ty - sy > gap + 8, do: ty - gap, else: sy
     mid = sy + div(max(ty - sy, 2), 2)
@@ -216,17 +272,22 @@ defmodule LedgerUI.Components.Flow do
     %{
       from: e.from,
       to: e.to,
-      d: path(sx, sy, ex, ty, mid),
+      d: curve(dims.curve, sx, sy, ex, ty, mid),
       label: e.label,
       lx: div(sx + ex, 2),
       ly: mid,
-      status: status(e, selected)
+      status: status(e, selected, dims.curve)
     }
   end
 
-  defp status(%{status: s}, _) when s in ["done", "error", :done, :error], do: to_string(s)
-  defp status(%{to: id}, id), do: "selected"
-  defp status(_, _), do: nil
+  defp curve(:elbow, sx, sy, ex, ey, mid), do: path(sx, sy, ex, ey, mid)
+
+  defp curve(:bezier, sx, sy, ex, ey, mid),
+    do: "M#{sx} #{sy} C#{sx} #{mid} #{ex} #{mid} #{ex} #{ey}"
+
+  defp status(%{status: s}, _, _) when s in ["done", "error", :done, :error], do: to_string(s)
+  defp status(%{to: id}, id, :elbow), do: "selected"
+  defp status(_, _, _), do: nil
 
   @doc false
   def path(sx, sy, ex, ey, mid) do
@@ -285,9 +346,32 @@ defmodule LedgerUI.Components.Flow do
 
   attr :target, :any, default: nil, doc: "`phx-target` of `on_move`."
   attr :add_label, :string, default: nil
-  attr :node_width, :integer, default: 300
+
+  attr :node_width, :integer,
+    default: nil,
+    doc: "Width of a step card in pixels (default 300; 228 with `variant=\"compact\"`)."
+
+  attr :variant, :string,
+    default: "default",
+    values: ~w(default compact),
+    doc:
+      "`compact` is the board of the automation editor: 228px cards with a kind line, title, two lines of text and metrics, tight rows joined by curves with pill labels, no frame around the board, and the panel slot rendered as it is (see `flow_inspector/1`)."
+
+  attr :zoom, :boolean,
+    default: false,
+    doc:
+      "A zoom control at the bottom left of the board (out, the percentage, in, fit); the `LedgerUI.Flow` hook scales the stage between 50% and 200%."
+
+  attr :zoom_out_label, :string, default: nil
+  attr :zoom_in_label, :string, default: nil
+  attr :fit_label, :string, default: nil
   attr :class, :any, default: nil
   attr :rest, :global
+
+  slot :stage, doc: "Extra content placed inside the stage (absolute, in stage pixels)."
+
+  slot :overlay,
+    doc: "Extra content placed over the board, outside the scrolling stage (menus, empty hints)."
 
   slot :actions, doc: "Buttons beside the selected node; the node id is the slot argument."
 
@@ -305,7 +389,15 @@ defmodule LedgerUI.Components.Flow do
     attr :icon, :string
     attr :kind, :string
     attr :kind_icon, :string
+
+    attr :tone, :string,
+      doc: "Colour of the icon box in `compact` (`info`, `violet`, `acc`, `warn`, ...)."
+
     attr :status, :string
+
+    attr :status_label, :string,
+      doc: "Text of the badge on a `waiting` or `error` card (compact)."
+
     attr :selected, :boolean
     attr :class, :string
     attr :metrics, :list
@@ -332,8 +424,14 @@ defmodule LedgerUI.Components.Flow do
         menu_label: "flow.add_step",
         ghost_label: "flow.choose",
         branch_label: "flow.path",
-        add_label: "flow.add_after"
+        add_label: "flow.add_after",
+        zoom_out_label: "flow.zoom_out",
+        zoom_in_label: "flow.zoom_in",
+        fit_label: "flow.fit"
       )
+
+    compact? = assigns.variant == "compact"
+    node_width = assigns.node_width || if(compact?, do: 228, else: 300)
 
     ids = Enum.map(assigns.node, &to_string(&1.id))
 
@@ -347,7 +445,8 @@ defmodule LedgerUI.Components.Flow do
 
     lay =
       layout(ids, assigns.edges,
-        node_width: assigns.node_width,
+        variant: assigns.variant,
+        node_width: node_width,
         positions: overrides,
         selected: selected
       )
@@ -368,6 +467,8 @@ defmodule LedgerUI.Components.Flow do
       |> assign(:stroke, @stroke)
       |> assign(:dots, @status_dot)
       |> assign(:node_h, @node_h)
+      |> assign(:compact?, compact?)
+      |> assign(:node_w, node_width)
       |> assign(:movable?, assigns.on_move != nil or assigns.steps != [])
       |> assign(:branch?, assigns.steps != [])
       |> assign(:attrs, flow_attrs(assigns))
@@ -378,19 +479,27 @@ defmodule LedgerUI.Components.Flow do
         stroke: [],
         dots: [],
         node_h: [],
+        compact?: [:variant],
+        node_w: [:node_width, :variant],
         movable?: [:on_move, :steps],
         branch?: [:steps],
-        attrs: [:rest, :steps, :branch_label, :on_branch, :on_move, :target, :node_width]
+        attrs: [
+          :rest,
+          :steps,
+          :branch_label,
+          :on_branch,
+          :on_move,
+          :target,
+          :node_width,
+          :variant
+        ]
       )
 
     ~H"""
     <div
       id={@id}
       data-part="flow"
-      class={[
-        "flex min-h-[420px] overflow-hidden rounded-xl border border-line bg-tray [&_.sp]:flex-1",
-        @class
-      ]}
+      class={[root_class(@compact?), @class]}
       phx-hook="LedgerUI.Flow"
       {@attrs}
     >
@@ -403,7 +512,7 @@ defmodule LedgerUI.Components.Flow do
           <div
             data-part="flow-stage"
             data-flow-stage
-            class="relative min-h-full min-w-full"
+            class={stage_class(@compact?)}
             style={"width:#{@lay.width}px;height:#{@lay.height}px"}
           >
             <svg
@@ -421,9 +530,21 @@ defmodule LedgerUI.Components.Flow do
                 stroke-width="1.5"
               />
             </svg>
+            <span
+              :for={e <- @lay.edges}
+              :if={e.label && @compact?}
+              data-part="flow-edge-label"
+              data-edge-label
+              data-from={e.from}
+              data-to={e.to}
+              class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-line bg-panel px-2 py-0.5 text-[11.5px] text-ink-2"
+              style={"left:#{e.lx}px;top:#{e.ly}px"}
+            >
+              {e.label}
+            </span>
             <Badge.badge
               :for={e <- @lay.edges}
-              :if={e.label}
+              :if={e.label && !@compact?}
               canvas
               data-edge-label
               data-from={e.from}
@@ -445,15 +566,29 @@ defmodule LedgerUI.Components.Flow do
               <b :if={h[:title]} data-part="flow-hint-title" class="mb-0.5 block">{h[:title]}</b>
               {render_slot(h)}
             </div>
+            <.compact_node
+              :for={n <- @items}
+              :if={@compact?}
+              n={n}
+              width={@node_w}
+              movable?={@movable?}
+              branch?={@branch?}
+              actions={@actions}
+              on_add={@on_add}
+              add_label={@add_label}
+              menu_label={@menu_label}
+            />
+            {render_slot(@stage)}
             <div
               :for={n <- @items}
+              :if={!@compact?}
               data-node={n.id}
               data-x={n.x}
               data-y={n.y}
               data-part="flow-node"
               data-selected={n.slot[:selected] && ""}
               class={node_classes(n, @movable?, @branch?)}
-              style={"left:#{n.x}px;top:#{n.y}px;width:#{@node_width}px;min-height:#{@node_h - 80}px"}
+              style={"left:#{n.x}px;top:#{n.y}px;width:#{@node_w}px;min-height:#{@node_h - 80}px"}
             >
               <div
                 data-part="flow-node-kind"
@@ -520,6 +655,44 @@ defmodule LedgerUI.Components.Flow do
           ghost_label={@ghost_label}
           branch_label={@branch_label}
         />
+        {render_slot(@overlay)}
+        <div
+          :if={@zoom}
+          data-part="flow-zoom"
+          class="absolute bottom-4 left-4 flex items-center gap-1 rounded-[12px] border border-line bg-panel p-1 shadow-xs"
+        >
+          <Button.button
+            canvas
+            appearance="ghost"
+            size="sm"
+            icon
+            data-flow-zoom="out"
+            aria-label={@zoom_out_label}
+          >
+            <.icon name="minus" />
+          </Button.button>
+          <span data-flow-zoom-value class="px-1 font-mono text-[12px] text-muted">100%</span>
+          <Button.button
+            canvas
+            appearance="ghost"
+            size="sm"
+            icon
+            data-flow-zoom="in"
+            aria-label={@zoom_in_label}
+          >
+            <.icon name="plus" />
+          </Button.button>
+          <Button.button
+            canvas
+            appearance="ghost"
+            size="sm"
+            icon
+            data-flow-zoom="fit"
+            aria-label={@fit_label}
+          >
+            <.icon name="maximize" />
+          </Button.button>
+        </div>
         <div
           :if={@toolbar != []}
           data-part="flow-toolbar"
@@ -528,8 +701,10 @@ defmodule LedgerUI.Components.Flow do
           {render_slot(@toolbar)}
         </div>
       </div>
+      {if @compact?, do: render_slot(@panel)}
       <aside
         :for={p <- @panel}
+        :if={!@compact?}
         data-part="flow-panel"
         aria-label={p[:label]}
         class="flex w-[380px] flex-none flex-col border-l border-line bg-panel"
@@ -538,6 +713,151 @@ defmodule LedgerUI.Components.Flow do
       </aside>
     </div>
     """
+  end
+
+  defp root_class(true), do: "flex min-h-[720px] overflow-hidden [&_.sp]:flex-1"
+
+  defp root_class(false),
+    do: "flex min-h-[420px] overflow-hidden rounded-xl border border-line bg-tray [&_.sp]:flex-1"
+
+  defp stage_class(true), do: "relative mx-auto min-h-full"
+  defp stage_class(false), do: "relative min-h-full min-w-full"
+
+  attr :n, :map, required: true
+  attr :width, :integer, required: true
+  attr :movable?, :boolean, required: true
+  attr :branch?, :boolean, required: true
+  attr :actions, :list, required: true
+  attr :on_add, :any, default: nil
+  attr :add_label, :string, default: nil
+  attr :menu_label, :string, default: nil
+
+  # The card of `variant="compact"`: kind line (icon, kind, state), title, two lines of text, metrics.
+  defp compact_node(assigns) do
+    ~H"""
+    <div
+      data-node={@n.id}
+      data-x={@n.x}
+      data-y={@n.y}
+      data-part="flow-node"
+      data-selected={@n.slot[:selected] && ""}
+      data-status={@n.slot[:status]}
+      class={compact_classes(@n, @movable?, @branch?)}
+      style={"left:#{@n.x}px;top:#{@n.y}px;width:#{@width}px"}
+    >
+      <div data-part="flow-node-kind" class="flex items-center gap-2">
+        <.icon
+          :if={@n.slot[:icon]}
+          name={@n.slot[:icon]}
+          boxed
+          box_size="24"
+          box_radius="md"
+          box_icon="18"
+          tone={@n.slot[:tone] || "neutral"}
+        />
+        <span class="font-mono text-[10.5px] font-semibold tracking-[.08em] text-muted uppercase">
+          {@n.slot[:kind]}
+        </span>
+        <span class="ml-auto flex items-center gap-1.5">
+          <span
+            :if={@n.slot[:status] == "done"}
+            data-part="flow-node-status"
+            data-status="done"
+            class="text-pos [&>svg]:size-[15px]"
+          >
+            <.icon name="check-circle" />
+          </span>
+          <span
+            :if={@n.slot[:status_label] && @n.slot[:status] in ["waiting", "error"]}
+            data-part="flow-node-status"
+            data-status={@n.slot[:status]}
+            class={compact_badge(@n.slot[:status])}
+          >
+            {@n.slot[:status_label]}
+          </span>
+          <span
+            :if={@n.slot[:status] in ["running"]}
+            data-part="flow-node-status"
+            data-status="running"
+            class="inline-block size-[7px] flex-none rounded-full bg-info"
+          ></span>
+        </span>
+      </div>
+      <b data-part="flow-node-title" class="text-[14px] leading-[18px] font-semibold text-ink">
+        {@n.slot[:title]}
+      </b>
+      <span
+        :if={@n.slot[:inner_block]}
+        data-part="flow-node-body"
+        class="line-clamp-2 text-[12px] leading-4 text-muted"
+      >
+        {render_slot(@n.slot)}
+      </span>
+      <div
+        :if={@n.slot[:metrics] not in [nil, []]}
+        data-part="flow-node-metrics"
+        class="mt-0.5 flex gap-3 border-t border-line pt-1.5 font-mono text-[10.5px] text-muted"
+      >
+        <span :for={m <- @n.slot[:metrics]}>
+          {metric_text(m)}
+        </span>
+      </div>
+      <div
+        :if={@n.slot[:selected] && @actions != []}
+        data-part="flow-node-actions"
+        data-node-actions
+        class="absolute top-0 left-full ml-2 flex flex-col gap-1.5"
+      >
+        {render_slot(@actions, @n.id)}
+      </div>
+      <.handles :if={@branch?} label={@menu_label} />
+      <Button.button
+        :if={@on_add && @n.leaf?}
+        canvas
+        size="sm"
+        icon
+        aria-label={@add_label}
+        phx-click={@on_add}
+        phx-value-id={@n.id}
+        class="absolute bottom-[-16px] left-1/2 -translate-x-1/2"
+      >
+        <.icon name="plus" />
+      </Button.button>
+    </div>
+    """
+  end
+
+  @compact_status %{
+    "waiting" =>
+      "border-warn shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-warn)_22%,transparent)]",
+    "error" => "border-neg shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-neg)_20%,transparent)]"
+  }
+
+  defp compact_classes(n, movable?, branch?) do
+    [
+      "absolute flex flex-col gap-1.5 rounded-[14px] border bg-panel p-3 shadow-sm",
+      @compact_status[n.slot[:status]] ||
+        "border-line data-[selected]:border-inverse data-[selected]:shadow-[0_0_0_3px_var(--lu-focus)]",
+      branch? && "group/node",
+      movable? && "cursor-grab touch-none",
+      n.slot[:status] == "skipped" && "opacity-55",
+      n.slot[:class]
+    ]
+  end
+
+  defp compact_badge("waiting"),
+    do:
+      "inline-flex h-4 items-center rounded-sm bg-warn-soft px-[5px] text-[10.5px] leading-none font-medium whitespace-nowrap text-warn"
+
+  defp compact_badge("error"),
+    do:
+      "inline-flex h-4 items-center rounded-sm bg-neg-soft px-[5px] text-[10.5px] leading-none font-medium whitespace-nowrap text-neg"
+
+  defp metric_text(m) do
+    case {metric_label(m), metric(m, :value)} do
+      {nil, value} -> value
+      {label, value} -> "#{label}: #{value}"
+    end
   end
 
   # A selected step takes the accent border and the focus ring; a skipped one fades.
@@ -566,7 +886,11 @@ defmodule LedgerUI.Components.Flow do
     rest = if a.target, do: Map.put(rest, :"phx-target", a.target), else: rest
 
     rest =
-      if a.node_width != 300, do: Map.put(rest, :"data-lu-node-width", a.node_width), else: rest
+      if a.node_width not in [nil, 300],
+        do: Map.put(rest, :"data-lu-node-width", a.node_width),
+        else: rest
+
+    rest = if a.variant == "compact", do: Map.put(rest, :"data-lu-curve", "bezier"), else: rest
 
     if rest[:"aria-label"], do: Map.put_new(rest, :role, "group"), else: rest
   end
@@ -844,6 +1168,62 @@ defmodule LedgerUI.Components.Flow do
     >
       {render_slot(@inner_block)}
     </div>
+    """
+  end
+
+  attr :kicker, :string, default: nil, doc: "Small mono line above the title (the kind of step)."
+  attr :title, :string, required: true
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  slot :tabs, doc: "The tab bar under the title (`<.tabs>`)."
+
+  slot :inner_block,
+    required: true,
+    doc: "The fields (the scrolling body, 20px padding, 16px gaps)."
+
+  slot :footer, doc: "The bar at the bottom (a `bg-tray` strip with a top border)."
+
+  @doc """
+  The inspector of a step for `<.flow variant="compact">`: a 400px column with the kicker and title,
+  an optional tab bar, the fields and a footer bar.
+
+      <.flow_inspector kicker="Agent" title="Understand the request">
+        <:tabs><.tabs ...>...</.tabs></:tabs>
+        fields
+        <:footer>Edited 4 min ago <.button class="ml-auto">Save</.button></:footer>
+      </.flow_inspector>
+  """
+  def flow_inspector(assigns) do
+    ~H"""
+    <aside
+      data-part="flow-inspector"
+      class={["flex w-[400px] flex-none flex-col border-l border-line bg-panel", @class]}
+      {@rest}
+    >
+      <div data-part="flow-inspector-head" class="flex flex-col gap-1 px-5 pt-5">
+        <span
+          :if={@kicker}
+          class="font-mono text-[11px] tracking-[.08em] text-muted uppercase"
+        >
+          {@kicker}
+        </span>
+        <h2 data-part="flow-inspector-title" class="m-0 text-[17px] font-semibold text-ink">
+          {@title}
+        </h2>
+      </div>
+      {render_slot(@tabs)}
+      <div data-part="flow-inspector-body" class="flex flex-1 flex-col gap-4 overflow-hidden p-5">
+        {render_slot(@inner_block)}
+      </div>
+      <footer
+        :if={@footer != []}
+        data-part="flow-inspector-foot"
+        class="flex items-center gap-2 border-t border-line bg-tray px-5 py-3 text-[12.5px] text-muted"
+      >
+        {render_slot(@footer)}
+      </footer>
+    </aside>
     """
   end
 end

@@ -260,6 +260,7 @@ export default {
 
   format(d) {
     if (d.template) return "template"
+    if (d.look === "board") return "status"
     if (FORMATS[d.kind]) return d.kind
     if (d.status) return "status"
     const plain = !d.description && !d.aura && d.value == null && !d.steps && actionsOf(d).length < 2
@@ -413,9 +414,27 @@ export default {
     if (a.dismiss !== false) this.dismiss(d.id)
   },
 
+  // `look: "board"`: the dark card of the app boards (icon or dot, title, dimmed description, the action as a link)
+  boardEl(d, cfg, status) {
+    const C = this.cls
+    const el = document.createElement("div")
+    el.className = C.board
+    el.dataset.part = "status-toast"
+    el.dataset.look = "board"
+    const tone = C["board_" + status] || C.board_ok
+    const lead = d.icon
+      ? `<svg class="${C.icon} ${C.board_icon} ${tone}" viewBox="0 0 24 24" aria-hidden="true" data-icon="${esc(d.icon)}">${d.icon_shapes || ICONS[d.icon] || ""}</svg>`
+      : `<span data-part="status-toast-dot" class="${status === "err" ? C.dot_err : C.dot_ok}"></span>`
+    const desc = d.description ? `<span class="${C.board_desc}">${esc(d.description)}</span>` : ""
+    const link = () => C.board_act
+    el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.board_text}"><span class="${C.board_title}">${rich(d.title)}</span>${desc}</span>${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, link)}${d.close === true ? this.closeBtn(cfg.closeLabel) : ""}`
+    return el
+  },
+
   statusEl(d, cfg, duration) {
     const C = this.cls
     const status = this.pillStatus(d)
+    if (d.look === "board") return this.boardEl(d, cfg, status)
     const el = document.createElement("div")
     el.className = C.stoast
     el.dataset.part = "status-toast"

@@ -41,6 +41,12 @@ defmodule LedgerUI.Components.Toast do
     * **card**: description, any number of actions, progress and `steps`. It stays while it has actions;
       with `persist_errors` an error or a warning card stays until closed.
 
+  `look: "board"` (also `status_toast look="board"`) draws the notice of the app boards instead of the pill: a dark
+  rounded card with an `icon` (`sparkles`, `check-circle`... in the colour of the status; the dot when there is
+  none), the `title`, the `description` as a dimmed second line and the action as a bold link:
+
+      socket |> send_toast("Draft ready", look: "board", icon: "sparkles", description: "1,284 words", action: [label: "Review", navigate: ~p"/posts/7"])
+
   The pill's action is a filled button; `variant: :ghost` draws it as text only (no background), the way
   "Hide" and "Undo" read in the design. `action:` is one action, `actions:` a list (the pill shows the first):
 
@@ -93,7 +99,7 @@ defmodule LedgerUI.Components.Toast do
 
   @positions ~w(left-top left-bottom center-top center-bottom right-top right-bottom)
 
-  @toast_keys ~w(id title description kind status color position duration close timer template actions
+  @toast_keys ~w(id title description kind status look color position duration close timer template actions
                  aura aura_size aura_color value progress bar steps step invert icon message replace action)
   @action_keys ~w(label event value target href navigate patch dismiss variant color js)
   @flash_kinds %{
@@ -191,6 +197,16 @@ defmodule LedgerUI.Components.Toast do
                "before:absolute before:top-full before:translate-y-[calc(var(--lu-stp,0%)_/_-2.4)] before:left-1/2 before:-ml-[120%] before:aspect-square before:w-[240%] before:rounded-[42%] before:bg-(--stw) before:content-[''] before:animate-[lu-st-wave_1.6s_linear_infinite] motion-reduce:before:animate-[lu-st-wave_4s_linear_infinite] " <>
                "after:absolute after:top-full after:translate-y-[calc(var(--lu-stp,0%)_/_-2.4)] after:left-1/2 after:-ml-[120%] after:-mt-[1.5px] after:aspect-square after:w-[240%] after:rounded-[38%] after:bg-[color-mix(in_srgb,var(--stw)_55%,transparent)] after:content-[''] after:animate-[lu-st-wave_2.3s_linear_infinite_reverse] motion-reduce:after:animate-[lu-st-wave_4s_linear_infinite_reverse]"
 
+  # `look: "board"`: the notice of the app boards: a dark rounded card with a coloured icon (or the dot), the title,
+  # a dimmed second line and the action as a bold link (the toast is dark in both themes, so the icon colours are fixed)
+  @board "flex w-max max-w-[440px] items-center gap-3 rounded-[14px] bg-tip px-4 py-3 text-white shadow-[0_16px_40px_rgba(0,0,0,.28)]"
+  @board_text "flex min-w-0 flex-col gap-0.5"
+  @board_title "text-[14px] font-medium"
+  @board_desc "text-[13px] text-white/70"
+  @board_act "ml-2 cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-white no-underline"
+  @board_icon "size-[18px] flex-none"
+  @board_tone %{"ok" => "text-[#5fe3b8]", "err" => "text-[#ff8fae]", "warn" => "text-[#f4cd5e]"}
+
   @kind_colors ~w(neutral primary secondary info success warning error)
   @action_colors ~w(neutral primary error)
   @action_variants ~w(outline solid soft ghost)
@@ -254,6 +270,15 @@ defmodule LedgerUI.Components.Toast do
       "widths" => aura.widths,
       "shadow" => aura.shadow
     },
+    "board" => @board,
+    "board_text" => @board_text,
+    "board_title" => @board_title,
+    "board_desc" => @board_desc,
+    "board_act" => @board_act,
+    "board_icon" => @board_icon,
+    "board_ok" => @board_tone["ok"],
+    "board_err" => @board_tone["err"],
+    "board_warn" => @board_tone["warn"],
     "stoast" => @stoast,
     "msg" => @msg,
     "act" => @act,
@@ -987,6 +1012,15 @@ defmodule LedgerUI.Components.Toast do
     doc: "The same as `state`; it wins when given."
 
   attr :percent, :integer, default: nil
+
+  attr :look, :string,
+    default: "default",
+    values: ~w(default board),
+    doc:
+      "`board`: the dark card of the app boards (icon or dot, title, dimmed `description`, the action as a bold link)."
+
+  attr :icon, :string, default: nil, doc: "The icon of the `board` look (the dot when `nil`)."
+  attr :description, :string, default: nil, doc: "The dimmed second line of the `board` look."
   attr :class, :any, default: nil
 
   attr :rest, :global,
@@ -1006,6 +1040,63 @@ defmodule LedgerUI.Components.Toast do
   end
 
   slot :inner_block
+
+  def status_toast(%{look: "board"} = assigns) do
+    {title, rest} = Map.pop(assigns.rest, :title)
+    {_action, rest} = Map.pop(rest, :action)
+
+    assigns =
+      assigns
+      |> assign(:state, assigns.status || assigns.state)
+      |> assign(:attrs, Map.put_new(rest, :role, "status"))
+      |> assign(:title_text, title)
+      |> assign(:board, @board)
+      |> assign(:board_text, @board_text)
+      |> assign(:board_title, @board_title)
+      |> assign(:board_desc, @board_desc)
+      |> assign(:board_act, @board_act)
+      |> assign(:icon_cls, [
+        @board_icon,
+        @board_tone[assigns.status || assigns.state] || @board_tone["ok"]
+      ])
+      |> assign(:dot_ok, @dot <> " " <> @dot_ok)
+      |> assign(:dot_err, @dot <> " " <> @dot_err)
+
+    ~H"""
+    <div data-part="status-toast" data-look="board" class={[@board, @class]} {@attrs}>
+      <.icon :if={@icon} name={@icon} class={@icon_cls} />
+      <span :if={!@icon && @state != "err"} data-part="status-toast-dot" class={@dot_ok}></span>
+      <span :if={!@icon && @state == "err"} data-part="status-toast-dot" class={@dot_err}></span>
+      <span data-part="status-toast-msg" class={@board_text}>
+        <span class={@board_title}>
+          {if blank_slot?(@inner_block), do: @title_text, else: render_slot(@inner_block)}
+        </span>
+        <span :if={@description} class={@board_desc}>{@description}</span>
+      </span>
+      <%= for a <- @action do %>
+        <a
+          :if={a[:href] || a[:navigate] || a[:patch]}
+          id={a[:id]}
+          data-part="status-toast-action"
+          class={@board_act}
+          {LedgerUI.LinkAttrs.resolve(href: a[:href], navigate: a[:navigate], patch: a[:patch])}
+        >
+          {render_slot(a)}
+        </a>
+        <button
+          :if={!(a[:href] || a[:navigate] || a[:patch])}
+          id={a[:id]}
+          type="button"
+          data-part="status-toast-action"
+          class={@board_act}
+          phx-click={click(a[:on_click])}
+        >
+          {render_slot(a)}
+        </button>
+      <% end %>
+    </div>
+    """
+  end
 
   def status_toast(assigns) do
     changed0 = assigns.__changed__
@@ -1112,6 +1203,8 @@ defmodule LedgerUI.Components.Toast do
   defp lead("run", nil), do: {@st <> " " <> @st_auto, nil}
   defp lead("run", percent), do: {@st, "--lu-stp:#{percent}%"}
   defp lead(_, _), do: {@st, nil}
+
+  defp blank_slot?(slot), do: LedgerUI.Components.Modal.Support.blank?(slot)
 
   defp ghost?(a), do: !!a[:ghost] or to_string(a[:variant]) == "ghost"
 

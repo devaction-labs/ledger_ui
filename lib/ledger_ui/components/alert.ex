@@ -76,6 +76,16 @@ defmodule LedgerUI.Components.Alert do
     default: nil,
     doc: "The line under the title (`title=\"...\"`)."
 
+  attr :title_tag, :string,
+    default: "b",
+    values: ~w(b strong span div p h2 h3 h4),
+    doc: "The element of the title line (`b`; any other one is semibold too)."
+
+  attr :body_tag, :string,
+    default: "div",
+    values: ~w(div span p),
+    doc: "The element that wraps the body (the default slot) next to a title or description."
+
   attr :dismissible, :boolean, default: false
   attr :on_dismiss, :any, default: nil, doc: "Event name or `%JS{}` run when the alert is closed."
   attr :target, :any, default: nil, doc: "`phx-target` of `on_dismiss`."
@@ -165,13 +175,25 @@ defmodule LedgerUI.Components.Alert do
         data-part="alert-text"
         class="flex min-w-0 flex-1 flex-col gap-0.5"
       >
-        <b :if={@title_text} data-part="alert-title">{@title_text}</b><span
+        <b :if={@title_text && @title_tag == "b"} data-part="alert-title">{@title_text}</b><.dynamic_tag
+          :if={@title_text && @title_tag != "b"}
+          tag_name={@title_tag}
+          data-part="alert-title"
+          class="font-semibold"
+        >
+          {@title_text}
+        </.dynamic_tag><span
           :if={@description}
           data-part="alert-description"
           class={@quiet? && "text-ink-2"}
-        >{@description}</span><div :if={@body} data-part="alert-body" class={@quiet? && "text-ink-2"}>
+        >{@description}</span><.dynamic_tag
+          :if={@body}
+          tag_name={@body_tag}
+          data-part="alert-body"
+          class={@quiet? && "text-ink-2"}
+        >
           {@body}
-        </div>
+        </.dynamic_tag>
       </div>
       {@bare_body}
       {render_slot(@action)}

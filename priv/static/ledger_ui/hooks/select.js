@@ -295,7 +295,18 @@ export default {
     } else {
       const val = ctrl.querySelector('[data-part="select-value"]')
       if (val) {
-        val.textContent = this.sel.length ? this.sel[0].label : this.d().luPlaceholder || ""
+        // `data-lu-rich` (the `:option` slot draws the value): the chosen row's content, without its
+        // right-hand part (count, hint, check), is cloned instead of just the label
+        const row = this.sel.length && val.hasAttribute("data-lu-rich")
+          ? this.items().find((i) => i.dataset.luValue === this.sel[0].value)
+          : null
+        if (row) {
+          val.replaceChildren(...Array.from(row.childNodes)
+            .filter((n) => !(n.nodeType === 1 && n.matches('[data-part="listbox-option-right"]')))
+            .map((n) => n.cloneNode(true)))
+        } else {
+          val.textContent = this.sel.length ? this.sel[0].label : this.d().luPlaceholder || ""
+        }
         val.toggleAttribute("data-ph", !this.sel.length)
       }
     }

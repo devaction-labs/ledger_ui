@@ -180,4 +180,116 @@ defmodule LedgerUI.Components.FlowTest do
     refute plain =~ "flow-handle"
     refute plain =~ "<template"
   end
+
+  describe "variant compact (the editor board)" do
+    @edges [
+      %{from: "t", to: "a"},
+      %{from: "a", to: "d", label: "dúvida"},
+      %{from: "a", to: "k", label: "até 4 h"},
+      %{from: "a", to: "h", label: "mais de 4 h"},
+      %{from: "h", to: "s", label: "aprovado"}
+    ]
+
+    test "layout/3 reproduces the numbers of the board" do
+      lay = layout(~w(t a d k h s), @edges, variant: "compact")
+      assert lay.positions["t"] == {255, 24}
+      assert lay.positions["a"] == {255, 176}
+      assert lay.positions["d"] == {16, 360}
+      assert lay.positions["k"] == {255, 360}
+      assert lay.positions["h"] == {494, 360}
+      assert lay.positions["s"] == {494, 548}
+      assert lay.width == 738
+      assert lay.height == 700
+
+      by_to = Map.new(lay.edges, &{&1.to, &1})
+      assert by_to["a"].d == "M369 160 C369 168 369 168 369 176"
+      assert by_to["d"].d == "M369 312 C369 336 130 336 130 360"
+      assert {by_to["d"].lx, by_to["d"].ly} == {249, 336}
+      assert by_to["s"].ly == 522
+    end
+
+    test "the default layout is untouched" do
+      lay = layout(~w(a b), [%{from: "a", to: "b"}])
+      assert lay.positions["a"] == {40, 40}
+      assert lay.positions["b"] == {40, 312}
+      assert lay.height == 576
+      assert hd(lay.edges).d == "M190 240 V312"
+    end
+
+    test "renders compact cards, pill labels, zoom, the panel as it is and the stage slots" do
+      assigns = %{edges: @edges}
+
+      html =
+        rendered_to_string(~H"""
+        <.flow id="f" variant="compact" zoom edges={@edges}>
+          <:node
+            id="t"
+            kind="Gatilho"
+            icon="zap"
+            tone="info"
+            title="Pedido novo"
+            status="done"
+            metrics={[%{label: "execuções", value: "21/sem"}]}
+          >
+            Um cliente abre um pedido.
+          </:node>
+          <:node id="a" kind="Agente" icon="bot" tone="violet" title="Entender" selected />
+          <:node id="d" kind="Agente" title="Responder" />
+          <:node id="k" kind="Ação" title="Criar tarefa" />
+          <:node id="h" kind="Etapa humana" title="Aprovar" status="waiting" status_label="Aguardando" />
+          <:node id="s" kind="Ação" title="Enviar" status="error" status_label="Erro" />
+          <:stage><i data-extra>x</i></:stage>
+          <:overlay><i data-over>y</i></:overlay>
+          <:panel label="Inspector">
+            <.flow_inspector kicker="Agente" title="Entender">
+              <b>campos</b><:footer>Editado</:footer>
+            </.flow_inspector>
+          </:panel>
+        </.flow>
+        """)
+
+      assert html =~ ~s(data-lu-curve="bezier")
+      assert html =~ "min-h-[720px]"
+      refute html =~ "rounded-xl"
+      assert html =~ "left:255px;top:24px;width:228px"
+      assert html =~ "rounded-[14px] border bg-panel p-3 shadow-sm"
+      assert html =~ "data-[selected]:border-inverse"
+      assert html =~ "line-clamp-2 text-[12px] leading-4 text-muted"
+
+      assert html =~
+               "mt-0.5 flex gap-3 border-t border-line pt-1.5 font-mono text-[10.5px] text-muted"
+
+      assert html =~ "execuções: 21/sem"
+
+      assert html =~
+               "rounded-full border border-line bg-panel px-2 py-0.5 text-[11.5px] text-ink-2"
+
+      assert html =~
+               "border-warn shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-warn)_22%,transparent)]"
+
+      assert html =~
+               "border-neg shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-neg)_20%,transparent)]"
+
+      assert html =~ "h-4 items-center rounded-sm bg-warn-soft px-[5px] text-[10.5px]"
+      assert html =~ "check-circle"
+      assert html =~ ~s(data-flow-zoom="out")
+      assert html =~ ~s(data-flow-zoom="in")
+      assert html =~ ~s(data-flow-zoom="fit")
+      assert html =~ ~s(data-flow-zoom-value)
+      assert html =~ "data-extra"
+      assert html =~ "data-over"
+      assert html =~ ~s(data-part="flow-inspector")
+      assert html =~ "w-[400px] flex-none flex-col border-l border-line bg-panel"
+      assert html =~ "border-t border-line bg-tray px-5 py-3"
+      refute html =~ ~s(data-part="flow-panel")
+    end
+
+    test "the default has no zoom, no compact marks and keeps the framed board" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.flow id="g"><:node id="a" title="A" /></.flow>|)
+      assert html =~ "min-h-[420px] overflow-hidden rounded-xl border border-line bg-tray"
+      refute html =~ "data-flow-zoom"
+      refute html =~ "data-lu-curve"
+    end
+  end
 end

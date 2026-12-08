@@ -69,6 +69,10 @@ export default {
     return Array.from(this.list.querySelectorAll(':scope > [role="tab"]'))
   },
 
+  linkOn() {
+    return !!this.list.querySelector(':scope > [data-part="tab"][data-state="on"]:not([role="tab"])')
+  },
+
   prefix() {
     return `${this.el.id}-tab-`
   },
@@ -90,7 +94,9 @@ export default {
   sync() {
     const tabs = this.tabs()
     let current = this.current
-    if (!tabs.some((t) => this.nameOf(t) === current)) current = tabs.length ? this.nameOf(tabs[0]) : null
+    // A link tab (no `role="tab"`) carries the selection in the URL: while one is `on`, no button tab
+    // takes over as the first one (that showed two selected tabs next to a `soon` tab).
+    if (!tabs.some((t) => this.nameOf(t) === current)) current = tabs.length && !this.linkOn() ? this.nameOf(tabs[0]) : null
     this.current = current
     for (const tab of tabs) {
       const name = this.nameOf(tab)

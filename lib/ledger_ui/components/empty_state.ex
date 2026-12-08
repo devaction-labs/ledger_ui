@@ -19,7 +19,10 @@ defmodule LedgerUI.Components.EmptyState do
       `gradient` or `positive`) and an optional `kicker`;
     * `inline` - compact dashed notice for lists and results (`color` neutral/success/error);
     * `table` - centered notice for the body of an empty table (a disc tinted by `color`);
-    * `plain` - the faint one-line notice inside a card.
+    * `plain` - the faint one-line notice inside a card;
+    * `tile` - the quiet block of the app boards: a 56px panel tile (18px corners, `shadow-xs`) with a 24px icon,
+      a 19px display title (`<h3>`), a reason up to 44ch and the actions in a row, with no dashed rings
+      and no pulse.
 
   `color` also tints the `plain` line (a green "all caught up"). `loop` plays the canvas loop (`mo-stg`,
   CSS only): the notice fades in, stays and leaves, forever. `inline_empty/1` (the one-line notice of
@@ -49,7 +52,7 @@ defmodule LedgerUI.Components.EmptyState do
 
   @plain_ink %{"neutral" => "text-muted", "success" => "text-pos", "error" => "text-neg"}
 
-  attr :variant, :string, default: "canvas", values: ~w(canvas card inline table plain)
+  attr :variant, :string, default: "canvas", values: ~w(canvas card inline table plain tile)
   attr :title, :string, required: true
   attr :kicker, :string, default: nil
   attr :icon, :string, default: nil
@@ -112,6 +115,48 @@ defmodule LedgerUI.Components.EmptyState do
         {render_slot(@inner_block)}
       </p>
       {render_slot(@action)}
+    </div>
+    """
+  end
+
+  def empty_state(%{variant: "tile"} = assigns) do
+    changed0 = assigns.__changed__
+    assigns = assign(assigns, :loop_cls, @loop)
+    assigns = settle(assigns, changed0, loop_cls: [])
+
+    ~H"""
+    <div
+      data-part="empty-state"
+      class={["flex flex-col items-center gap-3 px-6 py-12 text-center", @loop && @loop_cls, @class]}
+      {@rest}
+    >
+      <span
+        :if={@icon || @illustration != []}
+        data-part="empty-state-art"
+        class="grid size-14 place-items-center rounded-[18px] border border-line bg-panel text-ink-2 shadow-xs [&>svg]:size-6"
+      >
+        {if @illustration == [], do: icon_for(@icon, "lg"), else: render_slot(@illustration)}
+      </span>
+      <h3
+        data-part="empty-state-title"
+        class="m-0 font-display text-[19px] font-semibold tracking-[-.02em] text-ink"
+      >
+        {@title}
+      </h3>
+      <p
+        :if={!blank?(@inner_block)}
+        data-part="empty-state-text"
+        class="m-0 max-w-[44ch] text-[14px] leading-[21px] text-muted"
+      >
+        {render_slot(@inner_block)}
+      </p>
+      <div
+        :if={@action != []}
+        data-part="empty-state-actions"
+        class="mt-1 flex flex-wrap justify-center gap-2"
+      >
+        {render_slot(@action)}
+      </div>
     </div>
     """
   end
@@ -242,7 +287,7 @@ defmodule LedgerUI.Components.EmptyState do
 
   attr :variant, :string,
     default: "canvas",
-    values: ["canvas", "card", "inline", "table", "plain"]
+    values: ["canvas", "card", "inline", "table", "plain", "tile"]
 
   attr :title, :string, required: true
   attr :kicker, :string, default: nil

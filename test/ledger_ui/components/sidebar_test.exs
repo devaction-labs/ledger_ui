@@ -441,6 +441,27 @@ defmodule LedgerUI.Components.SidebarTest do
     assert custom =~ "[&amp;_a[aria-current=page]]:ring-0"
   end
 
+  test "count_style=dot: the count becomes a 7px accent dot with the number as sr-only text" do
+    assigns = %{
+      plain: [%{label: "Inbox", icon: "users", navigate: "/inbox", count: 3}],
+      dot: [%{label: "Inbox", icon: "users", navigate: "/inbox", count: 3, count_style: "dot"}],
+      none: [%{label: "Inbox", icon: "users", navigate: "/inbox", count_style: "dot"}]
+    }
+
+    plain = rendered_to_string(~H|<.sidebar nav={@plain} />|)
+    assert plain =~ ">3</span>"
+    refute plain =~ "data-count-style"
+    refute plain =~ "bg-accent-500\"><span"
+
+    html = rendered_to_string(~H|<.sidebar nav={@dot} />|)
+    assert html =~ ~s(data-part="sidebar-item-count")
+    assert html =~ ~s(data-count-style="dot")
+    assert html =~ "ml-auto size-[7px] rounded-full bg-accent-500"
+    assert html =~ ~s(<span class="sr-only">3</span>)
+
+    refute rendered_to_string(~H|<.sidebar nav={@none} />|) =~ "sidebar-item-count"
+  end
+
   test "collapsed_style=rail: 68px, brand with no box, 40px items, count dots, group lines" do
     assigns = %{nav: @nav}
 

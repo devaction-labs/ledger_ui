@@ -1227,6 +1227,10 @@ defmodule LedgerUI.Components.Shell do
   end
 
   @doc false
+  # The count of an item with `count_style: "dot"`: the 7px accent dot (hidden when the menu collapses, as a count is).
+  def nav_dot_classes, do: ["ml-auto size-[7px] rounded-full bg-accent-500", @side_hidden]
+
+  @doc false
   # The `r` of an item: a count, a mark, a keyboard hint (`alert`: the red dot before it).
   def nav_r_classes(alert? \\ false) do
     if alert? do

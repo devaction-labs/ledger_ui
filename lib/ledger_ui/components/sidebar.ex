@@ -29,7 +29,7 @@ defmodule LedgerUI.Components.Sidebar do
   `nav` is a list of maps, in order. A map with `group` is a group, any other is an item.
 
   Item keys: `label`, `icon` (a short name of the table in the README, or any icon name), `navigate`
-  / `patch` / `href`, `count`, `badge`, `color`, `children`, `collapsible`, `open`, `active`,
+  / `patch` / `href`, `count`, `count_style` (`"dot"`: the count as a 7px accent dot at the end of the item in the expanded menu, the number kept as `sr-only` text; the default is the number), `badge`, `color`, `children`, `collapsible`, `open`, `active`,
   `kbd` (a shortcut at the right), `hotkey` (see "Shortcuts"), `caret` (`"down"` | `"right"`: a chevron at the end without children), `loose` (drawn outside the column of the items around it), `current`, `match` (`"exact"` | `"prefix"`), `disabled` (a "coming soon" item: a `span` with
   `aria-disabled="true"`), `title`, `formats`, `style`, and for `format="aurora"` `preview` and `alert`.
 
@@ -162,6 +162,7 @@ defmodule LedgerUI.Components.Sidebar do
       nav_h_classes: 0,
       nav_h_classes: 1,
       nav_item_classes: 1,
+      nav_dot_classes: 0,
       nav_r_classes: 0,
       nav_r_classes: 1,
       nav_sep_classes: 0,
@@ -353,6 +354,10 @@ defmodule LedgerUI.Components.Sidebar do
     attr :href, :string
     attr :badge, :any
     attr :count, :any
+
+    attr :count_style, :string,
+      values: ~w(number dot),
+      doc: "`dot`: the count as a 7px accent dot (the number stays as `sr-only` text)."
 
     attr :match_path, :string,
       doc:
@@ -2095,10 +2100,16 @@ defmodule LedgerUI.Components.Sidebar do
     <% end %>
     {if @item[:content], do: LedgerUI.Helpers.render_slot_full(@item[:content]), else: @item[:label]}
     <span
-      :if={@item[:count] != nil}
+      :if={@item[:count] != nil and @item[:count_style] != "dot"}
       data-part="sidebar-item-count"
       class={nav_r_classes(@item[:alert])}
     >{@item[:count]}</span>
+    <span
+      :if={@item[:count] != nil and @item[:count_style] == "dot"}
+      data-part="sidebar-item-count"
+      data-count-style="dot"
+      class={nav_dot_classes()}
+    ><span class="sr-only">{@item[:count]}</span></span>
     <span :if={@item[:kbd]} data-part="sidebar-item-kbd" class={nav_r_classes()}><.kbd>
       {@item[:kbd]}
     </.kbd></span>

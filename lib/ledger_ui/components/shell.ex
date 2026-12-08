@@ -54,10 +54,23 @@ defmodule LedgerUI.Components.Shell do
   sets the minimum height. `float` makes the page a bordered, rounded card beside the menu (`layout="framed"`
   implies it). `preloader` covers the shell with a spinner until the hook mounts.
 
+  `full` and `float` together are the full-screen app with a floating page, as the Aurora board draws
+  it: the page is a card (`rounded-2xl border border-line shadow-sm`, corners clipped) over the
+  background of the shell, with the space of `float_gap` above, below and to the right (`lg` is the
+  16px of the board; the left side is the menu's own, so a collapsed menu leaves no space there).
+  Below `md` there is no space, radius, border or shadow: the page goes edge to edge.
+
+      <.shell id="app" full float float_gap="lg" surface="page">...</.shell>
+
   `header_sticky` and `header_blur` (the top bar sticks and blurs what scrolls under it) default to
   on in slot mode and off in data mode (the `navbar/1` scrolls with the page there).
 
   ## Aurora layout: `layout="aurora"`
+
+  The Aurora page already floats (20px of space, a card of radius 24). `full float` on this layout only
+  takes the frame off below `md` (no padding on the root, no radius, border or shadow on the panel;
+  the rail stays as the bottom bar). The `:aside` slot is a grid column from `lg`, so an open
+  assistant narrows the page by itself, with no selector of the app.
 
   The Aurora arrangement of the app: a grid `rail | main | aside` on the `bg-app` background of the
   whole page (`min-h-dvh`), gap 16 and padding 20. It is not a second component: it is one more
@@ -275,18 +288,18 @@ defmodule LedgerUI.Components.Shell do
   attr :full, :boolean,
     default: false,
     doc:
-      "Full-screen app: no border, radius or shadow, and a minimum height of the viewport (`100vh`) instead of 520px."
+      "Full-screen app: no border, radius or shadow, and a minimum height of the viewport (`100vh`) instead of 520px. With `float` the page is a floating card on the desktop and edge to edge below `md` (no space, radius, border or shadow). With `layout=\"aurora\"`, which already floats the page, `full float` only makes it edge to edge below `md`."
 
   attr :float, :boolean,
     default: false,
     doc:
-      "The floating page (a bordered, rounded card beside the menu); `layout=\"framed\"` implies it."
+      "The floating page (a bordered, rounded card beside the menu); `layout=\"framed\"` implies it. With `full`: the full-screen floating page (see `full` and `float_gap`)."
 
   attr :float_gap, :string,
     default: "sm",
-    values: ~w(sm md),
+    values: ~w(sm md lg),
     doc:
-      "The space around the floating page: `sm` is 8px (`py-2 pr-2`), `md` is 12px (`py-3 pr-3`). Only with `float`."
+      "The space around the floating page: `sm` is 8px (`py-2 pr-2`), `md` is 12px (`py-3 pr-3`), `lg` is 16px (`py-4 pr-4`, the Aurora board). Only with `float`. There is never space on the left (the menu has its own), and with `full` there is none below `md`."
 
   attr :main_border, :string,
     default: "start",
@@ -492,6 +505,8 @@ defmodule LedgerUI.Components.Shell do
     if assigns.rail == [],
       do: raise(ArgumentError, ~s|shell layout="aurora" needs the :rail slot (a <.rail>)|)
 
+    edge? = assigns.full and assigns.float
+
     assigns =
       assigns
       |> assign(:tabs?, assigns.tabs != [])
@@ -499,8 +514,8 @@ defmodule LedgerUI.Components.Shell do
 
     assigns =
       assigns
-      |> assign(:aurora_class, aurora_class(assigns.aside?, assigns.class))
-      |> assign(:panel_class, aurora_panel_class(assigns.tabs?, assigns.main_class))
+      |> assign(:aurora_class, aurora_class(assigns.aside?, assigns.class, edge?))
+      |> assign(:panel_class, aurora_panel_class(assigns.tabs?, assigns.main_class, edge?))
       |> assign(:panel_id, assigns.tabs_id && assigns.tabs_id <> "-panel")
       |> assign(
         :panel_labelledby,
@@ -511,8 +526,8 @@ defmodule LedgerUI.Components.Shell do
       settle(assigns, changed0,
         tabs?: [:tabs],
         aside?: [:aside],
-        aurora_class: [:aside, :class],
-        panel_class: [:tabs, :main_class],
+        aurora_class: [:aside, :class, :full, :float],
+        panel_class: [:tabs, :main_class, :full, :float],
         panel_id: [:tabs_id],
         panel_labelledby: [:tabs_id, :tab]
       )
@@ -565,7 +580,8 @@ defmodule LedgerUI.Components.Shell do
     """
   end
 
-  @float_gaps %{"sm" => "py-2 pr-2", "md" => "py-3 pr-3"}
+  @float_gaps %{"sm" => "py-2 pr-2", "md" => "py-3 pr-3", "lg" => "py-4 pr-4"}
+  @full_float_phone_main "max-md:rounded-none max-md:border-0 max-md:shadow-none"
   @phone_topbar "max-md:flex-col max-md:[&>[data-part=sidebar]]:hidden"
 
   def shell(assigns) do
@@ -601,6 +617,7 @@ defmodule LedgerUI.Components.Shell do
           !full? &&
             "rounded-2xl border border-line shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-700)_25%,transparent)] dark:shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-300)_25%,transparent)]",
           float? && @float_gaps[assigns.float_gap],
+          (float? and full?) && "max-md:p-0",
           open && "open is-sidebar-open",
           side_width_classes(layout, assigns.format, slot?),
           layout == "minimal" && "has-min-sidebar",
@@ -617,10 +634,17 @@ defmodule LedgerUI.Components.Shell do
           # `p-0`: a page stylesheet that styles the bare `main` element must not pad the shell's column
           "flex min-w-0 flex-1 flex-col bg-page p-0",
           cond do
-            float? and full? -> "overflow-clip rounded-2xl border border-line shadow-sm"
-            float? -> "rounded-2xl border border-line shadow-sm"
-            assigns.main_border == "full" -> "border border-line"
-            true -> "border-l border-line"
+            float? and full? ->
+              ["overflow-clip rounded-2xl border border-line shadow-sm", @full_float_phone_main]
+
+            float? ->
+              "rounded-2xl border border-line shadow-sm"
+
+            assigns.main_border == "full" ->
+              "border border-line"
+
+            true ->
+              "border-l border-line"
           end,
           assigns.main_class
         ])
@@ -866,12 +890,13 @@ defmodule LedgerUI.Components.Shell do
   # The rail column is `--lu-rail-w` and the change of its width is animated on the grid
   # (`grid-template-columns`, 200ms): nothing animates `width`, so the page is laid out by the grid
   # and not by each frame of a growing box.
-  defp aurora_class(aside?, class) do
+  defp aurora_class(aside?, class, edge?) do
     cx([
       "grid min-h-dvh gap-4 bg-app p-3 text-ink max-md:pb-24 md:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)] md:p-5",
       aside? && "lg:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)_440px]",
       @aurora_cols_motion,
       @aurora_rail_w,
+      edge? && "max-md:p-0 max-md:pb-24",
       class
     ])
   end
@@ -917,10 +942,11 @@ defmodule LedgerUI.Components.Shell do
 
   # the panel: radius 24 on the four corners; with tabs it loses the top-left corner and the
   # border, to merge with the active tab (which is `bg-panel` too)
-  defp aurora_panel_class(tabs?, main_class) do
+  defp aurora_panel_class(tabs?, main_class, edge? \\ false) do
     cx([
       "min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6",
       if(tabs?, do: "rounded-tl-none", else: "border border-line"),
+      edge? && "max-md:rounded-none max-md:border-0 max-md:shadow-none",
       main_class
     ])
   end

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.0 — 2026-12-08
+
+O `shell` com `full float` agora é de borda a borda no celular por padrão (na 0.23.2 ficava como cartão), e ganha `float_gap="lg"` e suporte ao `aurora`.
+
+### Novidades
+
+- **`shell`:** `float_gap="lg"` (16px, `py-4 pr-4`, o respiro da prancha Aurora); `full float` é a página flutuante em tela inteira: cartão `overflow-clip rounded-2xl border border-line shadow-sm` no desktop e, abaixo de `md`, de borda a borda (raiz `max-md:p-0`, página sem raio, borda nem sombra). Nunca há respiro à esquerda (é do menu), então o menu recolhido não deixa espaço ali.
+- **`shell layout="aurora"`:** aceita `full float`: abaixo de `md` tira a moldura (raiz sem padding, painel sem raio, borda e sombra; o rail segue como barra inferior). O `:aside` já é uma coluna da grade a partir de `lg`, então o painel do assistente estreita a página sem seletor do app (documentado e testado).
+- O HTML padrão (sem `full float` nem `float_gap="lg"`) não muda.
+
 ## 0.23.2 — 2026-12-08
 
 Corrige o `shell` com `full` e `float`.

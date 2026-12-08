@@ -1,6 +1,8 @@
 # Changelog
 
-## Não lançado
+## 0.26.1 — 2026-12-08
+
+Correção: os popovers do menu aurora voltam a receber cliques com o menu aberto.
 
 ### Correções
 

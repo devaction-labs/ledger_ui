@@ -55,12 +55,28 @@ defmodule LedgerUI.Components.Shell do
   implies it). `preloader` covers the shell with a spinner until the hook mounts.
 
   `full` and `float` together are the full-screen app with a floating page, as the Aurora board draws
-  it: the page is a card (`rounded-2xl border border-line shadow-sm`, corners clipped) over the
-  background of the shell, with the space of `float_gap` above, below and to the right (`lg` is the
-  16px of the board; the left side is the menu's own, so a collapsed menu leaves no space there).
-  Below `md` there is no space, radius, border or shadow: the page goes edge to edge.
+  it: the page is a card (`rounded-2xl border border-line`, corners clipped) over the
+  background of the shell, with the space of `float_gap` above, below and to the right (the left side
+  is the menu's own, so a collapsed menu leaves no space there). The `auto` default (`float_gap` and `float_shadow`) of `full float` is the
+  measures of the board: `float_gap="xl"` (20px, the padding of the board) and `float_shadow="xs"`
+  (`0 1px 2px`); `float` alone and `layout="framed"` keep `sm` (8px) and `shadow-sm`. Pass
+  `float_gap="lg"` (16px) or `float_shadow="sm"` or `"none"` to adjust. Below `md` there is no space,
+  radius, border or shadow: the page goes edge to edge.
 
-      <.shell id="app" full float float_gap="lg" surface="page">...</.shell>
+      <.shell id="app" full float surface="page">...</.shell>
+
+  ## A side panel that pushes the page: `aside_mode="push"`
+
+  By default the `:aside` slot is rendered over the shell (a drawer, a modal). With `aside_mode="push"`
+  it is a column on the right from `lg` (`aside_width`, 440px by default, the assistant of the Aurora
+  board; it is `--lu-aside-w` on the shell) and the page gets narrower, beside it inside the space of
+  `float`. Below `lg` the slot is rendered as in `overlay`; with the slot empty nothing is reserved.
+
+      <.shell id="app" full float aside_mode="push" aside_width="420px">
+        <:sidebar>...</:sidebar>
+        page
+        <:aside><.assistant /></:aside>
+      </.shell>
 
   `header_sticky` and `header_blur` (the top bar sticks and blurs what scrolls under it) default to
   on in slot mode and off in data mode (the `navbar/1` scrolls with the page there).
@@ -296,10 +312,27 @@ defmodule LedgerUI.Components.Shell do
       "The floating page (a bordered, rounded card beside the menu); `layout=\"framed\"` implies it. With `full`: the full-screen floating page (see `full` and `float_gap`)."
 
   attr :float_gap, :string,
-    default: "sm",
-    values: ~w(sm md lg),
+    default: "auto",
+    values: ~w(auto sm md lg xl),
     doc:
-      "The space around the floating page: `sm` is 8px (`py-2 pr-2`), `md` is 12px (`py-3 pr-3`), `lg` is 16px (`py-4 pr-4`, the Aurora board). Only with `float`. There is never space on the left (the menu has its own), and with `full` there is none below `md`."
+      "The space around the floating page: `sm` is 8px (`py-2 pr-2`), `md` is 12px (`py-3 pr-3`), `lg` is 16px (`py-4 pr-4`), `xl` is 20px (`py-5 pr-5`, the padding of the Aurora board). Default `auto`: `xl` with `full float` (the board) and `sm` with `float` alone or `layout=\"framed\"`. Only with `float`. There is never space on the left (the menu has its own), and with `full` there is none below `md`."
+
+  attr :float_shadow, :string,
+    default: "auto",
+    values: ~w(auto xs sm none),
+    doc:
+      "The shadow of the floating page: `xs` (`shadow-xs`, the `0 1px 2px` of the Aurora board), `sm` (`shadow-sm`) or `none`. Default `auto`: `xs` with `full float` (the board) and `sm` with `float` alone or `layout=\"framed\"`. Only with `float`."
+
+  attr :aside_mode, :string,
+    default: "overlay",
+    values: ~w(overlay push),
+    doc:
+      "The `:aside` slot with a sidebar (not `layout=\"aurora\"`, where it is always a column): `overlay` renders it after the page over the shell (a drawer, a modal), as always; `push` makes it a column on the right from `lg`, and the page gets narrower (below `lg` it is rendered as in `overlay`). With the slot empty nothing is reserved. See `aside_width`."
+
+  attr :aside_width, :string,
+    default: "440px",
+    doc:
+      "`aside_mode=\"push\"`: the width of the column, a CSS length (the 440px of the assistant of the Aurora board). It is `--lu-aside-w` on the shell from `lg`, which `bulk_bar` with `offset=\"auto\"` reads."
 
   attr :main_border, :string,
     default: "start",
@@ -402,7 +435,7 @@ defmodule LedgerUI.Components.Shell do
 
   slot :aside,
     doc:
-      "Rendered after the page, over the whole shell: a drawer, a modal, a right sidebar. With `layout=\"aurora\"`: the right column (440px, glass) with the assistant or the detail."
+      "Rendered after the page, over the whole shell: a drawer, a modal, a right sidebar (with `aside_mode=\"push\"`, a column from `lg` that narrows the page). With `layout=\"aurora\"`: the right column (440px, glass) with the assistant or the detail."
 
   slot :rail, doc: "`layout=\"aurora\"` (required there): the `rail/1`."
 
@@ -580,7 +613,13 @@ defmodule LedgerUI.Components.Shell do
     """
   end
 
-  @float_gaps %{"sm" => "py-2 pr-2", "md" => "py-3 pr-3", "lg" => "py-4 pr-4"}
+  @float_gaps %{
+    "sm" => "py-2 pr-2",
+    "md" => "py-3 pr-3",
+    "lg" => "py-4 pr-4",
+    "xl" => "py-5 pr-5"
+  }
+  @float_shadows %{"xs" => "shadow-xs", "sm" => "shadow-sm", "none" => "shadow-none"}
   @full_float_phone_main "max-md:rounded-none max-md:border-0 max-md:shadow-none"
   @phone_topbar "max-md:flex-col max-md:[&>[data-part=sidebar]]:hidden"
 
@@ -596,6 +635,8 @@ defmodule LedgerUI.Components.Shell do
 
     float? = assigns.float or (slot? and layout == "framed")
     full? = assigns.full
+    board? = assigns.float and full?
+    push? = assigns.aside_mode == "push" and assigns.aside != []
     chrome? = slot?
     blur? = if is_nil(assigns.header_blur), do: chrome?, else: assigns.header_blur
     sticky? = if is_nil(assigns.header_sticky), do: chrome?, else: assigns.header_sticky
@@ -603,6 +644,8 @@ defmodule LedgerUI.Components.Shell do
     assigns =
       assigns
       |> assign(:slot?, slot?)
+      |> assign(:push?, push?)
+      |> assign(:float?, float?)
       |> assign(:layout, layout)
       |> assign(:open, open)
       |> assign(
@@ -616,7 +659,8 @@ defmodule LedgerUI.Components.Shell do
           assigns.tab_bar != [] && "max-md:pb-16",
           !full? &&
             "rounded-2xl border border-line shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-700)_25%,transparent)] dark:shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-300)_25%,transparent)]",
-          float? && @float_gaps[assigns.float_gap],
+          float? && @float_gaps[float_gap(assigns.float_gap, board?)],
+          push? && "lg:[--lu-aside-w:var(--lu-aside-size)]",
           (float? and full?) && "max-md:p-0",
           open && "open is-sidebar-open",
           side_width_classes(layout, assigns.format, slot?),
@@ -635,10 +679,17 @@ defmodule LedgerUI.Components.Shell do
           "flex min-w-0 flex-1 flex-col bg-page p-0",
           cond do
             float? and full? ->
-              ["overflow-clip rounded-2xl border border-line shadow-sm", @full_float_phone_main]
+              [
+                "overflow-clip rounded-2xl border border-line",
+                @float_shadows[float_shadow(assigns.float_shadow, board?)],
+                @full_float_phone_main
+              ]
 
             float? ->
-              "rounded-2xl border border-line shadow-sm"
+              [
+                "rounded-2xl border border-line",
+                @float_shadows[float_shadow(assigns.float_shadow, board?)]
+              ]
 
             assigns.main_border == "full" ->
               "border border-line"
@@ -659,6 +710,8 @@ defmodule LedgerUI.Components.Shell do
     assigns =
       settle(assigns, changed0,
         slot?: [:sidebar],
+        push?: [:aside, :aside_mode],
+        float?: [:float, :sidebar, :layout],
         layout: [:sidebar, :layout],
         open: [:sidebar_open, :layout],
         classes: [
@@ -670,6 +723,8 @@ defmodule LedgerUI.Components.Shell do
           :phone,
           :float,
           :float_gap,
+          :aside,
+          :aside_mode,
           :slot?,
           :layout,
           :open,
@@ -677,10 +732,19 @@ defmodule LedgerUI.Components.Shell do
           :header_sticky,
           :class
         ],
-        main_classes: [:float, :slot?, :layout, :full, :main_class, :main_border],
+        main_classes: [
+          :float,
+          :float_gap,
+          :float_shadow,
+          :slot?,
+          :layout,
+          :full,
+          :main_class,
+          :main_border
+        ],
         on_toggle_event: [:on_toggle],
         on_toggle_js: [:on_toggle],
-        style: [:min_height, :rest]
+        style: [:min_height, :aside, :aside_mode, :aside_width, :rest]
       )
 
     ~H"""
@@ -748,7 +812,19 @@ defmodule LedgerUI.Components.Shell do
         {render_slot(@topbar)}
         {render_slot(@inner_block)}
       </main>
-      {render_slot(@aside)}
+      <div
+        :if={@push?}
+        data-part="shell-aside"
+        data-aside-mode="push"
+        class={[
+          "max-lg:contents lg:flex lg:w-(--lu-aside-w) lg:min-w-0 lg:flex-none lg:flex-col",
+          "motion-safe:lg:transition-[width] motion-safe:lg:duration-200 motion-reduce:transition-none",
+          @float? && "lg:ml-4"
+        ]}
+      >
+        {render_slot(@aside)}
+      </div>
+      {if !@push?, do: render_slot(@aside)}
       <div
         :if={@tab_bar != []}
         data-part="tab-bar-slot"
@@ -992,10 +1068,26 @@ defmodule LedgerUI.Components.Shell do
   defp min_height_class(false, _, _), do: "min-h-[520px]"
 
   # `min_height` goes through a variable; the caller's own `style` is kept
-  defp shell_style(%{min_height: nil, rest: rest}), do: rest[:style]
+  defp shell_style(%{min_height: h, aside_mode: mode, aside: aside, aside_width: w, rest: rest}) do
+    [
+      h && "--lu-shell-min:#{h}",
+      (mode == "push" and aside != []) && "--lu-aside-size:#{w}",
+      rest[:style]
+    ]
+    |> Enum.filter(&is_binary/1)
+    |> case do
+      [] -> nil
+      parts -> Enum.join(parts, ";")
+    end
+  end
 
-  defp shell_style(%{min_height: h, rest: rest}),
-    do: Enum.join(Enum.reject(["--lu-shell-min:#{h}", rest[:style]], &is_nil/1), ";")
+  defp float_gap("auto", true), do: "xl"
+  defp float_gap("auto", false), do: "sm"
+  defp float_gap(gap, _full), do: gap
+
+  defp float_shadow("auto", true), do: "xs"
+  defp float_shadow("auto", false), do: "sm"
+  defp float_shadow(shadow, _full), do: shadow
 
   defp wire_dot(on? \\ false),
     do: ["block size-2.5 rounded-[3px]", if(on?, do: "bg-accent-500", else: "bg-line-strong")]

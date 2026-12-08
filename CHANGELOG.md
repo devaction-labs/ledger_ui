@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.23.1 — 2026-12-08
+
+Corrige o HTML padrão do alert e do drawer; 0.23.0 não foi publicada no Hex.
+
+### Correções
+
+- **`alert`:** o corpo padrão (`body_tag="div"`) volta a sair com a ordem de atributos de antes.
+- **`drawer`:** o título padrão (`title_tag="h3"`) volta a sair como `<h3>` literal, com o mesmo HTML e o rastreio de mudanças (a classe não é reenviada).
+- Teste de contagem de módulos: 123 (componente `Prose`).
+
 ## 0.23.0 — 2026-12-08
 
 Editor de automações compacto, correção das abas e lacunas de Sistemas, Financeiro, Horas, Admin, Releases e Blog do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML atual.

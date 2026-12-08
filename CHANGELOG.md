@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.26.0 — 2026-12-08
 
 O `shell` ganha o painel lateral que empurra a página e a API de respiro e sombra da página flutuante (issue #164). O `flow` e o `flow_inspector` ganham as medidas das pranchas do editor de fluxos do DevAction Hub. Inclui tudo da 0.25.0 (que não foi publicada no Hex).
 

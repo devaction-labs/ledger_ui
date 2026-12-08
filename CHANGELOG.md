@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.0 — 2026-12-08
+
+O menu lateral ganha o ponto de destaque no lugar do número da contagem (Inbox do DevAction Hub).
+
+### Novidades
+
+- **`sidebar` / `shell`:** a chave `count_style: "dot"` num item de `nav` (e no `<:item>`) desenha a contagem como o ponto de destaque de 7px (`ml-auto size-[7px] rounded-full bg-accent-500`) no fim do item, com o número em texto `sr-only`. Sem a chave o HTML não muda; o menu recolhido (`collapsed_style="rail"`) segue igual.
+
 ## 0.24.0 — 2026-12-08
 
 O `shell` com `full float` agora é de borda a borda no celular por padrão (na 0.23.2 ficava como cartão), e ganha `float_gap="lg"` e suporte ao `aurora`.

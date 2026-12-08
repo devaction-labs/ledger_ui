@@ -69,6 +69,7 @@ defmodule LedgerUI.Components.Input do
   @sizes %{
     "sm" => {"h-9", "px-2.5", "pr-2.5", "rounded-md"},
     "md" => {"h-10", "px-3", "pr-3", "rounded-md"},
+    "compact" => {"h-[38px]", "px-3", "pr-3", "rounded-md"},
     "lg" => {"h-11", "px-3", "pr-3", "rounded-[14px]"}
   }
 
@@ -144,7 +145,12 @@ defmodule LedgerUI.Components.Input do
   attr :value, :any, default: nil
   attr :type, :string, default: "text", values: @types
   attr :variant, :string, default: "outlined", values: @variants
-  attr :size, :string, default: "md", values: Map.keys(@sizes)
+
+  attr :size, :string,
+    default: "md",
+    values: Map.keys(@sizes),
+    doc: "`sm` 36px, `md` 40px, `compact` 38px with 13px text, `lg` 44px."
+
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
   attr :align, :string, default: "left", values: ~w(left right)
   attr :state, :string, default: nil, values: [nil, "", "success", "error"]
@@ -265,7 +271,8 @@ defmodule LedgerUI.Components.Input do
         assigns.class
       ])
       |> assign(:input_class, [
-        "h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-sm outline-0",
+        "h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 outline-0",
+        if(assigns.size == "compact", do: "text-[13px]", else: "text-sm"),
         assigns.align == "right" && "text-right tabular-nums",
         # masked dots as in the canvas (18px, 3px apart); the placeholder and the revealed text stay 14px
         assigns.type == "password" &&
@@ -297,7 +304,7 @@ defmodule LedgerUI.Components.Input do
         id: [:field, :name, :mask, :clear_on_submit, :shortcut],
         state: [:errors],
         box_class: [:variant, :size, :shape, :state, :disabled, :focus_ring, :class],
-        input_class: [:align, :type],
+        input_class: [:align, :type, :size],
         input_attrs: [:rest, :mask, :options, :id, :state, :shortcut],
         value_attr: [:type, :value],
         has_msg: [:label, :help, :errors, :below, :label_aside],

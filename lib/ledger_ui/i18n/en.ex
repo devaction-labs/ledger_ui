@@ -184,6 +184,7 @@ defmodule LedgerUI.I18n.En do
     "pillbox.create" => "Create",
     "pillbox.hidden" => "%{count} hidden",
     "pillbox.loading" => "Loading…",
+    "kanban.more" => "Load more",
     "placement.label" => "Placement box: arrow keys move it, Shift moves it by 10%",
     "notification_center.title" => "Notifications",
     "notification_center.read_all" => "Mark all as read",

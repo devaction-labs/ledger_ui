@@ -197,3 +197,20 @@ test("folder_tabs: arrows and Home/End click a tab that has phx-click or is a pa
   assert.deepEqual(changes, ["b", "c", "a"])
   hook.destroyed()
 })
+
+test("a selected link tab is the only selected one next to button tabs (soon): no fallback to the first button", {skip}, () => {
+  document.body.innerHTML = `<div id="t"><div role="tablist">` +
+    `<a data-part="tab" href="/a" id="t-tab-a" data-state="on" aria-current="page">A</a>` +
+    `<a data-part="tab" href="/b" id="t-tab-b">B</a>` +
+    `<button type="button" role="tab" id="t-tab-c" disabled aria-selected="false" tabindex="-1">C</button>` +
+    `<button type="button" role="tab" id="t-tab-d" disabled aria-selected="false" tabindex="-1">D</button></div></div>`
+  const el = document.getElementById("t")
+  const hook = Object.assign(Object.create(tabs), {el, pushEvent() {}, pushEventTo() {}, liveSocket: {execJS() {}}})
+  hook.mounted()
+  hook.updated()
+  const on = Array.from(el.querySelectorAll('[data-state="on"]')).map((n) => n.id)
+  assert.deepEqual(on, ["t-tab-a"])
+  assert.equal(document.getElementById("t-tab-c").getAttribute("aria-selected"), "false")
+  assert.equal(document.getElementById("t-tab-c").getAttribute("tabindex"), "-1")
+  hook.destroyed()
+})

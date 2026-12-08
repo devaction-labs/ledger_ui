@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.23.0 — 2026-12-08
+
+Editor de automações compacto, correção das abas e lacunas de Sistemas, Financeiro, Horas, Admin, Releases e Blog do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML atual.
+
+### Novidades
+
+- **`flow`:** `variant="compact"` (editor das automações: cartões de 228px com linha de tipo, título, duas linhas de texto e métricas; linhas apertadas; conexões em curva com rótulo em pílula; sem moldura), `zoom` (controle no canto inferior esquerdo, com `zoom_out_label`, `zoom_in_label` e `fit_label`), slots `:stage` e `:overlay`, `status_label` e `tone` nos nós, `node_width` com padrão 300 (228 no compacto). Novo `flow_inspector/1` (coluna de 400px com cabeçalho, abas, campos e rodapé).
+- **`tabs` (correção):** abas de link e abas `soon` misturadas não mostram mais duas selecionadas; a aba de link com `active` é a única.
+- **`status_toast` / toaster:** `look="board"` (pílula escura do design), `icon` e `description`; ação como link.
+- **`modal`:** `icon_style="tile"` (caixa de 40px, raio 12, ícone de 18px), `surface` (`nest`, `panel`, `tray`), `radius="lg"` (18px), `close_size="lg"` e tom `violet`.
+- **`drawer`:** `title_tag`, `surface` (`nest`, `panel`), `close_size`, `icon`, `icon_tone` e `icon_style`.
+- **`icon`:** `box_radius` (`full`, `md`, `lg`), `box_icon` (`16`, `18`) e tom `violet`.
+- **`switch`:** `size="slim"` (36x20, bolinha redonda) e `knob="panel"` (bolinha do tema, certa no escuro).
+- **`segmented`:** `radius="tight"` (7px), `surface="sunken"`, `nowrap` e `pad="roomy"`.
+- **`chip`:** `size="xs"` (22px) e `icon_size="15"`.
+- **`select`:** o slot `:option` também desenha o valor escolhido; `truncate={false}` (o texto quebra e a caixa cresce).
+- **`datetime_picker`:** o slot `:trigger` recebe o texto formatado (o placeholder enquanto vazio).
+- **`empty_state`:** `variant="tile"` (bloco quieto com caixa de 56px).
+- **`stepper`:** `variant="inline"` (marcadores de 24px com conectores de 40px).
+- **`alert`:** `title_tag` e `body_tag`. **`radio_group` / `choice`:** `label_weight="medium"` nos cartões.
+- **`prose`:** novo componente de tipografia para texto renderizado (h1-h4, p, listas, blockquote, code, pre, table, hr, a, img), `size` `base` ou `lg`.
+
+### Já existia
+
+Chip com contagem de 12px, `badge size="xs"`, `drawer radius="lg"`, o espaçamento do cabeçalho e rodapé do modal, a descrição com marcação do modal (`:desc`) e o spinner automático do `button`.
+
 ## 0.22.0 — 2026-12-07
 
 Colunas de kanban com limite de altura e carga infinita, mais lacunas das telas Financeiro e Inbox do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML atual.

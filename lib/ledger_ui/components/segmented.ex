@@ -38,6 +38,7 @@ defmodule LedgerUI.Components.Segmented do
   alias LedgerUI.Components.Select.Options
 
   @track "gap-0.5 bg-tray p-[3px]"
+  @track_sunken "gap-0.5 bg-sunken p-[3px]"
 
   @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-medium text-muted transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)] aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)] not-disabled:cursor-pointer"
 
@@ -45,11 +46,11 @@ defmodule LedgerUI.Components.Segmented do
 
   @doc false
   # The track of a segmented control (`lg` has no look of its own: it is `md`).
-  def track_class(pill?, block?, stretch?) do
+  def track_class(pill?, block?, stretch?, opts \\ []) do
     [
       block? && "flex",
       !block? && "inline-flex",
-      @track,
+      if(opts[:surface] == "sunken", do: @track_sunken, else: @track),
       if(pill?, do: "rounded-full", else: "rounded-md"),
       stretch? && "w-full"
     ]
@@ -58,23 +59,26 @@ defmodule LedgerUI.Components.Segmented do
   @doc false
   # One segment: height, padding, radius and text size follow `size`; the chosen one reads
   # `aria-pressed`.
-  def button_class(size, pill?, block?, stretch?, icons? \\ false) do
+  def button_class(size, pill?, block?, stretch?, icons? \\ false, opts \\ []) do
+    tight? = opts[:radius] == "tight"
+
     [
       @button,
+      opts[:nowrap] && "whitespace-nowrap",
       if(size == "sm",
         do: [
           if(icons?,
             do: "size-6 justify-center p-0 text-[12.5px]",
-            else: "h-6 px-[9px] text-[12.5px]"
+            else: "h-6 #{if(opts[:pad] == "roomy", do: "px-2.5", else: "px-[9px]")} text-[12.5px]"
           ),
-          !pill? && "rounded-sm"
+          !pill? && if(tight?, do: "rounded-[7px]", else: "rounded-sm")
         ],
         else: [
           if(icons?,
             do: "size-7 justify-center p-0 text-[13.5px]",
             else: "h-7 px-3 text-[13.5px]"
           ),
-          !pill? && "rounded-[9px]"
+          !pill? && if(tight?, do: "rounded-[7px]", else: "rounded-[9px]")
         ]
       ),
       pill? && "rounded-full",
@@ -106,6 +110,25 @@ defmodule LedgerUI.Components.Segmented do
   attr :size, :string, default: "md", values: ~w(sm md lg)
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
   attr :full, :boolean, default: false
+
+  attr :radius, :string,
+    default: "default",
+    values: ~w(default tight),
+    doc: "`tight`: 7px corners on the segments (default 8px for `sm`, 9px for `md`)."
+
+  attr :pad, :string,
+    default: "default",
+    values: ~w(default roomy),
+    doc: "`roomy`: 10px side padding on the `sm` segments (default 9px)."
+
+  attr :surface, :string,
+    default: "tray",
+    values: ~w(tray sunken),
+    doc: "The track's background: `tray` (default) or `sunken` (the canvas control)."
+
+  attr :nowrap, :boolean,
+    default: false,
+    doc: "`whitespace-nowrap` on the segments: a label never wraps in a narrow container."
 
   attr :count_style, :string,
     default: "badge",
@@ -179,10 +202,17 @@ defmodule LedgerUI.Components.Segmented do
       |> assign(:val, chosen && chosen.value)
       |> assign(:focusable, focusable)
       |> assign(:pill?, pill?)
-      |> assign(:seg_class, [track_class(pill?, assigns.full, assigns.stretch), assigns.class])
+      |> assign(:seg_class, [
+        track_class(pill?, assigns.full, assigns.stretch, surface: assigns.surface),
+        assigns.class
+      ])
       |> assign(
         :btn_class,
-        button_class(assigns.size, pill?, assigns.full, assigns.stretch, assigns.icons)
+        button_class(assigns.size, pill?, assigns.full, assigns.stretch, assigns.icons,
+          radius: assigns.radius,
+          pad: assigns.pad,
+          nowrap: assigns.nowrap
+        )
       )
       |> assign(:count_cls, count_class(assigns.count_style))
       |> assign(:tab?, assigns.role == "tablist")
@@ -195,8 +225,8 @@ defmodule LedgerUI.Components.Segmented do
       settle(assigns, changed0,
         id: [:field, :name, :options, :option],
         pill?: [:shape],
-        seg_class: [:shape, :full, :stretch, :class],
-        btn_class: [:size, :shape, :full, :stretch, :icons],
+        seg_class: [:shape, :full, :stretch, :class, :surface],
+        btn_class: [:size, :shape, :full, :stretch, :icons, :radius, :pad, :nowrap],
         count_cls: [:count_style],
         tab?: [:role],
         on_change_attr: [:on_change],

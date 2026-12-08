@@ -32,9 +32,15 @@ defmodule LedgerUI.Components.Switch do
   @sizes %{
     "sm" => "[--tw:30px] [--th:18px] text-[13px]",
     "md" => "[--tw:36px] [--th:22px] text-sm",
+    "slim" => "[--tw:36px] [--th:20px] text-sm",
     "lg" => "[--tw:46px] [--th:28px] text-[15px]"
   }
-  @radius %{"sm" => "[--r:6px]", "md" => "[--r:7px]", "lg" => "[--r:9px]"}
+  @radius %{
+    "sm" => "[--r:6px]",
+    "md" => "[--r:7px]",
+    "slim" => "[--r:999px]",
+    "lg" => "[--r:9px]"
+  }
   @inset %{
     2 => "[--in:2px]",
     3 => "[--in:3px]",
@@ -59,10 +65,18 @@ defmodule LedgerUI.Components.Switch do
 
   @solid_peer "bg-line-strong peer-checked:bg-(--c) after:bg-white after:shadow-[0_1px_2px_rgba(0,0,0,.25)]"
 
+  @solid_panel "bg-line-strong group-aria-checked:bg-(--c) after:bg-panel after:shadow-[0_1px_2px_rgba(0,0,0,.2)]"
+  @solid_peer_panel "bg-line-strong peer-checked:bg-(--c) after:bg-panel after:shadow-[0_1px_2px_rgba(0,0,0,.2)]"
+
   @outline_peer "bg-transparent shadow-[inset_0_0_0_1.5px_var(--lu-line-strong)] peer-checked:shadow-[inset_0_0_0_1.5px_var(--c)] after:bg-line-strong peer-checked:after:bg-(--c)"
 
   @loop "animate-[lu-swtrack_3.6s_ease-in-out_infinite] after:animate-[lu-swthumb_3.6s_cubic-bezier(.3,.7,.4,1)_infinite]"
   @loop_outline "animate-[lu-swtrack-o_3.6s_ease-in-out_infinite] after:animate-[lu-swthumb-o_3.6s_cubic-bezier(.3,.7,.4,1)_infinite]"
+
+  defp solid(nil, "panel"), do: @solid_panel
+  defp solid(nil, _), do: @solid
+  defp solid(_name, "panel"), do: @solid_peer_panel
+  defp solid(_name, _), do: @solid_peer
 
   defp track_class(a) do
     radius = if a.shape == "pill", do: "[--r:999px]", else: @radius[a.size]
@@ -75,10 +89,10 @@ defmodule LedgerUI.Components.Switch do
             do: [@outline_peer, a.filled && "peer-checked:bg-(--c-soft)"],
             else: [@outline, a.filled && "group-aria-checked:bg-(--c-soft)"]
           ),
-        else: if(a.name, do: @solid_peer, else: @solid)
+        else: solid(a.name, a.knob)
       ),
       radius,
-      @inset[a.thumb_inset || 3],
+      @inset[a.thumb_inset || if(a.size == "slim", do: 2, else: 3)],
       a.loop && if(a.variant == "outline", do: @loop_outline, else: @loop)
     ]
   end
@@ -95,7 +109,19 @@ defmodule LedgerUI.Components.Switch do
   attr :variant, :string, default: "basic", values: ~w(basic outline)
   attr :filled, :boolean, default: false
   attr :shape, :string, default: "squircle", values: ~w(pill squircle)
-  attr :size, :string, default: "md", values: ~w(sm md lg)
+
+  attr :size, :string,
+    default: "md",
+    values: ~w(sm md slim lg),
+    doc:
+      "Track size: `sm` 30x18, `md` 36x22, `slim` 36x20 (round, 2px inset: the 16px knob of the canvas) and `lg` 46x28."
+
+  attr :knob, :string,
+    default: "white",
+    values: ~w(white panel),
+    doc:
+      "`panel`: the knob takes the panel colour (with a softer shadow), so it shows on the light track of `color=\"neutral\"` in the dark theme. Solid variant only."
+
   attr :thumb_inset, :integer, default: nil, values: [nil, 2, 3, 4, 5, 6]
   attr :label, :string, default: nil
   attr :label_position, :string, default: "right", values: ~w(right left)
@@ -146,7 +172,7 @@ defmodule LedgerUI.Components.Switch do
         input_id: [:id, :field],
         on?: [:checked, :value, :checked_value],
         classes: [:name, :color, :size, :label_position, :disabled, :class],
-        track_cls: [:name, :variant, :filled, :shape, :thumb_inset, :loop, :color, :size],
+        track_cls: [:name, :variant, :filled, :shape, :thumb_inset, :loop, :color, :size, :knob],
         label_toggle: [:name, :rest, :disabled],
         vh: [],
         wrap?: [:wrapper_class, :errors]

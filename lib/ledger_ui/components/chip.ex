@@ -18,7 +18,7 @@ defmodule LedgerUI.Components.Chip do
     * `on_remove` (an event name, pushed with `%{"id" => id}` to `target`, or a `JS` command)
       adds the x button; `remove_patch` makes the x a `patch` link instead;
     * `size` is the height: `sm` 24px (chips inside a field), `md` 30px (default), `lg` 32px
-      (`<.chip size="lg">`); padding, font and icon stay the same.
+      (`<.chip size="lg">`), `xs` 22px; padding, font and icon stay the same.
   """
   use LedgerUI.Component
 
@@ -32,14 +32,22 @@ defmodule LedgerUI.Components.Chip do
   @on "aria-pressed:border-inverse aria-pressed:bg-inverse aria-pressed:text-on-inverse aria-[current=true]:border-inverse aria-[current=true]:bg-inverse aria-[current=true]:text-on-inverse"
   @on_acc "aria-pressed:border-[color-mix(in_oklab,var(--color-accent)_45%,transparent)] aria-pressed:bg-accent-soft aria-pressed:text-accent-content aria-[current=true]:border-[color-mix(in_oklab,var(--color-accent)_45%,transparent)] aria-[current=true]:bg-accent-soft aria-[current=true]:text-accent-content"
 
-  @sizes %{"sm" => "h-6", "md" => "h-[30px]", "lg" => "h-8"}
+  @sizes %{"xs" => "h-[22px]", "sm" => "h-6", "md" => "h-[30px]", "lg" => "h-8"}
 
   @remove "inline-grid cursor-pointer border-0 bg-transparent p-0 text-inherit"
 
   @doc false
   # The class list of a chip. `size` is the height (`md` 30px, `sm` 24px for chips inside a field, `lg` 32px).
-  def chip_class(tone, dashed, size \\ "md", shape \\ "rounded", density \\ "default") do
+  def chip_class(
+        tone,
+        dashed,
+        size \\ "md",
+        shape \\ "rounded",
+        density \\ "default",
+        icon_size \\ "default"
+      ) do
     [
+      icon_size == "15" && "[&_svg]:size-[15px]",
       @base,
       @pad[density] || @pad["default"],
       @base_text,
@@ -71,7 +79,17 @@ defmodule LedgerUI.Components.Chip do
     values: LedgerUI.Helpers.tone_values([nil, "default", "acc"])
   )
 
-  attr(:size, :string, default: "md", values: ~w(sm md lg), doc: "Height: 24px, 30px or 32px.")
+  attr(:size, :string,
+    default: "md",
+    values: ~w(xs sm md lg),
+    doc: "Height: 22px, 24px, 30px or 32px."
+  )
+
+  attr(:icon_size, :string,
+    default: "default",
+    values: ~w(default 15),
+    doc: "`15`: the icon in 15px (default 16px)."
+  )
 
   attr(:shape, :string,
     default: "rounded",
@@ -121,7 +139,14 @@ defmodule LedgerUI.Components.Chip do
       |> assign(:button?, button?)
       |> assign(:toggle?, toggle? && !link?)
       |> assign(:classes, [
-        chip_class(assigns.tone, assigns.dashed, assigns.size, assigns.shape, assigns.density),
+        chip_class(
+          assigns.tone,
+          assigns.dashed,
+          assigns.size,
+          assigns.shape,
+          assigns.density,
+          assigns.icon_size
+        ),
         assigns.class
       ])
       |> assign(
@@ -147,7 +172,7 @@ defmodule LedgerUI.Components.Chip do
         link_attrs: [:rest],
         button?: [:rest, :selected, :dashed],
         toggle?: [:rest, :selected],
-        classes: [:tone, :dashed, :size, :shape, :density, :class],
+        classes: [:tone, :dashed, :size, :shape, :density, :icon_size, :class],
         toggle_js: [:rest, :selected],
         remove_js: [:on_remove, :id, :target],
         tone_class: [:avatar],

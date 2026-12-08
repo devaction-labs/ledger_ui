@@ -178,9 +178,42 @@ defmodule LedgerUI.Components.ShellTest do
       float = rendered_to_string(~H|<.shell id="s" float><:sidebar>m</:sidebar>x</.shell>|)
       assert float =~ "rounded-2xl"
 
-      assert rendered_to_string(
-               ~H|<.shell id="s" layout="framed" full><:sidebar>m</:sidebar>x</.shell>|
-             ) =~ "border-l border-line"
+      framed_full =
+        rendered_to_string(
+          ~H|<.shell id="s" layout="framed" full><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      assert framed_full =~ "rounded-2xl border border-line shadow-sm"
+      refute framed_full =~ "border-l border-line"
+    end
+
+    test "full float is the rounded, bordered, shadowed card with the gap on the root" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.shell id="s" full float float_gap="md" main_border="full"><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      [main] = Regex.run(~r/<main [^>]*>/, html)
+      assert main =~ "overflow-clip rounded-2xl border border-line shadow-sm"
+      refute main =~ "border-l "
+      assert html =~ "min-h-screen"
+      assert html =~ "py-3 pr-3"
+
+      plain =
+        rendered_to_string(~H|<.shell id="s" full><:sidebar>m</:sidebar>x</.shell>|)
+
+      [plain_main] = Regex.run(~r/<main [^>]*>/, plain)
+      assert plain_main =~ "border-l border-line"
+      refute plain_main =~ "rounded-2xl"
+      refute plain_main =~ "shadow-sm"
+      refute plain =~ "py-3 pr-3"
+
+      only_float = rendered_to_string(~H|<.shell id="s" float><:sidebar>m</:sidebar>x</.shell>|)
+      [float_main] = Regex.run(~r/<main [^>]*>/, only_float)
+      assert float_main =~ "rounded-2xl border border-line shadow-sm"
+      refute float_main =~ "overflow-clip"
     end
 
     test "fill=parent fills the parent column instead of the viewport" do

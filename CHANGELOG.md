@@ -1,5 +1,18 @@
 # Changelog
 
+## Não lançado
+
+O `shell` ganha o painel lateral que empurra a página e a API de respiro e sombra da página flutuante (issue #164).
+
+### Novidades
+
+- **`shell`:** `aside_mode="push"` (valores `overlay` e `push`, padrão `overlay`, HTML idêntico ao atual): o slot `:aside` vira uma coluna à direita a partir de `lg` e a página estreita; abaixo de `lg` o slot é renderizado como no `overlay`. Com o slot vazio nada é reservado. Funciona junto com `full float` (o cartão segue cartão e o painel fica ao lado, dentro do respiro). A largura é `aside_width` (padrão `440px`, o assistente da prancha Aurora), exposta como `--lu-aside-w` na raiz a partir de `lg` (o `bulk_bar` com `offset="auto"` a lê). A largura transiciona com `motion-safe` e respeita `motion-reduce`.
+- **`shell`:** `float_gap="xl"` (20px, `py-5 pr-5`) e o attr `float_shadow` (`xs`, `sm`, `none`).
+
+### Mudanças
+
+- **`shell` com `full float`: o padrão mudou para as medidas da prancha Aurora.** Sem `float_gap` e `float_shadow`, o respiro passa de `sm` (8px) para `xl` (20px) e a sombra do cartão de `shadow-sm` para `shadow-xs` (`0 1px 2px`). Quem quer o visual anterior passa `float_gap="sm"` e `float_shadow="sm"`; `float_gap="lg"` mantém os 16px da 0.24.0. `float` sem `full` e `layout="framed"` não mudam (`sm` e `shadow-sm`).
+
 ## 0.25.0 — 2026-12-08
 
 O menu lateral ganha o ponto de destaque no lugar do número da contagem (Inbox do DevAction Hub).

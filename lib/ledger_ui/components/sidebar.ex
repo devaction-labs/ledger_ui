@@ -657,7 +657,7 @@ defmodule LedgerUI.Components.Sidebar do
   defp root_classes("aurora", _variant, class) do
     cx([
       @root,
-      "relative ml-4 h-full w-(--lu-sidebar-open-w,256px) flex-col transition-[width,padding,margin] duration-200 ease-out",
+      "relative z-[var(--ledger-z-sidebar,30)] ml-4 h-full w-(--lu-sidebar-open-w,256px) flex-col transition-[width,padding,margin] duration-200 ease-out",
       "data-[collapsed]:not-in-data-[expanded]:ml-0 data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,76px) data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,76px)_-_56px)_/_2)] data-[collapsed]:not-in-data-[expanded]:py-4 in-data-[collapsed]:not-in-data-[expanded]:ml-0 in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,76px) in-data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,76px)_-_56px)_/_2)] in-data-[collapsed]:not-in-data-[expanded]:py-4 data-[peek]:ml-0 data-[peek]:w-(--lu-rail-collapsed,76px)",
       class
     ])

@@ -167,6 +167,14 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       assert html =~ "overflow-hidden rounded-[12px] pr-2.5"
     end
 
+    test "the aurora root has its own layer above the page so the popovers receive clicks" do
+      doc = render_aurora() |> LazyHTML.from_fragment()
+      [class] = LazyHTML.attribute(LazyHTML.query(doc, ~s(aside[data-part="sidebar"])), "class")
+
+      assert class =~ "relative"
+      assert class =~ "z-[var(--ledger-z-sidebar,30)]"
+    end
+
     test "collapsed_width sets --lu-rail-collapsed on the aurora menu" do
       html = render_aurora(%{collapsed_width: 76})
       assert html =~ ~s(style="--lu-rail-collapsed: 76px")

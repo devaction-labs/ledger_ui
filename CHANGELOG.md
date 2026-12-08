@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.21.0 — 2026-12-07
 
 Variantes visuais do canvas do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML atual (nenhum muda o que já é desenhado).
 

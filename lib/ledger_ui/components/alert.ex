@@ -186,8 +186,14 @@ defmodule LedgerUI.Components.Alert do
           :if={@description}
           data-part="alert-description"
           class={@quiet? && "text-ink-2"}
-        >{@description}</span><.dynamic_tag
-          :if={@body}
+        >{@description}</span><div
+          :if={@body && @body_tag == "div"}
+          data-part="alert-body"
+          class={@quiet? && "text-ink-2"}
+        >
+          {@body}
+        </div><.dynamic_tag
+          :if={@body && @body_tag != "div"}
           tag_name={@body_tag}
           data-part="alert-body"
           class={@quiet? && "text-ink-2"}

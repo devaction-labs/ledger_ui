@@ -2,12 +2,20 @@
 
 ## Não lançado
 
-O `shell` ganha o painel lateral que empurra a página e a API de respiro e sombra da página flutuante (issue #164).
+O `shell` ganha o painel lateral que empurra a página e a API de respiro e sombra da página flutuante (issue #164). O `flow` e o `flow_inspector` ganham as medidas das pranchas do editor de fluxos do DevAction Hub. Inclui tudo da 0.25.0 (que não foi publicada no Hex).
 
 ### Novidades
 
 - **`shell`:** `aside_mode="push"` (valores `overlay` e `push`, padrão `overlay`, HTML idêntico ao atual): o slot `:aside` vira uma coluna à direita a partir de `lg` e a página estreita; abaixo de `lg` o slot é renderizado como no `overlay`. Com o slot vazio nada é reservado. Funciona junto com `full float` (o cartão segue cartão e o painel fica ao lado, dentro do respiro). A largura é `aside_width` (padrão `440px`, o assistente da prancha Aurora), exposta como `--lu-aside-w` na raiz a partir de `lg` (o `bulk_bar` com `offset="auto"` a lê). A largura transiciona com `motion-safe` e respeita `motion-reduce`.
 - **`shell`:** `float_gap="xl"` (20px, `py-5 pr-5`) e o attr `float_shadow` (`xs`, `sm`, `none`). Ambos têm padrão `"auto"` (validado em compilação, `float_gap` aceita `auto sm md lg xl` e `float_shadow` `auto xs sm none`): `auto` resolve `xl`/`xs` no `full float` e `sm`/`shadow-sm` no `float` sozinho e no `framed`.
+- **`flow_inspector`:** `body_scroll` (padrão `false`: o corpo segue `overflow-hidden`; `true` o faz rolar com `overflow-auto` e `min-h-0`, para campos longos) e `tabs_pad` (`none`, `sm`, `md`; padrão `none`: o slot `:tabs` sai sem invólucro; `sm` põe 16px e `md` 20px de padding nos lados da lista de abas, como as pranchas do editor de fluxos).
+- **`flow` (`variant="compact"`):** `add_style="dashed"` (padrão `solid`) desenha o `+` de `on_add` como nas pranchas: botão redondo tracejado de 32px, 40px abaixo de cada folha, ligado ao cartão por uma linha de 1px (`data-part="flow-add"` e `flow-add-line`; o palco ganha 56px de altura para o botão). `node_top` (padrão `nil` = 40px, 24px no compacto) é o espaço acima da primeira linha, e `node_width` (já existia) o tamanho do cartão: a prancha de fluxo vazio usa `node_width={260} node_top={64}`. `Flow.layout/3` aceita `top:`.
+
+### Conferido, sem mudança
+
+- **`empty_state`:** `variant="tile"` já é a caixa com borda das pranchas (56px, raio 18, `border-line bg-panel shadow-xs`, ícone de 24px), igual ao SistemasVazio; ganhou teste.
+- **`status_toast` / toaster:** `look="board"` já tem `description` (segunda linha apagada, `text-white/70`) e a ação como link em negrito (`action`/`actions` ou o slot `:action`), igual ao toast do ClientesImportados, no HEEx e no que o hook desenha; ganhou teste.
+- **`input`:** `icon_tone="muted"` já é o ícone de 16px (`size-4 text-muted`) da busca das pranchas (o padrão `ink` é de 18px); ganhou teste.
 
 ### Mudanças
 

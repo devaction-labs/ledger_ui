@@ -617,7 +617,8 @@ defmodule LedgerUI.Components.Shell do
           # `p-0`: a page stylesheet that styles the bare `main` element must not pad the shell's column
           "flex min-w-0 flex-1 flex-col bg-page p-0",
           cond do
-            float? and not full? -> "rounded-2xl border border-line shadow-sm"
+            float? and full? -> "overflow-clip rounded-2xl border border-line shadow-sm"
+            float? -> "rounded-2xl border border-line shadow-sm"
             assigns.main_border == "full" -> "border border-line"
             true -> "border-l border-line"
           end,

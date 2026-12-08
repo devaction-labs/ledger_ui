@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.2 — 2026-12-08
+
+Corrige o `shell` com `full` e `float`.
+
+### Correções
+
+- **`shell`:** `full float` agora desenha a página flutuante como cartão (`rounded-2xl border border-line shadow-sm`), com os cantos recortados (`overflow-clip`, que não quebra o cabeçalho fixo nem a rolagem da página) e o respiro de `float_gap` na raiz; antes saía uma página quadrada até as bordas da janela, sem sombra. `full` sem `float` e `float` sem `full` não mudam. No celular a página continua sendo o cartão (como o `float` sem `full`); quem a quer de borda a borda usa `main_class` e `class` com variantes `max-md:` (ex.: `max-md:rounded-none max-md:border-0 max-md:shadow-none`), que vencem por virem depois no CSS.
+
 ## 0.23.1 — 2026-12-08
 
 Corrige o HTML padrão do alert e do drawer; 0.23.0 não foi publicada no Hex.

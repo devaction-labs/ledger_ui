@@ -27,10 +27,16 @@ defmodule LedgerUI.Components.Textarea do
   # the text of the field: size, padding and the minimum height (3 lines of 21px)
   @text %{
     "sm" => "px-2.5 py-2 text-[13px]",
+    "compact" => "px-2.5 py-2 text-[13px]",
     "md" => "px-3 py-2.5 text-sm",
     "lg" => "px-3.5 py-3 text-[15px]"
   }
-  @min_h %{"sm" => "min-h-16", "md" => "min-h-[84px]", "lg" => "min-h-[84px]"}
+  @min_h %{
+    "sm" => "min-h-16",
+    "compact" => "min-h-[60px]",
+    "md" => "min-h-[84px]",
+    "lg" => "min-h-[84px]"
+  }
 
   @frame "flex min-w-0 flex-col rounded-md border has-disabled:cursor-not-allowed has-disabled:bg-sunken"
 
@@ -84,7 +90,13 @@ defmodule LedgerUI.Components.Textarea do
       "Lines shown. Without it the field is the design's 84px (`min-height`); more lines make it taller."
 
   attr :variant, :string, default: "outlined", values: ~w(outlined filled plain)
-  attr :size, :string, default: nil, values: [nil, "sm", "md", "lg"]
+
+  attr :size, :string,
+    default: nil,
+    values: [nil, "sm", "compact", "md", "lg"],
+    doc:
+      "Text size and minimum height: `sm` 64px, `compact` 60px (the same text as `sm`), `md` 84px (default), `lg` 84px."
+
   attr :resizable, :boolean, default: false
   attr :counter, :boolean, default: false
   attr :counter_format, :string, default: "%{count} / %{max}"

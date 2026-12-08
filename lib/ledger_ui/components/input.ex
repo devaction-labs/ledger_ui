@@ -78,7 +78,7 @@ defmodule LedgerUI.Components.Input do
 
   @doc false
   # The class list of the box. Every axis picks ONE utility per CSS property here.
-  def box_classes(variant, size, shape, state, disabled) do
+  def box_classes(variant, size, shape, state, disabled, focus_ring \\ "default") do
     {h, px, pr, r} = @sizes[size]
     plain? = variant == "plain"
 
@@ -90,7 +90,7 @@ defmodule LedgerUI.Components.Input do
         else: [r, if(plain?, do: [pr, "pl-0.5"], else: px)]
       ),
       colors(variant, state, disabled),
-      focus(variant, state),
+      focus(variant, state, focus_ring),
       disabled && "cursor-not-allowed [&_input]:cursor-not-allowed"
     ]
   end
@@ -121,9 +121,12 @@ defmodule LedgerUI.Components.Input do
     [bg, border, if(disabled, do: "text-muted", else: "text-ink")]
   end
 
-  defp focus("plain", _state), do: "focus-within:shadow-none"
+  defp focus("plain", _state, _ring), do: "focus-within:shadow-none"
 
-  defp focus(variant, state) do
+  defp focus("outlined", nil, "accent"),
+    do: "focus-within:border-accent-500 focus-within:shadow-[0_0_0_3px_var(--lu-focus)]"
+
+  defp focus(variant, state, _ring) do
     ring =
       if state == "error",
         do: "focus-within:shadow-[0_0_0_4px_var(--lu-neg)]",
@@ -157,6 +160,18 @@ defmodule LedgerUI.Components.Input do
   attr :disabled, :boolean, default: false
   attr :options, :list, default: [], doc: "Suggestions, rendered as the input's `<datalist>`."
   attr :icon, :string, default: nil, doc: "Icon name at the left of the text."
+
+  attr :icon_tone, :string,
+    default: "ink",
+    values: ~w(ink muted),
+    doc: "`muted`: the icon is 16px in the muted color (`ink`, the default, is 18px)."
+
+  attr :focus_ring, :string,
+    default: "default",
+    values: ~w(default accent),
+    doc:
+      "`accent`: focus shows a 3px `--lu-focus` halo and the accent border instead of the neutral ring."
+
   attr :prefix, :string, default: nil, doc: "Text addon before the input (`R$`)."
   attr :suffix, :string, default: nil, doc: "Text addon after the input (`BRL`)."
 
@@ -239,7 +254,14 @@ defmodule LedgerUI.Components.Input do
     assigns =
       assigns
       |> assign(:box_class, [
-        box_classes(assigns.variant, assigns.size, assigns.shape, state, assigns.disabled),
+        box_classes(
+          assigns.variant,
+          assigns.size,
+          assigns.shape,
+          state,
+          assigns.disabled,
+          assigns.focus_ring
+        ),
         assigns.class
       ])
       |> assign(:input_class, [
@@ -274,7 +296,7 @@ defmodule LedgerUI.Components.Input do
         errors: [:field],
         id: [:field, :name, :mask, :clear_on_submit, :shortcut],
         state: [:errors],
-        box_class: [:variant, :size, :shape, :state, :disabled, :class],
+        box_class: [:variant, :size, :shape, :state, :disabled, :focus_ring, :class],
         input_class: [:align, :type],
         input_attrs: [:rest, :mask, :options, :id, :state, :shortcut],
         value_attr: [:type, :value],
@@ -312,6 +334,7 @@ defmodule LedgerUI.Components.Input do
         disabled={@disabled}
         hook={@hook}
         icon={@icon}
+        icon_tone={@icon_tone}
         id={@id}
         input_attrs={@input_attrs}
         input_class={@input_class}
@@ -339,6 +362,7 @@ defmodule LedgerUI.Components.Input do
       disabled={@disabled}
       hook={@hook}
       icon={@icon}
+      icon_tone={@icon_tone}
       id={@id}
       input_attrs={@input_attrs}
       input_class={@input_class}
@@ -360,6 +384,12 @@ defmodule LedgerUI.Components.Input do
     """
   end
 
+  defp icon_size("muted"), do: "md"
+  defp icon_size(_), do: "base"
+
+  defp icon_class("muted"), do: "text-muted"
+  defp icon_class(_), do: "text-ink"
+
   defp box(assigns) do
     ~H"""
     <span
@@ -369,7 +399,7 @@ defmodule LedgerUI.Components.Input do
       phx-hook={@shortcut_on && "LedgerUI.SearchShortcut"}
       data-lu-shortcut={@shortcut_on && @shortcut}
     >
-      <.icon :if={@icon} name={@icon} class="text-ink" />
+      <.icon :if={@icon} name={@icon} size={icon_size(@icon_tone)} class={icon_class(@icon_tone)} />
       <span
         :if={@prefix}
         data-part="input-addon"

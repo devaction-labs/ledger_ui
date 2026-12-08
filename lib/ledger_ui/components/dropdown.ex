@@ -119,7 +119,11 @@ defmodule LedgerUI.Components.Dropdown do
     [
       @item,
       @item_tone[if(opts[:selected] && !opts[:tone], do: :selected, else: opts[:tone])],
-      if(opts[:media], do: "h-auto px-2 py-[7px]", else: "h-[34px] px-2.5"),
+      cond do
+        opts[:media] -> "h-auto px-2 py-[7px]"
+        opts[:tall] -> "h-9 px-2.5"
+        true -> "h-[34px] px-2.5"
+      end,
       opts[:check] && @item_check,
       opts[:checkable] && "aria-checked:text-ink aria-checked:font-medium",
       opts[:class]

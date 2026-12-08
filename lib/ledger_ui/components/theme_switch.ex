@@ -63,6 +63,11 @@ defmodule LedgerUI.Components.ThemeSwitch do
   attr :size, :string, default: "md", values: ~w(md sm)
   attr :system, :boolean, default: true
 
+  attr :labels, :boolean,
+    default: false,
+    doc:
+      "`segmented`: the track takes the full width and every choice shows its text (Light, Dark, System) next to the icon."
+
   attr :value, :string,
     default: nil,
     values: [nil, "light", "dark", "system"],
@@ -239,6 +244,7 @@ defmodule LedgerUI.Components.ThemeSwitch do
         :classes,
         cx([
           if(icons?, do: @track_icons, else: @track),
+          assigns.labels && !icons? && "w-full",
           assigns.loop && !icons? && @loop_slide,
           assigns.loop && !icons? && @loop_size[assigns.size],
           assigns.class
@@ -248,7 +254,10 @@ defmodule LedgerUI.Components.ThemeSwitch do
         :item,
         cx([
           @seg_item,
-          @item_size[assigns.size],
+          if(assigns.labels and not icons?,
+            do: "flex-1 grid-flow-col gap-1.5 px-2 py-1.5 text-[13px]",
+            else: @item_size[assigns.size]
+          ),
           cond do
             icons? -> @icons_on
             assigns.loop -> "rounded-[7px]"
@@ -260,8 +269,8 @@ defmodule LedgerUI.Components.ThemeSwitch do
     assigns =
       settle(assigns, changed0,
         on: [:value, :system],
-        classes: [:variant, :loop, :size, :class],
-        item: [:variant, :loop, :size]
+        classes: [:variant, :loop, :size, :labels, :class],
+        item: [:variant, :loop, :size, :labels]
       )
 
     ~H"""
@@ -287,14 +296,14 @@ defmodule LedgerUI.Components.ThemeSwitch do
         aria-checked={to_string(@on == "light")}
         aria-label={@light_label}
         tabindex={if @on == "light", do: "0", else: "-1"}
-      ><.icon name="sun" size="md" /></span><span
+      ><.icon name="sun" size="md" /><span :if={@labels and @variant != "icons"}>{@light_label}</span></span><span
         data-part="theme-switch-item"
         class={@item}
         role="radio"
         aria-checked={to_string(@on == "dark")}
         aria-label={@dark_label}
         tabindex={if @on == "dark", do: "0", else: "-1"}
-      ><.icon name="moon" size="md" /></span><span
+      ><.icon name="moon" size="md" /><span :if={@labels and @variant != "icons"}>{@dark_label}</span></span><span
         :if={@system}
         data-part="theme-switch-item"
         class={@item}
@@ -302,7 +311,7 @@ defmodule LedgerUI.Components.ThemeSwitch do
         aria-checked={to_string(@on == "system")}
         aria-label={@system_label}
         tabindex={if @on == "system", do: "0", else: "-1"}
-      ><.icon name="monitor" size="md" /></span>
+      ><.icon name="monitor" size="md" /><span :if={@labels and @variant != "icons"}>{@system_label}</span></span>
     </span>
     """
   end
@@ -395,7 +404,24 @@ defmodule LedgerUI.Components.ThemeSwitch do
     """
   end
 
+  defp toggle_classes("lg"), do: LedgerUI.Components.Shell.tbtn_classes(radius: :lg)
+  defp toggle_classes(_), do: LedgerUI.Components.Shell.tbtn_classes()
+
+  defp moon_class("moon"), do: "contents"
+  defp moon_class(_), do: "contents dark:hidden"
+
   attr :id, :string, default: "theme-toggle"
+
+  attr :radius, :string,
+    default: "default",
+    values: ~w(default lg),
+    doc: "`lg`: 12px corners."
+
+  attr :icon, :string,
+    default: "auto",
+    values: ~w(auto moon),
+    doc: "`auto` shows a moon in light mode and a sun in dark; `moon` always shows the moon."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -417,10 +443,11 @@ defmodule LedgerUI.Components.ThemeSwitch do
       data-lu-variant="toggle"
       aria-label={I18n.t("theme.toggle", @locale)}
       data-part="theme-toggle"
-      class={cx([LedgerUI.Components.Shell.tbtn_classes(), @class])}
+      class={cx([toggle_classes(@radius), @class])}
       {@rest}
     >
-      <span data-part="theme-toggle-moon" class="contents dark:hidden"><.icon name="moon" /></span><span
+      <span data-part="theme-toggle-moon" class={moon_class(@icon)}><.icon name="moon" /></span><span
+        :if={@icon == "auto"}
         data-part="theme-toggle-sun"
         class="hidden dark:contents"
       ><.icon name="sun" /></span>

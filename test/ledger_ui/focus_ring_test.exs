@@ -27,7 +27,12 @@ defmodule LedgerUI.FocusRingTest do
            ) == []
 
     assert sources_matching(~r/focus-(within|visible):border-ink-2/) == []
-    assert sources_matching(~r/focus-(within|visible):border-accent-500/) == []
+
+    # the one exception: the opt-in `focus_ring="accent"` of `input/1` (the canvas look of the app fields)
+    assert sources_matching(~r/focus-(within|visible):border-accent-500/) == [
+             "lib/ledger_ui/components/input.ex"
+           ]
+
     assert sources_matching(~r/focus-visible:outline-accent-500|focus-visible:ring-accent/) == []
     assert sources_matching(~r/outline-\(--lu-focus\)|focus-visible:outline-focus(?!-ring)/) == []
   end

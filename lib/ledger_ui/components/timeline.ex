@@ -69,8 +69,14 @@ defmodule LedgerUI.Components.Timeline do
 
   attr :marker, :string,
     default: "solid",
-    values: ~w(solid outline icon avatar dot),
-    doc: "The look of the points of a `line` timeline."
+    values: ~w(solid outline icon avatar dot ring),
+    doc:
+      "The look of the points of a `line` timeline. `ring` is a 9px dot ringed with the panel color, so the line seems to pass behind it."
+
+  attr :item_layout, :string,
+    default: "stacked",
+    values: ~w(stacked inline),
+    doc: "The `layout` of the points given as `items` data."
 
   attr :loop, :boolean,
     default: false,
@@ -123,6 +129,7 @@ defmodule LedgerUI.Components.Timeline do
         description={i[:description]}
         color={i[:color] || "neutral"}
         variant={i[:variant] || "solid"}
+        layout={@item_layout}
         ping={i[:ping] == true}
       />
       {render_slot(@inner_block)}
@@ -147,13 +154,19 @@ defmodule LedgerUI.Components.Timeline do
 
   # `--mk` is the size of a point; the line leaves from under it (`--ln-*`: left, top, bottom).
   defp classes(a) do
-    dot? = a.marker == "dot"
+    dot? = a.marker in ["dot", "ring"]
 
     cx([
       "group/tl flex flex-col",
-      if(dot?, do: "[--mk:10px]", else: @sizes[a.size]),
+      cond do
+        a.marker == "ring" -> "[--mk:9px]"
+        dot? -> "[--mk:10px]"
+        true -> @sizes[a.size]
+      end,
       a.marker == "icon" && "[--mk-r:9px]",
       dot? && "[--mk-m:6px_9px_0] [--ln-l:13.5px]",
+      a.marker == "ring" &&
+        "[--mk-m:6px_9px_0] [&_[data-part=timeline-point]]:shadow-[0_0_0_3px_var(--lu-bg-panel)]",
       dot? && !a.line_space && "[--ln-t:18px]",
       dot? && a.line_space && "[--ln-t:22px]",
       !dot? && a.line_space && "[--ln-t:calc(var(--mk)+4px)]",
@@ -169,6 +182,13 @@ defmodule LedgerUI.Components.Timeline do
   attr :description, :string, default: nil
   attr :color, :string, default: "neutral", values: Map.keys(@colors)
   attr :variant, :string, default: "solid", values: ~w(solid outline icon avatar)
+
+  attr :layout, :string,
+    default: "stacked",
+    values: ~w(stacked inline),
+    doc:
+      "`inline`: the time (mono 12px) sits right of the title and the description is 13px, instead of the time under them."
+
   attr :point_class, :any, default: nil
   attr :ping, :boolean, default: false
   attr :class, :any, default: nil
@@ -206,7 +226,11 @@ defmodule LedgerUI.Components.Timeline do
     ~H"""
     <div data-part="timeline-item" class={@classes} {@rest}>
       <span data-part="timeline-point" class={@mk_class}>{render_slot(@point)}</span>
-      <div data-part="timeline-text" class="flex flex-col gap-0.5 pt-[3px] text-[13.5px]">
+      <div
+        :if={@layout == "stacked"}
+        data-part="timeline-text"
+        class="flex flex-col gap-0.5 pt-[3px] text-[13.5px]"
+      >
         <b :if={@title} data-part="timeline-title" class="font-medium">{@title}</b>
         <small :if={@details != []} data-part="timeline-description" class="text-[12.5px] text-muted">{render_slot(
           @details
@@ -217,6 +241,25 @@ defmodule LedgerUI.Components.Timeline do
           class="text-[12.5px] text-muted"
         >{@description}</small>
         <time :if={@time} data-part="timeline-time" class="font-mono text-[11.5px] text-muted">{@time}</time>
+        {render_slot(@inner_block)}
+      </div>
+      <div
+        :if={@layout == "inline"}
+        data-part="timeline-text"
+        class="flex flex-col gap-0.5 pt-[3px] text-[13.5px]"
+      >
+        <div :if={@title || @time} class="flex flex-wrap items-baseline gap-x-2">
+          <b :if={@title} data-part="timeline-title" class="font-medium">{@title}</b>
+          <time :if={@time} data-part="timeline-time" class="font-mono text-xs text-muted">{@time}</time>
+        </div>
+        <small :if={@details != []} data-part="timeline-description" class="text-[13px] text-muted">{render_slot(
+          @details
+        )}</small>
+        <small
+          :if={@details == [] and @description}
+          data-part="timeline-description"
+          class="text-[13px] text-muted"
+        >{@description}</small>
         {render_slot(@inner_block)}
       </div>
     </div>

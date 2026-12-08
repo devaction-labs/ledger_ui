@@ -24,7 +24,9 @@ defmodule LedgerUI.Components.Chip do
 
   alias LedgerUI.Components.Select.Options
 
-  @base "group inline-flex cursor-pointer items-center gap-1.5 border border-line-strong bg-panel px-[11px] text-[13px] font-medium hover:bg-hover"
+  @base "group inline-flex cursor-pointer items-center gap-1.5 border border-line-strong bg-panel"
+  @base_text "text-[13px] font-medium hover:bg-hover"
+  @pad %{"default" => "px-[11px]", "roomy" => "px-3"}
 
   # the chosen look reads `aria-pressed` (a toggle button) or `aria-current` (a link)
   @on "aria-pressed:border-inverse aria-pressed:bg-inverse aria-pressed:text-on-inverse aria-[current=true]:border-inverse aria-[current=true]:bg-inverse aria-[current=true]:text-on-inverse"
@@ -36,9 +38,11 @@ defmodule LedgerUI.Components.Chip do
 
   @doc false
   # The class list of a chip. `size` is the height (`md` 30px, `sm` 24px for chips inside a field, `lg` 32px).
-  def chip_class(tone, dashed, size \\ "md", shape \\ "rounded") do
+  def chip_class(tone, dashed, size \\ "md", shape \\ "rounded", density \\ "default") do
     [
       @base,
+      @pad[density] || @pad["default"],
+      @base_text,
       if(shape == "pill", do: "rounded-full", else: "rounded-[10px]"),
       @sizes[size] || @sizes["md"],
       if(tone_short(tone) == "acc", do: @on_acc, else: @on),
@@ -47,7 +51,11 @@ defmodule LedgerUI.Components.Chip do
   end
 
   @doc false
-  def count_class,
+  def count_class(density \\ "default")
+
+  def count_class("roomy"), do: "text-[13px] tabular-nums opacity-70"
+
+  def count_class(_),
     do:
       "text-xs text-muted tabular-nums group-aria-pressed:text-inherit group-aria-pressed:opacity-70"
 
@@ -69,6 +77,13 @@ defmodule LedgerUI.Components.Chip do
     default: "rounded",
     values: ~w(rounded pill),
     doc: "`rounded` (8px, default) or `pill` (fully round)."
+  )
+
+  attr(:density, :string,
+    default: "default",
+    values: ~w(default roomy),
+    doc:
+      "`roomy`: 12px side padding and the count in 13px at 70% opacity in every state (the portal filters)."
   )
 
   attr(:icon, :string, default: nil)
@@ -106,7 +121,7 @@ defmodule LedgerUI.Components.Chip do
       |> assign(:button?, button?)
       |> assign(:toggle?, toggle? && !link?)
       |> assign(:classes, [
-        chip_class(assigns.tone, assigns.dashed, assigns.size, assigns.shape),
+        chip_class(assigns.tone, assigns.dashed, assigns.size, assigns.shape, assigns.density),
         assigns.class
       ])
       |> assign(
@@ -119,7 +134,7 @@ defmodule LedgerUI.Components.Chip do
       |> assign(:initials, assigns.avatar && Options.initials(assigns.avatar))
       |> assign(:removable?, !link? && (assigns.on_remove != nil || assigns.remove_patch != nil))
       |> assign(:remove_cls, @remove)
-      |> assign(:count_cls, count_class())
+      |> assign(:count_cls, count_class(assigns.density))
       |> assign(
         :link_attrs,
         link? && LedgerUI.LinkAttrs.resolve(rest, ["id", "data-part", "class", "aria-current"])
@@ -132,14 +147,14 @@ defmodule LedgerUI.Components.Chip do
         link_attrs: [:rest],
         button?: [:rest, :selected, :dashed],
         toggle?: [:rest, :selected],
-        classes: [:tone, :dashed, :size, :shape, :class],
+        classes: [:tone, :dashed, :size, :shape, :density, :class],
         toggle_js: [:rest, :selected],
         remove_js: [:on_remove, :id, :target],
         tone_class: [:avatar],
         initials: [:avatar],
         removable?: [:rest, :on_remove, :remove_patch],
         remove_cls: [],
-        count_cls: []
+        count_cls: [:density]
       )
 
     ~H"""

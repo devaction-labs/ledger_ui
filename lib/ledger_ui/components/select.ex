@@ -524,7 +524,12 @@ defmodule LedgerUI.Components.Select do
   attr :disabled, :boolean, default: false
   attr :native, :boolean, default: false
   attr :variant, :string, default: "outline", values: ~w(outline filled)
-  attr :size, :string, default: "md", values: ~w(sm md lg)
+
+  attr :size, :string,
+    default: "md",
+    values: ~w(sm compact md lg),
+    doc: "Box height: `sm` 36px, `compact` 38px (the portal filters), `md` 40px, `lg` 44px."
+
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
   attr :inline, :boolean, default: false
   attr :icon, :string, default: nil, doc: "An icon before the text."
@@ -597,10 +602,16 @@ defmodule LedgerUI.Components.Select do
   # height is fixed and equals the one of an input of the same size.
   @pbox_sizes %{
     "sm" => "min-h-9 py-[5px]",
+    "compact" => "min-h-[38px] py-[5px]",
     "md" => "min-h-10 py-[5px]",
     "lg" => "min-h-11 py-[5px]"
   }
-  @pbox_fixed %{"sm" => "h-9 py-0", "md" => "h-10 py-0", "lg" => "h-11 py-0"}
+  @pbox_fixed %{
+    "sm" => "h-9 py-0",
+    "compact" => "h-[38px] py-0",
+    "md" => "h-10 py-0",
+    "lg" => "h-11 py-0"
+  }
 
   attr :locale, :string,
     default: nil,

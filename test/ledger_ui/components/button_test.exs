@@ -389,4 +389,27 @@ defmodule LedgerUI.Components.ButtonTest do
     refute html =~ "button-auto-spinner"
     assert html =~ ~s(data-part="button-spinner")
   end
+
+  describe "tint variant and weight" do
+    test "tint is the soft outline, semibold; the default stays medium" do
+      assigns = %{}
+      tint = rendered_to_string(~H|<.button color="primary" variant="tint">Salvar</.button>|)
+      assert tint =~ "border-[color-mix(in_oklab,var(--c)_30%,transparent)]"
+      assert tint =~ "bg-[color-mix(in_oklab,var(--c-soft)_40%,transparent)]"
+      assert tint =~ "text-(--c-ink)"
+      assert tint =~ "font-semibold"
+      refute tint =~ "font-medium"
+
+      default = rendered_to_string(~H|<.button>Salvar</.button>|)
+      assert default =~ "font-medium"
+      refute default =~ "font-semibold"
+    end
+
+    test "weight=semibold on a link button" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.button variant="link" weight="semibold">Limpar</.button>|)
+      assert html =~ "font-semibold"
+      refute html =~ "font-medium"
+    end
+  end
 end

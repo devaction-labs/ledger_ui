@@ -364,6 +364,18 @@ defmodule LedgerUI.Components.Modal do
 
   attr :origin, :string, default: "center", values: ~w(bottom center top)
   attr :blur, :boolean, default: false
+
+  attr :backdrop_blur, :string,
+    default: "default",
+    values: ~w(default none),
+    doc:
+      "`none`: the dim overlay of `layout=\"page\"` has no `backdrop-blur` (the default blurs 2px)."
+
+  attr :title_tag, :string,
+    default: "h3",
+    values: ~w(h1 h2 h3 h4 h5 h6 div p),
+    doc: "The element of the dialog title (`h3` by default)."
+
   attr :backdrop_class, :any, default: nil
   attr :prevent_close, :boolean, default: false
   attr :close_button, :boolean, default: true
@@ -401,6 +413,10 @@ defmodule LedgerUI.Components.Modal do
   slot :title,
     doc:
       "The dialog's title (the `title=\"...\"` attribute, a plain string, does the same); draws the header."
+
+  slot :desc,
+    doc:
+      "The description as markup (e.g. a `<code>` in mono) instead of the `description` string; the string wins when both are given."
 
   slot :actions, doc: "The footer's buttons; the same as `:footer`."
 
@@ -472,11 +488,28 @@ defmodule LedgerUI.Components.Modal do
     |> Support.with_portal(&render_modal/1, !assigns.inline)
   end
 
-  defp title_text(assigns) do
+  defp overlay("none"), do: String.replace(@overlay, " backdrop-blur-[2px]", "")
+  defp overlay(_blur), do: @overlay
+
+  attr :tag, :string, required: true
+  attr :id, :string, required: true
+  attr :title, :list, required: true
+  attr :text, :any, required: true
+  attr :class, :any, required: true
+
+  defp title_text(%{tag: "h3"} = assigns) do
     ~H"""
     <h3 id={@id} data-part="modal-title" class={@class}>
       {if @title != [], do: render_slot(@title), else: @text}
     </h3>
+    """
+  end
+
+  defp title_text(assigns) do
+    ~H"""
+    <.dynamic_tag tag_name={@tag} id={@id} data-part="modal-title" class={@class}>
+      {if @title != [], do: render_slot(@title), else: @text}
+    </.dynamic_tag>
     """
   end
 
@@ -489,7 +522,7 @@ defmodule LedgerUI.Components.Modal do
     assigns =
       assigns
       |> assign(:tag, if(form?, do: "form", else: "div"))
-      |> assign(:overlay, @overlay)
+      |> assign(:overlay, overlay(assigns.backdrop_blur))
       |> assign(:page_header, @page_header)
       |> assign(:page_footer, @page_footer)
       |> assign(:x, @x)
@@ -514,7 +547,7 @@ defmodule LedgerUI.Components.Modal do
       settle(assigns, changed0,
         rest: [:width],
         tag: [:rest],
-        overlay: [],
+        overlay: [:backdrop_blur],
         page_header: [],
         page_footer: [],
         x: [],
@@ -558,8 +591,16 @@ defmodule LedgerUI.Components.Modal do
       <header id={@header != [] && @id <> "-title"} data-part="modal-header" class={@page_header}>
         <%= if @header == [] do %>
           <div data-part="modal-heading">
-            <.title_text id={@id <> "-title"} title={@title} text={@title_text} class={nil} />
-            <p :if={@description} data-part="modal-description">{@description}</p>
+            <.title_text
+              id={@id <> "-title"}
+              tag={@title_tag}
+              title={@title}
+              text={@title_text}
+              class={nil}
+            />
+            <p :if={@description || @desc != []} data-part="modal-description">
+              {@description || render_slot(@desc)}
+            </p>
           </div>
         <% else %>
           <%= for h <- @header do %>
@@ -599,7 +640,9 @@ defmodule LedgerUI.Components.Modal do
         "aria-labelledby" => if(assigns.labelled?, do: assigns.id <> "-title"),
         "aria-label" => assigns.aria_label,
         "aria-describedby" =>
-          if(assigns.description && assigns.header == [], do: assigns.id <> "-desc"),
+          if((assigns.description || assigns.desc != []) && assigns.header == [],
+            do: assigns.id <> "-desc"
+          ),
         "tabindex" => if(!inline, do: "-1")
       }
 
@@ -664,7 +707,7 @@ defmodule LedgerUI.Components.Modal do
         state: [:open],
         corner?: [:close_button, :header, :titled?],
         card_class: [:corner?, :size, :width, :placement, :class],
-        card_attrs: [:role, :inline, :labelled?, :aria_label, :id, :description, :header],
+        card_attrs: [:role, :inline, :labelled?, :aria_label, :id, :description, :desc, :header],
         card_style_s: [:width, :card_style],
         header_class: [],
         title_class: [],
@@ -716,14 +759,20 @@ defmodule LedgerUI.Components.Modal do
         >
           <.icon :if={@icon} name={@icon} boxed tone={@icon_tone_s} />
           <div :if={@header == []} data-part="modal-heading">
-            <.title_text id={@id <> "-title"} title={@title} text={@title_text} class={@title_class} />
+            <.title_text
+              id={@id <> "-title"}
+              tag={@title_tag}
+              title={@title}
+              text={@title_text}
+              class={@title_class}
+            />
             <p
-              :if={@description}
+              :if={@description || @desc != []}
               id={@id <> "-desc"}
               data-part="modal-description"
               class={@desc_class}
             >
-              {@description}
+              {@description || render_slot(@desc)}
             </p>
           </div>
           <%= for h <- @header do %>

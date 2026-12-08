@@ -61,6 +61,8 @@ defmodule LedgerUI.Components.Button do
       "border-transparent bg-[color-mix(in_oklab,var(--c)_9%,transparent)] text-(--c-ink)",
     "glass" =>
       "bg-[color-mix(in_oklab,var(--c)_14%,rgba(255,255,255,.35))] text-(--c-ink) border-white/45 backdrop-blur-[10px] shadow-[inset_0_1px_0_rgba(255,255,255,.5)]",
+    "tint" =>
+      "border-[color-mix(in_oklab,var(--c)_30%,transparent)] bg-[color-mix(in_oklab,var(--c-soft)_40%,transparent)] text-(--c-ink) hover:bg-(--c-soft)",
     "ghost" => "border-transparent bg-transparent text-(--c-ink) hover:bg-(--c-soft)",
     "link" => "border-transparent bg-transparent shadow-none underline-offset-2 hover:underline",
     "dim" =>
@@ -121,13 +123,19 @@ defmodule LedgerUI.Components.Button do
   defp color_vars("highlight"), do: @highlight_vars
   defp color_vars(color), do: LedgerUI.Color.vars(color)
 
+  defp base("tint", _weight), do: semibold(@base)
+  defp base(_variant, "semibold"), do: semibold(@base)
+  defp base(_variant, _weight), do: @base
+
+  defp semibold(base), do: String.replace(base, "font-medium", "font-semibold")
+
   @doc false
   # The class list of a button.
   def classes(color, variant, size, shape, opts \\ []) do
     {h, px, w, text, r} = @sizes[size]
 
     [
-      @base,
+      base(variant, opts[:weight]),
       color_vars(color),
       (color == "neutral" and @neutral_variants[variant]) || @variants[variant],
       variant == "link" &&
@@ -151,7 +159,18 @@ defmodule LedgerUI.Components.Button do
       "`current` takes the parent's text colour. `neutral` + `solid` is the inverse (plum) button. " <>
         "`highlight` is the Aurora yellow (`bg-highlight`, `text-highlight-ink`): use one per screen."
 
-  attr :variant, :string, default: "solid", values: Map.keys(@variants)
+  attr :variant, :string,
+    default: "solid",
+    values: Map.keys(@variants),
+    doc:
+      "`tint` is the soft outline: a 30% `--c` border over a 40% `--c-soft` fill, `--c-ink` text, semibold (with `color=\"primary\"`: `border-accent-500/30 bg-accent-soft/40 text-accent-content`)."
+
+  attr :weight, :string,
+    default: "medium",
+    values: ~w(medium semibold),
+    doc:
+      "Font weight of the label; `semibold` also on the `link` variant. `variant=\"tint\"` is always semibold."
+
   attr :size, :string, default: "md", values: Map.keys(@sizes)
 
   attr :shape, :string,
@@ -251,6 +270,7 @@ defmodule LedgerUI.Components.Button do
           :pip,
           :color,
           :variant,
+          :weight,
           :shape,
           :icon_only?,
           :loading
@@ -326,7 +346,7 @@ defmodule LedgerUI.Components.Button do
     ]
 
   defp button_classes(a, shape, _icon_only?),
-    do: classes(a.color, a.variant, a.size, shape, loading: a.loading)
+    do: classes(a.color, a.variant, a.size, shape, loading: a.loading, weight: a.weight)
 
   # no whitespace around the content: a flex container would see it as an item and add a gap
   defp button_content(assigns) do

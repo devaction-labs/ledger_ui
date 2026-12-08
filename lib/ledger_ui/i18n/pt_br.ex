@@ -184,6 +184,7 @@ defmodule LedgerUI.I18n.PtBR do
     "pillbox.create" => "Criar",
     "pillbox.hidden" => "%{count} ocultos",
     "pillbox.loading" => "Carregando…",
+    "kanban.more" => "Carregar mais",
     "placement.label" => "Caixa de posicionamento: as setas a movem, Shift a move de 10% em 10%",
     "notification_center.title" => "Notificações",
     "notification_center.read_all" => "Marcar todas como lidas",

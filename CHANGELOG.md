@@ -1,6 +1,8 @@
 # Changelog
 
-## Não lançado
+## 0.24.0 — 2026-12-08
+
+O `shell` com `full float` agora é de borda a borda no celular por padrão (na 0.23.2 ficava como cartão), e ganha `float_gap="lg"` e suporte ao `aurora`.
 
 ### Novidades
 

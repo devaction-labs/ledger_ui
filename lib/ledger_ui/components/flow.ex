@@ -43,6 +43,10 @@ defmodule LedgerUI.Components.Flow do
   check), `waiting` or `error` (a coloured ring and a badge with its `status_label`), `running` or `skipped`.
   `:stage` places extra content in stage pixels, `:overlay` over the board.
 
+  `node_width` and `node_top` size the cards and the space above the first row (the empty flow of the boards uses
+  `node_width={260} node_top={64}`). With `on_add`, `add_style="dashed"` draws the `+` of each leaf as a dashed
+  round button 40px under the card, joined to it by a 1px line, instead of the solid button stuck to the card.
+
       <.flow id="auto" variant="compact" zoom edges={@edges}>
         <:node id="t" kind="Trigger" icon="zap" tone="info" title="New request" status="done"
                metrics={[%{label: "runs", value: "21/wk"}]}>
@@ -83,6 +87,7 @@ defmodule LedgerUI.Components.Flow do
   @gap_y 72
   @gap_y_branch 104
   @radius 16
+  @dashed_extra 56
 
   @dims %{
     "default" => %{
@@ -123,6 +128,7 @@ defmodule LedgerUI.Components.Flow do
   def layout(node_ids, edges, opts \\ []) do
     variant = to_string(Keyword.get(opts, :variant, "default"))
     dims = Map.fetch!(@dims, variant)
+    dims = Map.put(dims, :pad_y, Keyword.get(opts, :top) || dims.pad_y)
     width = Keyword.get(opts, :node_width, node_width(variant))
     overrides = Keyword.get(opts, :positions, %{})
     selected = Keyword.get(opts, :selected)
@@ -351,6 +357,17 @@ defmodule LedgerUI.Components.Flow do
     default: nil,
     doc: "Width of a step card in pixels (default 300; 228 with `variant=\"compact\"`)."
 
+  attr :node_top, :integer,
+    default: nil,
+    doc:
+      "Space above the first row in pixels (default 40; 24 with `variant=\"compact\"`). The boards of the editor use 24 and the empty flow 64."
+
+  attr :add_style, :string,
+    default: "solid",
+    values: ~w(solid dashed),
+    doc:
+      "How `on_add` draws the `+` of a leaf in `variant=\"compact\"`: `solid` is the button stuck to the card; `dashed` is the dashed round `+` 40px below the card, joined to it by a 1px line (the editor boards)."
+
   attr :variant, :string,
     default: "default",
     values: ~w(default compact),
@@ -447,9 +464,13 @@ defmodule LedgerUI.Components.Flow do
       layout(ids, assigns.edges,
         variant: assigns.variant,
         node_width: node_width,
+        top: assigns.node_top,
         positions: overrides,
         selected: selected
       )
+
+    dashed? = compact? and assigns.add_style == "dashed" and assigns.on_add != nil
+    lay = if dashed?, do: Map.update!(lay, :height, &(&1 + @dashed_extra)), else: lay
 
     sources = MapSet.new(lay.edges, & &1.from)
 
@@ -468,6 +489,7 @@ defmodule LedgerUI.Components.Flow do
       |> assign(:dots, @status_dot)
       |> assign(:node_h, @node_h)
       |> assign(:compact?, compact?)
+      |> assign(:dashed?, dashed?)
       |> assign(:node_w, node_width)
       |> assign(:movable?, assigns.on_move != nil or assigns.steps != [])
       |> assign(:branch?, assigns.steps != [])
@@ -480,6 +502,7 @@ defmodule LedgerUI.Components.Flow do
         dots: [],
         node_h: [],
         compact?: [:variant],
+        dashed?: [:variant, :add_style, :on_add],
         node_w: [:node_width, :variant],
         movable?: [:on_move, :steps],
         branch?: [:steps],
@@ -573,6 +596,7 @@ defmodule LedgerUI.Components.Flow do
               width={@node_w}
               movable?={@movable?}
               branch?={@branch?}
+              dashed?={@dashed?}
               actions={@actions}
               on_add={@on_add}
               add_label={@add_label}
@@ -727,6 +751,7 @@ defmodule LedgerUI.Components.Flow do
   attr :width, :integer, required: true
   attr :movable?, :boolean, required: true
   attr :branch?, :boolean, required: true
+  attr :dashed?, :boolean, default: false
   attr :actions, :list, required: true
   attr :on_add, :any, default: nil
   attr :add_label, :string, default: nil
@@ -811,8 +836,25 @@ defmodule LedgerUI.Components.Flow do
         {render_slot(@actions, @n.id)}
       </div>
       <.handles :if={@branch?} label={@menu_label} />
+      <span
+        :if={@on_add && @n.leaf? && @dashed?}
+        data-part="flow-add-line"
+        aria-hidden="true"
+        class="absolute top-full left-1/2 h-10 w-px bg-line-strong"
+      ></span>
+      <button
+        :if={@on_add && @n.leaf? && @dashed?}
+        type="button"
+        data-part="flow-add"
+        aria-label={@add_label}
+        phx-click={@on_add}
+        phx-value-id={@n.id}
+        class="absolute top-[calc(100%+40px)] left-1/2 grid size-8 -translate-x-1/2 cursor-pointer place-items-center rounded-full border border-dashed border-line-strong bg-panel text-muted hover:text-ink"
+      >
+        <.icon name="plus" />
+      </button>
       <Button.button
-        :if={@on_add && @n.leaf?}
+        :if={@on_add && @n.leaf? && !@dashed?}
         canvas
         size="sm"
         icon
@@ -1173,6 +1215,18 @@ defmodule LedgerUI.Components.Flow do
 
   attr :kicker, :string, default: nil, doc: "Small mono line above the title (the kind of step)."
   attr :title, :string, required: true
+
+  attr :body_scroll, :boolean,
+    default: false,
+    doc:
+      "The body scrolls (`overflow-auto`) when the fields are taller than the column, instead of being cut (`overflow-hidden`)."
+
+  attr :tabs_pad, :string,
+    default: "none",
+    values: ~w(none sm md),
+    doc:
+      "Horizontal padding of the tab bar of the `:tabs` slot: `none` (default), `sm` (16px) or `md` (20px, the editor boards)."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -1186,7 +1240,8 @@ defmodule LedgerUI.Components.Flow do
 
   @doc """
   The inspector of a step for `<.flow variant="compact">`: a 400px column with the kicker and title,
-  an optional tab bar, the fields and a footer bar.
+  an optional tab bar, the fields and a footer bar. `body_scroll` lets a long body scroll instead of being cut,
+  and `tabs_pad` (`sm`, `md`) pads the sides of the tab list (20px in the boards).
 
       <.flow_inspector kicker="Agent" title="Understand the request">
         <:tabs><.tabs ...>...</.tabs></:tabs>
@@ -1212,8 +1267,15 @@ defmodule LedgerUI.Components.Flow do
           {@title}
         </h2>
       </div>
-      {render_slot(@tabs)}
-      <div data-part="flow-inspector-body" class="flex flex-1 flex-col gap-4 overflow-hidden p-5">
+      <div
+        :if={@tabs_pad != "none" and @tabs != []}
+        data-part="flow-inspector-tabs"
+        class={tabs_pad_class(@tabs_pad)}
+      >
+        {render_slot(@tabs)}
+      </div>
+      {if @tabs_pad == "none", do: render_slot(@tabs)}
+      <div data-part="flow-inspector-body" class={body_class(@body_scroll)}>
         {render_slot(@inner_block)}
       </div>
       <footer
@@ -1226,4 +1288,10 @@ defmodule LedgerUI.Components.Flow do
     </aside>
     """
   end
+
+  defp tabs_pad_class("sm"), do: "[&_[data-part=tabs-list]]:px-4"
+  defp tabs_pad_class("md"), do: "[&_[data-part=tabs-list]]:px-5"
+
+  defp body_class(true), do: "flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-5"
+  defp body_class(false), do: "flex flex-1 flex-col gap-4 overflow-hidden p-5"
 end

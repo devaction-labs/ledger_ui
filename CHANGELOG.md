@@ -7,7 +7,7 @@ O `shell` ganha o painel lateral que empurra a página e a API de respiro e somb
 ### Novidades
 
 - **`shell`:** `aside_mode="push"` (valores `overlay` e `push`, padrão `overlay`, HTML idêntico ao atual): o slot `:aside` vira uma coluna à direita a partir de `lg` e a página estreita; abaixo de `lg` o slot é renderizado como no `overlay`. Com o slot vazio nada é reservado. Funciona junto com `full float` (o cartão segue cartão e o painel fica ao lado, dentro do respiro). A largura é `aside_width` (padrão `440px`, o assistente da prancha Aurora), exposta como `--lu-aside-w` na raiz a partir de `lg` (o `bulk_bar` com `offset="auto"` a lê). A largura transiciona com `motion-safe` e respeita `motion-reduce`.
-- **`shell`:** `float_gap="xl"` (20px, `py-5 pr-5`) e o attr `float_shadow` (`xs`, `sm`, `none`).
+- **`shell`:** `float_gap="xl"` (20px, `py-5 pr-5`) e o attr `float_shadow` (`xs`, `sm`, `none`). Ambos têm padrão `"auto"` (validado em compilação, `float_gap` aceita `auto sm md lg xl` e `float_shadow` `auto xs sm none`): `auto` resolve `xl`/`xs` no `full float` e `sm`/`shadow-sm` no `float` sozinho e no `framed`.
 
 ### Mudanças
 

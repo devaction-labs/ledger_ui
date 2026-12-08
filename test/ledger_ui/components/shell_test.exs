@@ -279,6 +279,31 @@ defmodule LedgerUI.Components.ShellTest do
       assert xl =~ "py-5 pr-5"
     end
 
+    test "auto is the default behavior" do
+      assigns = %{}
+
+      for {a, b} <- [
+            {rendered_to_string(~H|<.shell id="s" full float><:sidebar>m</:sidebar>x</.shell>|),
+             rendered_to_string(
+               ~H|<.shell id="s" full float float_gap="auto" float_shadow="auto"><:sidebar>m</:sidebar>x</.shell>|
+             )},
+            {rendered_to_string(~H|<.shell id="s" float><:sidebar>m</:sidebar>x</.shell>|),
+             rendered_to_string(
+               ~H|<.shell id="s" float float_gap="auto" float_shadow="auto"><:sidebar>m</:sidebar>x</.shell>|
+             )},
+            {rendered_to_string(
+               ~H|<.shell id="s" layout="framed"><:sidebar>m</:sidebar>x</.shell>|
+             ),
+             rendered_to_string(
+               ~H|<.shell id="s" layout="framed" float_gap="auto" float_shadow="auto">
+  <:sidebar>m</:sidebar>x
+</.shell>|
+             )}
+          ] do
+        assert String.replace(a, ~r/\s+/, "") == String.replace(b, ~r/\s+/, "")
+      end
+    end
+
     test "float alone, framed, full alone and no attrs keep the default HTML" do
       assigns = %{}
 

@@ -57,7 +57,7 @@ defmodule LedgerUI.Components.Shell do
   `full` and `float` together are the full-screen app with a floating page, as the Aurora board draws
   it: the page is a card (`rounded-2xl border border-line`, corners clipped) over the
   background of the shell, with the space of `float_gap` above, below and to the right (the left side
-  is the menu's own, so a collapsed menu leaves no space there). The defaults of `full float` are the
+  is the menu's own, so a collapsed menu leaves no space there). The `auto` default (`float_gap` and `float_shadow`) of `full float` is the
   measures of the board: `float_gap="xl"` (20px, the padding of the board) and `float_shadow="xs"`
   (`0 1px 2px`); `float` alone and `layout="framed"` keep `sm` (8px) and `shadow-sm`. Pass
   `float_gap="lg"` (16px) or `float_shadow="sm"` or `"none"` to adjust. Below `md` there is no space,
@@ -312,14 +312,16 @@ defmodule LedgerUI.Components.Shell do
       "The floating page (a bordered, rounded card beside the menu); `layout=\"framed\"` implies it. With `full`: the full-screen floating page (see `full` and `float_gap`)."
 
   attr :float_gap, :string,
-    default: nil,
+    default: "auto",
+    values: ~w(auto sm md lg xl),
     doc:
-      "The space around the floating page: `sm` is 8px (`py-2 pr-2`), `md` is 12px (`py-3 pr-3`), `lg` is 16px (`py-4 pr-4`), `xl` is 20px (`py-5 pr-5`, the padding of the Aurora board). Default: `xl` with `full float` (the board) and `sm` with `float` alone or `layout=\"framed\"`. Only with `float`. There is never space on the left (the menu has its own), and with `full` there is none below `md`."
+      "The space around the floating page: `sm` is 8px (`py-2 pr-2`), `md` is 12px (`py-3 pr-3`), `lg` is 16px (`py-4 pr-4`), `xl` is 20px (`py-5 pr-5`, the padding of the Aurora board). Default `auto`: `xl` with `full float` (the board) and `sm` with `float` alone or `layout=\"framed\"`. Only with `float`. There is never space on the left (the menu has its own), and with `full` there is none below `md`."
 
   attr :float_shadow, :string,
-    default: nil,
+    default: "auto",
+    values: ~w(auto xs sm none),
     doc:
-      "The shadow of the floating page: `xs` (`shadow-xs`, the `0 1px 2px` of the Aurora board), `sm` (`shadow-sm`) or `none`. Default: `xs` with `full float` (the board) and `sm` with `float` alone or `layout=\"framed\"`. Only with `float`."
+      "The shadow of the floating page: `xs` (`shadow-xs`, the `0 1px 2px` of the Aurora board), `sm` (`shadow-sm`) or `none`. Default `auto`: `xs` with `full float` (the board) and `sm` with `float` alone or `layout=\"framed\"`. Only with `float`."
 
   attr :aside_mode, :string,
     default: "overlay",
@@ -1079,12 +1081,12 @@ defmodule LedgerUI.Components.Shell do
     end
   end
 
-  defp float_gap(nil, true), do: "xl"
-  defp float_gap(nil, false), do: "sm"
+  defp float_gap("auto", true), do: "xl"
+  defp float_gap("auto", false), do: "sm"
   defp float_gap(gap, _full), do: gap
 
-  defp float_shadow(nil, true), do: "xs"
-  defp float_shadow(nil, false), do: "sm"
+  defp float_shadow("auto", true), do: "xs"
+  defp float_shadow("auto", false), do: "sm"
   defp float_shadow(shadow, _full), do: shadow
 
   defp wire_dot(on? \\ false),

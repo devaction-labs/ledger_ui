@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.22.0 — 2026-12-07
+
+Colunas de kanban com limite de altura e carga infinita, mais lacunas das telas Financeiro e Inbox do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML atual.
+
+### Novidades
+
+- **`kanban`:** `height="fill"` (o quadro ocupa a altura do contêiner: `h-full min-h-0`, uma linha `minmax(0,1fr)`, colunas limitadas a 100%).
+- **`kanban_column`:** `scroll` (a coluna rola os cartões, com barra fina; cabeçalho, meta e progresso ficam fixos; altura máxima `--lu-kanban-max-h`, padrão `calc(100dvh - 14rem)`, ou o quadro inteiro com `height="fill"`; o espaço de soltar e a rolagem automática do hook seguem funcionando). `more`, `on_more`, `more_target`, `loading`, `more_label`, `loading_label` e `locale`: sentinela no fim da lista com `phx-viewport-bottom` e botão "Carregar mais" (clique e teclado), que não é item do `Sortable`.
+- **`input`:** `size="compact"` (38px, texto de 13px).
+- **`tabs`:** `density="compact"` (abas `line`, `text` e `classic` de 36px, 13px, 16px entre abas), `count_style="plain"` (contagem em texto) e `count_shape="rounded"` (contagem neutra com cantos de 8px).
+- **`button`:** `variant="tint"` (contorno suave: borda de 30%, fundo de 40%, semibold) e `weight="semibold"` (também no `link`).
+- **`dropdown_item`:** `size="lg"` (40px, cantos de 12px). **`dropdown_label`:** `case="normal"` (12,5px semibold, sem caixa alta).
+- **`modal`:** `backdrop_blur="none"` (sem desfoque no `layout="page"`), `title_tag` (elemento do título) e o slot `:desc` (descrição com marcação, p. ex. mono).
+
+### Já existia
+
+`select size="compact"` (38px, nativo e personalizado), `input icon_tone="muted"`, `input size="sm"` (36px), `description_list density="relaxed"`, `timeline layout="inline"`, `drawer radius="lg"` e o spinner automático do `button`.
+
 ## 0.21.0 — 2026-12-07
 
 Variantes visuais do canvas do app DevAction Hub: attrs novos, todos com padrão que mantém o HTML atual (nenhum muda o que já é desenhado).

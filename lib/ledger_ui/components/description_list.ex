@@ -54,6 +54,12 @@ defmodule LedgerUI.Components.DescriptionList do
     values: [nil, "stacked", "inline"],
     doc: "The same as `layout`; it wins when given."
 
+  attr :density, :string,
+    default: "default",
+    values: ~w(default relaxed),
+    doc:
+      "`relaxed`: 12.5px labels, regular-weight values, 4px between label and value and 16px between rows (stacked layout)."
+
   attr :empty, :string, default: "—"
   attr :class, :any, default: nil
   attr :style, :string, default: nil
@@ -86,12 +92,15 @@ defmodule LedgerUI.Components.DescriptionList do
         :classes,
         cx([
           "grid gap-x-6",
-          if(symmetric?, do: "gap-y-0", else: "gap-y-[14px]"),
+          if(symmetric?,
+            do: "gap-y-0",
+            else: if(assigns.density == "relaxed", do: "gap-y-4", else: "gap-y-[14px]")
+          ),
           @cols[assigns.cols] || @cols[2],
           assigns.class
         ])
       )
-      |> assign(:pair, @pair[assigns.layout] || @pair["stacked"])
+      |> assign(:pair, pair_class(assigns.layout, assigns.density))
       |> assign(:symmetric?, symmetric?)
       |> assign(:total, length(assigns.item))
       |> assign(:root_attrs, if(assigns.style, do: %{style: assigns.style}, else: %{}))
@@ -100,8 +109,8 @@ defmodule LedgerUI.Components.DescriptionList do
     assigns =
       settle(assigns, changed0,
         layout: [:variant],
-        classes: [:layout, :divider, :cols, :class],
-        pair: [:layout],
+        classes: [:layout, :divider, :cols, :density, :class],
+        pair: [:layout, :density],
         symmetric?: [:layout, :divider],
         total: [:item],
         root_attrs: [:style]
@@ -114,10 +123,10 @@ defmodule LedgerUI.Components.DescriptionList do
         data-part="description-list-item"
         {wrapper_attrs(item, pair_class(@symmetric?, @pair, @cols, @divider, @total, index))}
       >
-        <dt data-part="description-list-term" class="text-[12px] leading-5 text-muted">
+        <dt data-part="description-list-term" class={term_class(@density)}>
           {item[:label] || item[:title]}
         </dt>
-        <dd data-part="description-list-detail" {dd_attrs(item)}>
+        <dd data-part="description-list-detail" {dd_attrs(item, @density)}>
           {if blank_slot?(item[:inner_block]), do: @empty, else: render_slot(item)}
         </dd>
       </div>
@@ -156,8 +165,24 @@ defmodule LedgerUI.Components.DescriptionList do
     Map.put(attrs, :class, cx([pair, item[:wrapper_class]]))
   end
 
-  defp dd_attrs(item) do
-    cls = cx(["m-0 text-[14px] leading-5 font-medium", item[:mono] && "font-mono", item[:class]])
+  defp pair_class("stacked", "relaxed"), do: "flex flex-col gap-1"
+  defp pair_class(layout, _density), do: @pair[layout] || @pair["stacked"]
+
+  defp term_class("relaxed"), do: "text-[12.5px] leading-5 text-muted"
+  defp term_class(_density), do: "text-[12px] leading-5 text-muted"
+
+  defp dd_weight("relaxed"), do: "font-normal"
+  defp dd_weight(_density), do: "font-medium"
+
+  defp dd_attrs(item, density) do
+    cls =
+      cx([
+        "m-0 text-[14px] leading-5",
+        dd_weight(density),
+        item[:mono] && "font-mono",
+        item[:class]
+      ])
+
     attrs = for {key, v} <- [id: item[:id], style: item[:style]], v, into: %{}, do: {key, v}
     Map.put(attrs, :class, cls)
   end

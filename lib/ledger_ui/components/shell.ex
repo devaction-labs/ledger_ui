@@ -299,6 +299,11 @@ defmodule LedgerUI.Components.Shell do
     values: ~w(sm md),
     doc: "Height of the menu items (the built-in menu): `sm` is 36px, `md` is 38px."
 
+  attr :brand_radius, :string,
+    default: "default",
+    values: ~w(default lg),
+    doc: "The corners of the brand block of the built-in menu: `lg` is 14px."
+
   attr :active_style, :string,
     default: "raised",
     values: ~w(raised flat),
@@ -316,6 +321,18 @@ defmodule LedgerUI.Components.Shell do
     values: ~w(screen parent),
     doc:
       "How `full` takes its height: `screen` is the viewport (`min-h-screen`); `parent` fills what its parent flex column leaves (`min-h-0 flex-1`), for a page with a banner above the shell."
+
+  attr :surface, :string,
+    default: "shell",
+    values: ~w(shell page),
+    doc:
+      "The color behind the menu and around a floating page: `shell` (the tinted `bg-shell`) or `page` (`bg-page`, the same as the page)."
+
+  attr :phone, :string,
+    default: "default",
+    values: ~w(default topbar),
+    doc:
+      "Below `md`: `topbar` stacks the shell in a column and hides the built-in menu, so only the top bar and the page remain (the menu is then the top bar's)."
 
   attr :min_height, :string,
     default: nil,
@@ -549,6 +566,7 @@ defmodule LedgerUI.Components.Shell do
   end
 
   @float_gaps %{"sm" => "py-2 pr-2", "md" => "py-3 pr-3"}
+  @phone_topbar "max-md:flex-col max-md:[&>[data-part=sidebar]]:hidden"
 
   def shell(assigns) do
     changed0 = assigns.__changed__
@@ -575,7 +593,9 @@ defmodule LedgerUI.Components.Shell do
         :classes,
         cx([
           # `overflow-clip`, never `hidden`: the focus a page drawer takes must not scroll the app
-          "group/shell flex overflow-clip bg-shell",
+          "group/shell flex overflow-clip",
+          surface_class(assigns.surface),
+          assigns.phone == "topbar" && @phone_topbar,
           min_height_class(full?, assigns.min_height, assigns.fill),
           assigns.tab_bar != [] && "max-md:pb-16",
           !full? &&
@@ -621,6 +641,8 @@ defmodule LedgerUI.Components.Shell do
           :fill,
           :full,
           :tab_bar,
+          :surface,
+          :phone,
           :float,
           :float_gap,
           :slot?,
@@ -686,6 +708,7 @@ defmodule LedgerUI.Components.Shell do
           variant="sidebar"
           flat={@flat}
           item_size={@item_size}
+          brand_radius={@brand_radius}
           active_style={@active_style}
           collapsed_style={@collapsed_style}
         >
@@ -711,6 +734,9 @@ defmodule LedgerUI.Components.Shell do
     </div>
     """
   end
+
+  defp surface_class("page"), do: "bg-page"
+  defp surface_class(_), do: "bg-shell"
 
   @doc """
   The page of a persistent shell: the panel of `layout="aurora"` without the chrome.
@@ -1060,15 +1086,23 @@ defmodule LedgerUI.Components.Shell do
 
   def tbtn_classes(opts) do
     [
-      if(opts[:size] == :sm,
-        do:
-          String.replace(@tbtn, "size-10 ", "size-8 ")
-          |> String.replace("rounded-lg", "rounded-md"),
-        else: @tbtn
+      tbtn_radius(
+        if(opts[:size] == :sm,
+          do:
+            String.replace(@tbtn, "size-10 ", "size-8 ")
+            |> String.replace("rounded-lg", "rounded-md"),
+          else: @tbtn
+        ),
+        opts[:radius]
       ),
       opts[:dot] && [@tbtn_dot, Map.get(@tbtn_dot_tone, opts[:tone] || "neg", "after:bg-neg")]
     ]
   end
+
+  defp tbtn_radius(classes, :lg),
+    do: String.replace(classes, ~r/rounded-(lg|md)/, "rounded-[12px]")
+
+  defp tbtn_radius(classes, _), do: classes
 
   # Everything under a collapsible menu (`group/side`) reads `data-collapsed`.
   @subnav "group/subnav flex w-[248px] flex-none flex-col gap-0.5 border-l border-line px-2.5 py-3.5"
@@ -1315,13 +1349,15 @@ defmodule LedgerUI.Components.Shell do
 
   @doc false
   # The search field of the top bars: a box whose real `<input>` (or static text) fills it.
-  def search_box_classes(size \\ :header) do
+  def search_box_classes(size \\ :header, icon_tone \\ :ink) do
     [
       "flex min-w-0 items-center gap-2 border border-transparent bg-sunken",
       if(size == :sm, do: "px-2.5", else: "px-3"),
-      "text-ink focus-within:border-focus-ring focus-within:bg-panel focus-within:shadow-focus-field [&>svg]:text-ink",
+      "text-ink focus-within:border-focus-ring focus-within:bg-panel focus-within:shadow-focus-field",
+      if(icon_tone == :muted, do: "[&>svg]:text-muted", else: "[&>svg]:text-ink"),
       case size do
         :header -> "h-10 rounded-[12px]"
+        :tall -> "h-[38px] rounded-md"
         :sm -> "h-8 rounded-[8px]"
         _ -> "h-9 rounded-md"
       end
@@ -2619,9 +2655,37 @@ defmodule LedgerUI.Components.Shell do
     """
   end
 
+  defp tab_bar_class("lg"),
+    do: "flex border-t border-line bg-panel/90 px-2 pb-5 backdrop-blur"
+
+  defp tab_bar_class(_),
+    do: "flex items-center justify-around gap-1 border-t border-line bg-panel px-2 py-1.5"
+
+  defp tab_link_class("lg"),
+    do: "flex flex-1 flex-col items-center gap-1 py-2 text-[11px] no-underline"
+
+  defp tab_link_class(_),
+    do: "flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] no-underline"
+
+  defp tab_on_class(true, "ink"), do: "text-ink font-semibold"
+  defp tab_on_class(true, _), do: "text-accent-content"
+  defp tab_on_class(_, _), do: "text-muted"
+
   attr :label, :string, default: nil
   attr :current, :string, default: nil
   attr :variant, :string, default: "default", values: ~w(default canvas)
+
+  attr :active_style, :string,
+    default: "accent",
+    values: ~w(accent ink),
+    doc: "The current tab: in the `accent` color, or in `ink` and semibold."
+
+  attr :size, :string,
+    default: "md",
+    values: ~w(md lg),
+    doc:
+      "`lg`: the bar of the phone boards, with the home-indicator room under it (`pb-5`), a translucent blurred panel and 8px of padding around each tab."
+
   attr :match, :string, default: "exact", values: ~w(exact prefix)
 
   attr :active_link, :boolean,
@@ -2686,7 +2750,7 @@ defmodule LedgerUI.Components.Shell do
       aria-label={@label}
       class={
         cx([
-          "flex items-center justify-around gap-1 border-t border-line bg-panel px-2 py-1.5",
+          tab_bar_class(@size),
           @class
         ])
       }
@@ -2702,8 +2766,8 @@ defmodule LedgerUI.Components.Shell do
         data-lu-match={t[:match_path]}
         class={
           cx([
-            "flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] no-underline",
-            if(t.on, do: "text-accent-content", else: "text-muted"),
+            tab_link_class(@size),
+            tab_on_class(t.on, @active_style),
             t[:class]
           ])
         }

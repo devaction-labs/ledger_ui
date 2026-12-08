@@ -33,7 +33,8 @@ defmodule LedgerUI.Components.OtpInput do
   @sizes %{
     "sm" => "h-11 w-[38px] rounded-md text-lg",
     "md" => "h-[54px] w-[46px] rounded-md text-[22px]",
-    "lg" => "h-[62px] w-[54px] rounded-[14px] text-[26px]"
+    "lg" => "h-[62px] w-[54px] rounded-[14px] text-[26px]",
+    "fill" => "h-14 min-w-0 flex-1 rounded-[12px] font-display text-2xl"
   }
 
   @box "relative grid place-items-center border font-semibold not-italic tabular-nums data-on:shadow-focus-field data-on:after:absolute data-on:after:h-6 data-on:after:w-[1.5px] data-on:after:animate-[lu-caret_1s_steps(1)_infinite] data-on:after:bg-ink data-on:after:content-['']"
@@ -68,7 +69,13 @@ defmodule LedgerUI.Components.OtpInput do
   attr :state, :string, default: nil, values: [nil, "", "success", "error"]
   attr :length, :integer, default: 6
   attr :mode, :string, default: "numeric", values: ~w(numeric alphanumeric)
-  attr :size, :string, default: nil, values: [nil, "sm", "md", "lg"]
+
+  attr :size, :string,
+    default: nil,
+    values: [nil, "sm", "md", "lg", "fill"],
+    doc:
+      "A box is 38x44 (`sm`), 46x54 (`md`, default) or 54x62 (`lg`). `fill`: the boxes share the width of the row (56px tall, 12px corners, 24px display font)."
+
   attr :mask, :boolean, default: false
   attr :disabled, :boolean, default: false
   attr :autofocus, :boolean, default: false
@@ -140,7 +147,11 @@ defmodule LedgerUI.Components.OtpInput do
       |> assign(:boxes, boxes)
       |> assign(:label_id, assigns.label && id <> "-label")
       |> assign(:group_label, if(assigns.label, do: nil, else: assigns.aria_label))
-      |> assign(:row_class, ["flex items-center gap-2", assigns.class])
+      |> assign(:row_class, [
+        "flex items-center gap-2",
+        assigns.size == "fill" && "w-full",
+        assigns.class
+      ])
       |> assign(
         :box_class,
         box_class(
@@ -163,7 +174,7 @@ defmodule LedgerUI.Components.OtpInput do
         boxes: [:value, :field, :loop, :length, :autofocus, :separator, :digit_label],
         label_id: [:label, :id, :name, :field],
         group_label: [:label, :aria_label],
-        row_class: [:class],
+        row_class: [:size, :class],
         box_class: [:size, :errors, :state, :disabled],
         invalid: [:errors, :state],
         on_event: [:on_complete],

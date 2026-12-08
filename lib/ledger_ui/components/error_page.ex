@@ -138,6 +138,11 @@ defmodule LedgerUI.Components.ErrorPage do
     values: ~w(none dot slash pipe),
     doc: "A mark between the links of the `:footer` slot."
 
+  attr :footer_leading, :string,
+    default: "tight",
+    values: ~w(tight relaxed),
+    doc: "Line height of the `split` footer: `tight` (`text-xs`, 16px) or `relaxed` (20px)."
+
   attr :timestamp, :string, default: nil
   attr :id, :string, default: "error-page"
   attr :class, :any, default: nil
@@ -378,7 +383,8 @@ defmodule LedgerUI.Components.ErrorPage do
         class={[
           @row,
           "justify-between gap-4 border-t border-line text-muted max-md:px-4",
-          (@split? && "px-10 py-4 font-mono text-xs") || [@small, "px-8 py-4"]
+          (@split? && ["px-10 py-4 font-mono text-xs", @footer_leading == "relaxed" && "leading-5"]) ||
+            [@small, "px-8 py-4"]
         ]}
       >
         <span data-part="error-request" class={[@row, (@split? && "gap-4") || "gap-2"]}>

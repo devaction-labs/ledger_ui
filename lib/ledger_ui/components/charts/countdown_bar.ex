@@ -60,7 +60,7 @@ defmodule LedgerUI.Components.CountdownBar do
 
     ~H"""
     <div id={@id} data-part="countdown-bar" role="img" aria-label={@aria} class={@track_class} {@rest}>
-      <i data-part="countdown-fill" class={@fill_class} style={@width}></i>
+      <i data-part="bar-fill" class={@fill_class} style={@width}></i>
     </div>
     """
   end

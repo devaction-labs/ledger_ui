@@ -199,6 +199,10 @@ Rules for who implements a component:
 `.lu-enter` is the one component class of the generated CSS (an explicit exception to "no `lu-*` classes"; it needs `@starting-style`,
 which has no place in a class list shared by old and new rows). Put it on the row of a `phx-update="stream"` container: a row the stream
 inserts rises 6px and fades in (180ms); a row updated in place does not animate.
+The same exception covers three state classes of the entrance of cards (`data-lu-enter`, hook `LedgerUI.Enter`, block "Fase Movimento" of the
+generated CSS): `is-ready` (the card is on screen: groups, bars, lines and rays play), `lu-after-count` (the `count_up` finished: the status
+seal appears) and `lu-changed` (+ `data-lu-changed="pos|neg"`: the value changed, a 1.2s outline). They go through `keep.js` (sticky), and what
+is hidden before the entrance exists only with JS and without `prefers-reduced-motion`; `data-animated` ends it (a patch does not repeat it).
 
 ## Client hooks
 

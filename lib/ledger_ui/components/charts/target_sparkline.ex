@@ -120,6 +120,7 @@ defmodule LedgerUI.Components.TargetSparkline do
           data-part="target-sparkline-line"
           class="stroke-current"
           d={@geo.line}
+          pathLength="1"
           fill="none"
           stroke-width="1.8"
           stroke-linejoin="round"

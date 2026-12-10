@@ -19,7 +19,7 @@ defmodule LedgerUI.Components.SegmentBarTest do
     }
 
     html = r(~H|<.segment_bar segments={@segs} />|)
-    assert length(Regex.scan(~r/data-part="segment"/, html)) == 2
+    assert length(Regex.scan(~r/data-part="bar-fill"/, html)) == 2
     assert html =~ "flex:3"
     assert html =~ "flex:1"
     assert html =~ "bg-series-4"

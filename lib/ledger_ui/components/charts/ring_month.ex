@@ -160,6 +160,14 @@ defmodule LedgerUI.Components.RingMonth do
     doc: "The summary in the centre (the slot is read once; its attrs are the texts)." do
     attr :label, :string, doc: "Small text above the value."
     attr :value, :string, doc: "The big figure. Default: the total, formatted."
+
+    attr :count, :any,
+      doc:
+        "A number: the figure counts up to it (a `count_up`, id `<id>-count`) instead of `value`; the HTML already has the final text."
+
+    attr :decimals, :integer, doc: "With `count`: digits after the separator (default 0)."
+    attr :prefix, :string, doc: "With `count`: written before the number."
+    attr :suffix, :string, doc: "With `count`: written after the number."
     attr :sub, :string, doc: "Text under the value. Default: the % of the target."
     attr :seal, :string, doc: "Text of the seal. Default: from the pace and the target."
     attr :seal_tone, :string, doc: "`pos`, `warn`, `neg` or `neutral`."
@@ -258,6 +266,7 @@ defmodule LedgerUI.Components.RingMonth do
           data-part="ring-month-trail"
           class="stroke-line"
           d={@trail}
+          pathLength="1"
           fill="none"
           stroke-width="2.5"
           stroke-linecap="round"
@@ -316,7 +325,7 @@ defmodule LedgerUI.Components.RingMonth do
   # `phx-no-format`: the markup is written on one line per group, so the HTML has no indentation (a ring is 30+ groups)
   defp ring_day(assigns) do
     ~H"""
-    <g data-tgt="day" data-day={@d.day} phx-no-format><g transform={"rotate(#{@d.rot} 160 160)"}><path :for={s <- @d.segs} data-n={s.n} d={s.d} /><use :if={@d.panel} data-h href={"##{@id}-h"} /></g><foreignObject :if={@d.panel} x="84" y="108" width="152" height="104"><.ring_panel p={@d.panel} part="d" /></foreignObject></g>
+    <g data-tgt="day" data-day={@d.day} style={@d.style} phx-no-format><g transform={"rotate(#{@d.rot} 160 160)"}><path :for={s <- @d.segs} data-n={s.n} d={s.d} /><use :if={@d.panel} data-h href={"##{@id}-h"} /></g><foreignObject :if={@d.panel} x="84" y="108" width="152" height="104"><.ring_panel p={@d.panel} part="d" /></foreignObject></g>
     """
   end
 
@@ -324,7 +333,7 @@ defmodule LedgerUI.Components.RingMonth do
 
   defp ring_series(assigns) do
     ~H"""
-    <g data-tgt="series" data-n={@a.s} data-id={@a.id} phx-no-format><path d={@a.d} /><path data-h d={@a.d} /><foreignObject x="84" y="108" width="152" height="104"><.ring_panel p={@a.panel} part="a" /></foreignObject></g>
+    <g data-tgt="series" data-n={@a.s} data-id={@a.id} phx-no-format><path d={@a.d} pathLength="1" /><path data-h d={@a.d} /><foreignObject x="84" y="108" width="152" height="104"><.ring_panel p={@a.panel} part="a" /></foreignObject></g>
     """
   end
 
@@ -334,7 +343,7 @@ defmodule LedgerUI.Components.RingMonth do
   # label, value, sub (may be empty), seal (`data-t` = tone)
   defp ring_panel(assigns) do
     ~H"""
-    <div data-p={@part} phx-no-format><span>{@p.label}</span><b>{@p.value}</b><span>{@p.sub}</span><span :if={@p.seal} data-t={@p.seal.tone}>{@p.seal.text}</span></div>
+    <div data-p={@part} phx-no-format><span>{@p.label}</span><b>{if !@p[:count], do: @p.value}<LedgerUI.Components.CountUp.count_up :if={@p[:count]} id={@p.count.id} value={@p.count.value} decimals={@p.count.decimals} prefix={@p.count.prefix} suffix={@p.count.suffix} locale={@p.count.locale} /></b><span>{@p.sub}</span><span :if={@p.seal} data-t={@p.seal.tone}>{@p.seal.text}</span></div>
     """
   end
 
@@ -522,7 +531,7 @@ defmodule LedgerUI.Components.RingMonth do
             {[], nil}
         end
 
-      %{day: d, rot: f(deg), segs: segs, panel: panel}
+      %{day: d, rot: f(deg), segs: segs, panel: panel, style: "--d: #{d - 1}"}
     end
   end
 
@@ -702,15 +711,43 @@ defmodule LedgerUI.Components.RingMonth do
         true -> {nil, nil}
       end
 
+    count = count_of(a, center)
+
     panel = %{
       label: center[:label] || "",
-      value: center[:value] || fmt.(total),
+      value: (count && count.text) || center[:value] || fmt.(total),
       sub: sub,
       seal: text && %{text: text, tone: tone}
     }
 
+    panel = if count, do: Map.put(panel, :count, count), else: panel
+
     {panel, text}
   end
+
+  # `<:center count={n}>`: the figure counts up (a `count_up`); its text is the final one
+  defp count_of(a, %{count: n} = center) when is_number(n) do
+    decimals = center[:decimals] || 0
+
+    %{
+      id: a.id <> "-count",
+      value: n,
+      decimals: decimals,
+      prefix: center[:prefix],
+      suffix: center[:suffix],
+      locale: a.locale,
+      text:
+        LedgerUI.Components.CountUp.text(
+          n,
+          decimals,
+          a.locale,
+          center[:prefix],
+          center[:suffix]
+        )
+    }
+  end
+
+  defp count_of(_a, _center), do: nil
 
   defp status(a, total, today) do
     cond do

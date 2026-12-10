@@ -57,7 +57,7 @@ defmodule LedgerUI.Components.KpiCard do
   use LedgerUI.Component
 
   alias LedgerUI.Components.Badge
-  alias LedgerUI.Components.OpsFormat
+  alias LedgerUI.Components.OpsFormat, as: F
   alias LedgerUI.Components.Sparkline
 
   @colors ~w(neutral primary secondary info success warning error)
@@ -255,8 +255,18 @@ defmodule LedgerUI.Components.KpiCard do
       "`aria-label` of the round arrow button (28px) at the footer's right; no button without it."
 
   attr :on_open, :any, default: nil, doc: "Event name or `%JS{}` of the round button."
+
+  attr :enter, :integer,
+    default: nil,
+    doc:
+      "The position of the card in its group: the card enters with a stagger (`data-lu-enter`, `style=\"--i: N\"`, the `LedgerUI.Enter` hook). Needs an `id`. `nil`: no entry motion."
+
   attr :class, :any, default: nil
   attr :rest, :global
+
+  slot :figure,
+    doc:
+      "(`:value` would clash with the `value` attr.) In place of the figure (a `<.count_up>`); `prefix`, `unit`, `suffix` and the `:status` stay around it."
 
   slot :icon, doc: "An icon shown in a tinted chip before the label."
 
@@ -388,6 +398,7 @@ defmodule LedgerUI.Components.KpiCard do
       |> assign(:live_class, @live)
       |> assign(:live_dot, @live_dot)
       |> assign(:go, cx([@go, @go_tone[ui]]))
+      |> assign(:root_rest, F.enter_rest(assigns.rest, assigns.enter, assigns.id, "kpi_card"))
 
     # A new value, label or slot must not send the classes again.
     assigns =
@@ -421,11 +432,12 @@ defmodule LedgerUI.Components.KpiCard do
         count_class: [],
         live_class: [],
         live_dot: [],
-        go: [:tone]
+        go: [:tone],
+        root_rest: [:rest, :enter, :id]
       )
 
     ~H"""
-    <section id={@id} data-part="kpi-card" class={@classes} {@rest}>
+    <section id={@id} data-part="kpi-card" class={@classes} {@root_rest}>
       <div data-part="kpi-body" class={@body}>
         <Sparkline.sparkline
           :if={@spark?}
@@ -466,6 +478,7 @@ defmodule LedgerUI.Components.KpiCard do
               status={@status}
               v_class={@v_class}
               value={@value}
+              figure={@figure}
               value_id={@value_id}
             />
           </div>
@@ -496,6 +509,7 @@ defmodule LedgerUI.Components.KpiCard do
             status={@status}
             v_class={@v_class}
             value={@value}
+            figure={@figure}
             value_id={@value_id}
           />
         <% end %>
@@ -545,6 +559,7 @@ defmodule LedgerUI.Components.KpiCard do
             status={@status}
             v_class={@v_class}
             value={@value}
+            figure={@figure}
             value_id={@value_id}
           />
           <div
@@ -626,22 +641,23 @@ defmodule LedgerUI.Components.KpiCard do
     <span data-part="kpi-value" id={if !@badge?, do: @value_id} class={@v_class}>
       <%= if @badge? do %>
         <sup data-part="kpi-prefix" class={@affix}>{@prefix}</sup><b
-          :if={@count}
+          :if={@count && @figure == []}
           data-part="kpi-count"
           class={cx(["font-semibold", @count_class, @tone_class])}
           style={"--to:#{@count}"}
         ></b><b
-          :if={!@count}
+          :if={!@count && @figure == []}
           data-part="kpi-number"
           id={@value_id}
           class={cx(["font-semibold", @tone_class])}
-        >{@value}</b><span
+        >{@value}</b>{render_slot(@figure)}<span
           data-part="kpi-unit"
           class={@affix}
         >{@unit}</span><span :if={@arrow} data-part="kpi-arrow" class={[@arr_class, "text-[18px]"]}>{@glyph}</span>
       <% else %>
         <sup :if={@prefix} data-part="kpi-prefix" class={@affix}>{@prefix}</sup><.number
           value={@value}
+          figure={@figure}
           tone_class={@tone_class}
         /><span
           :if={@unit}
@@ -666,6 +682,11 @@ defmodule LedgerUI.Components.KpiCard do
   end
 
   # The figure of the canvas card; bare text unless a tone asks for a span.
+  defp number(%{figure: [_ | _]} = assigns) do
+    ~H|<span :if={@tone_class} data-part="kpi-number" class={@tone_class}>{render_slot(@figure)}</span>{if !@tone_class,
+  do: render_slot(@figure)}|
+  end
+
   defp number(assigns) do
     ~H|<span :if={@tone_class} data-part="kpi-number" class={@tone_class}>{@value}</span>{if !@tone_class,
   do: @value}|
@@ -675,14 +696,13 @@ defmodule LedgerUI.Components.KpiCard do
     legend
     |> Enum.with_index()
     |> Enum.map(fn {l, i} ->
-      tone = OpsFormat.tone(l[:tone])
+      tone = F.tone(l[:tone])
 
       %{
         key: i,
         tone: tone,
         label: l.label,
-        mark:
-          cx([@legend_shape[l[:shape] || "tick"] || @legend_shape["tick"], OpsFormat.bg(tone)])
+        mark: cx([@legend_shape[l[:shape] || "tick"] || @legend_shape["tick"], F.bg(tone)])
       }
     end)
   end

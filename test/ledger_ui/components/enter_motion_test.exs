@@ -171,6 +171,48 @@ defmodule LedgerUI.Components.EnterMotionTest do
     end
   end
 
+  describe "ring_month enter" do
+    test "nil is the HTML of today (interactive and compact)" do
+      assigns = %{none: nil}
+      a = r(~H|<.ring_month id="rg" days={30} today={10} />|)
+      b = r(~H|<.ring_month id="rg" days={30} today={10} enter={@none} />|)
+      assert n(a) == n(b)
+      refute a =~ "data-lu-enter"
+      assert a =~ ~s(phx-hook="LedgerUI.RingMonth")
+      c = r(~H|<.ring_month id="rg" days={30} today={10} progress_only />|)
+      d = r(~H|<.ring_month id="rg" days={30} today={10} progress_only enter={@none} />|)
+      assert n(c) == n(d)
+      refute c =~ "phx-hook"
+    end
+
+    test "the interactive ring keeps its hook (which runs the entry)" do
+      assigns = %{}
+      html = r(~H|<.ring_month id="rg" days={30} today={10} enter={2} style="color:red" />|)
+      assert html =~ ~r/<div[^>]*\sdata-lu-enter[\s>]/
+      assert html =~ ~s(style="--i: 2; width:320px; color:red")
+      assert length(Regex.scan(~r/ style=/, String.split(html, ">") |> hd())) == 1
+      assert html =~ ~s(phx-hook="LedgerUI.RingMonth")
+      refute html =~ "LedgerUI.Enter"
+      assert length(Regex.scan(~r/phx-hook=/, html)) == 1
+    end
+
+    test "the compact ring (progress_only) gets the Enter hook" do
+      assigns = %{}
+      html = r(~H|<.ring_month id="rg" days={30} today={10} progress_only enter={0} />|)
+      assert html =~ ~r/<div[^>]*\sdata-lu-enter[\s>]/
+      assert html =~ ~s(style="--i: 0; width:320px")
+      assert html =~ ~s(phx-hook="LedgerUI.Enter")
+    end
+
+    test "without an id it raises" do
+      assigns = %{}
+
+      assert_raise ArgumentError, ~r/ring_month: `enter` needs an `id`/, fn ->
+        r(~H|<.ring_month id="" days={30} today={10} enter={1} />|)
+      end
+    end
+  end
+
   describe "charts" do
     test "tick_strip: --n is the index of each tick" do
       assigns = %{}

@@ -38,6 +38,7 @@ defmodule LedgerUI.Components.RingMonth do
   """
   use LedgerUI.Component
 
+  alias LedgerUI.Components.OpsFormat, as: F
   alias LedgerUI.Components.Chart
   alias LedgerUI.I18n
 
@@ -148,6 +149,11 @@ defmodule LedgerUI.Components.RingMonth do
     doc:
       "Overrides of the texts by key (`:day`, `:total`, `:last_month`, `:below_pace`, `:on_pace`, `:goal_met`, `:counting`, `:forecast`, `:last_same_day`, `:all_received`, `:led`, `:of_received`, `:in_transit`, `:day_n`)."
 
+  attr :enter, :integer,
+    default: nil,
+    doc:
+      "The position of the ring in its group: it enters with a stagger (`data-lu-enter`, `style=\"--i: N\"`; the rays and the arcs draw in). Needs an `id`. The interactive ring keeps its `LedgerUI.RingMonth` hook, which runs the entry too; with `progress_only` the hook is `LedgerUI.Enter`. `nil`: no entry motion."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -192,7 +198,12 @@ defmodule LedgerUI.Components.RingMonth do
       |> assign(:hit_w, g.hit_w)
 
     assigns =
+      assigns
+      |> assign(:root_rest, root_rest(assigns))
+
+    assigns =
       settle(assigns, changed0,
+        root_rest: [:rest, :enter, :id, :progress_only, :size],
         days_geo: [
           :days,
           :today,
@@ -245,9 +256,7 @@ defmodule LedgerUI.Components.RingMonth do
       id={@id}
       data-part="ring-month"
       class={[root_cls(), @class]}
-      style={box_style(@size)}
-      phx-hook={hook(@progress_only)}
-      {@rest}
+      {@root_rest}
     >
       <svg
         data-part="ring-month-svg"
@@ -347,8 +356,20 @@ defmodule LedgerUI.Components.RingMonth do
     """
   end
 
-  defp hook(true), do: nil
-  defp hook(false), do: "LedgerUI.RingMonth"
+  # The root attributes in `rest`: ONE `style` (the size, then the caller's), and the hook. The interactive ring has its own
+  # hook (which also runs the entry); the compact one has none unless it enters (`LedgerUI.Enter`).
+  defp root_rest(%{enter: enter, id: id, progress_only: po, rest: rest, size: size}) do
+    style = Enum.join(Enum.reject([box_style(size), rest[:style]], &(&1 in [nil, ""])), "; ")
+    rest = Map.put(rest, :style, style)
+    hook = if po, do: "LedgerUI.Enter", else: "LedgerUI.RingMonth"
+
+    cond do
+      enter != nil -> F.enter_rest(rest, enter, id, "ring_month", hook)
+      po -> rest
+      true -> Map.put(rest, :"phx-hook", hook)
+    end
+  end
+
   defp box_style(size), do: "width:#{size}px"
 
   # -- the geometry ------------------------------------------------------------------------------

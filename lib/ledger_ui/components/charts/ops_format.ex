@@ -170,10 +170,13 @@ defmodule LedgerUI.Components.OpsFormat do
   @doc """
   The `{@rest}` of a card with `enter={n}`: `data-lu-enter`, `phx-hook="LedgerUI.Enter"` and
   `style="--i: n"` (before the style of the caller, if any). `nil` leaves `rest` alone. The hook needs an `id`.
+  A component with a hook of its own passes it as `hook` (it runs the entry itself, see `ring_month.js`).
   """
-  def enter_rest(rest, nil, _id, _component), do: rest
+  def enter_rest(rest, enter, id, component, hook \\ "LedgerUI.Enter")
 
-  def enter_rest(rest, enter, id, component) when is_integer(enter) do
+  def enter_rest(rest, nil, _id, _component, _hook), do: rest
+
+  def enter_rest(rest, enter, id, component, hook) when is_integer(enter) do
     if id in [nil, ""],
       do:
         raise(
@@ -189,7 +192,7 @@ defmodule LedgerUI.Components.OpsFormat do
 
     rest
     |> Map.put(:"data-lu-enter", true)
-    |> Map.put(:"phx-hook", "LedgerUI.Enter")
+    |> Map.put(:"phx-hook", hook)
     |> Map.put(:style, style)
   end
 

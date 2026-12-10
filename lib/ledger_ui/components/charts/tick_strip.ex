@@ -82,6 +82,7 @@ defmodule LedgerUI.Components.TickStrip do
         :key={m.i}
         data-part="tick"
         data-tone={m.tone}
+        style={m.style}
         class={m.class}
         x1={m.x}
         x2={m.x}
@@ -107,6 +108,7 @@ defmodule LedgerUI.Components.TickStrip do
 
       %{
         i: i,
+        style: "--n: #{i}",
         x: F.num(x(i, n)),
         tone: tone,
         class: F.stroke(tone),

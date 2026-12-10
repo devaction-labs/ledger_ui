@@ -7,11 +7,19 @@
 //   * the rows of a `breakdown_list` linked with `ring={id}` (`[data-lu-ring="<id>"] [data-lu-series]`):
 //     pointer or focus on a row lights the series with that id (`data-id`), and the row gets `data-active`.
 // The root gets `data-active-day` / `data-active-series` while something is active. Everything is removed in `destroyed()`.
+// With `data-lu-enter` (the `enter` attr) the root is also a card that enters: the entry logic of LedgerUI.Enter runs on a
+// sub-instance (its own state, so it does not clash with the fields and methods of this hook).
+import Enter from "./enter.js"
+
 const DAY = '[data-tgt="day"]'
 const SER = '[data-tgt="series"]'
 
 export default {
   mounted() {
+    if (this.el.hasAttribute("data-lu-enter")) {
+      this.enter = Object.assign(Object.create(Enter), {el: this.el, js: () => (typeof this.js === "function" ? this.js() : null)})
+      this.enter.mounted()
+    }
     this.rows = []
     this.onKey = (e) => this.key(e)
     this.onFocusIn = (e) => {
@@ -30,6 +38,8 @@ export default {
   },
   updated() { this.bind() },
   destroyed() {
+    if (this.enter) this.enter.destroyed()
+    this.enter = null
     this.el.removeEventListener("keydown", this.onKey)
     this.el.removeEventListener("focusin", this.onFocusIn)
     this.el.removeEventListener("focusout", this.onFocusOut)

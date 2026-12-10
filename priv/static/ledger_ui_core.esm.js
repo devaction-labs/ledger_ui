@@ -15,7 +15,9 @@ import HookClipboard from "./ledger_ui/hooks/clipboard.js"
 import HookClock from "./ledger_ui/hooks/clock.js"
 import HookCollapse from "./ledger_ui/hooks/collapse.js"
 import HookContextMenu from "./ledger_ui/hooks/context_menu.js"
+import HookCountUp from "./ledger_ui/hooks/count_up.js"
 import HookDropdown from "./ledger_ui/hooks/dropdown.js"
+import HookEnter from "./ledger_ui/hooks/enter.js"
 import HookFab from "./ledger_ui/hooks/fab.js"
 import HookFabDial from "./ledger_ui/hooks/fab_dial.js"
 import HookFilterMenu from "./ledger_ui/hooks/filter_menu.js"
@@ -74,7 +76,9 @@ export const Hooks = {
   "LedgerUI.Clock": HookClock,
   "LedgerUI.Collapse": HookCollapse,
   "LedgerUI.ContextMenu": HookContextMenu,
+  "LedgerUI.CountUp": HookCountUp,
   "LedgerUI.Dropdown": HookDropdown,
+  "LedgerUI.Enter": HookEnter,
   "LedgerUI.Fab": HookFab,
   "LedgerUI.FabDial": HookFabDial,
   "LedgerUI.FilterMenu": HookFilterMenu,

@@ -50,9 +50,13 @@ defmodule LedgerUI.ThemeCssTest do
     assert block =~
              ~r/@media \(prefers-reduced-motion: reduce\) \{\s*\.lu-enter \{ transition: none; \}/
 
-    # the one component class of the theme: the rest of the SPA phase is utilities in the components
-    classes = Regex.scan(~r/(?<![\w-])\.(lu-[a-z0-9-]+)\s*[{,]/, @css) |> Enum.map(&List.last/1)
-    assert Enum.uniq(classes) == ["lu-enter"]
+    # the component classes of the theme, the documented exception (CONVENTIONS.md): `.lu-enter` and the state
+    # classes of the entry of cards (Fase Movimento, set by the hooks); the rest of the SPA phase is utilities
+    classes =
+      Regex.scan(~r/(?<![\w-])\.((?:lu-|is-)[a-z0-9-]+)/, @css) |> Enum.map(&List.last/1)
+
+    assert classes |> Enum.uniq() |> Enum.sort() ==
+             ["is-ready", "lu-after-count", "lu-changed", "lu-enter"]
   end
 
   # -- contrast of the text tokens (#117): WCAG 1.4.3, 4.5:1 -----------------------------------

@@ -1376,6 +1376,16 @@ A thin bar split into segments as wide as their share, tinted by tone.
 <.segment_bar segments={[%{value: 3, tone: "neg", label: "sem estoque"}, %{value: 3, tone: "warn", label: "em encomenda"}]} />
 ```
 
+#### CountUp
+
+A figure that counts up to its value when the card around it enters (see `enter` of `kpi_card` and `breakdown_list`).
+
+`<.count_up>`
+
+```heex
+<.count_up id="id" value={@value} />
+```
+
 #### CountdownBar
 
 A thin bar with the fraction that is left (`0` to `1`) of a span of time or a stock.

@@ -61,7 +61,7 @@ defmodule LedgerUI.Components.SegmentBar do
       <i
         :for={s <- @segs}
         :key={s.i}
-        data-part="segment"
+        data-part="bar-fill"
         data-tone={s.tone}
         class={[@seg_class, s.bg]}
         style={s.style}

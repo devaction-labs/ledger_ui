@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.27.0 — 2026-12-10
 
 Fase Movimento: os cards e gráficos de operação ganham a animação de entrada (escalonada, uma vez só) e o número que conta até o valor. Tudo é opt-in: sem `enter` o HTML não muda, e sem JS ou com `prefers-reduced-motion` o card aparece pronto no primeiro paint.
 

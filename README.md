@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.26.1"}]
+  [{:ledger_ui, "~> 0.27.0"}]
 end
 ```
 

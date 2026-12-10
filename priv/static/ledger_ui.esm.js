@@ -24,10 +24,12 @@ import HookCodeBlock from "./ledger_ui/hooks/code_block.js"
 import HookCollapse from "./ledger_ui/hooks/collapse.js"
 import HookColorPicker from "./ledger_ui/hooks/color_picker.js"
 import HookContextMenu from "./ledger_ui/hooks/context_menu.js"
+import HookCountUp from "./ledger_ui/hooks/count_up.js"
 import HookDatePicker from "./ledger_ui/hooks/date_picker.js"
 import HookDatetimePicker from "./ledger_ui/hooks/datetime_picker.js"
 import HookDonutChart from "./ledger_ui/hooks/donut_chart.js"
 import HookDropdown from "./ledger_ui/hooks/dropdown.js"
+import HookEnter from "./ledger_ui/hooks/enter.js"
 import HookFab from "./ledger_ui/hooks/fab.js"
 import HookFabDial from "./ledger_ui/hooks/fab_dial.js"
 import HookFilterMenu from "./ledger_ui/hooks/filter_menu.js"
@@ -99,10 +101,12 @@ export const Hooks = {
   "LedgerUI.Collapse": HookCollapse,
   "LedgerUI.ColorPicker": HookColorPicker,
   "LedgerUI.ContextMenu": HookContextMenu,
+  "LedgerUI.CountUp": HookCountUp,
   "LedgerUI.DatePicker": HookDatePicker,
   "LedgerUI.DatetimePicker": HookDatetimePicker,
   "LedgerUI.DonutChart": HookDonutChart,
   "LedgerUI.Dropdown": HookDropdown,
+  "LedgerUI.Enter": HookEnter,
   "LedgerUI.Fab": HookFab,
   "LedgerUI.FabDial": HookFabDial,
   "LedgerUI.FilterMenu": HookFilterMenu,

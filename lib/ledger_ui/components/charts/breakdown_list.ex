@@ -70,6 +70,12 @@ defmodule LedgerUI.Components.BreakdownList do
 
   attr :delta_label, :string, default: nil, doc: "Header at the right (`vs mês passado`)."
   attr :format, :any, default: nil, doc: "`fn number -> text` for the values."
+
+  attr :enter, :integer,
+    default: nil,
+    doc:
+      "The position of the list in its group: it enters with a stagger (`data-lu-enter`, `style=\"--i: N\"`, the `LedgerUI.Enter` hook). Needs an `id`. `nil`: no entry motion."
+
   attr :class, :any, default: nil
 
   attr :locale, :string,
@@ -92,6 +98,10 @@ defmodule LedgerUI.Components.BreakdownList do
       |> assign(:link_class, @link)
       |> assign(:frame_class, @frame)
       |> assign(:delta_class, @delta)
+      |> assign(
+        :root_rest,
+        F.enter_rest(assigns.rest, assigns.enter, assigns.id, "breakdown_list")
+      )
 
     assigns =
       settle(assigns, changed0,
@@ -101,11 +111,12 @@ defmodule LedgerUI.Components.BreakdownList do
         row_class: [],
         link_class: [],
         frame_class: [],
-        delta_class: []
+        delta_class: [],
+        root_rest: [:rest, :enter, :id]
       )
 
     ~H"""
-    <div id={@id} data-part="breakdown-list" data-lu-ring={@ring} class={@class} {@rest}>
+    <div id={@id} data-part="breakdown-list" data-lu-ring={@ring} class={@class} {@root_rest}>
       <div
         :if={@head?}
         data-part="breakdown-head"

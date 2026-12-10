@@ -134,3 +134,28 @@ test("destroyed() removes the listeners and the state", {skip}, () => {
   fire(d1, "focusin")
   assert.equal(el.querySelector("[data-active]"), null)
 })
+
+test("with data-lu-enter the ring also runs the entrance (LedgerUI.Enter logic) and keeps the interaction", {skip}, () => {
+  window.matchMedia = () => ({matches: true}) // reduced motion: the end state at once
+  window.IntersectionObserver = undefined
+  document.body.innerHTML = `<div id="re" data-lu-enter style="--i: 2"><svg>${day(1)}${day(2)}${series("direct", 1)}</svg></div>`
+  const el = document.getElementById("re")
+  const events = []
+  el.addEventListener("lu:enter", (e) => events.push(e.detail))
+  const h = Object.assign(Object.create(hook), {el})
+  h.mounted()
+  assert.equal(el.classList.contains("is-ready"), true)
+  assert.equal(el.hasAttribute("data-animated"), true)
+  assert.deepEqual(events, [{replay: true}])
+  // the interaction is still there: roving tabindex over the days
+  assert.equal(el.querySelector('[data-day="1"]').getAttribute("tabindex"), "0")
+  assert.equal(typeof h.key, "function")
+  h.destroyed()
+  assert.equal(h.enter, null)
+})
+
+test("without data-lu-enter the ring does not touch the entrance", {skip}, () => {
+  const {h} = mount()
+  assert.equal(h.enter, undefined)
+  h.destroyed()
+})

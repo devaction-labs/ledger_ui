@@ -35,6 +35,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.ConnectionBanner,
     LedgerUI.Components.Container,
     LedgerUI.Components.ContextMenu,
+    LedgerUI.Components.CountUp,
     LedgerUI.Components.CountdownBar,
     LedgerUI.Components.Cover,
     LedgerUI.Components.DataTable,

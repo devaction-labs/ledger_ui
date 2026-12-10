@@ -210,6 +210,46 @@
   }
 }
 
+/* Fase Movimento: entrada de cards e gráficos. O card leva `data-lu-enter` + `--i` (índice) + o hook LedgerUI.Enter, que liga
+   `is-ready` ao entrar na tela e `data-animated` ao terminar. Cada grupo sobe 8px e aparece; barras crescem, linhas se desenham,
+   raios do anel abrem. O "esconder antes" só vale com JS e sem movimento reduzido, e só antes de animar. */
+:root { --lu-enter-stagger: 40ms; --lu-enter-dur: 260ms; --lu-enter-ease: cubic-bezier(.2,.8,.2,1); --lu-enter-cap: 12; }
+@keyframes lu-changed-fade { from { outline-color: var(--lu-changed-tone); } to { outline-color: transparent; } }
+@layer components {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    /* grupos: atraso --g + min(--i, cap) * stagger */
+    [data-lu-enter]:not([data-animated]) :is([data-part="kpi-head"], [data-part="kpi-label"], [data-part="kpi-inline"], [data-part="breakdown-head"], [data-part="kpi-list"], [data-part="kpi-value"], [data-part="kpi-meter"], [data-part="kpi-caption"], [data-part="kpi-detail"], [data-part="breakdown-rows"], [data-part="kpi-viz"], [data-part="kpi-footer"], [data-spark], [data-part="breakdown-footer"]):not(:is([data-part="kpi-head"], [data-part="kpi-label"], [data-part="kpi-inline"], [data-part="breakdown-head"], [data-part="kpi-list"], [data-part="kpi-value"], [data-part="kpi-meter"], [data-part="kpi-caption"], [data-part="kpi-detail"], [data-part="breakdown-rows"], [data-part="kpi-viz"], [data-part="kpi-footer"], [data-spark], [data-part="breakdown-footer"]) :is([data-part="kpi-head"], [data-part="kpi-label"], [data-part="kpi-inline"], [data-part="breakdown-head"], [data-part="kpi-list"], [data-part="kpi-value"], [data-part="kpi-meter"], [data-part="kpi-caption"], [data-part="kpi-detail"], [data-part="breakdown-rows"], [data-part="kpi-viz"], [data-part="kpi-footer"], [data-spark], [data-part="breakdown-footer"])) { opacity: 0; translate: 0 8px; }
+    [data-lu-enter].is-ready:not([data-animated]) :is([data-part="kpi-head"], [data-part="kpi-label"], [data-part="kpi-inline"], [data-part="breakdown-head"], [data-part="kpi-list"], [data-part="kpi-value"], [data-part="kpi-meter"], [data-part="kpi-caption"], [data-part="kpi-detail"], [data-part="breakdown-rows"], [data-part="kpi-viz"], [data-part="kpi-footer"], [data-spark], [data-part="breakdown-footer"]):not(:is([data-part="kpi-head"], [data-part="kpi-label"], [data-part="kpi-inline"], [data-part="breakdown-head"], [data-part="kpi-list"], [data-part="kpi-value"], [data-part="kpi-meter"], [data-part="kpi-caption"], [data-part="kpi-detail"], [data-part="breakdown-rows"], [data-part="kpi-viz"], [data-part="kpi-footer"], [data-spark], [data-part="breakdown-footer"]) :is([data-part="kpi-head"], [data-part="kpi-label"], [data-part="kpi-inline"], [data-part="breakdown-head"], [data-part="kpi-list"], [data-part="kpi-value"], [data-part="kpi-meter"], [data-part="kpi-caption"], [data-part="kpi-detail"], [data-part="breakdown-rows"], [data-part="kpi-viz"], [data-part="kpi-footer"], [data-spark], [data-part="breakdown-footer"])) { opacity: 1; translate: 0; transition: opacity var(--lu-enter-dur) var(--lu-enter-ease), translate var(--lu-enter-dur) var(--lu-enter-ease); transition-delay: calc(var(--g, 0ms) + min(var(--i, 0), var(--lu-enter-cap)) * var(--lu-enter-stagger)); }
+    [data-lu-enter]:not([data-animated]) :is([data-part="kpi-head"], [data-part="kpi-label"], [data-part="kpi-inline"], [data-part="breakdown-head"]) { --g: 0ms; }
+    [data-lu-enter]:not([data-animated]) :is([data-part="kpi-list"], [data-part="kpi-value"], [data-part="kpi-meter"], [data-part="kpi-caption"], [data-part="kpi-detail"], [data-part="breakdown-rows"]) { --g: 80ms; }
+    [data-lu-enter]:not([data-animated]) :is([data-part="kpi-viz"], [data-part="kpi-footer"], [data-spark], [data-part="breakdown-footer"]) { --g: 160ms; }
+    /* tick_strip */
+    [data-lu-enter]:not([data-animated]) [data-part="tick"] { opacity: 0; }
+    [data-lu-enter].is-ready:not([data-animated]) [data-part="tick"] { opacity: 1; transition: opacity 120ms; transition-delay: calc(min(var(--i, 0), var(--lu-enter-cap)) * var(--lu-enter-stagger) + 200ms + var(--n, 0) * 12ms); }
+    /* segment_bar, countdown_bar, medidor do kpi_card */
+    [data-lu-enter]:not([data-animated]) :is([data-part="bar-fill"], [data-part="kpi-meter-bar"]) { transform: scaleX(0); transform-origin: left; }
+    [data-lu-enter].is-ready:not([data-animated]) :is([data-part="bar-fill"], [data-part="kpi-meter-bar"]) { transform: scaleX(1); transition: transform 500ms var(--lu-enter-ease); transition-delay: calc(min(var(--i, 0), var(--lu-enter-cap)) * var(--lu-enter-stagger) + 200ms); }
+    /* target_sparkline (linha) e anel externo do ring_month: pathLength="1" */
+    [data-lu-enter]:not([data-animated]) path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    [data-lu-enter].is-ready:not([data-animated]) path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 600ms var(--lu-enter-ease); transition-delay: calc(min(var(--i, 0), var(--lu-enter-cap)) * var(--lu-enter-stagger) + 200ms); }
+    /* raios do ring_month: escala a partir do centro, propriedade `scale` (não `transform`: o raio já usa transform) */
+    [data-lu-enter]:not([data-animated]) g[data-tgt="day"] { scale: 0; transform-origin: 160px 160px; transform-box: view-box; }
+    [data-lu-enter].is-ready:not([data-animated]) g[data-tgt="day"] { scale: 1; transition: scale var(--lu-enter-dur) var(--lu-enter-ease); transition-delay: calc(min(var(--i, 0), var(--lu-enter-cap)) * var(--lu-enter-stagger) + 160ms + var(--d, 0) * 8ms); }
+    /* selo do kpi_card: espera a contagem do número */
+    [data-lu-enter]:has([data-part="count-up"]) [data-part="kpi-status"] { transition: opacity 160ms; }
+    [data-lu-enter]:has([data-part="count-up"]):not(.lu-after-count):not([data-animated]) [data-part="kpi-status"] { opacity: 0; }
+    /* dado atualizado: sem entrada, mas a barra desliza até a nova largura */
+    [data-lu-enter][data-animated] :is([data-part="bar-fill"], [data-part="kpi-meter-bar"]) { transition: width 500ms var(--lu-enter-ease), flex-basis 500ms var(--lu-enter-ease), flex-grow 500ms var(--lu-enter-ease); }
+  }
+  /* dado atualizado: contorno pos/neg que some em 1,2s (o hook tira a classe; com movimento reduzido fica fixo até lá) */
+  [data-lu-enter].lu-changed { outline: 2px solid var(--lu-changed-tone, transparent); outline-offset: 2px; }
+  [data-lu-enter].lu-changed[data-lu-changed="pos"] { --lu-changed-tone: var(--lu-pos); }
+  [data-lu-enter].lu-changed[data-lu-changed="neg"] { --lu-changed-tone: var(--lu-neg); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-lu-enter].lu-changed { animation: lu-changed-fade 1.2s ease-out forwards; }
+  }
+}
+
 /* === SPA: transição de página e progresso da navegação (início) ===
    View Transitions, opt-in com <html data-lu-transitions> (priv/static/ledger_ui/base.js abre a transição na navegação do
    LiveView): o painel [data-part=shell-main] é `lu-main` (o antigo esmaece em 120ms, o novo sobe 8px e assenta em 220ms) e a

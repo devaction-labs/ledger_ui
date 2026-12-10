@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.26.1"}]
+  [{:ledger_ui, "~> 0.27.0"}]
 end
 ```
 
@@ -1374,6 +1374,16 @@ A thin bar split into segments as wide as their share, tinted by tone.
 
 ```heex
 <.segment_bar segments={[%{value: 3, tone: "neg", label: "sem estoque"}, %{value: 3, tone: "warn", label: "em encomenda"}]} />
+```
+
+#### CountUp
+
+A figure that counts up to its value when the card around it enters (see `enter` of `kpi_card` and `breakdown_list`).
+
+`<.count_up>`
+
+```heex
+<.count_up id="id" value={@value} />
 ```
 
 #### CountdownBar

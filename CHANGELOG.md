@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.27.0 — 2026-12-10
+
+Fase Movimento: os cards e gráficos de operação ganham a animação de entrada (escalonada, uma vez só) e o número que conta até o valor. Tudo é opt-in: sem `enter` o HTML não muda, e sem JS ou com `prefers-reduced-motion` o card aparece pronto no primeiro paint.
+
+### Novidades
+
+- **Tokens de tempo:** `--lu-enter-stagger` (40ms), `--lu-enter-dur` (260ms), `--lu-enter-ease` (`cubic-bezier(.2,.8,.2,1)`) e `--lu-enter-cap` (12) em `:root`. O atraso de um card é `min(--i, cap) * stagger`; os grupos somam 0, 80 e 160ms (cabeçalho, número/lista, gráfico/rodapé) e os gráficos mais 200ms.
+- **Hook `LedgerUI.Enter`** (`priv/static/ledger_ui/hooks/enter.js`, no `ledger_ui.esm.js` e no `ledger_ui_core.esm.js`): quando o card cruza 10% da viewport liga `is-ready`, dispara o evento `lu:enter` e, ao fim das transições, marca `data-animated` (sticky). Cada card anima uma vez por sessão e rota (`sessionStorage`): patch, reconexão e volta pelo histórico não repetem. Com `prefers-reduced-motion` ou sem `IntersectionObserver` vai direto ao estado final.
+- **Hook `LedgerUI.CountUp`** (`priv/static/ledger_ui/hooks/count_up.js`): conta de `data-from` (ou 0) ao valor em 700ms a partir de 120ms, quando o card entra (fora de um card, ao montar), com a mesma formatação do servidor (`Intl.NumberFormat`, `pt-BR` ou `en`). Quando `data-value` muda num patch, conta do valor anterior ao novo em 400ms.
+- **`count_up/1`** (novo componente, 124 módulos): `id` obrigatório, `value`, `decimals`, `from`, `prefix`, `suffix`, `locale`. O HTML já traz o texto final (`<span data-part="count-up" ...>`), então sem JS, crawler e movimento reduzido o número está certo.
+- **`kpi_card`, `breakdown_list` e `ring_month`:** attr `enter` (inteiro, a posição do card no grupo; exige `id`, senão `ArgumentError`) põe `data-lu-enter`, `style="--i: N"` e `phx-hook="LedgerUI.Enter"` na raiz (no `ring_month` interativo o `phx-hook` continua `LedgerUI.RingMonth`, que roda a entrada também; com `progress_only` é `LedgerUI.Enter`). Sem `enter` o HTML é byte a byte o de antes; nenhum invólucro novo.
+- **`kpi_card`:** slot `:figure` no lugar do número (`<:figure><.count_up id="k1-n" value={96.3} decimals={1} suffix="%" /></:figure>`; o nome `:value` colidiria com o attr). `prefix`, `unit`, `suffix` e `:status` ficam em volta.
+- **`ring_month`:** `<:center count={n} decimals prefix suffix>` faz o número do centro contar (um `count_up` de id `<id>-count`, com o texto final no HTML).
+- **Desenho dos gráficos na entrada:** os traços do `tick_strip` acendem em sequência (`--n`), as barras do `segment_bar`, do `countdown_bar` e do medidor do `kpi_card` crescem da esquerda, a linha do `target_sparkline` e o anel externo do `ring_month` se desenham (`pathLength="1"`) e os raios do anel abrem do centro (`--d`).
+- **Selo depois da contagem:** num `kpi_card` com `count_up`, o `:status` aparece (160ms) só depois que o número termina de contar (`lu-after-count`).
+- **`lu-changed`:** dado atualizado (o `count_up` muda num patch) acende no card um contorno de 1,2s, verde se subiu e vermelho se caiu (`data-lu-changed="pos|neg"`); as barras deslizam até a nova largura.
+- **`prefers-reduced-motion` e sem JS:** o "esconder antes" só existe em `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)` e antes de `data-animated`; sem movimento a contagem não roda e o estado final aparece na hora.
+- **Exceção documentada às classes `lu-*`** (CONVENTIONS.md): além de `.lu-enter`, as classes de estado `is-ready`, `lu-after-count` e `lu-changed`, ligadas pelos hooks.
+
+### Mudanças
+
+- **`data-part` das barras:** `segment` (`segment_bar`) e `countdown-fill` (`countdown_bar`) viraram `bar-fill`, o gancho comum da animação de entrada. Quem seleciona esses `data-part` em CSS ou testes precisa trocar.
+
 ## 0.26.1 — 2026-12-08
 
 Correção: os popovers do menu aurora voltam a receber cliques com o menu aberto.

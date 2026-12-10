@@ -248,6 +248,71 @@ SPA_ENTER = """/* Fase SPA: entrada animada de itens de lista e de stream (`clas
 }"""
 # ---------- Fase SPA · frente A (fim) ----------
 
+# ---------- Fase Movimento: entrada de cards e gráficos (data-lu-enter) ----------
+# Contrato markup <-> CSS <-> hooks: o card leva `data-lu-enter`, `style="--i: N"` e `phx-hook="LedgerUI.Enter"`; o hook põe `is-ready`
+# quando o card entra na tela e `data-animated` quando termina (ou quando já animou nesta sessão). Segunda exceção à regra "nenhuma classe
+# lu-*", junto da `.lu-enter`: `is-ready` (o hook liga a entrada), `lu-after-count` (a contagem do número acabou: o selo aparece) e
+# `lu-changed` (o dado mudou: contorno pos/neg por 1,2s).
+# Esconder antes só com JS (`scripting: enabled`) e sem movimento reduzido, e só no que ainda não animou: sem JS, crawler, impressão e
+# prefers-reduced-motion veem tudo no primeiro paint. Em @layer components, como a `.lu-enter`: um utilitário no mesmo elemento vence.
+# Grupos: o CSS mapeia as partes que os cards já têm (kpi_card, breakdown_list), sem wrapper novo. Um grupo dentro de outro não anima.
+_LU_G_HEAD = '[data-part="kpi-head"], [data-part="kpi-label"], [data-part="kpi-inline"], [data-part="breakdown-head"]'
+_LU_G_LIST = '[data-part="kpi-list"], [data-part="kpi-value"], [data-part="kpi-meter"], [data-part="kpi-caption"], [data-part="kpi-detail"], [data-part="breakdown-rows"]'
+_LU_G_VIZ = '[data-part="kpi-viz"], [data-part="kpi-footer"], [data-spark], [data-part="breakdown-footer"]'
+_LU_G_ALL = f"{_LU_G_HEAD}, {_LU_G_LIST}, {_LU_G_VIZ}"
+_LU_PRE = '[data-lu-enter]:not([data-animated])'
+_LU_READY = '[data-lu-enter].is-ready:not([data-animated])'
+_LU_STEP = "min(var(--i, 0), var(--lu-enter-cap)) * var(--lu-enter-stagger)"
+_LU_BAR = '[data-part="bar-fill"], [data-part="kpi-meter-bar"]'
+
+# `:is(G):not(:is(G) :is(G))`: só o grupo de fora anima
+_LU_OUTER = f':is({_LU_G_ALL}):not(:is({_LU_G_ALL}) :is({_LU_G_ALL}))'
+
+MOTION_ENTER = (
+"""/* Fase Movimento: entrada de cards e gráficos. O card leva `data-lu-enter` + `--i` (índice) + o hook LedgerUI.Enter, que liga
+   `is-ready` ao entrar na tela e `data-animated` ao terminar. Cada grupo sobe 8px e aparece; barras crescem, linhas se desenham,
+   raios do anel abrem. O "esconder antes" só vale com JS e sem movimento reduzido, e só antes de animar. */
+:root { --lu-enter-stagger: 40ms; --lu-enter-dur: 260ms; --lu-enter-ease: cubic-bezier(.2,.8,.2,1); --lu-enter-cap: 12; }
+@keyframes lu-changed-fade { from { outline-color: var(--lu-changed-tone); } to { outline-color: transparent; } }
+@layer components {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    /* grupos: atraso --g + min(--i, cap) * stagger */
+    __PRE__ __OUTER__ { opacity: 0; translate: 0 8px; }
+    __READY__ __OUTER__ { opacity: 1; translate: 0; transition: opacity var(--lu-enter-dur) var(--lu-enter-ease), translate var(--lu-enter-dur) var(--lu-enter-ease); transition-delay: calc(var(--g, 0ms) + __STEP__); }
+    __PRE__ :is(__HEAD__) { --g: 0ms; }
+    __PRE__ :is(__LIST__) { --g: 80ms; }
+    __PRE__ :is(__VIZ__) { --g: 160ms; }
+    /* tick_strip */
+    __PRE__ [data-part="tick"] { opacity: 0; }
+    __READY__ [data-part="tick"] { opacity: 1; transition: opacity 120ms; transition-delay: calc(__STEP__ + 200ms + var(--n, 0) * 12ms); }
+    /* segment_bar, countdown_bar, medidor do kpi_card */
+    __PRE__ :is(__BAR__) { transform: scaleX(0); transform-origin: left; }
+    __READY__ :is(__BAR__) { transform: scaleX(1); transition: transform 500ms var(--lu-enter-ease); transition-delay: calc(__STEP__ + 200ms); }
+    /* target_sparkline (linha) e anel externo do ring_month: pathLength="1" */
+    __PRE__ path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    __READY__ path[pathLength] { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 600ms var(--lu-enter-ease); transition-delay: calc(__STEP__ + 200ms); }
+    /* raios do ring_month: escala a partir do centro, propriedade `scale` (não `transform`: o raio já usa transform) */
+    __PRE__ g[data-tgt="day"] { scale: 0; transform-origin: 160px 160px; transform-box: view-box; }
+    __READY__ g[data-tgt="day"] { scale: 1; transition: scale var(--lu-enter-dur) var(--lu-enter-ease); transition-delay: calc(__STEP__ + 160ms + var(--d, 0) * 8ms); }
+    /* selo do kpi_card: espera a contagem do número */
+    [data-lu-enter]:has([data-part="count-up"]) [data-part="kpi-status"] { transition: opacity 160ms; }
+    [data-lu-enter]:has([data-part="count-up"]):not(.lu-after-count):not([data-animated]) [data-part="kpi-status"] { opacity: 0; }
+    /* dado atualizado: sem entrada, mas a barra desliza até a nova largura */
+    [data-lu-enter][data-animated] :is(__BAR__) { transition: width 500ms var(--lu-enter-ease), flex-basis 500ms var(--lu-enter-ease), flex-grow 500ms var(--lu-enter-ease); }
+  }
+  /* dado atualizado: contorno pos/neg que some em 1,2s (o hook tira a classe; com movimento reduzido fica fixo até lá) */
+  [data-lu-enter].lu-changed { outline: 2px solid var(--lu-changed-tone, transparent); outline-offset: 2px; }
+  [data-lu-enter].lu-changed[data-lu-changed="pos"] { --lu-changed-tone: var(--lu-pos); }
+  [data-lu-enter].lu-changed[data-lu-changed="neg"] { --lu-changed-tone: var(--lu-neg); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-lu-enter].lu-changed { animation: lu-changed-fade 1.2s ease-out forwards; }
+  }
+}"""
+ .replace("__PRE__", _LU_PRE).replace("__READY__", _LU_READY).replace("__OUTER__", _LU_OUTER)
+ .replace("__STEP__", _LU_STEP).replace("__HEAD__", _LU_G_HEAD).replace("__LIST__", _LU_G_LIST)
+ .replace("__VIZ__", _LU_G_VIZ).replace("__BAR__", _LU_BAR))
+# ---------- Fase Movimento (fim) ----------
+
 css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py (tokens.json + @keyframes do bundle). Não edite à mão.
    Regerar: python3 scripts/tw/tw_theme.py (precisa do repo ../ledger_ui_ref, ou LEDGER_REF=...: dele vêm gen/bundle.css e bundle.js).
    test/ledger_ui/theme_generator_test.exs falha se este arquivo divergir do gerado (pula se a referência não existir).
@@ -317,6 +382,8 @@ css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py 
 }}
 
 {SPA_ENTER}
+
+{MOTION_ENTER}
 
 {SPA_NAV}
 

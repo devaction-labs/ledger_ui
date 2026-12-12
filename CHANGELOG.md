@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.28.0 — 2026-12-11
+
+Desempenho: diffs do LiveView bem menores (campos de formulário, select, tabela, tooltip, pickers) e hooks que não trabalham fora de hora. O HTML dos componentes continua o mesmo, exceto nos pickers (ver Mudanças).
+
+### Desempenho (servidor)
+
+- **Campos de formulário** (`input`, `switch`, `otp_input`, `password_input`, `phone_input`, `textarea`, `number_input`): num `phx-change`, um campo que não mudou manda 2–14 B (antes 418–2620 B). HTML idêntico.
+- **`select`:** o `id` das opções não é mais reenviado a cada evento do formulário (200 opções: ~4,3 KB → 2 B); classes por `{size, shape}` calculadas em compile time (também `tags_input`, `pill_select` e o chip do `field_box`).
+- **`tip_host`:** o JSON de classes é de compile time (patch de 3,5 KB → < 60 B). `tooltip_tip` com `settle`.
+- **Tabela:** `table_cell` (450 B → < 60 B), `table_row`, `table_head`, `table_empty`, `table_expand_toggle`, `table_detail_row`, `table_skeleton` e, no `data_table`, `pager`, `table_search` e `table_toolbar` sem valores derivados reenviados.
+- **`button`:** a classe do spinner automático é literal (estática).
+- **`dynamic_tag` → tag literal** em `Form.field`, `prose`, `glow_text`, `card_heading`, `skeleton`, `hero_card` e título do `modal`.
+- **`settle`** em `theme_picker` (5,2 KB → 37 B), `calendar`, `color_picker`, `checkbox_group`, `radio`, `navbar_search` e `sidebar`.
+- **`cx/1`:** atalho para string já normalizada (3–8× mais rápido).
+
+### Desempenho (cliente)
+
+- **`select`:** fechado, um patch atualiza só trigger, chips e `<select>` oculto; lista, filtro e rodapé são refeitos ao abrir. Sem `scrollIntoView` com o painel fechado.
+- **`chart` / `line_chart`:** redesenho no resize em `requestAnimationFrame` e só se a largura mudou; o tooltip não é refeito no mesmo ponto.
+- **`dropdown`:** `updated()` com caminho rápido quando fechado.
+- **`flow` e `sortable`:** arraste coalescido por frame, leituras antes das escritas.
+- **`sidebar`, `scrollspy`, `textarea`, `count_up`, `table_select`, `phone_input`, `enter`:** menos varreduras do DOM por patch; `enter` usa um único `IntersectionObserver`.
+- **Listeners em `document`/`window`** só enquanto o componente está aberto: `filter_menu`, pickers, `avatar_more`, `fab_dial`, `card_table`, `phone_input`, `tip`.
+
+### Novidades
+
+- **Entrada `ledger_ui/lazy-hooks`** (`priv/static/ledger_ui_lazy.esm.js`): os mesmos hooks e chaves de `ledger_ui`, 24 carregados na hora e 50 sob demanda (`lazyHook`). Com esbuild `splitting: true` + `format: "esm"` o chunk inicial cai de ~107 KB para ~32 KB gzip. Um `push_event` que chegar antes do chunk de um hook lazy se perde (ver README). `ledger_ui` e `ledger_ui/core` não mudam.
+
+### Mudanças
+
+- **Pickers** (`date_picker`, `datetime_picker`, `time_picker`): as classes saíram de `data-lu-config` para o atributo novo `data-lu-cls`. O JS novo lê os dois formatos; o HTML novo exige o JS desta versão.
+- **`Form.field`:** `as` fora de `label`/`div` (os valores declarados) agora levanta `FunctionClauseError`.
+- Atributos extras passados a componentes que usavam `dynamic_tag` podem sair em outra ordem no HTML (mesmo efeito).
+- **Módulos JS novos em `lib/`:** `place.js`, `text.js`, `motion.js`. Quem copia um hook isolado para fora do pacote precisa levá-los.
+- **`dismiss()` de `lib/picker.js`:** o cleanup devolvido ganhou `.sync()`, para ser chamado ao abrir e fechar.
+
 ## 0.27.0 — 2026-12-10
 
 Fase Movimento: os cards e gráficos de operação ganham a animação de entrada (escalonada, uma vez só) e o número que conta até o valor. Tudo é opt-in: sem `enter` o HTML não muda, e sem JS ou com `prefers-reduced-motion` o card aparece pronto no primeiro paint.

@@ -16,6 +16,12 @@
 // Once per destination and per hover: leaving before the 80ms cancels it, and nothing is pushed again
 // while the same destination stays hovered. Off with `navigator.connection.saveData` and while the
 // socket is down. It does not depend on the cards (`data-lu-when`, an item without a preview).
+//
+// Active item in view: the navigation group (`[data-group="nav"]`) scrolls when the items do not fit. On
+// mount, and when the active item (`aria-current="page"`) changes (a patch, or a client update of `aria-current`), the
+// hook scrolls that group, and only it, never the page, so the active item is visible (8px margin). One
+// layout read, at most one write, instant (no smooth scroll); nothing happens when the group does not
+// overflow, when the item is already visible, or when the active item is the same as the last time.
 import {reduced} from "../lib/motion.js"
 
 const GAP = 12
@@ -63,10 +69,21 @@ export default {
     this.el.addEventListener("focusout", this.onFocusOut)
     this.el.addEventListener("mouseleave", this.onLeave)
     this.el.addEventListener("ledger:preview-off", this.onLeave)
+    // the active item of the navigation group: bring it into view. A patch is caught by updated(); an
+    // `aria-current` the client moves (an `ActiveLink` menu of a sticky layout) by this observer (no window listener).
+    this.active = null
+    this.mo = null
+    const nav = this.el.querySelector('[data-group="nav"]')
+    if (nav && typeof MutationObserver !== "undefined") {
+      this.mo = new MutationObserver(() => this.reveal())
+      this.mo.observe(nav, {attributes: true, attributeFilter: ["aria-current"], subtree: true})
+    }
+    this.reveal()
   },
 
   // A patch drops the attributes the client set on the open card: set them again.
   updated() {
+    this.reveal()
     if (!this.cur) return
     if (!this.cur.item.isConnected || !this.cur.card.isConnected) return this.close()
     this.cur.card.setAttribute("data-open", "")
@@ -74,6 +91,9 @@ export default {
   },
 
   destroyed() {
+    if (this.mo) this.mo.disconnect()
+    this.mo = null
+    this.active = null
     this.cool()
     this.close()
     this.el.removeEventListener("mouseover", this.onOver)
@@ -82,6 +102,30 @@ export default {
     this.el.removeEventListener("focusout", this.onFocusOut)
     this.el.removeEventListener("mouseleave", this.onLeave)
     this.el.removeEventListener("ledger:preview-off", this.onLeave)
+  },
+
+  // ---- active item in view
+
+  // Only acts when the active item is another one than last time (no layout read otherwise).
+  reveal() {
+    const nav = this.el.querySelector('[data-group="nav"]')
+    const act = nav ? nav.querySelector('[aria-current="page"]') : null
+    if (act === this.active) return
+    this.active = act
+    if (!act) return
+    const oy = nav.scrollHeight > nav.clientHeight
+    const ox = nav.scrollWidth > nav.clientWidth
+    if (!oy && !ox) return
+    const n = nav.getBoundingClientRect()
+    const r = act.getBoundingClientRect()
+    const d = (lo, hi, a, b) => (a < lo + MARGIN ? a - lo - MARGIN : b > hi - MARGIN ? b - hi + MARGIN : 0)
+    const dy = oy ? d(n.top, n.bottom, r.top, r.bottom) : 0
+    const dx = ox ? d(n.left, n.right, r.left, r.right) : 0
+    // the browser clamps to the scroll range; clamp here too so an item at the very start writes nothing
+    const ty = Math.max(0, Math.min(nav.scrollTop + dy, nav.scrollHeight - nav.clientHeight))
+    const tx = Math.max(0, Math.min(nav.scrollLeft + dx, nav.scrollWidth - nav.clientWidth))
+    if (dy && ty !== nav.scrollTop) nav.scrollTop = ty
+    if (dx && tx !== nav.scrollLeft) nav.scrollLeft = tx
   },
 
   // ---- prefetch

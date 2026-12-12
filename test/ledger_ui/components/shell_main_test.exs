@@ -277,4 +277,116 @@ defmodule LedgerUI.Components.ShellMainTest do
       assert root =~ "motion-reduce:transition-none"
     end
   end
+
+  # #173 (`panel_padded`) and #174 (`:tabs_end`)
+  describe "shell_main/1: panel_padded and :tabs_end" do
+    def page2(assigns),
+      do: ~H"""
+      <.shell_main
+        id="page"
+        tabs_id={@tabs_id}
+        tab={@tab}
+        focus_on_patch={@focus}
+        main_class={@main_class}
+        panel_padded={@padded}
+      >
+        <:tabs :if={@tabs_id}>
+          <.folder_tabs id="painel" active={@tab} on_change="tab">
+            <:tab id="geral" label="Visao geral" />
+          </.folder_tabs>
+        </:tabs>
+        <:tabs_end :if={@with_end}>
+          <button type="button">busca</button>
+        </:tabs_end>
+        <h1 data-lu-page-title>Contatos</h1>
+      </.shell_main>
+      """
+
+    @base2 %{
+      tabs_id: nil,
+      tab: nil,
+      focus: false,
+      main_class: nil,
+      padded: true,
+      with_end: false
+    }
+
+    defp render2(changes \\ %{}), do: rendered_to_string(page2(Map.merge(@base2, changes)))
+    defp main_to_panel(html), do: tag(html, ~r/<main.*?data-part="shell-panel"[^>]*>/s)
+
+    # the markup of 0.28.0, captured before `panel_padded` and `:tabs_end` existed
+    @ref_main ~s(<main id="page-main" data-part="shell-main" class="flex min-h-0 min-w-0 flex-1 flex-col -m-[3px] p-[3px] [contain:layout_paint]">)
+    @ref_panel ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6 border border-line">)
+    @ref_tabs ~s(<div data-part="shell-tabs" class="relative min-w-0 max-md:overflow-x-auto">)
+    @ref_panel_tabs ~s(<div id="painel-panel" data-part="shell-panel" role="tabpanel" aria-labelledby="painel-tab-geral" class="min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6 rounded-tl-none">)
+
+    test "without them the markup is the one of 0.28.0, byte for byte" do
+      assert main_to_panel(render()) == @ref_main <> "\n      \n      " <> @ref_panel
+      assert main_to_panel(render2()) == main_to_panel(render())
+
+      html = render(%{tabs_id: "painel", tab: "geral"})
+      region = main_to_panel(html)
+
+      assert String.starts_with?(region, @ref_main <> "\n      " <> @ref_tabs <> "\n")
+      assert String.ends_with?(region, "\n      </div>\n      " <> @ref_panel_tabs)
+      refute html =~ "shell-tabs-row"
+      refute html =~ "shell-tabs-end"
+    end
+
+    test "panel_padded={false} takes p-4 md:p-6 out of the panel and nothing else" do
+      on = render2()
+      off = render2(%{padded: false})
+
+      assert panel(off) ==
+               ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-2xl bg-panel shadow-xs border border-line">)
+
+      assert String.replace(on, "bg-panel p-4 shadow-xs md:p-6", "bg-panel shadow-xs") == off
+      # the 3px of `contain` on the <main> are not the padding of the panel
+      assert main(off) =~ "p-[3px]"
+    end
+
+    test "panel_padded={false} with tabs, focus_on_patch and main_class" do
+      html =
+        render2(%{
+          padded: false,
+          tabs_id: "painel",
+          tab: "geral",
+          focus: true,
+          main_class: "overflow-hidden"
+        })
+
+      assert panel(html) =~
+               ~s(class="min-w-0 flex-1 rounded-2xl bg-panel shadow-xs rounded-tl-none outline-none overflow-hidden")
+    end
+
+    test ":tabs_end: the same row as in the aurora shell (tabs, then the tools)" do
+      html = render2(%{with_end: true, tabs_id: "painel", tab: "geral"})
+      row = tag(html, ~r/<div[^>]*data-part="shell-tabs-row"[^>]*>/)
+      tabs = tag(html, ~r/<div[^>]*data-part="shell-tabs"[^>]*>/)
+      tools = tag(html, ~r/<div[^>]*data-part="shell-tabs-end"[^>]*>/)
+
+      assert row =~
+               ~s(class="flex min-w-0 max-md:flex-col-reverse max-md:gap-2 md:items-end md:gap-3")
+
+      assert tabs =~ ~s(class="relative min-w-0 overflow-x-auto md:flex-1")
+
+      assert tools =~
+               ~s(class="flex min-w-0 items-center justify-end gap-2 max-md:flex-wrap md:ms-auto md:shrink-0 md:self-center")
+
+      assert length(Regex.scan(~r/data-part="shell-tabs"/, html)) == 1
+      [{t, _}] = :binary.matches(html, ~s(data-part="shell-tabs"))
+      [{e, _}] = :binary.matches(html, ~s(data-part="shell-tabs-end"))
+      [{p, _}] = :binary.matches(html, ~s(data-part="shell-panel"))
+      assert t < e and e < p
+      assert panel(html) =~ "rounded-tl-none"
+    end
+
+    test ":tabs_end without :tabs: a row above the panel, which keeps its four corners" do
+      html = render2(%{with_end: true})
+
+      assert html =~ ~s(data-part="shell-tabs-end")
+      refute html =~ ~s(data-part="shell-tabs")
+      assert panel(html) == @ref_panel
+    end
+  end
 end

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.29.0 — 2026-12-12
+
+Rail e shell aurora: navegação em blocos e com rolagem, itens extras no menu da conta, painel sem padding e ferramentas na linha das abas.
+
+- **`shell layout="aurora"` e `shell_main/1`: `panel_padded={false}`** tira o padding do painel (`p-4 md:p-6`), para telas que desenham o próprio (cabeçalho de página com padding, tabela de borda a borda). `main_class="p-0 md:p-0"` não resolvia: o `md:p-6` do painel vem depois no CSS gerado. Raio, borda e sombra ficam; o painel não recorta (use `main_class="overflow-hidden"` se o conteúdo precisar seguir os cantos). Com o shell `sticky`, o attr vai em cada `shell_main/1`. Padrão `true`: HTML igual ao da 0.28.0. (#173)
+- **`shell layout="aurora"` e `shell_main/1`: slot `:tabs_end`**, ferramentas na mesma linha do `:tabs` (trilha, busca, sino, tema). A partir de `md` as abas ficam à esquerda com o que sobra (`min-w-0`, rolando na horizontal se não couberem) e as ferramentas encostam à direita sem encolher (`shrink-0`). Abaixo de `md` as ferramentas sobem para uma linha própria acima das abas, alinhadas à direita e com quebra de linha; as abas continuam coladas no painel. Sem `:tabs`, é uma linha à direita acima do painel. Sem o slot, HTML igual ao da 0.28.0. (#174)
+- **`rail/1`: attr `group` no slot `:item`** (#171). Itens vizinhos com o mesmo valor formam um bloco; onde o valor muda entra um divisor (`data-part="rail-divider"`, `aria-hidden`): um fio horizontal no rail, vertical na barra de baixo. Os blocos ficam dentro do mesmo grupo de navegação. Sem `group` em nenhum item nada é renderizado a mais.
+- **`rail_user_menu/1`: slots `:item` e `:footer`** (#172). `:item` (`label`, `icon`, `navigate` / `patch` / `href`, `method`) acrescenta entradas antes de "Sair", com o mesmo markup das embutidas (`data-part="rail-user-item"`); `:footer` é uma linha discreta no fim do menu (`data-part="rail-user-footer"`), por exemplo a versão. Sem os slots o HTML é o mesmo de antes.
+- **`rail/1` com muitos itens** (#175). O grupo de navegação rola quando os itens não cabem e `:top` e `:bottom` ficam inteiros e visíveis: na vertical no rail (o `:bottom` não é mais cortado) e na horizontal na barra de baixo, abaixo de `md` (os ícones não saem mais da tela; o `:bottom` fica no fim da barra). Sem barra de rolagem visível e sem rolagem suave. Mudança de HTML: só classes (`rail`, `rail-stack`, `rail-group` e `rail-item`); abaixo de `md` o grupo de navegação deixa de ser `display: contents` e os itens se distribuem com `mx-auto`, então com poucos itens o conteúdo do `:bottom` fica encostado no fim da barra em vez de entrar na distribuição.
+
 ## 0.28.0 — 2026-12-11
 
 Desempenho: diffs do LiveView bem menores (campos de formulário, select, tabela, tooltip, pickers) e hooks que não trabalham fora de hora. O HTML dos componentes continua o mesmo, exceto nos pickers (ver Mudanças).

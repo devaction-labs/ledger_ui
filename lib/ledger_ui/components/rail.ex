@@ -67,6 +67,7 @@ defmodule LedgerUI.Components.Rail do
   visible: vertically in the rail (give the rail a height, as `shell layout="aurora"` does),
   horizontally in the bottom bar below `md`, where `:bottom` stays at the end of the bar. The
   scrollbar is hidden (a compact item is 40px wide); wheel, touch and the keyboard focus scroll it.
+  The `LedgerUI.RailPreview` hook scrolls that group (never the page) to bring the active item into view on mount and when the active item changes.
 
   ## Active item
 

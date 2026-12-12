@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **`rail/1`: o item ativo fica visível no grupo de navegação rolável.** O hook `LedgerUI.RailPreview` rola só o grupo (`[data-group="nav"]`, nunca a página) até o item com `aria-current="page"` ao montar e quando o item ativo muda (patch ou atualização de `aria-current` no cliente), com margem de 8px, sem animação, uma leitura de layout e no máximo uma escrita. Não faz nada se o grupo não rola, se o item já está visível ou se o ativo é o mesmo.
+
 ## 0.29.0 — 2026-12-12
 
 Rail e shell aurora: navegação em blocos e com rolagem, itens extras no menu da conta, painel sem padding e ferramentas na linha das abas.

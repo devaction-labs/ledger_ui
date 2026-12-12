@@ -33,6 +33,13 @@ defmodule LedgerUI.Components.TimePicker do
   # (not built) because Tailwind reads the source text.
   @slots "[&_[data-part=time-picker-slot]]:h-8 [&_[data-part=time-picker-slot]]:cursor-pointer [&_[data-part=time-picker-slot]]:rounded-md [&_[data-part=time-picker-slot]]:border-0 [&_[data-part=time-picker-slot]]:bg-transparent [&_[data-part=time-picker-slot]]:font-mono [&_[data-part=time-picker-slot]]:text-[13.5px] [&_[data-part=time-picker-slot]]:text-ink-2 [&_[data-part=time-picker-slot]]:hover:bg-hover [&_[data-part=time-picker-slot]]:aria-checked:bg-inverse [&_[data-part=time-picker-slot]]:aria-checked:text-on-inverse [&_[data-part=time-picker-slot]]:focus-visible:shadow-focus-control [&_[data-part=time-picker-slot]]:focus-visible:outline-none"
 
+  # The class the hook draws a time button with, as the JSON of `data-lu-cls`: built once, at compile
+  # time, and written in the template through a call with no assign, so it goes in the first render
+  # only (it was `classes` inside `data-lu-config`, sent again with the config).
+  @hook_cls_json LedgerUI.Helpers.config_json(%{slot: @slot})
+
+  defp hook_cls_json, do: @hook_cls_json
+
   @doc false
   # Class strings of the list of times, of one time button (drawn by the hooks, also `datetime_picker`'s)
   # and of the list with the look of `time-picker-slot` buttons already on it.
@@ -226,8 +233,7 @@ defmodule LedgerUI.Components.TimePicker do
           {to_string(k), v}
         end),
       onChange: event_attr(assigns.on_change, "on_change"),
-      target: if(assigns.target, do: to_string(assigns.target)),
-      classes: %{slot: @slot}
+      target: if(assigns.target, do: to_string(assigns.target))
     }
 
     assigns =
@@ -252,8 +258,12 @@ defmodule LedgerUI.Components.TimePicker do
       |> assign(:list, if(assigns.variant == "list", do: list_slots_class(), else: @list))
       |> assign(:state, if(assigns.errors != [], do: "error"))
 
-    # `config` and `dialog_label` read the process locale when `locale` is not given: not listed.
+    # `config` and `dialog_label` read the process locale when `locale` is not given: not listed then
+    # (`settle/3` only knows the assigns as sources), so they go every time.
     time = [:min_time, :max_time, :step, :minute_step, :time_24hr]
+
+    config_src =
+      [:variant, :display_format, :default_hour, :labels, :on_change, :target, :locale] ++ time
 
     assigns =
       settle(
@@ -270,19 +280,7 @@ defmodule LedgerUI.Components.TimePicker do
           state: [:errors]
         ] ++
           if(assigns.locale,
-            do: [
-              config:
-                [
-                  :variant,
-                  :display_format,
-                  :default_hour,
-                  :labels,
-                  :on_change,
-                  :target,
-                  :locale
-                ] ++ time,
-              dialog_label: [:labels, :locale]
-            ],
+            do: [config: config_src, dialog_label: [:labels, :locale]],
             else: []
           )
       )
@@ -293,6 +291,7 @@ defmodule LedgerUI.Components.TimePicker do
       data-part="time-picker"
       phx-hook="LedgerUI.TimePicker"
       data-lu-config={@config}
+      data-lu-cls={hook_cls_json()}
       class="relative flex min-w-0 flex-col gap-1.5"
       {@rest}
     >

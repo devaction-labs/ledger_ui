@@ -1,3 +1,27 @@
+defmodule LedgerUI.Components.FieldBox.ChipClass do
+  @moduledoc false
+
+  # The computation behind `FieldBox.chip_class/2` (its own module so the table can be built at compile time).
+  def build(size, shape) do
+    radius =
+      cond do
+        shape == "pill" -> "rounded-full"
+        size == "lg" -> "rounded-[9px]"
+        true -> "rounded-sm"
+      end
+
+    # whatever radius `Chip.chip_class/3` (or /4) brings is dropped: the field decides the radius
+    tokens =
+      LedgerUI.Components.Chip.chip_class(nil, false, "sm")
+      |> List.flatten()
+      |> Enum.filter(&is_binary/1)
+      |> Enum.flat_map(&String.split/1)
+      |> Enum.reject(&String.starts_with?(&1, "rounded"))
+
+    [Enum.join(tokens, " "), radius]
+  end
+end
+
 defmodule LedgerUI.Components.FieldBox do
   @moduledoc false
   # The look of a text-field box (`Input`'s) for the controls that draw their own box: the
@@ -52,23 +76,16 @@ defmodule LedgerUI.Components.FieldBox do
   (`rounded-[9px]` in a `lg` one, r14) and `rounded-full` in a `pill` field. The chip inherits the shape
   of the field; it is never a fixed pill.
   """
+  # (size, shape) takes ~8 values and the result is constant: built once at compile time.
+  @chip_classes (for size <- ~w(sm compact md lg), shape <- ~w(rounded pill), into: %{} do
+                   {{size, shape}, LedgerUI.Components.FieldBox.ChipClass.build(size, shape)}
+                 end)
+
   def chip_class(size, shape) do
-    radius =
-      cond do
-        shape == "pill" -> "rounded-full"
-        size == "lg" -> "rounded-[9px]"
-        true -> "rounded-sm"
-      end
-
-    # whatever radius `Chip.chip_class/3` (or /4) brings is dropped: the field decides the radius
-    tokens =
-      LedgerUI.Components.Chip.chip_class(nil, false, "sm")
-      |> List.flatten()
-      |> Enum.filter(&is_binary/1)
-      |> Enum.flat_map(&String.split/1)
-      |> Enum.reject(&String.starts_with?(&1, "rounded"))
-
-    [Enum.join(tokens, " "), radius]
+    case @chip_classes do
+      %{{^size, ^shape} => cls} -> cls
+      _ -> LedgerUI.Components.FieldBox.ChipClass.build(size, shape)
+    end
   end
 
   defp colors(variant, state, disabled) do

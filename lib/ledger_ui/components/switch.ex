@@ -178,8 +178,10 @@ defmodule LedgerUI.Components.Switch do
         wrap?: [:wrapper_class, :errors]
       )
 
+    # One-entry `:for`: its variables are compared by value, so an unchanged field of a form that
+    # changed elsewhere sends nothing (see the note in `LedgerUI.Components.Input.input/1`).
     ~H"""
-    <Form.field bare as="div" errors={@errors} class={@wrapper_class}>
+    <Form.field :for={errors <- [@errors]} bare as="div" errors={errors} class={@wrapper_class}>
       {switch_label(assigns)}
     </Form.field>
     """
@@ -188,17 +190,22 @@ defmodule LedgerUI.Components.Switch do
   defp switch_label(%{name: nil} = assigns) do
     ~H"""
     <button
+      :for={
+        {input_id, on, classes, track_cls, label_toggle} <- [
+          {@input_id, @on?, @classes, @track_cls, @label_toggle}
+        ]
+      }
       type="button"
-      id={@input_id}
+      id={input_id}
       data-part="switch"
       role="switch"
-      aria-checked={to_string(@on?)}
-      class={@classes}
+      aria-checked={to_string(on)}
+      class={classes}
       disabled={@disabled}
-      phx-click={@label_toggle || nil}
+      phx-click={label_toggle || nil}
       {@rest}
     >
-      <i data-part="switch-track" class={@track_cls}></i>
+      <i data-part="switch-track" class={track_cls}></i>
       <span
         :if={@inner_block != [] || @label || @description}
         data-part="switch-text"
@@ -221,27 +228,35 @@ defmodule LedgerUI.Components.Switch do
 
   defp switch_label(assigns) do
     ~H"""
-    <label data-part="switch" class={@classes}>
+    <label
+      :for={
+        {input_id, name, on, classes, track_cls} <- [
+          {@input_id, @name, @on?, @classes, @track_cls}
+        ]
+      }
+      data-part="switch"
+      class={classes}
+    >
       <input
         :if={@hidden_input}
         type="hidden"
-        name={@name}
+        name={name}
         value={@unchecked_value}
         disabled={@disabled}
       />
       <input
         type="checkbox"
         role="switch"
-        id={@input_id}
-        name={@name}
+        id={input_id}
+        name={name}
         value={@checked_value}
-        checked={@on?}
+        checked={on}
         disabled={@disabled}
         class={@vh}
         data-part="switch-input"
         {@rest}
       />
-      <i data-part="switch-track" class={@track_cls}></i>
+      <i data-part="switch-track" class={track_cls}></i>
       <span
         :if={@inner_block != [] || @label || @description}
         data-part="switch-text"

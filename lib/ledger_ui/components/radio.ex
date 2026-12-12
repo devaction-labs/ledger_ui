@@ -50,6 +50,8 @@ defmodule LedgerUI.Components.Radio.Choice do
     doc: "Card only: content at the right, inside the card, outside the `<label>`."
 
   def choice(%{variant: "card", trailing: [_ | _]} = assigns) do
+    changed0 = assigns.__changed__
+
     assigns =
       assigns
       |> assign(:cls, [
@@ -64,6 +66,8 @@ defmodule LedgerUI.Components.Radio.Choice do
     # the label owns the text and is stretched over the whole card (`after:inset-0`), so a click
     # anywhere selects the radio; the trailing box is raised above it and only its interactive
     # children take clicks (a badge lets the click through to the label).
+    assigns = settle(assigns, changed0, cls: [:control, :disabled, :class])
+
     ~H"""
     <div data-part="choice" class={@cls} {Options.style_attrs(@style)}>
       <input
@@ -135,6 +139,8 @@ defmodule LedgerUI.Components.Radio.Choice do
   end
 
   def choice(%{variant: "card"} = assigns) do
+    changed0 = assigns.__changed__
+
     assigns =
       assigns
       |> assign(:cls, [
@@ -144,6 +150,8 @@ defmodule LedgerUI.Components.Radio.Choice do
         assigns.disabled && "cursor-not-allowed opacity-45",
         assigns.class
       ])
+
+    assigns = settle(assigns, changed0, cls: [:control, :disabled, :class])
 
     ~H"""
     <label data-part="choice" class={@cls} {Options.style_attrs(@style)}>
@@ -199,6 +207,8 @@ defmodule LedgerUI.Components.Radio.Choice do
   end
 
   def choice(%{variant: "chip"} = assigns) do
+    changed0 = assigns.__changed__
+
     assigns =
       assigns
       |> assign(:cls, [
@@ -209,6 +219,8 @@ defmodule LedgerUI.Components.Radio.Choice do
         assigns.class
       ])
       |> assign(:vh, @vh)
+
+    assigns = settle(assigns, changed0, cls: [:color, :shape, :disabled, :class], vh: [])
 
     ~H"""
     <label data-part="choice" class={@cls} {Options.style_attrs(@style)}>
@@ -242,6 +254,8 @@ defmodule LedgerUI.Components.Radio.Choice do
   end
 
   def choice(%{variant: "tile"} = assigns) do
+    changed0 = assigns.__changed__
+
     assigns =
       assigns
       |> assign(:cls, [
@@ -251,6 +265,8 @@ defmodule LedgerUI.Components.Radio.Choice do
         assigns.class
       ])
       |> assign(:vh, @vh)
+
+    assigns = settle(assigns, changed0, cls: [:color, :disabled, :class], vh: [])
 
     ~H"""
     <label data-part="choice" class={@cls} {Options.style_attrs(@style)}>

@@ -1,3 +1,23 @@
+defmodule LedgerUI.Components.TagsInput.Classes do
+  @moduledoc false
+  import LedgerUI.Helpers
+  alias LedgerUI.Components.FieldBox
+  alias LedgerUI.Components.Select.Options
+
+  # the tags are the chips of the design (11px sides, 24px high), concentric to the field (see `FieldBox.chip_class/2`)
+  def tag(shape), do: cx(FieldBox.chip_class("md", shape))
+
+  def cls_json(shape) do
+    config_json(%{
+      tag: tag(shape),
+      remove: Options.remove_class(),
+      right: Options.right_class(),
+      icon:
+        "inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-3.5"
+    })
+  end
+end
+
 defmodule LedgerUI.Components.TagsInput do
   @moduledoc """
   A tag input: what is typed becomes a tag on Enter, Tab or a comma (pasting a comma separated
@@ -20,18 +40,17 @@ defmodule LedgerUI.Components.TagsInput do
   alias LedgerUI.Components.FieldBox
   alias LedgerUI.Components.Select.Options
 
-  # the tags are the chips of the design (11px sides, 24px high), concentric to the field (see `FieldBox.chip_class/2`)
   @tag_remove Options.remove_class()
 
-  defp cls_json(shape) do
-    config_json(%{
-      tag: cx(FieldBox.chip_class("md", shape)),
-      remove: @tag_remove,
-      right: Options.right_class(),
-      icon:
-        "inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-3.5"
-    })
-  end
+  # `shape` takes two values: the classes of each are built once at compile time
+  @cls_jsons Map.new(~w(rounded pill), &{&1, LedgerUI.Components.TagsInput.Classes.cls_json(&1)})
+  @tag_classes Map.new(~w(rounded pill), &{&1, LedgerUI.Components.TagsInput.Classes.tag(&1)})
+
+  defp cls_json(shape),
+    do: @cls_jsons[shape] || LedgerUI.Components.TagsInput.Classes.cls_json(shape)
+
+  defp tag_class(shape),
+    do: @tag_classes[shape] || LedgerUI.Components.TagsInput.Classes.tag(shape)
 
   attr :id, :string, default: nil
   attr :name, :string, default: nil
@@ -148,7 +167,7 @@ defmodule LedgerUI.Components.TagsInput do
         |> List.wrap()
         |> then(&["flex-wrap" | &1])
       )
-      |> assign(:tag_class, cx(FieldBox.chip_class("md", assigns.shape)))
+      |> assign(:tag_class, tag_class(assigns.shape))
       |> assign(:tag_remove_class, @tag_remove)
       |> assign(:option_class, Options.option_class())
       |> assign(:cls_json, cls_json(assigns.shape))

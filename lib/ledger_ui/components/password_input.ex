@@ -178,15 +178,22 @@ defmodule LedgerUI.Components.PasswordInput do
         toggle: [:id, :name, :field, :show_label, :hide_label]
       )
 
+    # One-entry `:for`: its variables are compared by value, so an unchanged field of a form that
+    # changed elsewhere sends nothing (see the note in `LedgerUI.Components.Input.input/1`).
     ~H"""
     <Input.input
-      id={@pid}
+      :for={
+        {pid, name, value, errors, dots, toggle} <- [
+          {@pid, @name, @value, @errors, @dots, @toggle}
+        ]
+      }
+      id={pid}
       type={@type}
-      name={@name}
-      value={@value}
+      name={name}
+      value={value}
       label={@label}
       help={@help}
-      errors={@errors}
+      errors={errors}
       placeholder={@placeholder}
       disabled={@disabled}
       size={@size}
@@ -205,7 +212,7 @@ defmodule LedgerUI.Components.PasswordInput do
     >
       <:leading :if={@loop}>
         <span class="relative -mr-2 w-0 self-stretch" aria-hidden="true" data-part="password-dots">
-          <span class="absolute top-0 left-0 flex h-full items-center text-[18px] leading-none tracking-[3px] whitespace-nowrap text-ink animate-[lu-sw-a_5s_ease-in-out_infinite]">{@dots}</span>
+          <span class="absolute top-0 left-0 flex h-full items-center text-[18px] leading-none tracking-[3px] whitespace-nowrap text-ink animate-[lu-sw-a_5s_ease-in-out_infinite]">{dots}</span>
         </span>
       </:leading>
       <:label_aside :if={@label_aside != []}>{render_slot(@label_aside)}</:label_aside>
@@ -220,12 +227,12 @@ defmodule LedgerUI.Components.PasswordInput do
           class="-mr-1.5 grid size-7 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
           aria-label={if @visible, do: @hide_label, else: @show_label}
           aria-pressed={to_string(@visible)}
-          aria-controls={@pid}
+          aria-controls={pid}
           disabled={@disabled}
-          phx-click={@toggle}
+          phx-click={toggle}
         >
-          <.icon id={"#{@pid}-eye"} name="eye" size="md" style={@visible && "display:none"} />
-          <.icon id={"#{@pid}-eye-off"} name="eye-off" size="md" style={!@visible && "display:none"} />
+          <.icon id={"#{pid}-eye"} name="eye" size="md" style={@visible && "display:none"} />
+          <.icon id={"#{pid}-eye-off"} name="eye-off" size="md" style={!@visible && "display:none"} />
         </button>
       </:trailing>
     </Input.input>

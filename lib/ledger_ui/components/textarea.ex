@@ -244,21 +244,30 @@ defmodule LedgerUI.Components.Textarea do
         ] ++ by_locale
       )
 
+    # One-entry `:for`: its variables are compared by value, so an unchanged field of a form that
+    # changed elsewhere sends nothing (see the note in `LedgerUI.Components.Input.input/1`).
     ~H"""
     <Form.field
+      :for={
+        {tid, name, text, errors, label_id, frame_class, cnt_id, cnt_state, count_text, parts,
+         min_format} <- [
+          {@tid, @name, @text, @errors, @label_id, @frame_class, @cnt_id, @cnt_state, @count_text,
+           @parts, @min_format}
+        ]
+      }
       as="div"
       label={@label}
       label_class={@label_class}
       label_hint={@label_hint}
-      label_id={@label_id}
+      label_id={label_id}
       help={@help}
-      errors={@errors}
+      errors={errors}
       state={@state}
       required={@rest[:required] in [true, "true", "required", ""]}
       class={@wrapper_class}
       bare
     >
-      <div data-part="textarea" class={@frame_class}>
+      <div data-part="textarea" class={frame_class}>
         <div
           :if={@header != []}
           data-part="textarea-header"
@@ -273,11 +282,11 @@ defmodule LedgerUI.Components.Textarea do
             aria-hidden="true"
             data-lu-mirror
             phx-no-format
-          >{mirror(@parts)}</div>
+          >{mirror(parts)}</div>
           <.ta
-            tid={@tid}
-            text={@text}
-            name={@name}
+            tid={tid}
+            text={text}
+            name={name}
             rows={@rows}
             ta_class={@ta_class}
             ta_attrs={@ta_attrs}
@@ -287,22 +296,22 @@ defmodule LedgerUI.Components.Textarea do
             counter={@counter and not @loop?}
             autogrow={@autogrow}
             tokens={@tokens}
-            cnt_id={@cnt_id}
+            cnt_id={cnt_id}
             min_length={@min_length}
             max={@max}
             counter_format={@counter_format}
-            min_format={@min_format}
+            min_format={min_format}
             grow_max={@grow_max}
-            label_id={@label_id}
-            errors={@errors}
+            label_id={label_id}
+            errors={errors}
             state={@state}
           />
         </div>
         <.ta
           :if={!@tokens}
-          tid={@tid}
-          text={@text}
-          name={@name}
+          tid={tid}
+          text={text}
+          name={name}
           rows={@rows}
           ta_class={@ta_class}
           ta_attrs={@ta_attrs}
@@ -312,14 +321,14 @@ defmodule LedgerUI.Components.Textarea do
           counter={@counter and not @loop?}
           autogrow={@autogrow}
           tokens={@tokens}
-          cnt_id={@cnt_id}
+          cnt_id={cnt_id}
           min_length={@min_length}
           max={@max}
           counter_format={@counter_format}
-          min_format={@min_format}
+          min_format={min_format}
           grow_max={@grow_max}
-          label_id={@label_id}
-          errors={@errors}
+          label_id={label_id}
+          errors={errors}
           state={@state}
         />
         <div
@@ -333,24 +342,24 @@ defmodule LedgerUI.Components.Textarea do
       <:below :if={@start?}>
         <div data-part="textarea-counter-row" class="flex items-baseline gap-2.5">
           <span
-            id={@cnt_id}
+            id={cnt_id}
             data-part="textarea-counter"
-            data-state={@cnt_state}
+            data-state={cnt_state}
             class={@cnt_class}
             style={@cnt_style}
             aria-live="off"
-          >{@count_text}</span>
+          >{count_text}</span>
         </div>
       </:below>
       <:aside :if={@end?}>
         <span
-          id={@cnt_id}
+          id={cnt_id}
           data-part="textarea-counter"
-          data-state={@cnt_state}
+          data-state={cnt_state}
           class={[@cnt_class, "ml-auto"]}
           style={@cnt_style}
           aria-live="off"
-        >{@count_text}</span>
+        >{count_text}</span>
       </:aside>
     </Form.field>
     """

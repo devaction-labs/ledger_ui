@@ -55,6 +55,19 @@ defmodule LedgerUI.Components.Select.Options do
     do: Enum.map(keyed(options), fn {k, o} -> {k, o, row_sel(o, selected)} end)
 
   @doc """
+  `[{key, option, sel, oid}]`: `rows/2` plus the `id` of each option row (`opt_id/2`), already built,
+  so the `:for` of the template reads only its own entry and compares the id by value: when the id
+  of the panel changes with the field, only the entries that really changed are sent. For a group,
+  `oid` is the id of the panel itself (the group draws its options from it).
+  """
+  def rows(options, selected, pop_id) do
+    Enum.map(keyed(options), fn
+      {k, %{group: _} = o} -> {k, o, row_sel(o, selected), pop_id}
+      {k, o} -> {k, o, row_sel(o, selected), opt_id(pop_id, o.value)}
+    end)
+  end
+
+  @doc """
   True when no row needs more than the value, the label and whether it is chosen: no group, count,
   hint or disabled flag. The list is then drawn by a template with fewer dynamic parts (a search
   answer of 20 options is smaller).
@@ -326,10 +339,28 @@ defmodule LedgerUI.Components.Select.Options do
     icon: @icon_sm,
     ck: "text-accent-content"
   }
+  @js_classes_by_look (for size <- ~w(sm compact md lg), shape <- ~w(rounded pill), into: %{} do
+                         {{size, shape},
+                          @js_classes
+                          |> Map.put(
+                            :chip,
+                            LedgerUI.Helpers.cx(
+                              LedgerUI.Components.FieldBox.chip_class(size, shape)
+                            )
+                          )
+                          |> LedgerUI.Helpers.config_json()}
+                       end)
+
   def js_classes(size \\ "md", shape \\ "rounded") do
-    @js_classes
-    |> Map.put(:chip, cx(LedgerUI.Components.FieldBox.chip_class(size, shape)))
-    |> LedgerUI.Helpers.config_json()
+    case @js_classes_by_look do
+      %{{^size, ^shape} => json} ->
+        json
+
+      _ ->
+        @js_classes
+        |> Map.put(:chip, cx(LedgerUI.Components.FieldBox.chip_class(size, shape)))
+        |> LedgerUI.Helpers.config_json()
+    end
   end
 
   @doc "Avatar tone (`t1`..`t5`) taken from a name."
@@ -415,12 +446,17 @@ defmodule LedgerUI.Components.Select.Options do
 
     # Written out (not `Form.field`): a slot handed down as an attribute loses change tracking, so a
     # control whose state the server changes (a segmented value) would render stale.
+    if assigns.tag == "label", do: shell_label(assigns), else: shell_div(assigns)
+  end
+
+  # one clause per tag (a literal tag in the template, not `<.dynamic_tag>`: that sends the tag and the
+  # attributes again on each new call)
+  defp shell_label(assigns) do
     ~H"""
     <%= if @wrap? do %>
-      <.dynamic_tag
-        tag_name={@tag}
+      <label
+        class={cx(["flex min-w-0 flex-col gap-1.5", @class])}
         data-part="field"
-        class={["flex min-w-0 flex-col gap-1.5", @class]}
       >
         <div
           :if={@label != nil and @label_aside != []}
@@ -451,7 +487,50 @@ defmodule LedgerUI.Components.Select.Options do
         {render_slot(@inner_block)}
         <Form.error :for={error <- @errors}>{error}</Form.error>
         <Form.help_text :if={@errors == [] and @help != nil}>{@help}</Form.help_text>
-      </.dynamic_tag>
+      </label>
+    <% else %>
+      {render_slot(@inner_block)}
+    <% end %>
+    """
+  end
+
+  defp shell_div(assigns) do
+    ~H"""
+    <%= if @wrap? do %>
+      <div
+        class={cx(["flex min-w-0 flex-col gap-1.5", @class])}
+        data-part="field"
+      >
+        <div
+          :if={@label != nil and @label_aside != []}
+          data-part="label-row"
+          class="flex flex-wrap items-center justify-between gap-2.5"
+        >
+          <span id={@for && @for <> "-label"} class={label_class()}>
+            {@label}<span
+              :if={@label_hint}
+              data-part="label-hint"
+              class="ml-auto text-[12.5px] font-normal text-muted"
+            >{@label_hint}</span>
+          </span>
+          {render_slot(@label_aside)}
+        </div>
+        <span
+          :if={@label != nil and @label_aside == []}
+          data-part="label"
+          id={@for && @for <> "-label"}
+          class={label_class()}
+        >
+          {@label}<span
+            :if={@label_hint}
+            data-part="label-hint"
+            class="ml-auto text-[12.5px] font-normal text-muted"
+          >{@label_hint}</span>
+        </span>
+        {render_slot(@inner_block)}
+        <Form.error :for={error <- @errors}>{error}</Form.error>
+        <Form.help_text :if={@errors == [] and @help != nil}>{@help}</Form.help_text>
+      </div>
     <% else %>
       {render_slot(@inner_block)}
     <% end %>
@@ -691,7 +770,7 @@ defmodule LedgerUI.Components.Select do
         errors: [:field],
         opts: [:options],
         selected: [:value],
-        rows: [:opts, :selected],
+        rows: [:opts, :selected, :id],
         box_class: [:variant, :size, :shape, :errors, :disabled, :inline, :class],
         select_name: [:name, :multiple],
         select_class: [:disabled]
@@ -829,7 +908,7 @@ defmodule LedgerUI.Components.Select do
       assigns
       |> assign(:opts, opts)
       |> assign(:selected, selected)
-      |> assign(:rows, Options.rows(opts, selected))
+      |> assign(:rows, Options.rows(opts, selected, assigns.id <> "-pop"))
       |> assign(:plain?, assigns.option == [] and !pillbox? and Options.plain_rows?(opts))
       |> assign(:chosen, chosen)
       |> assign(:search_mode, search)
@@ -892,7 +971,7 @@ defmodule LedgerUI.Components.Select do
         errors: [:field],
         opts: [:options],
         selected: [:value, :multiple],
-        rows: [:opts, :selected],
+        rows: [:opts, :selected, :id],
         chosen: [:selected, :options] ++ own.(:selected_options),
         search_mode: [:search, :multiple] ++ own.(:pillbox),
         pillbox?: own.(:pillbox),
@@ -1116,11 +1195,11 @@ defmodule LedgerUI.Components.Select do
             phx-no-format
           >
             <%= if @plain? do %><button
-              :for={{k, o, sel} <- @rows}
+              :for={{k, o, sel, oid} <- @rows}
               :key={k}
               type="button"
               role="option"
-              id={Options.opt_id(@pop_id, o.value)}
+              id={oid}
               data-part="listbox-option"
               data-lu-value={o.value}
               aria-selected={to_string(sel)}
@@ -1134,14 +1213,14 @@ defmodule LedgerUI.Components.Select do
         <.icon name="check" size="sm" class="text-accent-content" />
       </span>
     </button><% else %><.option_row
-              :for={{k, o, sel} <- @rows}
+              :for={{k, o, sel, oid} <- @rows}
               :key={k}
               o={o}
               sel={sel}
+              oid={oid}
               option={@option}
               multiple={@multiple}
               pillbox={@pillbox?}
-              pop_id={@pop_id}
               check_color={@check_color}
               check_class={@check_class}
             /><% end %>
@@ -1323,14 +1402,14 @@ defmodule LedgerUI.Components.Select do
       {@group}
     </div>
     <.option_row
-      :for={{k, o, sel} <- Options.rows(@options, @sel)}
+      :for={{k, o, sel, oid} <- Options.rows(@options, @sel, @oid)}
       :key={k}
       o={o}
       sel={sel}
+      oid={oid}
       option={@option}
       multiple={@multiple}
       pillbox={@pillbox}
-      pop_id={@pop_id}
       check_color={@check_color}
       check_class={@check_class}
     />
@@ -1342,7 +1421,7 @@ defmodule LedgerUI.Components.Select do
     <button
       type="button"
       role="option"
-      id={Options.opt_id(@pop_id, @o.value)}
+      id={@oid}
       data-part="listbox-option"
       data-lu-value={@o.value}
       data-lu-label={(@option != [] || (@pillbox && @o.description)) && @o.label}

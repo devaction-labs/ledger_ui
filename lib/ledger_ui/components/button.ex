@@ -248,7 +248,6 @@ defmodule LedgerUI.Components.Button do
       |> assign(:link?, Enum.any?(@link_attrs, &Map.has_key?(assigns.rest, &1)))
       |> assign(:link_rest, link_rest(assigns.rest))
       |> assign(:auto_cls, @auto_loading)
-      |> assign(:auto_spin, @auto_spinner)
       |> assign(:spinner_tone, @spinner_tone[assigns.variant] || "text-(--c-ink)")
       |> assign(
         :auto?,
@@ -278,7 +277,6 @@ defmodule LedgerUI.Components.Button do
         link?: [:rest],
         link_rest: [:rest],
         auto_cls: [],
-        auto_spin: [],
         spinner_tone: [:variant],
         auto?: [:auto_loading, :loading, :rest, :type]
       )
@@ -299,7 +297,6 @@ defmodule LedgerUI.Components.Button do
       loading={@loading}
       loading_label={@loading_label}
       auto?={@auto?}
-      auto_spin={@auto_spin}
       spinner_tone={@spinner_tone}
       pip={@pip}
       canvas={@canvas}
@@ -321,7 +318,6 @@ defmodule LedgerUI.Components.Button do
       loading={@loading}
       loading_label={@loading_label}
       auto?={@auto?}
-      auto_spin={@auto_spin}
       spinner_tone={@spinner_tone}
       pip={@pip}
       canvas={@canvas}
@@ -364,10 +360,15 @@ defmodule LedgerUI.Components.Button do
         @spinner_tone
       ]}
     ></span><span
-      :if={@auto?}
+      :if={@auto? and @spinner_tone == "text-(--c-on)"}
       data-part="button-auto-spinner"
       aria-hidden="true"
-      class={[@auto_spin, @spinner_tone]}
+      class="absolute size-4 rounded-full border-[2.4px] border-[color-mix(in_oklab,currentColor_18%,transparent)] border-t-current animate-[lu-spin_.7s_linear_infinite] opacity-0 [.phx-click-loading&gt;&amp;]:opacity-100 [.phx-submit-loading&gt;&amp;]:opacity-100 text-(--c-on)"
+    ></span><span
+      :if={@auto? and @spinner_tone != "text-(--c-on)"}
+      data-part="button-auto-spinner"
+      aria-hidden="true"
+      class="absolute size-4 rounded-full border-[2.4px] border-[color-mix(in_oklab,currentColor_18%,transparent)] border-t-current animate-[lu-spin_.7s_linear_infinite] opacity-0 [.phx-click-loading&gt;&amp;]:opacity-100 [.phx-submit-loading&gt;&amp;]:opacity-100 text-(--c-ink)"
     ></span><span
       :if={@pip}
       data-part="button-pip"

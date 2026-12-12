@@ -91,7 +91,7 @@ defmodule LedgerUI.Components.Accordion do
     ~H"""
     <div id={@id} data-part="accordion" class={@cls} data-lu-multiple={@multiple_s} {@rest}>
       <.accordion_item
-        :for={{item, i} <- Enum.with_index(@item)}
+        :for={{item, i} <- indexed(@item)}
         id={item[:id] || "#{@id}-#{i}"}
         title={item[:title]}
         open={item[:open] == true}
@@ -210,4 +210,7 @@ defmodule LedgerUI.Components.Accordion do
     </div>
     """
   end
+
+  # The list with each item's position, computed out of the template (guide, rule 10).
+  defp indexed(list), do: Enum.with_index(list)
 end

@@ -207,14 +207,38 @@ defmodule LedgerUI.Components.Calendar do
       |> assign(:target_attr, target(assigns.target))
       |> assign(:hook, if(assigns.on_select, do: "LedgerUI.Calendar"))
 
-    # The derived values that read the clock or the locale (`today_d`, `date_d`, `month_names`,
-    # `day_names`, `l`) are left out: they are sent every time. The rest hangs from the attrs.
+    # The derived values that read the clock or the process locale (`today_d`, `date_d`,
+    # `month_names`, `day_names`, `l`) can only be settled when the caller fixed what they read:
+    # a valid `today`, an explicit `locale`. Otherwise they are left out and sent every time.
+    fixed_today = to_date(assigns.today) != nil
+    fixed_locale = assigns.locale != nil
+
+    clock =
+      if fixed_today,
+        do: [today_d: [:today], date_d: [:date, :month, :today]],
+        else: []
+
+    locale =
+      if fixed_locale,
+        do: [
+          month_names: [:locale, :months],
+          day_names: [:locale, :weekdays],
+          l: [:locale, :labels]
+        ],
+        else: []
+
     assigns =
-      settle(assigns, changed0,
-        evs: [:events],
-        selected_d: [:selected],
-        target_attr: [:target],
-        hook: [:on_select]
+      settle(
+        assigns,
+        changed0,
+        clock ++
+          locale ++
+          [
+            evs: [:events],
+            selected_d: [:selected],
+            target_attr: [:target],
+            hook: [:on_select]
+          ]
       )
 
     if assigns.variant == "mini",
@@ -280,6 +304,23 @@ defmodule LedgerUI.Components.Calendar do
 
     assigns =
       settle(assigns, changed0,
+        title: [:date_d, :view, :month_names, :week_start],
+        prev: [:date_d, :view],
+        next: [:date_d, :view],
+        grid: [
+          :date_d,
+          :today_d,
+          :view,
+          :week_start,
+          :evs,
+          :day_names,
+          :selected_d,
+          :max_events,
+          :show_weekends,
+          :day_start,
+          :day_end
+        ],
+        tabs: [:l],
         interactive: [:on_select],
         nav: [],
         nav_plain: [],
@@ -683,6 +724,27 @@ defmodule LedgerUI.Components.Calendar do
 
     assigns =
       settle(assigns, changed0,
+        minis: [
+          :date_d,
+          :months_shown,
+          :month_names,
+          :range,
+          :view,
+          :size,
+          :today_d,
+          :selected_d,
+          :evs,
+          :week_start,
+          :on_select,
+          :interactive_marked_only,
+          :marks,
+          :loop,
+          :outside_days,
+          :day_id
+        ],
+        letters: [:day_names, :week_start],
+        prev: [:date_d],
+        next: [:date_d],
         grid_cls: [:size],
         head_cls: [:size],
         interactive: [:on_select],
@@ -988,7 +1050,7 @@ defmodule LedgerUI.Components.Calendar do
       {@rest}
     >
       <div
-        :for={{r, i} <- Enum.with_index(@rows)}
+        :for={{r, i} <- indexed(@rows)}
         data-part="due-calendar-row"
         class={[
           "flex flex-nowrap items-center gap-3.5 px-4 py-2.5",
@@ -1054,4 +1116,7 @@ defmodule LedgerUI.Components.Calendar do
   end
 
   defp amount(v, currency, _), do: currency <> to_string(v)
+
+  # The list with each item's position, computed out of the template (guide, rule 10).
+  defp indexed(list), do: Enum.with_index(list)
 end

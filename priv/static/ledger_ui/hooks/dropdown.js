@@ -16,52 +16,18 @@
 // A `part` prefix other than "dropdown" names the panel `<part>-panel` (e.g. "action-menu-panel").
 
 import {keep, stickAttr, stickClass} from "../lib/keep.js"
+import {clamp, place} from "../lib/place.js"
+import {reduced} from "../lib/motion.js"
 
 const POPOVER = typeof HTMLElement !== "undefined" && "showPopover" in HTMLElement.prototype
-const REDUCED = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 const ITEM = '[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]'
 const MARGIN = 8
 const ROW = "[data-am-row],tr,.ledger-ctable-row"
 const ROW_TINT = "color-mix(in srgb, var(--accent) 6%, var(--panel, var(--bg-panel)))"
 
-// ---- positioning (exported for the context menu) ----------------------------------------
+// ---- positioning (`place`/`clamp` live in lib/place.js; re-exported for the context menu) ----
 
-export function clamp(v, min, max) {
-  return Math.max(min, Math.min(v, max))
-}
-
-// Places the fixed element `floating` next to `rect` (placement "bottom-start", "top-end"...),
-// flipping to the opposite side when it does not fit and keeping it inside the window.
-export function place(floating, rect, placement, offset) {
-  const [side0, align = "center"] = placement.split("-")
-  const vw = document.documentElement.clientWidth
-  const vh = document.documentElement.clientHeight
-  floating.style.transform = "none"
-  floating.style.right = "auto"
-  floating.style.bottom = "auto"
-  const w = floating.offsetWidth
-  const h = floating.offsetHeight
-  const fits = {
-    bottom: rect.bottom + offset + h <= vh - MARGIN,
-    top: rect.top - offset - h >= MARGIN,
-    right: rect.right + offset + w <= vw - MARGIN,
-    left: rect.left - offset - w >= MARGIN,
-  }
-  const opposite = {bottom: "top", top: "bottom", left: "right", right: "left"}
-  let side = side0
-  if (!fits[side] && fits[opposite[side]]) side = opposite[side]
-  let top, left
-  if (side === "bottom" || side === "top") {
-    top = side === "bottom" ? rect.bottom + offset : rect.top - offset - h
-    left = align === "start" ? rect.left : align === "end" ? rect.right - w : rect.left + rect.width / 2 - w / 2
-  } else {
-    left = side === "right" ? rect.right + offset : rect.left - offset - w
-    top = align === "start" ? rect.top : align === "end" ? rect.bottom - h : rect.top + rect.height / 2 - h / 2
-  }
-  floating.style.left = clamp(left, MARGIN, Math.max(MARGIN, vw - w - MARGIN)) + "px"
-  floating.style.top = clamp(top, MARGIN, Math.max(MARGIN, vh - h - MARGIN)) + "px"
-  floating.dataset.side = side
-}
+export {clamp, place}
 
 export function items(menu) {
   return Array.from(menu.querySelectorAll(ITEM)).filter(
@@ -133,7 +99,7 @@ export default {
   },
 
   updated() {
-    this.setup()
+    if (!this.quickUpdate()) this.setup()
     this.restoreChecks()
     // `open` (class) and aria-expanded are sticky, the panel's attributes are kept: a patch leaves them.
     if (this.isOpen) {
@@ -153,16 +119,39 @@ export default {
     clearTimeout(this.hoverTimer)
   },
 
+  // Closed menu whose parts are still the same connected nodes: a patch leaves the client's attributes of the
+  // panel (`keep` registers them again; style/hidden/popover are ignored by the patch), so the heavy
+  // part of setup (decorateMenu, style writes, popover check) is skipped; decorateMenu runs on open().
+  // Only the trigger's ARIA fallbacks (a patch may drop what the server does not render) are repeated.
+  quickUpdate() {
+    const {panel, pop, trigger, el} = this
+    if (this.isOpen || this.leaving || this.demo || !panel || !pop || !trigger) return false
+    if (!panel.isConnected || !pop.isConnected || !trigger.isConnected) return false
+    const [p, o, t] = this.findParts()
+    if (p !== panel || o !== pop || t !== trigger) return false
+    keep(this, panel, ["popover", "style", "hidden"])
+    if (!trigger.hasAttribute("aria-haspopup")) trigger.setAttribute("aria-haspopup", "menu")
+    if (!trigger.hasAttribute("aria-controls") && panel.id) trigger.setAttribute("aria-controls", panel.id)
+    if (trigger.getAttribute("aria-expanded") !== "false") trigger.setAttribute("aria-expanded", "false")
+    return el.isConnected
+  },
+
+  findParts() {
+    const el = this.el
+    const panel = el.querySelector(':scope > [data-part="dropdown-menu"], :scope > [data-part$="-panel"]')
+    const pop = panel && panel.querySelector(':scope > [data-part="pop"]')
+    const trigger =
+      el.querySelector(':scope > [data-part="dropdown-split"] > button:last-child') ||
+      Array.from(el.children).find((c) => c !== panel && c.getAttribute("aria-hidden") !== "true")
+    return [panel, pop, trigger]
+  },
+
   // Finds the parts and positions the menu. The server renders the ARIA (aria-haspopup,
   // aria-expanded, aria-controls, roles) and `popover="manual"`; only a custom :toggle that does
   // not spread the trigger attributes gets the fallbacks below.
   setup() {
     const el = this.el
-    this.panel = el.querySelector(':scope > [data-part="dropdown-menu"], :scope > [data-part$="-panel"]')
-    this.pop = this.panel && this.panel.querySelector(':scope > [data-part="pop"]')
-    this.trigger =
-      el.querySelector(':scope > [data-part="dropdown-split"] > button:last-child') ||
-      Array.from(el.children).find((c) => c !== this.panel && c.getAttribute("aria-hidden") !== "true")
+    ;[this.panel, this.pop, this.trigger] = this.findParts()
     // Animated demos (data-lu-demo) draw the menu themselves.
     this.demo = el.hasAttribute("data-lu-demo")
     if (!this.panel || !this.trigger || this.demo) return
@@ -172,8 +161,7 @@ export default {
     if (!t.hasAttribute("aria-haspopup")) t.setAttribute("aria-haspopup", "menu")
     if (!t.hasAttribute("aria-controls") && this.panel.id) t.setAttribute("aria-controls", this.panel.id)
     t.setAttribute("aria-expanded", String(this.isOpen))
-    decorateMenu(this.pop)
-    for (const sub of this.pop.querySelectorAll('[role="menu"]')) decorateMenu(sub)
+    this.decorate()
     const s = this.panel.style
     s.position = "fixed"
     s.margin = "0"
@@ -190,6 +178,12 @@ export default {
     }
   },
 
+  decorate() {
+    if (!this.pop) return
+    decorateMenu(this.pop)
+    for (const sub of this.pop.querySelectorAll('[role="menu"]')) decorateMenu(sub)
+  },
+
   show() {
     this.cancelLeave()
     if (POPOVER) {
@@ -204,7 +198,7 @@ export default {
       } else this.panel.hidden = true
     }
     this.cancelLeave()
-    if (!animated || !this.panel.animate || REDUCED() || this.panel.hidden || !this.panel.isConnected) return done()
+    if (!animated || !this.panel.animate || reduced() || this.panel.hidden || !this.panel.isConnected) return done()
     const a = this.panel.animate([{opacity: 1, translate: "0 0"}, {opacity: 0, translate: this.shift()}], {
       duration: 120,
       easing: "ease-in",
@@ -237,7 +231,7 @@ export default {
   },
 
   enter() {
-    if (!this.panel.animate || REDUCED()) return
+    if (!this.panel.animate || reduced()) return
     this.panel.animate([{opacity: 0, translate: this.shift()}, {opacity: 1, translate: "0 0"}], {
       duration: 140,
       easing: "cubic-bezier(.2,.8,.2,1)",
@@ -270,6 +264,7 @@ export default {
   open(focus) {
     if (this.demo || !this.panel || this.isOpen) return
     this.isOpen = true
+    this.decorate()
     stickClass(this, this.el, "open", true)
     this.show()
     this.reposition()

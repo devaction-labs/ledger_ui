@@ -1,5 +1,5 @@
 import {floatShow, floatHide, floatSync, floatDestroy} from "../lib/popfloat.js"
-import {pad, esc, push, dismiss, emitInput} from "../lib/picker.js"
+import {pad, esc, push, dismiss, readConfig, emitInput} from "../lib/picker.js"
 
 const hhmm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`
 const text = (m, h24, f) => {
@@ -20,7 +20,7 @@ const parseTyped = (s) => {
 // <.time_picker>: the hidden `[data-value]` input is the source of truth ("HH:MM").
 export default {
   mounted() {
-    this.cfg = JSON.parse(this.el.dataset.luConfig)
+    this.cfg = readConfig(this)
     this.onClick = (e) => this.click(e)
     this.onKey = (e) => this.key(e)
     this.onChange = (e) => { if (e.target === this.input()) this.typed() }
@@ -37,10 +37,11 @@ export default {
     this.top = list ? list.scrollTop : 0
   },
   updated() {
-    this.cfg = JSON.parse(this.el.dataset.luConfig)
+    this.cfg = readConfig(this)
     this.refresh()
     if (this.cfg.variant === "input") {
       floatSync(this, this.pop())
+      this.undismiss && this.undismiss.sync()
       const open = !this.pop().hidden
       this.input().setAttribute("aria-expanded", String(open))
       if (open && this.top) this.pop().querySelector("[data-part=time-picker-list]").scrollTop = this.top
@@ -143,6 +144,7 @@ export default {
   openPop() {
     this.draw()
     floatShow(this, this.pop(), () => this.anchor())
+    this.undismiss && this.undismiss.sync()
     this.input().setAttribute("aria-expanded", "true")
     const list = this.pop().querySelector("[data-part=time-picker-list]")
     // the button in the tab order is the chosen time, or the nearest one (a value off the step grid)
@@ -151,6 +153,7 @@ export default {
   },
   close(back) {
     floatHide(this, this.pop())
+    this.undismiss && this.undismiss.sync()
     this.input().setAttribute("aria-expanded", "false")
     if (back) this.input().focus()
   },

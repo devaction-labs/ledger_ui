@@ -361,69 +361,81 @@ defmodule LedgerUI.Components.NumberInput do
         ] ++ by_locale
       )
 
+    # One-entry `:for`: its variables are compared by value, so an unchanged field of a form that
+    # changed elsewhere sends nothing (see the note in `LedgerUI.Components.Input.input/1`).
     ~H"""
     <Form.field
+      :for={
+        {id, name, label_id, errors, machine, text, config, minus, plus} <- [
+          {@id, @name, @label_id, @errors, @machine, @text, @config, @minus, @plus}
+        ]
+      }
       :if={@wrapped}
       as="div"
       label={@label}
       label_class={@label_class}
-      label_id={@label_id}
+      label_id={label_id}
       help={@help}
-      errors={@errors}
+      errors={errors}
       class={@wrapper_class}
     >
       <.control
         canvas={@canvas}
-        config={@config}
+        config={config}
         disabled={@disabled}
         icon_size={@icon_size}
-        id={@id}
-        label_id={@label_id}
+        id={id}
+        label_id={label_id}
         left_class={@left_class}
         loop={@loop}
-        machine={@machine}
+        machine={machine}
         max_text={@max_text}
         min_text={@min_text}
-        minus={@minus}
+        minus={minus}
         minus_class={@minus_class}
-        name={@name}
+        name={name}
         num_class={@num_class}
-        plus={@plus}
+        plus={plus}
         plus_class={@plus_class}
         prefix={@prefix}
         rest={@rest}
         right_class={@right_class}
         steppers={@steppers}
         suffix={@suffix}
-        text={@text}
+        text={text}
         v_class={@v_class}
       />
     </Form.field>
     <.control
+      :for={
+        {id, name, label_id, machine, text, config, minus, plus} <- [
+          {@id, @name, @label_id, @machine, @text, @config, @minus, @plus}
+        ]
+      }
       :if={!@wrapped}
       canvas={@canvas}
-      config={@config}
+      config={config}
       disabled={@disabled}
       icon_size={@icon_size}
-      id={@id}
-      label_id={@label_id}
+      id={id}
+      label_id={label_id}
       left_class={@left_class}
       loop={@loop}
-      machine={@machine}
+      machine={machine}
       max_text={@max_text}
       min_text={@min_text}
-      minus={@minus}
+      minus={minus}
       minus_class={@minus_class}
-      name={@name}
+      name={name}
       num_class={@num_class}
-      plus={@plus}
+      plus={plus}
       plus_class={@plus_class}
       prefix={@prefix}
       rest={@rest}
       right_class={@right_class}
       steppers={@steppers}
       suffix={@suffix}
-      text={@text}
+      text={text}
       v_class={@v_class}
     />
     """

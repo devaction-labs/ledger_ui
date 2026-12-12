@@ -1986,6 +1986,7 @@ defmodule LedgerUI.Components.Table do
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
 
   def table_head(assigns) do
+    changed0 = Map.get(assigns, :__changed__)
     assigns = I18n.texts(assigns, select_all_label: "table.select_all")
 
     assigns =
@@ -2001,6 +2002,13 @@ defmodule LedgerUI.Components.Table do
         assigns.sticky_header && "sticky top-0 z-1 bg-panel"
       ])
       |> assign(:cols, Enum.map(assigns.col, &head_col(&1, assigns)))
+
+    assigns =
+      LedgerUI.Helpers.settle(assigns, changed0,
+        sel_id: [:select_all_id, :rest],
+        cb_class: [:sticky_header],
+        cols: [:col, :sticky_header, :on_sort, :sort_patch, :sort_by, :sort_dir, :sort_label]
+      )
 
     ~H"""
     <thead {@rest}>
@@ -2150,6 +2158,7 @@ defmodule LedgerUI.Components.Table do
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
 
   def table_row(assigns) do
+    changed0 = Map.get(assigns, :__changed__)
     assigns = I18n.texts(assigns, select_label: "table.select_row")
 
     assigns =
@@ -2161,6 +2170,14 @@ defmodule LedgerUI.Components.Table do
       |> assign(:cells, Enum.map(assigns.cell, &cell_info/1))
       |> assign(:cb_class, [@td, @cb])
       |> assign(:tr_rest, click_attrs(assigns.rest, assigns.on_click, assigns.target))
+
+    assigns =
+      LedgerUI.Helpers.settle(assigns, changed0,
+        classes: [:selected, :on_click, :class],
+        cells: [:cell],
+        cb_class: [],
+        tr_rest: [:rest, :on_click, :target]
+      )
 
     ~H"""
     <tr data-part="table-row" class={@classes} {@tr_rest}>
@@ -2238,14 +2255,11 @@ defmodule LedgerUI.Components.Table do
   slot :inner_block
 
   def table_cell(%{header: true} = assigns) do
-    assigns =
-      assign(assigns, :classes, [@th, @px, @th_aligns[assigns.align], assigns.class])
-
     ~H"""
     <th
       scope="row"
       data-part="table-head-cell"
-      class={@classes}
+      class={th_cell_class(@align, @class)}
       colspan={@colspan}
       rowspan={@rowspan}
       {@rest}
@@ -2255,19 +2269,13 @@ defmodule LedgerUI.Components.Table do
     """
   end
 
-  def table_cell(assigns) do
-    assigns =
-      assign(assigns, :classes, [
-        td_pad(assigns.padded),
-        @td_aligns[assigns.align],
-        wrap_class(assigns.wrap),
-        assigns.class
-      ])
-
+  # The default cell (padded, no align, one line, no class) has a literal class: a new text sends
+  # the text only.
+  def table_cell(%{padded: true, align: nil, wrap: "never", class: nil} = assigns) do
     ~H"""
     <td
       data-part="table-cell"
-      class={@classes}
+      class="py-[var(--td-py,12px)] [border-bottom:var(--tbb,1px_solid_var(--lu-line))] [tr:last-child&gt;&amp;]:[border-bottom:0_none] [border-right:var(--tbr,0_none)] last:[border-right:var(--tbr-last,0_none)] [:where(&amp;)]:text-[length:var(--td-fs)] [:where(&amp;)]:text-[color:var(--td-c,var(--lu-ink-2))] [:where(&amp;)]:[font-family:var(--tff)] bg-[var(--z,var(--h,var(--s,transparent)))] px-[var(--tpx,14px)] whitespace-nowrap"
       colspan={@colspan}
       rowspan={@rowspan}
       {@rest}
@@ -2276,6 +2284,25 @@ defmodule LedgerUI.Components.Table do
     </td>
     """
   end
+
+  def table_cell(assigns) do
+    ~H"""
+    <td
+      data-part="table-cell"
+      class={td_cell_class(@padded, @align, @wrap, @class)}
+      colspan={@colspan}
+      rowspan={@rowspan}
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </td>
+    """
+  end
+
+  defp th_cell_class(align, class), do: [@th, @px, @th_aligns[align], class]
+
+  defp td_cell_class(padded, align, wrap, class),
+    do: [td_pad(padded), @td_aligns[align], wrap_class(wrap), class]
 
   # -- table_foot -------------------------------------------------------------------------------
 
@@ -2344,14 +2371,12 @@ defmodule LedgerUI.Components.Table do
   slot :inner_block, required: true
 
   def table_empty(assigns) do
-    assigns = assign(assigns, :td, [@td, @px, wrap_class(assigns.wrap)])
-
     ~H"""
     <tr id={@id} data-part="table-empty" class="not-only:hidden" {@rest}>
       <td
         data-part="table-cell"
         colspan="1000"
-        class={[@td, @class]}
+        class={[td_empty_class(@wrap), @class]}
         style="text-align:center"
       >
         {render_slot(@inner_block)}
@@ -2359,6 +2384,10 @@ defmodule LedgerUI.Components.Table do
     </tr>
     """
   end
+
+  defp row_sub_class, do: @row_sub
+
+  defp td_empty_class(wrap), do: [@td, @px, wrap_class(wrap)]
 
   # -- table_checkbox ---------------------------------------------------------------------------
 
@@ -2469,7 +2498,9 @@ defmodule LedgerUI.Components.Table do
   def table_expand_toggle(assigns) do
     assigns = I18n.texts(assigns, label: "table.toggle_details")
 
+    changed0 = Map.get(assigns, :__changed__)
     assigns = assign(assigns, :js, table_toggle_row(assigns.row_id))
+    assigns = LedgerUI.Helpers.settle(assigns, changed0, js: [:row_id])
 
     ~H"""
     <Button.button
@@ -2503,20 +2534,15 @@ defmodule LedgerUI.Components.Table do
   slot :inner_block, required: true
 
   def table_detail_row(assigns) do
-    assigns =
-      assigns
-      |> assign(:row_class, @row_sub)
-      |> assign(:td, [@td, @px, wrap_class(assigns.wrap)])
-
     ~H"""
     <tr
       id={@row_id <> "-detail"}
       data-part="table-detail-row"
-      class={@row_class}
+      class={row_sub_class()}
       {st(!@open && "display:none")}
       {@rest}
     >
-      <td data-part="table-cell" colspan="1000" class={@td}>
+      <td data-part="table-cell" colspan="1000" class={td_empty_class(@wrap)}>
         <div data-part="table-detail" class={@class}>{render_slot(@inner_block)}</div>
       </td>
     </tr>
@@ -2550,6 +2576,7 @@ defmodule LedgerUI.Components.Table do
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
 
   def table_skeleton(assigns) do
+    changed0 = Map.get(assigns, :__changed__)
     assigns = I18n.texts(assigns, label: "common.loading")
 
     n = if assigns.columns == [], do: assigns.cols, else: length(assigns.columns)
@@ -2571,6 +2598,17 @@ defmodule LedgerUI.Components.Table do
         })
       )
       |> assign(:wrap_class, "overflow-auto rounded-[18px] border border-line bg-panel")
+
+    assigns =
+      LedgerUI.Helpers.settle(assigns, changed0,
+        n: [:columns, :cols],
+        skel: [],
+        th: [],
+        td: [],
+        shape_list: [:columns, :cols, :shapes],
+        table_class: [:variant, :rounded, :compact, :class],
+        wrap_class: []
+      )
 
     ~H"""
     <div

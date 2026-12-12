@@ -25,7 +25,7 @@ if (JSDOM) {
   Object.assign(globalThis, {window: w, document: w.document, CSS: {escape: (s) => s}})
   const dir = mkdtempSync(join(tmpdir(), "lu-utils-"))
   const load = async (name) => {
-    writeFileSync(join(dir, `${name}.mjs`), readFileSync(join(here, `../../priv/static/ledger_ui/hooks/${name}.js`), "utf8"))
+    writeFileSync(join(dir, `${name}.mjs`), readFileSync(join(here, `../../priv/static/ledger_ui/hooks/${name}.js`), "utf8").replace("../lib/motion.js", pathToFileURL(join(here, "../../priv/static/ledger_ui/lib/motion.js")).href))
     return import(pathToFileURL(join(dir, `${name}.mjs`)))
   }
   hotkeyMod = await load("hotkey")

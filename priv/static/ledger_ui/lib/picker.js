@@ -64,13 +64,41 @@ export function push(hook, event, target, payload) {
   else hook.pushEvent(event, payload)
 }
 
+// The config of a picker hook: the JSON of `data-lu-config`, with `classes` taken from `data-lu-cls` (a
+// literal of the template: it comes in the first render only). HTML from before the attribute existed
+// has the classes inside the config, and they are kept. Each string is parsed again only when it changed,
+// so an `updated()` whose patch did not touch them gets the same object back.
+export function readConfig(hook) {
+  const {luConfig, luCls} = hook.el.dataset
+  if (hook.cfgRaw === luConfig && hook.clsRaw === luCls) return hook.cfgObj
+  if (hook.clsRaw !== luCls || !("clsObj" in hook)) hook.clsObj = luCls ? JSON.parse(luCls) : null
+  const cfg = JSON.parse(luConfig)
+  if (hook.clsObj) cfg.classes = hook.clsObj
+  hook.cfgRaw = luConfig
+  hook.clsRaw = luCls
+  hook.cfgObj = cfg
+  return cfg
+}
+
 // Closes `close()` on Escape/outside click; returns a cleanup function.
+// The `mousedown` listener on `document` is there only while the picker is open: the cleanup function
+// has a `sync()` that reads `isOpen()` and puts the listener on or takes it off. The hook calls it after
+// every change of the open state (open, close, and `updated()`); the cleanup takes it off for good.
 export function dismiss(root, isOpen, close) {
+  let armed = false
   const onDoc = (e) => { if (isOpen() && !root.contains(e.target)) close() }
   const onKey = (e) => { if (e.key === "Escape" && isOpen() && root.contains(document.activeElement)) { close(true); e.stopPropagation() } }
-  document.addEventListener("mousedown", onDoc)
+  const arm = (on) => {
+    if (on === armed) return
+    armed = on
+    if (on) document.addEventListener("mousedown", onDoc)
+    else document.removeEventListener("mousedown", onDoc)
+  }
   root.addEventListener("keydown", onKey)
-  return () => { document.removeEventListener("mousedown", onDoc); root.removeEventListener("keydown", onKey) }
+  const off = () => { arm(false); root.removeEventListener("keydown", onKey) }
+  off.sync = () => arm(!!isOpen())
+  off.sync()
+  return off
 }
 
 export function emitInput(el) {

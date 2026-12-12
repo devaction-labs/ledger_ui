@@ -187,21 +187,31 @@ defmodule LedgerUI.Components.ColorPicker do
         ]
       )
 
-    # The colour and the swatches are data and the labels come from the locale: they are sent
-    # every time. The classes hang from the attrs.
+    # The colour and the swatches hang from `value` / `default` / `swatches`, so a change of the
+    # class or of the target does not send them again. The labels read the process locale unless the
+    # call gives `locale`: only then are they settled.
     assigns =
-      settle(assigns, changed0,
-        id: [:name, :field],
-        label_id: [:label, :id],
-        swatch_cls: [:swatch_size],
-        row_cls: [:swatch_size],
-        swatch_on: [],
-        grid_cls: [:swatch_size],
-        grid_8: [:swatch_size],
-        thumb: [],
-        target_attr: [:target],
-        on_change: [],
-        root_cls: [:variant, :popover]
+      settle(
+        assigns,
+        changed0,
+        if(assigns.locale != nil, do: [l: [:locale, :labels]], else: []) ++
+          [
+            color: [:value, :default],
+            hex_text: [:color],
+            hsv: [:color],
+            swatches: [:swatches, :presets, :color],
+            id: [:name, :field],
+            label_id: [:label, :id],
+            swatch_cls: [:swatch_size],
+            row_cls: [:swatch_size],
+            swatch_on: [],
+            grid_cls: [:swatch_size],
+            grid_8: [:swatch_size],
+            thumb: [],
+            target_attr: [:target],
+            on_change: [],
+            root_cls: [:variant, :popover]
+          ]
       )
 
     ~H"""

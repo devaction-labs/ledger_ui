@@ -98,9 +98,19 @@ defmodule LedgerUI.Components.Skeleton do
 
     assigns = settle(assigns, changed0, classes: [:variant, :shape, :class, :animation])
 
+    skeleton_tag(assigns)
+  end
+
+  # One clause per tag (guide, rule 6). `{"\n"}` keeps the line break the old tag had inside.
+  defp skeleton_tag(%{tag: "div"} = assigns) do
     ~H"""
-    <.dynamic_tag tag_name={@tag} data-part="skeleton" class={[@classes, @class]} {@rest}>
-    </.dynamic_tag>
+    <div class={[@classes, @class]} data-part="skeleton" {@rest}>{"\n"}</div>
+    """
+  end
+
+  defp skeleton_tag(%{tag: "span"} = assigns) do
+    ~H"""
+    <span class={[@classes, @class]} data-part="skeleton" {@rest}>{"\n"}</span>
     """
   end
 

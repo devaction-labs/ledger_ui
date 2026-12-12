@@ -86,13 +86,15 @@ defmodule LedgerUI.Components.ThemePicker do
       |> assign(:selected, default)
       |> assign(:on_change_attr, assigns.on_change)
 
-    # `selected` reads the config (and the first theme) when neither `default` nor `current` is given.
+    # `selected` falls back to the app config and to the first theme when neither `default` nor
+    # `current` is given. The config is read at boot and does not move while a LiveView lives, so
+    # it is settled on the attrs: otherwise every change of the call (a class, the target) sent the
+    # whole list of themes again.
     assigns =
-      settle(
-        assigns,
-        changed0,
-        [list: [:themes], on_change_attr: [:on_change]] ++
-          if(assigns.default || assigns.current, do: [selected: [:default, :current]], else: [])
+      settle(assigns, changed0,
+        list: [:themes],
+        on_change_attr: [:on_change],
+        selected: [:default, :current, :themes]
       )
 
     case assigns.variant do

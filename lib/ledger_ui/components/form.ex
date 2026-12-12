@@ -295,8 +295,14 @@ defmodule LedgerUI.Components.Form do
         help_state: [:errors, :state]
       )
 
+    field_tag(assigns)
+  end
+
+  # One clause per tag, with a literal opening tag: when only the content changes, the diff sends
+  # the content, not the tag and the class again (`<.dynamic_tag>` resent them: guide, rule 6).
+  defp field_tag(%{as: "label"} = assigns) do
     ~H"""
-    <.dynamic_tag tag_name={@as} data-part="field" class={@root_class} {@rest}>
+    <label class={@root_class} data-part="field" {@rest}>
       <div
         :if={@label != nil and @label_aside != []}
         data-part="label-row"
@@ -360,7 +366,77 @@ defmodule LedgerUI.Components.Form do
           <:side>{render_slot(@aside)}</:side>
         </.field_msg>
       <% end %>
-    </.dynamic_tag>
+    </label>
+    """
+  end
+
+  defp field_tag(%{as: "div"} = assigns) do
+    ~H"""
+    <div class={@root_class} data-part="field" {@rest}>
+      <div
+        :if={@label != nil and @label_aside != []}
+        data-part="label-row"
+        class="flex flex-wrap items-center justify-between gap-2.5"
+      >
+        <span id={@label_id} class={@label_cls}>
+          {@label}
+          <span :if={@required} data-part="label-required" class="text-neg">*</span><span
+            :if={@optional}
+            data-part="label-optional"
+            class="font-normal text-muted"
+          >(opcional)</span>
+          <span
+            :if={@label_hint}
+            data-part="label-hint"
+            class="ml-auto text-[12.5px] font-normal text-muted"
+          >{@label_hint}</span>
+        </span>
+        {render_slot(@label_aside)}
+      </div>
+      <span
+        :if={@label != nil and @label_aside == []}
+        data-part="label"
+        id={@label_id}
+        class={@label_cls}
+      >
+        {@label}
+        <span :if={@required} data-part="label-required" class="text-neg">*</span><span
+          :if={@optional}
+          data-part="label-optional"
+          class="font-normal text-muted"
+        >(opcional)</span>
+        <span
+          :if={@label_hint}
+          data-part="label-hint"
+          class="ml-auto text-[12.5px] font-normal text-muted"
+        >{@label_hint}</span>
+      </span>
+      <div :if={@wrap} data-part="field-body" class="flex flex-col gap-1.5">
+        {render_slot(@inner_block)}{render_slot(@below)}
+        <.field_msg
+          has_aside={@has_aside}
+          help={@help}
+          errors={@errors}
+          help_state={@help_state}
+          msg_id={@msg_id}
+        >
+          <:side>{render_slot(@aside)}</:side>
+        </.field_msg>
+      </div>
+      <%!-- the slots are rendered right here (never passed as attributes: that loses change tracking) --%>
+      <%= if !@wrap do %>
+        {render_slot(@inner_block)}{render_slot(@below)}
+        <.field_msg
+          has_aside={@has_aside}
+          help={@help}
+          errors={@errors}
+          help_state={@help_state}
+          msg_id={@msg_id}
+        >
+          <:side>{render_slot(@aside)}</:side>
+        </.field_msg>
+      <% end %>
+    </div>
     """
   end
 
@@ -379,7 +455,7 @@ defmodule LedgerUI.Components.Form do
     ~H"""
     <div data-part="field-row" class="flex items-baseline gap-2.5">
       <span
-        :for={{msg, i} <- Enum.with_index(@errors)}
+        :for={{msg, i} <- indexed(@errors)}
         id={i == 0 && @msg_id}
         role="alert"
         data-part="error"
@@ -403,7 +479,7 @@ defmodule LedgerUI.Components.Form do
 
     ~H"""
     <span
-      :for={{msg, i} <- Enum.with_index(@errors)}
+      :for={{msg, i} <- indexed(@errors)}
       id={i == 0 && @msg_id}
       role="alert"
       data-part="error"
@@ -416,4 +492,7 @@ defmodule LedgerUI.Components.Form do
     </.help_text>
     """
   end
+
+  # The errors with their position, computed out of the template (guide, rule 10).
+  defp indexed(errors), do: Enum.with_index(errors)
 end

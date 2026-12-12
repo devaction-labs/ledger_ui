@@ -452,13 +452,14 @@ defmodule LedgerUI.Components.Sidebar do
       )
       |> assign(:peek_delay_attr, assigns.peek && assigns.peek_delay)
 
-    # `fmt` reads the `:shell` config when `format` is not given: it is derived from `format` only
-    # when it is.
+    # `fmt` reads the `:shell` config when `format` is not given. The config is read at boot and
+    # does not move while a LiveView lives, so `fmt` hangs from `format` alone: otherwise the
+    # classes of the root went again on any change of the call.
     assigns =
       settle(
         assigns,
         changed0,
-        opt(assigns.format, fmt: [:format]) ++
+        [fmt: [:format]] ++
           [
             classes: [
               :fmt,

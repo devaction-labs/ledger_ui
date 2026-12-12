@@ -523,6 +523,23 @@ defmodule LedgerUI.Components.Modal do
   attr :text, :any, required: true
   attr :class, :any, required: true
 
+  # One clause per tag (guide, rule 6).
+  defp title_text(%{tag: "h1"} = assigns) do
+    ~H"""
+    <h1 id={@id} class={@class} data-part="modal-title">
+      {if @title != [], do: render_slot(@title), else: @text}
+    </h1>
+    """
+  end
+
+  defp title_text(%{tag: "h2"} = assigns) do
+    ~H"""
+    <h2 id={@id} class={@class} data-part="modal-title">
+      {if @title != [], do: render_slot(@title), else: @text}
+    </h2>
+    """
+  end
+
   defp title_text(%{tag: "h3"} = assigns) do
     ~H"""
     <h3 id={@id} data-part="modal-title" class={@class}>
@@ -531,11 +548,43 @@ defmodule LedgerUI.Components.Modal do
     """
   end
 
-  defp title_text(assigns) do
+  defp title_text(%{tag: "h4"} = assigns) do
     ~H"""
-    <.dynamic_tag tag_name={@tag} id={@id} data-part="modal-title" class={@class}>
+    <h4 id={@id} class={@class} data-part="modal-title">
       {if @title != [], do: render_slot(@title), else: @text}
-    </.dynamic_tag>
+    </h4>
+    """
+  end
+
+  defp title_text(%{tag: "h5"} = assigns) do
+    ~H"""
+    <h5 id={@id} class={@class} data-part="modal-title">
+      {if @title != [], do: render_slot(@title), else: @text}
+    </h5>
+    """
+  end
+
+  defp title_text(%{tag: "h6"} = assigns) do
+    ~H"""
+    <h6 id={@id} class={@class} data-part="modal-title">
+      {if @title != [], do: render_slot(@title), else: @text}
+    </h6>
+    """
+  end
+
+  defp title_text(%{tag: "div"} = assigns) do
+    ~H"""
+    <div id={@id} class={@class} data-part="modal-title">
+      {if @title != [], do: render_slot(@title), else: @text}
+    </div>
+    """
+  end
+
+  defp title_text(%{tag: "p"} = assigns) do
+    ~H"""
+    <p id={@id} class={@class} data-part="modal-title">
+      {if @title != [], do: render_slot(@title), else: @text}
+    </p>
     """
   end
 

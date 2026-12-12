@@ -16,6 +16,7 @@
 // Styling: the toasts are drawn with Tailwind utilities. The class strings come from the server
 // (`LedgerUI.Components.Toast.hook_classes/0`, JSON in `data-lu-cls`), so the cards drawn here and the
 // ones `toast_card/1` renders in the page are the same, and the stylesheet generator sees every class.
+import {reduced} from "../lib/motion.js"
 
 const ICONS = {
   "check-circle": "<path d=\"M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z\"/><path d=\"M8 12.5L10.5 15L16 9\"/>",
@@ -539,8 +540,7 @@ export default {
     this.toasts.delete(id)
     if (t.anim) t.anim.cancel()
     const el = t.el
-    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (reduce) el.remove()
+    if (reduced()) el.remove()
     else {
       el.style.transition = "opacity .25s, transform .25s"
       el.style.opacity = "0"

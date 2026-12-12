@@ -86,10 +86,14 @@ defmodule LedgerUI.Perf.PickerClassesTest do
     assert byte_size(html) <= 45_000
   end
 
-  test "time_picker variant=input: the hook still gets the button class in the config" do
+  test "time_picker variant=input: the hook still gets the button class (data-lu-cls, not the config)" do
     assigns = %{}
     html = rendered_to_string(~H|<.time_picker id="t" name="t" locale="en" />|)
-    assert html =~ "&quot;slot&quot;:&quot;h-8 cursor-pointer"
+    [cls] = Regex.run(~r/data-lu-cls="[^"]*"/, html)
+    [config] = Regex.run(~r/data-lu-config="[^"]*"/, html)
+    assert cls =~ "&quot;slot&quot;:&quot;h-8 cursor-pointer"
+    refute config =~ "h-8 cursor-pointer"
+    refute config =~ "&quot;classes&quot;"
     [list] = Regex.run(~r/<div data-part="time-picker-list"[^>]*>/, html)
     refute list =~ "time-picker-slot]]"
   end
@@ -102,15 +106,20 @@ defmodule LedgerUI.Perf.PickerClassesTest do
         ~H|<.datetime_picker id="d" name="d" value="2026-11-05T10:30" locale="en" today="2026-11-20" />|
       )
 
-    refute String.replace(html, ~r/data-lu-config="[^"]*"/, "") =~ @day_base
+    [cls] = Regex.run(~r/data-lu-cls="[^"]*"/, html)
+    [config] = Regex.run(~r/data-lu-config="[^"]*"/, html)
+    refute String.replace(html, cls, "") =~ @day_base
     slots = Regex.scan(~r/<button[^>]*data-part="datetime-picker-slot"[^>]*>/, html)
     assert length(slots) == 48
     assert Enum.all?(slots, fn [b] -> not (b =~ "class=") end)
     [list] = Regex.run(~r/<div data-part="datetime-picker-times"[^>]*>/, html)
     assert list =~ "data-part=datetime-picker-slot]]:disabled:line-through"
-    # what the hook draws is unchanged: the whole class on every day and time
-    assert html =~ "&quot;base&quot;:&quot;relative grid h-[34px]"
-    assert html =~ "&quot;slot&quot;:&quot;h-8 cursor-pointer"
+
+    # what the hook draws is unchanged: the whole class on every day and time, now in `data-lu-cls`
+    assert cls =~ "&quot;base&quot;:&quot;relative grid h-[34px]"
+    assert cls =~ "&quot;slot&quot;:&quot;h-8 cursor-pointer"
+    refute config =~ "&quot;classes&quot;"
+    refute config =~ "relative grid h-[34px]"
     assert byte_size(html) <= 24_000
   end
 end

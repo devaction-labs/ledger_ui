@@ -15,12 +15,18 @@ for (const p of [process.env.JSDOM_PATH, "jsdom"].filter(Boolean)) {
 }
 const skip = JSDOM ? false : (process.env.CI === "true" || process.env.CI === "1" ? (() => { throw new Error("jsdom not found and CI is set: run `npm install` (or set JSDOM_PATH)") })() : "jsdom not found (run `npm install` or set JSDOM_PATH)")
 
+// The frames are run by hand: `frame()` runs what was asked for with `requestAnimationFrame` (the hook places the
+// card once a frame, not once a `pointermove`).
+const frames = new Map()
+let frameId = 0
+const frame = () => { const run = [...frames.values()]; frames.clear(); run.forEach((fn) => fn()) }
+
 let sortable
 if (JSDOM) {
   const dom = new JSDOM("<!doctype html><body></body>", {pretendToBeVisual: true, url: "https://example.test/"})
   const w = dom.window
   Object.assign(globalThis, {window: w, document: w.document, getComputedStyle: w.getComputedStyle.bind(w),
-    requestAnimationFrame: (fn) => setTimeout(fn, 1000), cancelAnimationFrame: clearTimeout})
+    requestAnimationFrame: (fn) => { frames.set(++frameId, fn); return frameId }, cancelAnimationFrame: (id) => { frames.delete(id) }})
   // jsdom has no layout: lists are 200px-wide columns side by side (data-left), cards 40px tall with a 10px gap.
   const CARD = 40, GAP = 10
   const rectOf = (el) => {
@@ -85,6 +91,7 @@ test("dragging a card to another list: ghost, dimmed original, data-over, drop s
   assert.ok(t.$("a1").hasAttribute("data-dragging"))
   assert.equal(t.$("a1").style.opacity, "0.35")
   t.move(350, 15)
+  frame()
   assert.ok(t.el.querySelector('[data-list=done]').hasAttribute("data-over"))
   assert.ok(!t.el.querySelector('[data-list=todo]').hasAttribute("data-over"))
   assert.equal(t.slot().parentElement.dataset.list, "done")
@@ -135,6 +142,7 @@ test("Escape cancels: no event and everything is cleaned", {skip}, () => {
   const t = mount()
   t.down(t.$("a1"), 50, 20)
   t.move(60, 30); t.move(350, 15)
+  frame()
   window.dispatchEvent(new window.KeyboardEvent("keydown", {key: "Escape", bubbles: true}))
   assert.deepEqual(t.pushed, [])
   assert.equal(t.ghost(), null)
@@ -154,6 +162,7 @@ test("a drop outside any list, and a pointercancel, send nothing", {skip}, () =>
   assert.equal(t.ghost(), null)
   t.down(t.$("a1"), 50, 20)
   t.move(60, 30); t.move(350, 15)
+  frame()
   window.dispatchEvent(Object.assign(new window.MouseEvent("pointercancel", {bubbles: true}), {pointerId: 1}))
   assert.deepEqual(t.pushed, [], "cancelled over a valid list: still nothing")
   assert.equal(t.hook.drag, null)
@@ -196,6 +205,7 @@ test("a disabled list does not drag, and cannot be dropped on", {skip}, () => {
   assert.equal(t.hook.drag, null)
   t.down(t.$("b1"), 350, 20)
   t.move(350, 30); t.move(50, 20)
+  frame()
   assert.ok(!t.el.querySelector('[data-list=todo]').hasAttribute("data-over"), "not a target")
   t.up(50, 20)
   assert.deepEqual(t.pushed, [])
@@ -206,6 +216,7 @@ test("groups: a list of another group is not a target", {skip}, () => {
   const t = mount({todo: 'data-group="x"', done: 'data-group="y"'})
   t.down(t.$("a1"), 50, 20)
   t.move(60, 30); t.move(350, 15)
+  frame()
   assert.ok(!t.el.querySelector('[data-list=done]').hasAttribute("data-over"))
   t.up(350, 15)
   assert.deepEqual(t.pushed, [])
@@ -257,6 +268,8 @@ test("destroyed during a drag removes the ghost, the slot and the listeners", {s
   const t = mount()
   t.down(t.$("a1"), 50, 20)
   t.move(60, 30); t.move(350, 15)
+  frame()
+  assert.ok(t.slot(), "the slot was there")
   t.hook.destroyed()
   assert.equal(t.ghost(), null)
   assert.equal(t.slot(), null)
@@ -273,10 +286,12 @@ test("a list can dress its drop slot: data-lu-drop-label is the text, data-lu-dr
   assert.equal(t.slot().textContent, "", "over its own plain list: no text")
   assert.equal(t.slot().style.color, "")
   t.move(350, 15)
+  frame()
   assert.equal(t.slot().textContent, "Drop in Done")
   assert.equal(t.slot().style.color, "var(--lu-pos)")
   assert.equal(t.slot().style.display, "grid")
   t.move(50, 300)
+  frame()
   assert.equal(t.slot().textContent, "", "back over a plain list: the plain slot again")
   assert.equal(t.slot().style.display, "")
   t.up(50, 300)

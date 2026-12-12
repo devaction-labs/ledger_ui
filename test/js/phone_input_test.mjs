@@ -44,7 +44,7 @@ function mount({countries = "BR,PT,US,PR", pt = true, flags = false, value = "",
   const pushed = []
   const h = Object.assign(Object.create(hook), {el, pushEvent: (...a) => pushed.push(a)})
   h.mounted()
-  return {el, h, pushed, rows: () => [...el.querySelectorAll("[data-lu-iso]")]}
+  return {el, h, pushed, rows: () => { h.buildRows(); return [...el.querySelectorAll("[data-lu-iso]")] }}
 }
 
 test("builds the rows from the shared data, in the order and locale of the field", {skip}, () => {
@@ -117,4 +117,11 @@ test("a new list from the server rebuilds the rows", {skip}, () => {
   h.updated()
   assert.deepEqual(rows().map((r) => r.dataset.luIso), ["PT", "BR"])
   assert.equal(rows()[1].getAttribute("aria-selected"), "true")
+})
+
+test("the rows are built on the first open, not on mount", {skip}, () => {
+  const {el, h} = mount()
+  assert.equal(el.querySelectorAll("[data-lu-iso]").length, 0)
+  h.open()
+  assert.ok(el.querySelectorAll("[data-lu-iso]").length > 0)
 })

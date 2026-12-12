@@ -1,3 +1,18 @@
+defmodule LedgerUI.Components.PillSelect.ChipClass do
+  @moduledoc false
+
+  def build(multiple, shape) do
+    tokens =
+      LedgerUI.Components.Chip.chip_class(if(multiple, do: "acc"), false)
+      |> List.flatten()
+      |> Enum.filter(&is_binary/1)
+      |> Enum.flat_map(&String.split/1)
+      |> Enum.reject(&String.starts_with?(&1, "rounded"))
+
+    [Enum.join(tokens, " "), if(shape == "pill", do: "rounded-full", else: "rounded-sm")]
+  end
+end
+
 defmodule LedgerUI.Components.PillSelect do
   @moduledoc """
   A quick filter of chips where the chosen ones take the accent: one choice by default, several
@@ -152,15 +167,17 @@ defmodule LedgerUI.Components.PillSelect do
     """
   end
 
-  defp pill_chip_class(multiple, shape) do
-    tokens =
-      Chip.chip_class(if(multiple, do: "acc"), false)
-      |> List.flatten()
-      |> Enum.filter(&is_binary/1)
-      |> Enum.flat_map(&String.split/1)
-      |> Enum.reject(&String.starts_with?(&1, "rounded"))
+  # (multiple, shape) takes four values: built once at compile time
+  @pill_chip_classes (for multiple <- [true, false], shape <- ~w(rounded pill), into: %{} do
+                        {{multiple, shape},
+                         LedgerUI.Components.PillSelect.ChipClass.build(multiple, shape)}
+                      end)
 
-    [Enum.join(tokens, " "), if(shape == "pill", do: "rounded-full", else: "rounded-sm")]
+  defp pill_chip_class(multiple, shape) do
+    case @pill_chip_classes do
+      %{{^multiple, ^shape} => cls} -> cls
+      _ -> LedgerUI.Components.PillSelect.ChipClass.build(multiple, shape)
+    end
   end
 
   defp on_change(nil), do: nil

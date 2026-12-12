@@ -317,8 +317,19 @@ defmodule LedgerUI.Components.Input do
         debounce: [:rest]
       )
 
+    # `field` arrives as changed on every `phx-change` of the form, whichever field was typed in, and
+    # the component never sees the old one: `id`, `name`, `errors` and what is derived from them stay
+    # in `__changed__`. The one-entry `:for` hands them to the template as variables, which the
+    # LiveView keeps per entry and compares by value: what is equal is not sent again. It sits on
+    # the root the template already had, so the HTML is the same.
     ~H"""
     <Form.field
+      :for={
+        {id, name, errors, state, box_class, input_attrs, value_attr, shortcut_on, required} <- [
+          {@id, @name, @errors, @state, @box_class, @input_attrs, @value_attr, @shortcut_on,
+           @required}
+        ]
+      }
       :if={@has_msg}
       as={@as}
       label={@label}
@@ -326,67 +337,72 @@ defmodule LedgerUI.Components.Input do
       label_hint={@hint || @label_hint}
       optional={@optional}
       help={@help}
-      errors={@errors}
-      state={@state}
+      errors={errors}
+      state={state}
       layout={@layout}
-      required={@required}
+      required={required}
       class={@wrapper_class}
     >
       <:label_aside :if={@label_aside != []}>{render_slot(@label_aside)}</:label_aside>
       <:below :if={@below != []}>{render_slot(@below)}</:below>
       <.box
-        box_class={@box_class}
+        box_class={box_class}
         clear_on_submit={@clear_on_submit}
         debounce={@debounce}
         disabled={@disabled}
         hook={@hook}
         icon={@icon}
         icon_tone={@icon_tone}
-        id={@id}
-        input_attrs={@input_attrs}
+        id={id}
+        input_attrs={input_attrs}
         input_class={@input_class}
         leading={@leading}
         mask={@mask}
         mask_json={@mask_json}
-        name={@name}
+        name={name}
         options={@options}
         prefix={@prefix}
         raw={@raw}
-        required={@required}
+        required={required}
         shortcut={@shortcut}
-        shortcut_on={@shortcut_on}
+        shortcut_on={shortcut_on}
         suffix={@suffix}
         trailing={@trailing}
         type={@type}
-        value_attr={@value_attr}
+        value_attr={value_attr}
       />
     </Form.field>
     <.box
+      :for={
+        {id, name, box_class, input_attrs, value_attr, shortcut_on, required} <- [
+          {@id, @name, @box_class, @input_attrs, @value_attr, @shortcut_on, @required}
+        ]
+      }
       :if={!@has_msg}
-      box_class={@box_class}
+      box_class={box_class}
       clear_on_submit={@clear_on_submit}
       debounce={@debounce}
       disabled={@disabled}
       hook={@hook}
       icon={@icon}
       icon_tone={@icon_tone}
-      id={@id}
-      input_attrs={@input_attrs}
+      id={id}
+      input_attrs={input_attrs}
       input_class={@input_class}
       leading={@leading}
       mask={@mask}
       mask_json={@mask_json}
-      name={@name}
+      name={name}
       options={@options}
       prefix={@prefix}
       raw={@raw}
-      required={@required}
+      required={required}
       shortcut={@shortcut}
-      shortcut_on={@shortcut_on}
+      shortcut_on={shortcut_on}
       suffix={@suffix}
       trailing={@trailing}
       type={@type}
-      value_attr={@value_attr}
+      value_attr={value_attr}
     />
     """
   end

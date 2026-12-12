@@ -7,6 +7,7 @@
 // of the scrolling element when the sections scroll inside a container, not the page.
 
 import {keep} from "../lib/keep.js"
+import {reduced} from "../lib/motion.js"
 
 export default {
   mounted() {
@@ -26,8 +27,7 @@ export default {
       const target = link && this.target(link)
       if (!target) return
       e.preventDefault()
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      target.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"})
+      target.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block: "start"})
       if (history.replaceState) history.replaceState(null, "", link.getAttribute("href"))
       this.mark(link)
     }
@@ -38,6 +38,8 @@ export default {
   },
 
   updated() {
+    this.pairs = null
+    this.marked = undefined // a patch may have rewritten the links' attributes
     this.update()
   },
 
@@ -58,28 +60,41 @@ export default {
     return document.getElementById(decodeURIComponent(href.slice(1)))
   },
 
+  // the link/section pairs, cached until the next patch (or until a section leaves the document)
+  links() {
+    if (!this.pairs || this.pairs.some((p) => !p.target.isConnected)) {
+      this.all = Array.from(this.el.querySelectorAll("a"))
+      this.pairs = []
+      for (const link of this.all) {
+        const target = this.target(link)
+        if (target) this.pairs.push({link, target})
+      }
+    }
+    return this.pairs
+  },
+
   update() {
     const offset = this.offset()
+    const pairs = this.links()
     let current = null
-    for (const link of this.el.querySelectorAll("a")) {
-      const target = this.target(link)
-      if (!target) continue
+    for (const {link, target} of pairs) {
       if (target.getBoundingClientRect().top - offset <= 1) current = link
     }
-    if (!current) current = Array.from(this.el.querySelectorAll("a")).find((l) => this.target(l)) || null
+    if (!current && pairs.length) current = pairs[0].link
     // At the very end of the page the last section may never reach the offset.
     // data-target: the scrolling container, when it is not the page
     const sel = this.el.getAttribute("data-target")
     const root = (sel && document.querySelector(sel)) || document.scrollingElement
     if (root && root.scrollTop + root.clientHeight >= root.scrollHeight - 2) {
-      const last = Array.from(this.el.querySelectorAll("a")).filter((l) => this.target(l)).pop()
-      if (last) current = last
+      if (pairs.length) current = pairs[pairs.length - 1].link
     }
     this.mark(current)
   },
 
   mark(current) {
-    for (const link of this.el.querySelectorAll("a")) {
+    if (current === this.marked) return
+    this.marked = current
+    for (const link of this.all || this.el.querySelectorAll("a")) {
       const on = link === current
       if (on) link.setAttribute("aria-current", "true")
       else link.removeAttribute("aria-current")

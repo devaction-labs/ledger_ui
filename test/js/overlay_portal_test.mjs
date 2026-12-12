@@ -30,7 +30,7 @@ if (JSDOM) {
     MutationObserver: w.MutationObserver, MouseEvent: w.MouseEvent, CSS: {escape: (s) => s},
   })
   const dir = mkdtempSync(join(tmpdir(), "lu-overlay-"))
-  writeFileSync(join(dir, "overlay.mjs"), readFileSync(join(here, "../../priv/static/ledger_ui/hooks/overlay.js"), "utf8").replace("../lib/keep.js", pathToFileURL(join(here, "../../priv/static/ledger_ui/lib/keep.js")).href))
+  writeFileSync(join(dir, "overlay.mjs"), readFileSync(join(here, "../../priv/static/ledger_ui/hooks/overlay.js"), "utf8").replace("../lib/keep.js", pathToFileURL(join(here, "../../priv/static/ledger_ui/lib/keep.js")).href).replace("../lib/motion.js", pathToFileURL(join(here, "../../priv/static/ledger_ui/lib/motion.js")).href).replace("../lib/text.js", pathToFileURL(join(here, "../../priv/static/ledger_ui/lib/text.js")).href))
   hook = (await import(pathToFileURL(join(dir, "overlay.mjs")))).default
 }
 

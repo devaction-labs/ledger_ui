@@ -49,11 +49,27 @@ defmodule LedgerUI.Components.Prose do
   slot :inner_block, required: true
 
   @doc "The wrapper that styles the HTML inside it (see the module)."
-  def prose(assigns) do
+  def prose(%{tag: "div"} = assigns) do
     ~H"""
-    <.dynamic_tag tag_name={@tag} data-part="prose" class={[prose_class(@size), @class]} {@rest}>
+    <div class={[prose_class(@size), @class]} data-part="prose" {@rest}>
       {render_slot(@inner_block)}
-    </.dynamic_tag>
+    </div>
+    """
+  end
+
+  def prose(%{tag: "article"} = assigns) do
+    ~H"""
+    <article class={[prose_class(@size), @class]} data-part="prose" {@rest}>
+      {render_slot(@inner_block)}
+    </article>
+    """
+  end
+
+  def prose(%{tag: "section"} = assigns) do
+    ~H"""
+    <section class={[prose_class(@size), @class]} data-part="prose" {@rest}>
+      {render_slot(@inner_block)}
+    </section>
     """
   end
 

@@ -8,6 +8,8 @@
 // the focus, locks the page's scroll and runs on_open / on_close.
 
 import {stickAttr, stickClass} from "../lib/keep.js"
+import {reduced} from "../lib/motion.js"
+import {norm} from "../lib/text.js"
 
 const stack = []
 let locks = 0
@@ -18,8 +20,6 @@ const FOCUSABLE =
   "a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled])," +
   "textarea:not([disabled]),[tabindex]:not([tabindex='-1']),summary"
 
-const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-const norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 
 function lock() {
   if (locks++ === 0) {

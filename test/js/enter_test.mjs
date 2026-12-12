@@ -80,10 +80,11 @@ test("is-ready and lu:enter only when the card intersects", {skip}, () => {
   h.destroyed()
 })
 
-test("data-animated when the last transition ends, and the id is remembered", {skip}, () => {
+test("data-animated when the last transition ends, and the id is remembered", {skip}, async () => {
   reset()
   const {h, el} = mount()
   io.fire()
+  await Promise.resolve() // the ids of a burst are written together, in a microtask
   assert.deepEqual(JSON.parse(stored()), ["k1"])
   const a = el.firstElementChild
   const ev = (type, target) => target.dispatchEvent(new w.Event(type, {bubbles: true}))

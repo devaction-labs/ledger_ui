@@ -13,6 +13,10 @@
 // follows the pointer (`data-drag-ghost`), the list under it is `data-over` (styled by the list's own
 // `data-[over]:` utilities) and a dashed slot (`data-drop-slot`) shows where it lands. Escape cancels. A mouse or pen drags after a few
 // pixels, a finger after holding the item for a moment. Respects `prefers-reduced-motion`.
+//
+// A drag costs one placement a frame: `pointermove` only keeps the last position of the pointer and
+// the frame reads what is under it and then writes. The drop places the last position at once.
+import {reduced} from "../lib/motion.js"
 
 const MOVE_THRESHOLD = 4
 const HOLD_MS = 250
@@ -21,10 +25,12 @@ const INTERACTIVE = "a,button,input,select,textarea,label,[contenteditable],[dat
 const LIST_SELECTOR = "[data-list],[data-part=kanban-column]"
 const ITEM_SELECTOR = "[data-id],[data-part=kanban-card]"
 
-const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 const listId = (list) => list.dataset.list || list.id
 const itemId = (item) => item.dataset.id || item.id
 const flag = (v) => v != null && v !== "false"
+// One placement a frame; where there is no `requestAnimationFrame` the work runs at once.
+const frame = (fn) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(fn) : (fn(), null))
+const unframe = (id) => { if (id != null && typeof cancelAnimationFrame === "function") cancelAnimationFrame(id) }
 
 export default {
   mounted() {
@@ -114,7 +120,12 @@ export default {
       else if (dist >= MOVE_THRESHOLD) this.begin()
       return
     }
-    this.place()
+    d.dirty = true
+    if (d.frame != null) return
+    d.frame = frame(() => {
+      d.frame = null
+      if (this.drag === d && d.dirty) this.place()
+    })
   },
 
   up(e) {
@@ -152,7 +163,6 @@ export default {
     d.item.style.opacity = ".35"
     d.item.style.outline = "1.5px dashed var(--lu-line-strong, currentColor)"
     document.body.style.userSelect = "none"
-    this.paint()
     this.place()
     this.scrollLoop()
   },
@@ -165,11 +175,13 @@ export default {
     d.ghost.style.transform = `translate(${d.x - d.dx}px, ${d.y - d.dy}px) rotate(${d.tilt}deg)`
   },
 
-  // The list under the pointer and the index the card takes there.
+  // The list under the pointer and the index the card takes there: the geometry is read first
+  // (what is under the pointer, the boxes of that list's cards), then the copy, `data-over` and the
+  // slot are written.
   place() {
     const d = this.drag
     if (!d || !d.active) return
-    this.paint()
+    d.dirty = false
     const lists = this.targets(d.group)
     const under = document.elementsFromPoint(d.x, d.y)
     let over = null
@@ -177,19 +189,24 @@ export default {
       const l = el.closest && el.closest(LIST_SELECTOR)
       if (l && lists.includes(l)) { over = l; break }
     }
+    let items = null
+    let index = 0
+    if (over) {
+      items = this.itemsOf(over).filter((i) => i !== d.item)
+      const horizontal = d.axis === "x"
+      index = items.length
+      for (let i = 0; i < items.length; i++) {
+        const r = items[i].getBoundingClientRect()
+        const mid = horizontal ? r.left + r.width / 2 : r.top + r.height / 2
+        if ((horizontal ? d.x : d.y) < mid) { index = i; break }
+      }
+    }
+
+    this.paint()
     if (d.over && d.over !== over) d.over.removeAttribute("data-over")
     d.over = over
     if (!over) return this.dropSlot(null)
     over.setAttribute("data-over", "")
-
-    const items = this.itemsOf(over).filter((i) => i !== d.item)
-    const horizontal = d.axis === "x"
-    let index = items.length
-    for (let i = 0; i < items.length; i++) {
-      const r = items[i].getBoundingClientRect()
-      const mid = horizontal ? r.left + r.width / 2 : r.top + r.height / 2
-      if ((horizontal ? d.x : d.y) < mid) { index = i; break }
-    }
     d.index = index
     this.dropSlot(over, items, index)
   },
@@ -242,6 +259,7 @@ export default {
   },
 
   scrollLoop() {
+    if (typeof requestAnimationFrame !== "function") return
     const step = () => {
       const d = this.drag
       if (!d || !d.active) return
@@ -266,7 +284,12 @@ export default {
     const d = this.drag
     if (!d || d.landing) return
     if (!d.active) return this.teardown()
-    cancelAnimationFrame(d.raf)
+    unframe(d.raf)
+    // the last position did not wait for its frame: a drop places it now, a cancel drops it
+    unframe(d.frame)
+    d.frame = null
+    if (commit && d.dirty) this.place()
+    d.dirty = false
 
     const over = commit ? d.over : null
     let payload = null
@@ -324,7 +347,9 @@ export default {
     document.removeEventListener("touchmove", this.onTouchMove)
     if (!d) return
     clearTimeout(d.hold)
-    cancelAnimationFrame(d.raf)
+    unframe(d.raf)
+    unframe(d.frame)
+    d.frame = null
     if (d.ghost) d.ghost.remove()
     if (d.slot) d.slot.remove()
     if (d.over) d.over.removeAttribute("data-over")

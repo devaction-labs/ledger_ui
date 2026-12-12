@@ -685,10 +685,56 @@ defmodule LedgerUI.Components.Card do
     assigns = assign(assigns, :cls, heading_classes(assigns.size))
     assigns = settle(assigns, changed0, cls: [:size])
 
+    card_heading_tag(assigns)
+  end
+
+  # One clause per level (guide, rule 6): a new content does not resend the tag and the class.
+
+  defp card_heading_tag(%{level: 1} = assigns) do
     ~H"""
-    <.dynamic_tag tag_name={"h#{@level}"} data-part="card-heading" class={[@cls, @class]} {@rest}>
+    <h1 class={[@cls, @class]} data-part="card-heading" {@rest}>
       {render_slot(@inner_block)}
-    </.dynamic_tag>
+    </h1>
+    """
+  end
+
+  defp card_heading_tag(%{level: 2} = assigns) do
+    ~H"""
+    <h2 class={[@cls, @class]} data-part="card-heading" {@rest}>
+      {render_slot(@inner_block)}
+    </h2>
+    """
+  end
+
+  defp card_heading_tag(%{level: 3} = assigns) do
+    ~H"""
+    <h3 class={[@cls, @class]} data-part="card-heading" {@rest}>
+      {render_slot(@inner_block)}
+    </h3>
+    """
+  end
+
+  defp card_heading_tag(%{level: 4} = assigns) do
+    ~H"""
+    <h4 class={[@cls, @class]} data-part="card-heading" {@rest}>
+      {render_slot(@inner_block)}
+    </h4>
+    """
+  end
+
+  defp card_heading_tag(%{level: 5} = assigns) do
+    ~H"""
+    <h5 class={[@cls, @class]} data-part="card-heading" {@rest}>
+      {render_slot(@inner_block)}
+    </h5>
+    """
+  end
+
+  defp card_heading_tag(%{level: 6} = assigns) do
+    ~H"""
+    <h6 class={[@cls, @class]} data-part="card-heading" {@rest}>
+      {render_slot(@inner_block)}
+    </h6>
     """
   end
 

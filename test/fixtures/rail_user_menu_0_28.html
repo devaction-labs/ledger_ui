@@ -1,0 +1,55 @@
+<span id="um" data-part="popover" class="relative inline-flex" phx-hook="LedgerUI.Float" data-lu-arrow="true" data-lu-fallbacks="top-end,bottom-end,left-end" data-lu-kind="popover" data-lu-offset="12" data-lu-open="false" data-lu-placement="right-end" data-lu-trigger="click" data-part="rail-user-menu">
+  
+    <button type="button" aria-label="Account menu" data-part="rail-user-trigger" class="grid size-10 cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 outline-none focus-visible:shadow-focus-control" aria-controls="um-panel" aria-expanded="false" aria-haspopup="dialog">
+      <span data-part="avatar" class="relative inline-grid size-(--s) flex-none place-items-center overflow-visible tracking-[-.01em] font-semibold text-[length:calc(var(--s)*.36)] [--c:var(--lu-ink)] [--c-on:var(--lu-on-inverse)] [--c-soft:var(--lu-bg-sunken)] [--c-ink:var(--lu-ink)] bg-(--c) text-(--c-on) rounded-[28%]" style="--s:36px">
+  
+    
+      AS
+    
+  
+  
+  
+</span>
+    </button>
+  
+  <span id="um-panel" data-part="popover-float" data-lu-fl="" data-lu-placement="right-end" class="absolute z-[4] whitespace-nowrap data-[lu-placement^=top]:bottom-[calc(100%+8px)] data-[lu-placement^=bottom]:top-[calc(100%+8px)] data-[lu-placement=top]:left-1/2 data-[lu-placement=top]:[transform:translateX(-50%)] data-[lu-placement=bottom]:left-1/2 data-[lu-placement=bottom]:[transform:translateX(-50%)] data-[lu-placement=top-start]:left-0 data-[lu-placement=bottom-start]:left-0 data-[lu-placement=top-end]:right-0 data-[lu-placement=bottom-end]:right-0 data-[lu-placement^=left]:right-[calc(100%+8px)] data-[lu-placement^=right]:left-[calc(100%+8px)] data-[lu-placement=left]:top-1/2 data-[lu-placement=left]:[transform:translateY(-50%)] data-[lu-placement=right]:top-1/2 data-[lu-placement=right]:[transform:translateY(-50%)] data-[lu-placement=left-start]:top-0 data-[lu-placement=right-start]:top-0 data-[lu-placement=left-end]:bottom-0 data-[lu-placement=right-end]:bottom-0" hidden>
+    <div data-part="popover-card" class="min-w-[220px] rounded-lg border border-line bg-panel p-3.5 whitespace-normal shadow-popover w-(--w) max-w-[90vw]" style="--w:280px" role="dialog" aria-label="Account menu">
+      
+      
+  <div class="-m-1.5 flex flex-col gap-0.5">
+    <div data-part="rail-user-head" class="mb-1.5 flex items-center gap-2.5 border-b border-line px-2 pt-2 pb-3">
+      <span data-part="avatar" class="relative inline-grid size-(--s) flex-none place-items-center overflow-visible tracking-[-.01em] font-semibold text-[length:calc(var(--s)*.36)] [--c:var(--lu-ink)] [--c-on:var(--lu-on-inverse)] [--c-soft:var(--lu-bg-sunken)] [--c-ink:var(--lu-ink)] bg-(--c) text-(--c-on) rounded-[28%]" style="--s:36px">
+  
+    
+      AS
+    
+  
+  
+  
+</span>
+      <div class="min-w-0">
+        <b class="block truncate text-[14.5px] font-semibold text-ink">Ana Souza</b>
+        <span class="block truncate text-[12.5px] text-muted">ana@example.com</span>
+      </div>
+    </div>
+    <a href="/perfil" data-phx-link="redirect" data-phx-link-state="push" class="flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2 text-left text-[14px] text-ink no-underline outline-none hover:bg-hover focus-visible:shadow-focus-control [&amp;_svg]:size-[17px] [&amp;_svg]:text-ink-2" data-part="rail-user-item">
+      <svg class="inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-[18px]" viewBox="0 0 24 24" aria-hidden="true" data-icon="user"><path d="M17 8.5C17 5.73858 14.7614 3.5 12 3.5C9.23858 3.5 7 5.73858 7 8.5C7 11.2614 9.23858 13.5 12 13.5C14.7614 13.5 17 11.2614 17 8.5Z"/><path d="M19 20.5C19 16.634 15.866 13.5 12 13.5C8.13401 13.5 5 16.634 5 20.5"/></svg>Profile
+    </a>
+    <a href="/config" data-phx-link="redirect" data-phx-link-state="push" class="flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2 text-left text-[14px] text-ink no-underline outline-none hover:bg-hover focus-visible:shadow-focus-control [&amp;_svg]:size-[17px] [&amp;_svg]:text-ink-2" data-part="rail-user-item">
+      <svg class="inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-[18px]" viewBox="0 0 24 24" aria-hidden="true" data-icon="settings"><path d="M15.5 12C15.5 13.933 13.933 15.5 12 15.5C10.067 15.5 8.5 13.933 8.5 12C8.5 10.067 10.067 8.5 12 8.5C13.933 8.5 15.5 10.067 15.5 12Z"/><path d="M21.011 14.0965C21.5329 13.9558 21.7939 13.8854 21.8969 13.7508C22 13.6163 22 13.3998 22 12.9669V11.0332C22 10.6003 22 10.3838 21.8969 10.2493C21.7938 10.1147 21.5329 10.0443 21.011 9.90358C19.0606 9.37759 17.8399 7.33851 18.3433 5.40087C18.4817 4.86799 18.5509 4.60156 18.4848 4.44529C18.4187 4.28902 18.2291 4.18134 17.8497 3.96596L16.125 2.98673C15.7528 2.77539 15.5667 2.66972 15.3997 2.69222C15.2326 2.71472 15.0442 2.90273 14.6672 3.27873C13.208 4.73448 10.7936 4.73442 9.33434 3.27864C8.95743 2.90263 8.76898 2.71463 8.60193 2.69212C8.43489 2.66962 8.24877 2.77529 7.87653 2.98663L6.15184 3.96587C5.77253 4.18123 5.58287 4.28891 5.51678 4.44515C5.45068 4.6014 5.51987 4.86787 5.65825 5.4008C6.16137 7.3385 4.93972 9.37763 2.98902 9.9036C2.46712 10.0443 2.20617 10.1147 2.10308 10.2492C2 10.3838 2 10.6003 2 11.0332V12.9669C2 13.3998 2 13.6163 2.10308 13.7508C2.20615 13.8854 2.46711 13.9558 2.98902 14.0965C4.9394 14.6225 6.16008 16.6616 5.65672 18.5992C5.51829 19.1321 5.44907 19.3985 5.51516 19.5548C5.58126 19.7111 5.77092 19.8188 6.15025 20.0341L7.87495 21.0134C8.24721 21.2247 8.43334 21.3304 8.6004 21.3079C8.76746 21.2854 8.95588 21.0973 9.33271 20.7213C10.7927 19.2644 13.2088 19.2643 14.6689 20.7212C15.0457 21.0973 15.2341 21.2853 15.4012 21.3078C15.5682 21.3303 15.7544 21.2246 16.1266 21.0133L17.8513 20.034C18.2307 19.8187 18.4204 19.711 18.4864 19.5547C18.5525 19.3984 18.4833 19.132 18.3448 18.5991C17.8412 16.6616 19.0609 14.6226 21.011 14.0965Z"/></svg>Settings
+    </a>
+    <div data-part="rail-user-theme" class="flex h-[38px] items-center gap-2.5 px-2 text-[14px] text-ink">
+      <svg class="inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-[18px] text-ink-2" viewBox="0 0 24 24" aria-hidden="true" data-icon="palette"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C12.8417 22 14 22.1163 14 21C14 20.391 13.6832 19.9212 13.3686 19.4544C12.9082 18.7715 12.4523 18.0953 13 17C13.6667 15.6667 14.7778 15.6667 16.4815 15.6667C17.3334 15.6667 18.3334 15.6667 19.5 15.5C21.601 15.1999 22 13.9084 22 12Z"/><path d="M7 15.002L7.00868 14.9996"/><circle cx="9.5" cy="8.5" r="1.5"/><circle cx="16.5" cy="9.5" r="1.5"/></svg>
+      <span class="flex-1">Theme</span>
+      <span id="um-theme" phx-hook="LedgerUI.ThemeSwitch" data-lu-variant="segmented" role="radiogroup" aria-label="Theme" data-lu-label="Theme" data-lu-light="Light" data-lu-dark="Dark" data-lu-system="System" data-part="theme-switch" class="relative inline-flex gap-0.5 rounded-md bg-sunken p-[3px]">
+  <span data-part="theme-switch-item" class="relative z-[1] grid place-items-center text-[13px] text-muted aria-checked:text-ink h-[22px] w-[26px] rounded-[7px] aria-checked:bg-panel aria-checked:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)]" role="radio" aria-checked="true" aria-label="Light" tabindex="0"><svg class="inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-4" viewBox="0 0 24 24" aria-hidden="true" data-icon="sun"><path d="M17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7C14.7614 7 17 9.23858 17 12Z"/><path d="M12 2V3.5M12 20.5V22M19.0708 19.0713L18.0101 18.0106M5.98926 5.98926L4.9286 4.9286M22 12H20.5M3.5 12H2M19.0713 4.92871L18.0106 5.98937M5.98975 18.0107L4.92909 19.0714"/></svg></span><span data-part="theme-switch-item" class="relative z-[1] grid place-items-center text-[13px] text-muted aria-checked:text-ink h-[22px] w-[26px] rounded-[7px] aria-checked:bg-panel aria-checked:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)]" role="radio" aria-checked="false" aria-label="Dark" tabindex="-1"><svg class="inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-4" viewBox="0 0 24 24" aria-hidden="true" data-icon="moon"><path d="M21.5 14.0784C20.3003 14.7189 18.9301 15.0821 17.4751 15.0821C12.7491 15.0821 8.91792 11.2509 8.91792 6.52485C8.91792 5.06986 9.28105 3.69968 9.92163 2.5C5.66765 3.49698 2.5 7.31513 2.5 11.8731C2.5 17.1899 6.8101 21.5 12.1269 21.5C16.6849 21.5 20.503 18.3324 21.5 14.0784Z"/></svg></span><span data-part="theme-switch-item" class="relative z-[1] grid place-items-center text-[13px] text-muted aria-checked:text-ink h-[22px] w-[26px] rounded-[7px] aria-checked:bg-panel aria-checked:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)]" role="radio" aria-checked="false" aria-label="System" tabindex="-1"><svg class="inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-4" viewBox="0 0 24 24" aria-hidden="true" data-icon="monitor"><path d="M14 21H16M14 21C13.1716 21 12.5 20.3284 12.5 19.5V17L12 17M14 21H10M10 21H8M10 21C10.8284 21 11.5 20.3284 11.5 19.5V17L12 17M12 17V21"/><path d="M16 3H8C5.17157 3 3.75736 3 2.87868 3.87868C2 4.75736 2 6.17157 2 9V11C2 13.8284 2 15.2426 2.87868 16.1213C3.75736 17 5.17157 17 8 17H16C18.8284 17 20.2426 17 21.1213 16.1213C22 15.2426 22 13.8284 22 11V9C22 6.17157 22 4.75736 21.1213 3.87868C20.2426 3 18.8284 3 16 3Z"/></svg></span>
+</span>
+    </div>
+    <a href="/sair" data-method="delete" data-csrf="bhA9QAgfAwIZfg05ESkhUxElNktGIjhk6BZ-9gguH-FSYKO4uNDysfN2" data-to="/sair" class="flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2 text-left text-[14px] text-ink no-underline outline-none hover:bg-hover focus-visible:shadow-focus-control [&amp;_svg]:size-[17px] [&amp;_svg]:text-ink-2" data-part="rail-user-item">
+      <svg class="inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-[18px]" viewBox="0 0 24 24" aria-hidden="true" data-icon="logout"><path d="M14 3.09502C13.543 3.03241 13.0755 3 12.6 3C7.29807 3 3 7.02944 3 12C3 16.9706 7.29807 21 12.6 21C13.0755 21 13.543 20.9676 14 20.905"/><path d="M21 12L11 12M21 12C21 11.2998 19.0057 9.99153 18.5 9.5M21 12C21 12.7002 19.0057 14.0085 18.5 14.5"/></svg>Sign out
+    </a>
+  </div>
+
+    </div>
+  </span>
+</span>

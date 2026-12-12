@@ -153,4 +153,172 @@ defmodule LedgerUI.Components.ShellAuroraTest do
       each_source(&page/1, @base, tabs_id: "x", with_tabs: true, with_aside: true)
     end
   end
+
+  # #173 (`panel_padded`) and #174 (`:tabs_end`)
+  def page2(assigns),
+    do: ~H"""
+    <.shell
+      layout="aurora"
+      id="app"
+      tabs_id={@tabs_id}
+      tab={@tab}
+      main_class={@main_class}
+      panel_padded={@padded}
+    >
+      <:rail>
+        <.rail id="rail" current="/contatos">
+          <:item path="/contatos" icon="users" label="Contatos" />
+        </.rail>
+      </:rail>
+      <:tabs :if={@with_tabs}>
+        <.folder_tabs id="painel" active={@tab} on_change="tab">
+          <:tab id="geral" label="Visao geral" />
+          <:tab id="receita" label="Receita" />
+        </.folder_tabs>
+      </:tabs>
+      <:tabs_end :if={@with_end}>
+        <button type="button">{@tool}</button>
+      </:tabs_end>
+      <p>{@body}</p>
+    </.shell>
+    """
+
+  @base2 %{
+    tabs_id: nil,
+    tab: nil,
+    main_class: nil,
+    padded: true,
+    with_tabs: false,
+    with_end: false,
+    tool: "busca",
+    body: "conteudo"
+  }
+
+  defp render2(changes \\ %{}), do: rendered_to_string(page2(Map.merge(@base2, changes)))
+  defp panel_tag(html), do: hd(Regex.run(~r/<div[^>]*data-part="shell-panel"[^>]*>/, html))
+  defp main_to_panel(html), do: hd(Regex.run(~r/<main.*?data-part="shell-panel"[^>]*>/s, html))
+
+  # the markup of 0.28.0, captured before `panel_padded` and `:tabs_end` existed
+  @ref_main ~s(<main data-part="shell-main" class="flex min-h-0 min-w-0 flex-1 flex-col">)
+  @ref_panel ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6 border border-line">)
+  @ref_tabs ~s(<div data-part="shell-tabs" class="relative min-w-0 max-md:overflow-x-auto">)
+  @ref_panel_tabs ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6 rounded-tl-none">)
+
+  describe "without panel_padded and :tabs_end the markup is the one of 0.28.0" do
+    test "no tabs: main and panel byte for byte" do
+      assert main_to_panel(render()) == @ref_main <> "\n      \n      " <> @ref_panel
+      assert render2() == render2(%{padded: true})
+      assert main_to_panel(render2()) == main_to_panel(render())
+    end
+
+    test "with tabs: the tabs wrapper and the panel byte for byte, no row around them" do
+      html = render(%{with_tabs: true})
+      region = main_to_panel(html)
+
+      assert String.starts_with?(region, @ref_main <> "\n      " <> @ref_tabs <> "\n")
+      assert String.ends_with?(region, "\n      </div>\n      " <> @ref_panel_tabs)
+      refute html =~ "shell-tabs-row"
+      refute html =~ "shell-tabs-end"
+    end
+  end
+
+  describe "panel_padded (#173)" do
+    test "false takes p-4 md:p-6 out of the panel and keeps the rest" do
+      panel = panel_tag(render2(%{padded: false}))
+
+      assert panel ==
+               ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-2xl bg-panel shadow-xs border border-line">)
+
+      refute panel =~ ~r/(^|[\s"])(md:)?p-\d/
+    end
+
+    test "with tabs and main_class: still no padding of the kit, main_class last" do
+      panel =
+        panel_tag(render2(%{padded: false, with_tabs: true, main_class: "overflow-hidden"}))
+
+      assert panel =~
+               ~s(class="min-w-0 flex-1 rounded-2xl bg-panel shadow-xs rounded-tl-none overflow-hidden")
+    end
+
+    test "only the panel changes" do
+      on = render2()
+      off = render2(%{padded: false})
+
+      assert String.replace(on, "bg-panel p-4 shadow-xs md:p-6", "bg-panel shadow-xs") == off
+    end
+
+    test "it is a source of the panel class" do
+      json = check(&page2/1, @base2, padded: false)
+      assert json =~ "bg-panel shadow-xs"
+
+      each_source(&page2/1, %{@base2 | padded: false}, padded: true, main_class: "x")
+    end
+  end
+
+  describe ":tabs_end (#174)" do
+    test "the tabs and the tools share a row: tabs first (min-w-0), tools at the end (shrink-0)" do
+      html = render2(%{with_tabs: true, with_end: true, tabs_id: "painel", tab: "geral"})
+
+      [_, row, tabs] =
+        Regex.run(
+          ~r/<main[^>]*>\s*(<div[^>]*data-part="shell-tabs-row"[^>]*>)\s*(<div[^>]*data-part="shell-tabs"[^>]*>)/,
+          html
+        )
+
+      [tools] = Regex.run(~r/<div[^>]*data-part="shell-tabs-end"[^>]*>/, html)
+
+      assert row =~
+               ~s(class="flex min-w-0 max-md:flex-col-reverse max-md:gap-2 md:items-end md:gap-3")
+
+      assert tabs =~ ~s(class="relative min-w-0 overflow-x-auto md:flex-1")
+      assert tools =~ "md:shrink-0"
+      assert tools =~ "md:ms-auto"
+      assert tools =~ "justify-end"
+
+      # one tabs wrapper, and the order in the DOM is tabs, tools, panel
+      assert length(Regex.scan(~r/data-part="shell-tabs"/, html)) == 1
+      [{t, _}] = :binary.matches(html, ~s(data-part="shell-tabs"))
+      [{e, _}] = :binary.matches(html, ~s(data-part="shell-tabs-end"))
+      [{p, _}] = :binary.matches(html, ~s(data-part="shell-panel"))
+      assert t < e and e < p
+      assert html =~ ~s(<button type="button">busca</button>)
+      assert panel_tag(html) =~ "rounded-tl-none"
+      assert panel_tag(html) =~ ~s(role="tabpanel")
+    end
+
+    test "below md the tools are a row above the tabs and wrap: nothing wider than the screen" do
+      html = render2(%{with_tabs: true, with_end: true})
+      [row] = Regex.run(~r/<div[^>]*data-part="shell-tabs-row"[^>]*>/, html)
+      [tools] = Regex.run(~r/<div[^>]*data-part="shell-tabs-end"[^>]*>/, html)
+
+      assert row =~ "max-md:flex-col-reverse"
+      assert tools =~ "max-md:flex-wrap"
+      assert tools =~ "min-w-0"
+      refute tools =~ ~r/(^|[\s"])shrink-0/
+      refute tools =~ "overflow"
+    end
+
+    test "without :tabs the tools are a row above the panel, which keeps its four corners" do
+      html = render2(%{with_end: true})
+
+      assert html =~ ~s(data-part="shell-tabs-row")
+      assert html =~ ~s(data-part="shell-tabs-end")
+      refute html =~ ~s(data-part="shell-tabs")
+      assert panel_tag(html) == @ref_panel
+    end
+
+    test "changing a tool sends only it; each source patches right" do
+      full = %{@base2 | with_tabs: true, with_end: true, tabs_id: "painel", tab: "geral"}
+      json = check(&page2/1, full, tool: "sino")
+
+      assert json =~ "sino"
+      refute json =~ "shell-tabs-row"
+      refute json =~ "rounded-tl-none"
+
+      each_source(&page2/1, full, tool: "tema", tab: "receita", body: "novo")
+      each_source(&page2/1, @base2, with_end: true)
+      each_source(&page2/1, %{@base2 | with_tabs: true}, with_end: true)
+      each_source(&page2/1, full, with_end: false)
+    end
+  end
 end

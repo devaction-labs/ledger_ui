@@ -234,6 +234,279 @@ defmodule LedgerUI.Components.RailTest do
     assert html =~ "Requer atenção"
   end
 
+  # -- snapshots of 0.28.0 (rendered at the commit before #171, #172 and #175) ------------------------
+
+  @fixtures Path.expand("../../fixtures", __DIR__)
+
+  defp fixture(name) do
+    @fixtures |> Path.join(name) |> File.read!() |> LedgerUI.HTMLNormalizer.normalize()
+  end
+
+  defp snapshot_rail(variant, shape) do
+    assigns = %{variant: variant, shape: shape}
+
+    html(fn _ ->
+      ~H"""
+      <.rail id="rail" current="/contatos" variant={@variant} shape={@shape}>
+        <:top><span id="brand">B</span></:top>
+        <:item
+          path="/contatos"
+          icon="users"
+          label="Contatos"
+          alert={true}
+          count={214}
+          preview_title="Contatos"
+          preview_description="Clientes e pessoas"
+        >
+          <i id="art">art</i>
+        </:item>
+        <:item path="/contratos" icon="huge-home-01" label="Contratos" />
+        <:item
+          path="/relatorios"
+          icon="shield"
+          label="Relatórios"
+          disabled={true}
+          preview_title="Relatórios"
+        />
+        <:bottom><span id="foot">F</span></:bottom>
+      </.rail>
+      """
+    end)
+  end
+
+  # The classes #175 added, taken back out: what is left must be the HTML of 0.28.0.
+  defp without_scroll_classes(html) do
+    html
+    |> String.replace(
+      ~r/ min-h-0 overscroll-contain [^"]*? max-md:backdrop-blur-none/,
+      " max-md:contents"
+    )
+    |> String.replace(
+      "backdrop-blur-[14px] flex-none max-md:contents",
+      "backdrop-blur-[14px] max-md:contents"
+    )
+    |> String.replace("flex min-h-0 flex-col max-md:contents", "flex flex-col max-md:contents")
+    |> String.replace("items-center md:gap-3.5", "items-center")
+    |> String.replace("items-stretch md:gap-3 ", "items-stretch ")
+    |> String.replace(" max-md:mx-auto", "")
+  end
+
+  describe "without `group`, the markup is the one of 0.28.0" do
+    test "compact / rounded: only the scroll classes of #175 differ" do
+      html = snapshot_rail("compact", "rounded")
+      refute html =~ "rail-divider"
+
+      assert html |> without_scroll_classes() |> LedgerUI.HTMLNormalizer.normalize() ==
+               fixture("rail_compact_0_28.html")
+    end
+
+    test "expanded / pill: only the scroll classes of #175 differ" do
+      html = snapshot_rail("expanded", "pill")
+      refute html =~ "rail-divider"
+
+      assert html |> without_scroll_classes() |> LedgerUI.HTMLNormalizer.normalize() ==
+               fixture("rail_expanded_pill_0_28.html")
+    end
+  end
+
+  # -- #171: groups of items -------------------------------------------------------------------------
+
+  describe "group on the :item" do
+    defp grouped(groups, extra \\ []) do
+      assigns = %{items: Enum.with_index(groups), variant: extra[:variant] || "compact"}
+
+      html(fn _ ->
+        ~H"""
+        <.rail id="g" variant={@variant}>
+          <:item :for={{g, i} <- @items} path={"/p#{i}"} icon="home" label={"P#{i}"} group={g} />
+        </.rail>
+        """
+      end)
+    end
+
+    defp plain(n) do
+      assigns = %{items: Enum.to_list(0..(n - 1))}
+
+      html(fn _ ->
+        ~H"""
+        <.rail id="g">
+          <:item :for={i <- @items} path={"/p#{i}"} icon="home" label={"P#{i}"} />
+        </.rail>
+        """
+      end)
+    end
+
+    test "a divider where the value changes, none inside a block nor before the first item" do
+      html = grouped(["a", "a", "b", "c", "c", "c"])
+      assert length(Regex.scan(~r/data-part="rail-divider"/, html)) == 2
+
+      # the order of the navigation group: P0 P1 | P2 | P3 P4 P5
+      order =
+        ~r/data-part="rail-divider"|href="\/p\d"/
+        |> Regex.scan(html)
+        |> Enum.map(fn
+          [~s(data-part="rail-divider")] -> "|"
+          [~s(href="/p) <> rest] -> String.first(rest)
+        end)
+        |> Enum.join()
+
+      assert order == "01|2|345"
+    end
+
+    test "the divider is decorative, a hairline in the rail and upright in the bottom bar" do
+      html = grouped(["a", "b"])
+      [divider] = Regex.run(~r/<span[^>]*data-part="rail-divider"[^>]*>/, html)
+      assert divider =~ ~s(aria-hidden="true")
+      assert divider =~ "h-px"
+      assert divider =~ "flex-none"
+      assert divider =~ "bg-line-strong"
+      assert divider =~ "max-md:h-5"
+      assert divider =~ "max-md:w-px"
+      refute divider =~ "lu-"
+      # still one navigation group: the blocks scroll together
+      assert length(Regex.scan(~r/data-group="nav"/, html)) == 1
+    end
+
+    test "an item without group is a block of its own kind (nil is a value)" do
+      assert length(Regex.scan(~r/rail-divider/, grouped(["a", nil, nil, "a"]))) == 2
+    end
+
+    test "a divider also comes before a disabled item and in expanded" do
+      assigns = %{}
+
+      html =
+        html(fn _ ->
+          ~H"""
+          <.rail id="g" variant="expanded">
+            <:item path="/a" icon="home" label="A" group="x" />
+            <:item path="/b" icon="home" label="B" group="y" disabled={true} />
+          </.rail>
+          """
+        end)
+
+      assert html =~
+               ~r/data-part="rail-divider"[^>]*><\/span><span role="link" aria-disabled="true"/
+    end
+
+    test "the same group on every item, or no group at all: byte for byte the same HTML" do
+      assert grouped(["a", "a", "a"]) == plain(3)
+      assert grouped([nil, nil, nil]) == plain(3)
+      refute plain(3) =~ "rail-divider"
+    end
+
+    test "the group does not change the ids of the previews nor the active item" do
+      assigns = %{}
+
+      html =
+        html(fn _ ->
+          ~H"""
+          <.rail id="g" current="/b">
+            <:item path="/a" icon="home" label="A" group="x" preview_title="A" />
+            <:item path="/b" icon="home" label="B" group="y" preview_title="B" />
+          </.rail>
+          """
+        end)
+
+      assert html =~ ~s(aria-describedby="g-pv-0")
+      assert html =~ ~s(aria-describedby="g-pv-1")
+      assert length(Regex.scan(~r/aria-current="page"/, html)) == 1
+    end
+  end
+
+  # -- #175: many items ------------------------------------------------------------------------------
+
+  describe "many items" do
+    defp many(variant \\ "compact") do
+      assigns = %{items: Enum.to_list(1..18), variant: variant}
+
+      html(fn _ ->
+        ~H"""
+        <.rail id="m" variant={@variant}>
+          <:top><span id="brand">B</span></:top>
+          <:item :for={i <- @items} path={"/p#{i}"} icon="home" label={"P#{i}"} />
+          <:bottom><span id="foot">F</span></:bottom>
+        </.rail>
+        """
+      end)
+    end
+
+    defp tag(html, pattern), do: html |> then(&Regex.run(pattern, &1)) |> hd()
+
+    test "the navigation group scrolls in the rail; the stack and the group can shrink" do
+      html = many()
+      nav = tag(html, ~r/<div[^>]*data-group="nav"[^>]*>/)
+      stack = tag(html, ~r/<div[^>]*data-part="rail-stack"[^>]*>/)
+
+      assert length(Regex.scan(~r/data-rail-item/, html)) == 18
+      assert nav =~ "md:overflow-y-auto"
+      assert nav =~ "min-h-0"
+      assert nav =~ "overscroll-contain"
+      assert nav =~ "[scrollbar-width:none]"
+      assert nav =~ "[&amp;::-webkit-scrollbar]:hidden"
+      assert stack =~ "min-h-0"
+      # the items keep their 40px: they are what overflows
+      assert tag(html, ~r/<a[^>]*href="\/p1"[^>]*>/) =~ "flex-none"
+    end
+
+    test ":top and :bottom do not shrink nor scroll, and keep a gap from the navigation" do
+      html = many()
+
+      for name <- ["top", "bottom"] do
+        group = tag(html, ~r/<div[^>]*data-group="#{name}"[^>]*>/)
+        assert group =~ "flex-none"
+        refute group =~ "overflow"
+      end
+
+      assert tag(html, ~r/<nav[^>]*>/) =~ "md:gap-3.5"
+      assert tag(many("expanded"), ~r/<nav[^>]*>/) =~ "md:gap-3 "
+    end
+
+    test "below md the navigation group is the scrolling part of the bar, :bottom stays at its end" do
+      html = many()
+      nav = tag(html, ~r/<div[^>]*data-group="nav"[^>]*>/)
+
+      assert nav =~ "max-md:overflow-x-auto"
+      assert nav =~ "max-md:overflow-y-hidden"
+      assert nav =~ "max-md:flex-row"
+      assert nav =~ "max-md:min-w-0"
+      assert nav =~ "max-md:flex-1"
+
+      # the bar has the glass; the group inside it has none (and no `contents`, which cannot scroll)
+      assert nav =~ "max-md:bg-transparent"
+      assert nav =~ "max-md:backdrop-blur-none"
+      refute nav =~ "max-md:contents"
+      assert tag(html, ~r/<div[^>]*data-group="bottom"[^>]*>/) =~ "max-md:contents"
+      # spread when they fit, start-aligned (reachable) when they overflow
+      assert tag(html, ~r/<a[^>]*href="\/p1"[^>]*>/) =~ "max-md:mx-auto"
+    end
+
+    test "no smooth scrolling (nothing to turn off with reduced motion) and no lu-* class" do
+      html = many()
+      refute html =~ "scroll-smooth"
+      refute html =~ ~r/class="[^"]*\blu-/
+    end
+
+    test "the previews stay outside the scrolling group (fixed, not clipped)" do
+      assigns = %{}
+
+      html =
+        html(fn _ ->
+          ~H"""
+          <.rail id="m">
+            <:item path="/a" icon="home" label="A" preview_title="A" />
+            <:bottom><span id="foot">F</span></:bottom>
+          </.rail>
+          """
+        end)
+
+      [_, after_groups] = String.split(html, ~s(id="foot"), parts: 2)
+      preview = tag(after_groups, ~r/<div[^>]*id="m-pv-0"[^>]*>/)
+      assert preview =~ "fixed"
+      [inside_nav, _] = String.split(html, ~s(data-group="bottom"), parts: 2)
+      refute inside_nav =~ ~s(id="m-pv-0")
+    end
+  end
+
   describe "rail_user_menu/1" do
     defp menu(extra \\ []) do
       assigns = Map.new(extra)
@@ -277,6 +550,76 @@ defmodule LedgerUI.Components.RailTest do
 
     test "theme can be left out" do
       refute menu(theme: false) =~ "LedgerUI.ThemeSwitch"
+    end
+
+    defp no_csrf(html), do: String.replace(html, ~r/data-csrf="[^"]*"/, ~s(data-csrf="T"))
+
+    test "without :item and :footer the HTML is the one of 0.28.0" do
+      html = menu() |> no_csrf() |> LedgerUI.HTMLNormalizer.normalize()
+      assert html == "rail_user_menu_0_28.html" |> fixture() |> no_csrf()
+      refute html =~ "rail-user-footer"
+    end
+
+    defp menu_with_slots do
+      assigns = %{}
+
+      html(fn _ ->
+        ~H"""
+        <.rail_user_menu id="um" name="Ana Souza" profile_path="/perfil" sign_out_path="/sair">
+          <:item icon="shield" label="Segurança" navigate="/seguranca" />
+          <:item icon="eye" label="Portal do cliente" href="/portal" method="post" />
+          <:item label="Ajuda" patch="/ajuda" />
+          <:footer>v1.42.0</:footer>
+        </.rail_user_menu>
+        """
+      end)
+    end
+
+    test ":item entries come after the built-in ones and before Sign out, in order" do
+      html = menu_with_slots()
+
+      order =
+        ~r/>\s*(Profile|Segurança|Portal do cliente|Ajuda|Sign out)\s*<\/a>/
+        |> Regex.scan(html, capture: :all_but_first)
+        |> List.flatten()
+
+      assert order == ["Profile", "Segurança", "Portal do cliente", "Ajuda", "Sign out"]
+    end
+
+    test ":item has the markup of the built-in entries (same link, classes and data-part)" do
+      html = menu_with_slots()
+      [profile] = Regex.run(~r/<a[^>]*href="\/perfil"[^>]*>/, html)
+      [security] = Regex.run(~r/<a[^>]*href="\/seguranca"[^>]*>/, html)
+
+      assert String.replace(security, "/seguranca", "/perfil") == profile
+      assert security =~ ~s(data-part="rail-user-item")
+      assert security =~ ~s(data-phx-link="redirect")
+      assert html =~ ~r/<a[^>]*href="\/seguranca"[^>]*>\s*<svg[^>]*data-icon="shield"/
+      # no role the built-in entries do not have (the popover is a dialog, not a menu)
+      refute security =~ "role="
+    end
+
+    test ":item with href and method is a plain link with data-method; patch patches; icon is optional" do
+      html = menu_with_slots()
+      [portal] = Regex.run(~r/<a[^>]*href="\/portal"[^>]*>/, html)
+      assert portal =~ ~s(data-method="post")
+      assert portal =~ "data-csrf="
+      refute portal =~ "data-phx-link"
+
+      [help] = Regex.run(~r/<a[^>]*href="\/ajuda"[^>]*>/, html)
+      assert help =~ ~s(data-phx-link="patch")
+      assert html =~ ~r/<a[^>]*href="\/ajuda"[^>]*>\s*Ajuda\s*<\/a>/
+
+      [security] = Regex.run(~r/<a[^>]*href="\/seguranca"[^>]*>/, html)
+      refute security =~ "data-method"
+    end
+
+    test ":footer is a discreet last line of the menu" do
+      html = menu_with_slots()
+      [_, after_sign_out] = String.split(html, "Sign out", parts: 2)
+
+      assert after_sign_out =~
+               ~r/<div[^>]*data-part="rail-user-footer"[^>]*class="[^"]*border-t border-line[^"]*text-\[12px\] text-muted"[^>]*>\s*v1\.42\.0\s*<\/div>/
     end
   end
 end

@@ -48,6 +48,26 @@ defmodule LedgerUI.Components.Rail do
   Below `md` the rail becomes a floating bottom bar (glass, radius 20, 64px high): the `:top` group
   and the labels go away, the previews are off.
 
+  ## Groups of items
+
+  `group` on an `:item` names the block it belongs to. Neighbouring items with the same value form a
+  block, and a hairline (`data-part="rail-divider"`, `aria-hidden`) is drawn wherever the value
+  changes from one item to the next (an item without `group` is a block of its own kind: `nil` is a
+  value too). The value is only compared, never shown. The blocks stay inside the one navigation
+  group, so they scroll together. Without `group` on any item nothing is rendered for it.
+
+      <:item path="/" icon="home" label="Início" group="overview" />
+      <:item path="/painel" icon="chart" label="Painel" group="overview" />
+      <:item path="/contratos" icon="file" label="Contratos" group="manage" />
+      <:item path="/usuarios" icon="users" label="Usuários" group="admin" />
+
+  ## Many items
+
+  When the items do not fit, the navigation group scrolls and `:top` and `:bottom` stay whole and
+  visible: vertically in the rail (give the rail a height, as `shell layout="aurora"` does),
+  horizontally in the bottom bar below `md`, where `:bottom` stays at the end of the bar. The
+  scrollbar is hidden (a compact item is 40px wide); wheel, touch and the keyboard focus scroll it.
+
   ## Active item
 
   `current` (the path of the page, a query string is ignored) activates the item whose `path` equals it
@@ -95,17 +115,29 @@ defmodule LedgerUI.Components.Rail do
   # animates with `grid-template-columns`; alone, it animates its own width.
   # (The classes are written out in full: Tailwind reads them from this file.)
   @width %{
-    "compact" => "w-16 items-center",
+    "compact" => "w-16 items-center md:gap-3.5",
     "expanded" =>
-      "w-[232px] items-stretch md:in-data-[collapsed]:w-16 md:in-[[data-part=shell-rail]]:w-full md:transition-[width] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+      "w-[232px] items-stretch md:gap-3 md:in-data-[collapsed]:w-16 md:in-[[data-part=shell-rail]]:w-full md:transition-[width] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
   }
-  @group "flex flex-col gap-1 border border-glass-line bg-glass p-1.5 shadow-xs backdrop-blur-[14px] max-md:contents"
+  @group_base "flex flex-col gap-1 border border-glass-line bg-glass p-1.5 shadow-xs backdrop-blur-[14px]"
+  # `:top` and `:bottom` never shrink; below `md` their children sit straight in the bar.
+  @group @group_base <> " flex-none max-md:contents"
+  # The navigation group is the one that scrolls when the items do not fit (#175): vertically in the
+  # rail (it shrinks, `:top` and `:bottom` stay whole), horizontally in the bottom bar below `md`,
+  # where it loses its own glass (the bar has it) and takes the room `:bottom` leaves. No scrollbar:
+  # a classic one would take 8 of the 40px of a compact item. No smooth scrolling, so nothing to
+  # turn off with reduced motion. The previews are `fixed` siblings of the groups, not clipped.
+  # (No `max-md:contents` here: it would fight `max-md:flex` in the same variant.)
+  @group_nav @group_base <>
+               " min-h-0 overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-y-auto max-md:h-full max-md:min-w-0 max-md:flex-1 max-md:flex-row max-md:items-center max-md:overflow-x-auto max-md:overflow-y-hidden max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-1 max-md:py-0 max-md:shadow-none max-md:backdrop-blur-none"
   # 27px = half the width of a compact group (a capsule); a fixed radius keeps the expanded one a stadium, not an ellipse
   @group_shape %{"rounded" => "rounded-[18px]", "pill" => "rounded-[27px]"}
-  @stack "flex flex-col max-md:contents"
+  @stack "flex min-h-0 flex-col max-md:contents"
   @stack_gap %{"compact" => "items-center gap-3.5", "expanded" => "gap-3"}
 
-  @item "relative flex-none no-underline outline-none [&_svg]:size-5 focus-visible:shadow-focus-control max-md:size-11 max-md:justify-center max-md:px-0"
+  # `max-md:mx-auto`: the auto margins spread the items along the bottom bar (as `justify-around` did)
+  # and are 0 when the items overflow, so the first one stays reachable by scrolling.
+  @item "relative flex-none no-underline outline-none [&_svg]:size-5 focus-visible:shadow-focus-control max-md:mx-auto max-md:size-11 max-md:justify-center max-md:px-0"
   @item_variant %{
     "compact" => "grid size-10 place-items-center transition-colors",
     # collapsed: 15px of padding puts the 20px icon where `compact` has it (the centre of the 64px rail)
@@ -120,6 +152,9 @@ defmodule LedgerUI.Components.Rail do
   @item_on "cursor-pointer bg-panel text-ink shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-xs)]"
   @item_off "cursor-pointer text-ink-2 hover:bg-hover hover:text-ink"
   @item_disabled "cursor-not-allowed text-ink-2 opacity-35"
+
+  # Between two blocks of items (`group` of the `:item`): a hairline across the group, upright in the bottom bar.
+  @divider "mx-2 my-1 h-px flex-none bg-line-strong max-md:mx-1 max-md:my-0 max-md:h-5 max-md:w-px"
 
   @dot "size-[7px] flex-none rounded-full bg-neg ring-2 ring-panel"
 
@@ -179,6 +214,10 @@ defmodule LedgerUI.Components.Rail do
       required: true,
       doc: "The name; shown in `expanded`, otherwise only for screen readers."
 
+    attr :group, :string,
+      doc:
+        "Name of the block the item belongs to: neighbouring items with the same value form a block, and a divider is drawn where the value changes (see \"Groups of items\")."
+
     attr :alert, :boolean, doc: "A red dot with a ring: something needs attention."
     attr :disabled, :boolean, doc: "Dimmed, not navigable, `aria-disabled`."
     attr :count, :integer, doc: "A number shown at the end of the item in `expanded`."
@@ -194,6 +233,7 @@ defmodule LedgerUI.Components.Rail do
       assigns
       |> assign(:root_class, cx([@root, @width[assigns.variant], assigns.class]))
       |> assign(:group_class, cx([@group, @group_shape[assigns.shape]]))
+      |> assign(:nav_class, cx([@group_nav, @group_shape[assigns.shape]]))
       |> assign(:stack_class, cx([@stack, @stack_gap[assigns.variant]]))
       |> assign(:entries, entries(assigns.id, assigns.item, assigns.current))
 
@@ -201,6 +241,7 @@ defmodule LedgerUI.Components.Rail do
       settle(assigns, changed0,
         root_class: [:variant, :class],
         group_class: [:shape],
+        nav_class: [:shape],
         stack_class: [:variant]
       )
 
@@ -226,7 +267,7 @@ defmodule LedgerUI.Components.Rail do
         >
           {render_slot(@top)}
         </div>
-        <div :if={@entries != []} data-part="rail-group" data-group="nav" class={@group_class}>
+        <div :if={@entries != []} data-part="rail-group" data-group="nav" class={@nav_class}>
           <.rail_item
             :for={e <- @entries}
             :key={e.path}
@@ -238,6 +279,7 @@ defmodule LedgerUI.Components.Rail do
             on={e.on}
             alert={e.alert}
             disabled={e.disabled}
+            divider={e.divider}
             count={e.count}
             describedby={e.pv_id}
             alert_label={I18n.t("rail.alert", @locale)}
@@ -265,8 +307,9 @@ defmodule LedgerUI.Components.Rail do
     active = active_path(items, current)
 
     items
+    |> Enum.zip(dividers(items))
     |> Enum.with_index()
-    |> Enum.map(fn {item, i} ->
+    |> Enum.map(fn {{item, divider}, i} ->
       title = item[:preview_title]
       desc = item[:preview_description]
       preview? = title != nil or desc != nil
@@ -278,6 +321,7 @@ defmodule LedgerUI.Components.Rail do
         on: item.path == active,
         alert: item[:alert] == true,
         disabled: item[:disabled] == true,
+        divider: divider,
         count: item[:count],
         pv_id: if(preview?, do: "#{id}-pv-#{i}"),
         pv_title: title,
@@ -285,6 +329,13 @@ defmodule LedgerUI.Components.Rail do
         slot: item
       }
     end)
+  end
+
+  # true for an item whose `group` differs from the one of the item before it (never for the first).
+  defp dividers([]), do: []
+
+  defp dividers([_ | rest] = items) do
+    [false | Enum.zip_with(items, rest, &(&1[:group] != &2[:group]))]
   end
 
   defp active_path(_items, nil), do: nil
@@ -312,13 +363,14 @@ defmodule LedgerUI.Components.Rail do
   attr :on, :boolean, default: false
   attr :alert, :boolean, default: false
   attr :disabled, :boolean, default: false
+  attr :divider, :boolean, default: false
   attr :count, :integer, default: nil
   attr :describedby, :string, default: nil
   attr :alert_label, :string, required: true
 
   defp rail_item(%{disabled: true} = assigns) do
     ~H"""
-    <span
+    <span :if={@divider} aria-hidden="true" data-part="rail-divider" class={divider()}></span><span
       role="link"
       aria-disabled="true"
       aria-describedby={@describedby}
@@ -341,7 +393,7 @@ defmodule LedgerUI.Components.Rail do
 
   defp rail_item(assigns) do
     ~H"""
-    <.link
+    <span :if={@divider} aria-hidden="true" data-part="rail-divider" class={divider()}></span><.link
       navigate={@path}
       aria-current={@on && "page"}
       aria-describedby={@describedby}
@@ -407,6 +459,7 @@ defmodule LedgerUI.Components.Rail do
   end
 
   defp dot, do: @dot
+  defp divider, do: @divider
   defp label_out, do: @label_out
 
   attr :id, :string, required: true
@@ -495,13 +548,43 @@ defmodule LedgerUI.Components.Rail do
   attr :class, :any, default: nil
   attr :rest, :global
 
+  slot :item,
+    doc:
+      "An extra entry of the menu, after Theme and before \"Sign out\", with the look of the built-in ones." do
+    attr :label, :string, required: true, doc: "The text of the entry."
+    attr :icon, :string, doc: "Icon name (`shield` or `huge-shield`); no icon without it."
+    attr :navigate, :string, doc: "Destination in the same `live_session` (`<.link navigate>`)."
+    attr :patch, :string, doc: "Destination in the same LiveView (`<.link patch>`)."
+    attr :href, :string, doc: "A plain link (`<.link href>`)."
+    attr :method, :string, doc: "HTTP method of an `href` link (`<.link method>`; default `get`)."
+  end
+
+  slot :footer,
+    doc:
+      "A discreet line at the end of the menu, after \"Sign out\" (the version of the system): 12px, muted, above a hairline."
+
   @doc """
   The account menu of the rail: the avatar is the trigger of a 280px popover with the header (avatar,
   name, e-mail), Profile, Settings, Theme (`theme_switch/1`) and Sign out. Put it in the `:bottom` slot of
   `rail/1`.
+
+  The `:item` slot adds entries of the app before "Sign out" (same markup as the built-in ones:
+  a `<.link>` with `data-part="rail-user-item"`), and `:footer` a discreet last line
+  (`data-part="rail-user-footer"`):
+
+      <.rail_user_menu id="rail-user" name="Ana Souza" sign_out_path="/sair">
+        <:item icon="shield" label="Segurança" navigate="/seguranca" />
+        <:item icon="eye" label="Ver como cliente" href="/portal" method="post" />
+        <:footer>v1.42.0</:footer>
+      </.rail_user_menu>
   """
   def rail_user_menu(assigns) do
     assigns = I18n.texts(assigns, label: "rail.user_menu")
+
+    # `<.user_item :for>` and the footer are glued to the sign out link (`/><.link`, `</.link><div`)
+    # on purpose: a line of their own would leave its whitespace in the HTML even without the slots,
+    # and without them the HTML is byte for byte the one of 0.28.0 (the same goes for the divider of
+    # `rail_item/1`).
 
     ~H"""
     <Popover.popover
@@ -562,7 +645,15 @@ defmodule LedgerUI.Components.Rail do
           <span class="flex-1">{I18n.t("rail.theme", @locale)}</span>
           <ThemeSwitch.theme_switch id={@id <> "-theme"} size="sm" locale={@locale} />
         </div>
-        <.link
+        <.user_item
+          :for={item <- @item}
+          label={item.label}
+          icon={item[:icon]}
+          navigate={item[:navigate]}
+          patch={item[:patch]}
+          href={item[:href]}
+          method={item[:method] || "get"}
+        /><.link
           :if={@sign_out_path}
           href={@sign_out_path}
           method={@sign_out_method}
@@ -570,9 +661,38 @@ defmodule LedgerUI.Components.Rail do
           class={menu_item()}
         >
           <.icon name="logout" />{I18n.t("rail.sign_out", @locale)}
-        </.link>
+        </.link><div
+          :if={@footer != []}
+          data-part="rail-user-footer"
+          class="mt-1.5 border-t border-line px-2 pt-2.5 pb-1 text-[12px] text-muted"
+        >
+          {render_slot(@footer)}
+        </div>
       </div>
     </Popover.popover>
+    """
+  end
+
+  attr :label, :string, required: true
+  attr :icon, :string, default: nil
+  attr :navigate, :string, default: nil
+  attr :patch, :string, default: nil
+  attr :href, :string, default: nil
+  attr :method, :string, default: "get"
+
+  # An entry of the `:item` slot: the same link as Profile, Settings and Sign out.
+  defp user_item(assigns) do
+    ~H"""
+    <.link
+      navigate={@navigate}
+      patch={@patch}
+      href={@href}
+      method={@method}
+      data-part="rail-user-item"
+      class={menu_item()}
+    >
+      <.icon :if={@icon} name={@icon} />{@label}
+    </.link>
     """
   end
 

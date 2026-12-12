@@ -109,7 +109,9 @@ defmodule LedgerUI.Components.Shell do
       sticks to the viewport on `md` and up; below `md` the rail is the floating bottom bar and the
       page leaves 96px under the content for it.
     * `inner_block`: the content of the main panel (`bg-panel`, radius 24, a `line` border,
-      `shadow-xs`), inside the `<main>`.
+      `shadow-xs`), inside the `<main>`. The panel has `p-4 md:p-6`; `panel_padded={false}` takes
+      it out, for a page that draws its own padding (a class in `main_class` cannot: `md:p-6` wins
+      in the generated CSS).
     * `:tabs` (optional): a `folder_tabs/1` **without** its `:content`, drawn at the top of the panel.
       The shell is the panel: with tabs it loses the top-left corner and the border (the active tab,
       also `bg-panel`, merges with it, as the panel of `folder_tabs/1` does itself). The panel is
@@ -117,6 +119,11 @@ defmodule LedgerUI.Components.Shell do
       (the id of the active tab) it is labelled by that tab. Pass `tab` as the same value you give the
       `active` of the `folder_tabs`. Why not `folder_tabs/1` with `:content` as the panel: it has no
       border, no shadow and no height, and the shell would lose its own tracking of what changes.
+    * `:tabs_end` (optional): tools on the same row as `:tabs` (the breadcrumb, the search, the
+      bell, the theme), against the right edge of the panel; put only the `folder_tabs/1` in
+      `:tabs`. From `md` the tabs take what is left and the tools keep their width. Below `md` the
+      tools are a row of their own above the tabs, right-aligned and wrapping, so a 360px screen
+      is never wider than its content (one tool wider than the screen is the app's to shorten).
     * `:aside` (optional, in this layout it is a column and not a layer over the shell): the
       assistant or the detail, a `<aside>` of 440px on `lg` and up (glass: `bg-glass` and
       blur, radius 24). Below `lg` it goes under the main panel (it is not hidden: it can be what
@@ -262,6 +269,9 @@ defmodule LedgerUI.Components.Shell do
   @aurora_rail_w "has-[>[data-part=shell-rail]_[data-part=rail][data-variant=compact]]:[--lu-rail-w:64px] " <>
                    "not-in-data-[collapsed]:has-[>[data-part=shell-rail]_[data-part=rail][data-variant=expanded]]:[--lu-rail-w:232px] " <>
                    "in-data-[collapsed]:has-[>[data-part=shell-rail]_[data-part=rail][data-variant=expanded]]:[--lu-rail-w:var(--lu-rail-collapsed-w,64px)]"
+  @aurora_panel "min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6"
+  @aurora_panel_flush "min-w-0 flex-1 rounded-2xl bg-panel shadow-xs"
+
   @aurora_cols_motion "md:transition-[grid-template-columns] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
 
   attr :id, :string, default: "shell"
@@ -429,6 +439,11 @@ defmodule LedgerUI.Components.Shell do
     doc:
       "`layout=\"aurora\"`: only the chrome (the `:rail`, fixed beside the page), for a shell that lives in a sticky LiveView of the root layout; the page is a `shell_main/1`. See \"Persistent shell\"."
 
+  attr :panel_padded, :boolean,
+    default: true,
+    doc:
+      "`layout=\"aurora\"`: `false` drops the padding of the panel (`p-4 md:p-6`), for a page that draws its own (a page header with its padding, a table edge to edge). `main_class=\"p-0\"` cannot do it: the `md:p-6` of the panel wins in the generated CSS. The radius, the border and the shadow stay; the panel does not clip (add `overflow-hidden` in `main_class` when the content must follow the corners). With `sticky` the panel is the one of `shell_main/1`: set it there."
+
   attr :class, :any, default: nil
   attr :main_class, :any, default: nil
   attr :rest, :global
@@ -442,6 +457,10 @@ defmodule LedgerUI.Components.Shell do
   slot :tabs,
     doc:
       "`layout=\"aurora\"`: a `folder_tabs/1` without `:content`, at the top of the panel (which loses its top-left corner)."
+
+  slot :tabs_end,
+    doc:
+      "`layout=\"aurora\"`: tools on the same row as `:tabs` (breadcrumb, search, bell, theme), against the right edge of the panel. From `md` the tabs take what is left (`min-w-0`, scrolling sideways when they do not fit) and the tools never shrink (`shrink-0`), centred on the height of the row. Below `md` the tools go to a row of their own above the tabs, right-aligned, and wrap (the tabs keep their horizontal scroll and stay on the panel); the DOM order is the tabs, then the tools. Without `:tabs` it is a right-aligned row above the panel. Without the slot the markup is the same as before."
 
   slot :brand_mark
   slot :inner_block
@@ -548,7 +567,10 @@ defmodule LedgerUI.Components.Shell do
     assigns =
       assigns
       |> assign(:aurora_class, aurora_class(assigns.aside?, assigns.class, edge?))
-      |> assign(:panel_class, aurora_panel_class(assigns.tabs?, assigns.main_class, edge?))
+      |> assign(
+        :panel_class,
+        aurora_panel_class(assigns.tabs?, assigns.main_class, edge?, assigns.panel_padded)
+      )
       |> assign(:panel_id, assigns.tabs_id && assigns.tabs_id <> "-panel")
       |> assign(
         :panel_labelledby,
@@ -560,7 +582,7 @@ defmodule LedgerUI.Components.Shell do
         tabs?: [:tabs],
         aside?: [:aside],
         aurora_class: [:aside, :class, :full, :float],
-        panel_class: [:tabs, :main_class, :full, :float],
+        panel_class: [:tabs, :main_class, :full, :float, :panel_padded],
         panel_id: [:tabs_id],
         panel_labelledby: [:tabs_id, :tab]
       )
@@ -584,11 +606,29 @@ defmodule LedgerUI.Components.Shell do
         {render_slot(@topbar)}
         <main data-part="shell-main" class="flex min-h-0 min-w-0 flex-1 flex-col">
           <div
-            :if={@tabs?}
+            :if={@tabs? and @tabs_end == []}
             data-part="shell-tabs"
             class="relative min-w-0 max-md:overflow-x-auto"
           >
             {render_slot(@tabs)}
+          </div><div
+            :if={@tabs_end != []}
+            data-part="shell-tabs-row"
+            class="flex min-w-0 max-md:flex-col-reverse max-md:gap-2 md:items-end md:gap-3"
+          >
+            <div
+              :if={@tabs?}
+              data-part="shell-tabs"
+              class="relative min-w-0 overflow-x-auto md:flex-1"
+            >
+              {render_slot(@tabs)}
+            </div>
+            <div
+              data-part="shell-tabs-end"
+              class="flex min-w-0 items-center justify-end gap-2 max-md:flex-wrap md:ms-auto md:shrink-0 md:self-center"
+            >
+              {render_slot(@tabs_end)}
+            </div>
           </div>
           <div
             id={@panel_id}
@@ -866,8 +906,10 @@ defmodule LedgerUI.Components.Shell do
     * `contain` (on by default): `contain: layout paint` on the `<main>`. What is `position: fixed`
       inside it is placed and clipped by it, so a `modal/1` or a `drawer/1` written inside goes with
       `portal` (or after `</.shell_main>`). `contain={false}` turns it off.
-    * `:topbar`, `:tabs` (with `tabs_id` and `tab`), `:aside` (with `aside_label`), `class` and
-      `main_class`: as in `shell layout="aurora"`.
+    * `:topbar`, `:tabs` (with `tabs_id` and `tab`), `:tabs_end`, `:aside` (with `aside_label`),
+      `class`, `main_class` and `panel_padded`: as in `shell layout="aurora"`. With a sticky shell
+      the panel is drawn here, so `panel_padded={false}` goes on each `shell_main/1` (per page),
+      not on the `shell sticky`.
   """
   attr :id, :string,
     default: "shell-main",
@@ -899,10 +941,21 @@ defmodule LedgerUI.Components.Shell do
   attr :aside_label, :string, default: nil, doc: "The `aria-label` of the `<aside>` column."
   attr :class, :any, default: nil
   attr :main_class, :any, default: nil, doc: "Classes of the panel."
+
+  attr :panel_padded, :boolean,
+    default: true,
+    doc:
+      "`false` drops the padding of the panel (`p-4 md:p-6`), for a page that draws its own; as in `shell layout=\"aurora\"`."
+
   attr :rest, :global
 
   slot :topbar, doc: "A row above the tabs, in the column of the panel."
   slot :tabs, doc: "A `folder_tabs/1` without `:content`, at the top of the panel."
+
+  slot :tabs_end,
+    doc:
+      "Tools on the same row as `:tabs`, against the right edge; below `md` a row of their own above the tabs. As in `shell layout=\"aurora\"`."
+
   slot :aside, doc: "The right column (440px, glass) from `lg`; below it, under the panel."
   slot :inner_block, required: true
 
@@ -927,11 +980,29 @@ defmodule LedgerUI.Components.Shell do
           class={shell_main_class(@contain)}
         >
           <div
-            :if={@tabs != []}
+            :if={@tabs != [] and @tabs_end == []}
             data-part="shell-tabs"
             class="relative min-w-0 max-md:overflow-x-auto"
           >
             {render_slot(@tabs)}
+          </div><div
+            :if={@tabs_end != []}
+            data-part="shell-tabs-row"
+            class="flex min-w-0 max-md:flex-col-reverse max-md:gap-2 md:items-end md:gap-3"
+          >
+            <div
+              :if={@tabs != []}
+              data-part="shell-tabs"
+              class="relative min-w-0 overflow-x-auto md:flex-1"
+            >
+              {render_slot(@tabs)}
+            </div>
+            <div
+              data-part="shell-tabs-end"
+              class="flex min-w-0 items-center justify-end gap-2 max-md:flex-wrap md:ms-auto md:shrink-0 md:self-center"
+            >
+              {render_slot(@tabs_end)}
+            </div>
           </div>
           <div
             id={shell_main_panel_id(@id, @tabs_id)}
@@ -939,7 +1010,7 @@ defmodule LedgerUI.Components.Shell do
             role={@tabs_id && "tabpanel"}
             aria-labelledby={@tabs_id && @tab && "#{@tabs_id}-tab-#{@tab}"}
             tabindex={@focus_on_patch && "-1"}
-            class={shell_main_panel_class(@tabs != [], @focus_on_patch, @main_class)}
+            class={shell_main_panel_class(@tabs != [], @focus_on_patch, @main_class, @panel_padded)}
           >
             {render_slot(@inner_block)}
           </div>
@@ -957,6 +1028,11 @@ defmodule LedgerUI.Components.Shell do
     """
   end
 
+  # `:tabs_end` (`shell-tabs-row`, in both templates): the tabs and the tools on one row. From `md`
+  # the tabs take what is left and sit on the panel (`items-end`), the tools keep their width and
+  # are centred on the row. Below `md` the row is a reversed column: the tools above (right-aligned,
+  # wrapping, so nothing is wider than the screen and nothing clips a dropdown of theirs), the tabs
+  # under them, still on the panel. The tabs scroll sideways at any width when they do not fit.
   defp shell_main_panel_id(id, nil), do: id <> "-panel"
   defp shell_main_panel_id(_id, tabs_id), do: tabs_id <> "-panel"
 
@@ -1012,15 +1088,18 @@ defmodule LedgerUI.Components.Shell do
     ])
   end
 
-  defp shell_main_panel_class(tabs?, focus?, main_class) do
-    cx([aurora_panel_class(tabs?, nil), focus? && "outline-none", main_class])
+  defp shell_main_panel_class(tabs?, focus?, main_class, padded?) do
+    cx([aurora_panel_class(tabs?, nil, false, padded?), focus? && "outline-none", main_class])
   end
 
   # the panel: radius 24 on the four corners; with tabs it loses the top-left corner and the
   # border, to merge with the active tab (which is `bg-panel` too)
-  defp aurora_panel_class(tabs?, main_class, edge? \\ false) do
+  #
+  # `panel_padded={false}`: the same panel without `p-4 md:p-6` (a class in `main_class` cannot take
+  # `md:p-6` out: it comes later in the generated CSS)
+  defp aurora_panel_class(tabs?, main_class, edge?, padded?) do
     cx([
-      "min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6",
+      if(padded?, do: @aurora_panel, else: @aurora_panel_flush),
       if(tabs?, do: "rounded-tl-none", else: "border border-line"),
       edge? && "max-md:rounded-none max-md:border-0 max-md:shadow-none",
       main_class

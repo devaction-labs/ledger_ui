@@ -1,0 +1,46 @@
+<nav id="rail" aria-label="Main navigation" phx-hook="LedgerUI.RailPreview" data-part="rail" data-variant="expanded" data-shape="pill" data-lu-delay="150" class="relative flex h-full flex-col justify-between max-md:fixed max-md:inset-x-3.5 max-md:bottom-3.5 max-md:z-40 max-md:h-16 max-md:w-auto max-md:flex-row max-md:items-center max-md:justify-around max-md:rounded-xl max-md:border max-md:border-glass-line max-md:bg-glass max-md:px-2 max-md:shadow-xs max-md:backdrop-blur-[14px] w-[232px] items-stretch md:in-data-[collapsed]:w-16 md:in-[[data-part=shell-rail]]:w-full md:transition-[width] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none">
+  <div data-part="rail-stack" class="flex flex-col max-md:contents gap-3">
+    <div data-part="rail-group" data-group="top" class="flex flex-col gap-1 border border-glass-line bg-glass p-1.5 shadow-xs backdrop-blur-[14px] max-md:contents rounded-[27px] max-md:hidden">
+      <span id="brand">B</span>
+    </div>
+    <div data-part="rail-group" data-group="nav" class="flex flex-col gap-1 border border-glass-line bg-glass p-1.5 shadow-xs backdrop-blur-[14px] max-md:contents rounded-[27px]">
+      <a href="/contatos" data-phx-link="redirect" data-phx-link-state="push" class="relative flex-none no-underline outline-none [&amp;_svg]:size-5 focus-visible:shadow-focus-control max-md:size-11 max-md:justify-center max-md:px-0 flex h-10 w-full items-center gap-3 px-2.5 text-[14px] font-medium md:in-data-[collapsed]:overflow-hidden md:in-data-[collapsed]:px-[15px] transition-[padding,background-color,color] duration-200 motion-reduce:transition-none rounded-full cursor-pointer bg-panel text-ink shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-xs)]" data-part="rail-item" aria-current="page" aria-describedby="rail-pv-0" data-rail-item>
+  <svg class="inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-[18px]" viewBox="0 0 24 24" aria-hidden="true" data-icon="users"><path d="M13 11C13 8.79086 11.2091 7 9 7C6.79086 7 5 8.79086 5 11C5 13.2091 6.79086 15 9 15C11.2091 15 13 13.2091 13 11Z"/><path d="M11.0386 7.55773C11.0131 7.37547 11 7.18927 11 7C11 4.79086 12.7909 3 15 3C17.2091 3 19 4.79086 19 7C19 9.20914 17.2091 11 15 11C14.2554 11 13.5584 10.7966 12.9614 10.4423"/><path d="M15 21C15 17.6863 12.3137 15 9 15C5.68629 15 3 17.6863 3 21"/><path d="M21 17C21 13.6863 18.3137 11 15 11"/></svg>
+<span data-part="rail-label" class="max-md:sr-only min-w-0 flex-1 truncate md:transition-[opacity,clip-path] md:duration-[120ms] md:[clip-path:inset(0)] md:in-data-[collapsed]:opacity-0 md:in-data-[collapsed]:[clip-path:inset(0_100%_0_0)] motion-reduce:transition-none">Contatos</span>
+<span data-part="rail-meta" class="flex items-center gap-2 max-md:hidden md:transition-[opacity,clip-path] md:duration-[120ms] md:[clip-path:inset(0)] md:in-data-[collapsed]:opacity-0 md:in-data-[collapsed]:[clip-path:inset(0_100%_0_0)] motion-reduce:transition-none">
+  <span class="text-[12px] font-normal text-muted tabular-nums">214</span>
+  <span data-part="rail-alert" class="size-[7px] flex-none rounded-full bg-neg ring-2 ring-panel"></span>
+</span>
+<span class="sr-only">Needs attention</span>
+</a><a href="/contratos" data-phx-link="redirect" data-phx-link-state="push" class="relative flex-none no-underline outline-none [&amp;_svg]:size-5 focus-visible:shadow-focus-control max-md:size-11 max-md:justify-center max-md:px-0 flex h-10 w-full items-center gap-3 px-2.5 text-[14px] font-medium md:in-data-[collapsed]:overflow-hidden md:in-data-[collapsed]:px-[15px] transition-[padding,background-color,color] duration-200 motion-reduce:transition-none rounded-full cursor-pointer text-ink-2 hover:bg-hover hover:text-ink" data-part="rail-item" data-rail-item>
+  <svg class="inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-[18px]" viewBox="0 0 24 24" aria-hidden="true" data-icon="home"><path d="M15.0002 17C14.2007 17.6224 13.1504 18 12.0002 18C10.8499 18 9.79971 17.6224 9.00018 17"/><path d="M2.35157 13.2135C1.99855 10.9162 1.82204 9.76763 2.25635 8.74938C2.69065 7.73112 3.65421 7.03443 5.58132 5.64106L7.02117 4.6C9.41847 2.86667 10.6171 2 12.0002 2C13.3832 2 14.5819 2.86667 16.9792 4.6L18.419 5.64106C20.3462 7.03443 21.3097 7.73112 21.744 8.74938C22.1783 9.76763 22.0018 10.9162 21.6488 13.2135L21.3478 15.1724C20.8473 18.4289 20.5971 20.0572 19.4292 21.0286C18.2613 22 16.5538 22 13.139 22H10.8614C7.44652 22 5.73909 22 4.57118 21.0286C3.40327 20.0572 3.15305 18.4289 2.65261 15.1724L2.35157 13.2135Z"/></svg>
+<span data-part="rail-label" class="max-md:sr-only min-w-0 flex-1 truncate md:transition-[opacity,clip-path] md:duration-[120ms] md:[clip-path:inset(0)] md:in-data-[collapsed]:opacity-0 md:in-data-[collapsed]:[clip-path:inset(0_100%_0_0)] motion-reduce:transition-none">Contratos</span>
+
+
+</a><span role="link" aria-disabled="true" aria-describedby="rail-pv-2" data-part="rail-item" data-rail-item data-disabled class="relative flex-none no-underline outline-none [&amp;_svg]:size-5 focus-visible:shadow-focus-control max-md:size-11 max-md:justify-center max-md:px-0 flex h-10 w-full items-center gap-3 px-2.5 text-[14px] font-medium md:in-data-[collapsed]:overflow-hidden md:in-data-[collapsed]:px-[15px] transition-[padding,background-color,color] duration-200 motion-reduce:transition-none rounded-full cursor-not-allowed text-ink-2 opacity-35">
+  <svg class="inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-[18px]" viewBox="0 0 24 24" aria-hidden="true" data-icon="shield"><path d="M21 11.1833V8.28029C21 6.64029 21 5.82028 20.5959 5.28529C20.1918 4.75029 19.2781 4.49056 17.4507 3.9711C16.2022 3.6162 15.1016 3.18863 14.2223 2.79829C13.0234 2.2661 12.424 2 12 2C11.576 2 10.9766 2.2661 9.77771 2.79829C8.89839 3.18863 7.79784 3.61619 6.54933 3.9711C4.72193 4.49056 3.80822 4.75029 3.40411 5.28529C3 5.82028 3 6.64029 3 8.28029V11.1833C3 16.8085 8.06277 20.1835 10.594 21.5194C11.2011 21.8398 11.5046 22 12 22C12.4954 22 12.7989 21.8398 13.406 21.5194C15.9372 20.1835 21 16.8085 21 11.1833Z"/></svg>
+<span data-part="rail-label" class="max-md:sr-only min-w-0 flex-1 truncate md:transition-[opacity,clip-path] md:duration-[120ms] md:[clip-path:inset(0)] md:in-data-[collapsed]:opacity-0 md:in-data-[collapsed]:[clip-path:inset(0_100%_0_0)] motion-reduce:transition-none">Relatórios</span>
+
+
+</span>
+    </div>
+  </div>
+  <div data-part="rail-group" data-group="bottom" class="flex flex-col gap-1 border border-glass-line bg-glass p-1.5 shadow-xs backdrop-blur-[14px] max-md:contents rounded-[27px]">
+    <span id="foot">F</span>
+  </div>
+  <div id="rail-pv-0" role="tooltip" data-part="rail-preview" data-lu-rail-preview class="pointer-events-none fixed top-0 left-0 z-50 hidden w-[236px] flex-col gap-2.5 rounded-[18px] bg-tip-glass p-2.5 text-white shadow-popover backdrop-blur-[18px] before:absolute before:top-(--ay) before:-left-1.5 before:size-3 before:rotate-45 before:rounded-[3px] before:bg-inherit before:content-[&#39;&#39;] data-[side=left]:before:right-[-6px] data-[side=left]:before:left-auto md:data-[open]:flex">
+  <div data-part="rail-preview-art" class="relative h-24 overflow-hidden rounded-md bg-white/8">
+    
+    <i id="art">art</i>
+  
+  </div>
+  <b class="px-1 text-[15px] leading-5 font-medium text-white">Contatos</b>
+  <span class="px-1 pb-1 text-[13px] leading-[18px] text-white/62 -mt-1.5">
+    Clientes e pessoas
+  </span>
+</div><div id="rail-pv-2" role="tooltip" data-part="rail-preview" data-lu-rail-preview class="pointer-events-none fixed top-0 left-0 z-50 hidden w-[236px] flex-col gap-2.5 rounded-[18px] bg-tip-glass p-2.5 text-white shadow-popover backdrop-blur-[18px] before:absolute before:top-(--ay) before:-left-1.5 before:size-3 before:rotate-45 before:rounded-[3px] before:bg-inherit before:content-[&#39;&#39;] data-[side=left]:before:right-[-6px] data-[side=left]:before:left-auto md:data-[open]:flex">
+  
+  <b class="px-1 text-[15px] leading-5 font-medium text-white">Relatórios</b>
+  
+</div>
+</nav>

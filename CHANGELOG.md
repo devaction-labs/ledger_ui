@@ -1,6 +1,8 @@
 # Changelog
 
-## Não lançado
+## 0.29.0 — 2026-12-12
+
+Rail e shell aurora: navegação em blocos e com rolagem, itens extras no menu da conta, painel sem padding e ferramentas na linha das abas.
 
 - **`shell layout="aurora"` e `shell_main/1`: `panel_padded={false}`** tira o padding do painel (`p-4 md:p-6`), para telas que desenham o próprio (cabeçalho de página com padding, tabela de borda a borda). `main_class="p-0 md:p-0"` não resolvia: o `md:p-6` do painel vem depois no CSS gerado. Raio, borda e sombra ficam; o painel não recorta (use `main_class="overflow-hidden"` se o conteúdo precisar seguir os cantos). Com o shell `sticky`, o attr vai em cada `shell_main/1`. Padrão `true`: HTML igual ao da 0.28.0. (#173)
 - **`shell layout="aurora"` e `shell_main/1`: slot `:tabs_end`**, ferramentas na mesma linha do `:tabs` (trilha, busca, sino, tema). A partir de `md` as abas ficam à esquerda com o que sobra (`min-w-0`, rolando na horizontal se não couberem) e as ferramentas encostam à direita sem encolher (`shrink-0`). Abaixo de `md` as ferramentas sobem para uma linha própria acima das abas, alinhadas à direita e com quebra de linha; as abas continuam coladas no painel. Sem `:tabs`, é uma linha à direita acima do painel. Sem o slot, HTML igual ao da 0.28.0. (#174)

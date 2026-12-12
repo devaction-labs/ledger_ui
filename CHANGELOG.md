@@ -1,6 +1,8 @@
 # Changelog
 
-## Não lançado
+## 0.29.1 — 2026-12-12
+
+O item ativo do rail rola para a vista quando a navegação tem mais itens do que cabem.
 
 - **`rail/1`: o item ativo fica visível no grupo de navegação rolável.** O hook `LedgerUI.RailPreview` rola só o grupo (`[data-group="nav"]`, nunca a página) até o item com `aria-current="page"` ao montar e quando o item ativo muda (patch ou atualização de `aria-current` no cliente), com margem de 8px, sem animação, uma leitura de layout e no máximo uma escrita. Não faz nada se o grupo não rola, se o item já está visível ou se o ativo é o mesmo.
 

@@ -16,6 +16,8 @@
 // Once per destination and per hover: leaving before the 80ms cancels it, and nothing is pushed again
 // while the same destination stays hovered. Off with `navigator.connection.saveData` and while the
 // socket is down. It does not depend on the cards (`data-lu-when`, an item without a preview).
+import {reduced} from "../lib/motion.js"
+
 const GAP = 12
 const MARGIN = 8
 const ARROW = 6 // half the 12px arrow
@@ -24,7 +26,6 @@ const saveData = () => {
   const c = typeof navigator !== "undefined" ? navigator.connection : null
   return !!(c && c.saveData)
 }
-const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
 
 export default {
   mounted() {

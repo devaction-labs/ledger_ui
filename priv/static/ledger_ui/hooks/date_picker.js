@@ -1,10 +1,10 @@
 import {floatShow, floatHide, floatSync, floatPlace, floatDestroy} from "../lib/popfloat.js"
-import {iso, parse, fmt, addDays, addMonths, same, esc, gridDays, rotate, push, dismiss, emitInput} from "../lib/picker.js"
+import {iso, parse, fmt, addDays, addMonths, same, esc, gridDays, rotate, push, dismiss, readConfig, emitInput} from "../lib/picker.js"
 
 // <.date_picker>: state lives in the hidden inputs (source of truth); the calendar is drawn from it.
 export default {
   mounted() {
-    this.cfg = JSON.parse(this.el.dataset.luConfig)
+    this.cfg = readConfig(this)
     this.view = null
     this.onClick = (e) => this.click(e)
     this.onKey = (e) => this.key(e)
@@ -16,9 +16,10 @@ export default {
     this.refresh()
   },
   updated() {
-    this.cfg = JSON.parse(this.el.dataset.luConfig)
+    this.cfg = readConfig(this)
     this.refresh()
     floatSync(this, this.pop())
+    this.undismiss.sync()
     // The patch put the server's `aria-expanded` back: write the open state again.
     if (!this.cfg.inline) this.input().setAttribute("aria-expanded", String(!this.pop().hidden))
   },
@@ -189,6 +190,7 @@ export default {
     if (this.cfg.inline) return
     this.open = true
     floatShow(this, this.pop(), () => this.anchor())
+    this.undismiss.sync()
     this.input().setAttribute("aria-expanded", "true")
     this.refresh()
     floatShow(this, this.pop(), () => this.anchor())
@@ -198,6 +200,7 @@ export default {
     if (this.cfg.inline) return
     this.open = false
     floatHide(this, this.pop())
+    this.undismiss.sync()
     this.input().setAttribute("aria-expanded", "false")
     this.focusDate = null
     if (back) this.input().focus()

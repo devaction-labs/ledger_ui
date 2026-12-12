@@ -9,6 +9,8 @@
 // `data-lu-cache="false"`): a text already searched shows its cached rows at once and is still sent
 // (the reply wins); a text that extends the last answered one filters the rows on screen meanwhile.
 import {Lru, isClone, snapshot, dropClones, hasClones, showClones} from "../lib/search_cache.js"
+import {placeList} from "../lib/place.js"
+import {norm} from "../lib/text.js"
 
 const POPOVER = typeof HTMLElement !== "undefined" && "showPopover" in HTMLElement.prototype
 
@@ -37,8 +39,6 @@ const follow = (el, again) => {
   requestAnimationFrame(tick)
 }
 
-const norm = (s) =>
-  (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 
 // `hidden` loses to any `display` the stylesheet sets (the option rows, the chips...): set both.
 const hide = (el, on, show = "") => {
@@ -146,28 +146,7 @@ export default {
   },
 
   position() {
-    const pop = this.pop()
-    const r = this.el.querySelector('[data-part="autocomplete-control"]').getBoundingClientRect()
-    pop.style.position = "fixed"
-    pop.style.zIndex = "80"
-    pop.style.margin = "0"
-    pop.style.right = "auto"
-    pop.style.color = "inherit" // the UA popover style sets CanvasText
-    pop.style.boxSizing = "border-box"
-    pop.style.overflowY = "auto"
-    pop.style.left = r.left + "px"
-    pop.style.width = r.width + "px"
-    const room = window.innerHeight - r.bottom - 14
-    const above = r.top - 14
-    if (pop.scrollHeight > room && above > room) {
-      pop.style.top = "auto"
-      pop.style.bottom = window.innerHeight - r.top + 6 + "px"
-      pop.style.maxHeight = Math.min(above, 320) + "px"
-    } else {
-      pop.style.bottom = "auto"
-      pop.style.top = r.bottom + 6 + "px"
-      pop.style.maxHeight = Math.min(Math.max(room, 120), 320) + "px"
-    }
+    placeList(this.pop(), this.el.querySelector('[data-part="autocomplete-control"]').getBoundingClientRect())
   },
 
   // ---- filtering ---------------------------------------------------------------

@@ -14,14 +14,24 @@ export default {
     }
     this.el.addEventListener("click", this.onClick)
     this.el.addEventListener("keydown", this.onKey)
-    document.addEventListener("mousedown", this.onDown)
+    this.outside(this.isOpen())
   },
-  updated() { floatSync(this, this.pop()) },
+  updated() {
+    floatSync(this, this.pop())
+    this.outside(this.isOpen())
+  },
   destroyed() {
     this.el.removeEventListener("click", this.onClick)
     this.el.removeEventListener("keydown", this.onKey)
-    document.removeEventListener("mousedown", this.onDown)
+    this.outside(false)
     floatDestroy(this)
+  },
+  // The `mousedown` on `document` that closes the list is there only while it is open (#131).
+  outside(on) {
+    if (on === !!this.docOn) return
+    this.docOn = on
+    if (on) document.addEventListener("mousedown", this.onDown)
+    else document.removeEventListener("mousedown", this.onDown)
   },
   btn() { return this.el.querySelector("[data-part=avatar-more]") },
   pop() { return this.el.querySelector("[data-part=avatar-more-menu]") },
@@ -29,9 +39,11 @@ export default {
   open() {
     floatShow(this, this.pop(), () => this.btn())
     this.btn().setAttribute("aria-expanded", "true")
+    this.outside(true)
   },
   close() {
     floatHide(this, this.pop())
     this.btn().setAttribute("aria-expanded", "false")
+    this.outside(false)
   },
 }

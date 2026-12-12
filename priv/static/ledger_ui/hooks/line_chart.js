@@ -158,7 +158,7 @@ export default {
     const guide = part(svg, "guide")
     guide.setAttribute("y1", pt); guide.setAttribute("y2", pt + ih)
 
-    if (this.pinned) this.show(d.pin)
+    if (this.pinned) this.show(d.pin, true)
   },
 
   // Runs of consecutive points ([x, y] pairs): a null y is a hole between two runs.
@@ -193,7 +193,9 @@ export default {
     this.show(i)
   },
 
-  show(i) {
+  show(i, force) {
+    if (i === this.shown && !force) return
+    this.shown = i
     const {W, xs, ys} = this.geo
     const sc = this.svg.getBoundingClientRect().width / W || 1
     const hov = part(this.el, "hover"), tip = part(this.el, "tip")
@@ -247,6 +249,7 @@ export default {
   leave() {
     // pinned: the guide and the tooltip go back to the pinned point
     if (this.pinned) return this.show(this.data.pin)
+    this.shown = null
     part(this.el, "hover").style.display = "none"
     part(this.el, "tip").style.display = "none"
   }

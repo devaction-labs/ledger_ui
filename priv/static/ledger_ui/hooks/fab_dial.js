@@ -15,6 +15,16 @@ export default {
     this.setOpen = (open) => {
       stickAttr(this, el, "data-state", open ? "open" : "closed")
       stickAttr(this, this.button(), "aria-expanded", String(open))
+      this.syncOutside()
+    }
+
+    // The `pointerdown` on `document` that closes the dial is there only while it is open (#131).
+    this.syncOutside = () => {
+      const on = this.isOpen()
+      if (on === !!this.docOn) return
+      this.docOn = on
+      if (on) document.addEventListener("pointerdown", this.onOutside)
+      else document.removeEventListener("pointerdown", this.onOutside)
     }
 
     // The server renders aria-controls, the menu id and tabindex="-1" on the actions (closed actions
@@ -59,13 +69,25 @@ export default {
     el.addEventListener("click", this.onClick)
     el.addEventListener("keydown", this.onKeydown)
     el.addEventListener("focusout", this.onFocusout)
-    document.addEventListener("pointerdown", this.onOutside)
+    // Rendered open by the server (`open`), or `data-state` written from outside the hook (a `JS`
+    // command, a patch): the observer sees only this one attribute of the root.
+    this.syncOutside()
+    if (typeof MutationObserver !== "undefined") {
+      this.stateObs = new MutationObserver(this.syncOutside)
+      this.stateObs.observe(el, {attributes: true, attributeFilter: ["data-state"]})
+    }
+  },
+
+  updated() {
+    this.syncOutside()
   },
 
   destroyed() {
     this.el.removeEventListener("click", this.onClick)
     this.el.removeEventListener("keydown", this.onKeydown)
     this.el.removeEventListener("focusout", this.onFocusout)
-    document.removeEventListener("pointerdown", this.onOutside)
+    if (this.stateObs) this.stateObs.disconnect()
+    if (this.docOn) document.removeEventListener("pointerdown", this.onOutside)
+    this.docOn = false
   },
 }

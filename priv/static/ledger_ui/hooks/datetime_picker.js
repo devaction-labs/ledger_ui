@@ -1,5 +1,5 @@
 import {floatShow, floatHide, floatSync, floatPlace, floatDestroy} from "../lib/popfloat.js"
-import {pad, iso, parse, fmt, addDays, addMonths, same, esc, gridDays, rotate, push, dismiss, emitInput} from "../lib/picker.js"
+import {pad, iso, parse, fmt, addDays, addMonths, same, esc, gridDays, rotate, push, dismiss, readConfig, emitInput} from "../lib/picker.js"
 
 const hhmm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`
 const toMin = (s) => { const m = /^(\d{2}):(\d{2})/.exec(s || ""); return m ? +m[1] * 60 + +m[2] : null }
@@ -10,7 +10,7 @@ const stamp = (d, m) => `${iso(d)}T${hhmm(m)}`
 // <.datetime_picker>: hidden inputs hold the value (wall-clock text, no time zone).
 export default {
   mounted() {
-    this.cfg = JSON.parse(this.el.dataset.luConfig)
+    this.cfg = readConfig(this)
     this.view = null
     this.draft = null
     this.onClick = (e) => this.click(e)
@@ -23,9 +23,10 @@ export default {
     this.refresh()
   },
   updated() {
-    this.cfg = JSON.parse(this.el.dataset.luConfig)
+    this.cfg = readConfig(this)
     this.refresh()
     floatSync(this, this.pop())
+    this.undismiss.sync()
     // The patch put the server's `aria-expanded` back: write the open state again.
     const inp = this.el.querySelector("input[type=text][aria-expanded]")
     if (inp) inp.setAttribute("aria-expanded", String(!this.pop().hidden))
@@ -273,6 +274,7 @@ export default {
     this.view = null
     this.draft = null
     floatShow(this, this.pop(), () => this.el)
+    this.undismiss.sync()
     const inp = this.el.querySelector("input[type=text]")
     inp && inp.setAttribute("aria-expanded", "true")
     this.draw()
@@ -281,6 +283,7 @@ export default {
   },
   close(back) {
     floatHide(this, this.pop())
+    this.undismiss.sync()
     this.focusDate = null
     const inp = this.el.querySelector("input[type=text]")
     inp && inp.setAttribute("aria-expanded", "false")

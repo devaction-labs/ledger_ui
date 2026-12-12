@@ -3,7 +3,7 @@
 // person moves freely and their slide survives patches (the server wins only when it changes).
 // The hook reads `data-lu-effect` / `data-lu-direction` and writes only `aria-*` (the bullets and thumbnails
 // are styled by the server's utilities from `aria-current`) and the inline transforms of the slides.
-const REDUCED = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+import {reduced} from "../lib/motion.js"
 
 const STACKED = {
   fade: (d) => ({ opacity: d === 0 ? 1 : 0 }),
@@ -110,7 +110,7 @@ export default {
       const size = this.vertical() ? tr.offsetHeight : tr.offsetWidth;
       const step = this.vertical() ? "Y" : "X";
       const px = -k * ((this.vertical() ? this.slides()[0].offsetHeight : size) + gap);
-      tr.style.transition = REDUCED() ? "none" : "transform .45s cubic-bezier(.3,.7,.3,1)";
+      tr.style.transition = reduced() ? "none" : "transform .45s cubic-bezier(.3,.7,.3,1)";
       tr.style.transform = `translate${step}(${px}px)`;
     } else {
       const fx = STACKED[this.effect()] || STACKED.fade;
@@ -172,7 +172,7 @@ export default {
   autoplay() {
     clearInterval(this.timer);
     const ms = this.num("autoplay", 0);
-    if (!ms || REDUCED()) return;
+    if (!ms || reduced()) return;
     this.timer = setInterval(() => {
       if (this.paused || document.hidden) return;
       const last = this.k >= this.slides().length - 1;

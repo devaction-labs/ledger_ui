@@ -62,7 +62,8 @@ export default {
       const row = e.target.closest("[data-lu-iso]")
       if (row) this.choose(ds(row).iso)
     })
-    this.on(document, "mousedown", (e) => { if (!this.el.contains(e.target)) this.close(false) })
+    this.onDown = (e) => { if (!this.el.contains(e.target)) this.close(false) }
+    this.outside(!this.pop.hidden)
     if (this.clearBtn) this.on(this.clearBtn, "click", () => this.clear())
     this.renderCountry()
     this.renderNumber()
@@ -71,7 +72,7 @@ export default {
   updated() {
     if (this.offeredKey() !== this.offered) {
       this.readCountries()
-      if (!this.pop.hidden) this.filter()
+      if (!this.pop.hidden) { this.buildRows(); this.filter() }
     }
     const server = ds(this.el).value || ""
     if (server !== this.serverValue) {
@@ -88,11 +89,21 @@ export default {
     // The patch put the server's `aria-expanded` back: write the open state again, and place an open panel.
     this.picker.setAttribute("aria-expanded", String(!this.pop.hidden))
     floatSync(this, this.pop)
+    this.outside(!this.pop.hidden)
   },
 
   destroyed() {
     for (const [el, ev, fn] of this.handlers || []) el.removeEventListener(ev, fn)
+    this.outside(false)
     floatDestroy(this)
+  },
+
+  // The `mousedown` on `document` that closes the picker is there only while it is open (#131).
+  outside(on) {
+    if (on === !!this.docOn) return
+    this.docOn = on
+    if (on) document.addEventListener("mousedown", this.onDown)
+    else document.removeEventListener("mousedown", this.onDown)
   },
 
   on(el, ev, fn) {
@@ -110,32 +121,56 @@ export default {
     const list = isos.length ? isos.map((i) => by.get(i)) : COUNTRIES
     const pt = d.pt === "true"
     const flags = d.flags === "true"
+    this.offered = this.offeredKey()
+    this.flagsOn = flags
+    this.ptOn = pt
+    // Only the data now: the ~90 rows are built the first time the picker opens (`buildRows`).
+    this.countries = list.map((c) => ({
+      el: null,
+      iso: c.iso,
+      dial: c.dial,
+      areas: c.areas,
+      main: c.main,
+      trunk: c.trunk || "",
+      formats: c.formats,
+      flag: String.fromCodePoint(...[...c.iso].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65)),
+      search: c.search,
+      src: c,
+    }))
+    this.rows = []
+    this.built = false
+  },
+
+  // The picker rows, made on the first open (and again after the offered countries change).
+  buildRows() {
+    if (this.built) return
     const box = this.q("[data-lu-phone-list]")
     const rowClass = box.dataset.luRowClass || ""
     const rightClass = box.dataset.luRightClass || ""
-    this.offered = this.offeredKey()
-    this.countries = list.map((c) => {
-      const flag = String.fromCodePoint(...[...c.iso].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65))
+    const cur = this.country().iso
+    for (const k of this.countries) {
+      const c = k.src
       const el = document.createElement("button")
       el.type = "button"
       el.setAttribute("role", "option")
       el.dataset.part = "listbox-option"
       el.className = rowClass
-      el.setAttribute("aria-selected", "false")
+      el.setAttribute("aria-selected", String(k.iso === cur))
       el.dataset.luIso = c.iso
       const code = document.createElement("span")
       code.className = "w-[2.2em] font-mono text-xs"
-      code.textContent = flags ? flag : c.iso
+      code.textContent = this.flagsOn ? k.flag : c.iso
       const name = document.createElement("span")
-      name.textContent = pt ? c.pt : c.en
+      name.textContent = this.ptOn ? c.pt : c.en
       const right = document.createElement("span")
       right.className = rightClass
       right.textContent = "+" + c.dial + (c.areas.length && !c.main ? " " + c.areas.join(", ") : "")
       el.append(code, name, right)
-      return { el, iso: c.iso, dial: c.dial, areas: c.areas, main: c.main, trunk: c.trunk || "", formats: c.formats, flag, search: c.search }
-    })
+      k.el = el
+    }
     this.rows = this.countries.map((c) => c.el)
     box.replaceChildren(...this.rows)
+    this.built = true
   },
 
   country() { return this.countries.find((c) => c.iso === this.iso) || this.countries[0] },
@@ -200,7 +235,7 @@ export default {
     if (dial) dial.textContent = "+" + c.dial
     for (const row of this.countries) {
       const sel = row.iso === c.iso
-      row.el.setAttribute("aria-selected", String(sel))
+      if (row.el) row.el.setAttribute("aria-selected", String(sel))
     }
   },
 
@@ -243,13 +278,16 @@ export default {
     // comes from the field, like when it hung from the field's box.
     this.pop.style.minWidth = this.pop.style.width = Math.max(this.el.getBoundingClientRect().width, 256) + "px"
     floatShow(this, this.pop, () => this.el)
+    this.outside(true)
     this.picker.setAttribute("aria-expanded", "true")
+    this.buildRows()
     this.search.value = ""
     this.filter()
     this.search.focus()
   },
 
   close(refocus) {
+    this.outside(false)
     if (this.pop.hidden) return
     floatHide(this, this.pop)
     this.picker.setAttribute("aria-expanded", "false")
@@ -260,6 +298,7 @@ export default {
 
   filter() {
     const q = fold(this.search.value).trim().replace(/^\+/, "")
+    if (!this.built) return
     for (const c of this.countries) c.el.hidden = q !== "" && !c.search.includes(q)
     const vis = this.visible()
     const empty = this.q("[data-lu-phone-empty]")

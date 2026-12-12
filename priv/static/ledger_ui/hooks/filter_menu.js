@@ -25,7 +25,8 @@ export default {
     this.el.addEventListener("keydown", this.onKey)
     this.el.addEventListener("change", this.onChange)
     this.el.addEventListener("input", this.onChange)
-    document.addEventListener("pointerdown", this.onDoc)
+    // rendered open by the server (`open`): the menu closes on a press outside from the start
+    this.outside(this.isOpen)
     this.refresh()
   },
 
@@ -43,7 +44,15 @@ export default {
     this.el.removeEventListener("keydown", this.onKey)
     this.el.removeEventListener("change", this.onChange)
     this.el.removeEventListener("input", this.onChange)
-    document.removeEventListener("pointerdown", this.onDoc)
+    this.outside(false)
+  },
+
+  // The `pointerdown` on `document` that closes the menu is there only while it is open (#131).
+  outside(on) {
+    if (on === !!this.docOn) return
+    this.docOn = on
+    if (on) document.addEventListener("pointerdown", this.onDoc)
+    else document.removeEventListener("pointerdown", this.onDoc)
   },
 
   d() { return this.el.dataset },
@@ -126,6 +135,7 @@ export default {
   open() {
     if (this.isOpen) return
     this.isOpen = true
+    this.outside(true)
     hide(this.panel(), false)
     this.el.setAttribute("data-open", "")
     this.trigger().setAttribute("aria-expanded", "true")
@@ -137,6 +147,7 @@ export default {
   close(discard, refocus) {
     if (!this.isOpen) return
     this.isOpen = false
+    this.outside(false)
     this.closeSubs()
     hide(this.panel(), true)
     this.el.removeAttribute("data-open")

@@ -3,6 +3,8 @@
 //   data-lu-block   start | center | end | nearest (default nearest)
 //   data-lu-scope   selector of the container searched (default: the document)
 // `scrollToSelector` is also what the server event "ledger:scroll" (LedgerUI.scroll_to/3) runs.
+import {reduced} from "../lib/motion.js"
+
 const BLOCKS = ["start", "center", "end", "nearest"]
 
 export function scrollToSelector(selector, {block = "nearest", scope = null} = {}) {
@@ -15,8 +17,7 @@ export function scrollToSelector(selector, {block = "nearest", scope = null} = {
   let node
   try { node = root.querySelector(selector) } catch (_e) { return false }
   if (!node) return false
-  const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  node.scrollIntoView({behavior: reduced ? "auto" : "smooth", block: BLOCKS.includes(block) ? block : "nearest"})
+  node.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block: BLOCKS.includes(block) ? block : "nearest"})
   return true
 }
 

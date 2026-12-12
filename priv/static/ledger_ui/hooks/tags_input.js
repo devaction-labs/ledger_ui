@@ -1,6 +1,8 @@
 // LedgerUI.TagsInput: typed text becomes a tag on Enter, Tab or a comma; Backspace and the
 // remove button take it back. Tags are submitted through the hidden <select multiple>, which
 // fires a bubbling `input` event. A value sent by the server wins over the one in the browser.
+import {placeList} from "../lib/place.js"
+import {norm} from "../lib/text.js"
 
 const PATHS = {
   x: '<path d="M19.0005 4.99988L5.00049 18.9999M5.00049 4.99988L19.0005 18.9999"/>',
@@ -40,8 +42,6 @@ const follow = (el, again) => {
   requestAnimationFrame(tick)
 }
 
-const norm = (s) =>
-  (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 
 // `hidden` loses to any `display` the stylesheet sets (the option rows, the tags...): set both.
 const hide = (el, on, show = "") => {
@@ -298,21 +298,7 @@ export default {
   },
 
   position() {
-    const pop = this.pop()
-    const r = this.el.getBoundingClientRect()
-    pop.style.position = "fixed"
-    pop.style.zIndex = "80"
-    pop.style.margin = "0"
-    pop.style.right = "auto"
-    pop.style.color = "inherit" // the UA popover style sets CanvasText
-    pop.style.bottom = "auto"
-    pop.style.boxSizing = "border-box"
-    pop.style.overflowY = "auto"
-    pop.style.left = r.left + "px"
-    pop.style.width = r.width + "px"
-    const room = window.innerHeight - r.bottom - 14
-    pop.style.top = r.bottom + 6 + "px"
-    pop.style.maxHeight = Math.min(Math.max(room, 120), 280) + "px"
+    placeList(this.pop(), this.el.getBoundingClientRect(), 0, 280, false)
   },
 
   // ---- events -----------------------------------------------------------------------

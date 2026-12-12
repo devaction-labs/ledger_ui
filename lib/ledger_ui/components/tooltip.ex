@@ -252,19 +252,14 @@ defmodule LedgerUI.Components.Tooltip do
   Put it around the page content or the layout's main area; one per page is enough.
   """
   def tip_host(assigns) do
-    assigns =
-      assigns
-      |> assign(:float_class, Support.float_class())
-      |> assign(:classes, Jason.encode!(Map.new(@colors, &{&1, light_class(&1)})))
-
     ~H"""
     <div
       id={@id}
       data-part="tip-host"
       class={@class}
       phx-hook="LedgerUI.Tip"
-      data-lu-float-class={@float_class}
-      data-lu-tip-classes={@classes}
+      data-lu-float-class={Support.float_class()}
+      data-lu-tip-classes={light_classes_json()}
       {@rest}
     >
       {render_slot(@inner_block)}
@@ -272,17 +267,35 @@ defmodule LedgerUI.Components.Tooltip do
     """
   end
 
-  # the bubble of a light tip (same utilities as `tip_class/1` of a text tooltip)
-  defp light_class(color) do
-    cx([
-      @tip_base,
-      @tip_kbd,
-      "gap-1.5 text-xs/4",
-      look(color, "shadow-sm"),
-      color not in ~w(neutral dark light) && LedgerUI.Color.vars(color),
-      "px-2 py-[5px]"
-    ])
-  end
+  # the bubble of a light tip (same utilities as `tip_class/1` of a text tooltip), as the JSON the
+  # host hands to the hook; constant, so built once at compile time (no assigns: never re-sent)
+  @light_classes_json (
+                        look = fn color ->
+                          [
+                            Map.get(@tips, color, "bg-(--c) text-(--c-on)"),
+                            if(color == "light",
+                              do: "shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-md)]",
+                              else: "shadow-sm"
+                            )
+                          ]
+                        end
+
+                        @colors
+                        |> Map.new(fn color ->
+                          {color,
+                           LedgerUI.Helpers.cx([
+                             @tip_base,
+                             @tip_kbd,
+                             "gap-1.5 text-xs/4",
+                             look.(color),
+                             color not in ~w(neutral dark light) && LedgerUI.Color.vars(color),
+                             "px-2 py-[5px]"
+                           ])}
+                        end)
+                        |> Jason.encode!()
+                      )
+
+  defp light_classes_json, do: @light_classes_json
 
   defp tip_class(assigns) do
     cx([
@@ -331,6 +344,8 @@ defmodule LedgerUI.Components.Tooltip do
       <.tooltip_tip arrow="bottom">Search <.kbd variant="dark">⌘K</.kbd></.tooltip_tip>
   """
   def tooltip_tip(assigns) do
+    changed0 = assigns.__changed__
+
     assigns =
       assign(
         assigns,
@@ -354,6 +369,8 @@ defmodule LedgerUI.Components.Tooltip do
           assigns.class
         ])
       )
+
+    assigns = settle(assigns, changed0, gap: [:size], tip_cls: [:size, :color, :class])
 
     ~H"""
     <span data-part="tooltip-tip" class={@tip_cls} {@rest}>

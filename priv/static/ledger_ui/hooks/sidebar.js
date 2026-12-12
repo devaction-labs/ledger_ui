@@ -12,6 +12,12 @@
 // Everything it listens to is on the menu element; the only listeners outside it are the two of every format.
 // An item with `data-lu-hotkey="g c"` (the `hotkey` of the item) is clicked by that shortcut from anywhere in
 // the page, in every format (`linkHotkeys` of hotkey.js, on the `keydown` listener the menu already has).
+// Cost of a patch (`updated`): the lists the hook walks (groups, parents, children by key, items, toggles) are
+// queried once and kept (`index`); one MutationObserver on the menu says when they are stale (an element added /
+// removed, one of the attributes in WATCHED rewritten) and when `aria-current` moved (`state`). What a patch may
+// have undone (aria-pressed, the titles, the saved groups) is put back from those lists, reading before writing.
+// The one thing asked of the document in every patch is the toggles outside the menu (`railToggles`): a patch
+// may add one anywhere, and nothing the menu observes says so.
 import {stickAttr} from "../lib/keep.js"
 import {linkHotkeys} from "./hotkey.js"
 
@@ -21,11 +27,17 @@ const MENU_GAP = 12
 const MENU_MARGIN = 8
 const MENU_ARROW = 6
 const CLOSE_DELAY = 150
-
+const CURRENT = '[aria-current="page"]'
+// the attributes the lists of `index` and the active group of `state` are made of
+const WATCHED = ["aria-current", "id", "aria-controls", "data-lu-sb-group", "data-lu-sb-parent", "data-lu-sb-child",
+  "data-lu-au-kids", "data-lu-au-menu", "data-lu-sb-item", "data-lu-sb-toggle", "data-lu-au-item"]
 
 const editable = (t) => t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)
 const read = (k) => { try { return localStorage.getItem(k) } catch (_) { return null } }
 const write = (k, v) => { try { localStorage.setItem(k, v) } catch (_) {} }
+// the burger the hook makes is in none of the lists: a patch that takes it away (every one does) changes nothing
+const counts = (n) => n.nodeType === 1 && !n.hasAttribute("data-lu-sb-burger")
+const later = (f) => (typeof queueMicrotask === "function" ? queueMicrotask(f) : Promise.resolve().then(f))
 
 export default {
   mounted() {
@@ -85,7 +97,6 @@ export default {
     document.addEventListener("click", this.onDoc)
     window.addEventListener("keydown", this.onKey)
     this.restoreGroups(true)
-    this.watchActive()
     if (this.aurora) this.mountAurora()
     this.apply()
   },
@@ -108,12 +119,83 @@ export default {
     document.removeEventListener("click", this.onDoc)
     window.removeEventListener("keydown", this.onKey)
     if (this.activeObserver) this.activeObserver.disconnect()
+    this.activeObserver = this.watched = this.idx = this.st = this.burger = null
+    this.owed = false
     if (this.aurora) this.unmountAurora()
+  },
+  // ---- what is kept between patches ------------------------------------------------------------------
+  // Reads what the observer has seen since the last call (a patch runs `updated` before the observer's own
+  // callback) and marks what it makes stale. Returns true when `aria-current` moved.
+  note(records) {
+    let moved = false
+    for (const r of records) {
+      if (r.type === "childList") {
+        if (![...r.addedNodes, ...r.removedNodes].some(counts)) continue
+        this.stale = true
+      } else if (r.attributeName === "aria-current") moved = true
+      // an aurora parent gets its `aria-controls` from the hook on every `apply`: only the one of a group counts
+      else if (r.attributeName === "aria-controls" && !r.target.hasAttribute("data-lu-sb-group")) continue
+      else this.stale = true
+      this.activeStale = true
+    }
+    return moved
+  },
+  // The observer of the menu (made on the first call, and again if the element is another one); with no
+  // MutationObserver everything is read again every time, as before.
+  sync() {
+    const el = this.el
+    if (this.watched !== el) {
+      if (this.activeObserver) this.activeObserver.disconnect()
+      this.watched = el
+      this.stale = this.activeStale = true
+      const MO = (el.ownerDocument.defaultView || {}).MutationObserver
+      // `active_link` moves `aria-current` on the client, with no patch: the callback sees it
+      this.activeObserver = MO ? new MO((records) => { if (this.note(records)) this.syncActive() }) : null
+      if (this.activeObserver) this.activeObserver.observe(el, {attributes: true, attributeFilter: WATCHED, childList: true, subtree: true})
+    } else if (!this.activeObserver) this.stale = this.activeStale = true
+    else if (this.note(this.activeObserver.takeRecords()) && this.groupsKey && !this.owed) {
+      // taken here, the records never reach the callback: `syncActive` still runs, as it would have
+      this.owed = true
+      later(() => { if (this.owed) this.syncActive() })
+    }
+  },
+  // The elements the hook walks, queried once: rebuilt only when the structure of the menu changed.
+  index() {
+    this.sync()
+    if (this.idx && !this.stale) return this.idx
+    const el = this.el
+    const all = (sel) => [...el.querySelectorAll(sel)]
+    const kids = new Map()
+    for (const c of all("[data-lu-sb-child]")) {
+      const key = c.getAttribute("data-lu-sb-child")
+      const list = kids.get(key)
+      list ? list.push(c) : kids.set(key, [c])
+    }
+    this.stale = false
+    this.idx = {
+      kids,
+      groups: all("[data-lu-sb-group]").map((head) => ({el: head, key: head.getAttribute("data-lu-sb-group")})),
+      parents: all("[data-lu-sb-parent]").map((p) => {
+        const key = p.getAttribute("data-lu-sb-parent")
+        return {el: p, key, children: kids.get(key) || []}
+      }),
+      toggles: all("[data-lu-sb-toggle]"),
+      items: all("[data-lu-sb-item]"),
+      auItems: this.aurora ? all("[data-lu-au-item]") : [],
+      auMenus: this.aurora ? all("[data-lu-au-menu]") : [],
+    }
+    return this.idx
+  },
+  // The buttons outside the menu that collapse it (`data-rail-toggle`). They live anywhere in the document and a
+  // patch may add one with the `aria-pressed` of the server, with nothing changed in the menu: no list of them is
+  // kept, every `apply` asks the document (one query, by the id of this menu).
+  railToggles() {
+    return document.querySelectorAll(`[data-rail-toggle="${CSS.escape(this.el.id)}"]`)
   },
   // The button is made here, not by the server: a patch of the <aside> removes it, so `updated` puts it back.
   ensureBurger() {
     const el = this.el
-    let b = el.querySelector("[data-lu-sb-burger]")
+    let b = this.burger && this.burger.isConnected && el.contains(this.burger) ? this.burger : el.querySelector("[data-lu-sb-burger]")
     if (!b) {
       b = document.createElement("button")
       b.type = "button"
@@ -123,6 +205,7 @@ export default {
       b.innerHTML = BURGER
       el.insertBefore(b, el.firstChild)
     }
+    this.burger = b
     b.setAttribute("aria-expanded", String(el.hasAttribute("data-mobile-open")))
   },
   setCollapsed(v) {
@@ -142,15 +225,17 @@ export default {
   apply() {
     const el = this.el
     const visual = this.visual()
+    const idx = this.index()
+    const pressed = String(this.collapsed)
     stickAttr(this, el, "data-collapsed", visual ? "" : null)
-    for (const b of document.querySelectorAll(`[data-rail-toggle="${CSS.escape(el.id)}"]`)) b.setAttribute("aria-pressed", String(this.collapsed))
-    for (const b of el.querySelectorAll("[data-lu-sb-toggle]")) b.setAttribute("aria-pressed", String(this.collapsed))
-    for (const a of el.querySelectorAll("[data-lu-sb-item]")) {
+    for (const b of this.railToggles()) if (b.getAttribute("aria-pressed") !== pressed) b.setAttribute("aria-pressed", pressed)
+    for (const b of idx.toggles) if (b.getAttribute("aria-pressed") !== pressed) b.setAttribute("aria-pressed", pressed)
+    for (const a of idx.items) {
       if (this.collapsed) {
         if (!a.hasAttribute("title")) { a.setAttribute("title", a.textContent.trim()); a.setAttribute("data-lu-sb-t", "") }
       } else if (a.hasAttribute("data-lu-sb-t")) { a.removeAttribute("title"); a.removeAttribute("data-lu-sb-t") }
     }
-    if (this.aurora) this.applyAurora(visual)
+    if (this.aurora) this.applyAurora(visual, idx)
   },
   toggleMobile() {
     const open = !this.el.hasAttribute("data-mobile-open")
@@ -218,7 +303,7 @@ export default {
     }
     const open = force !== undefined ? force : parent.getAttribute("aria-expanded") !== "true"
     stickAttr(this, parent, "aria-expanded", String(open))
-    for (const c of this.el.querySelectorAll("[data-lu-sb-child]")) if (c.getAttribute("data-lu-sb-child") === key) stickAttr(this, c, "hidden", !open)
+    for (const c of this.index().kids.get(key) || []) stickAttr(this, c, "hidden", !open)
     if (!silent) { this.remember(key, open); if (open) this.closeSiblings(parent, false) }
   },
   remember(key, open) {
@@ -303,21 +388,22 @@ export default {
   suspendPreviews() {
     for (const nav of this.el.querySelectorAll("[phx-hook='LedgerUI.RailPreview']")) nav.dispatchEvent(new CustomEvent("ledger:preview-off"))
   },
-  applyAurora(visual) {
+  applyAurora(visual, idx) {
     const root = document.documentElement
     if (visual) root.setAttribute("data-collapsed", "")
     else root.removeAttribute("data-collapsed")
     // the hook owns the state now: the pre-paint "expanded" mark of the script is no longer needed
     root.removeAttribute("data-expanded")
     stickAttr(this, this.el, "data-peek", this.peeking ? "" : null)
-    for (const a of this.el.querySelectorAll("[data-lu-au-item]:not([aria-describedby])")) {
+    for (const a of idx.auItems) {
+      if (a.hasAttribute("aria-describedby")) continue
       const lab = a.querySelector("[data-lu-au-label]")
       if (visual) {
         if (!a.hasAttribute("title")) { a.setAttribute("title", (lab || a).textContent.trim()); a.setAttribute("data-lu-sb-t", "") }
       } else if (a.hasAttribute("data-lu-sb-t")) { a.removeAttribute("title"); a.removeAttribute("data-lu-sb-t") }
     }
     // a parent is a disclosure of its children while expanded and the owner of a submenu while collapsed
-    for (const p of this.el.querySelectorAll("[data-lu-au-menu]")) {
+    for (const p of idx.auMenus) {
       if (visual) {
         stickAttr(this, p, "aria-haspopup", "menu")
         stickAttr(this, p, "aria-controls", p.getAttribute("data-lu-au-menu"))
@@ -449,24 +535,40 @@ export default {
     }
   },
   // The group / parent that holds the active item (`aria-current="page"`, drawn by the server or marked by
-  // `active_link`): [{el, active}] for the groups and for the parents.
+  // `active_link`): [{el, active}] for the groups and for the parents. One query for the active items, then a
+  // walk of the lists of `index` (the children of a parent come by key).
   activeState() {
-    const els = this.el
-    const groups = [...els.querySelectorAll("[data-lu-sb-group]")].map((head) => {
-      const body = document.getElementById(head.getAttribute("aria-controls"))
-      return {el: head, key: head.getAttribute("data-lu-sb-group"), active: !!(body && body.querySelector('[aria-current="page"]'))}
-    })
-    const parents = [...els.querySelectorAll("[data-lu-sb-parent]")].map((p) => {
-      const key = p.getAttribute("data-lu-sb-parent")
-      const kidsId = p.getAttribute("data-lu-au-kids")
+    const el = this.el
+    const idx = this.index()
+    const current = [...el.querySelectorAll(CURRENT)]
+    let outside = false
+    // does `box` hold an active item? (a box outside the menu is not watched: it is asked every time)
+    const holds = (box) => {
+      if (!box) return false
+      if (el.contains(box)) return current.some((c) => c !== box && box.contains(c))
+      outside = true
+      return !!box.querySelector(CURRENT)
+    }
+    const groups = idx.groups.map((g) => ({el: g.el, key: g.key, active: holds(document.getElementById(g.el.getAttribute("aria-controls")))}))
+    const parents = idx.parents.map((p) => {
+      const kidsId = p.el.getAttribute("data-lu-au-kids")
       const kids = kidsId ? document.getElementById(kidsId) : null
-      const own = p.getAttribute("aria-current") === "page"
-      const child = kids
-        ? !!kids.querySelector('[aria-current="page"]')
-        : [...els.querySelectorAll("[data-lu-sb-child]")].some((c) => c.getAttribute("data-lu-sb-child") === key && c.getAttribute("aria-current") === "page")
-      return {el: p, key, active: own || child}
+      const own = p.el.getAttribute("aria-current") === "page"
+      const child = kids ? holds(kids) : p.children.some((c) => c.getAttribute("aria-current") === "page")
+      return {el: p.el, key: p.key, children: p.children, active: own || child}
     })
+    this.outside = outside
     return {groups, parents}
+  },
+  // `activeState`, worked out again only when `aria-current` or the structure changed since the last time
+  state() {
+    this.index()
+    if (!this.st || this.activeStale || this.outside) {
+      this.st = this.activeState()
+      this.activeStale = false
+    }
+    this.owed = false
+    return this.st
   },
   // With an active group / parent only it is open; the others are closed (not remembered: it is not a choice)
   enforceActive(st) {
@@ -481,23 +583,32 @@ export default {
   // what the client had made sticky for the old one is replaced.
   syncActive() {
     if (!this.groupsKey) return
-    const st = this.activeState()
+    const st = this.state()
     const sig = this.signature(st)
     if (sig === this.activeSig) return false
     this.activeSig = sig
     if (sig !== "#") this.enforceActive(st)
     return true
   },
-  // `active_link` moves `aria-current` on the client, with no patch: watch it
-  watchActive() {
-    const MO = (this.el.ownerDocument.defaultView || {}).MutationObserver
-    if (!this.groupsKey || !MO) return
-    this.activeObserver = new MO(() => this.syncActive())
-    this.activeObserver.observe(this.el, {attributes: true, attributeFilter: ["aria-current"], subtree: true})
+  // Is the group / parent already drawn as asked? (a patch that left it alone needs nothing put back)
+  bodyIs(body, open) {
+    return body.hasAttribute(body.hasAttribute("data-lu-au-body") ? "data-closed" : "hidden") === !open
+  },
+  groupIs(head, open) {
+    const body = document.getElementById(head.getAttribute("aria-controls"))
+    return !body || (head.getAttribute("aria-expanded") === String(open) && this.bodyIs(body, open))
+  },
+  parentIs(p, open) {
+    const kidsId = p.el.getAttribute("data-lu-au-kids")
+    if (kidsId) {
+      const kids = document.getElementById(kidsId)
+      return !kids || (this.bodyIs(kids, open) && (this.visual() || p.el.getAttribute("aria-expanded") === String(open)))
+    }
+    return p.el.getAttribute("aria-expanded") === String(open) && p.children.every((c) => c.hasAttribute("hidden") === !open)
   },
   restoreGroups(initial) {
     if (!this.groupsKey) return
-    const st = this.activeState()
+    const st = this.state()
     const sig = this.signature(st)
     const hasGroup = st.groups.some((g) => g.active)
     const hasParent = st.parents.some((p) => p.active)
@@ -506,8 +617,17 @@ export default {
     // an active group / parent decides on mount and when the route changes; after that the person's clicks
     // (sticky) stand, so no saved state reopens a group that is not the active one
     if (initial || changed) this.enforceActive(st)
-    if (!hasGroup && (initial || !changed)) for (const g of st.groups) if (g.key in this.groupState) this.toggleGroup(g.el, this.groupState[g.key], true)
-    if (!hasParent && (initial || !changed)) for (const p of st.parents) if (p.key in this.groupState) this.toggleParent(p.el, this.groupState[p.key], true)
+    // the saved state is put back after every patch; a group / parent the patch left as saved is not written again
+    if (!hasGroup && (initial || !changed)) {
+      for (const g of st.groups) {
+        if (g.key in this.groupState && (initial || !this.groupIs(g.el, this.groupState[g.key]))) this.toggleGroup(g.el, this.groupState[g.key], true)
+      }
+    }
+    if (!hasParent && (initial || !changed)) {
+      for (const p of st.parents) {
+        if (p.key in this.groupState && (initial || !this.parentIs(p, this.groupState[p.key]))) this.toggleParent(p.el, this.groupState[p.key], true)
+      }
+    }
     if (initial) {
       if (!hasGroup) this.dedupe(st.groups.map((g) => g.el), true)
       if (!hasParent) this.dedupe(st.parents.map((p) => p.el), false)

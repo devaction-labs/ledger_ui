@@ -9,6 +9,10 @@
 // `data-move-event`, lets a node be dragged with the pointer. A drop pushes
 // `{id, x, y}` (the stage position of the node) to that event (to `phx-target` when set); the
 // connections follow the node while it moves. Pointer events, clean-up in `destroyed`.
+//
+// A drag costs one update a frame: `pointermove` only keeps the last position, the frame writes it
+// and redraws the connections of that node alone, from boxes measured once (the other cards do not
+// move). The drop applies the last position at once and redraws the whole board.
 
 const RADIUS = 16
 const GAP = 72
@@ -64,6 +68,10 @@ const ZOOM_STEP = 0.1
 
 const box = (n) => ({x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight})
 
+// One update a frame; where there is no `requestAnimationFrame` the work runs at once.
+const frame = (fn) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(fn) : (fn(), null))
+const pair = (from, to) => from + "\u0000" + to
+
 const path = (sx, sy, ex, ey) => {
   const dx = ex - sx
   if (Math.abs(dx) < 1) return `M${sx} ${sy} V${ey}`
@@ -71,6 +79,23 @@ const path = (sx, sy, ex, ey) => {
   const r = Math.max(0, Math.min(RADIUS, Math.abs(dx) / 2, mid - sy, ey - mid))
   const dir = dx > 0 ? 1 : -1
   return `M${sx} ${sy} V${mid - r} Q${sx} ${mid} ${sx + dir * r} ${mid} H${ex - dir * r} Q${ex} ${mid} ${ex} ${mid + r} V${ey}`
+}
+
+// The path of a connection between the boxes `a` and `b`, and where its label goes (`lx`/`ly`; a
+// connection added in the browser has `side` and its label is measured on the path instead).
+const shape = (a, b, side, curve) => {
+  if (side) return {d: route(a, b, side)}
+  const sx = a.x + a.w / 2
+  let sy = a.y + a.h
+  const ex = b.x + b.w / 2
+  const ey = b.y
+  let d
+  if (curve === "bezier") d = bezier(sx, sy, ex, ey)
+  else {
+    if (ey - sy > GAP + 8) sy = ey - GAP
+    d = path(sx, sy, ex, ey)
+  }
+  return {d, lx: (sx + ex) / 2, ly: sy + Math.max(ey - sy, 2) / 2}
 }
 
 export default {
@@ -142,42 +167,69 @@ export default {
     return map
   },
 
-  // Paths and labels from the real boxes (offsets are relative to the stage).
+  // Paths and labels from the real boxes (offsets are relative to the stage): every box is read
+  // first, then everything is written. It also indexes the connections (and their labels) by card,
+  // which is what a drag redraws; every change of the board ends here, so the index is never stale.
   redraw() {
     const nodes = this.nodes()
+    const labels = new Map()
+    this.el.querySelectorAll("[data-edge-label]").forEach((l) => {
+      if (l.dataset.from === undefined || l.dataset.to === undefined) return
+      const k = pair(l.dataset.from, l.dataset.to)
+      if (labels.has(k)) labels.get(k).push(l)
+      else labels.set(k, [l])
+    })
+    const curve = this.el.dataset.luCurve
+    const boxes = new Map()
+    const boxOf = (n) => {
+      if (!boxes.has(n)) boxes.set(n, box(n))
+      return boxes.get(n)
+    }
+    const index = new Map()
+    const jobs = []
+    const gone = []
     this.el.querySelectorAll("path[data-edge]").forEach((p) => {
+      const side = p.dataset.side || ""
       const a = nodes.get(p.dataset.from)
       const b = nodes.get(p.dataset.to)
-      const label = this.el.querySelector(`[data-edge-label][data-from="${p.dataset.from}"][data-to="${p.dataset.to}"]`)
+      const found = labels.get(pair(p.dataset.from, p.dataset.to))
       if (!a || !b) {
         // a connection added in the browser leaves with its card
-        if (p.dataset.side) { p.remove(); if (label) label.remove() }
+        if (side) { gone.push(p); if (found && found.length) gone.push(found.shift()) }
         return
       }
-      if (p.dataset.side) {
-        p.setAttribute("d", route(box(a), box(b), p.dataset.side))
-        if (label) {
-          const len = p.getTotalLength()
-          const m = p.getPointAtLength(len * 0.55)
-          label.style.left = m.x + "px"
-          label.style.top = m.y + "px"
-        }
-        return
+      const e = {p, a, b, side, label: (found && found[0]) || null}
+      for (const n of a === b ? [a] : [a, b]) {
+        if (index.has(n)) index.get(n).push(e)
+        else index.set(n, [e])
       }
-      const sx = a.offsetLeft + a.offsetWidth / 2
-      let sy = a.offsetTop + a.offsetHeight
-      const ex = b.offsetLeft + b.offsetWidth / 2
-      const ey = b.offsetTop
-      if (this.el.dataset.luCurve === "bezier") {
-        p.setAttribute("d", bezier(sx, sy, ex, ey))
-      } else {
-        if (ey - sy > GAP + 8) sy = ey - GAP
-        p.setAttribute("d", path(sx, sy, ex, ey))
+      jobs.push({e, s: shape(boxOf(a), boxOf(b), side, curve)})
+    })
+    this.edges = index
+    if (this.drag) this.drag.geo = null
+    gone.forEach((el) => el.remove())
+    this.write(jobs)
+  },
+
+  // Writes the paths and the labels of `jobs` (`{e, s}`: a connection and its `shape`). The labels
+  // of the connections added in the browser sit on the path, so they are measured after every path
+  // is written, in one pass.
+  write(jobs) {
+    const measured = []
+    for (const {e, s} of jobs) {
+      e.p.setAttribute("d", s.d)
+      if (!e.label) continue
+      if (s.lx === undefined) measured.push(e)
+      else {
+        e.label.style.left = s.lx + "px"
+        e.label.style.top = s.ly + "px"
       }
-      if (label) {
-        label.style.left = (sx + ex) / 2 + "px"
-        label.style.top = sy + Math.max(ey - sy, 2) / 2 + "px"
-      }
+    }
+    if (!measured.length) return
+    const points = measured.map((e) => e.p.getPointAtLength(e.p.getTotalLength() * 0.55))
+    measured.forEach((e, i) => {
+      e.label.style.left = points[i].x + "px"
+      e.label.style.top = points[i].y + "px"
     })
   },
 
@@ -189,6 +241,56 @@ export default {
     this.nodes().forEach((n) => { w = Math.max(w, n.offsetLeft + n.offsetWidth + 24); h = Math.max(h, n.offsetTop + n.offsetHeight + 40) })
     if (w > stage.offsetWidth) stage.style.width = w + "px"
     if (h > stage.offsetHeight) stage.style.height = h + "px"
+  },
+
+  // What a drag reads once: the size of the dragged card, the boxes of the cards it is connected to
+  // and, when the stage grows, how far the other cards reach. `redraw` clears it (`drag.geo`).
+  measure(d) {
+    const g = {w: d.node.offsetWidth, h: d.node.offsetHeight, boxes: new Map(), grow: this.branching(), stage: this.stage(), ow: 0, oh: 0, sw: null, sh: null}
+    for (const e of this.edges.get(d.node) || []) {
+      for (const n of [e.a, e.b]) if (n !== d.node && !g.boxes.has(n)) g.boxes.set(n, box(n))
+    }
+    if (g.grow) {
+      this.nodes().forEach((n) => {
+        if (n === d.node) return
+        g.ow = Math.max(g.ow, n.offsetLeft + n.offsetWidth + 24)
+        g.oh = Math.max(g.oh, n.offsetTop + n.offsetHeight + 40)
+      })
+    }
+    return g
+  },
+
+  // One step of a drag: the card goes to the last position of the pointer, the stage grows to the
+  // farthest point the card reached and the connections of that card follow. Reads, then writes.
+  step(d) {
+    d.dirty = false
+    if (!this.edges) this.redraw()
+    if (!d.geo) d.geo = this.measure(d)
+    const g = d.geo
+    if (g.grow && g.stage && g.sw === null) {
+      g.sw = g.stage.offsetWidth
+      g.sh = g.stage.offsetHeight
+    }
+    const self = {x: Math.round(d.x), y: Math.round(d.y), w: g.w, h: g.h}
+    const curve = this.el.dataset.luCurve
+    const jobs = []
+    for (const e of this.edges.get(d.node) || []) {
+      const a = e.a === d.node ? self : g.boxes.get(e.a)
+      const b = e.b === d.node ? self : g.boxes.get(e.b)
+      if (a && b && e.p.isConnected) jobs.push({e, s: shape(a, b, e.side, curve)})
+    }
+
+    d.node.style.left = d.x + "px"
+    d.node.style.top = d.y + "px"
+    if (g.grow && g.stage) {
+      const w = Math.max(g.ow, Math.round(d.mx) + g.w + 24)
+      const h = Math.max(g.oh, Math.round(d.my) + g.h + 40)
+      const sw = g.sw
+      const sh = g.sh
+      if (w > sw) { g.stage.style.width = w + "px"; g.sw = null }
+      if (h > sh) { g.stage.style.height = h + "px"; g.sw = null }
+    }
+    this.write(jobs)
   },
 
   down(e) {
@@ -221,10 +323,15 @@ export default {
     }
     d.x = Math.max(0, d.left + dx)
     d.y = Math.max(0, d.top + dy)
-    d.node.style.left = d.x + "px"
-    d.node.style.top = d.y + "px"
-    if (this.branching()) this.grow()
-    this.redraw()
+    // the stage grows to the farthest point, also one the frame never painted
+    d.mx = d.mx === undefined ? d.x : Math.max(d.mx, d.x)
+    d.my = d.my === undefined ? d.y : Math.max(d.my, d.y)
+    d.dirty = true
+    if (d.frame != null) return
+    d.frame = frame(() => {
+      d.frame = null
+      if (this.drag === d && d.dirty) this.step(d)
+    })
   },
 
   up(e) {
@@ -232,6 +339,9 @@ export default {
     if (!d || e.pointerId !== d.pointer) return
     this.stop()
     if (!d.active) return
+    // the last position did not wait for its frame; the whole board is drawn from the real boxes
+    if (d.dirty) this.step(d)
+    this.redraw()
     d.node.style.cursor = ""
     d.node.style.zIndex = ""
     d.node.style.userSelect = ""
@@ -248,6 +358,8 @@ export default {
     window.removeEventListener("pointermove", this.onMove)
     window.removeEventListener("pointerup", this.onUp)
     window.removeEventListener("pointercancel", this.onUp)
+    if (this.drag && this.drag.frame != null && typeof cancelAnimationFrame === "function") cancelAnimationFrame(this.drag.frame)
+    if (this.drag) this.drag.frame = null
     this.drag = null
   },
 

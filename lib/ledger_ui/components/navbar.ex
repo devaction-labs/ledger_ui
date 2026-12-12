@@ -564,19 +564,19 @@ defmodule LedgerUI.Components.Navbar do
       |> assign(:role, clickable && "button")
       |> assign(:tabindex, clickable && "0")
 
-    # `steps` reads the placeholder (a text of the process locale) only when `value` is not given.
+    # `steps` reads `value`, or the placeholder: given by the caller or filled by `I18n.texts/2`,
+    # which marks it changed when the `locale` attr moves.
     assigns =
       settle(
         assigns,
         changed0,
-        [
-          style: [:width, :rest],
-          box: [:size],
-          icon_tone: [:icon_tone],
-          typing: [:demo, :loop],
-          role: [:rest],
-          tabindex: [:rest]
-        ] ++ if(assigns.value, do: [steps: [:value]], else: [])
+        style: [:width, :rest],
+        box: [:size],
+        icon_tone: [:icon_tone],
+        typing: [:demo, :loop],
+        role: [:rest],
+        tabindex: [:rest],
+        steps: [:value, :placeholder]
       )
 
     ~H"""

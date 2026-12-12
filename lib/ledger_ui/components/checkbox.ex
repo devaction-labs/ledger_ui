@@ -299,6 +299,7 @@ defmodule LedgerUI.Components.Checkbox do
   end
 
   def checkbox_group(assigns) do
+    changed0 = assigns.__changed__
     {assigns, _id} = Options.resolve_field(assigns)
     assigns = assign(assigns, :id, field_id(assigns, "checkbox-group", fallback: :hash))
     selected = Options.values(assigns.value)
@@ -356,6 +357,16 @@ defmodule LedgerUI.Components.Checkbox do
             do: "flex flex-wrap items-center gap-2.5",
             else: "flex flex-col gap-2.5"
           )
+      )
+
+    # The slot is a source of `items`: an entry carries it as its content.
+    assigns =
+      settle(assigns, changed0,
+        id: [:id, :field, :name, :label],
+        items: [:checkbox, :options, :color],
+        selected: [:value],
+        field_name: [:name],
+        container: [:class, :variant]
       )
 
     ~H"""

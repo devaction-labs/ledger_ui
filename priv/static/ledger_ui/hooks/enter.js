@@ -8,7 +8,11 @@
 //     back/forward do not repeat the entrance;
 //   - prefers-reduced-motion, or no IntersectionObserver: the end state at once ({replay: true}).
 // `is-ready` and `data-animated` go through keep.js (sticky): a patch does not undo them.
+// Cost of a page with many cards: one IntersectionObserver for all of them (made with the first card, dropped with the
+// last), and the list of sessionStorage is read once and written once per burst (the cards that mount in one patch, the
+// cards one callback of the observer brings in): see `seen` / `flush`.
 import {stickClass, stickAttr} from "../lib/keep.js"
+import {reduced} from "../lib/motion.js"
 
 const PREFIX = "lu-enter:"
 const STEP = 40 // ms: --lu-enter-stagger
@@ -19,16 +23,66 @@ function storage() {
   try { return window.sessionStorage } catch (_e) { return null } // blocked cookies: the access itself throws
 }
 
-function seenIds(key) {
-  try {
-    const list = JSON.parse(storage()?.getItem(key) || "[]")
-    return Array.isArray(list) ? list : []
-  } catch (_e) { return [] }
+// ---- the list of ids per key, kept for one burst ---------------------------------------------------
+// Read (getItem + JSON.parse) by the first card that asks and dropped in a microtask, so the next burst reads the
+// storage again: what the app did to it in between (a `clear()` on sign out) is respected. The key carries the
+// pathname of the card's mount, so a navigation is just another key.
+let lists = null // Map key -> {ids: Set (insertion order), dirty}
+
+function seen(key) {
+  if (!lists) {
+    lists = new Map()
+    const run = () => flush()
+    typeof queueMicrotask === "function" ? queueMicrotask(run) : Promise.resolve().then(run)
+  }
+  let entry = lists.get(key)
+  if (!entry) {
+    let list = []
+    try {
+      const saved = JSON.parse(storage()?.getItem(key) || "[]")
+      if (Array.isArray(saved)) list = saved
+    } catch (_e) { /* blocked, or not JSON: nothing was seen */ }
+    lists.set(key, (entry = {ids: new Set(list), dirty: false}))
+  }
+  return entry
 }
 
-function reduced() {
-  try { return !!window.matchMedia("(prefers-reduced-motion: reduce)").matches } catch (_e) { return false }
+// one write per key for all the cards of the burst
+function flush() {
+  const map = lists
+  lists = null
+  if (!map) return
+  for (const [key, entry] of map) {
+    if (!entry.dirty) continue
+    try { storage()?.setItem(key, JSON.stringify([...entry.ids])) } catch (_e) { /* blocked or full: the cards may animate again on the next visit */ }
+  }
 }
+
+// ---- one IntersectionObserver for every card ---------------------------------------------------------
+let shared = null
+const watched = new Map() // element -> what to do when it is on screen
+
+function watch(el, fn) {
+  if (!shared) {
+    shared = new window.IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        const run = watched.get(e.target)
+        if (run) run()
+      }
+    }, {threshold: 0.1})
+  }
+  watched.set(el, fn)
+  shared.observe(el)
+}
+
+function unwatch(el) {
+  if (!watched.delete(el) || !shared) return
+  if (watched.size) return shared.unobserve(el)
+  shared.disconnect()
+  shared = null
+}
+
 
 export default {
   mounted() {
@@ -38,7 +92,7 @@ export default {
     this.done = false
     const id = this.el.id
     if (!id) return
-    if (seenIds(this.key).includes(id)) return this.finish(true)
+    if (seen(this.key).ids.has(id)) return this.finish(true)
     if (reduced() || typeof window.IntersectionObserver !== "function") return this.finish(true)
 
     this.onRun = (e) => { if (e.target !== this.el) this.pending.add(e.target) }
@@ -49,10 +103,8 @@ export default {
     this.el.addEventListener("transitionrun", this.onRun)
     this.el.addEventListener("transitionend", this.onEnd)
     this.el.addEventListener("transitioncancel", this.onEnd)
-    this.observer = new window.IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) this.start()
-    }, {threshold: 0.1})
-    this.observer.observe(this.el)
+    this.watching = true
+    watch(this.el, () => this.start())
   },
 
   destroyed() {
@@ -93,17 +145,15 @@ export default {
   },
 
   remember() {
-    try {
-      const list = seenIds(this.key)
-      if (list.includes(this.el.id)) return
-      list.push(this.el.id)
-      storage()?.setItem(this.key, JSON.stringify(list))
-    } catch (_e) { /* blocked or full: the card may animate again on the next visit */ }
+    const entry = seen(this.key)
+    if (entry.ids.has(this.el.id)) return
+    entry.ids.add(this.el.id)
+    entry.dirty = true
   },
 
   unobserve() {
-    if (this.observer) this.observer.disconnect()
-    this.observer = null
+    if (this.watching) unwatch(this.el)
+    this.watching = false
   },
 
   stop() {

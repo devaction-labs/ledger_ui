@@ -1,6 +1,7 @@
 // Shared by the "ledger_ui" and "ledger_ui/core" entries: `DOM` plus the global listeners (error page,
 // fullscreen, `phx:ledger:*` events). A bundle that imports both entries loads this module once.
 import {scrollToSelector} from "./hooks/scroll_target.js"
+import {reduced} from "./lib/motion.js"
 
 
 // Delegated listeners of error_page/1 (back link, copy request id): work with no LiveSocket.
@@ -54,13 +55,10 @@ export const VT_TIMEOUT = 2000
 const VT_PATCH_TIMEOUT = 500
 const vt = {armed: false, patched: false, queue: null, done: null, timer: null}
 
-const reducedMotion = () =>
-  typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
 const canTransition = () =>
   document.documentElement.hasAttribute("data-lu-transitions") &&
   typeof document.startViewTransition === "function" &&
-  !reducedMotion()
+  !reduced()
 
 // a skipped transition (hidden tab, a repeated view-transition-name) rejects its promises: not an error here
 const quiet = (t) => {

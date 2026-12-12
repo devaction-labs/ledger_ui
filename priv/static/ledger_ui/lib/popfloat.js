@@ -4,7 +4,7 @@
 // goes in the top layer (position: fixed) so no ancestor with `overflow` clips it, and is placed from
 // the anchor's rectangle with the same `place` as the dropdown (flip + clamp to the window). Without
 // the Popover API it is a fixed box. The `hidden` property stays the open/closed state the hooks use.
-import {place} from "../hooks/dropdown.js"
+import {place} from "./place.js"
 import {keep} from "./keep.js"
 
 const POPOVER = typeof HTMLElement !== "undefined" && "showPopover" in HTMLElement.prototype

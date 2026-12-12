@@ -273,6 +273,18 @@ defmodule LedgerUI.Components.DatePicker do
   # (`datetime_picker`: its panel is drawn by the hook, so no grid selector reaches the days).
   def day_config_full, do: Map.put(day_config(), :base, @day_base)
 
+  # The classes the hook draws the days with, as the JSON of `data-lu-cls`: built once, at compile time,
+  # and written in the template through a call with no assign, so it goes in the first render only
+  # (it was `classes` inside `data-lu-config`, sent again with the config).
+  @day_cls_json LedgerUI.Helpers.config_json(%{
+                  tones: @day_tones,
+                  today: @day_today,
+                  letter: @cal_letter
+                })
+
+  @doc false
+  def day_cls_json, do: @day_cls_json
+
   attr :month, :any,
     default: nil,
     doc: "A `Date` of the month to show (today's month by default)."
@@ -622,8 +634,7 @@ defmodule LedgerUI.Components.DatePicker do
       endName: assigns.end_name,
       inline: assigns.inline,
       onChange: event_attr(assigns.on_change, "on_change"),
-      target: target(assigns.target),
-      classes: day_config()
+      target: target(assigns.target)
     }
 
     # `today` is in the config only when the `today` attr fixes it: without it the hook uses the
@@ -651,10 +662,12 @@ defmodule LedgerUI.Components.DatePicker do
     # `text`, `placeholder` and `dialog_label` read the locale; `config` the locale and, through the
     # relative `presets` or a `today` attr, today's date; and `panel_month` today's date. Without the
     # `locale` attr that is the locale of the process, and without `today` it is `Date.utc_today/0`:
-    # they are not listed then and go every time. Giving `locale` keeps the months, the weekdays, the
-    # labels and the classes of the config (about 3 KB) out of the diff when they did not change; the
-    # config does not hold `today` unless the attr is given (the hook uses the browser's day), so with
-    # no `presets` it needs no `today` to stay out.
+    # they are not listed then and go every time (`settle/3` only knows the assigns as sources).
+    # Giving `locale` keeps the months, the weekdays and the labels of the config (about 1.3 KB) out
+    # of the diff when they did not change. The config does not hold `today` unless the attr is given
+    # (the hook uses the browser's day), so with no `presets` it needs no `today` to stay out; with
+    # relative `presets` and no `today` attr its dates follow the day and it goes every time.
+    # The classes the hook draws with are not in the config: `data-lu-cls`, a literal of the template.
     # The config holds the names of a range (`start_name`/`end_name`), not `name`: that one is the
     # `data-lu-name` attribute, so a `field` that moves with every keystroke does not send the config.
     cfg_ends = [:start_field, :end_field, :start_name, :end_name]
@@ -718,6 +731,7 @@ defmodule LedgerUI.Components.DatePicker do
       data-part="date-picker"
       phx-hook="LedgerUI.DatePicker"
       data-lu-config={@config}
+      data-lu-cls={day_cls_json()}
       data-lu-name={@name}
       class="relative flex min-w-0 flex-col gap-1.5"
       {@rest}

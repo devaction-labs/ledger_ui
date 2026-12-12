@@ -7,6 +7,7 @@
 // seal then. In `updated`, a new data-value counts from the old one in 400ms and the card gets `lu-changed` and
 // `data-lu-changed="pos"|"neg"` (it rose / fell) for 1.2s.
 import {stickClass, stickAttr} from "../lib/keep.js"
+import {reduced} from "../lib/motion.js"
 
 const DELAY = 120 // ms before the first count
 const FIRST = 700 // ms of the first count
@@ -28,9 +29,6 @@ function ease(x) {
   return at(y1, y2, t)
 }
 
-function reduced() {
-  try { return !!window.matchMedia("(prefers-reduced-motion: reduce)").matches } catch (_e) { return false }
-}
 
 const num = (v, d = 0) => {
   const n = Number.parseFloat(v)
@@ -83,6 +81,8 @@ export default {
     this.from = num(d.from)
     this.prefix = d.prefix || ""
     this.suffix = d.suffix || ""
+    const key = `${d.locale || ""}|${this.decimals}`
+    if (this.fmt && this.fmtKey === key) return // cached per (locale, decimals)
     let fmt
     try {
       fmt = new Intl.NumberFormat(d.locale || undefined, {minimumFractionDigits: this.decimals, maximumFractionDigits: this.decimals})
@@ -90,6 +90,7 @@ export default {
       fmt = new Intl.NumberFormat(undefined, {minimumFractionDigits: this.decimals, maximumFractionDigits: this.decimals})
     }
     this.fmt = fmt
+    this.fmtKey = key
   },
 
   show(n) {

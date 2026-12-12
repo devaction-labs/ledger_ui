@@ -560,7 +560,7 @@ defmodule LedgerUI.Components.TextEditor do
         role="toolbar"
         aria-label={I18n.t("text_editor.formatting", @locale)}
       >
-        <%= for {group, gi} <- Enum.with_index(@groups) do %>
+        <%= for {group, gi} <- indexed(@groups) do %>
           <span :if={gi > 0} class="mx-1 h-[18px] w-px bg-line-strong"></span>
           <%= for t <- group do %>
             <.tool tool={t} disabled={@disabled} />
@@ -1233,4 +1233,7 @@ defmodule LedgerUI.Components.TextEditor do
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
 
   def comment_editor(assigns), do: text_editor(assigns)
+
+  # The list with each item's position, computed out of the template (guide, rule 10).
+  defp indexed(list), do: Enum.with_index(list)
 end

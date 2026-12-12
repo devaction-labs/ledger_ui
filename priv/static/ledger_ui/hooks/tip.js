@@ -6,11 +6,11 @@
 // tooltip: the host carries `data-lu-float-class` and `data-lu-tip-classes`, a JSON by colour) is
 // appended to the trigger, the trigger gets `aria-describedby`, and everything is undone when the
 // pointer or the focus leaves, on Esc, on scroll and on resize. One hint is shown at a time.
+import {reduced} from "../lib/motion.js"
 
 const OPPOSITE = {top: "bottom", bottom: "top", left: "right", right: "left"}
 const EASE_OUT = "cubic-bezier(.2,.8,.2,1)"
 const SHIFT = {top: "0 4px", bottom: "0 -4px", left: "4px 0", right: "-4px 0"}
-const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 let seq = 0
 
 export default {
@@ -49,9 +49,22 @@ export default {
     this.el.addEventListener("mouseout", this.onOut)
     this.el.addEventListener("focusin", this.onFocusIn)
     this.el.addEventListener("focusout", this.onFocusOut)
-    document.addEventListener("keydown", this.onKey)
-    window.addEventListener("scroll", this.onReflow, true)
-    window.addEventListener("resize", this.onReflow)
+  },
+
+  // Esc, scroll and resize only matter to a hint that is shown: the listeners on `document` and
+  // `window` are there from `show` to `hideNow`, not for the life of every host (#131).
+  globals(on) {
+    if (on === !!this.globalsOn) return
+    this.globalsOn = on
+    if (on) {
+      document.addEventListener("keydown", this.onKey)
+      window.addEventListener("scroll", this.onReflow, true)
+      window.addEventListener("resize", this.onReflow)
+    } else {
+      document.removeEventListener("keydown", this.onKey)
+      window.removeEventListener("scroll", this.onReflow, true)
+      window.removeEventListener("resize", this.onReflow)
+    }
   },
 
   // A patch may drop the hint (it is not in the server's markup) or change its text: put it back.
@@ -71,9 +84,7 @@ export default {
     this.el.removeEventListener("mouseout", this.onOut)
     this.el.removeEventListener("focusin", this.onFocusIn)
     this.el.removeEventListener("focusout", this.onFocusOut)
-    document.removeEventListener("keydown", this.onKey)
-    window.removeEventListener("scroll", this.onReflow, true)
-    window.removeEventListener("resize", this.onReflow)
+    this.globals(false)
   },
 
   trigger(node) {
@@ -95,6 +106,7 @@ export default {
 
   hideNow() {
     clearTimeout(this.timer)
+    this.globals(false)
     const c = this.cur
     if (!c) return
     this.cur = null
@@ -135,6 +147,7 @@ export default {
     // the element the description belongs to: the focusable trigger inside the wrapper, if any
     const target = t.firstElementChild || t
     this.cur = {trigger: t, panel, target, had: target.getAttribute("aria-describedby")}
+    this.globals(true)
     target.setAttribute("aria-describedby", this.cur.had ? this.cur.had + " " + panel.id : panel.id)
     this.place(panel, place)
     if (t.getAttribute("data-lu-tip-arrow") !== "false") this.drawArrow(tip, this.cur.side || place)

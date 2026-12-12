@@ -641,6 +641,8 @@ defmodule LedgerUI.Components.DataTable do
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
 
   def data_table_pager(%{shape: "pages"} = assigns) do
+    changed0 = Map.get(assigns, :__changed__)
+
     assigns =
       I18n.texts(assigns,
         page_label: "pagination.page",
@@ -653,6 +655,13 @@ defmodule LedgerUI.Components.DataTable do
       |> assign(:items, page_items(assigns.page, assigns.pages, assigns.siblings))
       |> assign(:btn, @pages_btn)
       |> assign(:on_class, @pages_on)
+
+    assigns =
+      LedgerUI.Helpers.settle(assigns, changed0,
+        items: [:page, :pages, :siblings],
+        btn: [],
+        on_class: []
+      )
 
     ~H"""
     <div
@@ -706,6 +715,8 @@ defmodule LedgerUI.Components.DataTable do
   end
 
   def data_table_pager(assigns) do
+    changed0 = Map.get(assigns, :__changed__)
+
     assigns =
       I18n.texts(assigns,
         page_label: "pagination.page",
@@ -724,6 +735,14 @@ defmodule LedgerUI.Components.DataTable do
         "grid h-[26px] min-w-[26px] place-items-center border border-line-strong px-1.5 text-ink-2",
         look.arrow
       ])
+
+    assigns =
+      LedgerUI.Helpers.settle(assigns, changed0,
+        items: [:page, :pages, :siblings],
+        page_class: [:shape],
+        on_class: [:shape],
+        arrow_class: [:shape]
+      )
 
     ~H"""
     <div
@@ -822,9 +841,11 @@ defmodule LedgerUI.Components.DataTable do
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
 
   def table_search(%{on_search: nil} = assigns) do
+    changed0 = Map.get(assigns, :__changed__)
     assigns = I18n.texts(assigns, placeholder: "data_table.search")
 
     assigns = assign(assigns, :box, search_box(assigns.class))
+    assigns = LedgerUI.Helpers.settle(assigns, changed0, box: [:class])
 
     ~H"""
     <span data-part="table-search" class={@box} style={"width:" <> @width} {@rest}>
@@ -841,9 +862,11 @@ defmodule LedgerUI.Components.DataTable do
   end
 
   def table_search(assigns) do
+    changed0 = Map.get(assigns, :__changed__)
     assigns = I18n.texts(assigns, placeholder: "data_table.search")
 
     assigns = assign(assigns, :box, search_box(assigns.class))
+    assigns = LedgerUI.Helpers.settle(assigns, changed0, box: [:class])
 
     ~H"""
     <form
@@ -927,6 +950,8 @@ defmodule LedgerUI.Components.DataTable do
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
 
   def table_toolbar(assigns) do
+    changed0 = Map.get(assigns, :__changed__)
+
     assigns =
       I18n.texts(assigns,
         filters_label: {:pt, "data_table.filters"},
@@ -942,6 +967,13 @@ defmodule LedgerUI.Components.DataTable do
       )
       |> assign(:chips?, assigns.filters != [])
       |> assign(:line_class, @row)
+
+    assigns =
+      LedgerUI.Helpers.settle(assigns, changed0,
+        search?: [:on_search, :search, :search_placeholder],
+        chips?: [:filters],
+        line_class: []
+      )
 
     ~H"""
     <div

@@ -6,12 +6,12 @@
 // fallbacks when there is no room), draws the arrow and runs on_open / on_close.
 
 import {keep, stickAttr, stickClass} from "../lib/keep.js"
+import {reduced} from "../lib/motion.js"
 
 const OPPOSITE = {top: "bottom", bottom: "top", left: "right", right: "left"}
 const EASE_OUT = "cubic-bezier(.2,.8,.2,1)"
 // A few px toward the trigger: the floating box slides away from it as it appears.
 const SHIFT = {top: "0 4px", bottom: "0 -4px", left: "4px 0", right: "-4px 0"}
-const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export default {
   mounted() {

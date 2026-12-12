@@ -181,33 +181,41 @@ defmodule LedgerUI.Components.PhoneInput do
         ] ++ by_locale
       )
 
+    # One-entry `:for`: its variables are compared by value, so an unchanged field of a form that
+    # changed elsewhere sends nothing (see the note in `LedgerUI.Components.Input.input/1`).
     ~H"""
     <Form.field
+      :for={
+        {pid, name, label_id, errors, box_class, invalid, selected, shown, e164, iso_list, pt} <- [
+          {@pid, @name, @label_id, @errors, @box_class, @invalid, @selected, @shown, @e164, @iso_list,
+           @pt}
+        ]
+      }
       as="div"
       label={@label}
       label_class={@label_class}
-      label_id={@label_id}
+      label_id={label_id}
       help={@help}
-      errors={@errors}
+      errors={errors}
       state={@state}
       required={@required}
       class={@wrapper_class}
     >
       <div
         data-part="phone-input"
-        id={@pid <> "-wrap"}
+        id={pid <> "-wrap"}
         phx-hook="LedgerUI.PhoneInput"
-        data-lu-country={@selected.iso}
+        data-lu-country={selected.iso}
         data-lu-flags={@flags && "true"}
-        data-lu-countries={@iso_list}
-        data-lu-pt={@pt && "true"}
+        data-lu-countries={iso_list}
+        data-lu-pt={pt && "true"}
         data-lu-on-country-change={@on_country_change}
         data-lu-target={@data_target}
         data-lu-no-results={@no_results}
-        data-lu-value={@e164}
+        data-lu-value={e164}
         class="relative"
       >
-        <span data-part="phone-box" class={@box_class} {if @style, do: %{style: @style}, else: %{}}>
+        <span data-part="phone-box" class={box_class} {if @style, do: %{style: @style}, else: %{}}>
           <span
             data-part="phone-picker"
             class={[
@@ -223,20 +231,20 @@ defmodule LedgerUI.Components.PhoneInput do
             aria-disabled={@disabled && "true"}
           >
             <b class={if(@flags, do: "font-normal", else: "text-xs")} data-lu-phone-iso>{if @flags,
-              do: @selected.flag,
-              else: @selected.iso}</b><span data-lu-phone-dial>+{@selected.dial}</span>
+              do: selected.flag,
+              else: selected.iso}</b><span data-lu-phone-dial>+{selected.dial}</span>
           </span>
           <input
-            id={@pid}
+            id={pid}
             data-part="phone-input-control"
             class={FieldBox.control_class()}
             type="tel"
             inputmode="tel"
             autocomplete="tel-national"
-            value={@shown}
+            value={shown}
             disabled={@disabled}
-            aria-labelledby={@label_id}
-            aria-invalid={@invalid && "true"}
+            aria-labelledby={label_id}
+            aria-invalid={invalid && "true"}
             data-lu-phone-number
             {@input_rest}
           />
@@ -247,15 +255,15 @@ defmodule LedgerUI.Components.PhoneInput do
             class="-mr-1.5 grid size-7 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
             data-lu-phone-clear
             aria-label={@clear_label}
-            hidden={@shown == ""}
+            hidden={shown == ""}
             disabled={@disabled}
           >
             <.icon name="x" size="sm" />
           </button>
         </span>
-        <input type="hidden" name={@name} value={@e164} data-lu-phone-value {@debounce} />
+        <input type="hidden" name={name} value={e164} data-lu-phone-value {@debounce} />
         <div
-          id={@pid <> "-pop"}
+          id={pid <> "-pop"}
           phx-update="ignore"
           data-part="phone-panel"
           class={[

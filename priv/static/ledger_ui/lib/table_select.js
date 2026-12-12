@@ -32,6 +32,7 @@ export function tableSelect(table) {
   let dirty = false
   let raw = null
   let serverSel = new Set()
+  let lastKey = null
   const client = () => table.dataset.luSelected != null
   const idOf = b => b.getAttribute("phx-value-id")
   // the selection the server last sent (client mode), parsed once per value
@@ -69,6 +70,10 @@ export function tableSelect(table) {
       head.checked = all
       head.indeterminate = ids.length > 0 && !all
     }
+    // The same count, delta and ids as the last event tell the listeners nothing new.
+    const key = delta + "|" + ids.join(",")
+    if (key === lastKey) return
+    lastKey = key
     table.dispatchEvent(new CustomEvent("lu:selection", {bubbles: true, detail: {id: table.id, count: ids.length, delta, ids}}))
   }
 
@@ -103,8 +108,18 @@ export function tableSelect(table) {
     paint()
   }
 
+  // A childList change only matters when rows/sections change or a selection box comes or goes; text of a
+  // count-up, a clock or a tooltip inside a cell does not.
+  const BOX = "input[data-part=table-checkbox-input]"
+  const hasBox = n => n.nodeType === 1 && (n.tagName === "TR" || n.matches(BOX) || n.querySelector(BOX) != null)
+  const structural = m => {
+    if (m.target === table || /^(TABLE|TBODY|THEAD|TFOOT|TR)$/.test(m.target.tagName)) return true
+    for (const n of m.addedNodes) if (hasBox(n)) return true
+    for (const n of m.removedNodes) if (hasBox(n)) return true
+    return false
+  }
   const obs = new MutationObserver(list => {
-    const relevant = list.some(m => m.type === "childList" || m.target === table || (m.target.matches && m.target.matches("input[data-part=table-checkbox-input]")))
+    const relevant = list.some(m => m.type === "childList" ? structural(m) : m.target === table || (m.target.matches && m.target.matches("input[data-part=table-checkbox-input]")))
     if (relevant) settle()
   })
   table.addEventListener("click", onClick)

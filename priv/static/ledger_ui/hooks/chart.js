@@ -72,7 +72,17 @@ export default {
     try { this.cls = JSON.parse(this.el.dataset.luCls || "{}") } catch (_) { this.cls = {} }
     this.extra = {}
     this.load()
-    this.ro = new ResizeObserver(() => this.draw())
+    // coalesced in a frame and skipped while the width is the same (a transition fires many notifications)
+    this.lastW = this.el.clientWidth
+    this.ro = new ResizeObserver(() => {
+      cancelAnimationFrame(this.raf)
+      this.raf = requestAnimationFrame(() => {
+        const w = this.el.clientWidth
+        if (w === this.lastW) return
+        this.lastW = w
+        this.draw()
+      })
+    })
     this.ro.observe(this.el)
     this.handleEvent("ledger:chart", (p) => {
       if (p.id && p.id.replace(/^#/, "") !== this.el.id) return
@@ -82,7 +92,10 @@ export default {
     })
   },
   updated() { this.extra = {}; this.load() },
-  destroyed() { this.ro && this.ro.disconnect() },
+  destroyed() {
+    cancelAnimationFrame(this.raf)
+    this.ro && this.ro.disconnect()
+  },
 
   load() {
     try { this.options = JSON.parse(this.el.dataset.options || "{}") } catch (_) { this.options = {} }
@@ -399,7 +412,8 @@ export default {
       return n
     }
     let active = -1
-    const show = (i) => {
+    const show = (i, force) => {
+      if (i === active && !force) return
       active = i
       const x = m.at(i)
       if (m.horizontal) { guide.setAttribute("x1", m.pl); guide.setAttribute("x2", m.pl + m.iw); guide.setAttribute("y1", x); guide.setAttribute("y2", x) }

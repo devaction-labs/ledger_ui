@@ -25,7 +25,7 @@ if (JSDOM) {
   w = dom.window
   Object.assign(globalThis, {window: w, document: w.document, getComputedStyle: w.getComputedStyle.bind(w)})
   const dir = mkdtempSync(join(tmpdir(), "lu-tip-"))
-  writeFileSync(join(dir, "tip.mjs"), readFileSync(join(here, "../../priv/static/ledger_ui/hooks/tip.js"), "utf8"))
+  writeFileSync(join(dir, "tip.mjs"), readFileSync(join(here, "../../priv/static/ledger_ui/hooks/tip.js"), "utf8").replace("../lib/motion.js", pathToFileURL(join(here, "../../priv/static/ledger_ui/lib/motion.js")).href))
   hook = (await import(pathToFileURL(join(dir, "tip.mjs")))).default
 }
 

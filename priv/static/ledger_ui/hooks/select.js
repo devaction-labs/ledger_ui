@@ -14,6 +14,8 @@
 // searched shows its cached rows at once and is still sent (the reply wins); a text that extends the
 // last answered one filters the rows on screen until the reply.
 import {Lru, isClone, snapshot, dropClones, hasClones, showClones} from "../lib/search_cache.js"
+import {placeList} from "../lib/place.js"
+import {norm} from "../lib/text.js"
 
 const POPOVER = typeof HTMLElement !== "undefined" && "showPopover" in HTMLElement.prototype
 
@@ -42,8 +44,6 @@ const follow = (el, again) => {
   requestAnimationFrame(tick)
 }
 
-const norm = (s) =>
-  (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 
 const PATHS = {
   x: '<path d="M19.0005 4.99988L5.00049 18.9999M5.00049 4.99988L19.0005 18.9999"/>',
@@ -57,6 +57,8 @@ const icon = (cls, name, extra = "") => {
 }
 
 const ITEM = '[data-part="listbox-option"][data-lu-value]'
+// A value inside a quoted attribute selector.
+const quoted = (v) => String(v).replace(/["\\\n\r\f]/g, (c) => "\\" + c.charCodeAt(0).toString(16) + " ")
 
 // `hidden` loses to any `display` the stylesheet sets (the option rows, the chips...): set both.
 // Only writes when the value changes: a pass over thousands of options must not touch the DOM for nothing.
@@ -109,6 +111,7 @@ export default {
     this.active = null
     this.dirty = false
     this.pending = false
+    this.stale = false
     this.moreSeq = 0
     this.seq = 0
     this.idSeq = 0
@@ -170,13 +173,15 @@ export default {
       this.ro.observe(ctrl)
       this.boundCtrl = ctrl
     }
-    layer(this.pop(), this.isOpen)
-    hide(this.pop(), !this.isOpen)
+    layer(pop, this.isOpen)
+    hide(pop, !this.isOpen)
     this.expanded()
     // Open: a patch must not take the search box from the person (it came back `hidden`, and a hidden
     // field loses the focus). The focus is only given back when it was lost, not taken from another field.
     if (this.isOpen) this.showSearch()
-    this.render()
+    // Closed, nothing of the panel shows: only what does is drawn now, the rest waits for the opening.
+    if (this.isOpen) this.render()
+    else this.renderClosed()
     if (this.isOpen) {
       const qi = this.qInput()
       const a = document.activeElement
@@ -223,6 +228,12 @@ export default {
     }
     return this._byValue.get(value)
   },
+  // The first row of a value, without listing the options when they are not listed yet (a closed select
+  // after a patch): one native query instead.
+  rowOf(value) {
+    if (this._items && this._itemsList === this.list()) return this.itemFor(value)
+    return this.list().querySelector(`[data-part="listbox-option"][data-lu-value="${quoted(value)}"]`) || undefined
+  },
   invalidate() {
     this._items = null
     this._byValue = null
@@ -264,12 +275,54 @@ export default {
 
   // ---- rendering -----------------------------------------------------------
   render() {
+    this.stale = false
     this.renderControl()
     this.syncItems()
     this.syncSelect()
     this.filter()
     this.renderFooter()
     this.fit()
+  },
+
+  // The render of a patch on a closed select. What shows while closed is drawn at once: the control (value,
+  // chips, clear), the hidden <select> and the `+N`. What lives in the hidden panel and costs a walk over
+  // every option (the filter, the lit row, the footer count, `aria-selected="false"` on a row drawn
+  // without it) is left to `flush`, which every opening runs first. The chosen marks are still checked
+  // here, cheaply, and drawn when the patch left them wrong.
+  renderClosed() {
+    this.renderControl()
+    if (!this.marksMatch()) this.syncItems()
+    this.syncSelect()
+    this.fit()
+    this.stale = true
+  },
+
+  // What `renderClosed` left undone, in the order `render` does it.
+  flush() {
+    if (!this.stale) return
+    this.stale = false
+    this.syncItems()
+    this.filter()
+    this.renderFooter()
+  },
+
+  // Are the rows drawn as chosen (`aria-selected="true"`, with their check) exactly the rows of `sel`?
+  // Asked with native queries (one for the marked rows, one per chosen value that has no marked row: a
+  // value the list does not show), never a walk in JS. A value on two rows (the cached copies of a server
+  // search) is answered "no": `syncItems` then decides.
+  marksMatch() {
+    const on = this.list().querySelectorAll(`${ITEM}[aria-selected="true"]`)
+    const vals = new Set(this.sel.map((s) => s.value))
+    const pillbox = "luPillbox" in this.d()
+    const seen = new Set()
+    for (const it of on) {
+      const v = it.dataset.luValue
+      if (!vals.has(v) || seen.has(v)) return false
+      seen.add(v)
+      if (!pillbox && !it.querySelector(':scope > [data-part="listbox-option-right"] svg')) return false
+    }
+    for (const v of vals) if (!seen.has(v) && this.rowOf(v)) return false
+    return true
   },
 
   renderControl() {
@@ -298,7 +351,7 @@ export default {
         // `data-lu-rich` (the `:option` slot draws the value): the chosen row's content, without its
         // right-hand part (count, hint, check), is cloned instead of just the label
         const row = this.sel.length && val.hasAttribute("data-lu-rich")
-          ? this.items().find((i) => i.dataset.luValue === this.sel[0].value)
+          ? this.rowOf(this.sel[0].value)
           : null
         if (row) {
           val.replaceChildren(...Array.from(row.childNodes)
@@ -345,7 +398,7 @@ export default {
     c.dataset.part = "select-chip"
     c.dataset.luValue = o.value
     c.dataset.luLabel = o.label
-    const it = this.itemFor(o.value)
+    const it = this.rowOf(o.value)
     const av = it && it.querySelector('[data-part="person-avatar"]')
     if (av) {
       const a = av.cloneNode(true)
@@ -560,7 +613,8 @@ export default {
     this.lit = item || null
     if (item) {
       item.setAttribute("data-hl", "")
-      item.scrollIntoView({ block: "nearest" })
+      // closed: nothing to scroll (and it would force a synchronous layout on every patch)
+      if (this.isOpen) item.scrollIntoView({ block: "nearest" })
     }
     this.describe()
   },
@@ -597,6 +651,8 @@ export default {
   setOpen(open) {
     if (open === this.isOpen) return
     if (open && this.locked()) return
+    // The rows a closed patch left as the server drew them are brought up to date before they show.
+    if (open) this.flush()
     this.isOpen = open
     const pop = this.pop()
     if (open) hide(pop, false)
@@ -644,30 +700,7 @@ export default {
   },
 
   position() {
-    const pop = this.pop()
-    const r = this.ctrl().getBoundingClientRect()
-    const gap = 6
-    pop.style.position = "fixed"
-    pop.style.zIndex = "80"
-    pop.style.margin = "0"
-    pop.style.right = "auto"
-    pop.style.color = "inherit" // the UA popover style sets CanvasText
-    pop.style.boxSizing = "border-box"
-    pop.style.overflowY = "auto"
-    pop.style.left = r.left + "px"
-    pop.style.width = Math.max(r.width, 0) + "px"
-    const room = window.innerHeight - r.bottom - gap - 8
-    const above = r.top - gap - 8
-    const h = pop.scrollHeight + 2
-    if (h > room && above > room) {
-      pop.style.top = "auto"
-      pop.style.bottom = window.innerHeight - r.top + gap + "px"
-      pop.style.maxHeight = Math.min(above, 320) + "px"
-    } else {
-      pop.style.bottom = "auto"
-      pop.style.top = r.bottom + gap + "px"
-      pop.style.maxHeight = Math.min(Math.max(room, 120), 320) + "px"
-    }
+    placeList(this.pop(), this.ctrl().getBoundingClientRect(), 2)
   },
 
   // ---- events ---------------------------------------------------------------

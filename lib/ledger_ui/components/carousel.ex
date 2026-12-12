@@ -220,7 +220,7 @@ defmodule LedgerUI.Components.Carousel do
       class="mt-2.5 flex flex-wrap items-center gap-2"
     >
       <button
-        :for={{t, n} <- Enum.with_index(@thumb)}
+        :for={{t, n} <- indexed(@thumb)}
         type="button"
         data-part="carousel-thumb"
         class={@thumb_class}
@@ -288,4 +288,7 @@ defmodule LedgerUI.Components.Carousel do
     </div>
     """
   end
+
+  # The list with each item's position, computed out of the template (guide, rule 10).
+  defp indexed(list), do: Enum.with_index(list)
 end

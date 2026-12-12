@@ -184,37 +184,44 @@ defmodule LedgerUI.Components.OtpInput do
         data_target: [:target]
       )
 
+    # One-entry `:for`: its variables are compared by value, so an unchanged field of a form that
+    # changed elsewhere sends nothing (see the note in `LedgerUI.Components.Input.input/1`).
     ~H"""
     <Form.field
+      :for={
+        {oid, name, label_id, errors, box_class, invalid, code, boxes} <- [
+          {@oid, @name, @label_id, @errors, @box_class, @invalid, @code, @boxes}
+        ]
+      }
       as="div"
       label={@label}
       label_class={@label_class}
-      label_id={@label_id}
+      label_id={label_id}
       help={@help}
-      errors={@errors}
+      errors={errors}
       state={@state}
       class={@wrapper_class}
       bare
     >
       <div
         data-part="otp"
-        id={@oid}
+        id={oid}
         role="group"
         class={@row_class}
         aria-label={@group_label}
-        aria-labelledby={@label_id}
-        aria-invalid={@invalid && "true"}
+        aria-labelledby={label_id}
+        aria-invalid={invalid && "true"}
         phx-hook="LedgerUI.Otp"
         data-lu-length={@length}
         data-lu-mode={@mode}
-        data-lu-value={@code}
+        data-lu-value={code}
         data-lu-autofocus={@autofocus && "true"}
         data-lu-on-complete={@on_event}
         data-lu-on-complete-js={@on_js}
         data-lu-target={@data_target}
         {@rest}
       >
-        <%= for box <- @boxes do %>
+        <%= for box <- boxes do %>
           <span
             :if={box.sep_before}
             data-part="otp-dash"
@@ -225,7 +232,7 @@ defmodule LedgerUI.Components.OtpInput do
             data-part="otp-cell"
             data-lu-filled={box.char != nil && "true"}
             data-on={box.on && "true"}
-            class={[@box_class, @loop && "animate-[lu-otpbox_6s_ease-in-out_var(--dl)_infinite]"]}
+            class={[box_class, @loop && "animate-[lu-otpbox_6s_ease-in-out_var(--dl)_infinite]"]}
             style={@loop && box.delay}
           >
             <b
@@ -246,7 +253,7 @@ defmodule LedgerUI.Components.OtpInput do
             />
           </i>
         <% end %>
-        <input type="hidden" name={@name} value={@code} data-lu-otp-value />
+        <input type="hidden" name={name} value={code} data-lu-otp-value />
       </div>
     </Form.field>
     """

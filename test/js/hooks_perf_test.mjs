@@ -187,14 +187,28 @@ test("select: a patch leaves the chips, the panel listener and the observer wher
 test("select: the options are listed once per patch, not once per use", {skip}, () => {
   const {el, h} = mountSelect(200)
   const list = el.querySelector("[data-lu-list]")
-  const calls = spy(list, ["querySelectorAll"])
-  h.updated()
+  // `listed`: the query that lists every option; `querySelectorAll`: any query on the list
+  const ITEM = '[data-part="listbox-option"][data-lu-value]'
+  const qsa = list.querySelectorAll.bind(list)
+  const calls = {querySelectorAll: 0, listed: 0}
+  list.querySelectorAll = (s) => { calls.querySelectorAll++; if (s === ITEM) calls.listed++; return qsa(s) }
+  h.updated() // closed: the options are not listed at all, only the rows marked as chosen are asked for
+  assert.equal(calls.listed, 0)
   assert.equal(calls.querySelectorAll, 1)
   h.sel = [{value: "o2", label: "Option 2"}, {value: "o9", label: "Option 9"}, {value: "o10", label: "Option 10"}]
   h.dirty = true
-  h.render() // chips, footer, filter...: no new scan
-  assert.equal(calls.querySelectorAll, 1)
+  h.render() // chips, options, footer, filter...: one scan for all of them
+  assert.equal(calls.listed, 1)
+  assert.equal(calls.querySelectorAll, 2)
+  h.render()
+  h.filter()
+  assert.equal(calls.querySelectorAll, 2) // and none after it
   assert.equal(el.querySelector("[data-lu-footer-count]").textContent, "3 of 200")
+  // open: a patch lists them once, as before
+  h.setOpen(true)
+  calls.querySelectorAll = calls.listed = 0
+  h.updated()
+  assert.deepEqual(calls, {querySelectorAll: 1, listed: 1})
 })
 
 test("select: filtering hides what does not match and the arrows walk what is left", {skip}, () => {

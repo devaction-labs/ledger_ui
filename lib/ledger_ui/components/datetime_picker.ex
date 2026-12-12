@@ -53,32 +53,38 @@ defmodule LedgerUI.Components.DatetimePicker do
 
   @input_inner "h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-sm outline-0"
 
-  # What the hook needs to draw the panel (the classes live here, where Tailwind sees them)
-  defp hook_classes do
-    %{
-      day: day_config_full(),
-      pop: pop_class(),
-      nav: cal_nav_class(),
-      cal: "w-[280px] p-3",
-      head: "mb-2 flex items-center gap-1.5",
-      title: "flex-1 pl-1 text-[14.5px] font-semibold",
-      grid: "grid grid-cols-[repeat(7,1fr)] gap-0.5 text-center",
-      time_col: @time_col,
-      list: list_class(),
-      slot: slot_class() <> " disabled:line-through disabled:opacity-45",
-      empty: "p-2.5 text-xs text-muted",
-      time_wrap: "p-1.5",
-      box: LedgerUI.Helpers.cx(Input.box_classes("outlined", "sm", "rounded", nil, false)),
-      input: @input_inner,
-      range_row: "flex items-center gap-2 px-3",
-      range_label: "w-11 text-xs text-muted",
-      range_day: "flex-1 font-mono text-xs",
-      range_foot: "flex flex-col gap-2 border-t border-line py-2.5",
-      range_actions: "flex justify-end gap-2 px-3",
-      btn_ghost: LedgerUI.Helpers.cx(Button.canvas_classes("sm", "ghost")),
-      btn_primary: LedgerUI.Helpers.cx(Button.canvas_classes("sm", "primary"))
-    }
-  end
+  # What the hook needs to draw the panel (the classes live here, and in the modules these functions
+  # belong to, where Tailwind sees them). The JSON of `data-lu-cls` is built once, at compile time, and
+  # written in the template through a call with no assign, so its 3.4 KB go in the first render only
+  # (they were `classes` inside `data-lu-config`, sent again with the config).
+  @hook_cls_json LedgerUI.Helpers.config_json(%{
+                   day: day_config_full(),
+                   pop: pop_class(),
+                   nav: cal_nav_class(),
+                   cal: "w-[280px] p-3",
+                   head: "mb-2 flex items-center gap-1.5",
+                   title: "flex-1 pl-1 text-[14.5px] font-semibold",
+                   grid: "grid grid-cols-[repeat(7,1fr)] gap-0.5 text-center",
+                   time_col: @time_col,
+                   list: list_class(),
+                   slot: slot_class() <> " disabled:line-through disabled:opacity-45",
+                   empty: "p-2.5 text-xs text-muted",
+                   time_wrap: "p-1.5",
+                   box:
+                     LedgerUI.Helpers.cx(
+                       Input.box_classes("outlined", "sm", "rounded", nil, false)
+                     ),
+                   input: @input_inner,
+                   range_row: "flex items-center gap-2 px-3",
+                   range_label: "w-11 text-xs text-muted",
+                   range_day: "flex-1 font-mono text-xs",
+                   range_foot: "flex flex-col gap-2 border-t border-line py-2.5",
+                   range_actions: "flex justify-end gap-2 px-3",
+                   btn_ghost: LedgerUI.Helpers.cx(Button.canvas_classes("sm", "ghost")),
+                   btn_primary: LedgerUI.Helpers.cx(Button.canvas_classes("sm", "primary"))
+                 })
+
+  defp hook_cls_json, do: @hook_cls_json
 
   @doc false
   # `{Date, minutes}` out of a NaiveDateTime, DateTime or "2026-10-14T10:30" / "2026-10-14 10:30".
@@ -367,8 +373,7 @@ defmodule LedgerUI.Components.DatetimePicker do
       endName: assigns.end_name,
       labels: Map.new(labels, fn {k, v} -> {to_string(k), v} end),
       onChange: event_attr(assigns.on_change, "on_change"),
-      target: if(assigns.target, do: to_string(assigns.target)),
-      classes: hook_classes()
+      target: if(assigns.target, do: to_string(assigns.target))
     }
 
     {sel_date, sel_time} = List.first(picked) || {nil, nil}
@@ -406,7 +411,10 @@ defmodule LedgerUI.Components.DatetimePicker do
 
     # The texts, the times and `h24` read the locale; the config and `month` also today's date.
     # Without the `locale` (or `today`) attr that is the locale of the process (or
-    # `Date.utc_today/0`): they are not listed then and go every time.
+    # `Date.utc_today/0`): they are not listed then and go every time (`settle/3` only knows the
+    # assigns as sources). The config (about 2.2 KB) holds both, so it is listed when both attrs are
+    # given. It reads `h24?` (the local): the attrs `h24?` comes from are listed.
+    # The classes the hook draws with are not in the config: `data-lu-cls`, a literal of the template.
     # The config holds the names of a range (`start_name`/`end_name`), not `name`: that one is the
     # `data-lu-name` attribute, so a `field` that moves with every keystroke does not send the config.
     cfg_ends = [:start_field, :end_field, :start_name, :end_name]
@@ -448,7 +456,9 @@ defmodule LedgerUI.Components.DatetimePicker do
                 :weekdays,
                 :week_start,
                 :today,
-                :h24,
+                :locale,
+                :time_format,
+                :time_24hr,
                 :display_format,
                 :range_separator,
                 :minute_step,
@@ -465,9 +475,8 @@ defmodule LedgerUI.Components.DatetimePicker do
                 :placement,
                 :labels,
                 :on_change,
-                :target,
-                :mode
-              ] ++ cfg_ends ++ by_locale
+                :target
+              ] ++ cfg_ends
           ],
           else: []
         ) ++
@@ -481,6 +490,7 @@ defmodule LedgerUI.Components.DatetimePicker do
       data-part="datetime-picker"
       phx-hook="LedgerUI.DatetimePicker"
       data-lu-config={@config}
+      data-lu-cls={hook_cls_json()}
       data-lu-name={@name}
       class="relative flex min-w-0 flex-col gap-1.5"
       {@rest}

@@ -16,6 +16,9 @@
     "./lazy": {
       "import": "./priv/static/ledger_ui/lazy.js"
     },
+    "./lazy-hooks": {
+      "import": "./priv/static/ledger_ui_lazy.esm.js"
+    },
     "./hooks/*": {
       "import": "./priv/static/ledger_ui/hooks/*.js"
     },

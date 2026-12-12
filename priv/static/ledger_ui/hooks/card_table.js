@@ -47,8 +47,19 @@ export default {
     this.onDocKey = e => { if (e.key === "Escape" && this.state) { e.preventDefault(); this.close(true) } }
     this.root.addEventListener("click", this.onClick)
     this.root.addEventListener("keydown", this.onKey)
-    document.addEventListener("click", this.onDocClick)
-    document.addEventListener("keydown", this.onDocKey)
+  },
+
+  // The `click` and `keydown` on `document` (a click outside, Esc) are there only while a panel is open (#131).
+  outside(on) {
+    if (on === !!this.docOn) return
+    this.docOn = on
+    if (on) {
+      document.addEventListener("click", this.onDocClick)
+      document.addEventListener("keydown", this.onDocKey)
+    } else {
+      document.removeEventListener("click", this.onDocClick)
+      document.removeEventListener("keydown", this.onDocKey)
+    }
   },
 
   updated() {
@@ -64,7 +75,10 @@ export default {
       s.rh = row.offsetHeight
       s.up = this.goesUp(row, this.panelOf(row).querySelector("[data-part=table-panel]"))
       this.apply(row, s)
-    } else this.state = null
+    } else {
+      this.state = null
+      this.outside(false)
+    }
   },
 
   // `updated` for a hook that is not on the element the patch touches: only when the state was lost
@@ -81,8 +95,7 @@ export default {
     this.obs && this.obs.disconnect()
     this.root.removeEventListener("click", this.onClick)
     this.root.removeEventListener("keydown", this.onKey)
-    document.removeEventListener("click", this.onDocClick)
-    document.removeEventListener("keydown", this.onDocKey)
+    this.outside(false)
     this.timers.forEach(t => clearTimeout(t))
   },
 
@@ -138,6 +151,7 @@ export default {
     x = Math.max(8, Math.min(x, rect.width - box.offsetWidth - 8))
     const up = this.goesUp(row, box)
     this.state = {row, id: row.id || null, x, up, rh: row.offsetHeight}
+    this.outside(true)
     this.apply(row, this.state)
   },
 
@@ -179,6 +193,7 @@ export default {
     const s = this.state
     if (!s) return
     this.state = null
+    this.outside(false)
     const row = s.id ? document.getElementById(s.id) || s.row : s.row
     row.setAttribute("aria-expanded", "false")
     row.removeAttribute("data-open")

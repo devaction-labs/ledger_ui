@@ -32,7 +32,7 @@ if (JSDOM) {
     return a
   }
   const dir = mkdtempSync(join(tmpdir(), "lu-toaster-"))
-  writeFileSync(join(dir, "toaster.mjs"), readFileSync(join(here, "../../priv/static/ledger_ui/hooks/toaster.js"), "utf8"))
+  writeFileSync(join(dir, "toaster.mjs"), readFileSync(join(here, "../../priv/static/ledger_ui/hooks/toaster.js"), "utf8").replace("../lib/motion.js", pathToFileURL(join(here, "../../priv/static/ledger_ui/lib/motion.js")).href))
   hook = (await import(pathToFileURL(join(dir, "toaster.mjs")))).default
 }
 

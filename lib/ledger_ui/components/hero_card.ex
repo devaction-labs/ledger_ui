@@ -247,9 +247,9 @@ defmodule LedgerUI.Components.HeroCard do
     >
       <div data-part="hero-text" class={@tx_class}>
         <span :if={@eyebrow} data-part="hero-eyebrow" class={@eb_class}>{render_slot(@icon)}{@eyebrow}</span>
-        <.dynamic_tag tag_name={@heading} id={@title_id} data-part="hero-title" class={@h_class}>
+        <.hero_title heading={@heading} id={@title_id} class={@h_class}>
           {@title}
-        </.dynamic_tag>
+        </.hero_title>
         <p
           :if={@description}
           data-part="hero-description"
@@ -356,6 +356,30 @@ defmodule LedgerUI.Components.HeroCard do
   def hero_summit(assigns) do
     ~H"""
     <LedgerUI.Components.Illustration.summit id={@id} class={@class} {@rest} />
+    """
+  end
+
+  attr :heading, :string, required: true
+  attr :id, :string, default: nil
+  attr :class, :any, default: nil
+  slot :inner_block, required: true
+
+  # One clause per tag (guide, rule 6): a new title does not resend the tag and the class.
+  defp hero_title(%{heading: "h1"} = assigns) do
+    ~H"""
+    <h1 phx-no-format id={@id} class={@class} data-part="hero-title">{render_slot(@inner_block)}</h1>
+    """
+  end
+
+  defp hero_title(%{heading: "h2"} = assigns) do
+    ~H"""
+    <h2 phx-no-format id={@id} class={@class} data-part="hero-title">{render_slot(@inner_block)}</h2>
+    """
+  end
+
+  defp hero_title(%{heading: "h3"} = assigns) do
+    ~H"""
+    <h3 phx-no-format id={@id} class={@class} data-part="hero-title">{render_slot(@inner_block)}</h3>
     """
   end
 end

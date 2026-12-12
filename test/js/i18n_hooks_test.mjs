@@ -33,6 +33,7 @@ if (JSDOM) {
   mkdirSync(join(dir, "hooks")); mkdirSync(join(dir, "lib"))
   writeFileSync(join(dir, "lib/picker.js"), readFileSync(join(priv, "lib/picker.js"), "utf8"))
   writeFileSync(join(dir, "lib/search_cache.js"), readFileSync(join(priv, "lib/search_cache.js"), "utf8"))
+  for (const n of ["place", "text"]) writeFileSync(join(dir, `lib/${n}.js`), readFileSync(join(priv, `lib/${n}.js`), "utf8"))
   const load = async (name) => {
     writeFileSync(join(dir, `hooks/${name}.js`), readFileSync(join(priv, `hooks/${name}.js`), "utf8"))
     return (await import(pathToFileURL(join(dir, `hooks/${name}.js`)))).default

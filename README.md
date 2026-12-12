@@ -88,7 +88,7 @@ socket "/live", Phoenix.LiveView.Socket,
 
 **Classes e ícones.** O kit evita reenviar nos diffs as classes e os ícones que não mudaram (#85); por exemplo, trocar o texto de um botão com ícone passou de 2 180 B para 45 B (sem compressão).
 
-**JavaScript.** `import {Hooks, DOM} from "ledger_ui"` registra os 66 hooks (90 KB gzip no bundle do esbuild). Se a página não usa os pesados, importe só o core (48 hooks + `DOM`, 50 KB gzip) e acrescente, um a um, os que precisar:
+**JavaScript.** `import {Hooks, DOM} from "ledger_ui"` registra os 74 hooks (107 KB gzip no bundle minificado do esbuild). Se a página não usa os pesados, importe só o core (56 hooks + `DOM`, 66 KB gzip) e acrescente, um a um, os que precisar:
 
 ```js
 // assets/js/app.js
@@ -109,6 +109,15 @@ const hooks = {...Hooks, "LedgerUI.Chart": lazyHook(() => import("ledger_ui/hook
 ```
 
 Sem `splitting` o `lazyHook` funciona igual, só não economiza nada.
+
+Para não montar essa lista à mão, a entrada `ledger_ui/lazy-hooks` traz os mesmos 74 hooks, com as mesmas chaves, já divididos: 24 importados direto (shell, sidebar, toaster, link ativo, dropdown, overlay, tema e os que aplicam estado salvo ou escutam `phx:*` no `mounted`; a lista comentada está em [`scripts/gen_hooks_index.exs`](https://github.com/devaction-labs/ledger_ui/blob/master/scripts/gen_hooks_index.exs)) e os outros 50 como `lazyHook`. Com `splitting: true` e `format: "esm"` o chunk inicial fica em 32 KB gzip e cada hook restante é baixado quando o primeiro elemento dele monta; sem `splitting` funciona igual, sem economia. Um hook lazy perde o `push_event` que chegar antes do chunk dele: se o app envia um evento a um gráfico, timer, carrossel ou editor logo no `mount`, registre esse hook direto.
+
+```js
+import {Hooks as LedgerHooks, DOM as LedgerDOM} from "ledger_ui/lazy-hooks"
+import Chart from "ledger_ui/hooks/chart" // só se o app envia "ledger:chart" no mount
+
+const hooks = {...LedgerHooks, "LedgerUI.Chart": Chart}
+```
 
 **Cromo persistente.** Shell, sidebar, toaster e paleta de comandos reenviam o mesmo HTML a cada navegação (medido: ~170 KB por navegação no formato da pesquisa). Ponha o cromo num LiveView aninhado e sticky, no layout, e ele sobrevive às navegações entre LiveViews:
 

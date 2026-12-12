@@ -24,17 +24,24 @@ export default {
     this.refresh()
   },
 
-  updated() { this.refresh() },
+  updated() { this.refresh(true) },
 
   destroyed() {
     this.el.removeEventListener("input", this.onInput)
     this.el.removeEventListener("scroll", this.onScroll)
   },
 
-  refresh() {
+  refresh(patched) {
     const d = ds(this.el)
     if (d.counter) this.counter(d)
-    if (d.autogrow === "true") this.grow(d)
+    if (d.autogrow === "true") {
+      // after a patch, skip the layout work when neither the value nor the width changed
+      const w = this.el.clientWidth, v = this.el.value
+      if (!(patched && this.grown && this.grown.v === v && this.grown.w === w)) {
+        this.grow(d)
+        this.grown = {v, w: this.el.clientWidth}
+      }
+    }
     if (d.tokens === "true") this.mirror()
   },
 

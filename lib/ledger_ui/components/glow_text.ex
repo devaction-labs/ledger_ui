@@ -33,10 +33,56 @@ defmodule LedgerUI.Components.GlowText do
     assigns = assign(assigns, :classes, [@base, @tones[assigns.tone], assigns.class])
     assigns = settle(assigns, changed0, classes: [:tone, :class])
 
+    glow_tag(assigns)
+  end
+
+  # One clause per tag (guide, rule 6): a new content does not resend the tag and the class.
+
+  defp glow_tag(%{as: "span"} = assigns) do
     ~H"""
-    <.dynamic_tag tag_name={@as} data-part="glow-text" class={@classes} {@rest}>
+    <span class={@classes} data-part="glow-text" {@rest}>
       {render_slot(@inner_block)}
-    </.dynamic_tag>
+    </span>
+    """
+  end
+
+  defp glow_tag(%{as: "h1"} = assigns) do
+    ~H"""
+    <h1 class={@classes} data-part="glow-text" {@rest}>
+      {render_slot(@inner_block)}
+    </h1>
+    """
+  end
+
+  defp glow_tag(%{as: "h2"} = assigns) do
+    ~H"""
+    <h2 class={@classes} data-part="glow-text" {@rest}>
+      {render_slot(@inner_block)}
+    </h2>
+    """
+  end
+
+  defp glow_tag(%{as: "h3"} = assigns) do
+    ~H"""
+    <h3 class={@classes} data-part="glow-text" {@rest}>
+      {render_slot(@inner_block)}
+    </h3>
+    """
+  end
+
+  defp glow_tag(%{as: "p"} = assigns) do
+    ~H"""
+    <p class={@classes} data-part="glow-text" {@rest}>
+      {render_slot(@inner_block)}
+    </p>
+    """
+  end
+
+  defp glow_tag(%{as: "div"} = assigns) do
+    ~H"""
+    <div class={@classes} data-part="glow-text" {@rest}>
+      {render_slot(@inner_block)}
+    </div>
     """
   end
 end

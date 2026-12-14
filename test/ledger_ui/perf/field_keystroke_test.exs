@@ -194,7 +194,7 @@ defmodule LedgerUI.Perf.FieldKeystrokeTest do
   end
 
   test "rating: a new grade sends the stars' state, not their markup again" do
-    assert size(&t_rating/1, "3", "4") <= 800
+    assert size(&t_rating/1, "3", "4") <= 600
     base = %{field: mk_form("3")[:a]}
     json = patch(&t_rating/1, base, field: mk_form("4")[:a])
     refute json =~ "data-[state=on]"
@@ -471,7 +471,7 @@ defmodule LedgerUI.Perf.FieldKeystrokeTest do
   end
 
   test "datetime_picker: the name is its own attribute, the config does not go on a keystroke" do
-    assert size(&t_datetime/1, "2024-03-05T10:00", "2024-03-06T10:00") <= 3300
+    assert size(&t_datetime/1, "2024-03-05T10:00", "2024-03-06T10:00") <= 700
     base = %{field: mk_form("2024-03-05T10:00")[:a]}
     json = patch(&t_datetime/1, base, field: mk_form("2024-03-06T10:00")[:a])
     refute json =~ "data-lu-config"

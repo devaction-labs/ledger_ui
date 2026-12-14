@@ -523,7 +523,7 @@ defmodule LedgerUI.Components.FolderTabsTest do
         # per tab: left (fixed), middle (stretches between the ends), right (fixed, anchored right)
         assert html =~ "left-0 #{l}"
         assert html =~ "right-0 #{r}"
-        assert html =~ "right-[70px]"
+        assert html =~ "w-[calc(100%-"
         assert length(Regex.scan(~r/preserveAspectRatio="none"/, html)) == 15
 
         # the clip sits on the wrapper of the pieces, so it is relative to the left edge of the tab

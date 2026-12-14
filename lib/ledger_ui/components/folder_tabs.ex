@@ -179,14 +179,14 @@ defmodule LedgerUI.Components.FolderTabs do
   }
   @piece_class %{
     "md" => %{
-      left: "absolute inset-y-0 left-0 w-[18px] overflow-visible",
-      mid: "absolute inset-y-0 left-[18px] right-[70px] overflow-visible",
-      right: "absolute inset-y-0 right-0 w-[70px] overflow-visible"
+      left: "absolute top-0 h-full left-0 w-[18px] overflow-visible",
+      mid: "absolute top-0 h-full left-[18px] w-[calc(100%-88px)] overflow-visible",
+      right: "absolute top-0 h-full right-0 w-[70px] overflow-visible"
     },
     "sm" => %{
-      left: "absolute inset-y-0 left-0 w-[14px] overflow-visible",
-      mid: "absolute inset-y-0 left-[14px] right-[70px] overflow-visible",
-      right: "absolute inset-y-0 right-0 w-[70px] overflow-visible"
+      left: "absolute top-0 h-full left-0 w-[14px] overflow-visible",
+      mid: "absolute top-0 h-full left-[14px] w-[calc(100%-84px)] overflow-visible",
+      right: "absolute top-0 h-full right-0 w-[70px] overflow-visible"
     }
   }
 

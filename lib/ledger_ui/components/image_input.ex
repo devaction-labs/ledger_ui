@@ -36,7 +36,7 @@ defmodule LedgerUI.Components.ImageInput do
     "circle" => "rounded-full",
     "rounded" => "rounded-lg",
     "square" => "rounded-xl",
-    "wide" => "rounded-lg"
+    "wide" => "rounded-[14px]"
   }
 
   @overlay "absolute inset-0 grid place-items-center bg-black/45 text-white opacity-0 group-data-[state~=hover]:opacity-100"

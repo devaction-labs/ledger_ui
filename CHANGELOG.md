@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.30.2 — 2026-12-14
 
 - **`folder_tabs/1` com `max={:auto}`: sem cunhas escuras entre as abas encolhidas** (#185). O contorno da aba passa a ser desenhado em três peças: o canto arredondado da esquerda e a borda inclinada da direita mantêm o tamanho e só o miolo reto estica. Assim o recorte em px que cada aba faz na anterior continua exato em qualquer largura (a borda inclinada fica sempre a 46px/38px da borda esquerda da aba seguinte). A largura mínima sobe de 140px para 160px no `sm` e de 190px para 210px no `md`, para o rótulo manter cerca de 8 caracteres visíveis. Sem `:auto` o HTML não muda; com `:auto` e largura cheia o desenho é o mesmo.
 

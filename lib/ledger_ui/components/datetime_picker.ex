@@ -190,11 +190,21 @@ defmodule LedgerUI.Components.DatetimePicker do
       |> assign(:time_col, @time_col)
       |> assign(:list, list_dt_class())
 
+    # One `{text, chosen?}` per button: the `:for` keeps the variables of each entry and compares them by value, so
+    # a new chosen time sends the two buttons that changed, not the `aria-checked` of all.
     assigns =
       assigns
+      |> assign(:time_items, Enum.map(assigns.times, &{&1, &1 == assigns.time}))
       |> assign(:times_label, I18n.labels("datetime", I18n.locale(assigns.locale)).datetime_times)
 
-    assigns = settle(assigns, changed0, pop: [], time_col: [], list: [], times_label: [:locale])
+    assigns =
+      settle(assigns, changed0,
+        pop: [],
+        time_col: [],
+        list: [],
+        time_items: [:times, :time],
+        times_label: [:locale]
+      )
 
     ~H"""
     <div data-part="datetime-picker-panel" class={[@pop, "inline-flex", @class]} {@rest}>
@@ -219,10 +229,10 @@ defmodule LedgerUI.Components.DatetimePicker do
           aria-label={@times_label}
         >
           <button
-            :for={t <- @times}
+            :for={{t, on?} <- @time_items}
             data-part="datetime-picker-slot"
             role="radio"
-            aria-checked={to_string(t == @time)}
+            aria-checked={to_string(on?)}
             type="button"
           >
             {t}

@@ -33,7 +33,10 @@ defmodule LedgerUI.Components.InputTest do
     refute html =~ "rounded-[8px]"
 
     html = rendered_to_string(~H|<.input variant="plain" size="lg" state="error" disabled />|)
-    assert html =~ "bg-transparent border-neg"
+    # the error look is a variant of the control's `aria-invalid`, not a class of the state
+    assert html =~ "bg-transparent border-transparent"
+    assert html =~ "has-aria-invalid:border-neg"
+    refute html =~ "has-aria-invalid:focus-within:shadow"
     assert html =~ "pr-3 pl-0.5"
     assert html =~ "h-11 rounded-[14px]"
     assert html =~ "cursor-not-allowed"

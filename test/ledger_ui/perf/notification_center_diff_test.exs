@@ -58,6 +58,13 @@ defmodule LedgerUI.Perf.NotificationCenterDiffTest do
 
         # before: 5 910 / 5 164 B (canvas) and 6 441 / 368 B (classic). A new row weighs what its markup
         # weighs (the templates of its parts go along): that is the floor of the insert.
+        # Floor of the canvas insert on top with a list (20 items, no `body`/`at`: 1 161 B; with them,
+        # the 1 306 B measured here): about 600 B are the statics of the new row (a keyed entry the
+        # client has not seen carries its templates; the markup is fixed by the HTML parity, and a
+        # class moved from the value to the template weighs the same) and about 170 B are the new
+        # position of each of the 20 rows that stay (`"2":1,"3":2,...`), which the keyed
+        # comprehension sends on an insert at the top. A stream (`items={@streams...}`) sends neither:
+        # 874 B. The 900 B target is therefore not reachable with a list without changing the HTML.
         assert byte_size(top) < 1400
         assert byte_size(read) < 500
       end

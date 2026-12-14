@@ -61,6 +61,7 @@ defmodule LedgerUI.Components.Input do
 
   import LedgerUI.Components.Typography, only: [kbd: 1]
 
+  alias LedgerUI.Components.FieldBox
   alias LedgerUI.Components.Form
 
   @types ~w(text email password number search tel url date time datetime-local month week color file hidden)
@@ -79,9 +80,20 @@ defmodule LedgerUI.Components.Input do
 
   @doc false
   # The class list of the box. Every axis picks ONE utility per CSS property here.
-  def box_classes(variant, size, shape, state, disabled, focus_ring \\ "default") do
+  # `invalid?`: the error look comes from the `aria-invalid="true"` of the control inside (static
+  # `has-aria-invalid:` variants, see `FieldBox.classes/6`), not from `state == "error"`.
+  def box_classes(
+        variant,
+        size,
+        shape,
+        state,
+        disabled,
+        focus_ring \\ "default",
+        invalid? \\ false
+      ) do
     {h, px, pr, r} = @sizes[size]
     plain? = variant == "plain"
+    state = if invalid? && state == "error", do: nil, else: state
 
     [
       @base,
@@ -92,7 +104,8 @@ defmodule LedgerUI.Components.Input do
       ),
       colors(variant, state, disabled),
       focus(variant, state, focus_ring),
-      disabled && "cursor-not-allowed [&_input]:cursor-not-allowed"
+      disabled && "cursor-not-allowed [&_input]:cursor-not-allowed",
+      invalid? && FieldBox.invalid_classes(:within, variant, state)
     ]
   end
 
@@ -250,6 +263,10 @@ defmodule LedgerUI.Components.Input do
         do: "error",
         else: if(assigns.state in [nil, ""], do: nil, else: assigns.state)
 
+    # The box does not read the errors: it paints the error from the `aria-invalid` of the control inside
+    # (`state="success"` is the only state left in the class list).
+    box_state = if assigns.state == "success", do: "success"
+
     input_attrs =
       rest
       |> maybe_put(:inputmode, assigns.mask == "cpf_cnpj" && "numeric")
@@ -264,9 +281,10 @@ defmodule LedgerUI.Components.Input do
           assigns.variant,
           assigns.size,
           assigns.shape,
-          state,
+          box_state,
           assigns.disabled,
-          assigns.focus_ring
+          assigns.focus_ring,
+          true
         ),
         assigns.class
       ])
@@ -281,7 +299,7 @@ defmodule LedgerUI.Components.Input do
       |> assign(:input_attrs, input_attrs)
       |> assign(:value_attr, Phoenix.HTML.Form.normalize_value(assigns.type, assigns.value))
       |> assign(:has_msg, has_msg?)
-      |> assign(:state, state)
+      |> assign(:eff_state, state)
       |> assign(:raw, raw?)
       |> assign(:hook, hook?)
       |> assign(:shortcut_on, shortcut? and assigns.id not in [nil, ""])
@@ -302,10 +320,10 @@ defmodule LedgerUI.Components.Input do
         value: [:field],
         errors: [:field],
         id: [:field, :name, :mask, :clear_on_submit, :shortcut],
-        state: [:errors],
+        eff_state: [:errors, :state],
         box_class: [:variant, :size, :shape, :state, :disabled, :focus_ring, :class],
         input_class: [:align, :type, :size],
-        input_attrs: [:rest, :mask, :options, :id, :state, :shortcut],
+        input_attrs: [:rest, :mask, :options, :id, :eff_state, :shortcut],
         value_attr: [:type, :value],
         has_msg: [:label, :help, :errors, :below, :label_aside],
         raw: [:mask, :mask_submit],
@@ -326,7 +344,7 @@ defmodule LedgerUI.Components.Input do
     <Form.field
       :for={
         {id, name, errors, state, box_class, input_attrs, value_attr, shortcut_on, required} <- [
-          {@id, @name, @errors, @state, @box_class, @input_attrs, @value_attr, @shortcut_on,
+          {@id, @name, @errors, @eff_state, @box_class, @input_attrs, @value_attr, @shortcut_on,
            @required}
         ]
       }

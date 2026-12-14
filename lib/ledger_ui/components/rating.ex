@@ -150,7 +150,7 @@ defmodule LedgerUI.Components.Rating do
       |> assign(:id, id)
       |> assign(:interactive?, interactive?)
       |> assign(:stars, star_states(value, assigns.max))
-      |> assign(:star_idx, Enum.to_list(1..assigns.max//1))
+      |> assign(:star_items, star_items(assigns.max, round(value), assigns.name || id, id))
       |> assign(:grade, round(value))
       |> assign(
         :aria_label_text,
@@ -182,7 +182,7 @@ defmodule LedgerUI.Components.Rating do
         id: [:name, :field, :interactive, :on_change, :label],
         interactive?: [:interactive, :field, :name, :on_change],
         stars: [:value, :field, :max],
-        star_idx: [:max],
+        star_items: [:max, :value, :field, :name, :id, :interactive],
         label_id: [:label, :id],
         grade: [:value, :field],
         aria_label_text: [:aria_label, :locale, :value, :field, :decimal, :max],
@@ -228,7 +228,7 @@ defmodule LedgerUI.Components.Rating do
         show_value={@show_value}
         star_cls={@star_cls}
         stars={@stars}
-        star_idx={@star_idx}
+        star_items={@star_items}
         stars_class={@stars_class}
         target_attr={@target_attr}
         value_text={@value_text}
@@ -256,7 +256,7 @@ defmodule LedgerUI.Components.Rating do
       show_value={@show_value}
       star_cls={@star_cls}
       stars={@stars}
-      star_idx={@star_idx}
+      star_items={@star_items}
       stars_class={@stars_class}
       target_attr={@target_attr}
       value_text={@value_text}
@@ -268,6 +268,13 @@ defmodule LedgerUI.Components.Rating do
   # called inside the `for` is drawn in full for every star, class included, whenever the grade changes;
   # and the stars go by their index (a plain variable), so a star the grade did not touch sends only what
   # changed.
+  # One tuple per star with everything the star reads that comes from the field (name, id, grade): the
+  # `:for` keeps the variables of each entry and compares them by value, so a star the grade did not
+  # touch sends nothing when `field` is flagged as changed by a `phx-change` of the form.
+  defp star_items(max, grade, name, id) do
+    for i <- 1..max//1, do: {i, name, id, i == grade, if(i <= grade, do: "on", else: "off")}
+  end
+
   defp stars(%{interactive?: true} = assigns) do
     ~H"""
     <span
@@ -281,25 +288,25 @@ defmodule LedgerUI.Components.Rating do
       {@rest}
     >
       <label
-        :for={i <- @star_idx}
+        :for={{i, radio_name, sid, checked, state} <- @star_items}
         data-part="rating-star"
         class="inline-flex cursor-pointer"
       >
         <input
           type="radio"
-          name={@name || @id}
+          name={radio_name}
           value={i}
-          checked={i == @grade}
+          checked={checked}
           disabled={@disabled}
           aria-label={"#{i}"}
           class="peer pointer-events-none absolute m-0 size-px opacity-0"
           phx-click={@event || @js}
           phx-target={@target_attr}
-          phx-value-id={@id}
+          phx-value-id={sid}
           phx-value-value={i}
         />
         <svg
-          data-state={if i <= @grade, do: "on", else: "off"}
+          data-state={state}
           data-part="rating-icon"
           class={[
             "flex-none",

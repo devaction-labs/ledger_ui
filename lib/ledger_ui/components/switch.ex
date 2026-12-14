@@ -191,8 +191,8 @@ defmodule LedgerUI.Components.Switch do
     ~H"""
     <button
       :for={
-        {input_id, on, classes, track_cls, label_toggle} <- [
-          {@input_id, @on?, @classes, @track_cls, @label_toggle}
+        {input_id, on, classes, track_cls, label_toggle, invalid} <- [
+          {@input_id, @on?, @classes, @track_cls, @label_toggle, @errors != []}
         ]
       }
       type="button"
@@ -200,6 +200,7 @@ defmodule LedgerUI.Components.Switch do
       data-part="switch"
       role="switch"
       aria-checked={to_string(on)}
+      aria-invalid={invalid && "true"}
       class={classes}
       disabled={@disabled}
       phx-click={label_toggle || nil}
@@ -230,8 +231,8 @@ defmodule LedgerUI.Components.Switch do
     ~H"""
     <label
       :for={
-        {input_id, name, on, classes, track_cls} <- [
-          {@input_id, @name, @on?, @classes, @track_cls}
+        {input_id, name, on, classes, track_cls, invalid} <- [
+          {@input_id, @name, @on?, @classes, @track_cls, @errors != []}
         ]
       }
       data-part="switch"
@@ -253,6 +254,7 @@ defmodule LedgerUI.Components.Switch do
         checked={on}
         disabled={@disabled}
         class={@vh}
+        aria-invalid={invalid && "true"}
         data-part="switch-input"
         {@rest}
       />

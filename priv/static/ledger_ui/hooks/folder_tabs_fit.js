@@ -29,7 +29,7 @@ export default {
     const tabs = Array.from(list.querySelectorAll(':scope > [data-part="folder-tab"]'))
     const n = tabs.length
     if (n === 0) return
-    const [min, full, ov] = (bar.dataset.luFit || "140 220 38").split(" ").map(Number)
+    const [min, full, ov] = (bar.dataset.luFit || "160 220 38").split(" ").map(Number)
     const more = bar.querySelector("[data-fit-more]")
     // the width a tab can have when k of them share `room` (the right edge of a tab sits over the next one)
     const wFor = (k, room) => (room + (k - 1) * ov) / k

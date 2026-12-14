@@ -22,7 +22,7 @@ if (JSDOM) {
   Hook = (await import(pathToFileURL(join(here, "../../priv/static/ledger_ui/hooks/folder_tabs_fit.js")))).default
 }
 
-// sm: min 140, full 220, overlap 38. jsdom has no layout: the bar gets a fake clientWidth.
+// sm test fixture: min 140 (the component now uses 160; the logic is the same), full 220, overlap 38. jsdom has no layout: the bar gets a fake clientWidth.
 function mount({width, count = 6, active = 0} = {}) {
   const names = Array.from({length: count}, (_, i) => `t${i}`)
   const tabs = names.map((n, i) => `<button role="tab" id="p-tab-${n}" data-part="folder-tab" ${i === active ? 'data-state="on"' : ""}>${n}</button>`).join("")

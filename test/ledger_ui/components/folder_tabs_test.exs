@@ -493,7 +493,7 @@ defmodule LedgerUI.Components.FolderTabsTest do
       refute bar =~ "hidden"
       assert html =~ ~s(id="p-bar")
       assert html =~ ~s(phx-hook="LedgerUI.FolderTabsFit")
-      assert html =~ ~s(data-lu-fit="140 220 38")
+      assert html =~ ~s(data-lu-fit="160 220 38")
       assert bar =~ "overflow-x-clip"
       assert bar =~ "min-w-0"
       assert tag(html, "folder-tabs") =~ "min-w-0"
@@ -510,9 +510,25 @@ defmodule LedgerUI.Components.FolderTabsTest do
       html = render_page(%{max: :auto, size: "md"})
       [first | _] = tabs_of(html) |> Enum.map(&hd/1)
       assert first =~ "w-[var(--ft-w,270px)]"
-      assert html =~ ~s(preserveAspectRatio="none")
       assert html =~ "max-w-[calc(var(--ft-w,270px)-120px)]"
-      assert html =~ ~s(data-lu-fit="190 270 46")
+      assert html =~ ~s(data-lu-fit="210 270 46")
+    end
+
+    test "the outline is three pieces: fixed ends, only the middle stretches (#185)" do
+      for {size, l, r} <- [{"md", "w-[18px]", "w-[70px]"}, {"sm", "w-[14px]", "w-[70px]"}] do
+        html = render_page(%{max: :auto, size: size})
+        [first | _] = tabs_of(html) |> Enum.map(&hd/1)
+        assert first =~ "w-[var(--ft-w,"
+
+        # per tab: left (fixed), middle (stretches between the ends), right (fixed, anchored right)
+        assert html =~ "left-0 #{l}"
+        assert html =~ "right-0 #{r}"
+        assert html =~ "w-[calc(100%-"
+        assert length(Regex.scan(~r/preserveAspectRatio="none"/, html)) == 15
+
+        # the clip sits on the wrapper of the pieces, so it is relative to the left edge of the tab
+        assert html =~ ~r/<span class="pointer-events-none absolute inset-0 \[clip-path:path\(/
+      end
     end
 
     test "the active tab keeps data-state and the content" do

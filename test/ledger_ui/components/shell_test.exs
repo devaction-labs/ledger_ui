@@ -608,4 +608,45 @@ defmodule LedgerUI.Components.ShellTest do
     assert html =~ "[--lu-sidebar-w:var(--lu-sidebar-open-w,248px)]"
     refute html =~ "256px)_+_16px"
   end
+
+  describe ":banner slot" do
+    test "is rendered above the topbar inside the page column" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell id="s">
+  <:sidebar>m</:sidebar><:banner>BANNER</:banner><:topbar>TOP</:topbar>x
+</.shell>|)
+
+      {b, t} = {:binary.match(html, "BANNER"), :binary.match(html, "TOP")}
+      assert elem(b, 0) < elem(t, 0)
+      assert html =~ ~r/<main[^>]*>\s*BANNER/
+    end
+
+    test "works in the aurora layout" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell layout="aurora">
+  <:rail>r</:rail><:banner>BANNER</:banner><:topbar>TOP</:topbar>x
+</.shell>|)
+
+      assert html =~ ~r/data-part="shell-column"[^>]*>\s*BANNER\s*TOP/
+    end
+
+    test "works in shell_main" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell_main id="p"><:banner>BANNER</:banner>x</.shell_main>|)
+
+      assert html =~ ~r/data-part="shell-column"[^>]*>\s*BANNER/
+    end
+
+    test "without the slot nothing changes" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.shell id="s"><:sidebar>m</:sidebar>x</.shell>|)
+      refute html =~ "impersonation"
+    end
+  end
 end

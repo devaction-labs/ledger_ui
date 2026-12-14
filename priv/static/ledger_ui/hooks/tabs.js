@@ -176,7 +176,7 @@ export default {
     const vertical = this.list.getAttribute("aria-orientation") === "vertical"
     const prev = vertical ? "ArrowUp" : "ArrowLeft"
     const next = vertical ? "ArrowDown" : "ArrowRight"
-    const tabs = this.tabs().filter((t) => !t.disabled)
+    const tabs = this.tabs().filter((t) => !t.disabled && !t.hidden)
     const i = tabs.indexOf(document.activeElement)
     let target = null
     if (e.key === next) target = tabs[(i + 1) % tabs.length]

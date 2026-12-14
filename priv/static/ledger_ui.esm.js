@@ -36,6 +36,7 @@ import HookFilterMenu from "./ledger_ui/hooks/filter_menu.js"
 import HookFloat from "./ledger_ui/hooks/float.js"
 import HookFlow from "./ledger_ui/hooks/flow.js"
 import HookFocusOnPatch from "./ledger_ui/hooks/focus_on_patch.js"
+import HookFolderTabsFit from "./ledger_ui/hooks/folder_tabs_fit.js"
 import HookHotkey from "./ledger_ui/hooks/hotkey.js"
 import HookImageInput from "./ledger_ui/hooks/image_input.js"
 import HookIndeterminate from "./ledger_ui/hooks/indeterminate.js"
@@ -113,6 +114,7 @@ export const Hooks = {
   "LedgerUI.Float": HookFloat,
   "LedgerUI.Flow": HookFlow,
   "LedgerUI.FocusOnPatch": HookFocusOnPatch,
+  "LedgerUI.FolderTabsFit": HookFolderTabsFit,
   "LedgerUI.Hotkey": HookHotkey,
   "LedgerUI.ImageInput": HookImageInput,
   "LedgerUI.Indeterminate": HookIndeterminate,

@@ -4,6 +4,15 @@
 
 Desempenho dos diffs de formulário (#96) e da central de notificações (#99): o erro de um campo passa a ser pintado pelo `aria-invalid` do próprio elemento, e o que não mudou deixa de ser reenviado a cada tecla.
 
+### Paridade com o canvas (2ª rodada, #76)
+
+- **Sombras `none` do tema viram `0 0 #0000`.** No escuro, `--lu-shadow-xs` era `none`: `shadow-xs ring-1` compõe `ring, none`, a lista inteira fica inválida e o anel some. O item ativo do menu (`sidebar_nav_link`, `rail`, `navbar_links`), o segmento ativo do `view_switcher` e todo `shadow-xs` com anel ganham o anel `line` no escuro. `--lu-shadow-btn` também passa a `0 0 #0000` nos dois temas (o aspecto sozinho é o mesmo). `python scripts/tw/tw_theme.py` regera `ledger_ui.css`.
+- **`button` `canvas appearance="accent"` agora é o amarelo `highlight`** (o canvas desenha `.lu-btn.accent` com `--highlight`: `G02` e `G15`); antes era a menta. Quem quer a menta usa o botão sem `canvas` com `color="primary"`.
+- **Raios do canvas:** `radio_group`/`checkbox_group` `tile` 12px (era 16), `chip` 8px (era 12); `otp_input` `sm` 8px e `lg` 12px (era 12 e 14); `image_input` `wide` 14px (era 16); `pill_select` 10px (era 8, o `.lu-chip` fora do pillbox).
+- **`view_switcher`:** trilha `bg-tray`, segmentos de 9px e contador em círculo de 20px `bg-line-strong`, como o `segmented`.
+- **`tabs` `variant="classic"`:** contador com `px-1.5` e raio 10px (`.lu-tab .lu-badge`).
+- **Ícone `maximize`:** passa a ser o `full-screen` do Hugeicons (cantos), no lugar do gesto de mão (`maximize-01`); usado no ajuste do `flow`.
+
 ### Mudança de HTML
 
 - **O visual do erro vem de variantes `aria-invalid`, não de uma troca de classes.** O `input` (e o `password_input`, que o usa), o `textarea`, o `phone_input` e o `select` nativo pintam a caixa por `has-aria-invalid:` (o controle de dentro já levava `aria-invalid="true"`); o `select` com lista (caixa com `role="combobox"`) por `aria-invalid:`; o `otp_input` por `group-aria-invalid/otp:` (a linha ganha `group/otp`). A lista de classes da caixa não lê mais os erros: ficam sempre as variantes estáticas (`has-aria-invalid:border-neg`, `has-aria-invalid:focus-within:border-neg`, `has-aria-invalid:not-focus-within:hover:border-neg` e o halo `has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]`; a variante `plain` só tem a borda) e `border-neg` / `text-neg` deixam de entrar por `state`. O visual com erro é o mesmo; a classe com erro vem depois no CSS e com especificidade igual ou maior que a do hover e do foco. `state="error"` no `input`, `textarea` e `otp_input` continua pintando, porque o controle também leva `aria-invalid`. Sem erro, só mudam as classes (as variantes são estáticas). `FieldBox.classes/6` ganhou a opção `invalid: :self | :within`; `tags_input`, `autocomplete` e os pickers seguem com a classe por `state`. Conferir no navegador: borda e halo vermelhos com foco e com hover.

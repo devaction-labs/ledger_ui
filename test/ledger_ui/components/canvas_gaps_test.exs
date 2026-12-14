@@ -373,7 +373,7 @@ defmodule LedgerUI.Components.CanvasGapsTest do
     test "lg is still 54x62" do
       assigns = %{}
       html = r(~H|<.otp_input name="c" size="lg" />|)
-      assert html =~ "h-[62px] w-[54px] rounded-[14px] text-[26px]"
+      assert html =~ "h-[62px] w-[54px] rounded-[12px] text-[26px]"
     end
   end
 

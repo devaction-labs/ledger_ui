@@ -197,7 +197,7 @@ defmodule LedgerUI.Components.Button do
     values: ~w(default primary accent soft ghost link danger-soft topbar go),
     doc:
       "Look of the `canvas` button: `default` (panel with a border), `primary` (the inverse, black button), " <>
-        "`accent`, `soft`, `ghost` (no box), `link` (accent text, no box, underlined on hover), `danger-soft`, `topbar` (the 40x40 top bar button) or `go` " <>
+        "`accent` (the Aurora yellow, `highlight`: one per screen), `soft`, `ghost` (no box), `link` (accent text, no box, underlined on hover), `danger-soft`, `topbar` (the 40x40 top bar button) or `go` " <>
         "(the 30px round accent arrow). `topbar` and `go` have a fixed size: `size` is ignored."
 
   attr :part, :string,
@@ -388,7 +388,7 @@ defmodule LedgerUI.Components.Button do
     "primary" =>
       "border-inverse bg-inverse text-on-inverse shadow-none hover:bg-[color-mix(in_oklab,var(--lu-inverse)_86%,var(--lu-bg-page))]",
     "accent" =>
-      "border-accent-600 bg-accent-600 text-accent-foreground shadow-none hover:border-accent-700 hover:bg-accent-700",
+      "border-highlight bg-highlight text-highlight-ink shadow-none hover:brightness-108",
     "soft" => "border-transparent bg-sunken shadow-none text-ink hover:bg-selected",
     "ghost" =>
       "border-transparent bg-transparent shadow-none text-ink-2 hover:bg-hover hover:text-ink",

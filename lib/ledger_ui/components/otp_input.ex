@@ -31,9 +31,9 @@ defmodule LedgerUI.Components.OtpInput do
 
   # width, height, text size and radius of a box
   @sizes %{
-    "sm" => "h-11 w-[38px] rounded-md text-lg",
+    "sm" => "h-11 w-[38px] rounded-sm text-lg",
     "md" => "h-[54px] w-[46px] rounded-md text-[22px]",
-    "lg" => "h-[62px] w-[54px] rounded-[14px] text-[26px]",
+    "lg" => "h-[62px] w-[54px] rounded-[12px] text-[26px]",
     "fill" => "h-14 min-w-0 flex-1 rounded-[12px] font-display text-2xl"
   }
 

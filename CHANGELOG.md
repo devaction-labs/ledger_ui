@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+Desempenho dos diffs de formulário (#96) e da central de notificações (#99): o erro de um campo passa a ser pintado pelo `aria-invalid` do próprio elemento, e o que não mudou deixa de ser reenviado a cada tecla.
+
+### Mudança de HTML
+
+- **O visual do erro vem de variantes `aria-invalid`, não de uma troca de classes.** O `input` (e o `password_input`, que o usa), o `textarea`, o `phone_input` e o `select` nativo pintam a caixa por `has-aria-invalid:` (o controle de dentro já levava `aria-invalid="true"`); o `select` com lista (caixa com `role="combobox"`) por `aria-invalid:`; o `otp_input` por `group-aria-invalid/otp:` (a linha ganha `group/otp`). A lista de classes da caixa não lê mais os erros: ficam sempre as variantes estáticas (`has-aria-invalid:border-neg`, `has-aria-invalid:focus-within:border-neg`, `has-aria-invalid:not-focus-within:hover:border-neg` e o halo `has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]`; a variante `plain` só tem a borda) e `border-neg` / `text-neg` deixam de entrar por `state`. O visual com erro é o mesmo; a classe com erro vem depois no CSS e com especificidade igual ou maior que a do hover e do foco. `state="error"` no `input`, `textarea` e `otp_input` continua pintando, porque o controle também leva `aria-invalid`. Sem erro, só mudam as classes (as variantes são estáticas). `FieldBox.classes/6` ganhou a opção `invalid: :self | :within`; `tags_input`, `autocomplete` e os pickers seguem com a classe por `state`. Conferir no navegador: borda e halo vermelhos com foco e com hover.
+- **`checkbox` e `switch`: `aria-invalid="true"` no controle quando há `errors`** (antes nada era marcado). Sem erros, o HTML é igual.
+
+### Desempenho (servidor)
+
+- **`rating`:** por tecla (nota nova) 640 → 255 B. Cada estrela é uma tupla `{indice, nome, id, marcada, estado}` no `:for`, comparada por valor: as estrelas que não mudaram não mandam `name`, `phx-value-id` nem `data-state`. Meta de 600 B cumprida.
+- **`select`:** por tecla (valor novo) 1 452 → 904 B. A classe da caixa (318 B) não depende mais dos erros e os ids (`aria-controls`, `id` do painel e da lista) passam por um `:for` de uma entrada. Erro que aparece: 1 344 → 915 B.
+- **`datetime_picker`:** por tecla 2 289 → 504 B. O `aria-checked` dos 48 horários vem de uma tupla `{texto, escolhido?}`: só os dois que mudam são reenviados. Erro que aparece: 3 059 → 1 083 B.
+- **Erro que aparece (formulário com rótulo):** `input` 873 → 682 B, `otp_input` 2 860 → 668 B, `textarea` 878 → 687 B, `phone_input` 860 → 669 B, `password_input` 1 446 → 1 255 B. Volta (erro que some): `input` 420 → 110 B, `otp_input` 2 492 → 96 B, `select` 837 → 289 B.
+- **Piso, sem mudar o HTML:** `checkbox` (3 087 B) e `switch` (2 516 B) com erro novo, porque o `Form.field` passa de "nu" (só o controle) para o bloco com a mensagem, e o controle volta inteiro; `tags_input` 1 212 B ao acrescentar uma tag (a tag nova leva a classe de 349 B, o botão de remover e os templates do ícone); `password_input` por tecla 678 B (o `{@rest}` do `input/1` de dentro desliga o rastreio).
+- **`notification_center` (#99), canvas, inserir no topo com lista (20 itens): 1 161 B, meta de 900 B não cumprida.** São ~600 B de estáticos da linha nova (uma entrada com chave nova leva os templates; mover a classe do valor para o template pesa o mesmo) e ~170 B com a nova posição de cada uma das 20 linhas que ficam. O HTML da linha é o do canvas. Com `items={@streams...}` o mesmo patch custa 874 B.
+
+`folder_tabs/1` acompanha a largura do contêiner.
+
+- **`folder_tabs/1`: `max={:auto}`** (#178). As abas encolhem juntas até uma largura mínima (`sm`: 140px, `md`: 190px; o contorno estica e o rótulo ganha reticências) e, se ainda não cabem, as últimas vão para o menu `+N`, mantendo a regra da aba ativa sempre visível (ela ocupa o lugar da última visível). O servidor renderiza todas as abas e uma entrada (oculta) do menu por aba; o hook novo `LedgerUI.FolderTabsFit` (ResizeObserver na barra, uma execução por frame, sem animação) mede e alterna `hidden`, então acompanha o contêiner também quando ele muda (uma sidebar abrindo). A lista de abas recorta o que não cabe (`overflow-x-clip`) e a raiz ganha `min-w-0`: a faixa não gera rolagem horizontal no pai, nem antes do hook rodar. Opt-in: sem `:auto` (`max` nulo ou inteiro) o HTML é o mesmo de antes. O hook está nas entradas `ledger_ui`, `core` e `lazy-hooks` (eager). `LedgerUI.Tabs` passou a ignorar abas com `hidden` nas setas e em Home/End.
+
 Fechamento do #164: o shell cobre o que faltava para o app apagar o próprio chrome.
 
 - **`shell/1` e `shell_main/1`: slot `:banner`**, uma faixa acima do `:topbar`, na coluna da página (todos os layouts). Sem o slot o HTML é o mesmo de antes.

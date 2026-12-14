@@ -15,6 +15,7 @@ import HookCountUp from "./ledger_ui/hooks/count_up.js"
 import HookDropdown from "./ledger_ui/hooks/dropdown.js"
 import HookEnter from "./ledger_ui/hooks/enter.js"
 import HookFocusOnPatch from "./ledger_ui/hooks/focus_on_patch.js"
+import HookFolderTabsFit from "./ledger_ui/hooks/folder_tabs_fit.js"
 import HookHotkey from "./ledger_ui/hooks/hotkey.js"
 import HookIndeterminate from "./ledger_ui/hooks/indeterminate.js"
 import HookMonochromeToggle from "./ledger_ui/hooks/monochrome_toggle.js"
@@ -65,6 +66,7 @@ export const Hooks = {
   "LedgerUI.Float": lazyHook(() => import("./ledger_ui/hooks/float.js")),
   "LedgerUI.Flow": lazyHook(() => import("./ledger_ui/hooks/flow.js")),
   "LedgerUI.FocusOnPatch": HookFocusOnPatch,
+  "LedgerUI.FolderTabsFit": HookFolderTabsFit,
   "LedgerUI.Hotkey": HookHotkey,
   "LedgerUI.ImageInput": lazyHook(() => import("./ledger_ui/hooks/image_input.js")),
   "LedgerUI.Indeterminate": HookIndeterminate,

@@ -56,7 +56,6 @@ defmodule LedgerUI.Components.Textarea do
 
     border =
       cond do
-        state == "error" -> "border-neg"
         state == "success" -> "border-pos"
         variant == "outlined" -> "border-line-strong"
         true -> "border-transparent"
@@ -67,14 +66,18 @@ defmodule LedgerUI.Components.Textarea do
         variant == "plain" ->
           "focus-within:shadow-none"
 
-        state == "error" ->
-          "focus-within:border-neg focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
-
         true ->
           "focus-within:border-focus-ring focus-within:shadow-focus-field"
       end
 
-    [@frame, bg, border, focus]
+    # The error look is the `aria-invalid="true"` of the `<textarea>` inside, not a state of this class list.
+    invalid =
+      if variant == "plain",
+        do: "has-aria-invalid:border-neg",
+        else:
+          "has-aria-invalid:border-neg has-aria-invalid:focus-within:border-neg has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+
+    [@frame, bg, border, focus, invalid]
   end
 
   @token ~r/\{\{[^{}]*\}\}/
@@ -140,7 +143,6 @@ defmodule LedgerUI.Components.Textarea do
   def textarea(assigns) do
     changed0 = assigns.__changed__
     assigns = Form.lu_assign_field(assigns)
-    errors = assigns.errors
     rest = assigns.rest
     loop? = assigns.loop and assigns.counter
     hook? = (assigns.counter and not loop?) or assigns.autogrow or assigns.tokens
@@ -153,10 +155,9 @@ defmodule LedgerUI.Components.Textarea do
     rest = if assigns.counter, do: Map.delete(rest, :maxlength), else: rest
     count = String.length(text)
 
-    state = if errors != [], do: "error", else: assigns.state
     text_class = @text[assigns.size || "md"]
 
-    frame_class = [frame_class(assigns.variant, state), assigns.frame_class]
+    frame_class = [frame_class(assigns.variant, assigns.state), assigns.frame_class]
 
     ta_class = [
       "m-0 block w-full flex-1 border-0 bg-transparent leading-[21px] outline-0 placeholder:text-muted disabled:cursor-not-allowed disabled:text-muted",
@@ -224,7 +225,7 @@ defmodule LedgerUI.Components.Textarea do
         [
           tid: [:id, :name],
           text: [:value],
-          frame_class: [:variant, :errors, :state],
+          frame_class: [:variant, :state],
           ta_class: [:size, :tokens, :autogrow, :resizable],
           ta_attrs: [:rest, :counter],
           hook: [:counter, :loop, :autogrow, :tokens],

@@ -39,22 +39,25 @@ defmodule LedgerUI.Components.OtpInput do
 
   @box "relative grid place-items-center border font-semibold not-italic tabular-nums data-on:shadow-focus-field data-on:after:absolute data-on:after:h-6 data-on:after:w-[1.5px] data-on:after:animate-[lu-caret_1s_steps(1)_infinite] data-on:after:bg-ink data-on:after:content-['']"
 
+  # The error look is not a state of the class list: the group carries `aria-invalid="true"` (and `group/otp`)
+  # and the cells paint from it, so the cells' class does not change when errors come or go. `state` is
+  # "success" or anything else.
   defp box_class(size, state, disabled) do
     [
       @box,
       @sizes[size || "md"],
       case state do
         "success" -> "border-pos"
-        "error" -> "border-neg"
         _ -> ["border-line-strong", !disabled && "data-on:border-focus-ring"]
       end,
       if(disabled, do: "bg-sunken", else: "bg-panel"),
       cond do
         disabled -> "text-muted"
         state == "success" -> "text-pos"
-        state == "error" -> "text-neg"
         true -> "text-ink"
-      end
+      end,
+      "group-aria-invalid/otp:border-neg group-aria-invalid/otp:data-on:border-neg",
+      !disabled && "group-aria-invalid/otp:text-neg"
     ]
   end
 
@@ -148,7 +151,7 @@ defmodule LedgerUI.Components.OtpInput do
       |> assign(:label_id, assigns.label && id <> "-label")
       |> assign(:group_label, if(assigns.label, do: nil, else: assigns.aria_label))
       |> assign(:row_class, [
-        "flex items-center gap-2",
+        "group/otp flex items-center gap-2",
         assigns.size == "fill" && "w-full",
         assigns.class
       ])
@@ -156,7 +159,7 @@ defmodule LedgerUI.Components.OtpInput do
         :box_class,
         box_class(
           assigns.size,
-          if(errors != [], do: "error", else: assigns.state),
+          assigns.state,
           assigns.disabled
         )
       )
@@ -175,7 +178,7 @@ defmodule LedgerUI.Components.OtpInput do
         label_id: [:label, :id, :name, :field],
         group_label: [:label, :aria_label],
         row_class: [:size, :class],
-        box_class: [:size, :errors, :state, :disabled],
+        box_class: [:size, :state, :disabled],
         invalid: [:errors, :state],
         on_event: [:on_complete],
         on_js: [:on_complete],

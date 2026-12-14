@@ -48,10 +48,18 @@ defmodule LedgerUI.Components.FieldBox do
 
   Options: `:display` (`"flex"` or `"inline-flex"`), `:gap` (a `gap-*` class), `:free_height` (a box that grows with
   its content: a minimum height and a vertical padding instead of a fixed height).
+
+  `:invalid` (`:self` or `:within`): the error look is not picked by `state` but by the `aria-invalid="true"` of
+  the element (`:self`: the box carries it) or of one inside it (`:within`), through static `aria-invalid:` /
+  `has-aria-invalid:` variants. The class list then no longer depends on the errors, so it is not sent again when
+  they come or go; `state == "error"` is ignored (the attribute is what paints). The variants come after the
+  hover and focus utilities in the CSS and are at least as specific, so the error look wins in every state.
   """
   def classes(variant, size, shape, state, disabled, opts \\ []) do
     {h, px, r} = @sizes[size || "md"]
     free? = Keyword.get(opts, :free_height, false)
+    invalid = Keyword.get(opts, :invalid)
+    state = if invalid && state == "error", do: nil, else: state
 
     [
       Keyword.get(opts, :display, "flex"),
@@ -67,9 +75,41 @@ defmodule LedgerUI.Components.FieldBox do
       end,
       colors(variant, state, disabled),
       focus(variant, state),
-      disabled && "cursor-not-allowed"
+      disabled && "cursor-not-allowed",
+      invalid && invalid_classes(invalid, variant, state)
     ]
   end
+
+  @doc false
+  # The error look as variants of `aria-invalid` (`:self`) or of an `aria-invalid` inside (`:within`):
+  # border, the red halo on focus (not on the `plain` variant, which has no ring) and, for the outlined
+  # box with no state, the border that the hover and the focus would paint. Written out in full (not built from
+  # pieces) so that the Tailwind scan sees every class.
+  def invalid_classes(:self, variant, state), do: invalid(:self, variant, state)
+  def invalid_classes(:within, variant, state), do: invalid(:within, variant, state)
+
+  defp invalid(:self, "plain", _), do: "aria-invalid:border-neg"
+
+  defp invalid(:self, "outlined", nil),
+    do: [
+      "aria-invalid:border-neg aria-invalid:focus-within:border-neg aria-invalid:not-focus-within:hover:border-neg",
+      "aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+    ]
+
+  defp invalid(:self, _, _),
+    do: "aria-invalid:border-neg aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+
+  defp invalid(:within, "plain", _), do: "has-aria-invalid:border-neg"
+
+  defp invalid(:within, "outlined", nil),
+    do: [
+      "has-aria-invalid:border-neg has-aria-invalid:focus-within:border-neg has-aria-invalid:not-focus-within:hover:border-neg",
+      "has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+    ]
+
+  defp invalid(:within, _, _),
+    do:
+      "has-aria-invalid:border-neg has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
 
   @doc """
   The chip drawn inside a field, concentric to it: `rounded-sm` (8px) in a `rounded` field

@@ -731,7 +731,6 @@ defmodule LedgerUI.Components.Select do
     assigns = Options.resolve(assigns, "select")
     options = Options.normalize(assigns.options)
     selected = Options.values(assigns.value)
-    state = if assigns.errors != [], do: "error"
 
     assigns =
       assigns
@@ -745,9 +744,10 @@ defmodule LedgerUI.Components.Select do
             if(assigns.variant == "filled", do: "filled", else: "outlined"),
             assigns.size,
             assigns.shape,
-            state,
+            nil,
             assigns.disabled,
-            display: if(assigns.inline, do: "inline-flex", else: "flex")
+            display: if(assigns.inline, do: "inline-flex", else: "flex"),
+            invalid: :within
           ),
           assigns.class
         ]
@@ -771,7 +771,7 @@ defmodule LedgerUI.Components.Select do
         opts: [:options],
         selected: [:value],
         rows: [:opts, :selected, :id],
-        box_class: [:variant, :size, :shape, :errors, :disabled, :inline, :class],
+        box_class: [:variant, :size, :shape, :disabled, :inline, :class],
         select_name: [:name, :multiple],
         select_class: [:disabled]
       )
@@ -902,7 +902,6 @@ defmodule LedgerUI.Components.Select do
       (multiple? || pillbox?) && Map.get(assigns, :overflow, "count") in ["count", "one"]
 
     chips? = multiple? || pillbox?
-    state = if assigns.errors != [], do: "error"
 
     assigns =
       assigns
@@ -939,8 +938,9 @@ defmodule LedgerUI.Components.Select do
               if(assigns.variant == "filled", do: "filled", else: "outlined"),
               assigns.size,
               assigns.shape,
-              state,
-              assigns.disabled
+              nil,
+              assigns.disabled,
+              invalid: :self
             ),
             !assigns.disabled && "cursor-pointer",
             !Map.get(assigns, :truncate, true) && @wrap_sizes[assigns.size]
@@ -991,7 +991,6 @@ defmodule LedgerUI.Components.Select do
             :shape,
             :one_line?,
             :variant,
-            :errors,
             :disabled
           ] ++ own.(:truncate),
         pop_style: [:panel_min_width],
@@ -1009,15 +1008,16 @@ defmodule LedgerUI.Components.Select do
 
     ~H"""
     <Options.shell
+      :for={{id, pop_id, list_id} <- [{@id, @pop_id, @list_id}]}
       tag="div"
       label={@label}
       help={@help}
       errors={@errors}
-      for={@id}
+      for={id}
       bare={true}
     >
       <div
-        id={@id}
+        id={id}
         data-part="select"
         class={["w-[260px]", @class]}
         phx-hook="LedgerUI.Select"
@@ -1055,8 +1055,8 @@ defmodule LedgerUI.Components.Select do
           role="combobox"
           aria-haspopup="listbox"
           aria-expanded={to_string(@open)}
-          aria-controls={@pop_id}
-          aria-labelledby={@label && @id <> "-label"}
+          aria-controls={pop_id}
+          aria-labelledby={@label && id <> "-label"}
           aria-invalid={@errors != [] && "true"}
           data-part="select-control"
           data-one={@one_line? && @chips?}
@@ -1127,7 +1127,7 @@ defmodule LedgerUI.Components.Select do
             role="combobox"
             aria-haspopup="listbox"
             aria-autocomplete="list"
-            aria-controls={@list_id}
+            aria-controls={list_id}
             aria-expanded={to_string(@open)}
           />
           <button
@@ -1155,7 +1155,7 @@ defmodule LedgerUI.Components.Select do
           />
         </span>
         <div
-          id={@pop_id}
+          id={pop_id}
           data-part="select-panel"
           class={[Options.panel_class(), "mt-1.5", @option_class, @panel_class]}
           {Options.style_attrs(@pop_style)}
@@ -1182,15 +1182,15 @@ defmodule LedgerUI.Components.Select do
               role="combobox"
               aria-haspopup="listbox"
               aria-autocomplete="list"
-              aria-controls={@list_id}
+              aria-controls={list_id}
               aria-expanded={to_string(@open)}
             />
           </div>
           <div
-            id={@list_id}
+            id={list_id}
             role="listbox"
             aria-multiselectable={@multiple && "true"}
-            aria-owns={@create && @pop_id <> "-create"}
+            aria-owns={@create && pop_id <> "-create"}
             data-lu-list
             phx-no-format
           >
@@ -1237,7 +1237,7 @@ defmodule LedgerUI.Components.Select do
             :if={@create}
             type="button"
             role="option"
-            id={@pop_id <> "-create"}
+            id={pop_id <> "-create"}
             data-part="listbox-option"
             data-lu-create-row
             hidden

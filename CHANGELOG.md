@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Fechamento do #164: o shell cobre o que faltava para o app apagar o próprio chrome.
+
+- **`shell/1` e `shell_main/1`: slot `:banner`**, uma faixa acima do `:topbar`, na coluna da página (todos os layouts). Sem o slot o HTML é o mesmo de antes.
+- **`impersonation_banner/1`** (`LedgerUI.Components.Navbar`): a faixa de aviso do admin vendo o app como outro usuário (`name`, `label`, `exit_label`, saída por `href` + `method` ou por `on_exit`; textos em en e pt_BR). Vai no slot `:banner`.
+- **`ai_insights_button/1`** (`LedgerUI.Components.Ai`): a pílula de sugestões da IA para a top bar (sparkles, rótulo e contagem opcional; `on_click`, `target`). Vai no `:end` do `navbar/1` ou no `:tabs_end` da aurora.
+- Já entregues na 0.29.0 e conferidos contra a prancha: `aside_mode="push"` com `aside_width` (`--lu-aside-w`, 440px por padrão, ou o que o app passar, sobreposto abaixo de `lg`), `float_shadow` `xs` e raio 24 no `full float`, a dica `⌘K` do `navbar_search` (`kbd`) e o ponto/contador do `navbar_bell`.
+
 ## 0.29.1 — 2026-12-12
 
 O item ativo do rail rola para a vista quando a navegação tem mais itens do que cabem.

@@ -396,6 +396,66 @@ defmodule LedgerUI.Components.Ai do
     """
   end
 
+  # -- ai_insights_button -------------------------------------------------------
+
+  attr :count, :integer,
+    default: nil,
+    doc: "Number of new suggestions; `nil` or `0` leaves the badge out."
+
+  attr :label, :string, default: nil, doc: "The text of the pill (default \"Assistant\")."
+
+  attr :on_click, :any,
+    default: nil,
+    doc: "Event name or `JS` command (open the assistant, for instance)."
+
+  attr :target, :any, default: nil, doc: "The `phx-target` of an `on_click` event."
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  @doc """
+  The pill of the AI suggestions for the top bar: the sparkles, the label and, with `count`, the
+  number of new suggestions. Put it in the `:end` slot of `navbar/1` (or in `:tabs_end` of the aurora
+  `shell/1`), before the `navbar_cluster/1`.
+
+      <.ai_insights_button count={3} on_click={JS.toggle(to: "#assistant")} />
+  """
+  attr :locale, :string,
+    default: nil,
+    doc:
+      "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
+
+  def ai_insights_button(assigns) do
+    assigns = I18n.texts(assigns, label: {:pt, "ai.assistant"})
+
+    ~H"""
+    <button
+      type="button"
+      data-part="ai-insights-button"
+      class={
+        cx([
+          "inline-flex h-9 flex-none items-center gap-2 rounded-full border border-line bg-panel pr-1.5 pl-3 text-[13px] font-semibold text-ink",
+          "transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500",
+          !(is_integer(@count) and @count > 0) && "pr-3",
+          @class
+        ])
+      }
+      phx-click={@on_click}
+      phx-target={@target}
+      {@rest}
+    >
+      <.icon name="huge-sparkles" size="sm" />
+      <span>{@label}</span>
+      <span
+        :if={is_integer(@count) and @count > 0}
+        data-part="ai-insights-button-count"
+        class="grid h-6 min-w-6 place-items-center rounded-full bg-accent-500 px-1.5 text-[12px] leading-none font-semibold text-white"
+      >
+        {@count}
+      </span>
+    </button>
+    """
+  end
+
   defp promo_subtitle(%{subtitle: sub}) when is_binary(sub), do: sub
 
   defp promo_subtitle(%{count: count, locale: locale}) when is_integer(count),

@@ -173,6 +173,8 @@ defmodule LedgerUI.I18n.En do
     "navbar.fullscreen" => "Fullscreen",
     "navbar.language" => "Language",
     "navbar.account" => "Account menu",
+    "navbar.impersonating" => "Viewing as %{name}",
+    "navbar.impersonation_exit" => "Back to my account",
     "otp.code" => "One-time code",
     "otp.digit" => "Digit",
     "pagination.page_size" => "%{size} / page",

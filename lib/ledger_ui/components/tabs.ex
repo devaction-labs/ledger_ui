@@ -242,7 +242,7 @@ defmodule LedgerUI.Components.Tabs do
     assigns =
       settle(assigns, changed0,
         list_classes: [:orientation, :variant, :loop, :list_class, :class, :divider, :density],
-        count_opts: [:count_style, :count_shape],
+        count_opts: [:count_style, :count_shape, :variant],
         tabs: [
           :tab,
           :panel,

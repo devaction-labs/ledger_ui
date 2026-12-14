@@ -1,7 +1,7 @@
 # Generates lib/ledger_ui/components/table/layout.ex (python3 scripts/gen_table_layout.py): the container-query utilities of `Table`
 # (columns that leave by priority, the two-line card layout), one literal class list per supported
 # width (Tailwind only sees literal class names).
-HIDE = [320, 360, 400, 420, 480, 520, 560, 600, 640, 680, 720, 760, 768, 800, 880, 960, 980, 1024, 1100, 1180, 1280]
+HIDE = [320, 360, 400, 420, 480, 520, 560, 600, 640, 680, 720, 760, 768, 800, 880, 960, 980, 1024, 1100, 1180, 1280, 1360, 1440, 1540, 1600, 1680, 1760, 1920]
 CARD = [420, 480, 520, 560, 640, 720]
 
 def q(w, cls):

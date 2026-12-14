@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **`table/1` (e `card_table/1`): `breakpoints` aceita contêineres largos** (#179). A lista de larguras vai até 1920px: entram 1360, 1440, 1540, 1600, 1680, 1760 e 1920 (antes parava em 1280 e uma largura maior levantava `ArgumentError`). Uma tabela com colunas de prioridade que somam ~1500px pode usar `breakpoints={[1540, ...]}`. Gerado por `scripts/gen_table_layout.py`; o HTML das larguras existentes não muda.
+
 ## 0.30.0 — 2026-12-14
 
 Desempenho dos diffs de formulário (#96) e da central de notificações (#99): o erro de um campo passa a ser pintado pelo `aria-invalid` do próprio elemento, e o que não mudou deixa de ser reenviado a cada tecla.

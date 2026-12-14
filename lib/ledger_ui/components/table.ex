@@ -135,7 +135,7 @@ defmodule LedgerUI.Components.Table do
   A `:col` with `priority` 1, 2 or 3 (up to 4) leaves (header, cells and `:foot` cell together) when
   the table's own box (a container, `@container`) gets narrower than the matching `breakpoints`
   entry (720, 560 and 420px by default). Tailwind only sees literal class names, so the widths are
-  a fixed list (the `hide_widths` list of the internal Table.Layout module); another width raises
+  a fixed list from 320 to 1920px (the `hide_widths` list of the internal Table.Layout module); another width raises
   `ArgumentError`.
 
   ## Column sizing: `grow`, `wrap`, `min`

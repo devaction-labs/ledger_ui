@@ -54,6 +54,24 @@ defmodule LedgerUI.Components.TableTest do
     end
   end
 
+  test "breakpoints accept wide containers (1360 to 1920px)" do
+    assigns = %{rows: [%{n: 1}]}
+
+    html =
+      rendered_to_string(~H|<.table id="w" rows={@rows} breakpoints={[1540, 1280]}>
+  <:col :let={r} label="N" priority={1}>{r.n}</:col>
+  <:col :let={r} label="M" priority={2}>{r.n}</:col>
+</.table>|)
+
+    assert html =~ "@max-[1540px]:hidden"
+    assert html =~ "@max-[1280px]:hidden"
+
+    for w <- [1360, 1440, 1540, 1600, 1680, 1760, 1920] do
+      assert w in LedgerUI.Components.Table.Layout.hide_widths()
+      assert LedgerUI.Components.Table.Layout.hide(w) == "@max-[#{w}px]:hidden"
+    end
+  end
+
   test "empty slot and expandable rows" do
     assigns = %{}
     html = rendered_to_string(~H|<.table id="e" rows={[]}>

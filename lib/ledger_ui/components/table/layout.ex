@@ -25,7 +25,14 @@ defmodule LedgerUI.Components.Table.Layout do
     1024,
     1100,
     1180,
-    1280
+    1280,
+    1360,
+    1440,
+    1540,
+    1600,
+    1680,
+    1760,
+    1920
   ]
   @card_widths [420, 480, 520, 560, 640, 720]
 
@@ -50,7 +57,14 @@ defmodule LedgerUI.Components.Table.Layout do
     1024 => "@max-[1024px]:hidden",
     1100 => "@max-[1100px]:hidden",
     1180 => "@max-[1180px]:hidden",
-    1280 => "@max-[1280px]:hidden"
+    1280 => "@max-[1280px]:hidden",
+    1360 => "@max-[1360px]:hidden",
+    1440 => "@max-[1440px]:hidden",
+    1540 => "@max-[1540px]:hidden",
+    1600 => "@max-[1600px]:hidden",
+    1680 => "@max-[1680px]:hidden",
+    1760 => "@max-[1760px]:hidden",
+    1920 => "@max-[1920px]:hidden"
   }
 
   # a panel item of a column that left: shown only once the column is hidden
@@ -75,7 +89,14 @@ defmodule LedgerUI.Components.Table.Layout do
     1024 => "@max-[1024px]:flex",
     1100 => "@max-[1100px]:flex",
     1180 => "@max-[1180px]:flex",
-    1280 => "@max-[1280px]:flex"
+    1280 => "@max-[1280px]:flex",
+    1360 => "@max-[1360px]:flex",
+    1440 => "@max-[1440px]:flex",
+    1540 => "@max-[1540px]:flex",
+    1600 => "@max-[1600px]:flex",
+    1680 => "@max-[1680px]:flex",
+    1760 => "@max-[1760px]:flex",
+    1920 => "@max-[1920px]:flex"
   }
 
   @block %{
@@ -99,7 +120,14 @@ defmodule LedgerUI.Components.Table.Layout do
     1024 => "@max-[1024px]:block",
     1100 => "@max-[1100px]:block",
     1180 => "@max-[1180px]:block",
-    1280 => "@max-[1280px]:block"
+    1280 => "@max-[1280px]:block",
+    1360 => "@max-[1360px]:block",
+    1440 => "@max-[1440px]:block",
+    1540 => "@max-[1540px]:block",
+    1600 => "@max-[1600px]:block",
+    1680 => "@max-[1680px]:block",
+    1760 => "@max-[1760px]:block",
+    1920 => "@max-[1920px]:block"
   }
 
   @card %{

@@ -22,6 +22,13 @@ Desempenho dos diffs de formulário (#96) e da central de notificações (#99): 
 
 - **`folder_tabs/1`: `max={:auto}`** (#178). As abas encolhem juntas até uma largura mínima (`sm`: 140px, `md`: 190px; o contorno estica e o rótulo ganha reticências) e, se ainda não cabem, as últimas vão para o menu `+N`, mantendo a regra da aba ativa sempre visível (ela ocupa o lugar da última visível). O servidor renderiza todas as abas e uma entrada (oculta) do menu por aba; o hook novo `LedgerUI.FolderTabsFit` (ResizeObserver na barra, uma execução por frame, sem animação) mede e alterna `hidden`, então acompanha o contêiner também quando ele muda (uma sidebar abrindo). A lista de abas recorta o que não cabe (`overflow-x-clip`) e a raiz ganha `min-w-0`: a faixa não gera rolagem horizontal no pai, nem antes do hook rodar. Opt-in: sem `:auto` (`max` nulo ou inteiro) o HTML é o mesmo de antes. O hook está nas entradas `ledger_ui`, `core` e `lazy-hooks` (eager). `LedgerUI.Tabs` passou a ignorar abas com `hidden` nas setas e em Home/End.
 
+Fechamento do #164: o shell cobre o que faltava para o app apagar o próprio chrome.
+
+- **`shell/1` e `shell_main/1`: slot `:banner`**, uma faixa acima do `:topbar`, na coluna da página (todos os layouts). Sem o slot o HTML é o mesmo de antes.
+- **`impersonation_banner/1`** (`LedgerUI.Components.Navbar`): a faixa de aviso do admin vendo o app como outro usuário (`name`, `label`, `exit_label`, saída por `href` + `method` ou por `on_exit`; textos em en e pt_BR). Vai no slot `:banner`.
+- **`ai_insights_button/1`** (`LedgerUI.Components.Ai`): a pílula de sugestões da IA para a top bar (sparkles, rótulo e contagem opcional; `on_click`, `target`). Vai no `:end` do `navbar/1` ou no `:tabs_end` da aurora.
+- Já entregues na 0.29.0 e conferidos contra a prancha: `aside_mode="push"` com `aside_width` (`--lu-aside-w`, 440px por padrão, ou o que o app passar, sobreposto abaixo de `lg`), `float_shadow` `xs` e raio 24 no `full float`, a dica `⌘K` do `navbar_search` (`kbd`) e o ponto/contador do `navbar_bell`.
+
 ## 0.29.1 — 2026-12-12
 
 O item ativo do rail rola para a vista quando a navegação tem mais itens do que cabem.

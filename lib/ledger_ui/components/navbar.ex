@@ -1019,6 +1019,93 @@ defmodule LedgerUI.Components.Navbar do
   defp seg_on, do: @seg_on
   defp seg_off, do: @seg_off
 
+  attr :name, :string, required: true, doc: "Who is being viewed (the user the admin acts as)."
+  attr :label, :string, default: nil, doc: "Replaces the default \"Viewing as <name>\"."
+
+  attr :exit_label, :string,
+    default: nil,
+    doc: "The text of the exit link (default \"Back to my account\")."
+
+  attr :href, :string,
+    default: nil,
+    doc: "Where the exit link goes (with `method` for a `delete`)."
+
+  attr :method, :string, default: nil, values: [nil, "get", "post", "put", "patch", "delete"]
+
+  attr :on_exit, :any,
+    default: nil,
+    doc: "Event name or `JS` command of the exit, instead of `href`."
+
+  attr :target, :any, default: nil, doc: "The `phx-target` of an `on_exit` event."
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  attr :locale, :string,
+    default: nil,
+    doc:
+      "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
+
+  @doc """
+  The warning strip of an admin viewing the app as another user. Put it in the `:banner` slot of
+  `shell/1` (above the top bar) or at the top of any page.
+
+      <.shell id="app">
+        <:banner :if={@impersonating}>
+          <.impersonation_banner name={@viewing_as.name} href={~p"/admin/impersonation"} method="delete" />
+        </:banner>
+        ...
+      </.shell>
+  """
+  def impersonation_banner(assigns) do
+    assigns =
+      I18n.texts(assigns,
+        exit_label: "navbar.impersonation_exit"
+      )
+
+    assigns = assign(assigns, :text, impersonation_text(assigns))
+
+    ~H"""
+    <div
+      data-part="impersonation-banner"
+      role="status"
+      class={
+        cx([
+          "flex flex-none flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-line bg-warn-soft px-4 py-2 text-[13px] leading-5 text-warn",
+          @class
+        ])
+      }
+      {@rest}
+    >
+      <.icon name="alert" size="sm" />
+      <span class="font-medium">{@text}</span>
+      <.link
+        :if={@href}
+        href={@href}
+        method={@method}
+        data-part="impersonation-exit"
+        class="font-semibold underline underline-offset-2"
+      >
+        {@exit_label}
+      </.link>
+      <button
+        :if={!@href and @on_exit}
+        type="button"
+        data-part="impersonation-exit"
+        phx-click={@on_exit}
+        phx-target={@target}
+        class="font-semibold underline underline-offset-2"
+      >
+        {@exit_label}
+      </button>
+    </div>
+    """
+  end
+
+  defp impersonation_text(%{label: label}) when is_binary(label), do: label
+
+  defp impersonation_text(%{name: name, locale: locale}),
+    do: I18n.t("navbar.impersonating", locale, name: name)
+
   attr :class, :any, default: nil
   attr :rest, :global
 

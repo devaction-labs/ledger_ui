@@ -2707,6 +2707,12 @@ The marketing-site top bar: the logo on the left, the links in the center (one m
 
 The app top bar: a container (`navbar/1`) and small pieces to put in it.
 
+`<.impersonation_banner>` — The warning strip of an admin viewing the app as another user.
+
+```heex
+<.impersonation_banner name="name" />
+```
+
 `<.navbar>`
 
 ```heex
@@ -3046,6 +3052,12 @@ The assistant ("Assistente (IA)"): the conversation, its messages, the proposals
 
 ```heex
 <.ai_insights insights={@insights} />
+```
+
+`<.ai_insights_button>` — The pill of the AI suggestions for the top bar: the sparkles, the label and, with `count`, the number of new suggestions.
+
+```heex
+<.ai_insights_button />
 ```
 
 `<.ai_message>` — A message of the conversation.

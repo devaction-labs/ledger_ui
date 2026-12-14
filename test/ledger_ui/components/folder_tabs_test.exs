@@ -484,4 +484,60 @@ defmodule LedgerUI.Components.FolderTabsTest do
       each_source(&fun/1, base, active: "metas", size: "sm", max: 2)
     end
   end
+
+  describe "max={:auto}" do
+    test "renders every tab, a hook on the bar and one hidden menu entry per tab" do
+      html = render_page(%{max: :auto, size: "sm"})
+      assert length(tabs_of(html)) == 5
+      bar = tag(html, "folder-tabs-list", 0)
+      refute bar =~ "hidden"
+      assert html =~ ~s(id="p-bar")
+      assert html =~ ~s(phx-hook="LedgerUI.FolderTabsFit")
+      assert html =~ ~s(data-lu-fit="140 220 38")
+      assert bar =~ "overflow-x-clip"
+      assert bar =~ "min-w-0"
+      assert tag(html, "folder-tabs") =~ "min-w-0"
+      assert Regex.scan(~r/data-fit-tab="[a-z]+"/, html) |> length() == 5
+      assert html =~ ~s(<span data-part="folder-tabs-more-count">0</span>)
+      # the menu anchor starts hidden (the hook shows it when a tab is hidden)
+      assert Regex.match?(
+               ~r/<[a-z]+[^>]*hidden[^>]*data-fit-more="1"|<[a-z]+[^>]*data-fit-more="1"[^>]*hidden/,
+               html
+             )
+    end
+
+    test "tabs get a width from --ft-w, the shape stretches and the label shrinks with it" do
+      html = render_page(%{max: :auto, size: "md"})
+      [first | _] = tabs_of(html) |> Enum.map(&hd/1)
+      assert first =~ "w-[var(--ft-w,270px)]"
+      assert html =~ ~s(preserveAspectRatio="none")
+      assert html =~ "max-w-[calc(var(--ft-w,270px)-120px)]"
+      assert html =~ ~s(data-lu-fit="190 270 46")
+    end
+
+    test "the active tab keeps data-state and the content" do
+      html = render_page(%{max: :auto, active: "metas"})
+      assert html =~ ~s(data-state="on")
+      assert html =~ "conteúdo"
+      assert html =~ ~s(aria-controls="p-panel")
+    end
+
+    test "without :auto nothing of it is rendered" do
+      for max <- [nil, 3] do
+        html = render_page(%{max: max})
+        refute html =~ "FolderTabsFit"
+        refute html =~ "data-lu-fit"
+        refute html =~ "data-fit-"
+        refute html =~ "preserveAspectRatio"
+        refute html =~ "--ft-w"
+        refute html =~ "overflow-x-clip"
+      end
+    end
+
+    test "an integer max still splits on the server" do
+      html = render_page(%{max: 3})
+      assert length(tabs_of(html)) == 3
+      assert html =~ "+2"
+    end
+  end
 end

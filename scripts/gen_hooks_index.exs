@@ -27,7 +27,7 @@
 # fab_dial) and all of @heavy. Adding a hook here is always safe; removing one needs the checks above.
 eager =
   ~w(active_link clock count_up dropdown enter focus_on_patch hotkey indeterminate monochrome_toggle overlay
-           page_trail persist right_sidebar scroll_bottom scroll_memory scroll_target shell sidebar
+           folder_tabs_fit page_trail persist right_sidebar scroll_bottom scroll_memory scroll_target shell sidebar
            table_checkbox tabs theme_picker theme_switch toaster upload)
 
 heavy =

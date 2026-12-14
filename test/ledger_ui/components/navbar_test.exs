@@ -277,4 +277,46 @@ defmodule LedgerUI.Components.NavbarTest do
       assert html =~ "<kbd"
     end
   end
+
+  describe "impersonation_banner/1" do
+    test "shows who is being viewed and the exit link" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.impersonation_banner name="Ana" href="/admin/stop" method="delete" />|
+        )
+
+      assert html =~ ~s(data-part="impersonation-banner")
+      assert html =~ ~s(role="status")
+      assert html =~ "Viewing as Ana"
+      assert html =~ "Back to my account"
+      assert html =~ ~s(href="/admin/stop")
+      assert html =~ ~s(data-method="delete")
+    end
+
+    test "in Portuguese, with an event instead of a link" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.impersonation_banner name="Ana" locale="pt_BR" on_exit="stop" />|)
+
+      assert html =~ "Vendo como Ana"
+      assert html =~ "Voltar à minha conta"
+      assert html =~ ~s(phx-click="stop")
+    end
+
+    test "label and exit_label replace the defaults" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.impersonation_banner name="Ana" label="Modo suporte" exit_label="Sair" href="/x" />|
+        )
+
+      assert html =~ "Modo suporte"
+      refute html =~ "Viewing as"
+      assert html =~ "Sair"
+    end
+  end
 end

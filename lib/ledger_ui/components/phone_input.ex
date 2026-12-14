@@ -123,11 +123,9 @@ defmodule LedgerUI.Components.PhoneInput do
         if(assigns.variant == "filled", do: "filled", else: "outlined"),
         assigns.size,
         assigns.shape,
-        if(errors != [],
-          do: "error",
-          else: if(assigns.state in [nil, ""], do: nil, else: assigns.state)
-        ),
-        assigns.disabled
+        if(assigns.state in [nil, ""], do: nil, else: assigns.state),
+        assigns.disabled,
+        invalid: :within
       ),
       assigns.class
     ]
@@ -171,7 +169,7 @@ defmodule LedgerUI.Components.PhoneInput do
         changed0,
         [
           pid: [:id, :name, :field],
-          box_class: [:variant, :size, :shape, :state, :errors, :disabled, :class],
+          box_class: [:variant, :size, :shape, :state, :disabled, :class],
           label_id: [:label, :id, :name, :field],
           required: [:rest],
           debounce: [:rest],

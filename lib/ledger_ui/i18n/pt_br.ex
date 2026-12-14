@@ -173,6 +173,8 @@ defmodule LedgerUI.I18n.PtBR do
     "navbar.fullscreen" => "Tela cheia",
     "navbar.language" => "Idioma",
     "navbar.account" => "Menu da conta",
+    "navbar.impersonating" => "Vendo como %{name}",
+    "navbar.impersonation_exit" => "Voltar à minha conta",
     "otp.code" => "Código de uso único",
     "otp.digit" => "Dígito",
     "pagination.page_size" => "%{size} / página",

@@ -491,4 +491,30 @@ defmodule LedgerUI.Components.AiTest do
     refute page =~ "p-3.5"
     refute page =~ "min-h-full"
   end
+
+  describe "ai_insights_button/1" do
+    test "pill with the label and the count" do
+      assigns = %{}
+      out = html(~H|<.ai_insights_button count={3} on_click="open" />|)
+      assert out =~ ~s(data-part="ai-insights-button")
+      assert out =~ "rounded-full"
+      assert out =~ ~s(phx-click="open")
+      assert out =~ "Assistente"
+      assert out =~ ~r/ai-insights-button-count[^>]*>\s*3\s*</
+    end
+
+    test "without count there is no badge, label can change" do
+      assigns = %{}
+      out = html(~H|<.ai_insights_button label="Ask" />|)
+      assert out =~ "Ask"
+      refute out =~ "ai-insights-button-count"
+      out0 = html(~H|<.ai_insights_button count={0} />|)
+      refute out0 =~ "ai-insights-button-count"
+    end
+
+    test "Portuguese label" do
+      assigns = %{}
+      assert html(~H|<.ai_insights_button locale="pt_BR" />|) =~ "Assistente"
+    end
+  end
 end

@@ -9,7 +9,7 @@ defmodule LedgerUI.Components.PillSelect.ChipClass do
       |> Enum.flat_map(&String.split/1)
       |> Enum.reject(&String.starts_with?(&1, "rounded"))
 
-    [Enum.join(tokens, " "), if(shape == "pill", do: "rounded-full", else: "rounded-sm")]
+    [Enum.join(tokens, " "), if(shape == "pill", do: "rounded-full", else: "rounded-[10px]")]
   end
 end
 

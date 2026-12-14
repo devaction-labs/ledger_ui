@@ -29,13 +29,13 @@ defmodule LedgerUI.Components.ViewSwitcherTest do
       norm(~H|<.view_switcher id="v" value="kanban" views={@views} on_change="set" />|)
 
     assert tag(html, "view-switcher-seg") =~ ~s(id="v")
-    assert tag(html, "view-switcher-seg") =~ "bg-sunken"
+    assert tag(html, "view-switcher-seg") =~ "bg-tray"
     assert tag(html, "view-switcher-seg") =~ ~s(data-lu-single="")
     assert tag(html, "view-switcher-view", 1) =~ ~s(aria-pressed="true")
     assert tag(html, "view-switcher-view", 1) =~ "aria-pressed:bg-panel"
     assert tag(html, "view-switcher-view", 0) =~ ~s(aria-pressed="false")
     assert html =~ "set"
-    assert tag(html, "view-switcher-count") =~ "bg-selected"
+    assert tag(html, "view-switcher-count") =~ "bg-line-strong"
     refute html =~ ~r/[\s"]lu-/
     assert html =~ "size-4"
   end

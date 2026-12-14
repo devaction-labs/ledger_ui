@@ -60,6 +60,25 @@ defmodule LedgerUI.Components.FolderTabs do
       `dropdown` of the remaining tabs. When the active tab is among them, it takes the place of the
       last visible tab (the tab it replaces goes to the menu), so the active tab is always seen.
 
+  ## Fitting the container (`max={:auto}`)
+
+  The tabs have a fixed width, so a strip wider than its container would push the page into a
+  horizontal scroll. `max={:auto}` makes the strip follow the container, in two steps (opt-in: without
+  it the HTML and the layout are the same as always):
+
+    1. **Shrink.** The tabs get the same, smaller width (`--ft-w`), down to a minimum (`sm`: 140px,
+       `md`: 190px; the outline is stretched, the label is truncated with an ellipsis).
+    2. **Overflow.** When the tabs do not fit even at the minimum, the last ones go into the `+N`
+       menu (the same menu as `max`). The active tab is always visible: when it is one of the last,
+       it takes the place of the last visible tab.
+
+  The server renders every tab and one (hidden) menu entry per tab; the hook `LedgerUI.FolderTabsFit`
+  (a `ResizeObserver` on the bar) measures and toggles `hidden`, so the choice follows the width of
+  the container without a round trip and also when it changes (a sidebar opening). The tab list
+  clips what does not fit (`overflow-x-clip`) and the root has `min-w-0`, so the strip never causes a
+  horizontal scroll in the parent, not even before the hook runs. Needs the hook (the `ledger_ui`
+  entries register it); an integer `max` keeps working as before.
+
   ## Markup, keyboard
 
   The ARIA is rendered by the server: `role="tablist"` with `role="tab"` children
@@ -116,6 +135,19 @@ defmodule LedgerUI.Components.FolderTabs do
   @label_max %{"md" => "max-w-[150px]", "sm" => "max-w-[125px]"}
   @more_gap %{"md" => "ml-[58px]", "sm" => "ml-[50px]"}
 
+  # `max={:auto}`: the width comes from `--ft-w` (set by the hook on the tab list; the fallback is the
+  # full width) and the label shrinks with it (the full width minus what the label does not use)
+  @auto_dims %{
+    "md" => "h-[54px] w-[var(--ft-w,270px)] -mr-[46px] pl-[52px] text-[15.5px]",
+    "sm" => "h-11 w-[var(--ft-w,220px)] -mr-[38px] pl-10 text-[14px]"
+  }
+  @auto_label %{
+    "md" => "max-w-[calc(var(--ft-w,270px)-120px)]",
+    "sm" => "max-w-[calc(var(--ft-w,220px)-95px)]"
+  }
+  # min, full width and overlap, in px (read by the hook)
+  @fit %{"md" => "190 270 46", "sm" => "140 220 38"}
+
   @tab_base "group/ft relative flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 text-left font-medium " <>
               "text-muted no-underline z-(--z) not-data-[state=on]:hover:text-ink-2 data-[state=on]:z-10 data-[state=on]:text-ink " <>
               "focus-visible:outline-none"
@@ -154,10 +186,10 @@ defmodule LedgerUI.Components.FolderTabs do
     values: @sizes,
     doc: "`md`: 270×54 tabs. `sm`: 220×44."
 
-  attr :max, :integer,
+  attr :max, :any,
     default: nil,
     doc:
-      "How many tabs show; the rest go into the `+N` menu (the active tab always shows, in the place of the last visible one). `nil`: all of them."
+      "How many tabs show; the rest go into the `+N` menu (the active tab always shows, in the place of the last visible one). `nil`: all of them. `:auto`: the tabs shrink to a minimum width and the ones that still do not fit go into the menu, following the width of the container (see \"Fitting the container\")."
 
   attr :on_change, :string,
     default: nil,
@@ -205,7 +237,12 @@ defmodule LedgerUI.Components.FolderTabs do
 
     assigns =
       assigns
-      |> assign(:root_class, cx(["flex flex-col", assigns.class]))
+      |> assign(:auto?, assigns.max == :auto)
+      |> assign(
+        :root_class,
+        cx(["flex flex-col", assigns.max == :auto && "min-w-0", assigns.class])
+      )
+      |> assign(:fit, if(assigns.max == :auto, do: @fit[assigns.size]))
       |> assign(:visible, view.visible)
       |> assign(:overflow, view.overflow)
       |> assign(:more_gap, @more_gap[assigns.size])
@@ -217,7 +254,9 @@ defmodule LedgerUI.Components.FolderTabs do
 
     assigns =
       settle(assigns, changed0,
-        root_class: [:class],
+        auto?: [:max],
+        fit: [:max, :size],
+        root_class: [:class, :max],
         visible: [:tab, :active, :max, :size, :id, :on_change, :target, :view_transition],
         overflow: [:tab, :active, :max, :id, :on_change, :target],
         more_gap: [:size],
@@ -237,12 +276,17 @@ defmodule LedgerUI.Components.FolderTabs do
       data-lu-persist={@persist?}
       {@rest}
     >
-      <div class="flex items-end">
+      <div
+        id={@auto? && @id <> "-bar"}
+        class={if @auto?, do: "flex min-w-0 items-end", else: "flex items-end"}
+        phx-hook={@auto? && "LedgerUI.FolderTabsFit"}
+        data-lu-fit={@fit}
+      >
         <div
           data-part="folder-tabs-list"
           role="tablist"
           aria-label={@label}
-          class="flex items-end"
+          class={if @auto?, do: "flex min-w-0 items-end overflow-x-clip", else: "flex items-end"}
         >
           <%= for t <- @visible do %>
             <a
@@ -267,6 +311,7 @@ defmodule LedgerUI.Components.FolderTabs do
                 class={t.path_class}
                 edge_class={t.edge_class}
                 svg_class={t.svg_class}
+                par={@auto? && "none"}
               />
               <.label_inner t={t} />
             </a>
@@ -292,6 +337,7 @@ defmodule LedgerUI.Components.FolderTabs do
                 class={t.path_class}
                 edge_class={t.edge_class}
                 svg_class={t.svg_class}
+                par={@auto? && "none"}
               />
               <.label_inner t={t} />
             </button>
@@ -302,6 +348,8 @@ defmodule LedgerUI.Components.FolderTabs do
           id={@id <> "-more"}
           anchor_class={["z-10 self-center", @more_gap]}
           placement="bottom-start"
+          hidden={@auto?}
+          data-fit-more={@auto? && "1"}
         >
           <:toggle :let={trig}>
             <button
@@ -311,7 +359,11 @@ defmodule LedgerUI.Components.FolderTabs do
               class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[10px] border border-line bg-panel px-2.5 text-[13px] text-ink-2 hover:text-ink focus-visible:shadow-focus-control focus-visible:outline-none"
               {trig}
             >
-              +{length(@overflow)}
+              <%= if @auto? do %>
+                +<span data-part="folder-tabs-more-count">0</span>
+              <% else %>
+                +{length(@overflow)}
+              <% end %>
               <.icon name="chevron-down" size="sm" />
             </button>
           </:toggle>
@@ -341,6 +393,31 @@ defmodule LedgerUI.Components.FolderTabs do
   # the tab is kept in the browser only when no tab is a link (with `patch` the URL is the state)
   defp persist?(persist, tabs),
     do: persist == true and not Enum.any?(tabs, &is_binary(&1[:patch]))
+
+  defp view(%{max: :auto} = a) do
+    tabs = a.tab
+    first = tabs |> List.first() |> Map.fetch!(:id)
+    active = if Enum.any?(tabs, &(&1.id == a.active)), do: a.active, else: first
+    n = length(tabs)
+
+    {visible, _} =
+      tabs
+      |> Enum.with_index()
+      |> Enum.map_reduce(0, fn {t, i}, inactive ->
+        on? = t.id == active
+        tone = if on?, do: nil, else: min(inactive + 1, 2)
+        {visible_tab(t, a, on?, tone, n - i), if(on?, do: inactive, else: inactive + 1)}
+      end)
+
+    # one hidden entry per tab: the hook shows the ones of the tabs it hides
+    overflow =
+      Enum.map(tabs, fn t ->
+        o = overflow_tab(t, a)
+        %{o | item_attrs: Map.merge(o.item_attrs, %{hidden: true, "data-fit-tab": t.id})}
+      end)
+
+    %{active: active, visible: visible, overflow: overflow}
+  end
 
   defp view(a) do
     tabs = a.tab
@@ -385,13 +462,20 @@ defmodule LedgerUI.Components.FolderTabs do
       dom_id: "#{a.id}-tab-#{t.id}",
       link?: link?,
       on?: on?,
-      class: [@tab_base, @tab_dims[a.size], a.view_transition && @view_transition],
+      class: [
+        @tab_base,
+        if(a.max == :auto, do: @auto_dims[a.size], else: @tab_dims[a.size]),
+        a.view_transition && @view_transition
+      ],
       style: "--z:#{z}",
       path_class: [@path, tone && [@tone[tone], @hover]],
       svg_class: tone == 2 && @clips[a.size],
       path_d: if(tone == 2, do: @short_paths[a.size], else: @paths[a.size]),
       edge_class: @edge,
-      label_class: ["truncate", @label_max[a.size]],
+      label_class: [
+        "truncate",
+        if(a.max == :auto, do: @auto_label[a.size], else: @label_max[a.size])
+      ],
       count_class: @count,
       label: t.label,
       count: t[:count],
@@ -422,12 +506,14 @@ defmodule LedgerUI.Components.FolderTabs do
   attr :class, :any, required: true
   attr :edge_class, :string, required: true
   attr :svg_class, :any, default: nil
+  attr :par, :any, default: nil
 
   defp shape(assigns) do
     ~H"""
     <svg
       class={["pointer-events-none absolute inset-0 size-full overflow-visible", @svg_class]}
       viewBox={@box}
+      preserveAspectRatio={@par}
       aria-hidden="true"
       focusable="false"
     >

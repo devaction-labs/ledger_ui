@@ -223,7 +223,11 @@ defmodule LedgerUI.Components.Tabs do
         |> Enum.map(fn {t, i} -> tab_attrs(t, assigns, selected, i) end)
       )
       |> assign(:count_size, if(classic?, do: "sm", else: "md"))
-      |> assign(:count_opts, %{style: assigns.count_style, shape: assigns.count_shape})
+      |> assign(:count_opts, %{
+        style: assigns.count_style,
+        shape: assigns.count_shape,
+        classic: classic?
+      })
       |> assign(:hook_attrs, hook_attrs(assigns))
       |> assign(:list_rest, Map.merge(list_aria(assigns), assigns.rest))
       |> assign(:vertical_aria, list_aria(assigns))
@@ -238,7 +242,7 @@ defmodule LedgerUI.Components.Tabs do
     assigns =
       settle(assigns, changed0,
         list_classes: [:orientation, :variant, :loop, :list_class, :class, :divider, :density],
-        count_opts: [:count_style, :count_shape],
+        count_opts: [:count_style, :count_shape, :variant],
         tabs: [
           :tab,
           :panel,
@@ -432,8 +436,10 @@ defmodule LedgerUI.Components.Tabs do
       data-part="tab-count"
       class={[
         "inline-grid h-5 min-w-5 place-items-center",
-        (@opts.shape == "rounded" && "rounded-lg") || "rounded-full",
-        "bg-line-strong px-1 text-[11.5px] leading-none font-medium text-ink-2 tabular-nums"
+        (@opts[:classic] && "rounded-[10px] px-1.5") || (@opts.shape == "rounded" && "rounded-lg") ||
+          "rounded-full",
+        "bg-line-strong text-[11.5px] leading-none font-medium text-ink-2 tabular-nums",
+        !@opts[:classic] && "px-1"
       ]}
     >{@count}</span>
     """
@@ -441,7 +447,13 @@ defmodule LedgerUI.Components.Tabs do
 
   defp tab_count(assigns) do
     ~H"""
-    <.badge data-part="tab-count" canvas size={@size} color={@color}>
+    <.badge
+      data-part="tab-count"
+      canvas
+      size={@size}
+      color={@color}
+      class={@opts[:classic] && "h-5 min-w-5 justify-center rounded-[10px] px-1.5"}
+    >
       {@count}
     </.badge>
     """

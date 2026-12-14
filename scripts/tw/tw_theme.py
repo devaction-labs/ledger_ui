@@ -22,7 +22,10 @@ def _pref(m):
     n = m.group(1)
     if n.startswith("lu-") or not (n in TOKEN_NAMES or n in ANIMATED): return m.group(0)
     return "--lu-" + n
-pref = lambda s: re.sub(r"--([a-z][a-z0-9-]*)", _pref, s).replace("--lu-teal-", "--lu-accent-")
+# `none` num token de sombra invalida a lista inteira quando o utilitário a compõe com o anel (`shadow-xs ring-1` -> `ring, none`):
+# a sombra de zero pixel (`0 0 #0000`, a forma do Tailwind) tem o mesmo efeito sozinha e deixa o anel aparecer.
+_NO_SHADOW = lambda s: re.sub(r"(--lu-shadow-[a-z]+):none;", r"\1:0 0 #0000;", s)
+pref = lambda s: _NO_SHADOW(re.sub(r"--([a-z][a-z0-9-]*)", _pref, s).replace("--lu-teal-", "--lu-accent-"))
 
 # ---------- oklch: o tema derivado reproduz os valores do Ledger ----------
 import math

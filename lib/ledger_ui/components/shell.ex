@@ -50,6 +50,29 @@ defmodule LedgerUI.Components.Shell do
   slot is the phone's bottom bar of tabs (a `tab_bar/1`, shown only below 768px), the `:aside` slot is
   rendered after the page, over the whole shell (a drawer, a right sidebar, a modal).
 
+  The `:banner` slot is a strip above the top bar, in the column of the page (in every layout and in
+  `shell_main/1`): the place of the warning of an admin viewing the app as another user
+  (`impersonation_banner/1` of `LedgerUI.Components.Navbar`) or of a `connection_banner/1`. The AI
+  suggestions pill (`ai_insights_button/1`), the search with its `⌘K` hint (`navbar_search/1`) and
+  the bell (`navbar_bell/1`) go in the `:topbar` (`:end` of the `navbar/1`) or in `:tabs_end` of the
+  aurora layout. With no `:banner` the markup is the same as before.
+
+      <.shell id="app" full float>
+        <:banner :if={@impersonating}>
+          <.impersonation_banner name={@viewing_as.name} href={~p"/admin/impersonation"} method="delete" />
+        </:banner>
+        <:topbar>
+          <.navbar>
+            <:end>
+              <.ai_insights_button count={3} on_click="open_assistant" />
+              <.navbar_search kbd="⌘K" phx-click={JS.exec("data-show", to: "#palette")} />
+              <.navbar_bell dot />
+            </:end>
+          </.navbar>
+        </:topbar>
+        ...
+      </.shell>
+
   `full` makes it a full-screen app (no border, radius or shadow, viewport height) and `min_height`
   sets the minimum height. `float` makes the page a bordered, rounded card beside the menu (`layout="framed"`
   implies it). `preloader` covers the shell with a spinner until the hook mounts.
@@ -477,6 +500,10 @@ defmodule LedgerUI.Components.Shell do
     doc:
       "The row at the top of the page: a `navbar/1` or `header/1`. With `layout=\"aurora\"`: above the tabs, in the column of the panel."
 
+  slot :banner,
+    doc:
+      "A strip above the `:topbar`, in the column of the page (an `impersonation_banner/1`, a `connection_banner/1`). Empty, nothing is rendered."
+
   attr :locale, :string,
     default: nil,
     doc:
@@ -603,6 +630,7 @@ defmodule LedgerUI.Components.Shell do
         {render_slot(@rail)}
       </div>
       <div data-part="shell-column" class="flex min-h-0 min-w-0 flex-col">
+        {render_slot(@banner)}
         {render_slot(@topbar)}
         <main data-part="shell-main" class="flex min-h-0 min-w-0 flex-1 flex-col">
           <div
@@ -849,6 +877,7 @@ defmodule LedgerUI.Components.Shell do
         </LedgerUI.Components.Sidebar.sidebar>
       <% end %>
       <main data-part="shell-main" class={@main_classes}>
+        {render_slot(@banner)}
         {render_slot(@topbar)}
         {render_slot(@inner_block)}
       </main>
@@ -950,6 +979,7 @@ defmodule LedgerUI.Components.Shell do
   attr :rest, :global
 
   slot :topbar, doc: "A row above the tabs, in the column of the panel."
+  slot :banner, doc: "A strip above the `:topbar` (an `impersonation_banner/1`)."
   slot :tabs, doc: "A `folder_tabs/1` without `:content`, at the top of the panel."
 
   slot :tabs_end,
@@ -972,6 +1002,7 @@ defmodule LedgerUI.Components.Shell do
     >
       <div data-part="shell-rail-space" aria-hidden="true" class="max-md:hidden"></div>
       <div data-part="shell-column" class="flex min-h-0 min-w-0 flex-col">
+        {render_slot(@banner)}
         {render_slot(@topbar)}
         <main
           id={"#{@id}-main"}

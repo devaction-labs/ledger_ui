@@ -282,7 +282,7 @@ defmodule LedgerUI.Components.ButtonTest do
   describe "canvas appearances" do
     test "each look renders its classes" do
       for {look, cls} <- [
-            {"accent", "bg-accent-600"},
+            {"accent", "bg-highlight"},
             {"soft", "bg-sunken"},
             {"danger-soft", "bg-neg-soft"},
             {"topbar", "size-10"},

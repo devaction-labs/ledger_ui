@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.30.0 — 2026-12-14
+
+Desempenho dos diffs de formulário (#96) e da central de notificações (#99): o erro de um campo passa a ser pintado pelo `aria-invalid` do próprio elemento, e o que não mudou deixa de ser reenviado a cada tecla.
+
+### Paridade com o canvas (2ª rodada, #76)
+
+- **Sombras `none` do tema viram `0 0 #0000`.** No escuro, `--lu-shadow-xs` era `none`: `shadow-xs ring-1` compõe `ring, none`, a lista inteira fica inválida e o anel some. O item ativo do menu (`sidebar_nav_link`, `rail`, `navbar_links`), o segmento ativo do `view_switcher` e todo `shadow-xs` com anel ganham o anel `line` no escuro. `--lu-shadow-btn` também passa a `0 0 #0000` nos dois temas (o aspecto sozinho é o mesmo). `python scripts/tw/tw_theme.py` regera `ledger_ui.css`.
+- **`button` `canvas appearance="accent"` agora é o amarelo `highlight`** (o canvas desenha `.lu-btn.accent` com `--highlight`: `G02` e `G15`); antes era a menta. Quem quer a menta usa o botão sem `canvas` com `color="primary"`.
+- **Raios do canvas:** `radio_group`/`checkbox_group` `tile` 12px (era 16), `chip` 8px (era 12); `otp_input` `sm` 8px e `lg` 12px (era 12 e 14); `image_input` `wide` 14px (era 16); `pill_select` 10px (era 8, o `.lu-chip` fora do pillbox).
+- **`view_switcher`:** trilha `bg-tray`, segmentos de 9px e contador em círculo de 20px `bg-line-strong`, como o `segmented`.
+- **`tabs` `variant="classic"`:** contador com `px-1.5` e raio 10px (`.lu-tab .lu-badge`).
+- **Ícone `maximize`:** passa a ser o `full-screen` do Hugeicons (cantos), no lugar do gesto de mão (`maximize-01`); usado no ajuste do `flow`.
+
+### Mudança de HTML
+
+- **O visual do erro vem de variantes `aria-invalid`, não de uma troca de classes.** O `input` (e o `password_input`, que o usa), o `textarea`, o `phone_input` e o `select` nativo pintam a caixa por `has-aria-invalid:` (o controle de dentro já levava `aria-invalid="true"`); o `select` com lista (caixa com `role="combobox"`) por `aria-invalid:`; o `otp_input` por `group-aria-invalid/otp:` (a linha ganha `group/otp`). A lista de classes da caixa não lê mais os erros: ficam sempre as variantes estáticas (`has-aria-invalid:border-neg`, `has-aria-invalid:focus-within:border-neg`, `has-aria-invalid:not-focus-within:hover:border-neg` e o halo `has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]`; a variante `plain` só tem a borda) e `border-neg` / `text-neg` deixam de entrar por `state`. O visual com erro é o mesmo; a classe com erro vem depois no CSS e com especificidade igual ou maior que a do hover e do foco. `state="error"` no `input`, `textarea` e `otp_input` continua pintando, porque o controle também leva `aria-invalid`. Sem erro, só mudam as classes (as variantes são estáticas). `FieldBox.classes/6` ganhou a opção `invalid: :self | :within`; `tags_input`, `autocomplete` e os pickers seguem com a classe por `state`. Conferir no navegador: borda e halo vermelhos com foco e com hover.
+- **`checkbox` e `switch`: `aria-invalid="true"` no controle quando há `errors`** (antes nada era marcado). Sem erros, o HTML é igual.
+
+### Desempenho (servidor)
+
+- **`rating`:** por tecla (nota nova) 640 → 255 B. Cada estrela é uma tupla `{indice, nome, id, marcada, estado}` no `:for`, comparada por valor: as estrelas que não mudaram não mandam `name`, `phx-value-id` nem `data-state`. Meta de 600 B cumprida.
+- **`select`:** por tecla (valor novo) 1 452 → 904 B. A classe da caixa (318 B) não depende mais dos erros e os ids (`aria-controls`, `id` do painel e da lista) passam por um `:for` de uma entrada. Erro que aparece: 1 344 → 915 B.
+- **`datetime_picker`:** por tecla 2 289 → 504 B. O `aria-checked` dos 48 horários vem de uma tupla `{texto, escolhido?}`: só os dois que mudam são reenviados. Erro que aparece: 3 059 → 1 083 B.
+- **Erro que aparece (formulário com rótulo):** `input` 873 → 682 B, `otp_input` 2 860 → 668 B, `textarea` 878 → 687 B, `phone_input` 860 → 669 B, `password_input` 1 446 → 1 255 B. Volta (erro que some): `input` 420 → 110 B, `otp_input` 2 492 → 96 B, `select` 837 → 289 B.
+- **Piso, sem mudar o HTML:** `checkbox` (3 087 B) e `switch` (2 516 B) com erro novo, porque o `Form.field` passa de "nu" (só o controle) para o bloco com a mensagem, e o controle volta inteiro; `tags_input` 1 212 B ao acrescentar uma tag (a tag nova leva a classe de 349 B, o botão de remover e os templates do ícone); `password_input` por tecla 678 B (o `{@rest}` do `input/1` de dentro desliga o rastreio).
+- **`notification_center` (#99), canvas, inserir no topo com lista (20 itens): 1 161 B, meta de 900 B não cumprida.** São ~600 B de estáticos da linha nova (uma entrada com chave nova leva os templates; mover a classe do valor para o template pesa o mesmo) e ~170 B com a nova posição de cada uma das 20 linhas que ficam. O HTML da linha é o do canvas. Com `items={@streams...}` o mesmo patch custa 874 B.
+
+`folder_tabs/1` acompanha a largura do contêiner.
+
+- **`folder_tabs/1`: `max={:auto}`** (#178). As abas encolhem juntas até uma largura mínima (`sm`: 140px, `md`: 190px; o contorno estica e o rótulo ganha reticências) e, se ainda não cabem, as últimas vão para o menu `+N`, mantendo a regra da aba ativa sempre visível (ela ocupa o lugar da última visível). O servidor renderiza todas as abas e uma entrada (oculta) do menu por aba; o hook novo `LedgerUI.FolderTabsFit` (ResizeObserver na barra, uma execução por frame, sem animação) mede e alterna `hidden`, então acompanha o contêiner também quando ele muda (uma sidebar abrindo). A lista de abas recorta o que não cabe (`overflow-x-clip`) e a raiz ganha `min-w-0`: a faixa não gera rolagem horizontal no pai, nem antes do hook rodar. Opt-in: sem `:auto` (`max` nulo ou inteiro) o HTML é o mesmo de antes. O hook está nas entradas `ledger_ui`, `core` e `lazy-hooks` (eager). `LedgerUI.Tabs` passou a ignorar abas com `hidden` nas setas e em Home/End.
+
+Fechamento do #164: o shell cobre o que faltava para o app apagar o próprio chrome.
+
+- **`shell/1` e `shell_main/1`: slot `:banner`**, uma faixa acima do `:topbar`, na coluna da página (todos os layouts). Sem o slot o HTML é o mesmo de antes.
+- **`impersonation_banner/1`** (`LedgerUI.Components.Navbar`): a faixa de aviso do admin vendo o app como outro usuário (`name`, `label`, `exit_label`, saída por `href` + `method` ou por `on_exit`; textos em en e pt_BR). Vai no slot `:banner`.
+- **`ai_insights_button/1`** (`LedgerUI.Components.Ai`): a pílula de sugestões da IA para a top bar (sparkles, rótulo e contagem opcional; `on_click`, `target`). Vai no `:end` do `navbar/1` ou no `:tabs_end` da aurora.
+- Já entregues na 0.29.0 e conferidos contra a prancha: `aside_mode="push"` com `aside_width` (`--lu-aside-w`, 440px por padrão, ou o que o app passar, sobreposto abaixo de `lg`), `float_shadow` `xs` e raio 24 no `full float`, a dica `⌘K` do `navbar_search` (`kbd`) e o ponto/contador do `navbar_bell`.
+
 ## 0.29.1 — 2026-12-12
 
 O item ativo do rail rola para a vista quando a navegação tem mais itens do que cabem.

@@ -345,12 +345,14 @@ defmodule LedgerUI.ThemeCssTest do
     assert light["shadow-sm"] == "0 1px 3px rgba(40,30,50,.07)"
     assert light["shadow-md"] == "0 1px 2px rgba(40,30,50,.06),0 12px 32px rgba(40,30,50,.12)"
     assert light["shadow-lg"] == "0 2px 6px rgba(40,30,50,.06),0 28px 64px rgba(40,30,50,.18)"
-    assert light["shadow-popover"] == light["shadow-md"] and light["shadow-btn"] == "none"
-    assert dark["shadow-xs"] == "none"
+
+    # `none` would invalidate `shadow-* ring-*` (the list `ring, none`): the zero shadow is the Tailwind form
+    assert light["shadow-popover"] == light["shadow-md"] and light["shadow-btn"] == "0 0 #0000"
+    assert dark["shadow-xs"] == "0 0 #0000"
     assert dark["shadow-sm"] == "0 1px 3px rgba(0,0,0,.4)"
     assert dark["shadow-md"] == "0 0 0 1px rgba(255,255,255,.05),0 16px 40px rgba(0,0,0,.5)"
     assert dark["shadow-lg"] == "0 0 0 1px rgba(255,255,255,.05),0 28px 70px rgba(0,0,0,.6)"
-    assert dark["shadow-popover"] == dark["shadow-md"] and dark["shadow-btn"] == "none"
+    assert dark["shadow-popover"] == dark["shadow-md"] and dark["shadow-btn"] == "0 0 #0000"
 
     for {k, v} <- [xs: 6, sm: 8, md: 12, lg: 16, xl: 20, "2xl": 24] do
       assert @css =~ "--radius-#{k}: #{v}px;"

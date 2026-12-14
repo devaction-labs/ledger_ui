@@ -434,7 +434,7 @@ defmodule LedgerUI.Components.Ai do
       class={
         cx([
           "inline-flex h-9 flex-none items-center gap-2 rounded-full border border-line bg-panel pr-1.5 pl-3 text-[13px] font-semibold text-ink",
-          "transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500",
+          "transition-colors hover:bg-hover focus-visible:outline-none focus-visible:shadow-focus-control",
           !(is_integer(@count) and @count > 0) && "pr-3",
           @class
         ])

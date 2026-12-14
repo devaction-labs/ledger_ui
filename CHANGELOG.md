@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.30.0 — 2026-12-14
 
 Desempenho dos diffs de formulário (#96) e da central de notificações (#99): o erro de um campo passa a ser pintado pelo `aria-invalid` do próprio elemento, e o que não mudou deixa de ser reenviado a cada tecla.
 

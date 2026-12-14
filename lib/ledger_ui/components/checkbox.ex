@@ -248,6 +248,7 @@ defmodule LedgerUI.Components.Checkbox do
         class={@input_cls}
         data-ind={@indeterminate && "1"}
         aria-checked={@indeterminate && "mixed"}
+        aria-invalid={@errors != [] && "true"}
         phx-hook={@hook_id && "LedgerUI.Indeterminate"}
         {@rest}
       />

@@ -66,8 +66,11 @@ defmodule LedgerUI.Components.FolderTabs do
   horizontal scroll. `max={:auto}` makes the strip follow the container, in two steps (opt-in: without
   it the HTML and the layout are the same as always):
 
-    1. **Shrink.** The tabs get the same, smaller width (`--ft-w`), down to a minimum (`sm`: 140px,
-       `md`: 190px; the outline is stretched, the label is truncated with an ellipsis).
+    1. **Shrink.** The tabs get the same, smaller width (`--ft-w`), down to a minimum (`sm`: 160px,
+       `md`: 210px, enough for ~8 characters of label; the label is truncated with an ellipsis).
+       The outline is drawn in three pieces: the rounded left corner and the sloping right edge keep
+       their size and only the straight middle stretches, so the curves (and the clip each tab
+       gets from the previous one) stay exact at any width.
     2. **Overflow.** When the tabs do not fit even at the minimum, the last ones go into the `+N`
        menu (the same menu as `max`). The active tab is always visible: when it is one of the last,
        it takes the place of the last visible tab.
@@ -128,6 +131,65 @@ defmodule LedgerUI.Components.FolderTabs do
   }
   @boxes %{"md" => "0 0 270 54", "sm" => "0 0 220 44"}
 
+  # `max={:auto}`: the outline in three pieces, `{left, middle, right}`, each `{box, full, short, edge}`.
+  # The ends (the rounded corner, the slope; 18|14px and 70px wide) keep their size, only the straight
+  # middle stretches. The right piece is anchored to the right edge of the tab, so the previous tab's
+  # slope always sits at x=46|38 of the next tab and the clip of `@clips` is right at any width.
+  @pieces %{
+    "md" => %{
+      left: {
+        "0 0 18 54",
+        "M0 55 L0 18 Q0 0 18 0 L18 55 Z",
+        "M0 54 L0 18 Q0 0 18 0 L18 54 Z",
+        "M0 54 L0 18 Q0 0 18 0"
+      },
+      mid: {
+        "18 0 182 54",
+        "M18 55 L18 0 L200 0 L200 55 Z",
+        "M18 54 L18 0 L200 0 L200 54 Z",
+        "M18 0 L200 0"
+      },
+      right: {
+        "200 0 70 54",
+        "M200 0 C218 0 224 5 231 16 L250 45 C256 52 261 54 270 54 L270 55 L200 55 Z",
+        "M200 0 C218 0 224 5 231 16 L250 45 C256 52 261 54 270 54 L200 54 Z",
+        "M200 0 C218 0 224 5 231 16 L250 45 C256 52 261 54 270 54"
+      }
+    },
+    "sm" => %{
+      left: {
+        "0 0 14 44",
+        "M0 45 L0 14 Q0 0 14 0 L14 45 Z",
+        "M0 44 L0 14 Q0 0 14 0 L14 44 Z",
+        "M0 44 L0 14 Q0 0 14 0"
+      },
+      mid: {
+        "14 0 136 44",
+        "M14 45 L14 0 L150 0 L150 45 Z",
+        "M14 44 L14 0 L150 0 L150 44 Z",
+        "M14 0 L150 0"
+      },
+      right: {
+        "150 0 70 44",
+        "M150 0 C168 0 174 5 181 16 L200 35 C206 42 211 44 220 44 L220 45 L150 45 Z",
+        "M150 0 C168 0 174 5 181 16 L200 35 C206 42 211 44 220 44 L150 44 Z",
+        "M150 0 C168 0 174 5 181 16 L200 35 C206 42 211 44 220 44"
+      }
+    }
+  }
+  @piece_class %{
+    "md" => %{
+      left: "absolute inset-y-0 left-0 w-[18px] overflow-visible",
+      mid: "absolute inset-y-0 left-[18px] right-[70px] overflow-visible",
+      right: "absolute inset-y-0 right-0 w-[70px] overflow-visible"
+    },
+    "sm" => %{
+      left: "absolute inset-y-0 left-0 w-[14px] overflow-visible",
+      mid: "absolute inset-y-0 left-[14px] right-[70px] overflow-visible",
+      right: "absolute inset-y-0 right-0 w-[70px] overflow-visible"
+    }
+  }
+
   @tab_dims %{
     "md" => "h-[54px] w-[270px] -mr-[46px] pl-[52px] text-[15.5px]",
     "sm" => "h-11 w-[220px] -mr-[38px] pl-10 text-[14px]"
@@ -146,7 +208,7 @@ defmodule LedgerUI.Components.FolderTabs do
     "sm" => "max-w-[calc(var(--ft-w,220px)-95px)]"
   }
   # min, full width and overlap, in px (read by the hook)
-  @fit %{"md" => "190 270 46", "sm" => "140 220 38"}
+  @fit %{"md" => "210 270 46", "sm" => "160 220 38"}
 
   @tab_base "group/ft relative flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 text-left font-medium " <>
               "text-muted no-underline z-(--z) not-data-[state=on]:hover:text-ink-2 data-[state=on]:z-10 data-[state=on]:text-ink " <>
@@ -304,15 +366,7 @@ defmodule LedgerUI.Components.FolderTabs do
               {t.link_rest}
               {t.attrs}
             >
-              <.shape
-                box={@box}
-                d={t.path_d}
-                edge_d={@edge_d}
-                class={t.path_class}
-                edge_class={t.edge_class}
-                svg_class={t.svg_class}
-                par={@auto? && "none"}
-              />
+              <.outline t={t} auto?={@auto?} box={@box} edge_d={@edge_d} />
               <.label_inner t={t} />
             </a>
             <button
@@ -330,15 +384,7 @@ defmodule LedgerUI.Components.FolderTabs do
               tabindex={if(t.on?, do: "0", else: "-1")}
               {t.attrs}
             >
-              <.shape
-                box={@box}
-                d={t.path_d}
-                edge_d={@edge_d}
-                class={t.path_class}
-                edge_class={t.edge_class}
-                svg_class={t.svg_class}
-                par={@auto? && "none"}
-              />
+              <.outline t={t} auto?={@auto?} box={@box} edge_d={@edge_d} />
               <.label_inner t={t} />
             </button>
           <% end %>
@@ -470,6 +516,7 @@ defmodule LedgerUI.Components.FolderTabs do
       style: "--z:#{z}",
       path_class: [@path, tone && [@tone[tone], @hover]],
       svg_class: tone == 2 && @clips[a.size],
+      parts: if(a.max == :auto, do: outline_pieces(a.size, tone == 2)),
       path_d: if(tone == 2, do: @short_paths[a.size], else: @paths[a.size]),
       edge_class: @edge,
       label_class: [
@@ -500,20 +547,70 @@ defmodule LedgerUI.Components.FolderTabs do
     |> then(fn m -> if a.target, do: Map.put(m, :"phx-target", a.target), else: m end)
   end
 
+  # the three pieces of the outline (`max={:auto}`), with the clip on the wrapper so its origin is the
+  # left edge of the tab, as in the fixed-width outline
+  defp outline_pieces(size, short?) do
+    for k <- [:left, :mid, :right] do
+      {box, full, short, edge} = @pieces[size][k]
+
+      %{
+        key: k,
+        class: @piece_class[size][k],
+        box: box,
+        d: if(short?, do: short, else: full),
+        edge_d: edge
+      }
+    end
+  end
+
+  attr :t, :map, required: true
+  attr :auto?, :boolean, required: true
+  attr :box, :string, required: true
+  attr :edge_d, :string, required: true
+
+  defp outline(%{auto?: false} = assigns) do
+    ~H"""
+    <.shape
+      box={@box}
+      d={@t.path_d}
+      edge_d={@edge_d}
+      class={@t.path_class}
+      edge_class={@t.edge_class}
+      svg_class={@t.svg_class}
+    />
+    """
+  end
+
+  defp outline(assigns) do
+    ~H"""
+    <span class={["pointer-events-none absolute inset-0", @t.svg_class]} aria-hidden="true">
+      <svg
+        :for={p <- @t.parts}
+        :key={p.key}
+        class={p.class}
+        viewBox={p.box}
+        preserveAspectRatio="none"
+        focusable="false"
+      >
+        <path d={p.d} class={@t.path_class} />
+        <path d={p.edge_d} class={@t.edge_class} />
+      </svg>
+    </span>
+    """
+  end
+
   attr :box, :string, required: true
   attr :d, :string, required: true
   attr :edge_d, :string, required: true
   attr :class, :any, required: true
   attr :edge_class, :string, required: true
   attr :svg_class, :any, default: nil
-  attr :par, :any, default: nil
 
   defp shape(assigns) do
     ~H"""
     <svg
       class={["pointer-events-none absolute inset-0 size-full overflow-visible", @svg_class]}
       viewBox={@box}
-      preserveAspectRatio={@par}
       aria-hidden="true"
       focusable="false"
     >

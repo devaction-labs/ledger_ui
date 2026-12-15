@@ -150,7 +150,9 @@ defmodule LedgerUI.Skill do
     """
   end
 
-  defp reference(component) do
+  @doc false
+  @spec reference(map()) :: {String.t(), String.t()}
+  def reference(component) do
     body = Enum.map_join(component.functions, "\n\n", &function_section/1)
 
     {"references/#{component.key}.md",

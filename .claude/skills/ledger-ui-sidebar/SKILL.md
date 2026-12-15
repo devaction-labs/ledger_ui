@@ -1,0 +1,293 @@
+---
+name: ledger-ui-sidebar
+description: >-
+  Working on the Ledger UI component sidebar (sidebar, sidebar_script, sidebar_collapse) in the ledger_ui repo: The side menu of the shell, in five formats that read the same data:
+disable-model-invocation: true
+---
+
+# LedgerUI.Components.Sidebar
+
+Components: `<.sidebar>`, `<.sidebar_script>`, `<.sidebar_collapse>`. Source: `lib/ledger_ui/components/sidebar.ex`.
+
+## How it works
+
+The side menu of the shell, in five formats that read the same data:
+
+- Source: `lib/ledger_ui/components/sidebar.ex`
+- Hooks: `LedgerUI.RailPreview`, `LedgerUI.Sidebar`
+
+## Install
+
+- Theme: `@import "tailwindcss"; @import "../../deps/ledger_ui/assets/css/ledger_ui.css";` in the app CSS.
+- Components: `use LedgerUI` imports them (or `import LedgerUI.Components.Sidebar`).
+- Hook `LedgerUI.RailPreview` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
+- Hook `LedgerUI.Sidebar` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
+
+## Use
+
+The side menu of the shell, in five formats that read the same data:
+
+  * `sections` (default): the brand with a company switcher, groups with an uppercase mono
+    label, "settings and help" at the foot and the plan card.
+  * `rail`: a 64px rail of icons (logo, home, one icon per group, extra apps in coloured circles,
+    the foot items) beside the panel of the active module (title, create button, items, "try"
+    shortcuts, trial card).
+  * `tree`: the brand with a collapse button, collapsible groups, children joined by a line,
+    square coloured icons and the user card at the foot.
+  * `nested`: the shadcn/ui sidebar: team switcher, quiet group labels, items with children and
+    the user at the foot, both able to open a menu.
+  * `aurora`: the collapsible navigation of the Aurora look (see "The aurora format").
+
+        <.sidebar format="rail" nav={MyAppWeb.Nav.items(assigns)} current={@current_path}
+          brand={%{name: "Ledger", logo: "S"}} user={%{name: "Marina Costa", email: "marina@ledger.com"}} />
+
+Changing `format` changes how the menu is drawn, never the items.
+
+## `variant`
+
+`"floating"` (default) is the inset block with rounded corners, `"sidebar"` sits flush on the shell
+background, `"inset"` drops the margin too. None of them paints a background of its own: the
+page behind (`bg-app`) shows through.
+
+## The menu data
+
+`nav` is a list of maps, in order. A map with `group` is a group, any other is an item.
+
+Item keys: `label`, `icon` (a short name of the table in the README, or any icon name), `navigate`
+/ `patch` / `href`, `count`, `count_style` (`"dot"`: the count as a 7px accent dot at the end of the item in the expanded menu, the number kept as `sr-only` text; the default is the number), `badge`, `color`, `children`, `collapsible`, `open`, `active`,
+`kbd` (a shortcut at the right), `hotkey` (see "Shortcuts"), `caret` (`"down"` | `"right"`: a chevron at the end without children), `loose` (drawn outside the column of the items around it), `current`, `match` (`"exact"` | `"prefix"`), `disabled` (a "coming soon" item: a `span` with
+`aria-disabled="true"`), `title`, `formats`, `style`, and for `format="aurora"` `preview` and `alert`.
+
+Group keys: `group`, `icon`, `items`, `collapsible`, `open`, `navigate` / `patch` / `href`,
+`footer: true` (the foot of the menu), `action` (`%{label, navigate, icon}`) and `try`
+(`%{label, items}`) for the rail panel.
+
+## Shortcuts
+
+`hotkey: "g c"` on an item (of `nav`, of `children`, or `<:item hotkey="g c">`) opens it from the
+keyboard: the keys are pressed one after the other (each within a second of the one before), outside
+a field, and the `LedgerUI.Sidebar` hook clicks the link of the item, so a `navigate` / `patch` stays
+a live navigation. The value follows `hotkey/1` (`"g c"` a sequence, `"Mod+Shift+c"` a combination,
+`"g c, Alt+c"` either). It is written as `data-lu-hotkey` on the link, in every format; nothing is drawn in
+the item (`kbd` is the text at the right, when you want one) and an item without `hotkey` renders
+as before. The shortcut of the current page does nothing, a `disabled` item has none, and
+`page_trail/1` shows the keys in its Shortcuts menu when it gets the same `nav`.
+
+    %{label: "Contacts", navigate: ~p"/contacts", icon: "users", hotkey: "g c"}
+
+## The active item on the client (#105)
+
+`current` (or `active` in an item) marks the active item on the server, so a route change sends
+the menu again. For a menu in a sticky LiveView use `active_link` and give each item
+`match_path: "/items"` (the key of a map in `nav`, the attr of `<:item>` and `<:view>`, also in
+`children`): the `LedgerUI.ActiveLink` hook, put on one column that holds the items, marks the
+item whose `match_path` is the longest prefix of the path (on a segment: `/items` takes `/items/3`,
+not `/items-2`) on mount and on each navigation, and the server sends nothing on a route change.
+`match_path` is not `match` (`exact` | `prefix`), which is how `current` is compared on the server.
+Not for the `rail` format (it raises), and the items of a `footer: true` group stay with the server.
+
+    <.sidebar id="menu" active_link nav={[%{label: "Items", navigate: ~p"/items", match_path: "/items"}]} />
+
+## The aurora format
+
+Open, one glass card (radius 20, padding 10, 16px from the edge) with the brand, a collapse button and
+a search button, the navigation and the user, 256px wide (labels, group titles, counts, children with
+a guide line). Collapsed, a 76px rail of icons (padding 16px 10px) where the same three groups are
+three cards of their own (radius 18), the navigation 40px lower. The items of a `footer: true` group
+are in the last card, above the user. The toggle button, Ctrl/Cmd + `shortcut` (default `b`) and
+`rail_toggle/1` switch the two states on the client with no round trip, and the choice (and the
+open groups with `persist_groups`) is kept in the browser. Put it in the `:rail` slot of
+`<.shell layout="aurora">`: the grid column follows the width.
+
+The measures are the kit's (the board "Nexus Pro Redesign"): 256px open, 76px collapsed. An app
+with another menu sets `collapsed_width` (the collapsed width; the cards stay centred) and
+`--lu-sidebar-open-w` (for example `style="--lu-sidebar-open-w: 240px"` on the menu, or in CSS) for
+the open width. The peek body is 16px wider than the open width.
+
+    <.sidebar id="app-nav" format="aurora" current={@current_path} peek persist_groups
+      brand={%{name: "Orbit Cloud", subtitle: "Finance workspace", logo: "O"}}
+      search={%{label: "Search", kbd: "⌘ K", click: JS.push("open-palette")}}
+      user={%{name: "Alex Nogueira"}}
+      nav={[
+        %{group: "Main", items: [
+          %{label: "Overview", icon: "home", navigate: ~p"/"},
+          %{label: "Contacts", icon: "users", navigate: ~p"/contacts", count: 214,
+            preview: %{title: "Contacts", description: "Clients and people"}}
+        ]},
+        %{group: "Sales", collapsible: true, items: [
+          %{label: "Orders", icon: "box", children: [
+            %{label: "Proposals", navigate: ~p"/proposals"},
+            %{label: "Contracts", navigate: ~p"/contracts"}
+          ]}
+        ]}
+      ]} />
+
+Nested slots do not exist in HEEx, so what the board calls `<:group>`, `<:item>`, `<:child>` and
+`<:preview>` is data in `nav`: a group is a map with `group` and `items`, an item with `children` is a
+parent, and `preview: %{title:, description:, image:}` is the card shown beside the item when the menu
+is collapsed (the `LedgerUI.RailPreview` hook; `image` is the URL of the thumbnail). Collapsed, an
+item with `children` opens a floating submenu on hover or focus (`role="menu"`) instead of the
+preview. Expanded, it is a disclosure with its children under a guide line, the active child
+painting the line. Group titles open and close their group (`collapsible: true`; `open` or the
+active item decides the start, except that when a group holds the active item only that group starts
+open: every other collapsible group, and every other item with `children`, starts closed even with
+`open: true`; with no active group `open` decides alone, and opening a group, by click or keyboard, closes the other open groups of the menu; the same for items with children). `alert: true` draws a red dot (also on the icon when collapsed).
+
+Keys of `brand`: `name`, `subtitle` (or `sub`), `logo` / `src` / `mark`. `search`: `label`, `kbd`,
+`click` (a `%JS{}` or an event name) or `navigate`. `peek` (with `peek_delay`, 300ms): collapsed, a
+pointer resting on the menu opens the full version over the page, without pushing it; it closes
+when the pointer leaves.
+
+Keyboard: Esc closes the submenu, the preview and the peek; Up / Down move the focus between the
+items (and inside a submenu), Home / End go to the first and the last; Right opens a group, a parent
+or, collapsed, the submenu (the focus goes to its first item); Left closes it (or goes back to the
+parent).
+
+The saved choice is applied before the first paint by the `data-collapsed` (saved collapsed) or
+`data-expanded` (saved expanded) attribute of `<html>`, written by `sidebar_script/1` in the `<head>`
+(like `theme_script/1`); without it the menu draws as `collapsed` says until the hook mounts. It is for `md` and up (below it the menu is the top bar with a hamburger).
+`active_link` does not work with this format (it raises, as with `rail`).
+
+## Configuration
+
+    config :ledger_ui, :shell, sidebar: :sections, nav: {MyAppWeb.Nav, :items}, footer: :version, version: "v1.4.2"
+
+What you pass always wins.
+
+## The foot
+
+`footer`: `"user"` (the user card / the avatar of the rail), `"version"` (the version line:
+a status dot, `v1.4.2`, the build and a "What's new" link; `version` is a string or
+`%{version, build, navigate, label, title, status}`), `"none"`, or left out (each format's own).
+
+## Collapsing
+
+Styled only with utilities: the menu is the `group/side` of its parts, which read `data-collapsed`.
+Every format collapses to icons (tooltips with the label, counts turn into dots) with the
+`LedgerUI.Sidebar` hook: `collapsed` is the start of a browser with no saved choice (with `persist`, a
+saved choice wins in both directions), `on_collapse` is pushed with
+`%{"id" => id, "collapsed" => boolean}`, the choice is kept in `localStorage["ledger-rail"]`
+(`persist`), `rail_toggle/1` collapses it from anywhere and so does Ctrl/Cmd + `shortcut`.
+Below 768px the menu is a top bar with a hamburger.
+
+## `<.sidebar>`
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `id` | `:string` | `"sidebar"` |  |
+| `format` | `:any` | `nil` |  |
+| `nav` | `:list` | `nil` |  |
+| `current` | `:any` | `nil` | The current path, matched against the items' links; or, with `<:item>` slots, an item's `name`. |
+| `brand` | `:map` | `nil` |  |
+| `workspace` | `:map` | `nil` | The workspace the menu belongs to, `%{name:, context:}`: a `brand` (the chart mark, the name and the muted context line) when `brand` is not given. |
+| `views_label` | `:string` | `nil` | The caption of the group of the `<:view>` items. |
+| `user` | `:map` | `nil` |  |
+| `footer` | `:any` | `nil` |  |
+| `show_user` | `:boolean` | `nil` |  |
+| `version` | `:any` | `nil` |  |
+| `plan` | `:map` | `nil` |  |
+| `trial` | `:map` | `nil` |  |
+| `rail_extra` | `:list` | `[]` |  |
+| `collapsible` | `:boolean` | `true` |  |
+| `match` | `:string` | `"exact"` | `exact`, `prefix` |
+| `active_link` | `:boolean` | `false` | Marks the active item on the client (`LedgerUI.ActiveLink`) from the `match_path` of each item (or `<:item match_path>`), so the menu is not sent again when the route changes. Not for the `rail` format; the items of a `footer` group are left out. |
+| `persist_groups` | `:boolean` | `false` |  |
+| `collapsed` | `:boolean` | `false` | The initial state, for a browser with no saved choice. With `persist`, what the person chose (collapsed or expanded) wins on the next visit; a change of this value by the server still wins. |
+| `search` | `:map` | `nil` | `format="aurora"`: the search button under the brand, `%{label:, kbd:, click:, navigate:}` (`click` a `%JS{}` or an event name). None without it. |
+| `peek` | `:boolean` | `false` | `format="aurora"`: collapsed, a pointer resting on the menu for `peek_delay` ms opens the full menu over the page (it does not push it) and it closes when the pointer leaves. |
+| `peek_delay` | `:integer` | `300` | `format="aurora"` with `peek`: the milliseconds the pointer must rest. |
+| `collapsed_width` | `:integer` | `nil` | The width of the collapsed menu in px (default 60; `format="aurora"`: 76, the Aurora board). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS. With `aurora` the cards stay 56px wide and the side padding grows with the width (76 gives 10px), so the icons stay centred. |
+| `persist` | `:boolean` | `true` | Keeps the person's choice in `localStorage["ledger-rail"]` and applies it on load, in both directions, over `collapsed`. `false`: `collapsed` always decides (and `sidebar_script/1` must not be used). |
+| `on_collapse` | `:string` | `nil` | An event name pushed with `%{"id", "collapsed"}` (a `%JS{}` raises). |
+| `target` | `:any` | `nil` |  |
+| `shortcut` | `:string` | `"b"` |  |
+| `variant` | `:string` | `"floating"` | `floating`, `sidebar`, `inset` |
+| `label` | `:any` | `:default` |  |
+| `collapse_label` | `:string` | `nil` |  |
+| `mobile_label` | `:string` | `nil` |  |
+| `nav_class` | `:any` | `nil` | Classes of the column that holds the items (an `animate-[…]` utility can highlight them in turn). |
+| `flat` | `:boolean` | `false` | Draws the items straight in the menu, without the column that wraps a run of them. |
+| `item_size` | `:string` | `"sm"` | `sm`, `md` - Height of the menu items: `sm` is 36px, `md` is 38px. The children and the collapsed rail keep their own. |
+| `brand_radius` | `:string` | `"default"` | `default`, `lg` - The corners of the brand block: `lg` is 14px. |
+| `active_style` | `:string` | `"raised"` | `raised`, `flat` - The active item: `raised` is the panel with a hairline ring and a shadow; `flat` is the quiet `bg-selected` fill, no shadow and no ring. Works for the server's mark and for `active_link`. |
+| `collapsed_style` | `:string` | `"default"` | `default`, `rail` - The collapsed menu: `default` keeps the boxed brand and the wide items; `rail` is the slim rail of the DevAction board: 68px wide (unless `collapsed_width`), brand with no box, 40px square items, each count as a 7px accent dot at the corner of its item, each group title as a short line, and the `sidebar_collapse` button as a 40px square. |
+| `class` | `:any` | `nil` |  |
+| `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
+
+Any other HTML/phx attribute goes to the root element.
+
+Slots:
+
+- `<:brand_mark>` - Replaces the logo and the name of the brand.
+- `<:item>` - attrs: `icon`, `name`, `navigate`, `patch`, `href`, `badge`, `count`, `count_style`, `match_path`, `tone`, `active`, `hotkey`, `label` - A link of the menu, its content the label, instead of `nav` (the same keys as an item of `nav`).
+- `<:mobile_drawer>` - Content of the menu body shown only below 768px.
+- `<:sidebar_footer>` - At the end of the foot of the menu.
+- `<:view>` - attrs: `icon`, `name`, `navigate`, `patch`, `href`, `count`, `label`, `match_path`, `hotkey` - A saved view: an item of the group `views_label` after the `<:item>`s.
+
+## `<.sidebar_script>`
+
+The inline script that applies the saved choice of `format="aurora"` before the first paint, in both
+directions (the same `localStorage["ledger-rail"]` the `LedgerUI.Sidebar` hook writes): `"1"` puts
+`data-collapsed` on `<html>` (the menu is drawn at 64px from the first frame, no flash of 248px
+that shrinks) and `"0"` puts `data-expanded` (the collapsed look of the menu yields to it, so a menu
+rendered with `collapsed={true}` does not flash 64px and grow). With nothing saved it does nothing:
+`collapsed` is the start. The hook removes `data-expanded` when it mounts and takes over. Put it in the `<head>`, next to
+`theme_script/1`:
+
+    <head>
+      <.theme_script />
+      <.sidebar_script />
+    </head>
+
+It is plain and synchronous on purpose (it must block rendering). With a strict CSP pass the request
+nonce: `<.sidebar_script nonce={assigns[:csp_nonce]} />`. Do not use it when the menu has
+`persist={false}`.
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `nonce` | `:string` | `nil` | The CSP nonce put on the `<script>` (`script-src 'nonce-...'`). Omitted when `nil`. |
+
+Any other HTML/phx attribute goes to the root element.
+
+## `<.sidebar_collapse>`
+
+A button with a label that collapses and expands the menu (the `data-lu-sb-toggle` the `LedgerUI.Sidebar`
+hook listens to). Put it **inside** the menu, in the `<:sidebar_footer>` slot or among the items; outside
+it is the hamburger of the shell (`sidebar_toggle/1`). The label hides when the menu is collapsed (the
+accessible name stays) and `aria-pressed` follows the state.
+
+    <.sidebar id="menu" nav={@nav}>
+      <:sidebar_footer><.sidebar_collapse label="Recolher" /></:sidebar_footer>
+    </.sidebar>
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `label` | `:string` | `nil` | The visible text (default: "Collapse", translated). It leaves while the menu is collapsed. |
+| `icon` | `:string` | `"sidebar"` |  |
+| `size` | `:string` | `"md"` | `md`, `sm` - `md` is a menu item (36px, 14.5px text, 19px icon); `sm` is the quiet footer button (32px, 12.5px text, 16px icon). |
+| `class` | `:any` | `nil` |  |
+| `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
+
+Any other HTML/phx attribute goes to the root element.
+
+## Implement / change
+
+- Source: `lib/ledger_ui/components/sidebar.ex`
+- Tests:
+  - `test/ledger_ui/components/canvas_gaps_test.exs`
+  - `test/ledger_ui/components/sidebar_test.exs`
+  - `test/ledger_ui/js_hidden_attr_test.exs`
+- Hook files:
+  - `priv/static/ledger_ui/hooks/rail_preview.js`
+  - `priv/static/ledger_ui/hooks/sidebar.js`
+- i18n files:
+  - `lib/ledger_ui/i18n/en.ex`
+  - `lib/ledger_ui/i18n/pt_br.ex`
+
+Steps (details in `CONVENTIONS.md`):
+
+1. Edit only this module, its tests and its hook files; keep `attr`/`slot` declarations (names, defaults, `values:`) as the API.
+2. Tailwind v4 utilities only, no `lu-*` classes; derive classes with a private function called from the template (`cx/1`).
+3. Visible text, `aria-label` and placeholders come from `LedgerUI.I18n` keys in both locale files, never literals.
+4. A hook is `priv/static/ledger_ui/hooks/<name>.js` used as `phx-hook="LedgerUI.<Name>"` with a stable `id`; run `elixir scripts/gen_hooks_index.exs` after adding one.
+5. Run `mix compile --warnings-as-errors && mix format --check-formatted && mix test`, then `mix run scripts/gen_skills.exs` to refresh the skills.

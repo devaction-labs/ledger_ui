@@ -364,6 +364,174 @@ end
 Ele regenera a skill quando a versão do `ledger_ui` instalada difere da registrada no `SKILL.md`; não faz nada se a
 skill ainda não existe, se já está na versão e em `:prod`.
 
+### Skills deste repositório (para quem contribui)
+
+A skill acima é para a **sua app** usar o pacote. Este repositório tem outro conjunto, em `.claude/skills/`, para quem
+**trabalha no próprio `ledger_ui`** (criar, mudar ou entender um componente):
+
+| | Skill da app (`mix ledger_ui.gen.skill`) | Skills do repositório (`.claude/skills/`) |
+|---|---|---|
+| Para quem | quem usa o pacote | quem contribui com o pacote |
+| Onde fica | `.claude/skills/ledger-ui/` da sua app, gerada do pacote instalado | `.claude/skills/ledger-ui*` deste repositório, versionadas |
+| Conteúdo | atributos, slots e docs por componente | como o componente funciona, instala, usa e se implementa: arquivo-fonte, testes, hooks, textos (i18n) e os passos do `CONVENTIONS.md` |
+
+Há uma skill `ledger-ui` (visão geral: instalação, regras e como criar um componente) e **uma skill por componente**, `ledger-ui-<componente>`
+(`_` vira `-`). As de componente têm `disable-model-invocation`: o Claude Code não carrega as 120 e tantas descrições em toda
+sessão. Para usar uma, chame pelo nome ou peça para o agente ler o arquivo dela:
+
+```sh
+/ledger-ui-card-table            # no Claude Code, dentro deste repositório
+```
+
+```
+.claude/skills/ledger-ui-card-table/SKILL.md   # o mesmo conteúdo, para ler direto
+```
+
+Cada skill de componente tem quatro seções: **How it works** (resumo, arquivo-fonte e hooks), **Install** (tema, `use LedgerUI` e o
+`import` exato do hook, no pacote `ledger_ui/core` ou no `ledger_ui/hooks/<nome>` quando o hook é pesado), **Use** (docs com exemplos, atributos e
+slots) e **Implement / change** (fonte, testes, hooks, i18n e os passos do `CONVENTIONS.md`).
+
+Elas são **geradas, nunca escritas à mão**. Um componente novo ganha a skill assim: registre o módulo em `@modules` (`lib/ledger_ui/components.ex`) e rode
+
+```sh
+mix run scripts/gen_skills.exs
+```
+
+O comando reescreve as skills, remove as de componentes que não existem mais (só pastas `ledger-ui*`) e a tabela abaixo. O
+teste `test/ledger_ui/skills_gen_test.exs` falha, dizendo esse comando, se uma skill estiver faltando, desatualizada ou sobrando, ou se a tabela estiver velha.
+O `mix` precisa do Elixir 1.20 e de `mix deps.get`; a saída não traz a versão do pacote, então um release não deixa as skills velhas.
+
+Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduledoc`, em inglês, pois a documentação dos módulos é em inglês):
+
+<!-- skills:start -->
+| Skill | Componentes | Para quê (da documentação, em inglês) |
+|---|---|---|
+| `/ledger-ui-accordion` | `accordion`, `accordion_item` | A list of sections that open under their titles (`<.accordion>` with `<.accordion_item>`). |
+| `/ledger-ui-ai` | `ai_insights`, `ai_promo`, `ai_insights_button`, `ai_greeting`, `ai_tool_trace`, `ai_message`, `ai_proposal`, `ai_composer`, `prompt_suggestions`, `conversation_list`, `ai_chat` | The assistant ("Assistente (IA)"): the conversation, its messages, the proposals the user approves, the queries the assistant shows it made, the field to ask, the list of conversations and the starting suggestions. |
+| `/ledger-ui-alert` | `alert` | Persistent inline notice with colour, variant, shape, accent stripe, actions and a close button. |
+| `/ledger-ui-aura` | `aura` | Ring of light that runs along the border of any element while something works in the background. |
+| `/ledger-ui-auth-split` | `auth_split`, `auth_page`, `auth_art`, `oauth_button`, `auth_sent`, `auth_alert`, `auth_submit` | The sign in and sign up screen in two halves, as the canvas draws it: on the left a centered column (the brand mark, the title and subtitle, the `:providers` buttons and the divider, the form and a line under it) and, on the right, either a picture filling its half with a testimonial over its lower part or the `:aside` panel (tray background, content centered: a badge, a headline, a KPI card). |
+| `/ledger-ui-autocomplete` | `autocomplete` | A text input with a list of suggestions under it. |
+| `/ledger-ui-avatar` | `avatar`, `avatar_group` | Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups. |
+| `/ledger-ui-badge` | `badge`, `count`, `delta` | Badges: `color` x `variant` x `size` x `shape`, with a dot, an icon or a remove button. |
+| `/ledger-ui-breadcrumb` | `breadcrumb` | The trail of pages above the current one; the last `:item` is the current page. |
+| `/ledger-ui-breakdown-list` | `breakdown_list` | The breakdown of a total by origin: a list of rows, each with an icon in a soft frame of its series colour, the label, its share and a detail, the value and the change with an arrow, then a row with the total. |
+| `/ledger-ui-bulk-bar` | `bulk_bar` | The bar of bulk actions for a table with selection: how many are selected, optional fields, buttons for the actions and a close that clears the selection. |
+| `/ledger-ui-button` | `button`, `button_group`, `insight_button` | Buttons, styled only with Tailwind utilities: `button/1` (which also covers the icon-only, top bar (`appearance="topbar"`) and round "go" (`appearance="go"`) buttons), `button_group/1` and `insight_button/1`. |
+| `/ledger-ui-calendar` | `calendar`, `due_calendar` | A calendar for dates that matter (due dates, appointments, deadlines): a month grid or a week grid of hours with colored event chips, month/week switching and keyboard navigation; plus `due_calendar/1`, the agenda of due items by day. |
+| `/ledger-ui-card` | `card`, `card_header`, `card_heading`, `card_subheading`, `card_actions`, `card_body`, `card_footer`, `card_bleed` | The card of the system, styled only with Tailwind utilities: one single surface (`bg-panel`, `rounded-[18px]`, 1px `border-line`, `shadow-xs`), no tray around it. |
+| `/ledger-ui-card-table` | `card_table`, `ctable_sub` | The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines. |
+| `/ledger-ui-carousel` | `carousel`, `carousel_slide` | Carousels without Swiper: slides on a track, and the `LedgerUI.Carousel` hook for arrows, pagination, autoplay, keyboard, swipe and effects. |
+| `/ledger-ui-cash-timer` | `cash_timer` | Status card of a cash register shift: an icon in the colour of the state, a title and a line, the time the register has been open (ticking in the browser) and a balance, a difference or an action. |
+| `/ledger-ui-chart` | `line_chart`, `donut_chart`, `waterfall_chart`, `bar_chart`, `cohort_heatmap`, `bar_list`, `heatmap`, `chart` | Charts drawn by the package itself, as SVG (axis labels, grid lines, legend, tooltips, light and dark). |
+| `/ledger-ui-checkbox` | `checkbox`, `checkbox_group` | `checkbox/1` (the box with label and description) and `checkbox_group/1` (one checkbox per option of a list field). |
+| `/ledger-ui-chip` | `chip` | The chip: a small tag for a quick filter, an applied filter or a selected person. |
+| `/ledger-ui-clipboard` | `clipboard`, `clipboard_input` | Copy to clipboard: `clipboard/1`, a button that copies a text, and `clipboard_input/1`, a field with a copy button joined to it. |
+| `/ledger-ui-code-block` | `code_block` | Code, terminal output, logs and diffs in a dark card (the same dark palette in every theme), styled only with Tailwind utilities: an optional header with a title and a copy button, line numbers, wrapping, added, removed and highlighted lines, and a small size for tool output inside a `LedgerUI.Components.Trace.trace/1`. |
+| `/ledger-ui-collapse` | `collapse`, `collapse_text` | A section that opens and closes under its trigger (`<.collapse>`) and a text clamped to a few lines with a "show more" link (`<.collapse_text>`). |
+| `/ledger-ui-color-picker` | `color_picker` | A color picker that outputs hex text: a saturation/brightness area to drag, a hue slider, an optional opacity slider, a hex field and a row of preset swatches. |
+| `/ledger-ui-command-palette` | `command_palette`, `command_palette_dialog` | A dialog opened with Ctrl K (or `LedgerUI.open/1`) where the person types, narrows the results by scope and jumps to a page or runs an action from the keyboard (`<.command_palette>`). |
+| `/ledger-ui-connection-banner` | `connection_banner` | The notice of a lost connection. |
+| `/ledger-ui-container` | `container_fixed`, `container_fluid`, `container` | Page containers: `container_fixed/1` centers its content up to the `xl` breakpoint (1280px), `container_fluid/1` fills the width. |
+| `/ledger-ui-context-menu` | `context_menu` | A menu that opens under the pointer on a right click. |
+| `/ledger-ui-count-up` | `count_up` | A figure that counts up to its value when the card around it enters (see `enter` of `kpi_card` and `breakdown_list`). |
+| `/ledger-ui-countdown-bar` | `countdown_bar` | A thin bar that shows how much is left of a span of time or a stock: the fraction `value` (0 to 1) of the track is filled, like the 70% of "next delivery in 20h". |
+| `/ledger-ui-cover` | `cover`, `cover_card` | The canvas cover: a wide band in the accent gradient (or a quiet surface) that heads a profile or a page, with a title on it, or a record's avatar overlapping its lower edge. |
+| `/ledger-ui-data-table` | `data_table`, `data_table_pager`, `table_search`, `table_toolbar` | A table with a search box, sortable headers, a pagination footer and row selection, in the two looks of Ledger UI: `advanced` (title bar, the table as a card, summary and pager underneath) and `grid` (search at the right, the gridjs table, summary and pager). |
+| `/ledger-ui-date-picker` | `date_picker_panel`, `date_picker_calendar`, `date_picker` | Date picker: one date, several dates or a range, with limits, disabled days, a custom text format and presets. |
+| `/ledger-ui-datetime-picker` | `datetime_picker_panel`, `datetime_picker`, `date_time_picker` | A date and a time chosen in one panel: a calendar with a list of times beside it or, for a range, two months side by side with a start and an end time. |
+| `/ledger-ui-description-list` | `description_list` | Label and value pairs in a grid, as the canvas description list: the label small and faint, the value in the ink colour. |
+| `/ledger-ui-divider` | `divider` | A 1px separator in the `line` colour, horizontal or vertical, with optional centred or left-aligned text. |
+| `/ledger-ui-drawer` | `drawer`, `sheet`, `sheet_header`, `sheet_body`, `sheet_footer` | Side panel (`<.drawer>`) and its sheet parts (`<.sheet_header>`, `<.sheet_body>`, `<.sheet_footer>`). |
+| `/ledger-ui-dropdown` | `dropdown`, `dropdown_item`, `dropdown_separator`, `menu_panel`, `dropdown_label`, `dropdown_header`, `dropdown_search`, `dropdown_checkbox`, `dropdown_radio`, `dropdown_submenu`, `dropdown_footer`, `action_button` | Dropdown menu: a button (or any trigger) that opens a floating menu of links and actions. |
+| `/ledger-ui-email` | `email_layout`, `email_p`, `email_code`, `email_facts`, `email_steps` | Ledger UI's transactional e-mail: one layout for the e-mails a system sends (a sign-in code, a reset link, an order update): the logo, a card with an icon badge, an eyebrow, a title, text, a block of code, facts or steps, a main button with its address spelled out, a note and a footer. |
+| `/ledger-ui-empty-state` | `empty_state`, `empty_state_card`, `inline_empty` | Empty state: what the area is, why it is empty and the one next step. |
+| `/ledger-ui-error-page` | `error_page`, `error_state`, `error_links` | The canvas's error screens (styled only with Tailwind utilities): the whole page an `ErrorHTML` renders (`error_page/1`), the error inside the app (`error_state/1`) and the list of links under the actions (`error_links/1`). |
+| `/ledger-ui-fab` | `fab`, `fab_dial` | Floating action buttons: `fab/1`, one button (the canvas's solid ink button, or the retracting pill) and `fab_dial/1`, a speed-dial that opens a column of actions. |
+| `/ledger-ui-filter-menu` | `filter_menu` | A filter button that opens a menu of filters: one row per group that opens a second panel to its side with the group's options as checkboxes (or radios), plus flat sections (a sort order) in the same menu. |
+| `/ledger-ui-flow` | `flow`, `flow_section`, `flow_chips`, `flow_chip`, `flow_panel_head`, `flow_panel_tabs`, `flow_panel_body`, `flow_panel_foot`, `flow_inspector` | Workflow editor: steps on a dotted board joined by connections that carry the condition of each branch, a toolbar at the bottom and the configuration panel of a step on the right. |
+| `/ledger-ui-folder-tabs` | `folder_tabs` | Folder tabs (Aurora): every tab is an SVG shaped like a folder tab (rounded top, the right side sloping down in a curve), overlapping the next one. |
+| `/ledger-ui-form` | `label`, `error`, `help_text`, `field` | The pieces Ledger UI's forms are made of: a caption (`label/1`), a help line (`help_text/1`), an error line (`error/1`) and the `field/1` wrapper that puts them around any control. |
+| `/ledger-ui-form-section` | `form_section` | A group of fields under a small title, laid out in a grid. |
+| `/ledger-ui-glow-text` | `glow_text` | Text with a living gradient: the colors drift across the letters. |
+| `/ledger-ui-hero-card` | `hero_card`, `hero_summit` | The hero card: the welcome or the insight at the top of a page. |
+| `/ledger-ui-hotkey` | `hotkey` | `hotkey/1`: a global keyboard shortcut that pushes an event to the LiveView or runs a `%JS{}`. |
+| `/ledger-ui-icon` | `icon` | Server-side SVG icons (Hugeicons Stroke Rounded), no JavaScript needed. |
+| `/ledger-ui-illustration` | `illustration`, `empty_box`, `summit`, `scene` | Light illustrations for empty states and result screens, drawn with the theme tokens (or inline SVG), so the package needs no static images. |
+| `/ledger-ui-image-input` | `image_input` | An image field: the picture (an avatar, a logo) in a round or rounded frame, with an edit overlay and a small button to remove or revert it. |
+| `/ledger-ui-input` | `input` | Single-line text field styled only with Tailwind utilities: `outlined`, `filled` or `plain`, `rounded` or `pill`, three sizes, icon, prefix and suffix, states, masks. |
+| `/ledger-ui-input-group` | `input_group`, `input_group_addon` | Joins inputs, addons, selects and buttons into one row with shared borders. |
+| `/ledger-ui-kanban` | `kanban`, `kanban_column`, `kanban_card`, `kanban_lost` | Kanban board: a row of tinted columns holding cards that are dragged between them. |
+| `/ledger-ui-kpi-card` | `kpi_card` | Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer. |
+| `/ledger-ui-landing-nav` | `landing_nav`, `landing_login`, `landing_cta`, `landing_mega`, `landing_product`, `landing_feature`, `landing_mega_side`, `landing_announcement` | The marketing-site top bar: the logo on the left, the links in the center (one may open a mega menu), Entrar and the primary button on the right. |
+| `/ledger-ui-logo` | `logo` | The Ledger UI mark. |
+| `/ledger-ui-mask` | `mask` | Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2` and `heart`. |
+| `/ledger-ui-menu-list` | `menu_list`, `menu_item`, `menu_row`, `menu` | Menu lists: a vertical list of links with one active entry, plus `menu_item` and `menu_row`. |
+| `/ledger-ui-mini-card` | `mini_card` | The canvas's mini card: a small card for a shortcut (an icon box over a bold label) or for a short figure (a faint label over a mono value). |
+| `/ledger-ui-modal` | `modal` | Modal dialog for short tasks and confirmations (`<.modal>`). |
+| `/ledger-ui-navbar` | `navbar`, `navbar_brand`, `navbar_crumbs`, `navbar_workspace`, `navbar_chip`, `navbar_slash`, `navbar_links`, `navbar_tabs`, `navbar_title`, `navbar_search`, `navbar_cluster`, `navbar_bell`, `navbar_icon`, `navbar_fullscreen`, `navbar_lang`, `impersonation_banner`, `navbar_sep`, `navbar_env`, `navbar_sync`, `navbar_avatars`, `navbar_user`, `navbar_menu_head`, `navbar_menu_status`, `navbar_menu_row`, `navbar_menu_item` | The app top bar: a container (`navbar/1`) and small pieces to put in it. |
+| `/ledger-ui-notification-center` | `notification_center` | A bell with a count when something is unread and, under it, a panel with the notifications (`<.notification_center>`). |
+| `/ledger-ui-number-input` | `number_input`, `number_stepper` | A numeric field for money and quantities that shows the number the way the person's locale writes it (`1.234,56` in pt-BR, `1,234.56` in en) and submits the plain machine value (`1234.56`). |
+| `/ledger-ui-otp-input` | `otp_input` | A one-time code made of single-character boxes. |
+| `/ledger-ui-page-trail` | `page_trail` | `page_trail/1`: the screen tabs of the navbar. |
+| `/ledger-ui-pagination` | `pagination` | Pagination: the canvas pager (`shape` `canvas`, `rounded` or `pill`) or the classic bar of buttons (`shape="classic"`), in three sizes. |
+| `/ledger-ui-palette` | `palette` | Swatches of the kit palette: the accent scale, warm-neutral base, status signals and chart series. |
+| `/ledger-ui-password-input` | `password_input` | A password field with the eye button that shows what was typed. |
+| `/ledger-ui-persist` | `persist` | `persist/1`: keeps a piece of LiveView state in the browser and gives it back when it mounts. |
+| `/ledger-ui-phone-input` | `phone_input` | A phone number field with a country picker: a button at the left with the ISO code and the calling code (`BR +55`), and the number input. |
+| `/ledger-ui-pill-select` | `pill_select` | A quick filter of chips where the chosen ones take the accent: one choice by default, several with `multiple`. |
+| `/ledger-ui-pillbox` | `pillbox` | Multiple (or single) choice drawn as pills inside the field, with a searchable list under it. |
+| `/ledger-ui-pixel-card` | `pixel_card` | The pixel card: a card to choose from (a model, a module, an integration) that, on hover or keyboard focus, lights up a matrix of pixels in its top right corner, in the card's colour. |
+| `/ledger-ui-placement-stage` | `placement_stage` | An image (a rendered PDF page, a photo) with a dashed box on it that the user positions by clicking or dragging, and resizes from a corner handle. |
+| `/ledger-ui-popover` | `popover` | A card with an arrow next to its trigger (`<.popover>`), for more than a tooltip holds. |
+| `/ledger-ui-progress` | `progress`, `progress_stack`, `progress_bar`, `progress_ring` | Progress bar (`progress/1`) and the stacked bar of parts of a total (`progress_stack/1`). |
+| `/ledger-ui-prose` | `prose` | Typography for rendered text you do not control the markup of: a Markdown body, a task description, an article. |
+| `/ledger-ui-radio` | `radio_group`, `radio_choice`, `radio` | Single choice among visible options: `radio_group/1`, in six forms. |
+| `/ledger-ui-rail` | `rail`, `rail_user_menu` | `rail/1`: the floating navigation rail of the Aurora look, with a preview card on each item, and `rail_user_menu/1`, the account menu for its bottom group. |
+| `/ledger-ui-range` | `range`, `range_slider` | Range slider: a rounded track with a round thumb, one value or a range of two. |
+| `/ledger-ui-rank-list` | `rank_list` | A ranking of items with a thumb: name, `value · units` and the change in percent with a trend arrow, under a header (title, subtitle and an action such as "See all") and over a footer ("8 of 12 categories"). |
+| `/ledger-ui-rating` | `rating`, `rating_distribution` | A star rating: read-only, with a fractional value and the count of reviews, or interactive, as a group of native radios; and `rating_distribution/1`, the summary with the average and a bar per grade. |
+| `/ledger-ui-ring-month` | `ring_month` | The month as a ring: one spoke per day (day 1 at the top, clockwise), the outer ring with the share of each series and a hollow circle where the pace says the total should be. |
+| `/ledger-ui-scroll-area` | `scroll_area` | A box that scrolls with a thin scrollbar (6px, transparent track). |
+| `/ledger-ui-scroll-target` | `scroll_target` | `scroll_target/1`: scrolls smoothly to a block when the server changes `target`. |
+| `/ledger-ui-scrollspy` | `scrollspy` | A list of links to the sections of the page that marks the section in view. |
+| `/ledger-ui-segment-bar` | `segment_bar` | A thin bar split into segments, each as wide as its share of the total and tinted by its tone: how many items of a KPI are out of stock, on order... |
+| `/ledger-ui-segmented` | `segmented` | A segmented control: a row of toggle buttons where exactly one is chosen. |
+| `/ledger-ui-select` | `select`, `listbox` | Select: the styled native `<select>` (`native`) and a searchable listbox driven by the `LedgerUI.Select` hook (`priv/static/ledger_ui/hooks/select.js`). |
+| `/ledger-ui-shell` | `shell`, `shell_main`, `main_sidebar`, `main_sidebar_link`, `sidebar_profile`, `sidebar_panel`, `sidebar_nav`, `sidebar_nav_link`, `sidebar_nav_count`, `sidebar_nav_heading`, `sidebar_nav_group`, `sidebar_nav_divider`, `sidebar_panel_min`, `sidebar_min_group`, `sidebar_min_link`, `sidebar_min_divider`, `sideblock`, `header`, `sidebar_toggle`, `horizontal_nav_menu`, `horizontal_nav_link`, `horizontal_nav_divider`, `right_sidebar`, `right_sidebar_toggle`, `framed_sidebar`, `tab_bar`, `rail_toggle`, `rail_link`, `rail_heading`, `rail_module`, `rail_workspace`, `rail_user`, `page_header`, `monochrome_toggle`, `icon_rail`, `sub_nav` | The one frame of the app: the side menu, the top bar, the page and the parts that lie over them. |
+| `/ledger-ui-sidebar` | `sidebar`, `sidebar_script`, `sidebar_collapse` | The side menu of the shell, in five formats that read the same data: |
+| `/ledger-ui-signature-pad` | `signature_pad` | A signature field: sign with a finger, a pen or the mouse (pointer events), or type a name that is set in a handwriting font. |
+| `/ledger-ui-skeleton` | `skeleton`, `skeleton_group` | Loading placeholder that mirrors the final layout. |
+| `/ledger-ui-sparkline` | `sparkline` | The canvas's sparkline: a line with a soft fill under it, drawn on the server from a list of numbers (the highest at the top), so it renders without JavaScript. |
+| `/ledger-ui-spinner` | `spinner` | Short loading indicator: five designs, five sizes and the system colours. |
+| `/ledger-ui-stat` | `stat_item`, `stat_group` | Short figures side by side: the label over the number, a divider between them, inside a card, a sunken strip or a bare row. |
+| `/ledger-ui-step-group` | `step_group`, `step_group_line` | A framed card for processes in steps (a build, a deploy, issuing an invoice, an import). |
+| `/ledger-ui-steps` | `steps`, `stepper` | Steps: numbered or plain points joined by a line (`steps/1`) and the progress stepper of a wizard (`stepper/1`). |
+| `/ledger-ui-sticky` | `sticky` | A block that sticks to the top of the page and takes classes while the page is scrolled: a header that gets an edge, a bar that gets a shadow. |
+| `/ledger-ui-switch` | `switch` | A switch: a checkbox drawn as a track and thumb, for an effect that is immediate. |
+| `/ledger-ui-table` | `table`, `table_head`, `table_body`, `table_row`, `table_cell`, `table_foot`, `table_empty`, `table_checkbox`, `table_expand_toggle`, `table_detail_row`, `table_skeleton` | Ledger UI's tables: basic, bordered, hoverable, zebra, the grid and the lean `data` looks, with `:col` slots the way Phoenix's generated `CoreComponents.table/1` takes them. |
+| `/ledger-ui-tabs` | `tabs` | Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical. |
+| `/ledger-ui-tag` | `tag`, `tag_group` | Tags: clickable badges that represent an attribute, a filter or an action. |
+| `/ledger-ui-tags-input` | `tags_input` | A tag input: what is typed becomes a tag on Enter, Tab or a comma (pasting a comma separated list creates several); tags are removed with Backspace or their remove button. |
+| `/ledger-ui-target-sparkline` | `target_sparkline` | A sparkline with a goal: the line and its soft fill, a dashed line at the `target` with its label, and the points that miss the target drawn as `warn` dots. |
+| `/ledger-ui-text-editor` | `text_editor`, `text_editor_content`, `rich_text_editor`, `comment_editor` | Rich text editor on a plain `contenteditable` (bold, italic, underline, strike, quote, code, headings, lists, sub/superscript, indent, text direction, size, font, colors, alignment, links and clean), plus its compact `variant="comment"` form for threads. |
+| `/ledger-ui-textarea` | `textarea` | Multi-line text field: `outlined`, `filled` or `plain`, fixed or resizable, with a live character counter, autogrow, `{{token}}` highlighting and optional header/footer bars. |
+| `/ledger-ui-theme-picker` | `theme_picker` | Lets the user choose a named palette: a menu in the top bar or a grid of previews on a settings page. |
+| `/ledger-ui-theme-switch` | `theme_switch`, `theme_script`, `theme_toggle` | The light / dark / system choice. |
+| `/ledger-ui-tick-strip` | `tick_strip` | One thin stroke per item, coloured by its status: the mini chart of a `kpi_card` that shows how many items are fine (`pos`), low (`warn`) or out (`neg`). |
+| `/ledger-ui-time-picker` | `time_picker_panel`, `time_picker` | Time picker: an input with a clock icon that opens a scrollable list of times (`variant="input"`), or a list of fixed slots (`variant="list"`). |
+| `/ledger-ui-timeline` | `timeline`, `timeline_item`, `timeline_event`, `timeline_day` | Events down a line, each marked by a filled, outlined, icon or avatar point. |
+| `/ledger-ui-timer` | `timer` | A timer that ticks in the browser: a ring with the time in the middle (a shift, a countdown, any stretch of time) and a small pill of it for a top bar. |
+| `/ledger-ui-toast` | `toaster`, `toast_card`, `status_toast`, `toast_loop` | Notifications: the toaster, toasts pushed by the server, and the cards drawn in the page. |
+| `/ledger-ui-tool` | `tool`, `tool_approval` | A tool call an agent makes (running a command, reading a file), from input to output, as a line of a `LedgerUI.Components.Trace.trace/1`: a plain line while it runs, a step that opens on its output once it has one, red when it fails. |
+| `/ledger-ui-tooltip` | `tooltip`, `tip`, `tip_host`, `tooltip_tip` | A short hint around a trigger (`<.tooltip>`). |
+| `/ledger-ui-trace` | `trace`, `trace_line`, `trace_step` | What an agent did, one line per step: an icon, a title that truncates, an optional description (a count, a duration, a diff) and a status. |
+| `/ledger-ui-treeview` | `treeview`, `tree_item`, `tree` | A tree view: a hierarchical list whose branches expand and collapse. |
+| `/ledger-ui-typography` | `heading`, `text`, `text_link`, `inline_code`, `kbd`, `typography` | Ledger UI's type scale: headings, running text, text links, inline code and keyboard keys. |
+| `/ledger-ui-upload` | `upload_drop`, `upload_zone`, `upload_file`, `upload_thumbs`, `upload_button`, `upload` | File uploads built on LiveView uploads: the drop panel with each file's progress, errors and cancel button (shown on finished entries too, so a sent file can be removed before submitting), and the styled "Choose File" button. |
+| `/ledger-ui-view-switcher` | `view_switcher` | The views of a collection (List, Board, Table...) as a segmented control, with an optional "+ View" menu to add one and a menu of saved views. |
+<!-- skills:end -->
+
 ## Componentes
 
 Um exemplo por componente, agrupado como na vitrine. Os atributos, valores e slots de cada um estão no `@doc`/`attr` do módulo

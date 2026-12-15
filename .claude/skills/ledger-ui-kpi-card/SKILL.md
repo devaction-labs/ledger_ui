@@ -1,0 +1,150 @@
+---
+name: ledger-ui-kpi-card
+description: >-
+  Working on the Ledger UI component kpi_card (kpi_card) in the ledger_ui repo: Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer.
+disable-model-invocation: true
+---
+
+# LedgerUI.Components.KpiCard
+
+Components: `<.kpi_card>`. Source: `lib/ledger_ui/components/kpi_card.ex`.
+
+## How it works
+
+Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer.
+
+- Source: `lib/ledger_ui/components/kpi_card.ex`
+- Hooks: none (JS commands only).
+
+## Install
+
+- Theme: `@import "tailwindcss"; @import "../../deps/ledger_ui/assets/css/ledger_ui.css";` in the app CSS.
+- Components: `use LedgerUI` imports them (or `import LedgerUI.Components.KpiCard`).
+- Hooks: none, nothing to import in JS.
+
+## Use
+
+Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer.
+
+    <.kpi_card label="MRR" value="184,320" prefix="$" delta="8.8%" compare="vs $169,460 in Sep"
+      live spark={@mrr_series} open_label="Open" on_open="open_report" />
+
+    <.kpi_card label="Churn rate" value="2.1" unit="%" delta="0.4 pts" trend="up" delta_tone="error" />
+
+The colour of the delta follows the meaning, not the direction: churn going up is `error`
+(a red arrow pointing up). `trend` draws the arrow (`up`, `down`, `flat`), `delta_tone` colours it
+and defaults from `trend` (up `success`, down `error`, flat `neutral`).
+
+## Variants
+
+  * `canvas` (default): the reference card. The sparkline sits at the right (`spark`), the delta is
+    a coloured figure with a small triangle and the arrow an icon.
+  * `badge`: the compact card of the dashboards, with the delta in a badge and the arrow as a
+    glyph (`↗`, `↘`, `→`); pair it with `count` for a figure that counts up (CSS only).
+
+`tone` paints the whole card: `default` (panel), `highlight` (`bg-highlight`, texts in
+`highlight-ink`; one per screen), `dark` (`bg-inverse`, texts in `on-inverse`) and `positive`
+(`bg-pos-soft`). On the three tinted tones the delta and the arrow take the text colour of the
+card and `icon_tone` is ignored (the icon keeps its ring). The round arrow button (28px,
+`bg-inverse`) shows when `open_label` is given.
+
+With an `<:icon>`, `layout="stack"` puts the icon chip before the label and `"inline"` puts it
+beside the label and the figure.
+
+The sparkline is drawn on the server (see `LedgerUI.Components.Sparkline`). The gradient of its
+fill takes its id from `id` (derived from the card's content when not given). Styled only with
+Tailwind utilities; the figure fades in once on mount.
+
+## Mini charts and status (the operation panel)
+
+`subtitle` is a muted line under the label (`6 zerados`) and `suffix` a small text after the figure
+(`de 29`, `25 nov, 08:00`). Four slots add the rest of the card:
+
+  * `:status` goes beside the figure (a `<.badge>` such as `Na meta`);
+  * `:detail` is a row between the figure and the chart (`Pior  Apex Indústria  2 de 6`);
+  * `:viz` is the mini chart at the bottom of the body (`tick_strip`, `target_sparkline`,
+    `segment_bar`, `countdown_bar`);
+  * `:legend` (repeatable; `tone`, `label`, `shape`) writes dots with a text in the footer, before the
+    `:footer` slot.
+
+    <.kpi_card label="SKUs em estoque" subtitle="6 zerados" value="23" suffix="de 29">
+      <:icon><.icon name="layers" /></:icon>
+      <:viz><.tick_strip items={@skus} by={&(&1.status)} /></:viz>
+      <:legend tone="pos" label="15 em estoque" />
+      <:legend tone="warn" label="8 baixos" />
+      <:legend tone="neg" label="6 zerados" />
+    </.kpi_card>
+
+`color` is kept for the API of the canvas; the card follows the accent (its arrow, sparkline and
+round button), as the design does.
+
+## `<.kpi_card>`
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `id` | `:string` | `nil` |  |
+| `label` | `:string` | `nil` |  |
+| `subtitle` | `:string` | `nil` | A muted line under the label (`6 zerados`). |
+| `value` | `:string` | `nil` | The figure, already formatted. |
+| `suffix` | `:string` | `nil` | A small muted text after the figure (`de 29`); `unit` is the bigger one that touches it. |
+| `prefix` | `:string` | `nil` | A small prefix before the figure (`$`, `R$`). |
+| `unit` | `:string` | `nil` | A smaller suffix beside the figure (`mil`, `%`, `dias`). |
+| `delta` | `:string` | `nil` | The change since the last period, already formatted. |
+| `compare` | `:string` | `nil` | What the change is measured against (`vs Sep`). |
+| `trend` | `:string` | `"up"` | `up`, `down`, `flat` |
+| `delta_tone` | `:string` | `nil` | `nil`, `success`, `error`, `neutral` |
+| `spark` | `:list` | `[]` | Numbers for the sparkline. |
+| `spark_variant` | `:string` | `"backdrop"` | `backdrop`, `corner` - `backdrop`: the faded panel at the right of the body; `corner`: a small 96x30 sparkline at the bottom right, without the end dot. |
+| `value_tone` | `:string` | `nil` | `nil`, `warning`, `error` - Colours only the figure (the prefix and the unit stay `muted`). |
+| `arrow` | `:boolean` | `true` | `false` leaves out the arrow beside the figure (the delta keeps its triangle). |
+| `footer_layout` | `:string` | `"row"` | `row`, `stack` - `row`: the footer items side by side; `stack`: one per line, aligned to the left. |
+| `color` | `:string` | `"primary"` | `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error` - Kept for the canvas API; the card always follows the accent. |
+| `variant` | `:string` | `"canvas"` | `canvas`, `badge` |
+| `layout` | `:string` | `"inline"` | `stack`, `inline` |
+| `frame` | `:string` | `"none"` | `none`, `tray` - `tray` is the framed look of the app (same as `card`'s `frame`): a `bg-tray` frame, the figure in an inner panel, the footer on the frame without a rule, and a small uppercase label. Only with `tone="default"`. |
+| `count` | `:integer` | `nil` | `badge` variant: the figure counts up to this number, in CSS. |
+| `progress` | `:integer` | `nil` | 0 to 100: a meter under the figure, in place of the sparkline. |
+| `caption` | `:string` | `nil` | A faint line under the figure or the meter. |
+| `icon_tone` | `:string` | `"neutral"` | `neutral`, `acc`, `pos`, `neg`, `warn`, `info` - The icon frame: `neutral` is a transparent 36px circle with a 1px `line-strong` ring; the others fill it with the soft tone (only on `tone="default"`). |
+| `tone` | `:string` | `"default"` | `default`, `highlight`, `dark`, `positive` - The card's look: `default` (panel), `highlight` (`bg-highlight`, one per screen), `dark` (`bg-inverse`) or `positive` (`bg-pos-soft`). |
+| `value_id` | `:string` | `nil` | The `id` of the figure element. |
+| `gap` | `:boolean` | `true` |  |
+| `loading` | `:boolean` | `false` |  |
+| `live` | `:boolean` | `false` | A `Live` chip beside the label. |
+| `live_label` | `:string` | `nil` |  |
+| `open_label` | `:string` | `nil` | `aria-label` of the round arrow button (28px) at the footer's right; no button without it. |
+| `on_open` | `:any` | `nil` | Event name or `%JS{}` of the round button. |
+| `enter` | `:integer` | `nil` | The position of the card in its group: the card enters with a stagger (`data-lu-enter`, `style="--i: N"`, the `LedgerUI.Enter` hook). Needs an `id`. `nil`: no entry motion. |
+| `class` | `:any` | `nil` |  |
+| `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
+
+Any other HTML/phx attribute goes to the root element.
+
+Slots:
+
+- `<:detail>` - A row between the figure and the mini chart (`Pior  Apex Indústria  2 de 6`).
+- `<:figure>` - (`:value` would clash with the `value` attr.) In place of the figure (a `<.count_up>`); `prefix`, `unit`, `suffix` and the `:status` stay around it.
+- `<:footer>` - A link or caption in the card's footer, after the delta and the comparison.
+- `<:icon>` - An icon shown in a tinted chip before the label.
+- `<:label_extra>` - Content at the end of the label row (a small button, a hint).
+- `<:legend>` - attrs: `tone`, `label` (required), `shape` - Dots with a text in the footer, one per entry.
+- `<:status>` - Beside the figure (a `<.badge>` such as `Na meta`).
+- `<:viz>` - The mini chart under the figure: `tick_strip`, `target_sparkline`, `segment_bar`, `countdown_bar`.
+
+## Implement / change
+
+- Source: `lib/ledger_ui/components/kpi_card.ex`
+- Tests:
+  - `test/ledger_ui/components/kpi_card_test.exs`
+- Hook files: none
+- i18n files:
+  - `lib/ledger_ui/i18n/en.ex`
+  - `lib/ledger_ui/i18n/pt_br.ex`
+
+Steps (details in `CONVENTIONS.md`):
+
+1. Edit only this module, its tests and its hook files; keep `attr`/`slot` declarations (names, defaults, `values:`) as the API.
+2. Tailwind v4 utilities only, no `lu-*` classes; derive classes with a private function called from the template (`cx/1`).
+3. Visible text, `aria-label` and placeholders come from `LedgerUI.I18n` keys in both locale files, never literals.
+4. A hook is `priv/static/ledger_ui/hooks/<name>.js` used as `phx-hook="LedgerUI.<Name>"` with a stable `id`; run `elixir scripts/gen_hooks_index.exs` after adding one.
+5. Run `mix compile --warnings-as-errors && mix format --check-formatted && mix test`, then `mix run scripts/gen_skills.exs` to refresh the skills.

@@ -265,6 +265,8 @@ defmodule LedgerUI.Components.BadgeTest do
 end
 ```
 
+Every component has its own Claude skill in `.claude/skills/ledger-ui-<name>/`, generated, never hand-written: after registering the module (and adding its test, hook and i18n keys) run `mix run scripts/gen_skills.exs` and commit the result; `test/ledger_ui/skills_gen_test.exs` fails with that command when a skill is missing, stale or orphaned.
+
 Before reporting done: `mix compile --warnings-as-errors && mix format --check-formatted && mix test` here, and the same in `showcase/` of
 `ledger_ui_design` when you touched the examples or the parity cases.
 

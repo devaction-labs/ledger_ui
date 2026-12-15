@@ -1,0 +1,117 @@
+---
+name: ledger-ui-tabs
+description: >-
+  Working on the Ledger UI component tabs (tabs) in the ledger_ui repo: Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical.
+disable-model-invocation: true
+---
+
+# LedgerUI.Components.Tabs
+
+Components: `<.tabs>`. Source: `lib/ledger_ui/components/tabs.ex`.
+
+## How it works
+
+Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical. Styled only with Tailwind utilities; the selected tab carries `data-state="on"` (and `aria-selected`) and the utilities read it (`data-[state=on]:text-ink`...).
+
+- Source: `lib/ledger_ui/components/tabs.ex`
+- Hooks: `LedgerUI.Tabs`
+
+## Install
+
+- Theme: `@import "tailwindcss"; @import "../../deps/ledger_ui/assets/css/ledger_ui.css";` in the app CSS.
+- Components: `use LedgerUI` imports them (or `import LedgerUI.Components.Tabs`).
+- Hook `LedgerUI.Tabs` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
+
+## Use
+
+Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs
+with count badges, horizontal or vertical. Styled only with Tailwind utilities; the selected tab
+carries `data-state="on"` (and `aria-selected`) and the utilities read it (`data-[state=on]:text-ink`...).
+
+    <.tabs id="profile" selected="home" on_change="select_tab">
+      <:tab name="home">Home</:tab>
+      <:tab name="profile" count={4}>Profile</:tab>
+      <:panel name="home">...</:panel>
+      <:panel name="profile">...</:panel>
+    </.tabs>
+
+Switching happens in the browser through the hook `LedgerUI.Tabs`
+(`priv/static/ledger_ui/hooks/tabs.js`): click, ←/→ (↑/↓ when vertical), Home and End, no
+round trip. A choice made in the browser survives patches; when the server changes
+`selected` the server wins. `on_change` (an event name or a `%JS{}`) is pushed with
+`%{"id" => id, "value" => name, "tab" => name}`, and every selection dispatches a
+bubbling `ledger:change` event with `detail: {id, value, tab}`.
+
+Tabs with `patch`, `navigate` or `href` are links (`aria-current="page"` when selected).
+
+## Notes on the markup
+
+The server renders the ARIA: `role="tablist"` (+ `aria-orientation` when vertical), tab buttons
+with `role="tab"`, `aria-selected`, the roving `tabindex` and `aria-controls` (when there is a
+panel); the hook only updates `aria-selected`/`tabindex`/`data-state` as the selection changes.
+`color` (`primary`, the default look, or `neutral`) tints the `pill` and `text` variants. Panels
+are `role="tabpanel"` boxes that the hook shows/hides; there is no sliding transition,
+`transition` is exposed as `data-transition` for apps that style it (and `loop` runs the
+canvas demo where the panels come in from the left or from below by themselves). `bordered`, `overlap` and
+`grow` are kept for compatibility and have no visual effect.
+
+Every part carries `data-part`: `tabs`, `tabs-list`, `tab`, `tab-count`, `tabs-panels`, `tabs-panel`.
+
+Additive tab attrs: `role` (pass `nil` to drop it) and `count_tone` (`acc`, `neg`...).
+
+## `<.tabs>`
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `id` (required) | `:string` |  |  |
+| `selected` | `:string` | `nil` |  |
+| `variant` | `:string` | `"line"` | `line`, `boxed`, `pill`, `text`, `segmented`, `nav`, `classic` |
+| `size` | `:string` | `"md"` | `xs`, `sm`, `md` |
+| `shape` | `:string` | `"rounded"` | `rounded`, `pill` - Corner shape of the `pill` variant tabs; `pill` is fully round, `rounded` (default) is 8px. |
+| `density` | `:string` | `"default"` | `default`, `compact` - `compact`: the `line`, `text` and `classic` tabs are 36px high (`h-9`) with 13px text and 16px between tabs. |
+| `count_style` | `:string` | `"badge"` | `badge`, `plain` - `plain`: the count of a tab is plain muted text (no badge, no background). |
+| `count_shape` | `:string` | `"pill"` | `pill`, `rounded` - `rounded`: the neutral count of a tab has 8px corners instead of the full pill. |
+| `color` | `:string` | `nil` | `nil`, `primary`, `neutral` |
+| `orientation` | `:string` | `"horizontal"` | `horizontal`, `vertical` |
+| `bordered` | `:boolean` | `false` |  |
+| `divider` | `:boolean` | `true` | `false` drops the line under the tab list (`border-b`) of the `line` and `classic` variants, e.g. tabs inside a `page_header` that already has its own rule. |
+| `overlap` | `:boolean` | `false` |  |
+| `grow` | `:boolean` | `false` |  |
+| `transition` | `:string` | `"left"` | `left`, `up`, `none` |
+| `loop` | `:boolean` | `false` | The canvas demo (`variant="line"`, up to 3 tabs): the indicator slides under the tabs, the tab text follows it and the panels come in (`transition` left or up) every 6s, by themselves. |
+| `loop_widths` | `:list` | `~c"nnn"` | `loop`: the widths in px of the tabs (set them yourself, e.g. `class="w-[110px]"`) to place the indicator; the gap is the 22px of the line list. |
+| `on_change` | `:any` | `nil` |  |
+| `soon_label` | `:string` | `nil` |  |
+| `target` | `:any` | `nil` |  |
+| `list_class` | `:any` | `nil` |  |
+| `panels_class` | `:any` | `nil` |  |
+| `class` | `:any` | `nil` |  |
+| `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
+
+Any other HTML/phx attribute goes to the root element.
+
+Slots:
+
+- `<:panel>` - attrs: `name` (required), `class`
+- `<:tab>` (required) - attrs: `name`, `active`, `disabled`, `count`, `overdue`, `count_tone`, `patch`, `navigate`, `href`, `replace`, `soon`, `role`, `aria-selected`, `title`, `id`, `class`, `phx-click`, `phx-target`, `phx-value-id`, `phx-value-name`
+
+## Implement / change
+
+- Source: `lib/ledger_ui/components/tabs.ex`
+- Tests:
+  - `test/ledger_ui/components/board_gaps_026_test.exs`
+  - `test/ledger_ui/components/board_gaps_test.exs`
+  - `test/ledger_ui/components/tabs_test.exs`
+- Hook files:
+  - `priv/static/ledger_ui/hooks/tabs.js`
+- i18n files:
+  - `lib/ledger_ui/i18n/en.ex`
+  - `lib/ledger_ui/i18n/pt_br.ex`
+
+Steps (details in `CONVENTIONS.md`):
+
+1. Edit only this module, its tests and its hook files; keep `attr`/`slot` declarations (names, defaults, `values:`) as the API.
+2. Tailwind v4 utilities only, no `lu-*` classes; derive classes with a private function called from the template (`cx/1`).
+3. Visible text, `aria-label` and placeholders come from `LedgerUI.I18n` keys in both locale files, never literals.
+4. A hook is `priv/static/ledger_ui/hooks/<name>.js` used as `phx-hook="LedgerUI.<Name>"` with a stable `id`; run `elixir scripts/gen_hooks_index.exs` after adding one.
+5. Run `mix compile --warnings-as-errors && mix format --check-formatted && mix test`, then `mix run scripts/gen_skills.exs` to refresh the skills.

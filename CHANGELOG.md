@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **Tons das abas-pasta relativos ao painel (`--lu-tab-1`, `--lu-tab-2`, `--lu-tab-hov`):** deixam de ser hex fixos e viram `color-mix(in oklab, …)` como no board "Refino das abas-pasta v2": `tab-1` = painel + `ink` 4% (escuro 4,5%), `tab-hov` = painel + `ink` 1,5% (escuro 8%), `tab-2` = `ink` 5% sobre transparente (escuro 4%). O `folder_tabs` já desenhava esses tons; o token agora diz o mesmo. As paletas `classic` e `crepusculo` não mudam. Contraste AA (`muted`, `subtle`, `focus-ring`, `neg-count`), série 5, `ring_month`, tooltip/toast no escuro, contador das abas, botão outline e o preenchimento 1px do `folder_tabs` já estavam no código.
+
 ## 0.32.0 — 2026-12-17
 
 - **`card/1` e `card_table/1`: `size="canvas"` com a métrica do canvas Aurora** (#196). Opt-in: raio 20px, sem sombra, uma única superfície `bg-panel` (sem o painel mais claro do escuro), cabeçalho `min-h-[52px]` centralizado com `py-3 px-4` e borda inferior, título 14px peso 500 com `tracking-[-.005em]`, meta e descrição 12,5px, ações do cabeçalho com margem de -4px e rodapé `py-2.5 px-4` a 12,5px com borda superior. No `card` vale para o card composto (`body`); o `card_table` ganha os attrs `size` (`md` | `canvas`) e `shape`. `shape="plain"` dá o raio do canvas sem Aurora (14px). Sem `size="canvas"` o HTML não muda.

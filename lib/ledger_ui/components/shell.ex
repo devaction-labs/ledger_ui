@@ -1149,12 +1149,26 @@ defmodule LedgerUI.Components.Shell do
     do: "flex min-h-dvh bg-shell text-ink max-md:flex-col max-md:gap-2 max-md:p-2 md:py-2 md:pr-2"
 
   defp floating_rail_class,
-    do:
-      "flex flex-none max-md:overflow-x-auto max-md:[&>[data-part=main-sidebar]]:w-full max-md:[&>[data-part=main-sidebar]]:flex-row max-md:[&>[data-part=main-sidebar]]:py-0 max-md:[&_[data-part=main-sidebar-logo]]:mb-0"
+    do: [
+      "flex flex-none max-md:overflow-x-auto max-md:[&>[data-part=main-sidebar]]:w-full max-md:[&>[data-part=main-sidebar]]:flex-row max-md:[&>[data-part=main-sidebar]]:py-0 max-md:[&_[data-part=main-sidebar-logo]]:mb-0",
+      # the canvas button: 42x42, radius 11, icon 21 muted, active `bg-selected`; a 16px counter, radius 8
+      "[&_[data-part=main-sidebar-link]]:size-[42px] [&_[data-part=main-sidebar-link]]:rounded-[11px] [&_[data-part=main-sidebar-link]]:text-muted [&_[data-part=main-sidebar-link]_svg]:size-[21px]",
+      "[&_[data-part=main-sidebar-link][aria-current=page]]:bg-selected [&_[data-part=main-sidebar-link][aria-current=page]]:text-ink",
+      "[&_[data-part=main-sidebar-link-count]]:h-4 [&_[data-part=main-sidebar-link-count]]:min-w-4 [&_[data-part=main-sidebar-link-count]]:rounded-lg [&_[data-part=main-sidebar-link-count]]:px-1 [&_[data-part=main-sidebar-link-count]]:text-[10px] [&_[data-part=main-sidebar-link-count]]:leading-4"
+    ]
 
   defp floating_submenu_class,
-    do:
-      "flex w-[236px] flex-none flex-col text-[14px] max-md:w-full max-md:border-t max-md:border-line md:border-l md:border-line [&>[data-lu-subnav]]:w-full [&>[data-lu-subnav]]:flex-1 [&>[data-lu-subnav]]:border-l-0"
+    do: [
+      "flex w-[236px] flex-none flex-col text-[14px] max-md:w-full max-md:border-t max-md:border-line md:border-l md:border-line [&>[data-lu-subnav]]:w-full [&>[data-lu-subnav]]:flex-1 [&>[data-lu-subnav]]:border-l-0",
+      # the canvas title: 16/22, 600
+      "[&_[data-part=sub-nav-title]]:text-[16px] [&_[data-part=sub-nav-title]]:leading-[22px] [&_[data-part=sub-nav-title]]:font-semibold [&_[data-part=sidebar-panel-title]]:leading-[22px]",
+      # the canvas item: 36px, 14px, radius 10, ink-2, icon 19 muted; active `bg-panel` + 1px line + `shadow-sm`
+      "[&_[data-part=sidebar-nav-link]]:h-9 [&_[data-part=sidebar-nav-link]]:gap-2.5 [&_[data-part=sidebar-nav-link]]:rounded-[10px] [&_[data-part=sidebar-nav-link]]:pl-2.5 [&_[data-part=sidebar-nav-link]]:text-[14px] [&_[data-part=sidebar-nav-link]]:font-normal [&_[data-part=sidebar-nav-link]_svg]:size-[19px]",
+      "[&_[data-part=sidebar-nav-link]:not([aria-current=page])]:text-ink-2 [&_[data-part=sidebar-nav-link]:not([aria-current=page])_svg]:text-muted",
+      "[&_[data-part=sidebar-nav-link][aria-current=page]]:bg-panel [&_[data-part=sidebar-nav-link][aria-current=page]]:text-ink [&_[data-part=sidebar-nav-link][aria-current=page]]:shadow-sm [&_[data-part=sidebar-nav-link][aria-current=page]]:ring-1 [&_[data-part=sidebar-nav-link][aria-current=page]]:ring-line [&_[data-part=sidebar-nav-link][aria-current=page]_svg]:text-ink",
+      # the group label: 12.5, muted, 16px above
+      "[&_[data-part=sub-nav-button]]:pt-4 [&_[data-part=sidebar-nav-heading]]:pt-4"
+    ]
 
   defp floating_main_class,
     do:

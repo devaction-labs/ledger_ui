@@ -46,6 +46,34 @@ defmodule LedgerUI.Components.ShellFloatingTest do
     refute h =~ ~s(phx-hook="LedgerUI.Shell")
   end
 
+  test "the canvas measures of the rail button and the sub menu item are only in the floating layout" do
+    h = %{} |> html() |> String.replace("&amp;", "&")
+    assert h =~ "[&_[data-part=main-sidebar-link]]:rounded-[11px]"
+    assert h =~ "[&_[data-part=main-sidebar-link][aria-current=page]]:bg-selected"
+    assert h =~ "[&_[data-part=sidebar-nav-link]]:h-9"
+    assert h =~ "[&_[data-part=sidebar-nav-link]]:rounded-[10px]"
+    assert h =~ "[&_[data-part=sidebar-nav-link][aria-current=page]]:shadow-sm"
+    assert h =~ "[&_[data-part=sub-nav-title]]:leading-[22px]"
+
+    assigns = %{}
+
+    other =
+      rendered_to_string(~H"""
+      <.shell layout="aurora">
+        <:rail>
+          <.rail id="r"><:item path="/a" icon="home" label="A" /></.rail>
+        </:rail>
+        x
+      </.shell>
+      <.main_sidebar><:item navigate="/a" icon="home" label="A" /></.main_sidebar>
+      <.sub_nav title="T"><.sidebar_nav_link navigate="/a">A</.sidebar_nav_link></.sub_nav>
+      """)
+
+    refute other =~ "rounded-[11px]"
+    refute other =~ "-link]]:"
+    refute other =~ "[&_[data-part=sidebar-nav-link]]"
+  end
+
   test "without :submenu and :aside there is no column" do
     h = html(%{with_submenu: false, with_aside: false})
 

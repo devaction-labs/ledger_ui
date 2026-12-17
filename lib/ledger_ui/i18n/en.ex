@@ -513,6 +513,8 @@ defmodule LedgerUI.I18n.En do
       "%{count} points, last %{last}, target %{target}, %{below} off target",
     "countdown_bar.summary" => "%{pct} left",
     "rank_list.units" => "units",
+    "donut_list.total" => "Total",
+    "kpi_tabs.label" => "Metrics",
     "breakdown_list.total" => "Total"
     # <<END>>
   }

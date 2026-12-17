@@ -299,6 +299,16 @@ defmodule LedgerUI.Components.Tooltip do
 
   defp light_classes_json, do: @light_classes_json
 
+  @doc false
+  # The attributes `tip_host/1` puts on its element, for a component that is its own host.
+  def host_attrs do
+    %{
+      "phx-hook" => "LedgerUI.Tip",
+      "data-lu-float-class" => Support.float_class(),
+      "data-lu-tip-classes" => light_classes_json()
+    }
+  end
+
   defp tip_class(assigns) do
     cx([
       @tip_base,

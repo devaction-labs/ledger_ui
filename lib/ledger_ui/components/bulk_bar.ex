@@ -120,9 +120,9 @@ defmodule LedgerUI.Components.BulkBar do
   @inline_sep "h-[22px] w-px shrink-0 bg-line-strong"
   # A `:field` in the strip looks ghost: its toggle button loses border, fill and shadow (the
   # menu items of an open overlay are left alone).
-  @inline_field "[&_button:not([role=menuitem])]:border-transparent [&_button:not([role=menuitem])]:bg-transparent [&_button:not([role=menuitem])]:shadow-none"
+  @inline_field "[&_button:not([role=menuitem]):not([role=option])]:border-transparent [&_button:not([role=menuitem]):not([role=option])]:bg-transparent [&_button:not([role=menuitem]):not([role=option])]:shadow-none"
   # A `:field` in the pill: the same ghost, in the pill's colour and with its translucent hover.
-  @pill_field "[&_button:not([role=menuitem])]:border-transparent [&_button:not([role=menuitem])]:bg-transparent [&_button:not([role=menuitem])]:shadow-none [&_button:not([role=menuitem]):hover]:bg-[rgba(127,127,127,.22)]"
+  @pill_field "[&_button:not([role=menuitem]):not([role=option])]:border-transparent [&_button:not([role=menuitem]):not([role=option])]:bg-transparent [&_button:not([role=menuitem]):not([role=option])]:shadow-none [&_button:not([role=menuitem]):not([role=option]):hover]:bg-[rgba(127,127,127,.22)]"
 
   # The canvas template's floating bar.
   @float "absolute bottom-[22px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-xl bg-inverse py-1.5 pr-1.5 pl-3.5 text-[13.5px] whitespace-nowrap text-panel shadow-[0_16px_40px_rgba(0,0,0,.25)]"
@@ -700,9 +700,14 @@ defmodule LedgerUI.Components.BulkBar do
   defp action_class(_, variant, _), do: [@ghost, bar_btn(variant)]
 
   # `bar_btn/1` as a descendant utility: a toggle's own `text-ink` must not win in dark theme.
-  defp pill_field_color("soft"), do: "[&_button:not([role=menuitem])]:text-accent-content"
-  defp pill_field_color("solid"), do: "[&_button:not([role=menuitem])]:text-accent-foreground"
-  defp pill_field_color(_), do: "[&_button:not([role=menuitem])]:text-on-inverse"
+  defp pill_field_color("soft"),
+    do: "[&_button:not([role=menuitem]):not([role=option])]:text-accent-content"
+
+  defp pill_field_color("solid"),
+    do: "[&_button:not([role=menuitem]):not([role=option])]:text-accent-foreground"
+
+  defp pill_field_color(_),
+    do: "[&_button:not([role=menuitem]):not([role=option])]:text-on-inverse"
 
   defp bar_btn(variant), do: elem(@bars[variant] || @bars["inverse"], 1)
 

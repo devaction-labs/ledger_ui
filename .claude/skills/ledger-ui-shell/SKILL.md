@@ -157,6 +157,20 @@ under the page). Below `md` the rail is a row on top and the sub menu goes under
       ...the page...
     </.shell>
 
+Options of the floating layout (all keep the markup as it was when they are not used):
+
+  * `:status`: a footer of the page, sticky at the bottom of `<main>` (a status bar, shortcuts).
+  * `:overlay`: content over the shell, out of the flow, that the app positions (a floating button).
+  * `collapsed`: the sub menu column starts collapsed. The root carries `data-collapsed` (empty,
+    absent when expanded) and the column animates its width (200ms, `cubic-bezier(.2,.8,.2,1)`,
+    off with `motion-reduce`). The client toggles it without the server:
+    `JS.toggle_attribute({"data-collapsed", ""}, to: "#app")`. A `sidebar_panel/1` can carry the
+    button in its `:header_action` slot.
+  * `mobile`: `"rail"` (default) keeps the rail as a row on top below `md`; `"none"` hides it.
+  * `height`: `"content"` (default, `min-h-dvh`) or `"screen"` (`h-dvh`; `<main>` scrolls inside).
+  * the rail items of `main_sidebar/1` take `id` and `tip` (a tooltip with the name of the module;
+    the rail becomes its own `tip_host/1`).
+
 ## Aurora layout: `layout="aurora"`
 
 The Aurora page already floats (20px of space, a card of radius 24). `full float` on this layout only
@@ -377,7 +391,7 @@ Attributes always win over the config.
 | `trial` | `:map` | `nil` |  |
 | `rail_extra` | `:list` | `[]` |  |
 | `collapsible` | `:boolean` | `true` |  |
-| `collapsed` | `:boolean` | `false` |  |
+| `collapsed` | `:boolean` | `false` | The sidebar starts collapsed (see `sidebar/1`). With `layout="floating"`: the sub menu column (`:submenu`) starts collapsed. The shell carries `data-collapsed` (an empty attribute, absent when expanded) and the column animates its width (`transition-[width,visibility]`, 200ms, `cubic-bezier(.2,.8,.2,1)`, off with `motion-reduce`); collapsed it is `invisible` (out of the tab order) and, below `md`, hidden. The client can toggle it with no round trip: `JS.toggle_attribute({"data-collapsed", ""}, to: "#app")` (`#app` is the `id` of the shell). |
 | `full` | `:boolean` | `false` | Full-screen app: no border, radius or shadow, and a minimum height of the viewport (`100vh`) instead of 520px. With `float` the page is a floating card on the desktop and edge to edge below `md` (no space, radius, border or shadow). With `layout="aurora"`, which already floats the page, `full float` only makes it edge to edge below `md`. |
 | `float` | `:boolean` | `false` | The floating page (a bordered, rounded card beside the menu); `layout="framed"` implies it. With `full`: the full-screen floating page (see `full` and `float_gap`). |
 | `float_gap` | `:string` | `"auto"` | `auto`, `sm`, `md`, `lg`, `xl` - The space around the floating page: `sm` is 8px (`py-2 pr-2`), `md` is 12px (`py-3 pr-3`), `lg` is 16px (`py-4 pr-4`), `xl` is 20px (`py-5 pr-5`, the padding of the Aurora board). Default `auto`: `xl` with `full float` (the board) and `sm` with `float` alone or `layout="framed"`. Only with `float`. There is never space on the left (the menu has its own), and with `full` there is none below `md`. |
@@ -407,6 +421,8 @@ Attributes always win over the config.
 | `panel_padded` | `:boolean` | `true` | `layout="aurora"`: `false` drops the padding of the panel (`p-4 md:p-6`), for a page that draws its own (a page header with its padding, a table edge to edge). `main_class="p-0"` cannot do it: the `md:p-6` of the panel wins in the generated CSS. The radius, the border and the shadow stay; the panel does not clip (add `overflow-hidden` in `main_class` when the content must follow the corners). With `sticky` the panel is the one of `shell_main/1`: set it there. |
 | `class` | `:any` | `nil` |  |
 | `main_class` | `:any` | `nil` |  |
+| `mobile` | `:string` | `"rail"` | `rail`, `none` - `layout="floating"`: below `md` the rail is a row on top (`rail`, as before) or is not drawn (`none`, for an app with its own drawer). |
+| `height` | `:string` | `"content"` | `content`, `screen` - `layout="floating"`: `content` (`min-h-dvh`, the page grows with its content) or `screen` (`h-dvh`: the shell fits the viewport and the page, `<main>`, scrolls inside, with the `:status` footer sticky). |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 
 Any other HTML/phx attribute goes to the root element.
@@ -418,9 +434,11 @@ Slots:
 - `<:brand_mark>`
 - `<:inner_block>`
 - `<:mobile_drawer>`
+- `<:overlay>` - `layout="floating"`: content over the shell, out of the flow (a wrapper with `contents`, so it has no box): a floating button of an assistant, a toast area. The app positions it (`fixed`, `absolute`). Without the slot nothing is rendered.
 - `<:rail>` - `layout="aurora"` (required there): the `rail/1`. `layout="floating"` (required there): the 64px icon rail (`main_sidebar/1`).
 - `<:sidebar>` - Slot mode: your own menu (the main sidebar and its panel, the sideblock...). With it `nav` and `format` are ignored.
 - `<:sidebar_footer>`
+- `<:status>` - `layout="floating"`: a footer of the page, inside `shell-main`: sticky at the bottom (`sticky bottom-0 mt-auto`) so it stays in view when the page scrolls (see `height`). A status bar, shortcuts. Without the slot nothing is rendered.
 - `<:submenu>` - `layout="floating"`: the 236px column beside the rail (a `sub_nav/1` or a `sidebar_panel/1`, with the user at the foot). Empty, no column.
 - `<:tab_bar>` - A bottom bar of tabs for phones: a `tab_bar/1`.
 - `<:tabs>` - `layout="aurora"`: a `folder_tabs/1` without `:content`, at the top of the panel (which loses its top-left corner).
@@ -502,7 +520,7 @@ Any other HTML/phx attribute goes to the root element.
 Slots:
 
 - `<:bottom>`
-- `<:item>` - attrs: `href`, `navigate`, `patch`, `match`, `label`, `icon`, `name`, `active`, `class`, `style`, `count`, `count_tone`
+- `<:item>` - attrs: `href`, `navigate`, `patch`, `match`, `label`, `icon`, `name`, `active`, `class`, `style`, `count`, `count_tone`, `id`, `tip`
 - `<:logo>` - attrs: `href`, `navigate`, `patch`, `src`, `alt`
 
 ## `<.main_sidebar_link>`
@@ -555,13 +573,14 @@ The sidebar panel next to the main sidebar: its title and the scrolling body.
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `title` (required) | `:string` |  |  |
+| `title` | `:string` | `nil` | The heading. Without it (and without `:header_action`) there is no header at all. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
+- `<:header_action>` - A control beside the title (a button that collapses the sub menu). With it the header is a row (`data-part="sidebar-panel-header"`) with the title at the start and the action at the end; without it the title is rendered as before.
 - `<:inner_block>` (required)
 
 ## `<.sidebar_nav>`
@@ -1131,6 +1150,7 @@ Slots:
 - Source: `lib/ledger_ui/components/shell.ex`
 - Tests:
   - `test/ledger_ui/components/canvas_gaps_test.exs`
+  - `test/ledger_ui/components/shell_floating_test.exs`
   - `test/ledger_ui/components/shell_parts_test.exs`
   - `test/ledger_ui/components/shell_test.exs`
   - `test/ledger_ui/components/sidebar_test.exs`

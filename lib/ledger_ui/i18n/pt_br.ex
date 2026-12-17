@@ -13,6 +13,8 @@ defmodule LedgerUI.I18n.PtBR do
     "auth_split.or" => "Ou",
     "auth_split.rating" => "%{rating} de 5",
     "select.no_results" => "Nenhum resultado encontrado",
+    "select.no_match" => "Nenhum %{what} com “%{q}”",
+    "select.no_match_any" => "Nenhum resultado com “%{q}”",
     "autocomplete.loading" => "Buscando…",
     "button.loading" => "Carregando",
     "breadcrumb.label" => "Trilha de navegação",

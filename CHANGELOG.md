@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.35.0 — 2026-12-17
+
+- **bulk_bar:** os estilos do campo da pílula (`@pill_field`, `@inline_field` e a cor por variante) deixam de pegar as opções de um `select` no slot `:field`: o seletor passa a `button:not([role=menuitem]):not([role=option])`, então as opções mantêm o próprio fundo, cor e destaque de teclado (#220).
+
+- **`shell layout="floating"`: lacunas da adoção (#213):**
+  - `main_sidebar`: cada `<:item>` aceita `id` (no link) e `tip` (tooltip à direita com o nome do módulo, o modo leve `tip/1`; com algum `tip` o próprio `<nav>` do rail vira o `tip_host/1`, sem configuração no app). Sem eles o HTML é o de antes.
+  - `shell`: slots `:status` (rodapé sticky do `<main>`) e `:overlay` (fora do fluxo, `contents`, posicionado pelo app); attrs `collapsed` (recolhe a coluna do submenu com transição de largura de 200ms, `data-collapsed` na raiz, que o app também liga/desliga com `JS.toggle_attribute`), `mobile` (`rail` | `none`) e `height` (`content` | `screen`). A coluna do submenu ganha as classes de transição (`transition-[width,visibility]`, `motion-reduce:transition-none`); é a única mudança no HTML padrão.
+  - `sidebar_panel`: `title` opcional (sem título e sem ação não há cabeçalho) e slot `:header_action` (o cabeçalho vira uma linha com a ação no fim).
+  - `sidebar_nav` já era importado por `use LedgerUI`; teste de regressão adicionado.
+  - `collapsed` no floating: recolhe a coluna do submenu com transição de largura (200 ms, `motion-reduce` sem transição); a raiz ganha `data-collapsed`, e o app pode alternar no cliente com `JS.toggle_attribute({"data-collapsed", ""}, to: "#id")`.
+  - `mobile` (`rail` | `none`): `none` esconde o rail abaixo de `md`, para apps com gaveta própria.
+  - `height` (`content` | `screen`): `screen` usa `h-dvh` com rolagem interna no `<main>` e no submenu.
+
+- **Select · painel (Fase 8, board "Select · painel")**: o painel do `select` (e a lista compartilhada com `autocomplete`, `pillbox`, `tags_input`, `filter_menu`, `phone_input`, `listbox`) ganha a forma do board.
+  - Painel: `p-[5px]`, `rounded-md`, `bg-panel` no claro e `bg-popover` no escuro, `shadow-md` (claro) / `shadow-lg` (escuro; o anel de 1px do escuro já vem no token), `max-h-[282px]` com rolagem (8 linhas) só no `select`, nunca `h-` nem `min-h-`. A entrada dura 120ms (opacidade e `scale` .98 → 1, `starting:`), com a origem na borda do campo (`data-side`) e sem transição sob `prefers-reduced-motion`.
+  - Item: 34px, `px-2.5`, `gap-2.5`, raio `rounded-sm` (8px); selecionado = `bg-hover` + check; `data-hl` e `data-active` = `bg-hover` + anel interno de 2px (`shadow-focus-inset`); hover = `bg-hover` a 60%; desabilitado a 50% e sem hover. O `count` sai em mono.
+  - `tone` da opção (`:neutral | :pos | :warn | :neg | :accent` ou `"#hex"`) desenha um ponto de 8px antes do rótulo; o hex só vai em `style` (cor do dado, validada). Os `t1`..`t5` (avatar do `pillbox`) não desenham ponto.
+  - `groups`: o rótulo do grupo é caixa alta, 10,5px, mono, `muted` (`Options.group_head_class/0`).
+  - `search`: aceita também `:auto` (busca no topo do painel, com foco ao abrir, só com mais de 8 opções), `true` (sempre no painel) e `false` (sem busca). O padrão `"auto"` (string) não muda.
+  - Vazio: com texto digitado a linha diz o que se procurou ("Nenhum status com “xyz”" / "No status matching “xyz”", o nome vem do `label`); novo attr `no_match` e chaves `select.no_match` e `select.no_match_any` em `en` e `pt_br`. Um `no_results` do app continua valendo.
+  - Hook `select.js`: `position()` nunca define `height`; `max-height` = min(282, espaço livre − 14); `data-side="top|bottom"`; largura = max(campo, 220); ao abrir rola até o `[aria-selected=true]`.
+  - O que muda no visual de quem já usa: ver "Select · painel (Fase 8)" no `MIGRATION.md`.
+
 ## 0.34.0 — 2026-12-17
 
 - **CI do PR da pele midone:** `status_toast` sem título: o id do "Ver mais" passa a usar o ponto de chamada do slot (fingerprint), não os valores que ele captura (o id deixava de acompanhar o rastreamento de mudanças e a página ficava velha). `badge` soft sob midone não leva mais a camada `::before` (só os botões interativos pintam). A caixa literal do `table_checkbox` ganha as classes `midone:` da caixa dinâmica (as duas formas voltam a ser iguais). README: exemplos de `command_pill`, `donut_list`, `donut_alert`, `kpi_strip` e `kpi_tabs`. Orçamentos de bytes dos testes de performance ajustados para a pele (comentados nos próprios testes).

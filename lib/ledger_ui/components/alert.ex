@@ -157,7 +157,7 @@ defmodule LedgerUI.Components.Alert do
             do: "text-[12.5px] leading-[18px]",
             else: "text-sm leading-5"
           ),
-          "[&_b]:font-semibold",
+          "[&_b]:font-semibold midone:[&_b]:font-medium",
           shape_cls(assigns.layout, assigns.shape, assigns.size),
           assigns.color && LedgerUI.Midone.color_vars(assigns.color),
           assigns.variant && @variant_cls[assigns.variant],

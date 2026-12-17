@@ -90,7 +90,7 @@ defmodule LedgerUI.Components.Drawer do
   @scrim_inline "relative flex items-center justify-center overflow-hidden rounded-lg bg-overlay p-7"
 
   # the sliding frame: a side panel (`lu-drawer`) or the bottom sheet; the hook slides it with `translate`
-  @panel "absolute z-[41] flex flex-col overflow-hidden border border-line bg-nest shadow-lg midone:bg-popover"
+  @panel "absolute z-[41] flex flex-col overflow-hidden border border-line bg-nest shadow-lg midone:overflow-visible midone:bg-popover"
   @sheet "absolute inset-x-2 bottom-2 rounded-lg border border-line bg-nest shadow-lg midone:bg-popover"
   # side x (floating | flush against the edge)
   @position %{
@@ -111,8 +111,8 @@ defmodule LedgerUI.Components.Drawer do
   @footer_midone "midone:border-t-0 midone:bg-transparent midone:px-6 midone:pt-2 midone:pb-7"
   @footer_between "[&>:first-child]:mr-auto"
   @avatar_class "rounded-[10px]! flex-none"
-  @x "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
-  @x_lg "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
+  @x "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
+  @x_lg "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
   @tile [box_size: "40", box_radius: "md", box_icon: "18"]
   @flat_shadow "shadow-[0_30px_80px_rgba(0,0,0,.22),0_2px_8px_rgba(0,0,0,.08)]"
   @tones %{

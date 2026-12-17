@@ -64,7 +64,7 @@ defmodule LedgerUI.Components.Tabs do
   @heights %{
     "line" => "h-10",
     "text" => "h-10",
-    "boxed" => "h-[30px]",
+    "boxed" => "h-[30px] midone:h-7",
     "pill" => "h-8",
     "segmented" => "h-8",
     "nav" => "h-8"

@@ -26,16 +26,16 @@ defmodule LedgerUI.Components.Textarea do
 
   # the text of the field: size, padding and the minimum height (3 lines of 21px)
   @text %{
-    "sm" => "px-2.5 py-2 text-[13px]",
-    "compact" => "px-2.5 py-2 text-[13px]",
-    "md" => "px-3 py-2.5 text-sm",
-    "lg" => "px-3.5 py-3 text-[15px]"
+    "sm" => "px-2.5 py-2 text-[13px] midone:px-3 midone:text-xs",
+    "compact" => "px-2.5 py-2 text-[13px] midone:px-3 midone:text-sm",
+    "md" => "px-3 py-2.5 text-sm midone:py-2",
+    "lg" => "px-3.5 py-3 text-[15px] midone:px-3 midone:py-2 midone:text-sm"
   }
   @min_h %{
-    "sm" => "min-h-16",
-    "compact" => "min-h-[60px]",
-    "md" => "min-h-[84px]",
-    "lg" => "min-h-[84px]"
+    "sm" => "min-h-16 midone:min-h-12",
+    "compact" => "min-h-[60px] midone:min-h-16",
+    "md" => "min-h-[84px] midone:min-h-16",
+    "lg" => "min-h-[84px] midone:min-h-16"
   }
 
   @frame "flex min-w-0 flex-col rounded-md border has-disabled:cursor-not-allowed has-disabled:bg-sunken"

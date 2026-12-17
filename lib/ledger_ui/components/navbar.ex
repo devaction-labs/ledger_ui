@@ -186,7 +186,7 @@ defmodule LedgerUI.Components.Navbar do
     default: "canvas",
     values: ~w(canvas plain),
     doc:
-      "`plain` is the bare trail of the app top bar (larger text, no chips; under `data-palette=\"midone\"` a chevron separates the items)."
+      "`plain` is the bare trail of the app top bar (larger text, no chips). Under `data-palette=\"midone\"` a chevron separates the items in both variants."
 
   attr :icon, :string, default: nil, doc: "An icon before the trail (`grid`)."
 
@@ -275,10 +275,10 @@ defmodule LedgerUI.Components.Navbar do
         <span
           :if={i > 0}
           data-part="navbar-crumbs-separator"
-          class={if(@canvas?, do: "text-line-strong", else: "text-line-strong midone:hidden")}
+          class="text-line-strong midone:hidden"
         >/</span>
         <.icon
-          :if={i > 0 and !@canvas?}
+          :if={i > 0}
           name="chevron-right"
           size="sm"
           data-part="navbar-crumbs-chevron"

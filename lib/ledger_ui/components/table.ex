@@ -285,7 +285,7 @@ defmodule LedgerUI.Components.Table do
   #   --td-fs / --th-fs  font size         --tff  font family
   #   --tbr  right border of a cell        --tbr-last  that of the last cell of a row
   #   --tbb  bottom border of a cell       --z / --h / --s  background of a cell: zebra, hover, selected
-  @table_base "w-full border-separate border-spacing-0 text-[14px] midone:[--tpx:1rem] midone:[--th-py:14px]"
+  @table_base "w-full border-separate border-spacing-0 text-[14px] midone:[--tpx:1rem] midone:[--th-py:14px] midone:[--td-c:var(--lu-ink)]"
 
   # `variant="inset"` (Midone INSET_ROWS): the row lines and the hover fill stop 1rem (and 0.5rem) short
   # of the panel's edges. The row's own background is the line (a 1px gradient), the cell's `::before`

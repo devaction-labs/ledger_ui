@@ -3,7 +3,22 @@ defmodule LedgerUI.Components.MidoneAuditTest do
   use ExUnit.Case, async: true
   import Phoenix.Component
   import Phoenix.LiveViewTest
-  import LedgerUI.Components.{Badge, Card, DonutList, KpiStrip, KpiTabs, Navbar, Sidebar}
+
+  import LedgerUI.Components.{
+    Badge,
+    Card,
+    Checkbox,
+    DonutList,
+    Drawer,
+    Input,
+    KpiStrip,
+    KpiTabs,
+    Modal,
+    Navbar,
+    Sidebar,
+    Tabs,
+    Textarea
+  }
 
   test "badge: the midone look has its own positioning context for the ::before" do
     assigns = %{}
@@ -78,7 +93,7 @@ defmodule LedgerUI.Components.MidoneAuditTest do
     refute bare =~ "border-line bg-panel"
   end
 
-  test "navbar_crumbs plain: a chevron separates the items under midone, the canvas variant keeps the slash" do
+  test "navbar_crumbs plain: a chevron separates the items under midone, both variants (the slash stays for the default palette)" do
     assigns = %{}
 
     plain =
@@ -94,6 +109,41 @@ defmodule LedgerUI.Components.MidoneAuditTest do
         ~H|<.navbar_crumbs items={[%{label: "A", href: "/a"}, %{label: "B"}]} />|
       )
 
-    refute canvas =~ "navbar-crumbs-chevron"
+    assert canvas =~ "navbar-crumbs-chevron"
+  end
+
+  test "input and textarea take the template heights under midone (32 / 36 / 40, textarea 48 / 64)" do
+    assigns = %{}
+
+    for {size, h} <- [{"sm", "midone:h-8"}, {"md", "midone:h-9"}, {"lg", "midone:h-10"}] do
+      assigns = %{size: size}
+      html = rendered_to_string(~H|<.input name="x" size={@size} />|)
+      assert html =~ h, size
+    end
+
+    ta = rendered_to_string(~H|<.textarea name="x" size="sm" />|)
+    assert ta =~ "midone:min-h-12"
+    assert rendered_to_string(~H|<.textarea name="x" />|) =~ "midone:min-h-16"
+  end
+
+  test "checkbox is 16px under midone with a 12px gap, tabs boxed 28px, modal and drawer close are a round button" do
+    assigns = %{}
+    cb = rendered_to_string(~H|<.checkbox name="a" label="A" />|)
+    assert cb =~ "midone:size-4"
+    assert cb =~ "midone:gap-3"
+
+    tabs =
+      rendered_to_string(~H"""
+      <.tabs id="t" variant="boxed">
+        <:tab name="a">A</:tab>
+      </.tabs>
+      """)
+
+    assert tabs =~ "midone:h-7"
+    modal = rendered_to_string(~H|<.modal inline id="m" title="T">x</.modal>|)
+    assert modal =~ "midone:rounded-full"
+    assert modal =~ "midone:-top-2"
+    drawer = rendered_to_string(~H|<.drawer inline id="d" title="T">x</.drawer>|)
+    assert drawer =~ "midone:rounded-full"
   end
 end

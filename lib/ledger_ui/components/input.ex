@@ -307,6 +307,8 @@ defmodule LedgerUI.Components.Input do
       |> assign(:input_class, [
         "h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 outline-0",
         if(assigns.size == "compact", do: "text-[13px]", else: "text-sm"),
+        assigns.size == "sm" && "midone:text-xs",
+        assigns.size == "lg" && "midone:text-base",
         assigns.align == "right" && "text-right tabular-nums",
         # masked dots as in the canvas (18px, 3px apart); the placeholder and the revealed text stay 14px
         assigns.type == "password" &&

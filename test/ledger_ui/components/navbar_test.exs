@@ -31,7 +31,7 @@ defmodule LedgerUI.Components.NavbarTest do
       )
 
     assert html =~ ~s(href="/a")
-    assert html =~ ~r{<span [^>]*class="text-line-strong">/</span>}
+    assert html =~ ~r{<span [^>]*class="text-line-strong midone:hidden">/</span>}
     assert html =~ ~s(aria-current="page")
     assert html =~ ~s(aria-label="Breadcrumb")
   end

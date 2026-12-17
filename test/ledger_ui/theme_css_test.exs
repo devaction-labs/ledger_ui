@@ -550,7 +550,7 @@ defmodule LedgerUI.ThemeCssTest do
     assert {l["bg-panel"], d["bg-panel"]} == {"#ffffff", "#181c24"}
     assert {l["bg-popover"], d["bg-popover"]} == {"#ffffff", "#1d222c"}
     assert {l["bg-shell"], d["bg-shell"]} == {"var(--lu-accent-600)", "#0c0f15"}
-    assert {l["ink"], d["ink"]} == {"#334155", "#e2e8f0"}
+    assert {l["ink"], d["ink"]} == {"oklch(.372 .044 257.287)", "#e2e8f0"}
     assert {l["on-shell"], d["on-shell"]} == {"rgba(255,255,255,.92)", "var(--lu-ink)"}
 
     assert {l["line"], l["line-strong"]} ==
@@ -574,14 +574,14 @@ defmodule LedgerUI.ThemeCssTest do
 
     # accent = primary (blue-900 / #4874f6) and the scale 50..900 follows it
     assert {l["accent"], d["accent"]} == {"var(--lu-accent-600)", "var(--lu-accent-600)"}
-    assert {l["accent-600"], d["accent-600"]} == {"#1e3a8a", "#4874f6"}
+    assert {l["accent-600"], d["accent-600"]} == {"oklch(.379 .146 265.522)", "#4874f6"}
 
     for st <- ~w(50 100 200 300 400 500 700 800 900) do
       assert l["accent-#{st}"] =~ "color-mix(in oklab,var(--lu-accent-600)"
       assert d["accent-#{st}"] =~ "color-mix(in oklab,var(--lu-accent-600)"
     end
 
-    assert Map.fetch!(decls(rules().midone_light_inputs), "color-accent") == "#1e3a8a"
+    assert Map.fetch!(decls(rules().midone_light_inputs), "color-accent") == "oklch(.379 .146 265.522)"
     assert Map.fetch!(decls(rules().midone_dark_inputs), "color-accent") == "#4874f6"
   end
 

@@ -818,7 +818,9 @@ defmodule LedgerUI.Components.Dropdown do
       ]}
       {@rest}
     >
-      <div data-part="pop-head-title" class="font-medium text-ink">{render_slot(@inner_block)}</div>
+      <div data-part="pop-head-title" class="font-medium text-ink midone:font-normal">
+        {render_slot(@inner_block)}
+      </div>
       <div :if={@subtitle} data-part="pop-head-subtitle" class="text-[12px] text-muted">
         {@subtitle}
       </div>

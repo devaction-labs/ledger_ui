@@ -276,7 +276,7 @@ defmodule LedgerUI.Components.Modal do
   # the card, as the canvas draws it over its backdrop: centred by `transform` (the hook animates the
   # separate `translate` / `scale` properties, so they compose with it). With only the corner ×
   # (no header) it stays a flex item of the backdrop instead, which centres it.
-  @card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest midone:bg-popover " <>
+  @card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest midone:overflow-visible midone:bg-popover " <>
           "shadow-lg"
 
   # `size="auto"` / `width`: the same card with `max-w-[calc(100%-56px)]` (the backdrop's `p-7` margin,
@@ -299,7 +299,7 @@ defmodule LedgerUI.Components.Modal do
     "bottom" => "bottom-3 [transform:translate(-50%,0)_var(--lu-m,)]",
     "bottom-right" => "right-3 bottom-3 [transform:none_var(--lu-m,)]"
   }
-  @card_corner "relative z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest midone:bg-popover " <>
+  @card_corner "relative z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest midone:overflow-visible midone:bg-popover " <>
                  "shadow-lg"
 
   @header "flex items-start gap-3 px-5 pt-5 pb-1.5 midone:px-6 midone:pt-6"
@@ -310,8 +310,8 @@ defmodule LedgerUI.Components.Modal do
   @footer_body "flex justify-end gap-2 border-t border-line px-5 py-3.5 midone:border-t-0 midone:px-6 midone:pt-2 midone:pb-7"
   @footer_between "[&>:first-child]:mr-auto"
   @avatar_class "rounded-[10px]! flex-none"
-  @x "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
-  @x_lg "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
+  @x "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
+  @x_lg "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
   @tile [box_size: "40", box_radius: "md", box_icon: "18"]
 
   # `layout="page"`: the dialog of the app templates

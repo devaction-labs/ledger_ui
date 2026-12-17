@@ -540,8 +540,11 @@ defmodule LedgerUI.Components.Select.Options do
     """
   end
 
-  defp label_class("canvas"), do: "flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2"
-  defp label_class(_), do: "flex items-center gap-1.5 text-[13px] font-medium text-ink"
+  defp label_class("canvas"),
+    do: "flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2 midone:text-sm"
+
+  defp label_class(_),
+    do: "flex items-center gap-1.5 text-[13px] font-medium text-ink midone:text-sm"
 end
 
 defmodule LedgerUI.Components.Select do

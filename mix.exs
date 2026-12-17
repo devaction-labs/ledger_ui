@@ -1,7 +1,7 @@
 defmodule LedgerUI.MixProject do
   use Mix.Project
 
-  @version "0.31.0"
+  @version "0.32.0"
   @source_url "https://github.com/devaction-labs/ledger_ui"
 
   def project do

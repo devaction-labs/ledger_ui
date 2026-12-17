@@ -1,6 +1,6 @@
 defmodule LedgerUI.Components.Sidebar do
   @moduledoc """
-  The side menu of the shell, in five formats that read the same data:
+  The side menu of the shell, in six formats that read the same data:
 
     * `sections` (default): the brand with a company switcher, groups with an uppercase mono
       label, "settings and help" at the foot and the plan card.
@@ -12,6 +12,7 @@ defmodule LedgerUI.Components.Sidebar do
     * `nested`: the shadcn/ui sidebar: team switcher, quiet group labels, items with children and
       the user at the foot, both able to open a menu.
     * `aurora`: the collapsible navigation of the Aurora look (see "The aurora format").
+    * `midone`: the side menu of the Midone template, on the frame (see "The midone format").
 
           <.sidebar format="rail" nav={MyAppWeb.Nav.items(assigns)} current={@current_path}
             brand={%{name: "Ledger", logo: "S"}} user={%{name: "Marina Costa", email: "marina@ledger.com"}} />
@@ -31,7 +32,7 @@ defmodule LedgerUI.Components.Sidebar do
   Item keys: `label`, `icon` (a short name of the table in the README, or any icon name), `navigate`
   / `patch` / `href`, `count`, `count_style` (`"dot"`: the count as a 7px accent dot at the end of the item in the expanded menu, the number kept as `sr-only` text; the default is the number), `badge`, `color`, `children`, `collapsible`, `open`, `active`,
   `kbd` (a shortcut at the right), `hotkey` (see "Shortcuts"), `caret` (`"down"` | `"right"`: a chevron at the end without children), `loose` (drawn outside the column of the items around it), `current`, `match` (`"exact"` | `"prefix"`), `disabled` (a "coming soon" item: a `span` with
-  `aria-disabled="true"`), `title`, `formats`, `style`, and for `format="aurora"` `preview` and `alert`.
+  `aria-disabled="true"`), `title`, `formats`, `style`, and for `format="aurora"` and `"midone"` `preview` and `alert`.
 
   Group keys: `group`, `icon`, `items`, `collapsible`, `open`, `navigate` / `patch` / `href`,
   `footer: true` (the foot of the menu), `action` (`%{label, navigate, icon}`) and `try`
@@ -128,6 +129,44 @@ defmodule LedgerUI.Components.Sidebar do
   hook never touches `<html>`: several menus can share a page (the showcase does), each toggled by
   its own button, `rail_toggle/1` or, for Ctrl/Cmd + `shortcut`, the one that holds the focus (or the
   first of them when none does).
+
+  ## The midone format
+
+  The menu of the Midone template (`<.shell layout="midone">`). It sits on the frame, `bg-shell` with the text in `on-shell`
+  (it takes the colours of the tokens, so the `midone` palette is not needed), 275px wide (`--lu-sidebar-open-w`) and 64px
+  collapsed (`--lu-rail-collapsed`). It reads the same `nav` as `aurora` and works the same way: the toggle button,
+  Ctrl/Cmd + `shortcut` and `rail_toggle/1` collapse it on the client, `persist` and `persist_groups` keep the choice,
+  `sidebar_script/1` applies it before the first paint, `peek` opens the full menu over the page while the pointer rests on
+  the collapsed one, and a collapsed parent opens a floating submenu (the `LedgerUI.Sidebar` hook treats `midone` as `aurora`).
+
+    * the brand (`brand`: `name`, `subtitle`, `logo` / `src` / `mark`, or the `:brand_mark` slot) with the collapse button;
+    * the groups: a title in caps (`on-shell/50`; `collapsible: true` makes it a button, as in `aurora`) over its items;
+    * the items are pills; the active top item (`active`, or a child that is the current page) is the tab: `bg-page`, a
+      round left end and two curves that join it to the page, with a faint copy one step lower. The tab is drawn with
+      arbitrary Tailwind utilities (a masked `::before`, `--tab-radius: 2em`; in the dark theme an SVG line round it,
+      in the colour of the hairline of the page). The line is drawn for a 44px entry and the 14px text of the menu;
+    * `count` is a pill (`on-shell/12`, in the tab `accent/15`); `alert` / `badge` a red dot;
+    * the children of an item (`children`) are a block (`on-shell/10`) that opens under it;
+    * the foot: the items of a `footer: true` group, then the account of `user` (`name`, `role` or `email`, `avatar`,
+      `menu` with the items of its menu) as a pill. `footer: "none"` leaves it out.
+
+  `search`, `workspace`, `plan`, `trial`, `rail_extra`, `active_link` and `flat` do not apply (`active_link` raises, as with
+  `aurora`). Put it in the `:sidebar` slot of the shell:
+
+      <.shell layout="midone">
+        <:sidebar>
+          <.sidebar id="nav" format="midone" current={@current_path} peek persist_groups
+            brand={%{name: "Nexus Pro", logo: "N"}} user={%{name: "Alex", role: "Admin"}}
+            nav={[
+              %{group: "Overview", items: [
+                %{label: "Dashboards", icon: "home", count: 4, children: [
+                  %{label: "Analytics", navigate: ~p"/"}, %{label: "Sales", navigate: ~p"/sales"}
+                ]}
+              ]}
+            ]} />
+        </:sidebar>
+        ...
+      </.shell>
 
   ## Configuration
 
@@ -424,10 +463,10 @@ defmodule LedgerUI.Components.Sidebar do
               ~s|format="rail"; the rail menu is marked by the server (`current`)|
     end
 
-    if assigns.active_link and format == "aurora" do
+    if assigns.active_link and format in ["aurora", "midone"] do
       raise ArgumentError,
             "LedgerUI.Components.Sidebar.sidebar/1: `active_link` does not work with " <>
-              ~s|format="aurora"; the menu is marked by the server (`current`)|
+              ~s|format="#{format}"; the menu is marked by the server (`current`)|
     end
 
     assigns =
@@ -595,6 +634,7 @@ defmodule LedgerUI.Components.Sidebar do
       "rail" -> sb_rail(assigns)
       "nested" -> sb_nested(assigns)
       "aurora" -> sb_aurora(assigns)
+      "midone" -> sb_midone(assigns)
       _ -> sb_sections(assigns)
     end
   end
@@ -666,6 +706,15 @@ defmodule LedgerUI.Components.Sidebar do
       @root,
       "relative z-[var(--ledger-z-sidebar,30)] ml-4 h-full w-(--lu-sidebar-open-w,248px) flex-col transition-[width,padding,margin] duration-200 ease-out",
       "data-[collapsed]:not-in-data-[expanded]:ml-0 data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px) data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,64px)_-_56px)_/_2)] data-[collapsed]:not-in-data-[expanded]:py-4 in-data-[collapsed]:not-in-data-[expanded]:ml-0 in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px) in-data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,64px)_-_56px)_/_2)] in-data-[collapsed]:not-in-data-[expanded]:py-4 data-[peek]:ml-0 data-[peek]:w-(--lu-rail-collapsed,64px)",
+      class
+    ])
+  end
+
+  defp root_classes("midone", _variant, class) do
+    cx([
+      @root,
+      "relative z-[var(--ledger-z-sidebar,30)] h-full w-(--lu-sidebar-open-w,275px) flex-col pl-4 text-sm text-on-shell transition-[width,padding] duration-200 ease-out",
+      "data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px) data-[collapsed]:not-in-data-[expanded]:pl-2 in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px) in-data-[collapsed]:not-in-data-[expanded]:pl-2 data-[peek]:w-(--lu-rail-collapsed,64px) data-[peek]:pl-2",
       class
     ])
   end
@@ -1520,6 +1569,532 @@ defmodule LedgerUI.Components.Sidebar do
             class={["flex-none text-muted", au_fade()]}
           />
         </div>
+      </div>
+      <div
+        :if={@user && @user[:menu]}
+        data-part="sidebar-user-menu-popover"
+        id={"#{@id}-user"}
+        class={cx([Dropdown.pop_classes(), "absolute bottom-0 left-full z-50 ml-2"])}
+        role="menu"
+        hidden
+        phx-click-away={JS.set_attribute({"hidden", ""}, to: "##{@id}-user")}
+      >
+        <div data-part="sidebar-user-menu-head" class={[person_classes(), "px-2.5 py-2"]}>
+          <.sb_avatar user={@user} size={32} />
+          <span data-part="sidebar-user-menu-head-text" class={person_text_classes()}>
+            <b data-part="sidebar-user-menu-head-name" class={person_name_classes()}>{@user[:name]}</b>
+            <span
+              :if={@user[:role] || @user[:email]}
+              data-part="sidebar-user-menu-head-sub"
+              class={person_sub_classes()}
+            >{@user[:role] || @user[:email]}</span>
+          </span>
+        </div>
+        <div data-part="sidebar-user-menu-separator" class={Dropdown.separator_classes()}></div>
+        <.sb_menu items={@user[:menu]} />
+      </div>
+    </div>
+    """
+  end
+
+  ## Midone
+
+  # The look of `format="midone"`: the menu is on the frame (`bg-shell`, text `on-shell`) and the active top entry is
+  # Midone's tab into the page (`.side-menu-tab`). The curves of the tab are a masked `::before` (the radial gradient
+  # repeats down the tab, one curve above and one below its right half); a faint copy of the tab (the layer) sits one
+  # step lower. In the dark theme the content has a hairline, so the tab carries it on with an SVG outline
+  # (`mi_line/1`). `--tab-radius` is `2em`: the entry is `text-sm`, so 28px.
+  @mi_tab_vars "[--tab-radius:2em] [--tab-fill:var(--lu-bg-page)] [--layer-fill:var(--lu-bg-page)] [--layer-opacity:0.2] dark:[--layer-fill:color-mix(in_oklab,var(--lu-ink)_6%,var(--lu-bg-shell))] dark:[--layer-opacity:1]"
+  @mi_tab "bg-page text-accent-600 dark:text-ink " <>
+            "mb-3 w-[calc(100%+1rem)] rounded-l-full ps-6 pe-5 font-medium " <>
+            "before:pointer-events-none before:absolute before:-z-1 before:[inset:0_0_0_50%] before:[margin:calc(var(--tab-radius)*-1)_0] before:[border-block:var(--tab-radius)_solid_#0000] before:[border-radius:var(--tab-radius)_0_0_var(--tab-radius)/calc(2*var(--tab-radius))] before:bg-(--tab-fill) before:content-[''] " <>
+            "before:[mask:radial-gradient(var(--tab-radius)_at_0_var(--tab-radius),#0000_99%,#000_101%)_100%_calc(-1*var(--tab-radius))/var(--tab-radius)_100%_repeat-y,conic-gradient(#000_0_0)_padding-box] " <>
+            "dark:before:[mask:radial-gradient(var(--tab-radius)_at_0_var(--tab-radius),#0000_99%,#000_101%)_calc(100%-1px)_calc(-1*var(--tab-radius))/var(--tab-radius)_100%_repeat-y,conic-gradient(#000_0_0)_padding-box,linear-gradient(#000_0_0)_100%_0/1px_100%_no-repeat]"
+  @mi_layer "pointer-events-none absolute -z-2 [inset:0.5rem_1px_-0.5rem_0.5rem] rounded-l-full bg-(--layer-fill) opacity-(--layer-opacity) dark:right-0 " <>
+              "before:pointer-events-none before:absolute before:[inset:0_0_0_50%] before:[margin:calc(var(--tab-radius)*-1)_0] before:[border-block:var(--tab-radius)_solid_#0000] before:[border-radius:var(--tab-radius)_0_0_var(--tab-radius)/calc(2*var(--tab-radius))] before:bg-(--layer-fill) before:content-[''] " <>
+              "before:[mask:radial-gradient(var(--tab-radius)_at_0_var(--tab-radius),#0000_99%,#000_101%)_100%_calc(-1*var(--tab-radius))/var(--tab-radius)_100%_repeat-y,conic-gradient(#000_0_0)_padding-box] " <>
+              "dark:before:[mask:radial-gradient(var(--tab-radius)_at_0_var(--tab-radius),#0000_99%,#000_101%)_calc(100%-1px)_calc(-1*var(--tab-radius))/var(--tab-radius)_100%_repeat-y,conic-gradient(#000_0_0)_padding-box,linear-gradient(#000_0_0)_100%_0/1px_100%_no-repeat]"
+  @mi_item "group/it relative flex flex-none cursor-pointer items-center text-left text-sm no-underline outline-none transition-[padding,margin,background-color,color] duration-200 focus-visible:ring-3 focus-visible:ring-on-shell/30 [&_svg:not([data-caret])]:size-[1.15rem] [&_svg:not([data-caret])]:flex-none"
+  @mi_top "h-11 "
+  @mi_top_off "mb-1 ms-2 w-[calc(100%-0.5rem)] rounded-full px-4 text-on-shell/80 hover:bg-on-shell/8 hover:text-on-shell in-data-[collapsed]:not-in-data-[expanded]:ps-[7px] in-data-[collapsed]:not-in-data-[expanded]:pe-0"
+  @mi_top_on "in-data-[collapsed]:not-in-data-[expanded]:ps-[15px]"
+  @mi_sub_item "relative flex h-10 w-full flex-none cursor-pointer items-center ps-4 pe-6 text-left text-sm no-underline outline-none transition-colors focus-visible:ring-3 focus-visible:ring-on-shell/30 [&_svg:not([data-caret])]:size-[1.15rem] [&_svg:not([data-caret])]:flex-none"
+  @mi_sub_off "text-on-shell/80 hover:text-on-shell"
+  @mi_sub_on "font-medium text-on-shell"
+  @mi_label "ms-3 block min-w-0 truncate whitespace-nowrap in-data-[collapsed]:not-in-data-[expanded]:sr-only"
+  @mi_pill "ms-3.5 flex h-[1.2rem] min-w-[1.15rem] items-center justify-center rounded-lg border px-2 text-xs font-medium in-data-[collapsed]:not-in-data-[expanded]:hidden"
+  @mi_pill_off "border-on-shell/15 bg-on-shell/12 text-on-shell/80"
+  @mi_pill_on "border-accent-600/15 bg-accent-600/15 text-accent-600/80 dark:border-ink/15 dark:bg-ink/15 dark:text-ink/80"
+  @mi_title "mt-6 mb-2.5 ms-5 whitespace-nowrap text-xs uppercase text-on-shell/50 in-data-[collapsed]:not-in-data-[expanded]:ms-2 in-data-[collapsed]:not-in-data-[expanded]:text-center"
+
+  defp sb_midone(assigns) do
+    changed0 = assigns.__changed__
+
+    {entries, previews, menus, runs} =
+      au_prepare(assigns.entries, assigns.id, assigns.flat)
+
+    brand = assigns.brand_map
+
+    assigns =
+      assign(assigns,
+        previews: previews,
+        menus: menus,
+        runs: runs,
+        foot_items: au_foot_items(entries),
+        subtitle: brand[:subtitle] || brand[:sub],
+        user_on: assigns.user != nil and assigns.footer_mode in ["user", "plan"],
+        has_nav: runs != []
+      )
+
+    assigns =
+      settle(assigns, changed0,
+        previews: [:entries, :id, :flat],
+        menus: [:entries, :id, :flat],
+        runs: [:entries, :id, :flat],
+        foot_items: [:entries, :id, :flat],
+        subtitle: [:brand_map],
+        user_on: [:user, :footer_mode],
+        has_nav: [:entries, :id, :flat]
+      )
+
+    ~H"""
+    <div
+      data-part="sidebar-midone"
+      class="group/midone relative flex h-full min-h-0 flex-col transition-[width,padding] duration-200 group-data-[peek]/side:absolute group-data-[peek]/side:inset-y-0 group-data-[peek]/side:left-0 group-data-[peek]/side:z-40 group-data-[peek]/side:w-(--lu-sidebar-open-w,275px) group-data-[peek]/side:rounded-r-2xl group-data-[peek]/side:bg-shell group-data-[peek]/side:pl-4 group-data-[peek]/side:shadow-lg"
+    >
+      <div
+        data-part="sidebar-midone-head"
+        class="mt-1 flex h-[65px] shrink-0 items-center pe-6 ps-4 in-data-[collapsed]:not-in-data-[expanded]:h-auto in-data-[collapsed]:not-in-data-[expanded]:flex-col in-data-[collapsed]:not-in-data-[expanded]:gap-3 in-data-[collapsed]:not-in-data-[expanded]:px-0 in-data-[collapsed]:not-in-data-[expanded]:pt-4"
+      >
+        <div :if={@brand_mark != []} data-part="sidebar-midone-brand" class="min-w-0 flex-1">
+          {render_slot(@brand_mark)}
+        </div>
+        <div
+          :if={@brand_mark == []}
+          data-part="brand"
+          class="flex min-w-0 flex-1 items-center gap-3.5"
+        >
+          <span
+            data-part="sidebar-brand-logo"
+            class="relative grid size-8 flex-none place-items-center overflow-hidden rounded-[10px] bg-on-shell/15 text-sm font-semibold text-on-shell"
+          >
+            <img
+              :if={@brand_map[:src]}
+              data-part="sidebar-brand-img"
+              src={@brand_map[:src]}
+              alt=""
+              class="absolute inset-0 size-full rounded-[inherit] object-cover"
+            />
+            <.chart_mark :if={!@brand_map[:src] and @brand_map[:mark]} />
+            <%= if !@brand_map[:src] and !@brand_map[:mark] do %>
+              {@brand_map[:logo] || first_letter(@brand_map[:name])}
+            <% end %>
+          </span>
+          <span
+            data-part="sidebar-midone-brand-text"
+            class="min-w-0 truncate text-base whitespace-nowrap in-data-[collapsed]:not-in-data-[expanded]:sr-only"
+          >
+            <span data-part="sidebar-brand-name" class="font-medium">{@brand_map[:name]}</span>
+            <span :if={@subtitle} data-part="sidebar-brand-sub" class="font-light">{@subtitle}</span>
+          </span>
+        </div>
+        <button
+          :if={@collapsible}
+          data-part="sidebar-midone-toggle"
+          type="button"
+          data-lu-sb-toggle
+          aria-label={@collapse_label}
+          aria-keyshortcuts="Control+B Meta+B"
+          class="ms-auto flex flex-none cursor-pointer items-center justify-center rounded-md border border-on-shell/20 bg-on-shell/10 py-0.5 ps-0.5 pe-1 text-on-shell opacity-70 outline-none transition-[opacity,transform] hover:opacity-100 focus-visible:ring-3 focus-visible:ring-on-shell/30 dark:border-line dark:bg-page in-data-[collapsed]:not-in-data-[expanded]:ms-0 in-data-[collapsed]:not-in-data-[expanded]:rotate-180 [&_svg]:size-4"
+        >
+          <.icon name="chevron-left" />
+        </button>
+      </div>
+      <nav
+        :if={@has_nav}
+        id={"#{@id}-nav"}
+        aria-label={@label}
+        phx-hook="LedgerUI.RailPreview"
+        data-lu-when="collapsed"
+        data-lu-delay="150"
+        class="-me-px flex min-h-0 flex-1 flex-col"
+      >
+        <div
+          data-part="sidebar-midone-nav"
+          class={[
+            "min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            @nav_class
+          ]}
+        >
+          <div class="pe-4 pb-3">
+            <.mi_run :for={r <- @runs} :key={r.key} run={r} id={@id} />
+          </div>
+        </div>
+        <.au_preview :for={p <- @previews} :key={p.id} id={p.id} preview={p.preview} />
+        <.au_menu :for={m <- @menus} :key={m.id} menu={m} />
+      </nav>
+      <div :if={!@has_nav} data-part="sidebar-spacer" class="min-h-0 flex-1"></div>
+      <.mi_user
+        :if={@user_on or @foot_items != []}
+        user={@user_on && @user}
+        foot={@foot_items}
+        id={@id}
+      />
+      {render_slot(@sidebar_footer)}
+      <.drawer drawer={@mobile_drawer} />
+    </div>
+    """
+  end
+
+  attr :run, :map, required: true
+  attr :id, :string, required: true
+
+  defp mi_run(%{run: %{kind: kind}} = assigns) when kind in [:items, :loose] do
+    ~H"""
+    <.mi_item :for={i <- @run.items} :key={i.uid} item={i} id={@id} />
+    """
+  end
+
+  defp mi_run(%{run: %{kind: :sep}} = assigns) do
+    ~H"""
+    <div data-part="sidebar-midone-separator" class="mx-5 my-2 h-px bg-on-shell/15"></div>
+    """
+  end
+
+  defp mi_run(assigns) do
+    ~H"""
+    <.mi_group group={@run.group} id={@id} />
+    """
+  end
+
+  attr :group, :map, required: true
+  attr :id, :string, required: true
+
+  defp mi_group(assigns) do
+    g = assigns.group
+    collapsible = collapsible?(g, "midone")
+    open = !collapsible or group_open?(g)
+
+    assigns =
+      assign(assigns,
+        items: Enum.reject(g.items, &Map.has_key?(&1, :group)),
+        body_id: gid(assigns.id, g.group),
+        heads: [%{label: g.group, collapsible: collapsible, open: open, key: g.group}],
+        closed: !open,
+        title_class: @mi_title
+      )
+
+    ~H"""
+    <section data-part="sidebar-midone-group" class="flex flex-col">
+      <%= for h <- @heads do %>
+        <button
+          :if={h.collapsible}
+          type="button"
+          data-part="sidebar-group-heading"
+          data-lu-sb-group={h.key}
+          data-lu-au-nav
+          aria-expanded={to_string(h.open)}
+          aria-controls={@body_id}
+          class={[
+            "group/exp flex cursor-pointer items-center gap-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-on-shell/30",
+            @title_class
+          ]}
+        >
+          <span class="min-w-0 truncate in-data-[collapsed]:not-in-data-[expanded]:sr-only">{h.label}</span>
+          <span
+            aria-hidden="true"
+            class="hidden w-full in-data-[collapsed]:not-in-data-[expanded]:block"
+          >…</span>
+          <.icon
+            name="chevron-down"
+            size="sm"
+            data-caret
+            class="flex-none transition-transform duration-200 group-aria-[expanded=false]/exp:-rotate-90 in-data-[collapsed]:not-in-data-[expanded]:hidden"
+          />
+        </button>
+        <div :if={!h.collapsible} data-part="sidebar-group-heading" class={@title_class}>
+          <span class="in-data-[collapsed]:not-in-data-[expanded]:sr-only">{h.label}</span>
+          <span
+            aria-hidden="true"
+            class="hidden in-data-[collapsed]:not-in-data-[expanded]:block"
+          >…</span>
+        </div>
+      <% end %>
+      <div
+        id={@body_id}
+        data-lu-au-body
+        data-closed={@closed && ""}
+        class="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-300 not-in-data-[collapsed]:data-[closed]:invisible not-in-data-[collapsed]:data-[closed]:grid-rows-[0fr] in-data-[expanded]:data-[closed]:invisible in-data-[expanded]:data-[closed]:grid-rows-[0fr]"
+      >
+        <div class="min-h-0">
+          <div data-part="sidebar-group-items" class="flex flex-col">
+            <.mi_item :for={i <- @items} :key={i.uid} item={i} id={@id} />
+          </div>
+        </div>
+      </div>
+    </section>
+    """
+  end
+
+  attr :item, :map, required: true
+  attr :id, :string, required: true
+
+  defp mi_item(%{item: %{disabled: d}} = assigns) when d not in [nil, false] do
+    ~H"""
+    <span
+      data-part="sidebar-item-disabled"
+      aria-disabled="true"
+      title={@item[:title] || (is_binary(@item[:disabled]) && @item[:disabled]) || nil}
+      class={mi_item_class(false, @item[:class], "cursor-not-allowed opacity-45")}
+    >
+      <.mi_inner item={@item} on={false} />
+    </span>
+    """
+  end
+
+  defp mi_item(%{item: %{children: [_ | _]}} = assigns) do
+    item = assigns.item
+
+    assigns =
+      assign(assigns,
+        dest: dest(item),
+        key: item[:label] || item[:icon],
+        open: item_open?(item),
+        on: item[:active] == true or item[:child_active] == true
+      )
+
+    ~H"""
+    <div data-part="sidebar-midone-parent" class="flex flex-col">
+      <a
+        :if={@dest}
+        data-part="sidebar-item-link"
+        {anchor(@dest)}
+        data-lu-au-item
+        data-lu-au-nav
+        data-lu-sb-parent={@key}
+        data-lu-sb-dest="1"
+        data-lu-au-kids={@item.kids_id}
+        data-lu-au-menu={@item.menu_id}
+        data-lu-hotkey={@item[:hotkey]}
+        aria-expanded={to_string(@open)}
+        aria-controls={@item.kids_id}
+        aria-current={@item[:active] && "page"}
+        class={mi_item_class(@on, @item[:class])}
+      >
+        <.mi_tab_parts :if={@on} />
+        <.mi_inner item={@item} on={@on} caret />
+      </a>
+      <button
+        :if={!@dest}
+        data-part="sidebar-item-link"
+        type="button"
+        data-lu-au-item
+        data-lu-au-nav
+        data-lu-sb-parent={@key}
+        data-lu-au-kids={@item.kids_id}
+        data-lu-au-menu={@item.menu_id}
+        aria-expanded={to_string(@open)}
+        aria-controls={@item.kids_id}
+        class={mi_item_class(@on, @item[:class])}
+      >
+        <.mi_tab_parts :if={@on} />
+        <.mi_inner item={@item} on={@on} caret />
+      </button>
+      <div
+        id={@item.kids_id}
+        data-lu-au-body
+        data-closed={!@open && ""}
+        class="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-300 in-data-[collapsed]:not-in-data-[expanded]:invisible in-data-[collapsed]:not-in-data-[expanded]:grid-rows-[0fr] data-[closed]:invisible data-[closed]:grid-rows-[0fr]"
+      >
+        <div class="min-h-0 overflow-hidden">
+          <div
+            data-part="sidebar-item-children"
+            class="mb-2 ms-2 flex flex-col rounded-2xl border border-on-shell/13 bg-on-shell/10 py-1 dark:border-line dark:bg-page"
+          >
+            <a
+              :for={k <- @item.children}
+              data-part="sidebar-item-child-link"
+              {anchor(dest(k))}
+              data-lu-au-nav
+              data-lu-au-of={@key}
+              data-lu-match={k[:match_path]}
+              data-lu-hotkey={k[:hotkey]}
+              aria-current={k[:active] && "page"}
+              class={mi_child_class(k[:active] == true)}
+            >
+              <.icon :if={k[:icon]} name={sb_icon(k[:icon])} />
+              <span class="ms-3 block min-w-0 truncate">{k[:label]}</span>
+              <span
+                :if={k[:count] != nil}
+                data-part="sidebar-item-count"
+                class="ms-3.5 flex h-[1.2rem] min-w-[1.15rem] items-center justify-center rounded-lg border border-on-shell/15 bg-on-shell/12 px-2 text-xs font-medium text-on-shell/80"
+              >{k[:count]}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  defp mi_item(assigns) do
+    assigns =
+      assign(assigns,
+        dest: dest(assigns.item),
+        on: assigns.item[:active] == true
+      )
+
+    ~H"""
+    <a
+      data-part="sidebar-item-link"
+      {anchor(@dest)}
+      data-lu-au-item
+      data-lu-au-nav
+      data-rail-item={@item.pv_id && ""}
+      data-lu-match={@item[:match_path]}
+      data-lu-hotkey={@item[:hotkey]}
+      aria-describedby={@item.pv_id}
+      aria-current={@on && "page"}
+      class={mi_item_class(@on, @item[:class])}
+      {style_attr(@item[:style])}
+    >
+      <.mi_tab_parts :if={@on} />
+      <.mi_inner item={@item} on={@on} />
+    </a>
+    """
+  end
+
+  defp mi_item_class(on, extra, more \\ nil) do
+    cx([
+      "group/it",
+      @mi_item,
+      @mi_top,
+      if(on, do: [@mi_tab_vars, @mi_tab, @mi_top_on], else: @mi_top_off),
+      more,
+      extra
+    ])
+  end
+
+  defp mi_child_class(on),
+    do: cx([@mi_sub_item, if(on, do: @mi_sub_on, else: @mi_sub_off)])
+
+  # The faint copy of the tab (one step lower) and, in the dark theme, the line round both.
+  defp mi_tab_parts(assigns) do
+    ~H"""
+    <span aria-hidden="true" data-part="sidebar-midone-layer" class={mi_layer()}></span>
+    <.mi_line />
+    """
+  end
+
+  defp mi_layer, do: @mi_layer
+
+  # The outline of the tab in the dark theme (Midone's `tabLine`, which measures the tab and draws the path with
+  # script): one `<svg>` for what stretches (the three lines and the round left end, as wide as the tab less the
+  # curves) and one for the right end, which stays on the right edge. The numbers are those of a 44px tab with
+  # `--tab-radius` 28px (`2em` of the 14px text) and a layer 8px lower.
+  defp mi_line(assigns) do
+    ~H"""
+    <svg
+      aria-hidden="true"
+      data-part="sidebar-midone-line"
+      class="pointer-events-none absolute top-0 left-0 hidden h-0 w-[calc(100%-29px)] overflow-visible fill-none stroke-[color-mix(in_oklab,var(--lu-ink)_12%,var(--lu-bg-page))] dark:block"
+    >
+      <path d="M22 .5 A21.5 21.5 0 0 0 11.33 40.67 A21.5 21.5 0 0 0 30 51.5 M11.33 40.67 A21.5 21.5 0 0 0 22 43.5" />
+      <line x1="22" y1=".5" x2="100%" y2=".5" />
+      <line x1="22" y1="43.5" x2="100%" y2="43.5" />
+      <line x1="30" y1="51.5" x2="100%" y2="51.5" />
+    </svg>
+    <svg
+      aria-hidden="true"
+      data-part="sidebar-midone-line-end"
+      class="pointer-events-none absolute top-0 right-0 hidden h-0 w-0 overflow-visible fill-none stroke-[color-mix(in_oklab,var(--lu-ink)_12%,var(--lu-bg-page))] dark:block"
+    >
+      <path d="M-.5 -28 A28.5 28.5 0 0 1 -29 .5 M-29 51.5 A28.5 28.5 0 0 1 -.5 80 M-29 43.5 A28.5 28.5 0 0 1 -.5 72 L-.5 80" />
+    </svg>
+    """
+  end
+
+  attr :item, :map, required: true
+  attr :on, :boolean, default: false
+  attr :caret, :boolean, default: false
+
+  defp mi_inner(assigns) do
+    ~H"""
+    <.icon
+      :if={@item[:icon]}
+      name={sb_icon(@item[:icon])}
+      class={["opacity-80", @on && "opacity-100"]}
+    />
+    <span data-part="sidebar-midone-label" data-lu-au-label class={mi_label()}>{@item[:label]}</span>
+    <span
+      :if={@item[:count] != nil}
+      data-part="sidebar-item-count"
+      class={[mi_pill(), if(@on, do: mi_pill_on(), else: mi_pill_off())]}
+    >{@item[:count]}</span>
+    <.icon
+      :if={@caret}
+      name="chevron-down"
+      size="sm"
+      data-caret
+      class="me-4 ms-auto size-4 flex-none opacity-80 transition-transform duration-300 group-aria-[expanded=true]/it:rotate-180 in-data-[collapsed]:not-in-data-[expanded]:hidden"
+    />
+    <span
+      :if={@item[:alert] || @item[:badge]}
+      data-part="sidebar-midone-alert"
+      role={is_binary(@item[:badge]) && "img"}
+      aria-label={is_binary(@item[:badge]) && @item[:badge]}
+      class="ms-auto me-4 size-[7px] flex-none rounded-full bg-neg in-data-[collapsed]:not-in-data-[expanded]:absolute in-data-[collapsed]:not-in-data-[expanded]:top-2 in-data-[collapsed]:not-in-data-[expanded]:right-2"
+    ></span>
+    """
+  end
+
+  defp mi_label, do: @mi_label
+  defp mi_pill, do: @mi_pill
+  defp mi_pill_on, do: @mi_pill_on
+  defp mi_pill_off, do: @mi_pill_off
+
+  attr :user, :any, required: true
+  attr :foot, :list, default: []
+  attr :id, :string, required: true
+
+  # The foot: the items of the `footer: true` groups, then the account (a pill).
+  defp mi_user(assigns) do
+    ~H"""
+    <div data-part="sidebar-midone-user-wrap" class="relative shrink-0 pt-3 pe-4 pb-3 ps-2">
+      <div :if={@foot != []} data-part="sidebar-midone-foot" class="mb-2 flex flex-col">
+        <.mi_item :for={i <- @foot} :key={i.uid} item={i} id={@id} />
+      </div>
+      <div
+        :if={@user}
+        data-part="user"
+        role={@user[:menu] && "button"}
+        tabindex={@user[:menu] && "0"}
+        phx-click={@user[:menu] && JS.toggle_attribute({"hidden", "hidden"}, to: "##{@id}-user")}
+        class={[
+          "flex w-full items-center gap-3 rounded-full border border-on-shell/20 bg-on-shell/10 p-1.5 text-start text-on-shell opacity-80 outline-none backdrop-blur-2xl transition-opacity hover:opacity-100 focus-visible:ring-3 focus-visible:ring-on-shell/30 dark:border-line dark:bg-page dark:opacity-100 dark:backdrop-blur-none in-data-[collapsed]:not-in-data-[expanded]:mx-auto in-data-[collapsed]:not-in-data-[expanded]:w-fit in-data-[collapsed]:not-in-data-[expanded]:p-1",
+          @user[:menu] && "cursor-pointer"
+        ]}
+      >
+        <span class="flex-none"><.sb_avatar user={@user} size={32} /></span>
+        <span
+          data-part="sidebar-midone-user-text"
+          class="min-w-0 flex-1 in-data-[collapsed]:not-in-data-[expanded]:sr-only"
+        >
+          <span
+            data-part="sidebar-midone-user-name"
+            class="block truncate text-[0.8125rem] leading-tight font-medium"
+          >{@user[:name]}</span>
+          <span
+            :if={@user[:role] || @user[:email]}
+            data-part="sidebar-midone-user-sub"
+            class="block truncate text-xs leading-tight text-on-shell/60"
+          >{@user[:role] || @user[:email]}</span>
+        </span>
+        <.icon
+          name="updown"
+          size="md"
+          class="me-2 flex-none opacity-70 in-data-[collapsed]:not-in-data-[expanded]:hidden"
+        />
       </div>
       <div
         :if={@user && @user[:menu]}

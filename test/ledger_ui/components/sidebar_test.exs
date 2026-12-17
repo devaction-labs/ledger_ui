@@ -3,6 +3,7 @@ defmodule LedgerUI.Components.SidebarTest do
   import Phoenix.Component
   import Phoenix.LiveViewTest
   import LedgerUI.Components.Sidebar
+  import LedgerUI.DiffCase, only: [each_source: 3]
 
   @nav [
     %{label: "Home", icon: "home", navigate: "/", count: 3},
@@ -506,5 +507,187 @@ defmodule LedgerUI.Components.SidebarTest do
 
     custom = rendered_to_string(~H|<.sidebar_collapse label="Fechar" icon="x" />|)
     assert custom =~ "Fechar"
+  end
+
+  describe "format=\"midone\"" do
+    @midone_nav [
+      %{
+        group: "Overview",
+        items: [
+          %{
+            label: "Dashboards",
+            icon: "home",
+            count: 4,
+            children: [
+              %{label: "Analytics", navigate: "/", icon: "chart"},
+              %{label: "Sales", navigate: "/sales"}
+            ]
+          },
+          %{label: "Orders", icon: "kanban", navigate: "/orders", count: 12}
+        ]
+      },
+      %{group: "Help", footer: true, items: [%{label: "Docs", icon: "help", href: "/d"}]}
+    ]
+
+    defp midone(extra \\ %{}) do
+      assigns = Map.merge(%{nav: @midone_nav, current: "/orders"}, extra)
+
+      rendered_to_string(~H|<.sidebar
+  id="nav"
+  format="midone"
+  nav={@nav}
+  current={@current}
+  brand={%{name: "Nexus Pro", subtitle: "Admin", logo: "N"}}
+  user={%{name: "Alex Nogueira", role: "Admin", menu: [%{label: "Log out", href: "/out"}]}}
+/>|)
+    end
+
+    test "sits on the frame, 275px open and 64px collapsed, with the hook's attributes" do
+      html = midone()
+      assert html =~ ~s(data-lu-format="midone")
+      assert html =~ ~s(data-part="sidebar-midone")
+      assert html =~ "w-(--lu-sidebar-open-w,275px)"
+      assert html =~ "text-on-shell"
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px)"
+      assert html =~ "data-[peek]:w-(--lu-rail-collapsed,64px)"
+      assert html =~ "data-lu-sb-toggle"
+      assert html =~ ~s(aria-keyshortcuts="Control+B Meta+B")
+      assert html =~ "data-lu-au-item"
+    end
+
+    test "the group title is in caps over on-shell/50 and the count is a pill on-shell/12" do
+      html = midone()
+      assert html =~ "uppercase"
+      assert html =~ "text-on-shell/50"
+      assert html =~ "Overview"
+      assert html =~ "bg-on-shell/12"
+      assert html =~ ">12</span>"
+    end
+
+    test "the active top item is the curved tab: radius 2em, masked ::before, layer one step lower" do
+      html = midone()
+      [orders] = Regex.run(~r/<a[^>]*aria-current="page"[^>]*>.*?<\/a>/s, html)
+      assert orders =~ "[--tab-radius:2em]"
+      assert orders =~ "bg-page"
+      assert orders =~ "rounded-l-full"
+      assert orders =~ "before:[mask:radial-gradient(var(--tab-radius)_at_0_var(--tab-radius)"
+      assert orders =~ "before:[border-block:var(--tab-radius)_solid_#0000]"
+      assert orders =~ ~s(data-part="sidebar-midone-layer")
+      assert orders =~ "opacity-(--layer-opacity)"
+      assert orders =~ "[--layer-opacity:0.2]"
+      assert orders =~ "dark:[--layer-opacity:1]"
+    end
+
+    test "the outline of the tab is an SVG shown only in the dark theme" do
+      html = midone()
+      assert html =~ ~s(data-part="sidebar-midone-line")
+      assert html =~ ~s(data-part="sidebar-midone-line-end")
+      assert html =~ "hidden"
+      assert html =~ "dark:block"
+      assert html =~ "dark:before:[mask:"
+    end
+
+    test "only the active entry is a tab" do
+      html = midone(%{current: "/nowhere"})
+      refute html =~ "sidebar-midone-layer"
+      refute html =~ "sidebar-midone-line"
+      refute html =~ "[--tab-radius:2em]"
+    end
+
+    test "a child that is the current page makes its parent the tab and opens the block on-shell/10" do
+      html = midone(%{current: "/sales"})
+      assert html =~ "sidebar-midone-layer"
+      assert html =~ "bg-on-shell/10"
+      assert html =~ "border-on-shell/13"
+      assert html =~ ~s(data-lu-au-body)
+      refute html =~ ~s(data-closed)
+      assert html =~ ">Sales<"
+      assert html =~ ~s(aria-current="page")
+    end
+
+    test "the foot has the account pill and the menu of the user; footer items too" do
+      html = midone()
+      assert html =~ "Alex Nogueira"
+      assert html =~ "rounded-full border border-on-shell/20 bg-on-shell/10"
+      assert html =~ ~s(data-part="sidebar-user-menu-popover")
+      assert html =~ "Log out"
+      assert html =~ "Docs"
+    end
+
+    test "the brand: logo, name and subtitle" do
+      html = midone()
+      assert html =~ "Nexus Pro"
+      assert html =~ "Admin"
+      assert html =~ ~s(data-part="sidebar-brand-logo")
+    end
+
+    test "a collapsed menu keeps the labels for screen readers" do
+      html = midone()
+      assert html =~ "in-data-[collapsed]:not-in-data-[expanded]:sr-only"
+      assert html =~ ~s(data-lu-au-label)
+    end
+
+    test "collapsible: false drops the toggle; collapsed starts collapsed" do
+      assigns = %{nav: @midone_nav}
+
+      html =
+        rendered_to_string(
+          ~H|<.sidebar id="n" format="midone" nav={@nav} collapsible={false} collapsed />|
+        )
+
+      refute html =~ "data-lu-sb-toggle"
+      assert html =~ ~s(data-lu-collapsed="true")
+      assert html =~ ~s(data-collapsed)
+    end
+
+    test "active_link raises" do
+      assigns = %{nav: @midone_nav}
+
+      assert_raise ArgumentError, ~r/active_link/, fn ->
+        rendered_to_string(~H|<.sidebar id="n" format="midone" nav={@nav} active_link />|)
+      end
+    end
+
+    def t_midone(assigns) do
+      ~H"""
+      <.sidebar
+        id="nav"
+        format="midone"
+        nav={@nav}
+        current={@current}
+        collapsed={@collapsed}
+        class={@class}
+        peek={@peek}
+        user={@user}
+      />
+      """
+    end
+
+    test "each source patches to the same page as a fresh render" do
+      base = %{
+        nav: @midone_nav,
+        current: "/orders",
+        collapsed: false,
+        class: nil,
+        peek: false,
+        user: nil
+      }
+
+      each_source(&t_midone/1, base,
+        current: "/sales",
+        collapsed: true,
+        class: "z",
+        peek: true,
+        user: %{name: "Ana", role: "Dev"}
+      )
+    end
+
+    test "the other formats do not change" do
+      for f <- ~w(sections tree nested aurora) do
+        html = render_sidebar(f)
+        refute html =~ "sidebar-midone"
+        refute html =~ "--tab-radius"
+      end
+    end
   end
 end

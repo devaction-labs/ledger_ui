@@ -42,6 +42,7 @@ import HookRange from "./ledger_ui/hooks/range.js"
 import HookRating from "./ledger_ui/hooks/rating.js"
 import HookRightSidebar from "./ledger_ui/hooks/right_sidebar.js"
 import HookRingMonth from "./ledger_ui/hooks/ring_month.js"
+import HookScrollBar from "./ledger_ui/hooks/scroll_bar.js"
 import HookScrollBottom from "./ledger_ui/hooks/scroll_bottom.js"
 import HookScrollMemory from "./ledger_ui/hooks/scroll_memory.js"
 import HookScrollTarget from "./ledger_ui/hooks/scroll_target.js"
@@ -106,6 +107,7 @@ export const Hooks = {
   "LedgerUI.Rating": HookRating,
   "LedgerUI.RightSidebar": HookRightSidebar,
   "LedgerUI.RingMonth": HookRingMonth,
+  "LedgerUI.ScrollBar": HookScrollBar,
   "LedgerUI.ScrollBottom": HookScrollBottom,
   "LedgerUI.ScrollMemory": HookScrollMemory,
   "LedgerUI.ScrollTarget": HookScrollTarget,

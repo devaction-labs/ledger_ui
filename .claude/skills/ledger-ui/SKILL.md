@@ -136,7 +136,7 @@ Component skills are not listed automatically (`disable-model-invocation`): read
 - `.claude/skills/ledger-ui-segmented/SKILL.md`: segmented - A segmented control: a row of toggle buttons where exactly one is chosen.
 - `.claude/skills/ledger-ui-select/SKILL.md`: select - Select: the styled native `<select>` (`native`) and a searchable listbox driven by the `LedgerUI.Select` hook (`priv/static/ledger_ui/hooks/select.js`).
 - `.claude/skills/ledger-ui-shell/SKILL.md`: shell - The one frame of the app: the side menu, the top bar, the page and the parts that lie over them. `shell/1` draws the menu in one of two ways and keeps the same frame around it.
-- `.claude/skills/ledger-ui-sidebar/SKILL.md`: sidebar - The side menu of the shell, in five formats that read the same data:
+- `.claude/skills/ledger-ui-sidebar/SKILL.md`: sidebar - The side menu of the shell, in six formats that read the same data:
 - `.claude/skills/ledger-ui-signature-pad/SKILL.md`: signature_pad - A signature field: sign with a finger, a pen or the mouse (pointer events), or type a name that is set in a handwriting font. The signature leaves as SVG text.
 - `.claude/skills/ledger-ui-skeleton/SKILL.md`: skeleton - Loading placeholder that mirrors the final layout. Styled only with Tailwind utilities; the size comes from `class` (a block is 12px high until a `h-*` class says otherwise).
 - `.claude/skills/ledger-ui-sparkline/SKILL.md`: sparkline - The canvas's sparkline: a line with a soft fill under it, drawn on the server from a list of numbers (the highest at the top), so it renders without JavaScript. Styled only with Tailwind utilities; the line draws in once on mount (the area fades in, the end dot pops).

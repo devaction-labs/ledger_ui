@@ -30,6 +30,20 @@ defmodule LedgerUI.Components.DataTableTest do
     assert html =~ "d-search-form"
   end
 
+  test "head and num reach the table (#197)" do
+    assigns = %{rows: [%{n: 1}]}
+
+    html =
+      rendered_to_string(
+        ~H|<.data_table id="d" rows={@rows} total={1} page={1} page_size={10} head="canvas">
+  <:col :let={r} label="N" num>{r.n}</:col>
+</.data_table>|
+      )
+
+    assert html =~ "[--th-py:10px]"
+    assert html =~ "text-right tabular-nums font-sans text-ink-2"
+  end
+
   test "grid variant summary" do
     assigns = %{rows: []}
 

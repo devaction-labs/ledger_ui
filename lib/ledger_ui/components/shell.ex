@@ -253,7 +253,7 @@ defmodule LedgerUI.Components.Shell do
   The root also exposes `--lu-sidebar-w`, the current width of the left menu (open, closed or
   collapsed, switched by CSS, so it follows the hook). Defaults: 248px open and 60px closed or
   collapsed (`sideblock`: 260px and 0; `minimal`: 60px; `horizontal`: 0; data mode with
-  `format="aurora"`: 272px open, the 256px card plus its 16px margin, and 76px closed or collapsed,
+  `format="aurora"`: 264px open, the 248px card plus its 16px margin, and 64px closed or collapsed,
   which follow `--lu-sidebar-open-w` (+16px) and `--lu-rail-collapsed`). Override
   `--lu-sidebar-open-w`, `--lu-sidebar-closed-w` and `--lu-sidebar-collapsed-w` for another menu.
   `--lu-aside-w` (not set by the shell, 0 by default) is the width of a panel an app docks on the
@@ -1250,14 +1250,14 @@ defmodule LedgerUI.Components.Shell do
   # layout; an app with a different menu overrides `--lu-sidebar-open-w`, `--lu-sidebar-closed-w`
   # and `--lu-sidebar-collapsed-w`.
   #
-  # Data mode with `format="aurora"`: the card is `--lu-sidebar-open-w` (256px) plus its 16px left
-  # margin when open, and `--lu-rail-collapsed` (76px) when collapsed, as `sidebar/1` draws it.
+  # Data mode with `format="aurora"`: the card is `--lu-sidebar-open-w` (248px) plus its 16px left
+  # margin when open, and `--lu-rail-collapsed` (64px) when collapsed, as `sidebar/1` draws it.
   defp side_width_classes(layout, format, slot?) do
     if not slot? and format in ["aurora", :aurora] do
       [
-        "[--lu-sidebar-w:calc(var(--lu-sidebar-open-w,256px)_+_16px)]",
-        "not-[.open]:[--lu-sidebar-w:var(--lu-sidebar-closed-w,var(--lu-rail-collapsed,76px))]",
-        "has-[aside[data-collapsed]]:[--lu-sidebar-w:var(--lu-sidebar-collapsed-w,var(--lu-rail-collapsed,76px))]"
+        "[--lu-sidebar-w:calc(var(--lu-sidebar-open-w,248px)_+_16px)]",
+        "not-[.open]:[--lu-sidebar-w:var(--lu-sidebar-closed-w,var(--lu-rail-collapsed,64px))]",
+        "has-[aside[data-collapsed]]:[--lu-sidebar-w:var(--lu-sidebar-collapsed-w,var(--lu-rail-collapsed,64px))]"
       ]
     else
       side_width_classes(layout)

@@ -441,4 +441,52 @@ defmodule LedgerUI.Components.CardTest do
     assert html =~ "border-b border-line"
     assert html =~ "border-t border-line"
   end
+
+  describe "size canvas (#196)" do
+    test "the Aurora canvas metric, opt-in" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.card body="inset" size="canvas">
+          <:title>T</:title>
+          <:meta>3</:meta>
+          <:actions><.button size="sm">A</.button></:actions>
+          x
+          <:footer>f</:footer>
+        </.card>
+        """)
+
+      assert html =~ "[--card-r:20px]"
+      assert html =~ "[--card-py:12px]"
+      assert html =~ "[--card-fs:14px]"
+      assert html =~ "[--card-dfs:12.5px]"
+      assert html =~ "[&amp;&gt;[data-part=card-header]]:min-h-[52px]"
+      assert html =~ "[&amp;_[data-part=card-heading]]:font-medium"
+      assert html =~ "[&amp;_[data-part=card-heading]]:tracking-[-.005em]"
+      assert html =~ "[&amp;&gt;[data-part=card-footer]]:py-2.5"
+      refute html =~ "[&amp;&gt;[data-part=card-footer]]:py-(--card-py)"
+      refute html =~ "[&amp;&gt;[data-part=card-header]]:min-h-0"
+      refute html =~ "shadow-xs"
+      refute html =~ "white_3.5%"
+      assert html =~ "border border-line bg-(--card-panel)"
+    end
+
+    test "shape plain is the 14px radius; md is unchanged" do
+      assigns = %{}
+
+      plain =
+        rendered_to_string(
+          ~H|<.card body="inset" size="canvas" shape="plain"><:title>T</:title>x</.card>|
+        )
+
+      assert plain =~ "[--card-r:14px]"
+
+      md = rendered_to_string(~H|<.card body="inset"><:title>T</:title>x</.card>|)
+      assert md =~ "shadow-xs"
+      assert md =~ "[--card-r:18px]"
+      assert md =~ "[&amp;&gt;[data-part=card-header]]:min-h-0"
+      refute md =~ "min-h-[52px]"
+    end
+  end
 end

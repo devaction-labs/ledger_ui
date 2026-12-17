@@ -139,6 +139,12 @@ defmodule LedgerUI.Components.DataTable do
   attr :page_path, :any, default: nil
   attr :footer, :boolean, default: true
   attr :compact, :boolean, default: false
+
+  attr :head, :string,
+    default: "default",
+    values: ~w(default compact canvas),
+    doc: "The table header look (see `Table.table/1`)."
+
   attr :sticky_header, :boolean, default: false
 
   attr :scroll_label, :string,
@@ -218,6 +224,10 @@ defmodule LedgerUI.Components.DataTable do
     attr :class, :any
     attr :head_class, :any
     attr :align, :string, values: ~w(left center right)
+
+    attr :num, :any,
+      doc: "A numeric column: `true` (right, tabular, sans, `ink-2`) or `\"strong\"`."
+
     attr :sort_key, :string
     attr :priority, :integer
     attr :style, :string
@@ -396,6 +406,7 @@ defmodule LedgerUI.Components.DataTable do
           on_select={@on_select}
           on_select_all={@on_select_all}
           compact={@compact}
+          head={@head}
           headless={@headless}
           borderless={@borderless}
           sticky_header={@sticky_header}
@@ -556,6 +567,7 @@ defmodule LedgerUI.Components.DataTable do
       on_select: a.on_select,
       on_select_all: a.on_select_all,
       compact: a.compact,
+      head: a.head,
       headless: a.headless,
       borderless: a.borderless,
       sticky_header: a.sticky_header,

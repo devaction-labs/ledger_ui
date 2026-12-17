@@ -347,6 +347,9 @@ defmodule LedgerUI.Components.Table do
                 " "
               )
   @head_compact "[--th-fs:11px] [--th-py:8px] [&>thead>tr>th]:uppercase [&>thead>tr>th]:tracking-[.06em]"
+  # `head="canvas"` (the Aurora canvas): 11px upper-case labels, `.06em`, weight 500, `text-subtle`, 10px of
+  # vertical padding, no fill (a sticky header keeps its `bg-panel`)
+  @head_canvas "[--th-fs:11px] [--th-py:10px] [&>thead>tr>th]:uppercase [&>thead>tr>th]:tracking-[.06em] [&>thead>tr>th]:font-medium [&>thead>tr>th]:text-subtle [&>thead>tr>th:not(.sticky)]:bg-transparent"
   @lean_last "[&>tbody>tr:last-child>td]:[border-bottom:0_none]"
   # `row_groups`: every row is the `:last-child` of its own <tbody>, so only the last group drops it
   @group_last "[&>tbody:last-of-type>tr:last-child>td]:[border-bottom:0_none]"
@@ -365,6 +368,17 @@ defmodule LedgerUI.Components.Table do
     nil => "text-left"
   }
   @td_aligns %{"center" => "text-center", "right" => "text-right tabular-nums"}
+
+  # `num` of a `<:col>`: a numeric column, to the right, tabular figures, in the sans font (over a
+  # mono `--tff`), `ink-2`; `"strong"` is ink, weight 500
+  @num_cell "text-right tabular-nums font-sans text-ink-2"
+  @num_strong "text-right tabular-nums font-sans font-medium text-ink"
+
+  defp num_td(%{num: "strong"}), do: @num_strong
+  defp num_td(%{num: n}) when n in [true, "true"], do: @num_cell
+  defp num_td(_), do: nil
+
+  defp num_th(c), do: num_td(c) && @th_aligns["right"]
 
   # a row: selected tint (--s), the detail row, the row that opens a panel
   @row_sel "[--s:color-mix(in_oklab,var(--lu-accent-soft)_70%,var(--lu-bg-panel))]"
@@ -439,9 +453,9 @@ defmodule LedgerUI.Components.Table do
 
   attr :head, :string,
     default: "default",
-    values: ~w(default compact),
+    values: ~w(default compact canvas),
     doc:
-      "`compact` is the dense header of the app tables: 11px uppercase labels with letter spacing and 8px of vertical padding (it wins over `compact`'s header padding)."
+      "`compact` is the dense header of the app tables: 11px uppercase labels with letter spacing and 8px of vertical padding (it wins over `compact`'s header padding). `canvas` is the header of the Aurora canvas: 11px, upper-case, `.06em`, weight 500, `text-subtle`, 10px of vertical padding, transparent."
 
   attr :headless, :boolean, default: false
   attr :sticky_header, :boolean, default: false
@@ -567,6 +581,11 @@ defmodule LedgerUI.Components.Table do
       doc: "Header and cells at 32% (marks the column that leaves, in a `priority` demo)."
 
     attr :align, :string, values: ~w(left center right)
+
+    attr :num, :any,
+      doc:
+        "A numeric column: `true` aligns the header and cells to the right with tabular figures, in the sans font, `ink-2`; `\"strong\"` is ink, weight 500."
+
     attr :sort_key, :string
     attr :priority, :integer
     attr :style, :string, doc: "Inline style of the cell (`<td>`)."
@@ -1514,6 +1533,7 @@ defmodule LedgerUI.Components.Table do
 
     [
       @th_aligns[c[:align]],
+      num_th(c),
       key && "group/th cursor-pointer [&_svg]:ml-0.5 [&_svg]:size-3",
       pc(shell, c[:priority]),
       c[:dim] && "opacity-[.32]",
@@ -1550,6 +1570,7 @@ defmodule LedgerUI.Components.Table do
 
     [
       @td_aligns[c[:align]],
+      num_td(c),
       pc(shell, c[:priority]),
       c[:dim] && "opacity-[.32]",
       if(flex? and not wrap?, do: "w-full max-w-0 overflow-hidden text-ellipsis"),
@@ -2024,8 +2045,9 @@ defmodule LedgerUI.Components.Table do
       @rounded[a.rounded],
       Map.get(a, :bleed) && @bleed_edges,
       a.compact && "[--tpx:12px]",
-      a.compact && Map.get(a, :head) != "compact" && "[--th-py:9px]",
+      a.compact && Map.get(a, :head) not in ~w(compact canvas) && "[--th-py:9px]",
       Map.get(a, :head) == "compact" && @head_compact,
+      Map.get(a, :head) == "canvas" && @head_canvas,
       a.compact && a.variant not in ["data", "data-grid"] && "[--td-py:8px]",
       a.class
     ])

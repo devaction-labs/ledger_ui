@@ -59,6 +59,12 @@ content is the slot, e.g. an inline SVG).
 `aria-busy`, hides the label keeping the width and shows a spinner on top. It is not `inert`, so the
 spinner's `role="status"` is announced. `pip` puts the notification dot on the corner.
 
+With `data-palette="midone"` the button is the template's: `variant` `solid` (relief and sheen, `shadow-raised`,
+pressed `shadow-pressed`), `outline`, `soft` (the flat look) and `ghost` (the text look), in the colours
+`primary`, `neutral` (secondary), `success`, `error`, `warning` (pending), `warn-2` (warning) and `ghost` (the
+panel button); sizes `sm`/`md`/`lg`/`xl`. `warn-2` and `ghost` are button colours only. The other variants and
+colours keep their look. Without the palette nothing changes.
+
 To change a measure pick the matching attr (`size`, `shape`): two utilities of one property in a
 class list are resolved by the stylesheet, never by their order, so `class` is for layout
 (`w-full`, `ml-auto`), not for overriding the component's own look.
@@ -67,7 +73,7 @@ class list are resolved by the stylesheet, never by their order, so `class` is f
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `color` | `:string` | `"neutral"` | `current`, `dark`, `error`, `info`, `light`, `lime`, `mono`, `neutral`, `primary`, `secondary`, `success`, `warning`, `white`, `highlight` - `current` takes the parent's text colour. `neutral` + `solid` is the inverse (plum) button. `highlight` is the Aurora yellow (`bg-highlight`, `text-highlight-ink`): use one per screen. |
+| `color` | `:string` | `"neutral"` | `current`, `dark`, `error`, `info`, `light`, `lime`, `mono`, `neutral`, `primary`, `secondary`, `success`, `warning`, `white`, `highlight`, `warn-2`, `ghost` - `current` takes the parent's text colour. `neutral` + `solid` is the inverse (plum) button. `highlight` is the Aurora yellow (`bg-highlight`, `text-highlight-ink`): use one per screen. |
 | `variant` | `:string` | `"solid"` | `bordered`, `dim`, `flat`, `ghost`, `glass`, `glow`, `link`, `outline`, `soft`, `solid`, `tint` - `tint` is the soft outline: a 30% `--c` border over a 40% `--c-soft` fill, `--c-ink` text, semibold (with `color="primary"`: `border-accent-500/30 bg-accent-soft/40 text-accent-content`). |
 | `weight` | `:string` | `"medium"` | `medium`, `semibold` - Font weight of the label; `semibold` also on the `link` variant. `variant="tint"` is always semibold. |
 | `size` | `:string` | `"md"` | `lg`, `md`, `sm`, `xl`, `xs` |

@@ -26,7 +26,8 @@ defmodule LedgerUI.Components.Badge do
     "flat" =>
       "border-transparent bg-[color-mix(in_oklab,var(--c)_9%,transparent)] text-(--c-ink)",
     "bordered" =>
-      "bg-(--c-soft) text-(--c-ink) border-[color-mix(in_oklab,var(--c)_35%,transparent)]"
+      "bg-(--c-soft) text-(--c-ink) border-[color-mix(in_oklab,var(--c)_35%,transparent)]",
+    "ghost" => "border-transparent bg-transparent text-(--c-ink)"
   }
 
   @sizes %{
@@ -80,8 +81,18 @@ defmodule LedgerUI.Components.Badge do
     "lg" => "h-[26px] px-2.5 text-[13px]"
   }
 
-  attr :color, :string, default: "neutral", values: LedgerUI.Color.names()
-  attr :variant, :string, default: "soft", values: Map.keys(@variants)
+  attr :color, :string,
+    default: "neutral",
+    values: LedgerUI.Color.names() ++ LedgerUI.Midone.extra_colors(),
+    doc:
+      "`warn-2` (yellow) and `ghost` (ink on the panel) are the extra colours of the Midone skin; outside it they are a plain tint."
+
+  attr :variant, :string,
+    default: "soft",
+    values: Map.keys(@variants),
+    doc:
+      "With `data-palette=\"midone\"`: `solid` = filled, `outline`, `soft` = flat, `ghost` = text; the others keep their look."
+
   attr :size, :string, default: "md", values: Map.keys(@sizes)
   attr :shape, :string, default: "rounded", values: Map.keys(@shapes)
   attr :icon, :string, default: nil, doc: "An icon name before the content."
@@ -137,13 +148,22 @@ defmodule LedgerUI.Components.Badge do
   end
 
   defp classes(a) do
+    look = LedgerUI.Midone.look(a.color, a.variant)
+
     [
       @base,
       "border",
-      LedgerUI.Color.vars(a.color),
+      LedgerUI.Midone.color_vars(a.color),
       @variants[a.variant],
       @sizes[a.size],
-      @shapes[a.shape]
+      @shapes[a.shape],
+      look &&
+        [
+          "midone:border-0 midone:gap-1 midone:[&_svg]:size-3.5",
+          LedgerUI.Midone.vars(a.color),
+          look
+        ],
+      look && a.size == "md" && "midone:h-5"
     ]
   end
 

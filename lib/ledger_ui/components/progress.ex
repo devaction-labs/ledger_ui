@@ -21,6 +21,12 @@ defmodule LedgerUI.Components.Progress do
 
   @colors ~w(neutral primary secondary info success warning error white)
 
+  # Midone skin: a tray track and a bar that is a 40% fill of the colour with a 90% border. The
+  # template's bar is the `primary` one: the default `neutral` takes the accent under the palette.
+  @midone_track "midone:bg-tray"
+  @midone_accent "midone:[--c:var(--color-accent)]"
+  @midone_bar "midone:border midone:border-[color-mix(in_oklab,var(--c)_90%,transparent)] midone:bg-[color-mix(in_oklab,var(--c)_40%,transparent)]"
+
   # the bar height is a variable: `height` (in Tailwind steps) wins over `size`
   @hgt %{
     4 => "[--hgt:4px]",
@@ -83,6 +89,11 @@ defmodule LedgerUI.Components.Progress do
         cx([
           "overflow-hidden rounded-full h-(--hgt) bg-[color-mix(in_oklab,var(--c)_14%,var(--lu-bg-sunken))]",
           LedgerUI.Color.vars(assigns.color),
+          @midone_track,
+          if(assigns.color == "neutral",
+            do: @midone_accent,
+            else: LedgerUI.Midone.vars(assigns.color)
+          ),
           @hgt[height_px(assigns)]
         ])
       )
@@ -115,6 +126,7 @@ defmodule LedgerUI.Components.Progress do
     [
       "block h-full rounded-[inherit] transition-[width] duration-500 ease-[cubic-bezier(.3,.7,.4,1)]",
       if(a.indeterminate and a.shine, do: "bg-transparent", else: @bar_bg[a.variant]),
+      (a.variant != "gradient" and not (a.indeterminate and a.shine)) && @midone_bar,
       cond do
         a.loop and not a.indeterminate -> @fill_loop
         a.indeterminate and a.shine -> @shine
@@ -298,11 +310,18 @@ defmodule LedgerUI.Components.Progress do
       |> assign(:root_cls, [
         "grid place-items-center rounded-full",
         "bg-[conic-gradient(var(--ring,var(--lu-accent-500))_calc(var(--p)*1%),var(--lu-bg-sunken)_0)]",
+        "midone:bg-[conic-gradient(color-mix(in_oklab,var(--ring,var(--lu-accent-500))_90%,transparent)_calc(var(--p)*1%),var(--lu-bg-tray)_0)]",
         size.root,
-        assigns.color && ["[--ring:var(--c)]", LedgerUI.Color.vars(assigns.color)]
+        assigns.color &&
+          [
+            "[--ring:var(--c)]",
+            LedgerUI.Color.vars(assigns.color),
+            LedgerUI.Midone.vars(assigns.color)
+          ]
       ])
       |> assign(:hole_cls, [
         "grid place-items-center rounded-full bg-panel font-semibold tabular-nums",
+        "midone:size-[83.33%] midone:text-xs midone:font-medium",
         size.hole
       ])
       |> assign(

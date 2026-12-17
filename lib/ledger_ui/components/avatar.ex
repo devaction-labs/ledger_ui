@@ -263,7 +263,14 @@ defmodule LedgerUI.Components.Avatar do
       assigns
       |> assign(
         :classes,
-        cx([@face, assigns.variant != "mono" && @text, mode_classes, ring, assigns.class])
+        cx([
+          @face,
+          assigns.variant != "mono" && @text,
+          mode_classes,
+          ring,
+          midone_face(assigns, ring),
+          assigns.class
+        ])
       )
       |> assign(:own_shadow, ring != nil or own_shadow?(assigns))
       |> assign(:style_s, style)
@@ -316,6 +323,27 @@ defmodule LedgerUI.Components.Avatar do
       <span :if={@dot_attrs} data-part="avatar-status" {@dot_attrs}></span>
     </span>
     """
+  end
+
+  # Midone skin: the template's avatar is a muted (tray) face with ink initials, a hairline ring one
+  # gap away and the control radius (a rectangle, not a circle). It is the muted face of the kit:
+  # `color="none"` or `color="neutral" variant="soft"` (no gradient, kind, tint or ring of its own). The
+  # default solid neutral face (the black one) and the coloured ones keep their look, so the default
+  # HTML is the same everywhere.
+  @midone_face "midone:bg-tray midone:text-ink midone:font-medium"
+  @midone_ring "midone:ring-1 midone:ring-line midone:ring-offset-2 midone:ring-offset-panel"
+
+  defp midone_face(a, ring) do
+    plain? =
+      (a.color == "none" or (a.color == "neutral" and a.variant == "soft")) and
+        is_nil(a.gradient) and is_nil(a.kind) and is_nil(a.background) and is_nil(a.tint)
+
+    plain? &&
+      [
+        @midone_face,
+        is_nil(ring) && @midone_ring,
+        a.shape == "circle" && "midone:rounded-md"
+      ]
   end
 
   # With a picture and something to show in its place (initials or a slot), the face is drawn under the

@@ -35,6 +35,12 @@ defmodule LedgerUI.Components.Button do
   `aria-busy`, hides the label keeping the width and shows a spinner on top. It is not `inert`, so the
   spinner's `role="status"` is announced. `pip` puts the notification dot on the corner.
 
+  With `data-palette="midone"` the button is the template's: `variant` `solid` (relief and sheen, `shadow-raised`,
+  pressed `shadow-pressed`), `outline`, `soft` (the flat look) and `ghost` (the text look), in the colours
+  `primary`, `neutral` (secondary), `success`, `error`, `warning` (pending), `warn-2` (warning) and `ghost` (the
+  panel button); sizes `sm`/`md`/`lg`/`xl`. `warn-2` and `ghost` are button colours only. The other variants and
+  colours keep their look. Without the palette nothing changes.
+
   To change a measure pick the matching attr (`size`, `shape`): two utilities of one property in a
   class list are resolved by the stylesheet, never by their order, so `class` is for layout
   (`w-full`, `ml-auto`), not for overriding the component's own look.
@@ -44,67 +50,26 @@ defmodule LedgerUI.Components.Button do
   # `highlight` (Aurora yellow, one per screen) lives here: the shared palette of `LedgerUI.Color` has no such colour.
   @highlight_vars "[--c:var(--lu-highlight)] [--c-on:var(--lu-highlight-ink)] [--c-soft:color-mix(in_oklab,var(--lu-highlight)_22%,transparent)] [--c-ink:var(--lu-highlight-ink)]"
 
-  # `warn-2` (the Midone `warning`: a second, yellow warning) and `ghost` (the Midone neutral button with
-  # no colour, ink text) exist only on the button: their variables are local, `LedgerUI.Color` is unchanged.
-  @warn2_vars "[--c:var(--lu-warn-2)] [--c-on:#fff] dark:[--c-on:#0e100f] [--c-soft:color-mix(in_oklab,var(--lu-warn-2)_12%,transparent)] [--c-ink:var(--lu-warn-2)]"
-  @ghost_vars "[--c:var(--lu-ink)] [--c-on:var(--lu-bg-page)] [--c-soft:var(--lu-bg-sunken)] [--c-ink:var(--lu-ink)]"
+  @colors LedgerUI.Color.names() ++ ["highlight" | LedgerUI.Midone.extra_colors()]
 
-  @colors LedgerUI.Color.names() ++ ["highlight", "warn-2", "ghost"]
+  # Midone skin (`data-palette="midone"`): the 7 colours x 4 looks of the template's button, see
+  # `LedgerUI.Midone`. The template's sizes sm/md/lg/xl only change the font (height and padding match the kit's).
+  @midone_base "midone:border-0 midone:gap-2 midone:disabled:opacity-50 midone:disabled:pointer-events-none " <>
+                 "midone:[&_svg]:size-3.5 midone:[&_svg]:stroke-2 midone:focus-visible:ring-3 midone:focus-visible:ring-focus-ring"
 
-  # Midone skin (`data-palette="midone"`): the 7 colours x 4 looks of the template's button. Midone
-  # `primary/secondary/success/danger/pending/warning/ghost` = kit `primary/neutral/success/error/warning/warn-2/ghost`;
-  # looks `filled/outline/flat/text` = variants `solid/outline/soft/ghost`. Only the three variables that
-  # change are redefined (the foreground on the full colour has its own token, dark text in the dark theme).
-  @midone_vars %{
-    "primary" =>
-      "midone:[--c:var(--color-accent)] midone:[--c-on:var(--color-accent-foreground)] midone:[--c-ink:var(--color-accent)]",
-    "neutral" =>
-      "midone:[--c:var(--lu-neutral)] midone:[--c-on:var(--lu-on-neutral)] midone:[--c-ink:var(--lu-neutral)]",
-    "success" =>
-      "midone:[--c:var(--lu-pos)] midone:[--c-on:var(--lu-on-pos)] midone:[--c-ink:var(--lu-pos)]",
-    "error" =>
-      "midone:[--c:var(--lu-neg)] midone:[--c-on:var(--lu-on-neg)] midone:[--c-ink:var(--lu-neg)]",
-    "warning" =>
-      "midone:[--c:var(--lu-warn)] midone:[--c-on:var(--lu-on-warn)] midone:[--c-ink:var(--lu-warn)]",
-    "warn-2" =>
-      "midone:[--c:var(--lu-warn-2)] midone:[--c-on:var(--lu-on-warn-2)] midone:[--c-ink:var(--lu-warn-2)]"
-  }
-
-  @midone_base "midone:border-0 midone:isolate midone:gap-2 midone:disabled:opacity-50 midone:disabled:pointer-events-none " <>
-                 "midone:before:absolute midone:before:-z-1 midone:before:rounded-[inherit] midone:[&_svg]:size-3.5 midone:[&_svg]:stroke-2"
-
-  @midone_filled "midone:bg-(--c) midone:text-(--c-on) midone:shadow-raised midone:focus-visible:shadow-raised midone:active:translate-y-px midone:active:shadow-pressed " <>
-                   "midone:not-disabled:hover:brightness-100 midone:before:inset-0 midone:before:bg-linear-to-b midone:before:from-white/8 midone:before:to-white/8 " <>
-                   "midone:hover:before:from-white/14 midone:hover:before:to-white/14 midone:dark:before:from-white/12 midone:dark:before:to-transparent " <>
-                   "midone:dark:hover:before:from-white/20 midone:dark:hover:before:to-transparent midone:active:before:opacity-0"
-
-  @midone_filled_ghost "midone:bg-panel midone:text-ink midone:shadow-raised midone:focus-visible:shadow-raised midone:active:translate-y-px midone:active:shadow-pressed " <>
-                         "midone:not-disabled:hover:brightness-100 midone:before:inset-0 midone:before:bg-linear-to-b midone:before:from-transparent midone:before:to-transparent " <>
-                         "midone:hover:before:bg-hover midone:active:before:opacity-0"
-
-  @midone_outline "midone:bg-panel midone:text-(--c-ink) midone:shadow-xs midone:hover:bg-panel midone:focus-visible:shadow-xs midone:before:inset-0 midone:before:border " <>
-                    "midone:before:border-[color-mix(in_oklab,var(--c)_30%,transparent)] midone:before:bg-[color-mix(in_oklab,var(--c)_10%,transparent)] " <>
-                    "midone:hover:before:bg-[color-mix(in_oklab,var(--c)_15%,transparent)]"
-
-  @midone_outline_ghost "midone:bg-panel midone:text-ink midone:shadow-xs midone:hover:bg-panel midone:focus-visible:shadow-xs midone:before:inset-0 midone:before:border " <>
-                          "midone:before:border-line-strong midone:hover:before:bg-hover"
-
-  @midone_flat "midone:bg-(--c) midone:text-(--c-on) midone:hover:bg-(--c) midone:shadow-none midone:focus-visible:shadow-none midone:before:inset-0 midone:hover:before:bg-white/10"
-
-  @midone_flat_ghost "midone:bg-tray midone:text-ink midone:hover:bg-tray midone:shadow-none midone:focus-visible:shadow-none midone:before:inset-0 midone:hover:before:bg-hover"
-
-  @midone_text "midone:bg-transparent midone:text-(--c-ink) midone:hover:bg-hover midone:shadow-none midone:focus-visible:shadow-none midone:before:hidden"
-
-  @midone_text_ghost "midone:bg-transparent midone:text-ink midone:hover:bg-hover midone:shadow-none midone:focus-visible:shadow-none midone:before:hidden"
-
-  @midone_ring "midone:focus-visible:ring-3 midone:focus-visible:ring-focus-ring"
-
-  # the template's sizes sm/md/lg/xl (height and padding already match the kit's): only the font changes
   @midone_sizes %{
     "sm" => "midone:text-xs",
     "md" => "midone:text-sm",
     "lg" => "midone:text-base",
     "xl" => "midone:text-lg"
+  }
+
+  # the focus ring keeps the shadow of the look under it
+  @midone_focus %{
+    "solid" => "midone:focus-visible:shadow-raised",
+    "outline" => "midone:focus-visible:shadow-xs",
+    "soft" => "midone:focus-visible:shadow-none",
+    "ghost" => "midone:focus-visible:shadow-none"
   }
 
   # a variant only reads --c, --c-on, --c-soft and --c-ink
@@ -182,9 +147,7 @@ defmodule LedgerUI.Components.Button do
   def sizes, do: Map.keys(@sizes)
 
   defp color_vars("highlight"), do: @highlight_vars
-  defp color_vars("warn-2"), do: @warn2_vars
-  defp color_vars("ghost"), do: @ghost_vars
-  defp color_vars(color), do: LedgerUI.Color.vars(color)
+  defp color_vars(color), do: LedgerUI.Midone.color_vars(color)
 
   defp base("tint", _weight), do: semibold(@base)
   defp base(_variant, "semibold"), do: semibold(@base)
@@ -194,28 +157,18 @@ defmodule LedgerUI.Components.Button do
 
   # The Midone skin of a button: nil outside the four template looks (solid, outline, soft, ghost).
   defp midone(color, variant, size, shape) do
-    look = midone_look(color == "ghost", variant)
+    look = LedgerUI.Midone.look(color, variant, true)
 
     look &&
       [
         @midone_base,
-        @midone_ring,
-        @midone_vars[color],
+        @midone_focus[variant],
+        LedgerUI.Midone.vars(color),
         look,
         @midone_sizes[size],
         if(shape != "pill", do: "midone:rounded-md")
       ]
   end
-
-  defp midone_look(false, "solid"), do: @midone_filled
-  defp midone_look(true, "solid"), do: @midone_filled_ghost
-  defp midone_look(false, "outline"), do: @midone_outline
-  defp midone_look(true, "outline"), do: @midone_outline_ghost
-  defp midone_look(false, "soft"), do: @midone_flat
-  defp midone_look(true, "soft"), do: @midone_flat_ghost
-  defp midone_look(false, "ghost"), do: @midone_text
-  defp midone_look(true, "ghost"), do: @midone_text_ghost
-  defp midone_look(_ghost?, _variant), do: nil
 
   @doc false
   # The class list of a button.

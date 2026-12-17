@@ -73,4 +73,36 @@ defmodule LedgerUI.Components.BadgeTest do
     assert rendered_to_string(~H|<.badge canvas variant="solid">x</.badge>|) =~
              "bg-inverse text-on-inverse"
   end
+
+  describe "midone skin" do
+    test "filled, outline, flat and text looks read the colour variables" do
+      assigns = %{}
+      solid = rendered_to_string(~H|<.badge color="success" variant="solid">ok</.badge>|)
+
+      for c <-
+            ~w|midone:shadow-raised midone:before:bg-linear-to-b midone:before:from-white/8 midone:dark:before:from-white/12 midone:bg-(--c) midone:text-(--c-on) midone:border-0 midone:[--c-on:var(--lu-on-pos)]| do
+        assert solid =~ c, c
+      end
+
+      outline = rendered_to_string(~H|<.badge color="error" variant="outline">x</.badge>|)
+      assert outline =~ "midone:before:border"
+      assert outline =~ "midone:bg-panel"
+
+      flat = rendered_to_string(~H|<.badge color="warn-2" variant="soft">x</.badge>|)
+      assert flat =~ "midone:shadow-none"
+      assert flat =~ "midone:[--c-on:var(--lu-on-warn-2)]"
+
+      text = rendered_to_string(~H|<.badge color="ghost" variant="ghost">x</.badge>|)
+      assert text =~ "midone:before:hidden"
+      assert text =~ "midone:text-ink"
+    end
+
+    test "the default markup keeps its classes and the other variants have no midone look" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.badge>Default</.badge>|)
+      assert html =~ "h-[22px] px-2 text-xs"
+      glow = rendered_to_string(~H|<.badge variant="glow">x</.badge>|)
+      refute glow =~ "midone:shadow-raised"
+    end
+  end
 end

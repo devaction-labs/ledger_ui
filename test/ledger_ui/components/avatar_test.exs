@@ -198,4 +198,33 @@ defmodule LedgerUI.Components.AvatarTest do
     assert html =~ "<b>+3</b>"
     assert html =~ ~s(alt="")
   end
+
+  describe "midone skin" do
+    test "the muted face (none, or neutral soft) is the tray square with a hairline ring" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.avatar name="Rina Putri" color="none" />|)
+      soft = rendered_to_string(~H|<.avatar name="Rina Putri" variant="soft" />|)
+      assert soft =~ "midone:bg-tray"
+      default = rendered_to_string(~H|<.avatar name="Rina Putri" />|)
+      refute default =~ "midone:"
+
+      for c <-
+            ~w|midone:bg-tray midone:text-ink midone:font-medium midone:rounded-md midone:ring-1 midone:ring-line midone:ring-offset-2 midone:ring-offset-panel| do
+        assert html =~ c, c
+      end
+    end
+
+    test "coloured, ringed, gradient and mono faces keep their own look" do
+      assigns = %{}
+      colored = rendered_to_string(~H|<.avatar name="Rina" color="primary" />|)
+      refute colored =~ "midone:bg-tray"
+      ringed = rendered_to_string(~H|<.avatar name="Rina" color="none" ring />|)
+      assert ringed =~ "midone:bg-tray"
+      refute ringed =~ "midone:ring-1"
+      mono = rendered_to_string(~H|<.avatar name="Rina" variant="mono" />|)
+      refute mono =~ "midone:bg-tray"
+      square = rendered_to_string(~H|<.avatar name="Rina" shape="square" />|)
+      refute square =~ "midone:rounded-md"
+    end
+  end
 end

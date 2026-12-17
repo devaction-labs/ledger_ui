@@ -59,7 +59,10 @@ defmodule LedgerUI.Components.Divider do
     assigns
     |> assign(:rest, with_style(assigns.rest, assigns.style))
     |> assign(:label_class, @label_utilities)
-    |> assign(:height, if(own_height?(assigns), do: nil, else: "h-[18px]"))
+    |> assign(
+      :height,
+      if(own_height?(assigns), do: nil, else: "h-[18px] midone:h-auto midone:self-stretch")
+    )
     |> settle(changed0, rest: [:style], label_class: [], height: [:style, :class])
     |> layout()
   end

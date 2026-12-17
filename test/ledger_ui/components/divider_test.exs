@@ -67,4 +67,15 @@ defmodule LedgerUI.Components.DividerTest do
       refute html =~ ~r/class="(?:[^"]*\s)?lu-/
     end
   end
+
+  describe "midone skin" do
+    test "the vertical line stretches in a flex row (template) and the default stays 18px" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.divider orientation="vertical" />|)
+      assert html =~ "h-[18px] midone:h-auto midone:self-stretch"
+      own = rendered_to_string(~H|<.divider orientation="vertical" class="h-10" />|)
+      refute own =~ "midone:self-stretch"
+      assert rendered_to_string(~H|<.divider />|) =~ "bg-line"
+    end
+  end
 end

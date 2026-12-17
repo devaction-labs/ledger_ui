@@ -48,6 +48,9 @@ button or link. `summary` defaults to "Showing %{first}–%{last} of %{total}" w
 Accessibility, rendered server-side: the current page carries `aria-current="page"` (on the
 link/button, or on the `span` when the pager is display-only), every page and arrow has an
 `aria-label` (`page_label`, `prev_label`, `next_label`), the summary is `role="status"`.
+`shape="rounded"` follows the canvas: 8px corners on the pages and arrows and, with `total_entries`
+and no `summary`, the short summary "1–8 of 120 <summary_label>" (`pagination.summary_short`). It has
+no page size select unless `page_sizes` is given.
 `shape="classic"` is an addition to the README.
 
 `shape="compact"` is the pager of long lists: the previous arrow, `page / total` in mono and the
@@ -74,6 +77,7 @@ after the summary) or `before` (before the pages). With an `id`, the select's fo
 | `page_sizes` | `:list` | `[]` |  |
 | `on_page_size` | `:any` | `nil` |  |
 | `summary` | `:string` | `nil` |  |
+| `summary_label` | `:string` | `nil` | `shape="rounded"` with `total_entries`: the noun after the short summary ("1–8 of 120 orders"); the template can use `%{label}`. |
 | `page_size_label` | `:string` | `nil` |  |
 | `page_size_aria` | `:string` | `nil` |  |
 | `siblings` | `:integer` | `1` |  |

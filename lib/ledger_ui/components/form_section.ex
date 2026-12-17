@@ -15,8 +15,17 @@ defmodule LedgerUI.Components.FormSection do
   (`divider={false}` drops it); `aside` puts the title and description in a column at the left.
   The fields go in `columns` columns (two by default). The `:action` slot sits at the right of a
   stacked title.
+
+  `title_style="label"` (opt-in) is the canvas' `np-fsec`: the title becomes a label (13px, upper case,
+  `.07em` tracking, muted, weight 500) and the section has a 12px gap, `py-4` and the `border-b`
+  (the first section of a list has `pt-1`). The default look is unchanged.
+
+      <.form_section title="Contato" title_style="label">...</.form_section>
   """
   use LedgerUI.Component
+
+  @title_default "text-[15px]"
+  @title_label "text-[13px] font-medium tracking-[.07em] text-muted uppercase"
 
   attr :title, :string, required: true
   attr :description, :string, default: nil
@@ -29,6 +38,13 @@ defmodule LedgerUI.Components.FormSection do
 
   attr :columns, :integer, default: 2, values: [1, 2, 3]
   attr :divider, :boolean, default: nil, doc: "On by default for `stacked`, off for `aside`."
+
+  attr :title_style, :string,
+    default: nil,
+    values: [nil, "", "default", "label"],
+    doc:
+      "`label`: the canvas' `np-fsec` (title as a 13px upper-case muted label, gap 12, `py-4`, first section `pt-1`). Default: unchanged."
+
   attr :id, :string, default: nil
   attr :class, :any, default: nil
   attr :rest, :global
@@ -40,29 +56,32 @@ defmodule LedgerUI.Components.FormSection do
   def form_section(assigns) do
     changed0 = assigns.__changed__
     assigns = assign(assigns, :layout, assigns.variant || assigns.layout)
+    label? = assigns.title_style == "label"
     divider? = if assigns.divider == nil, do: assigns.layout == "stacked", else: assigns.divider
 
     assigns =
       assigns
       |> assign(:classes, [
-        "grid gap-[18px]",
+        if(label?, do: "grid gap-3 py-4 first:pt-1", else: "grid gap-[18px]"),
         if(assigns.layout == "aside", do: "grid-cols-[220px_1fr]"),
-        divider? && "border-b border-line pb-[18px]",
+        divider? && if(label?, do: "border-b border-line", else: "border-b border-line pb-[18px]"),
         assigns.class
       ])
+      |> assign(:title_cls, if(label?, do: @title_label, else: @title_default))
       |> assign(:cols_class, cols_class(assigns.columns))
 
     assigns =
       settle(assigns, changed0,
         layout: [:variant, :layout],
-        classes: [:layout, :divider, :class],
+        classes: [:layout, :divider, :class, :title_style],
+        title_cls: [:title_style],
         cols_class: [:columns]
       )
 
     ~H"""
     <div data-part="form-section" id={@id} class={@classes} {@rest}>
       <div :if={@action == []} data-part="form-section-head">
-        <b data-part="form-section-title" class="text-[15px]">{@title}</b>
+        <b data-part="form-section-title" class={@title_cls}>{@title}</b>
         <p
           :if={@description}
           data-part="form-section-description"
@@ -77,7 +96,7 @@ defmodule LedgerUI.Components.FormSection do
         class="flex items-start gap-3"
       >
         <div class="min-w-0 flex-1">
-          <b data-part="form-section-title" class="text-[15px]">{@title}</b>
+          <b data-part="form-section-title" class={@title_cls}>{@title}</b>
           <p
             :if={@description}
             data-part="form-section-description"

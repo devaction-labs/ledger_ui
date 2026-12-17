@@ -339,7 +339,9 @@ defmodule LedgerUI.Components.Select.Options do
     icon: @icon_sm,
     ck: "text-accent-content"
   }
-  @js_classes_by_look (for size <- ~w(sm compact md lg), shape <- ~w(rounded pill), into: %{} do
+  @js_classes_by_look (for size <- ~w(sm compact md lg canvas),
+                           shape <- ~w(rounded pill),
+                           into: %{} do
                          {{size, shape},
                           @js_classes
                           |> Map.put(
@@ -420,6 +422,7 @@ defmodule LedgerUI.Components.Select.Options do
 
   attr :label, :string, default: nil
   attr :label_hint, :string, default: nil
+  attr :label_size, :string, default: nil
   attr :help, :string, default: nil
   attr :errors, :list, default: []
   attr :tag, :string, default: "div"
@@ -463,7 +466,7 @@ defmodule LedgerUI.Components.Select.Options do
           data-part="label-row"
           class="flex flex-wrap items-center justify-between gap-2.5"
         >
-          <span id={@for && @for <> "-label"} class={label_class()}>
+          <span id={@for && @for <> "-label"} class={label_class(@label_size)}>
             {@label}<span
               :if={@label_hint}
               data-part="label-hint"
@@ -476,7 +479,7 @@ defmodule LedgerUI.Components.Select.Options do
           :if={@label != nil and @label_aside == []}
           data-part="label"
           id={@for && @for <> "-label"}
-          class={label_class()}
+          class={label_class(@label_size)}
         >
           {@label}<span
             :if={@label_hint}
@@ -506,7 +509,7 @@ defmodule LedgerUI.Components.Select.Options do
           data-part="label-row"
           class="flex flex-wrap items-center justify-between gap-2.5"
         >
-          <span id={@for && @for <> "-label"} class={label_class()}>
+          <span id={@for && @for <> "-label"} class={label_class(@label_size)}>
             {@label}<span
               :if={@label_hint}
               data-part="label-hint"
@@ -519,7 +522,7 @@ defmodule LedgerUI.Components.Select.Options do
           :if={@label != nil and @label_aside == []}
           data-part="label"
           id={@for && @for <> "-label"}
-          class={label_class()}
+          class={label_class(@label_size)}
         >
           {@label}<span
             :if={@label_hint}
@@ -537,7 +540,8 @@ defmodule LedgerUI.Components.Select.Options do
     """
   end
 
-  defp label_class, do: "flex items-center gap-1.5 text-[13px] font-medium text-ink"
+  defp label_class("canvas"), do: "flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2"
+  defp label_class(_), do: "flex items-center gap-1.5 text-[13px] font-medium text-ink"
 end
 
 defmodule LedgerUI.Components.Select do
@@ -586,6 +590,7 @@ defmodule LedgerUI.Components.Select do
 
   defp box_radius(_size, "pill"), do: "rounded-full"
   defp box_radius("lg", _shape), do: "rounded-[14px]"
+  defp box_radius("canvas", _shape), do: "rounded-[9px]"
   defp box_radius(_size, _shape), do: "rounded-md"
 
   attr :id, :string, default: nil
@@ -606,8 +611,9 @@ defmodule LedgerUI.Components.Select do
 
   attr :size, :string,
     default: "md",
-    values: ~w(sm compact md lg),
-    doc: "Box height: `sm` 36px, `compact` 38px (the portal filters), `md` 40px, `lg` 44px."
+    values: ~w(sm compact md lg canvas),
+    doc:
+      "Box height: `sm` 36px, `compact` 38px (the portal filters), `md` 40px, `lg` 44px, `canvas` 36px with 9px corners and the canvas' label (12.5px, 500, `ink-2`)."
 
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
   attr :inline, :boolean, default: false
@@ -692,19 +698,22 @@ defmodule LedgerUI.Components.Select do
     "sm" => "min-h-9 py-[5px]",
     "compact" => "min-h-[38px] py-[5px]",
     "md" => "min-h-10 py-[5px]",
-    "lg" => "min-h-11 py-[5px]"
+    "lg" => "min-h-11 py-[5px]",
+    "canvas" => "min-h-9 py-[5px]"
   }
   @wrap_sizes %{
     "sm" => "h-auto! min-h-9 py-[5px]",
     "compact" => "h-auto! min-h-[38px] py-[5px]",
     "md" => "h-auto! min-h-10 py-[5px]",
-    "lg" => "h-auto! min-h-11 py-[5px]"
+    "lg" => "h-auto! min-h-11 py-[5px]",
+    "canvas" => "h-auto! min-h-9 py-[5px]"
   }
   @pbox_fixed %{
     "sm" => "h-9 py-0",
     "compact" => "h-[38px] py-0",
     "md" => "h-10 py-0",
-    "lg" => "h-11 py-0"
+    "lg" => "h-11 py-0",
+    "canvas" => "h-9 py-0"
   }
 
   attr :locale, :string,
@@ -781,6 +790,7 @@ defmodule LedgerUI.Components.Select do
       tag="div"
       label={@label}
       label_hint={@label_hint}
+      label_size={@size == "canvas" && "canvas"}
       help={@help}
       errors={@errors}
       for={@id}
@@ -1011,6 +1021,7 @@ defmodule LedgerUI.Components.Select do
       :for={{id, pop_id, list_id} <- [{@id, @pop_id, @list_id}]}
       tag="div"
       label={@label}
+      label_size={@size == "canvas" && "canvas"}
       help={@help}
       errors={@errors}
       for={id}

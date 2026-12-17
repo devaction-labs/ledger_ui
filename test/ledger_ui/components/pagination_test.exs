@@ -62,7 +62,70 @@ defmodule LedgerUI.Components.PaginationTest do
 
     assert tag(html, "pagination-page", 0) =~ "shadow-[0_0_0_1px_var(--lu-line-strong)"
     assert tag(html, "pagination-page", 0) =~ "h-[26px]"
-    assert tag(html, "pagination-arrow") =~ "rounded-md"
+
+    # the canvas `rounded` pager: 8px corners on pages and arrows (`.lu-pg2 > span`, `.rounded > .ar`)
+    assert tag(html, "pagination-page", 0) =~ "rounded-[8px]"
+    assert tag(html, "pagination-arrow") =~ "rounded-[8px]"
+    refute tag(html, "pagination-arrow") =~ "rounded-md"
+  end
+
+  test "rounded: gap 4, mono 13px, 32px pages, 600 on the current page in a panel with a line-strong ring" do
+    assigns = %{}
+    html = norm(~H|<.pagination page={2} total_pages={5} shape="rounded" />|)
+    assert tag(html, "pagination") =~ "gap-1"
+    assert tag(html, "pagination") =~ "font-mono"
+    assert tag(html, "pagination-page", 1) =~ "min-w-8 h-8"
+    assert tag(html, "pagination-page", 1) =~ "text-[13px]"
+    assert tag(html, "pagination-page", 1) =~ "bg-panel text-ink font-semibold"
+    assert tag(html, "pagination-page", 1) =~ "var(--lu-line-strong)"
+  end
+
+  describe "rounded short summary" do
+    test "X–Y of N with a label, no page size select without page_sizes" do
+      assigns = %{}
+
+      html =
+        norm(
+          ~H|<.pagination page={1} total_entries={120} page_size={8} shape="rounded" summary_label="orders" />|
+        )
+
+      assert html =~ "1–8 of 120 orders"
+      refute html =~ "<form"
+      refute html =~ "<select"
+    end
+
+    test "without label, in pt_BR, and the other shapes keep the long summary" do
+      assigns = %{}
+
+      html =
+        norm(~H|<.pagination
+  page={2}
+  total_entries={1200}
+  page_size={8}
+  shape="rounded"
+  locale="pt_BR"
+  summary_label="pedidos"
+/>|)
+
+      assert html =~ "9–16 de 1.200 pedidos"
+
+      html = norm(~H|<.pagination page={1} total_entries={120} page_size={8} shape="rounded" />|)
+      assert html =~ "1–8 of 120<"
+
+      html = norm(~H|<.pagination page={1} total_entries={120} page_size={8} />|)
+      assert html =~ "Showing 1–8 of 120"
+    end
+
+    test "an explicit summary wins" do
+      assigns = %{}
+
+      html =
+        norm(
+          ~H|<.pagination page={1} total_entries={9} page_size={8} shape="rounded" summary="Custom %{total}" />|
+        )
+
+      assert html =~ "Custom 9"
+    end
   end
 
   test "on_change makes buttons pushing the page" do

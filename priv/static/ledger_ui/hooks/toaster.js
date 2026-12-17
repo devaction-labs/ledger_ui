@@ -13,6 +13,12 @@
 // steps or more than one action make a card. Per stack, `max_visible` toasts are in view and the
 // rest wait in a queue; the same `id` updates the toast instead of adding another.
 //
+// Anchor (opt-in): `data-lu-anchor` (a CSS selector, e.g. `[data-part=shell-main]`), `data-lu-offset-x` and
+// `data-lu-offset-top` move the stacks off the viewport edges onto the content area: the centred pill sits
+// in the middle of the anchor (`bottom: 24px` of it), the corner card at `top: 84px; right: 24px` of it, and
+// both are placed again on resize. With an anchor or an offset, a visible `[data-part=bulk-bar]` lifts the
+// bottom stacks to `92px`. Without these attributes nothing is placed here.
+//
 // Styling: the toasts are drawn with Tailwind utilities. The class strings come from the server
 // (`LedgerUI.Components.Toast.hook_classes/0`, JSON in `data-lu-cls`), so the cards drawn here and the
 // ones `toast_card/1` renders in the page are the same, and the stylesheet generator sees every class.
@@ -96,11 +102,76 @@ export default {
     this.onFocusOut = (e) => { if (!(e.relatedTarget && e.currentTarget.contains(e.relatedTarget))) this.hold("focus", false) }
     this.watch(this.stack())
     this.flash()
+    this.startPlacing()
   },
 
   updated() {
     this.cls = this.loadClasses()
     this.flash()
+    this.startPlacing()
+  },
+
+  // Anchored placement: only when `data-lu-anchor`, `data-lu-offset-x` or `data-lu-offset-top` is there.
+  placing() {
+    const d = this.el.dataset
+    return !!(d.luAnchor || d.luOffsetX != null || d.luOffsetTop != null)
+  },
+
+  startPlacing() {
+    if (!this.placing() || this.placer) return this.place()
+    this.placer = () => this.place()
+    window.addEventListener("resize", this.placer)
+    if (typeof MutationObserver !== "undefined") {
+      // a bulk bar appearing or going away (`hidden`) moves the bottom stacks
+      this.mutations = new MutationObserver(this.placer)
+      this.mutations.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"]})
+    }
+    this.place()
+  },
+
+  stopPlacing() {
+    if (this.placer) window.removeEventListener("resize", this.placer)
+    if (this.mutations) this.mutations.disconnect()
+    if (this.resizer) this.resizer.disconnect()
+    this.placer = this.mutations = this.resizer = null
+  },
+
+  // True when a bulk bar is on screen (not `hidden`, not `display: none`).
+  bulkBar() {
+    return Array.from(document.querySelectorAll("[data-part=bulk-bar]")).some((b) => {
+      if (b.hidden || !b.isConnected) return false
+      const cs = getComputedStyle(b)
+      return cs.display !== "none" && cs.visibility !== "hidden"
+    })
+  },
+
+  place() {
+    if (!this.placing() || !this.fixed()) return
+    const d = this.el.dataset
+    const anchor = d.luAnchor ? document.querySelector(d.luAnchor) : null
+    if (anchor && typeof ResizeObserver !== "undefined" && this.resizing !== anchor) {
+      if (this.resizer) this.resizer.disconnect()
+      this.resizer = new ResizeObserver(() => this.place())
+      this.resizer.observe(anchor)
+      this.resizing = anchor
+    }
+    const vw = window.innerWidth, vh = window.innerHeight
+    const r = anchor ? anchor.getBoundingClientRect() : {left: 0, right: vw, top: 0, bottom: vh, width: vw}
+    const ox = d.luOffsetX != null ? Number(d.luOffsetX) : null
+    const top = d.luOffsetTop != null ? Number(d.luOffsetTop) : anchor ? 84 : 16
+    const edge = ox != null ? ox : anchor ? 24 : 16
+    const base = this.bulkBar() ? 92 : anchor ? 24 : 16
+    const stacks = [this.stack()].concat(Array.from(this.stacks.values())).filter(Boolean)
+    stacks.forEach((st) => {
+      const pos = st.dataset.pos || this.cfg().position
+      const [h, v] = pos.split("-")
+      const s = st.style
+      if (h === "center") { s.left = `${r.left + r.width / 2 + (ox || 0)}px`; s.right = "auto" }
+      else if (h === "left") { s.left = `${r.left + edge}px`; s.right = "auto" }
+      else { s.right = `${vw - r.right + edge}px`; s.left = "auto" }
+      if (v === "top") { s.top = `${r.top + top}px`; s.bottom = "auto" }
+      else { s.bottom = `${vh - r.bottom + base}px`; s.top = "auto" }
+    })
   },
 
   loadClasses() {
@@ -112,6 +183,7 @@ export default {
   },
 
   destroyed() {
+    this.stopPlacing()
     this.el.removeEventListener("ledger:toast", this.onEvent)
     this.aliases.forEach(([name, fn]) => this.el.removeEventListener(name, fn))
     this.pending.clear()
@@ -253,6 +325,7 @@ export default {
       this.el.appendChild(st)
       this.stacks.set(pos, st)
       this.watch(st)
+      this.place()
     }
     return st
   },

@@ -344,4 +344,36 @@ defmodule LedgerUI.Components.SelectTest do
     assert pill =~ "rounded-full"
     refute pill =~ "rounded-sm"
   end
+
+  describe "size canvas" do
+    test "native: 36px, 9px corners and the canvas label; md unchanged" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.select native id="s" name="s" label="Pais" size="canvas" options={["a"]} />|
+        )
+
+      assert html =~ "h-9"
+      assert html =~ "rounded-[9px]"
+      assert html =~ "text-[12.5px] font-medium text-ink-2"
+
+      md = rendered_to_string(~H|<.select native id="s" name="s" label="Pais" options={["a"]} />|)
+      assert md =~ "h-10"
+      refute md =~ "rounded-[9px]"
+      assert md =~ "text-[13px] font-medium text-ink"
+    end
+
+    test "listbox renders with size canvas" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.select id="s" name="s" label="Pais" size="canvas" options={["a"]} />|
+        )
+
+      assert html =~ "h-9"
+      assert html =~ "rounded-[9px]"
+    end
+  end
 end

@@ -104,6 +104,27 @@ defmodule LedgerUI.Components.Shell do
   `header_sticky` and `header_blur` (the top bar sticks and blurs what scrolls under it) default to
   on in slot mode and off in data mode (the `navbar/1` scrolls with the page there).
 
+  ## Floating layout: `layout="floating"`
+
+  The icon rail, a sub menu and a floating page on the `bg-shell` background (8px of space above,
+  below and to the right). It is one more `layout` of `shell/1`, with the slots `:rail` (required),
+  `:submenu`, `:aside` and `:topbar`; the content is the page (`bg-page`, radius 18, border,
+  `shadow-sm`). The rail is the 64px `main_sidebar/1`, the sub menu a 236px column with a left border
+  (a `sub_nav/1` or `sidebar_panel/1` fills it), and the `:aside` a 440px panel from `lg` (below it,
+  under the page). Below `md` the rail is a row on top and the sub menu goes under it. As in `aurora`,
+  `nav`, `format` and the open state of the sidebar do not apply.
+
+      <.shell layout="floating">
+        <:rail>
+          <.main_sidebar current={@current_path}>
+            <:logo href="/">N</:logo>
+            <:item navigate="/inbox" icon="mail" label="Inbox" count={3} count_tone="warn" />
+          </.main_sidebar>
+        </:rail>
+        <:submenu><.sub_nav title="Inbox">...</.sub_nav></:submenu>
+        ...the page...
+      </.shell>
+
   ## Aurora layout: `layout="aurora"`
 
   The Aurora page already floats (20px of space, a card of radius 24). `full float` on this layout only
@@ -282,7 +303,7 @@ defmodule LedgerUI.Components.Shell do
 
   ## The frame
 
-  @layouts ~w(sidebar minimal sideblock horizontal framed rail aurora)
+  @layouts ~w(sidebar minimal sideblock horizontal framed rail aurora floating)
 
   # `layout="aurora"`: the width of the rail column. The shell knows it from the `rail/1` it holds:
   # 64px for `compact`, 232px for `expanded`, and 64px again while `expanded` is collapsed
@@ -304,7 +325,7 @@ defmodule LedgerUI.Components.Shell do
     default: "sidebar",
     values: @layouts,
     doc:
-      "The arrangement of the `:sidebar` slot (`rail` is only a wireframe, drawn as `sidebar`); with `preview`: the wireframe. `aurora`: the Aurora grid `rail | main | aside` (the `:rail`, `:tabs` and `:aside` slots; its preview is the `rail` wireframe)."
+      "The arrangement of the `:sidebar` slot (`rail` is only a wireframe, drawn as `sidebar`); with `preview`: the wireframe. `aurora`: the Aurora grid `rail | main | aside` (the `:rail`, `:tabs` and `:aside` slots; its preview is the `rail` wireframe). `floating`: the icon rail, the sub menu and a floating panel (the `:rail`, `:submenu` and `:aside` slots; its preview is the `rail` wireframe)."
 
   attr :loop, :boolean,
     default: false,
@@ -475,7 +496,13 @@ defmodule LedgerUI.Components.Shell do
     doc:
       "Rendered after the page, over the whole shell: a drawer, a modal, a right sidebar (with `aside_mode=\"push\"`, a column from `lg` that narrows the page). With `layout=\"aurora\"`: the right column (440px, glass) with the assistant or the detail."
 
-  slot :rail, doc: "`layout=\"aurora\"` (required there): the `rail/1`."
+  slot :rail,
+    doc:
+      "`layout=\"aurora\"` (required there): the `rail/1`. `layout=\"floating\"` (required there): the 64px icon rail (`main_sidebar/1`)."
+
+  slot :submenu,
+    doc:
+      "`layout=\"floating\"`: the 236px column beside the rail (a `sub_nav/1` or a `sidebar_panel/1`, with the user at the foot). Empty, no column."
 
   slot :tabs,
     doc:
@@ -509,8 +536,9 @@ defmodule LedgerUI.Components.Shell do
     doc:
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
 
-  def shell(%{variant: "preview", layout: "aurora"} = assigns),
-    do: shell(assign(assigns, :layout, "rail"))
+  def shell(%{variant: "preview", layout: layout} = assigns)
+      when layout in ["aurora", "floating"],
+      do: shell(assign(assigns, :layout, "rail"))
 
   def shell(%{variant: "preview"} = assigns) do
     ~H"""
@@ -677,6 +705,52 @@ defmodule LedgerUI.Components.Shell do
       >
         {render_slot(@aside)}
       </aside>
+    </div>
+    """
+  end
+
+  def shell(%{layout: "floating"} = assigns) do
+    if assigns.rail == [],
+      do:
+        raise(ArgumentError, ~s|shell layout="floating" needs the :rail slot (a <.main_sidebar>)|)
+
+    assigns =
+      assigns
+      |> assign(:submenu?, assigns.submenu != [])
+      |> assign(:aside?, assigns.aside != [])
+
+    ~H"""
+    <div
+      id={@id}
+      data-part="shell"
+      data-layout="floating"
+      data-lu-overlay
+      class={cx([floating_class(), @class])}
+      {@rest}
+    >
+      <div data-part="shell-nav" class="flex flex-none max-md:flex-col md:self-stretch">
+        <div data-part="shell-rail" class={floating_rail_class()}>
+          {render_slot(@rail)}
+        </div>
+        <div :if={@submenu?} data-part="shell-submenu" class={floating_submenu_class()}>
+          {render_slot(@submenu)}
+        </div>
+      </div>
+      <div data-part="shell-column" class="flex min-h-0 min-w-0 flex-1 gap-2 max-lg:flex-col">
+        <main data-part="shell-main" class={cx([floating_main_class(), @main_class])}>
+          {render_slot(@banner)}
+          {render_slot(@topbar)}
+          {render_slot(@inner_block)}
+        </main>
+        <aside
+          :if={@aside?}
+          data-part="shell-aside"
+          aria-label={@aside_label}
+          class="flex min-h-0 min-w-0 flex-none flex-col overflow-hidden rounded-[18px] border border-line bg-page shadow-sm lg:w-[440px]"
+        >
+          {render_slot(@aside)}
+        </aside>
+      </div>
     </div>
     """
   end
@@ -1066,6 +1140,39 @@ defmodule LedgerUI.Components.Shell do
   # under them, still on the panel. The tabs scroll sideways at any width when they do not fit.
   defp shell_main_panel_id(id, nil), do: id <> "-panel"
   defp shell_main_panel_id(_id, tabs_id), do: tabs_id <> "-panel"
+
+  # `layout="floating"`: the frame on `bg-shell` with 8px of space above, below and to the right (the
+  # left is the rail's); the rail (64px) and the sub menu (236px, `border-l`) are bare columns and the
+  # page is a floating panel (`bg-page`, radius 18, border, `shadow-sm`). Below `md` the rail is a row
+  # on top (the `main_sidebar/1` lies down and scrolls sideways) and the sub menu goes under it.
+  defp floating_class,
+    do: "flex min-h-dvh bg-shell text-ink max-md:flex-col max-md:gap-2 max-md:p-2 md:py-2 md:pr-2"
+
+  defp floating_rail_class,
+    do: [
+      "flex flex-none max-md:overflow-x-auto max-md:[&>[data-part=main-sidebar]]:w-full max-md:[&>[data-part=main-sidebar]]:flex-row max-md:[&>[data-part=main-sidebar]]:py-0 max-md:[&_[data-part=main-sidebar-logo]]:mb-0",
+      # the canvas button: 42x42, radius 11, icon 21 muted, active `bg-selected`; a 16px counter, radius 8
+      "[&_[data-part=main-sidebar-link]]:size-[42px] [&_[data-part=main-sidebar-link]]:rounded-[11px] [&_[data-part=main-sidebar-link]]:text-muted [&_[data-part=main-sidebar-link]_svg]:size-[21px]",
+      "[&_[data-part=main-sidebar-link][aria-current=page]]:bg-selected [&_[data-part=main-sidebar-link][aria-current=page]]:text-ink",
+      "[&_[data-part=main-sidebar-link-count]]:h-4 [&_[data-part=main-sidebar-link-count]]:min-w-4 [&_[data-part=main-sidebar-link-count]]:rounded-lg [&_[data-part=main-sidebar-link-count]]:px-1 [&_[data-part=main-sidebar-link-count]]:text-[10px] [&_[data-part=main-sidebar-link-count]]:leading-4"
+    ]
+
+  defp floating_submenu_class,
+    do: [
+      "flex w-[236px] flex-none flex-col text-[14px] max-md:w-full max-md:border-t max-md:border-line md:border-l md:border-line [&>[data-lu-subnav]]:w-full [&>[data-lu-subnav]]:flex-1 [&>[data-lu-subnav]]:border-l-0",
+      # the canvas title: 16/22, 600
+      "[&_[data-part=sub-nav-title]]:text-[16px] [&_[data-part=sub-nav-title]]:leading-[22px] [&_[data-part=sub-nav-title]]:font-semibold [&_[data-part=sidebar-panel-title]]:leading-[22px]",
+      # the canvas item: 36px, 14px, radius 10, ink-2, icon 19 muted; active `bg-panel` + 1px line + `shadow-sm`
+      "[&_[data-part=sidebar-nav-link]]:h-9 [&_[data-part=sidebar-nav-link]]:gap-2.5 [&_[data-part=sidebar-nav-link]]:rounded-[10px] [&_[data-part=sidebar-nav-link]]:pl-2.5 [&_[data-part=sidebar-nav-link]]:text-[14px] [&_[data-part=sidebar-nav-link]]:font-normal [&_[data-part=sidebar-nav-link]_svg]:size-[19px]",
+      "[&_[data-part=sidebar-nav-link]:not([aria-current=page])]:text-ink-2 [&_[data-part=sidebar-nav-link]:not([aria-current=page])_svg]:text-muted",
+      "[&_[data-part=sidebar-nav-link][aria-current=page]]:bg-panel [&_[data-part=sidebar-nav-link][aria-current=page]]:text-ink [&_[data-part=sidebar-nav-link][aria-current=page]]:shadow-sm [&_[data-part=sidebar-nav-link][aria-current=page]]:ring-1 [&_[data-part=sidebar-nav-link][aria-current=page]]:ring-line [&_[data-part=sidebar-nav-link][aria-current=page]_svg]:text-ink",
+      # the group label: 12.5, muted, 16px above
+      "[&_[data-part=sub-nav-button]]:pt-4 [&_[data-part=sidebar-nav-heading]]:pt-4"
+    ]
+
+  defp floating_main_class,
+    do:
+      "flex min-w-0 flex-1 flex-col overflow-clip rounded-[18px] border border-line bg-page p-0 shadow-sm"
 
   # the page: rail | main | aside on `bg-app`; below `md` one column with room under it for the
   # bottom bar of the rail (64px + 14px of margin + air); the aside docks as a column from `lg`

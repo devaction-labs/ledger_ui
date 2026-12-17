@@ -82,6 +82,20 @@ defmodule LedgerUI.Components.Card do
       `--card-py`, `--card-r` (8/12/18/20px), `--card-gap` and the type
       scale, the padding, radius, gap and typography.
       `card_bleed/1` and `card_table`-like content read `--card-p`.
+    * `size="canvas"` is the metric of the Aurora canvas (`lu-card` of the Nexus Pro boards), opt-in: radius
+      20px, no shadow, one `bg-panel` surface in light and dark (no banded panel), header `min-h-[52px]`
+      with `py-3 px-4` and a bottom border, title 14px weight 500 (`tracking-[-.005em]`), `<:meta>` and
+      description 12.5px, header actions with a -4px margin, footer `py-2.5 px-4` at 12.5px with a top
+      border. `shape="plain"` gives the canvas radius without Aurora (14px).
+
+          <.card body="inset" size="canvas">
+            <:title>Orders</:title>
+            <:meta>12 open</:meta>
+            <:actions><.button size="sm" variant="ghost">Export</.button></:actions>
+            ...
+            <:footer>Updated now</:footer>
+          </.card>
+
     * `<:description>` goes under the title. `<:actions>` hang into the header padding: the buttons
       are vertically centred on the first line of the heading without making the header taller and
       their distance to the top and to the side edge is the same. Use `size="xs"` buttons in `xs`/`sm`
@@ -153,7 +167,12 @@ defmodule LedgerUI.Components.Card do
   @sizes %{"xs" => "p-2", "sm" => "p-[11px]", "md" => "p-3.5", "lg" => "p-5"}
 
   attr :variant, :string, default: "tray", values: @tray_variants ++ @surface_variants
-  attr :size, :string, default: "md", values: ~w(xs sm md lg), doc: "Padding of a surface."
+
+  attr :size, :string,
+    default: "md",
+    values: ~w(xs sm md lg canvas),
+    doc:
+      "Padding of a surface. `canvas` (composed card only, `body`) is the Aurora canvas metric, see the moduledoc."
 
   attr :color, :string,
     default: "primary",
@@ -161,7 +180,12 @@ defmodule LedgerUI.Components.Card do
     doc: "Tint of `soft`, `filled`, `solid`, `glow`."
 
   attr :gradient, :string, default: "purple-indigo", values: [nil | Map.keys(@gradients)]
-  attr :shape, :string, default: "rounded", values: ~w(rounded xl)
+
+  attr :shape, :string,
+    default: "rounded",
+    values: ~w(rounded xl plain),
+    doc:
+      "`xl` raises the radius of a surface. `plain` (composed card with `size=\"canvas\"`) is the non-Aurora canvas radius, 14px."
 
   attr :frame, :string,
     default: "none",
@@ -505,6 +529,13 @@ defmodule LedgerUI.Components.Card do
   # their own classes when there is no `body`.
   @composed_base "group/card relative flex min-w-0 flex-col rounded-(--card-r) text-ink [--card-band:color-mix(in_oklab,var(--lu-ink)_4%,transparent)] dark:[--card-band:color-mix(in_oklab,var(--lu-ink)_6.5%,transparent)] [--card-panel:var(--lu-bg-panel)] dark:[--card-panel:color-mix(in_oklab,var(--lu-bg-panel),white_3.5%)] in-data-[surface=nest]:[--card-panel:var(--lu-bg-raised)] in-data-[surface=nest]:dark:[--card-panel:var(--lu-bg-raised)]"
 
+  # the canvas card has one flat surface: no lighter panel in dark
+  @composed_base_canvas String.replace(
+                          @composed_base,
+                          " dark:[--card-panel:color-mix(in_oklab,var(--lu-bg-panel),white_3.5%)]",
+                          ""
+                        )
+
   @composed_sizes %{
     "xs" =>
       "[--card-p:12px] [--card-py:10px] [--card-r:8px] [--card-gap:3px] [--card-line:16px] [--card-btn:26px] [--card-fs:13px] [--card-dfs:12px] text-xs",
@@ -512,6 +543,8 @@ defmodule LedgerUI.Components.Card do
       "[--card-p:14px] [--card-py:12px] [--card-r:12px] [--card-gap:4px] [--card-line:18px] [--card-btn:26px] [--card-fs:14px] [--card-dfs:12.5px] text-[13px]",
     "md" =>
       "[--card-p:16px] [--card-py:14px] [--card-r:18px] in-data-[surface=nest]:[--card-r:16px] [--card-gap:6px] [--card-line:20px] [--card-btn:30px] [--card-fs:15px] [--card-dfs:13px] text-sm",
+    "canvas" =>
+      "[--card-p:16px] [--card-py:12px] [--card-r:20px] [--card-gap:6px] [--card-line:20px] [--card-btn:30px] [--card-fs:14px] [--card-dfs:12.5px] text-sm",
     "lg" =>
       "[--card-p:24px] [--card-py:20px] [--card-r:20px] in-data-[surface=nest]:[--card-r:16px] [--card-gap:8px] [--card-line:24px] [--card-btn:30px] [--card-fs:17px] [--card-dfs:14px] text-sm"
   }
@@ -528,11 +561,21 @@ defmodule LedgerUI.Components.Card do
       "border border-transparent bg-[color-mix(in_oklab,var(--lu-ink)_7%,transparent)] dark:bg-[color-mix(in_oklab,var(--lu-ink)_9.5%,transparent)]"
   }
 
+  # what the canvas size changes on top of the standard parts (the header is 52px and centred, the
+  # title is 500, the actions hang -4px, the footer is 10px high)
+  @composed_canvas "[&>[data-part=card-header]]:min-h-[52px] [&>[data-part=card-header]]:items-center [&_[data-part=card-heading]]:font-medium [&_[data-part=card-heading]]:tracking-[-.005em] [&_[data-part=card-meta]]:text-[12.5px] [&>[data-part=card-header]>[data-part=card-actions]]:[margin-block:-4px] [&>[data-part=card-header]>[data-part=card-actions]:not(.ml-auto)]:[margin-inline-start:-4px] [&>[data-part=card-header]>[data-part=card-actions].ml-auto]:[margin-inline-end:-4px]"
+
   # what every body mode shares: the paddings follow the size
   @composed_common "[&>[data-part=card-header]]:min-h-0 [&>[data-part=card-body].p-4]:p-(--card-p) [&>[data-part=card-bleed]]:overflow-hidden"
 
   # the paddings of header and footer follow the size
   @composed_pad "[&>[data-part=card-header]]:px-(--card-p) [&>[data-part=card-header]]:py-(--card-py) [&>[data-part=card-footer]]:px-(--card-p) [&>[data-part=card-footer]]:py-(--card-py) [&>[data-part=card-footer]]:text-[length:var(--card-dfs)]"
+
+  @composed_pad_canvas String.replace(
+                         @composed_pad,
+                         "[&>[data-part=card-footer]]:py-(--card-py)",
+                         "[&>[data-part=card-footer]]:py-2.5"
+                       )
 
   # the standard surface (`inset`/`flush`): header border-b, footer border-t, a bare body
   @composed_surface "[&>[data-part=card-header]]:border-b [&>[data-part=card-header]]:border-line [&>[data-part=card-footer]]:border-t [&>[data-part=card-footer]]:border-line [&>[data-part=card-body]]:rounded-none [&>[data-part=card-body]]:border-0 [&>[data-part=card-body]]:bg-(--card-panel) [&>[data-part=card-body]:last-child]:rounded-b-[calc(var(--card-r)-1px)] [&>[data-part=card-header]:first-child]:rounded-t-[calc(var(--card-r)-1px)] [&>[data-part=card-bleed]:first-child]:rounded-t-[calc(var(--card-r)-1px)] [&>[data-part=card-bleed]:last-child]:rounded-b-[calc(var(--card-r)-1px)]"
@@ -548,6 +591,19 @@ defmodule LedgerUI.Components.Card do
     "flush" => @composed_surface
   }
 
+  defp composed_classes(%{size: "canvas"} = a, variant) do
+    [
+      @composed_base_canvas,
+      @composed_sizes["canvas"],
+      a.shape == "plain" && "[--card-r:14px]",
+      canvas_variant(variant),
+      String.replace(@composed_common, "[&>[data-part=card-header]]:min-h-0 ", ""),
+      @composed_pad_canvas,
+      @composed_bodies[a.body],
+      @composed_canvas
+    ]
+  end
+
   defp composed_classes(a, variant) do
     [
       @composed_base,
@@ -558,6 +614,12 @@ defmodule LedgerUI.Components.Card do
       @composed_bodies[a.body]
     ]
   end
+
+  defp canvas_variant("default"),
+    do:
+      "border border-line bg-(--card-panel) in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised"
+
+  defp canvas_variant(variant), do: @composed_variant_classes[variant]
 
   # the implicit inner block is never `[]`: a card with only a `:bleed` has a whitespace body
   defp body_content?(%{inner_block: []}), do: false

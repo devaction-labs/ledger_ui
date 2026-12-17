@@ -70,7 +70,7 @@ Additive tab attrs: `role` (pass `nil` to drop it) and `count_tone` (`acc`, `neg
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` - Corner shape of the `pill` variant tabs; `pill` is fully round, `rounded` (default) is 8px. |
 | `density` | `:string` | `"default"` | `default`, `compact` - `compact`: the `line`, `text` and `classic` tabs are 36px high (`h-9`) with 13px text and 16px between tabs. |
 | `count_style` | `:string` | `"badge"` | `badge`, `plain` - `plain`: the count of a tab is plain muted text (no badge, no background). |
-| `count_shape` | `:string` | `"pill"` | `pill`, `rounded` - `rounded`: the neutral count of a tab has 8px corners instead of the full pill. |
+| `count_shape` | `:string` | `"pill"` | `pill`, `rounded`, `badge` - `rounded`: the neutral count of a tab has 8px corners instead of the full pill. `badge`: the canvas `lu-tab .lu-badge` (18px high, `px-1.5`, 11px, 6px corners, `bg-sunken`). |
 | `color` | `:string` | `nil` | `nil`, `primary`, `neutral` |
 | `orientation` | `:string` | `"horizontal"` | `horizontal`, `vertical` |
 | `bordered` | `:boolean` | `false` |  |

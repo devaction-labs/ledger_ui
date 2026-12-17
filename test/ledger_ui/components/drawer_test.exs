@@ -237,4 +237,60 @@ defmodule LedgerUI.Components.DrawerTest do
       refute default =~ "style="
     end
   end
+
+  describe "canvas header and footer (opt-in)" do
+    test "defaults keep the header without rule and the tray footer" do
+      h =
+        html(fn assigns ->
+          ~H|<.drawer id="d" variant="flush" title="T"><:footer>f</:footer>x</.drawer>|
+        end)
+
+      assert h =~ "px-5 pt-5 pb-1.5"
+      refute h =~ "border-b border-line px-5 pt-5 pb-3.5"
+      assert h =~ "border-t border-line bg-tray px-5 py-3.5"
+      refute h =~ "mr-auto"
+      refute h =~ "rounded-[10px]!"
+    end
+
+    test "header_rule, footer_align, footer_tone and avatar" do
+      h =
+        html(fn assigns ->
+          ~H"""
+          <.drawer
+            id="d"
+            variant="flush"
+            title="T"
+            avatar="AS"
+            header_rule
+            footer_align="between"
+            footer_tone="body"
+          >
+            <:footer><b>a</b><b>b</b></:footer>
+            x
+          </.drawer>
+          """
+        end)
+
+      assert h =~ "border-b border-line px-5 pt-5 pb-3.5"
+      refute h =~ "pb-1.5"
+      assert h =~ "border-t border-line px-5 py-3.5 [&amp;&gt;:first-child]:mr-auto"
+      refute h =~ "bg-tray"
+      assert h =~ "rounded-[10px]!"
+      assert h =~ "--s:40px"
+      assert h =~ "AS"
+    end
+
+    test "icon wins over avatar" do
+      h =
+        html(fn assigns -> ~H|<.drawer id="d" title="T" icon="bell" avatar="AS">x</.drawer>| end)
+
+      refute h =~ "rounded-[10px]!"
+    end
+
+    test "sheet_footer takes align and tone" do
+      h = html(fn assigns -> ~H|<.sheet_footer align="between" tone="body">x</.sheet_footer>| end)
+      assert h =~ "mr-auto"
+      refute h =~ "bg-tray"
+    end
+  end
 end

@@ -71,7 +71,8 @@ defmodule LedgerUI.Components.Input do
     "sm" => {"h-9", "px-2.5", "pr-2.5", "rounded-md"},
     "md" => {"h-10", "px-3", "pr-3", "rounded-md"},
     "compact" => {"h-[38px]", "px-3", "pr-3", "rounded-md"},
-    "lg" => {"h-11", "px-3", "pr-3", "rounded-[14px]"}
+    "lg" => {"h-11", "px-3", "pr-3", "rounded-[14px]"},
+    "canvas" => {"h-9", "px-3", "pr-3", "rounded-[9px]"}
   }
 
   @variants ~w(outlined filled plain)
@@ -162,15 +163,29 @@ defmodule LedgerUI.Components.Input do
   attr :size, :string,
     default: "md",
     values: Map.keys(@sizes),
-    doc: "`sm` 36px, `md` 40px, `compact` 38px with 13px text, `lg` 44px."
+    doc:
+      "`sm` 36px, `md` 40px, `compact` 38px with 13px text, `lg` 44px, `canvas` 36px with 9px corners (the canvas' `.lu-input`; its label is the canvas' too: 12.5px, 500, `ink-2`)."
 
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
   attr :align, :string, default: "left", values: ~w(left right)
   attr :state, :string, default: nil, values: [nil, "", "success", "error"]
   attr :label, :string, default: nil
   attr :label_class, :any, default: nil
+
+  attr :label_size, :string,
+    default: nil,
+    values: [nil, "", "default", "canvas"],
+    doc:
+      "`canvas`: the label in 12.5px, weight 500, `ink-2`. Default: `canvas` when `size=\"canvas\"`, else the 13px `ink` label."
+
   attr :hint, :string, default: nil, doc: "Text at the right of the label (alias: `label_hint`)."
   attr :label_hint, :string, default: nil
+
+  attr :hint_align, :string,
+    default: "end",
+    values: ~w(end inline),
+    doc: "`inline`: the hint goes muted right after the label, not at the right (default `end`)."
+
   attr :optional, :boolean, default: false, doc: "Adds \"(opcional)\" to the label."
   attr :required, :boolean, default: false
   attr :layout, :string, default: "stacked", values: ~w(stacked inline)
@@ -309,6 +324,13 @@ defmodule LedgerUI.Components.Input do
       )
       |> assign(:mask_json, if(masked?, do: config_json(assigns.mask_options)))
       |> assign(:as, if(assigns.label, do: "label", else: "div"))
+      |> assign(
+        :label_size,
+        if(assigns.label_size in [nil, ""],
+          do: if(assigns.size == "canvas", do: "canvas"),
+          else: assigns.label_size
+        )
+      )
       |> assign(:debounce, Map.take(rest, [:"phx-debounce", :"phx-throttle"]))
 
     # One keystroke must not send the classes of the box again (`field` is the only thing that changes
@@ -332,6 +354,7 @@ defmodule LedgerUI.Components.Input do
         required: [:required, :rest],
         mask_json: [:mask, :mask_options],
         as: [:label],
+        label_size: [:label_size, :size],
         debounce: [:rest]
       )
 
@@ -343,16 +366,19 @@ defmodule LedgerUI.Components.Input do
     ~H"""
     <Form.field
       :for={
-        {id, name, errors, state, box_class, input_attrs, value_attr, shortcut_on, required} <- [
+        {id, name, errors, state, box_class, input_attrs, value_attr, shortcut_on, required,
+         label_size} <- [
           {@id, @name, @errors, @eff_state, @box_class, @input_attrs, @value_attr, @shortcut_on,
-           @required}
+           @required, @label_size}
         ]
       }
       :if={@has_msg}
       as={@as}
       label={@label}
       label_class={@label_class}
+      label_size={label_size}
       label_hint={@hint || @label_hint}
+      hint_align={@hint_align}
       optional={@optional}
       help={@help}
       errors={errors}

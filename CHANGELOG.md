@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **`shell/1` com `layout="floating"`: rail, submenu e painel flutuante** (#207). O arranjo do Nexus Pro (np.css l.420-466): o rail de ícones (`:rail`, obrigatório, o `main_sidebar/1` de 64px), o submenu de 236px com `border-left` (`:submenu`, um `sub_nav/1` ou `sidebar_panel/1`), a página como um painel flutuante (`bg-page`, borda, raio 18, `shadow-sm`, moldura de 8px acima, abaixo e à direita) e a coluna `:aside` (440px a partir de `lg`). Abaixo de `md` o rail vira uma linha no topo e o submenu fica sob ela. É um valor novo de `layout`: os outros layouts não mudam.
+
 ## 0.31.0 — 2026-12-17
 
 - **Painéis flutuantes sempre por cima do conteúdo** (#192). `popover/1`, `tooltip/1`, `notification_center/1` e as dicas de `tip/1` abriam atrás dos cartões que vinham depois no DOM quando o gatilho ficava num ancestral com contexto de empilhamento (a barra do shell, por exemplo): o painel era `position: absolute` dentro do gatilho. Agora o painel leva `popover="manual"`, o hook `LedgerUI.Float` (e o `LedgerUI.Tip`) o abre com `showPopover()` e o fecha com `hidePopover()`, e ele vai para a camada de topo do navegador, posicionado por coordenadas da viewport (`position: fixed`, calculadas do retângulo do gatilho e refeitas em scroll e resize). O elemento continua no mesmo lugar do DOM, então o patch do LiveView não muda, e o app não precisa de `z-index`. Flip para os fallbacks, seta e `follow_cursor` seguem iguais; sem a Popover API o comportamento anterior (posição por CSS) é mantido. `Support.float_class/0` ganhou as classes que anulam o estilo padrão de `[popover]` (margem, padding, borda, overflow, fundo, cor). Helper novo `priv/static/ledger_ui/lib/toplayer.js`.

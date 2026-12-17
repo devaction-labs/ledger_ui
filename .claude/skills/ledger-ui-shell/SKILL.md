@@ -135,6 +135,27 @@ board; it is `--lu-aside-w` on the shell) and the page gets narrower, beside it 
 `header_sticky` and `header_blur` (the top bar sticks and blurs what scrolls under it) default to
 on in slot mode and off in data mode (the `navbar/1` scrolls with the page there).
 
+## Floating layout: `layout="floating"`
+
+The icon rail, a sub menu and a floating page on the `bg-shell` background (8px of space above,
+below and to the right). It is one more `layout` of `shell/1`, with the slots `:rail` (required),
+`:submenu`, `:aside` and `:topbar`; the content is the page (`bg-page`, radius 18, border,
+`shadow-sm`). The rail is the 64px `main_sidebar/1`, the sub menu a 236px column with a left border
+(a `sub_nav/1` or `sidebar_panel/1` fills it), and the `:aside` a 440px panel from `lg` (below it,
+under the page). Below `md` the rail is a row on top and the sub menu goes under it. As in `aurora`,
+`nav`, `format` and the open state of the sidebar do not apply.
+
+    <.shell layout="floating">
+      <:rail>
+        <.main_sidebar current={@current_path}>
+          <:logo href="/">N</:logo>
+          <:item navigate="/inbox" icon="mail" label="Inbox" count={3} count_tone="warn" />
+        </.main_sidebar>
+      </:rail>
+      <:submenu><.sub_nav title="Inbox">...</.sub_nav></:submenu>
+      ...the page...
+    </.shell>
+
 ## Aurora layout: `layout="aurora"`
 
 The Aurora page already floats (20px of space, a card of radius 24). `full float` on this layout only
@@ -308,7 +329,7 @@ Attributes always win over the config.
 |---|---|---|---|
 | `id` | `:string` | `"shell"` |  |
 | `variant` | `:string` | `"app"` | `app`, `preview` |
-| `layout` | `:string` | `"sidebar"` | `sidebar`, `minimal`, `sideblock`, `horizontal`, `framed`, `rail`, `aurora` - The arrangement of the `:sidebar` slot (`rail` is only a wireframe, drawn as `sidebar`); with `preview`: the wireframe. `aurora`: the Aurora grid `rail \| main \| aside` (the `:rail`, `:tabs` and `:aside` slots; its preview is the `rail` wireframe). |
+| `layout` | `:string` | `"sidebar"` | `sidebar`, `minimal`, `sideblock`, `horizontal`, `framed`, `rail`, `aurora`, `floating` - The arrangement of the `:sidebar` slot (`rail` is only a wireframe, drawn as `sidebar`); with `preview`: the wireframe. `aurora`: the Aurora grid `rail \| main \| aside` (the `:rail`, `:tabs` and `:aside` slots; its preview is the `rail` wireframe). `floating`: the icon rail, the sub menu and a floating panel (the `:rail`, `:submenu` and `:aside` slots; its preview is the `rail` wireframe). |
 | `loop` | `:boolean` | `false` | With `preview`: the menu collapses and expands on its own (the showcase demo). |
 | `flat` | `:boolean` | `false` | Data mode: the items of the menu without the column around them. |
 | `format` | `:any` | `nil` | Data mode: how the menu is drawn, `sections`, `rail`, `tree` or `nested` (the `format` of `sidebar/1`; it was the `sidebar` attribute). |
@@ -366,9 +387,10 @@ Slots:
 - `<:brand_mark>`
 - `<:inner_block>`
 - `<:mobile_drawer>`
-- `<:rail>` - `layout="aurora"` (required there): the `rail/1`.
+- `<:rail>` - `layout="aurora"` (required there): the `rail/1`. `layout="floating"` (required there): the 64px icon rail (`main_sidebar/1`).
 - `<:sidebar>` - Slot mode: your own menu (the main sidebar and its panel, the sideblock...). With it `nav` and `format` are ignored.
 - `<:sidebar_footer>`
+- `<:submenu>` - `layout="floating"`: the 236px column beside the rail (a `sub_nav/1` or a `sidebar_panel/1`, with the user at the foot). Empty, no column.
 - `<:tab_bar>` - A bottom bar of tabs for phones: a `tab_bar/1`.
 - `<:tabs>` - `layout="aurora"`: a `folder_tabs/1` without `:content`, at the top of the panel (which loses its top-left corner).
 - `<:tabs_end>` - `layout="aurora"`: tools on the same row as `:tabs` (breadcrumb, search, bell, theme), against the right edge of the panel. From `md` the tabs take what is left (`min-w-0`, scrolling sideways when they do not fit) and the tools never shrink (`shrink-0`), centred on the height of the row. Below `md` the tools go to a row of their own above the tabs, right-aligned, and wrap (the tabs keep their horizontal scroll and stay on the panel); the DOM order is the tabs, then the tools. Without `:tabs` it is a right-aligned row above the panel. Without the slot the markup is the same as before.

@@ -2535,6 +2535,24 @@ Aurora layout (`layout="aurora"`): rail, panel and an optional aside column on t
 </.shell>
 ```
 
+Floating layout (`layout="floating"`): the icon rail, a sub menu and a floating page on the shell background. `:rail` is required (a `main_sidebar/1`), `:submenu` is the 236px column beside it (a `sub_nav/1`) and `:aside` a column on the right from `lg`.
+
+```heex
+<.shell layout="floating" aside_label="Detalhes">
+  <:rail>
+    <.main_sidebar current={@current_path}>
+      <:item navigate="/inbox" icon="mail" label="Entrada" count={3} count_tone="warn" />
+    </.main_sidebar>
+  </:rail>
+  <:submenu>
+    <.sub_nav title="Entrada">
+      <.sidebar_nav_link navigate="/inbox">Recebidas</.sidebar_nav_link>
+    </.sub_nav>
+  </:submenu>
+  Conteúdo da página
+</.shell>
+```
+
 `<.shell_main>` — The page of a persistent shell: the panel of `layout="aurora"` on the same grid, without the chrome. The shell (`<.shell layout="aurora" sticky>`, only the rail) lives in a sticky LiveView of the root layout and each page renders this. `focus_on_patch` moves the focus to `[data-lu-page-title]` after a navigation; `scroll_memory` keeps the scroll per route in `sessionStorage`.
 
 ```heex

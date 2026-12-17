@@ -482,6 +482,8 @@ defmodule LedgerUI.ChangeTrackingTest do
       panel_min_width={@panel_min_width}
       overflow={@overflow}
       placeholder={@placeholder}
+      no_results={@no_results}
+      no_match={@no_match}
     />
     """
   end
@@ -506,7 +508,9 @@ defmodule LedgerUI.ChangeTrackingTest do
     search: nil,
     panel_min_width: nil,
     overflow: "count",
-    placeholder: "Escolha"
+    placeholder: "Escolha",
+    no_results: nil,
+    no_match: nil
   }
 
   describe "select" do
@@ -570,6 +574,12 @@ defmodule LedgerUI.ChangeTrackingTest do
       multi = %{@select | multiple: true, value: ["a"]}
       each_source(&t_select/1, multi, overflow: "wrap", size: "sm", value: ["a", "b"])
       each_source(&t_select/1, %{@select | id: nil, name: nil}, label: "Outro rótulo")
+
+      # empty_q: label, no_match, (no_results decides whether there is a default) · search_mode: options
+      each_source(&t_select/1, @select, no_match: "Nada com %{what} “%{q}”", no_results: "Nada")
+
+      lots = for i <- 1..9, do: {"Opção #{i}", "o#{i}"}
+      each_source(&t_select/1, %{@select | search: :auto}, options: lots)
     end
 
     test "options with the same value render (a duplicate key would raise in the diff)" do

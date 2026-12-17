@@ -13,6 +13,8 @@ defmodule LedgerUI.I18n.En do
     "auth_split.or" => "Or",
     "auth_split.rating" => "%{rating} of 5",
     "select.no_results" => "No results found",
+    "select.no_match" => "No %{what} matching “%{q}”",
+    "select.no_match_any" => "No results matching “%{q}”",
     "autocomplete.loading" => "Searching…",
     "button.loading" => "Loading",
     "breadcrumb.label" => "Breadcrumb",

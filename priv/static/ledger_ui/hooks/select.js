@@ -14,7 +14,6 @@
 // searched shows its cached rows at once and is still sent (the reply wins); a text that extends the
 // last answered one filters the rows on screen until the reply.
 import {Lru, isClone, snapshot, dropClones, hasClones, showClones} from "../lib/search_cache.js"
-import {placeList} from "../lib/place.js"
 import {norm} from "../lib/text.js"
 
 const POPOVER = typeof HTMLElement !== "undefined" && "showPopover" in HTMLElement.prototype
@@ -56,6 +55,8 @@ const icon = (cls, name, extra = "") => {
   return t.content.firstElementChild
 }
 
+// 8 rows of 34px and the 5px of padding on each side of the panel.
+const MAX_PANEL = 282
 const ITEM = '[data-part="listbox-option"][data-lu-value]'
 // A value inside a quoted attribute selector.
 const quoted = (v) => String(v).replace(/["\\\n\r\f]/g, (c) => "\\" + c.charCodeAt(0).toString(16) + " ")
@@ -589,8 +590,11 @@ export default {
     }
     const empty = this.pop().querySelector("[data-lu-empty]")
     if (empty) {
-      const tmpl = this.d().luNoResults || "No results found"
-      empty.textContent = tmpl.replace("%{query}", this.q)
+      // with a text typed the row says what was looked for ("No status matching “x”"), unless the caller
+      // gave its own `no_results`, which has no `data-lu-empty-q`
+      const typed = this.q.trim() !== "" && this.d().luEmptyQ
+      const tmpl = typed ? this.d().luEmptyQ : this.d().luNoResults || "No results found"
+      empty.textContent = typed ? tmpl.replace("%{q}", this.q.trim()) : tmpl.replace("%{query}", this.q)
       hide(empty, !(shown === 0 && !showCreate && !this.soft))
     }
     this._vis = null
@@ -671,6 +675,9 @@ export default {
       this.filter()
       this.showSearch()
       if (qi) qi.focus()
+      // the list opens scrolled to the chosen row
+      const on = this.pop().querySelector('[aria-selected="true"]')
+      if (on && !on.hidden) on.scrollIntoView({ block: "nearest" })
       this.describe()
       this.more()
     } else {
@@ -699,8 +706,38 @@ export default {
     }
   },
 
+  // The panel hangs from the field (6px of gap), as wide as the field and never under 220px. The
+  // hook never sets `height`: the rows decide it, up to 8 of them (282px, then it scrolls), and
+  // `max-height` is the room left on the side it opens to. With no room below and more above it
+  // opens upwards (`data-side="top"`, the origin of the entry animation is the field's edge).
   position() {
-    placeList(this.pop(), this.ctrl().getBoundingClientRect(), 2)
+    const pop = this.pop()
+    const r = this.ctrl().getBoundingClientRect()
+    const s = pop.style
+    s.position = "fixed"
+    s.zIndex = "80"
+    s.margin = "0"
+    s.right = "auto"
+    s.color = "inherit" // the UA popover style sets CanvasText
+    s.boxSizing = "border-box"
+    s.overflowY = "auto"
+    s.height = ""
+    const w = Math.max(r.width, 220)
+    s.width = w + "px"
+    s.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px"
+    const below = window.innerHeight - r.bottom - 14
+    const above = r.top - 14
+    const want = Math.min(pop.scrollHeight, MAX_PANEL)
+    const up = want > below && above > below
+    pop.dataset.side = up ? "top" : "bottom"
+    if (up) {
+      s.top = "auto"
+      s.bottom = window.innerHeight - r.top + 6 + "px"
+    } else {
+      s.bottom = "auto"
+      s.top = r.bottom + 6 + "px"
+    }
+    s.maxHeight = Math.max(Math.min(MAX_PANEL, up ? above : below), 0) + "px"
   },
 
   // ---- events ---------------------------------------------------------------

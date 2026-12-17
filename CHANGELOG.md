@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- **Auditoria visual da pele midone (Fase 7V):** `chart` (hook): o campo `this.js` colidia com o método `js()` do ViewHook e quebrava `dropJs` (nenhum `<.chart>` desenhava); renomeado para `_cjs`. O SVG do `chart` passa a resolver os nomes de tom (`primary`, `secondary`, `success`, `pending`, `warning`, `danger`) em `colors` e `series[].color`; sob `data-palette="midone"` barras e fatias são a cor a 40% com borda de 1px (rosca com 70% de recorte). `badge`: `midone:relative` (o `::before` não vaza mais). `card`: o título da moldura `tray` sob midone é texto normal de 14px em `ink`. `sidebar format="midone"`: `caret: "down" | "right"` num item sem filhos desenha o chevron. `donut_list`: sob midone o anel são fatias pastel (40% + borda) separadas (`data-part="donut-slice"`). `kpi_tabs`: campo opcional `:hint` por aba. `kpi_strip`: attr `frame` (padrão `true`) e, sob midone, sem moldura própria dentro de um corpo de card; bloco mais compacto. `navbar_crumbs variant="plain"`: sob midone o separador é um chevron. O HTML sem a paleta continua o mesmo, salvo os elementos extras escondidos (`hidden midone:block`).
+
 - **toast_card e status_toast:** o id do botão "Ver mais" sem `id` agora considera também o título e o tipo (toast_card) ou a mensagem do slot (status_toast). Dois toasts sem título na mesma página deixam de gerar ids duplicados (defeito da 0.33.0).
 
 - **Pele midone em card, tabelas, paginação, breadcrumb, abas, segmented e accordion (Fase 7C2):**

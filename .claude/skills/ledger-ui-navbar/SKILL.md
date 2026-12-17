@@ -93,7 +93,7 @@ last one, the page itself, is the current one, and an item with no link is plain
 |---|---|---|---|
 | `items` (required) | `:list` |  |  |
 | `label` | `:any` | `nil` | The `aria-label` of the `nav` (`nil` leaves it out). |
-| `variant` | `:string` | `"canvas"` | `canvas`, `plain` - `plain` is the bare trail of the app top bar (larger text, no chips). |
+| `variant` | `:string` | `"canvas"` | `canvas`, `plain` - `plain` is the bare trail of the app top bar (larger text, no chips; under `data-palette="midone"` a chevron separates the items). |
 | `icon` | `:string` | `nil` | An icon before the trail (`grid`). |
 | `link_padding` | `:string` | `"default"` | `default`, `flush` - `flush`: a linked crumb of the `canvas` variant has no side padding (the current one keeps it). |
 | `radius` | `:string` | `"md"` | `md`, `compact` - The corners of the crumb pills of the `canvas` variant: `md` or `compact` (7px). |

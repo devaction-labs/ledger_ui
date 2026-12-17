@@ -3,7 +3,7 @@ defmodule LedgerUI.Components.KpiStrip do
   A strip of key figures split by dividers: an icon, the label, a large value and a delta with an
   arrow (the "general report" row of a dashboard). Styled only with Tailwind utilities and the
   kit tokens, so it works in any palette; under `data-palette="midone"` it takes the Midone look
-  (bare icon, the frame one step smaller than the box around it).
+  (bare icon, the frame one step smaller than the box around it, no frame inside a card body, a tighter block).
 
       <.kpi_strip items={[
         %{icon: "wallet", label: "Item sales", value: "$724,091", delta: "12.4%", note: "vs last month"},
@@ -31,6 +31,9 @@ defmodule LedgerUI.Components.KpiStrip do
   @shapes ~w(circle plain)
 
   @frame "grid overflow-hidden rounded-lg border border-line bg-panel shadow-xs midone:rounded-[calc(var(--radius-lg)-0.25rem)] midone:shadow-none"
+  # inside a card body (a panel already) the midone strip has no frame of its own: only the dividers
+  @frame_in_card "midone:in-data-[part=card-body]:rounded-none midone:in-data-[part=card-body]:border-0 midone:in-data-[part=card-body]:bg-transparent"
+  @frame_bare "grid"
 
   @grids %{
     "2" => "sm:grid-cols-2",
@@ -38,7 +41,7 @@ defmodule LedgerUI.Components.KpiStrip do
     "4" => "sm:grid-cols-2 xl:grid-cols-4"
   }
 
-  @cell "relative flex flex-col gap-5 p-5 max-sm:not-first:after:absolute max-sm:not-first:after:inset-x-5 max-sm:not-first:after:top-0 max-sm:not-first:after:h-px max-sm:not-first:after:bg-line"
+  @cell "relative flex flex-col gap-5 p-5 midone:gap-3 max-sm:not-first:after:absolute max-sm:not-first:after:inset-x-5 max-sm:not-first:after:top-0 max-sm:not-first:after:h-px max-sm:not-first:after:bg-line"
 
   # the divider lines per layout (the first item has none; a row break draws a top line)
   @cells %{
@@ -76,12 +79,18 @@ defmodule LedgerUI.Components.KpiStrip do
 
   attr :cols, :string, default: "4", values: @cols
   attr :icon_shape, :string, default: "circle", values: @shapes
+
+  attr :frame, :boolean,
+    default: true,
+    doc:
+      "`false` leaves out the border, background and shadow (for a panel of your own). Under midone the frame is also left out inside a card body."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
   def kpi_strip(assigns) do
     ~H"""
-    <div data-part="kpi-strip" class={cx([frame(@cols), @class])} {@rest}>
+    <div data-part="kpi-strip" class={cx([frame(@cols, @frame), @class])} {@rest}>
       <div
         :for={item <- @items}
         data-part="kpi-item"
@@ -123,7 +132,8 @@ defmodule LedgerUI.Components.KpiStrip do
   end
 
   defp cell(cols), do: cx([@cell, @cells[cols]])
-  defp frame(cols), do: cx([@frame, @grids[cols]])
+  defp frame(cols, true), do: cx([@frame, @frame_in_card, @grids[cols]])
+  defp frame(cols, _), do: cx([@frame_bare, @grids[cols]])
 
   defp icon_class(shape, tone) do
     tone = tone || "primary"

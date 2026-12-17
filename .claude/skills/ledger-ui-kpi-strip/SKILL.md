@@ -11,7 +11,7 @@ Components: `<.kpi_strip>`. Source: `lib/ledger_ui/components/kpi_strip.ex`.
 
 ## How it works
 
-A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard). Styled only with Tailwind utilities and the kit tokens, so it works in any palette; under `data-palette="midone"` it takes the Midone look (bare icon, the frame one step smaller than the box around it).
+A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard). Styled only with Tailwind utilities and the kit tokens, so it works in any palette; under `data-palette="midone"` it takes the Midone look (bare icon, the frame one step smaller than the box around it, no frame inside a card body, a tighter block).
 
 - Source: `lib/ledger_ui/components/kpi_strip.ex`
 - Hooks: none (JS commands only).
@@ -27,7 +27,7 @@ A strip of key figures split by dividers: an icon, the label, a large value and 
 A strip of key figures split by dividers: an icon, the label, a large value and a delta with an
 arrow (the "general report" row of a dashboard). Styled only with Tailwind utilities and the
 kit tokens, so it works in any palette; under `data-palette="midone"` it takes the Midone look
-(bare icon, the frame one step smaller than the box around it).
+(bare icon, the frame one step smaller than the box around it, no frame inside a card body, a tighter block).
 
     <.kpi_strip items={[
       %{icon: "wallet", label: "Item sales", value: "$724,091", delta: "12.4%", note: "vs last month"},
@@ -56,6 +56,7 @@ Parts: `data-part` `kpi-strip`, `kpi-item`, `kpi-icon`, `kpi-label`, `kpi-value`
 | `items` (required) | `:list` |  | Maps with `:icon`, `:label`, `:value`, `:delta`, `:note`. |
 | `cols` | `:string` | `"4"` | `2`, `3`, `4` |
 | `icon_shape` | `:string` | `"circle"` | `circle`, `plain` |
+| `frame` | `:boolean` | `true` | `false` leaves out the border, background and shadow (for a panel of your own). Under midone the frame is also left out inside a card body. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.

@@ -3,7 +3,7 @@ defmodule LedgerUI.Components.DonutList do
   A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot,
   the label, the amount and the percentage (the "orders by status" block of a dashboard). The ring
   is drawn on the server as SVG, so it shows without JavaScript and without Chart.js, in any
-  palette; under `data-palette="midone"` the dots take the Midone look (a tinted fill with a ring).
+  palette; under `data-palette="midone"` the ring is drawn as slices (the colour at 40% with a 1px edge, as the Chart.js doughnut of the template) and the dots take the same look.
 
       <.donut_list
         id="orders-status"
@@ -32,7 +32,7 @@ defmodule LedgerUI.Components.DonutList do
   The `footer` slot is for an alert row under the list (a link, a banner); it is drawn with a top
   space and no frame of its own.  `donut_alert/1` is the alert row of the Midone block.
 
-  Parts: `data-part` `donut-list`, `donut-ring`, `donut-total`, `donut-row`, `donut-footer`.
+  Parts: `data-part` `donut-list`, `donut-ring`, `donut-arc`, `donut-slice` (midone), `donut-total`, `donut-row`, `donut-footer`.
   """
   use LedgerUI.Component
 
@@ -55,7 +55,19 @@ defmodule LedgerUI.Components.DonutList do
     "danger" => "bg-neg midone:border midone:border-neg/90 midone:bg-neg/40"
   }
 
+  # the slice under midone: the colour at 40% with a 1px edge, as the Chart.js doughnut of the template
+  @slice %{
+    "primary" => "fill-accent/40 stroke-accent",
+    "secondary" => "fill-neutral/40 stroke-neutral",
+    "success" => "fill-pos/40 stroke-pos",
+    "pending" => "fill-warn/40 stroke-warn",
+    "warning" => "fill-warn-2/40 stroke-warn-2",
+    "danger" => "fill-neg/40 stroke-neg"
+  }
+
   @r 42
+  @r_out 48
+  @r_in 36
   @circ 2 * :math.pi() * @r
 
   attr :id, :string, default: nil
@@ -94,7 +106,14 @@ defmodule LedgerUI.Components.DonutList do
             data-part="donut-ring"
             class="block w-full -rotate-90"
           >
-            <circle cx="50" cy="50" r={r()} fill="none" class="stroke-line" stroke-width="12" />
+            <circle
+              cx="50"
+              cy="50"
+              r={r()}
+              fill="none"
+              class="stroke-line midone:hidden"
+              stroke-width="12"
+            />
             <circle
               :for={arc <- arcs(@items)}
               cx="50"
@@ -104,8 +123,16 @@ defmodule LedgerUI.Components.DonutList do
               stroke-width="12"
               stroke-dasharray={arc.dash}
               stroke-dashoffset={arc.offset}
-              class={arc.class}
+              class={[arc.class, "midone:hidden"]}
               data-part="donut-arc"
+            />
+            <path
+              :for={slice <- slices(@items)}
+              d={slice.d}
+              stroke-width="1"
+              stroke-linejoin="round"
+              class={["hidden midone:block", slice.class]}
+              data-part="donut-slice"
             />
           </svg>
           <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
@@ -194,6 +221,35 @@ defmodule LedgerUI.Components.DonutList do
 
     Enum.reject(list, &(&1.dash =~ ~r/^0\.0 /))
   end
+
+  # the same arcs as ring sectors (angles from the top, the SVG is rotated), for the midone look
+  defp slices(items) do
+    {list, _} =
+      Enum.map_reduce(items, 0.0, fn item, acc ->
+        len = min(share(item, items), 99.99)
+        # a small gap between slices (they are separate pieces in the template's doughnut)
+        gap = if len < 99, do: min(1.2, len / 3), else: 0
+        a0 = (acc + gap / 2) / 100 * 2 * :math.pi()
+        a1 = (acc + len - gap / 2) / 100 * 2 * :math.pi()
+
+        {%{d: sector(a0, a1), class: @slice[item[:tone] || "primary"], len: len}, acc + len}
+      end)
+
+    Enum.reject(list, &(&1.len <= 0))
+  end
+
+  defp sector(a0, a1) do
+    large = if a1 - a0 > :math.pi(), do: 1, else: 0
+    {ox0, oy0} = pt(@r_out, a0)
+    {ox1, oy1} = pt(@r_out, a1)
+    {ix1, iy1} = pt(@r_in, a1)
+    {ix0, iy0} = pt(@r_in, a0)
+
+    "M#{ox0} #{oy0}A#{@r_out} #{@r_out} 0 #{large} 1 #{ox1} #{oy1}L#{ix1} #{iy1}A#{@r_in} #{@r_in} 0 #{large} 0 #{ix0} #{iy0}Z"
+  end
+
+  defp pt(r, a),
+    do: {Float.round(50 + r * :math.cos(a), 2), Float.round(50 + r * :math.sin(a), 2)}
 
   @doc """
   The alert row of the Midone "orders by status" block: an icon, the text and a trailing action,

@@ -745,7 +745,7 @@ defmodule LedgerUI.Components.Card do
 
   defp heading_classes("tray"),
     do:
-      "m-0 inline-flex items-center gap-2 text-[11px] leading-4 font-semibold tracking-[.08em] text-muted uppercase"
+      "m-0 inline-flex items-center gap-2 text-[11px] leading-4 font-semibold tracking-[.08em] text-muted uppercase midone:text-sm midone:leading-5 midone:font-medium midone:tracking-normal midone:text-ink midone:normal-case"
 
   defp heading_classes("lg"),
     do:

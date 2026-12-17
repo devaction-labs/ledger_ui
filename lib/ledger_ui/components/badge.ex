@@ -159,7 +159,7 @@ defmodule LedgerUI.Components.Badge do
       @shapes[a.shape],
       look &&
         [
-          "midone:border-0 midone:gap-1 midone:[&_svg]:size-3.5",
+          "midone:relative midone:border-0 midone:gap-1 midone:[&_svg]:size-3.5",
           LedgerUI.Midone.vars(a.color),
           look
         ],

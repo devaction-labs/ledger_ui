@@ -24,10 +24,11 @@ defmodule LedgerUI.Components.KpiTabs do
   `on_change` may be a `%Phoenix.LiveView.JS{}` too (push your own payload with `JS.push/2`).
 
   Each tab is a map: `:name`, `:label`, `:value`, `:delta` (the arrow follows the sign, as in
-  `kpi_strip/1`: `:trend`, `:delta_tone`) and optionally `:patch` / `:navigate`.
+  `kpi_strip/1`: `:trend`, `:delta_tone`), optionally `:hint` (a small supporting text under the value, e.g.
+  `"$334.22 so far"`) and `:patch` / `:navigate`.
   `frame={false}` leaves out the surrounding panel, for a card of your own.
 
-  Parts: `data-part` `kpi-tabs`, `kpi-tabs-list`, `kpi-tab`, `kpi-tabs-body`.
+  Parts: `data-part` `kpi-tabs`, `kpi-tabs-list`, `kpi-tab`, `kpi-tab-hint`, `kpi-tabs-body`.
   """
   use LedgerUI.Component
   alias LedgerUI.Components.KpiStrip
@@ -143,6 +144,9 @@ defmodule LedgerUI.Components.KpiTabs do
       >
         <.icon name="arrow-up-right" size="sm" class={KpiStrip.arrow_class(@tab)} />{@tab[:delta]}
       </span>
+    </span>
+    <span :if={@tab[:hint]} data-part="kpi-tab-hint" class="mt-1 block text-xs text-muted">
+      {@tab[:hint]}
     </span>
     """
   end

@@ -185,7 +185,8 @@ defmodule LedgerUI.Components.Navbar do
   attr :variant, :string,
     default: "canvas",
     values: ~w(canvas plain),
-    doc: "`plain` is the bare trail of the app top bar (larger text, no chips)."
+    doc:
+      "`plain` is the bare trail of the app top bar (larger text, no chips; under `data-palette=\"midone\"` a chevron separates the items)."
 
   attr :icon, :string, default: nil, doc: "An icon before the trail (`grid`)."
 
@@ -229,6 +230,7 @@ defmodule LedgerUI.Components.Navbar do
     assigns = assign(assigns, :last, length(rows) - 1)
     assigns = assign(assigns, :more_id, (assigns.id || "navbar-crumbs") <> "-more")
     canvas? = assigns.variant == "canvas"
+    assigns = assign(assigns, :canvas?, canvas?)
 
     assigns =
       assign(assigns,
@@ -270,7 +272,18 @@ defmodule LedgerUI.Components.Navbar do
     >
       <.icon :if={@icon} name={@icon} size="md" />
       <%= for {item, i} <- @rows do %>
-        <span :if={i > 0} data-part="navbar-crumbs-separator" class="text-line-strong">/</span>
+        <span
+          :if={i > 0}
+          data-part="navbar-crumbs-separator"
+          class={if(@canvas?, do: "text-line-strong", else: "text-line-strong midone:hidden")}
+        >/</span>
+        <.icon
+          :if={i > 0 and !@canvas?}
+          name="chevron-right"
+          size="sm"
+          data-part="navbar-crumbs-chevron"
+          class="hidden text-muted midone:block"
+        />
         <.dropdown :if={more?(item)} id={@more_id} placement="bottom-start">
           <:toggle :let={t}>
             <a

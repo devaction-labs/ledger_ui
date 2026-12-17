@@ -11,7 +11,7 @@ Components: `<.donut_list>`, `<.donut_alert>`. Source: `lib/ledger_ui/components
 
 ## How it works
 
-A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot, the label, the amount and the percentage (the "orders by status" block of a dashboard). The ring is drawn on the server as SVG, so it shows without JavaScript and without Chart.js, in any palette; under `data-palette="midone"` the dots take the Midone look (a tinted fill with a ring).
+A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot, the label, the amount and the percentage (the "orders by status" block of a dashboard). The ring is drawn on the server as SVG, so it shows without JavaScript and without Chart.js, in any palette; under `data-palette="midone"` the ring is drawn as slices (the colour at 40% with a 1px edge, as the Chart.js doughnut of the template) and the dots take the same look.
 
 - Source: `lib/ledger_ui/components/donut_list.ex`
 - Hooks: none (JS commands only).
@@ -27,7 +27,7 @@ A ring with the total in the middle and, under it, a list with one row per slice
 A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot,
 the label, the amount and the percentage (the "orders by status" block of a dashboard). The ring
 is drawn on the server as SVG, so it shows without JavaScript and without Chart.js, in any
-palette; under `data-palette="midone"` the dots take the Midone look (a tinted fill with a ring).
+palette; under `data-palette="midone"` the ring is drawn as slices (the colour at 40% with a 1px edge, as the Chart.js doughnut of the template) and the dots take the same look.
 
     <.donut_list
       id="orders-status"
@@ -56,7 +56,7 @@ the arc is `value` over the sum of the numeric values. `unit` follows each value
 The `footer` slot is for an alert row under the list (a link, a banner); it is drawn with a top
 space and no frame of its own.  `donut_alert/1` is the alert row of the Midone block.
 
-Parts: `data-part` `donut-list`, `donut-ring`, `donut-total`, `donut-row`, `donut-footer`.
+Parts: `data-part` `donut-list`, `donut-ring`, `donut-arc`, `donut-slice` (midone), `donut-total`, `donut-row`, `donut-footer`.
 
 ## `<.donut_list>`
 

@@ -1959,7 +1959,7 @@ defmodule LedgerUI.Components.Sidebar do
       {style_attr(@item[:style])}
     >
       <.mi_tab_parts :if={@on} />
-      <.mi_inner item={@item} on={@on} />
+      <.mi_inner item={@item} on={@on} caret={@item[:caret] not in [nil, false]} />
     </a>
     """
   end
@@ -2033,7 +2033,7 @@ defmodule LedgerUI.Components.Sidebar do
     >{@item[:count]}</span>
     <.icon
       :if={@caret}
-      name="chevron-down"
+      name={caret_icon(@item[:caret])}
       size="sm"
       data-caret
       class="me-4 ms-auto size-4 flex-none opacity-80 transition-transform duration-300 group-aria-[expanded=true]/it:rotate-180 in-data-[collapsed]:not-in-data-[expanded]:hidden"

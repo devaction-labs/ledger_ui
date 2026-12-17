@@ -1,5 +1,13 @@
 # Changelog
 
+## Não lançado
+
+- **`shell layout="floating"`: lacunas da adoção (#213):**
+  - `main_sidebar`: cada `<:item>` aceita `id` (no link) e `tip` (tooltip à direita com o nome do módulo, o modo leve `tip/1`; precisa de um `tip_host/1` em volta). Sem eles o HTML é o de antes.
+  - `shell`: slots `:status` (rodapé sticky do `<main>`) e `:overlay` (fora do fluxo, `contents`, posicionado pelo app); attrs `collapsed` (recolhe a coluna do submenu com transição de largura de 200ms, `data-collapsed` na raiz, que o app também liga/desliga com `JS.toggle_attribute`), `mobile` (`rail` | `none`) e `height` (`content` | `screen`). A coluna do submenu ganha as classes de transição (`transition-[width,visibility]`, `motion-reduce:transition-none`); é a única mudança no HTML padrão.
+  - `sidebar_panel`: `title` opcional (sem título e sem ação não há cabeçalho) e slot `:header_action` (o cabeçalho vira uma linha com a ação no fim).
+  - `sidebar_nav` já era importado por `use LedgerUI`; teste de regressão adicionado.
+
 ## 0.34.0 — 2026-12-17
 
 - **CI do PR da pele midone:** `status_toast` sem título: o id do "Ver mais" passa a usar o ponto de chamada do slot (fingerprint), não os valores que ele captura (o id deixava de acompanhar o rastreamento de mudanças e a página ficava velha). `badge` soft sob midone não leva mais a camada `::before` (só os botões interativos pintam). A caixa literal do `table_checkbox` ganha as classes `midone:` da caixa dinâmica (as duas formas voltam a ser iguais). README: exemplos de `command_pill`, `donut_list`, `donut_alert`, `kpi_strip` e `kpi_tabs`. Orçamentos de bytes dos testes de performance ajustados para a pele (comentados nos próprios testes).

@@ -125,6 +125,20 @@ defmodule LedgerUI.Components.Shell do
         ...the page...
       </.shell>
 
+  Options of the floating layout (all keep the markup as it was when they are not used):
+
+    * `:status`: a footer of the page, sticky at the bottom of `<main>` (a status bar, shortcuts).
+    * `:overlay`: content over the shell, out of the flow, that the app positions (a floating button).
+    * `collapsed`: the sub menu column starts collapsed. The root carries `data-collapsed` (empty,
+      absent when expanded) and the column animates its width (200ms, `cubic-bezier(.2,.8,.2,1)`,
+      off with `motion-reduce`). The client toggles it without the server:
+      `JS.toggle_attribute({"data-collapsed", ""}, to: "#app")`. A `sidebar_panel/1` can carry the
+      button in its `:header_action` slot.
+    * `mobile`: `"rail"` (default) keeps the rail as a row on top below `md`; `"none"` hides it.
+    * `height`: `"content"` (default, `min-h-dvh`) or `"screen"` (`h-dvh`; `<main>` scrolls inside).
+    * the rail items of `main_sidebar/1` take `id` and `tip` (a tooltip with the name of the module;
+      needs a `tip_host/1` around the shell).
+
   ## Aurora layout: `layout="aurora"`
 
   The Aurora page already floats (20px of space, a card of radius 24). `full float` on this layout only
@@ -329,6 +343,7 @@ defmodule LedgerUI.Components.Shell do
   alias LedgerUI.Components.Dropdown
   import LedgerUI.Components.Avatar, only: [avatar: 1]
   import LedgerUI.Components.ThemeSwitch, only: [theme_toggle: 1]
+  import LedgerUI.Components.Tooltip, only: [tip: 1]
 
   ## The frame
 
@@ -388,7 +403,11 @@ defmodule LedgerUI.Components.Shell do
   attr :trial, :map, default: nil
   attr :rail_extra, :list, default: []
   attr :collapsible, :boolean, default: true
-  attr :collapsed, :boolean, default: false
+
+  attr :collapsed, :boolean,
+    default: false,
+    doc:
+      "The sidebar starts collapsed (see `sidebar/1`). With `layout=\"floating\"`: the sub menu column (`:submenu`) starts collapsed. The shell carries `data-collapsed` (an empty attribute, absent when expanded) and the column animates its width (`transition-[width,visibility]`, 200ms, `cubic-bezier(.2,.8,.2,1)`, off with `motion-reduce`); collapsed it is `invisible` (out of the tab order) and, below `md`, hidden. The client can toggle it with no round trip: `JS.toggle_attribute({\"data-collapsed\", \"\"}, to: \"#app\")` (`#app` is the `id` of the shell)."
 
   attr :full, :boolean,
     default: false,
@@ -565,6 +584,26 @@ defmodule LedgerUI.Components.Shell do
   slot :banner,
     doc:
       "A strip above the `:topbar`, in the column of the page (an `impersonation_banner/1`, a `connection_banner/1`). Empty, nothing is rendered."
+
+  slot :status,
+    doc:
+      "`layout=\"floating\"`: a footer of the page, inside `shell-main`: sticky at the bottom (`sticky bottom-0 mt-auto`) so it stays in view when the page scrolls (see `height`). A status bar, shortcuts. Without the slot nothing is rendered."
+
+  slot :overlay,
+    doc:
+      "`layout=\"floating\"`: content over the shell, out of the flow (a wrapper with `contents`, so it has no box): a floating button of an assistant, a toast area. The app positions it (`fixed`, `absolute`). Without the slot nothing is rendered."
+
+  attr :mobile, :string,
+    default: "rail",
+    values: ~w(rail none),
+    doc:
+      "`layout=\"floating\"`: below `md` the rail is a row on top (`rail`, as before) or is not drawn (`none`, for an app with its own drawer)."
+
+  attr :height, :string,
+    default: "content",
+    values: ~w(content screen),
+    doc:
+      "`layout=\"floating\"`: `content` (`min-h-dvh`, the page grows with its content) or `screen` (`h-dvh`: the shell fits the viewport and the page, `<main>`, scrolls inside, with the `:status` footer sticky)."
 
   attr :locale, :string,
     default: nil,
@@ -875,29 +914,39 @@ defmodule LedgerUI.Components.Shell do
       assigns
       |> assign(:submenu?, assigns.submenu != [])
       |> assign(:aside?, assigns.aside != [])
+      |> assign(:status?, assigns.status != [])
+      |> assign(:overlay?, assigns.overlay != [])
 
     ~H"""
     <div
       id={@id}
       data-part="shell"
       data-layout="floating"
+      data-collapsed={@collapsed && ""}
       data-lu-overlay
-      class={cx([floating_class(), @class])}
+      class={cx([floating_class(@height), @class])}
       {@rest}
     >
       <div data-part="shell-nav" class="flex flex-none max-md:flex-col md:self-stretch">
-        <div data-part="shell-rail" class={floating_rail_class()}>
+        <div data-part="shell-rail" class={floating_rail_class(@mobile)}>
           {render_slot(@rail)}
         </div>
-        <div :if={@submenu?} data-part="shell-submenu" class={floating_submenu_class()}>
+        <div :if={@submenu?} data-part="shell-submenu" class={floating_submenu_class(@height)}>
           {render_slot(@submenu)}
         </div>
       </div>
       <div data-part="shell-column" class="flex min-h-0 min-w-0 flex-1 gap-2 max-lg:flex-col">
-        <main data-part="shell-main" class={cx([floating_main_class(), @main_class])}>
+        <main data-part="shell-main" class={cx([floating_main_class(@height), @main_class])}>
           {render_slot(@banner)}
           {render_slot(@topbar)}
           {render_slot(@inner_block)}
+          <div
+            :if={@status?}
+            data-part="shell-status"
+            class="sticky bottom-0 z-10 mt-auto flex-none bg-page"
+          >
+            {render_slot(@status)}
+          </div>
         </main>
         <aside
           :if={@aside?}
@@ -907,6 +956,9 @@ defmodule LedgerUI.Components.Shell do
         >
           {render_slot(@aside)}
         </aside>
+      </div>
+      <div :if={@overlay?} data-part="shell-overlay" class="contents">
+        {render_slot(@overlay)}
       </div>
     </div>
     """
@@ -1493,21 +1545,32 @@ defmodule LedgerUI.Components.Shell do
   # left is the rail's); the rail (64px) and the sub menu (236px, `border-l`) are bare columns and the
   # page is a floating panel (`bg-page`, radius 18, border, `shadow-sm`). Below `md` the rail is a row
   # on top (the `main_sidebar/1` lies down and scrolls sideways) and the sub menu goes under it.
-  defp floating_class,
+  defp floating_class("screen"),
+    do:
+      "flex h-dvh overflow-hidden bg-shell text-ink max-md:flex-col max-md:gap-2 max-md:p-2 md:py-2 md:pr-2"
+
+  defp floating_class(_),
     do: "flex min-h-dvh bg-shell text-ink max-md:flex-col max-md:gap-2 max-md:p-2 md:py-2 md:pr-2"
 
-  defp floating_rail_class,
+  defp floating_rail_class(mobile),
     do: [
       "flex flex-none max-md:overflow-x-auto max-md:[&>[data-part=main-sidebar]]:w-full max-md:[&>[data-part=main-sidebar]]:flex-row max-md:[&>[data-part=main-sidebar]]:py-0 max-md:[&_[data-part=main-sidebar-logo]]:mb-0",
       # the canvas button: 42x42, radius 11, icon 21 muted, active `bg-selected`; a 16px counter, radius 8
       "[&_[data-part=main-sidebar-link]]:size-[42px] [&_[data-part=main-sidebar-link]]:rounded-[11px] [&_[data-part=main-sidebar-link]]:text-muted [&_[data-part=main-sidebar-link]_svg]:size-[21px]",
       "[&_[data-part=main-sidebar-link][aria-current=page]]:bg-selected [&_[data-part=main-sidebar-link][aria-current=page]]:text-ink",
-      "[&_[data-part=main-sidebar-link-count]]:h-4 [&_[data-part=main-sidebar-link-count]]:min-w-4 [&_[data-part=main-sidebar-link-count]]:rounded-lg [&_[data-part=main-sidebar-link-count]]:px-1 [&_[data-part=main-sidebar-link-count]]:text-[10px] [&_[data-part=main-sidebar-link-count]]:leading-4"
+      "[&_[data-part=main-sidebar-link-count]]:h-4 [&_[data-part=main-sidebar-link-count]]:min-w-4 [&_[data-part=main-sidebar-link-count]]:rounded-lg [&_[data-part=main-sidebar-link-count]]:px-1 [&_[data-part=main-sidebar-link-count]]:text-[10px] [&_[data-part=main-sidebar-link-count]]:leading-4",
+      mobile == "none" && "max-md:hidden"
     ]
 
-  defp floating_submenu_class,
+  # The sub menu column animates its width when `data-collapsed` (an attribute of the shell root,
+  # written by `collapsed` or by a JS command) comes or goes; `invisible` takes it out of the tab
+  # order once closed and `overflow-hidden` applies only then (an open column lets its pop-ups out). The content keeps its 236px (`min-w`) so it does not rewrap while it shrinks.
+  defp floating_submenu_class(height),
     do: [
       "flex w-[236px] flex-none flex-col text-[14px] max-md:w-full max-md:border-t max-md:border-line md:border-l md:border-line [&>[data-lu-subnav]]:w-full [&>[data-lu-subnav]]:flex-1 [&>[data-lu-subnav]]:border-l-0",
+      "transition-[width,visibility] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none md:[&>*]:min-w-[235px]",
+      "[[data-layout=floating][data-collapsed]_&]:invisible [[data-layout=floating][data-collapsed]_&]:overflow-hidden [[data-layout=floating][data-collapsed]_&]:md:w-0 [[data-layout=floating][data-collapsed]_&]:md:border-l-0 [[data-layout=floating][data-collapsed]_&]:max-md:hidden",
+      height == "screen" && "min-h-0",
       # the canvas title: 16/22, 600
       "[&_[data-part=sub-nav-title]]:text-[16px] [&_[data-part=sub-nav-title]]:leading-[22px] [&_[data-part=sub-nav-title]]:font-semibold [&_[data-part=sidebar-panel-title]]:leading-[22px]",
       # the canvas item: 36px, 14px, radius 10, ink-2, icon 19 muted; active `bg-panel` + 1px line + `shadow-sm`
@@ -1518,7 +1581,11 @@ defmodule LedgerUI.Components.Shell do
       "[&_[data-part=sub-nav-button]]:pt-4 [&_[data-part=sidebar-nav-heading]]:pt-4"
     ]
 
-  defp floating_main_class,
+  defp floating_main_class("screen"),
+    do:
+      "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-[18px] border border-line bg-page p-0 shadow-sm"
+
+  defp floating_main_class(_),
     do:
       "flex min-w-0 flex-1 flex-col overflow-clip rounded-[18px] border border-line bg-page p-0 shadow-sm"
 
@@ -2109,6 +2176,11 @@ defmodule LedgerUI.Components.Shell do
     attr :style, :string
     attr :count, :any, doc: "A counter badge on the corner of the button."
     attr :count_tone, :string, doc: "`neg` (default) or `warn`."
+    attr :id, :string, doc: "The `id` of the link (to target it from the app or a test)."
+
+    attr :tip, :string,
+      doc:
+        "A tooltip (the name of the module) shown to the right of the button on hover or focus: the light mode of `tip/1`, so the rail must be inside a `tip_host/1` (the `LedgerUI.Tip` hook). Without it, no tooltip and the same HTML as before."
   end
 
   slot :logo do
@@ -2157,28 +2229,42 @@ defmodule LedgerUI.Components.Shell do
         </span>
       <% end %>
       <div :if={@centered} data-part="main-sidebar-spacer" class="min-w-0 flex-1"></div>
-      <.main_sidebar_link
-        :for={item <- @item}
-        label={item[:label]}
-        active={
-          item[:active] || (item[:name] != nil and to_string(item[:name]) == to_string(@current))
-        }
-        current={@current && to_string(@current)}
-        class={item[:class]}
-        count={item[:count]}
-        count_tone={item[:count_tone] || "neg"}
-        match={item[:match]}
-        {style_attr(item[:style])}
-        href={item[:href]}
-        navigate={item[:navigate]}
-        patch={item[:patch]}
-      >
-        <.icon :if={item[:icon]} name={item[:icon]} />{item[:inner_block] && render_slot(item)}
-      </.main_sidebar_link>
+      <.rail_tip :for={item <- @item} tip={item[:tip]}>
+        <.main_sidebar_link
+          id={item[:id]}
+          label={item[:label]}
+          active={
+            item[:active] || (item[:name] != nil and to_string(item[:name]) == to_string(@current))
+          }
+          current={@current && to_string(@current)}
+          class={item[:class]}
+          count={item[:count]}
+          count_tone={item[:count_tone] || "neg"}
+          match={item[:match]}
+          {style_attr(item[:style])}
+          href={item[:href]}
+          navigate={item[:navigate]}
+          patch={item[:patch]}
+        >
+          <.icon :if={item[:icon]} name={item[:icon]} />{item[:inner_block] && render_slot(item)}
+        </.main_sidebar_link>
+      </.rail_tip>
       <div :if={@bottom != [] or @centered} data-part="main-sidebar-spacer" class="min-w-0 flex-1">
       </div>
       {render_slot(@bottom)}
     </nav>
+    """
+  end
+
+  attr :tip, :string, default: nil
+  slot :inner_block, required: true
+
+  # The light tooltip of a rail item (to its right); without `tip` it renders the link as it is.
+  defp rail_tip(%{tip: nil} = assigns), do: ~H|{render_slot(@inner_block)}|
+
+  defp rail_tip(assigns) do
+    ~H"""
+    <.tip text={@tip} placement="right">{render_slot(@inner_block)}</.tip>
     """
   end
 
@@ -2376,20 +2462,43 @@ defmodule LedgerUI.Components.Shell do
 
   ## Sidebar panel
 
-  attr :title, :string, required: true
+  attr :title, :string,
+    default: nil,
+    doc: "The heading. Without it (and without `:header_action`) there is no header at all."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
+
+  slot :header_action,
+    doc:
+      "A control beside the title (a button that collapses the sub menu). With it the header is a row (`data-part=\"sidebar-panel-header\"`) with the title at the start and the action at the end; without it the title is rendered as before."
 
   @doc "The sidebar panel next to the main sidebar: its title and the scrolling body."
   def sidebar_panel(assigns) do
     ~H"""
     <div data-part="sidebar-panel" data-lu-subnav class={cx([subnav_classes(), @class])} {@rest}>
-      <h4 data-part="sidebar-panel-title" class={subnav_title_classes()}>{@title}</h4>
+      <.panel_title :if={bare?(@title, @header_action)} title={@title} />
+      <div
+        :if={@header_action != []}
+        data-part="sidebar-panel-header"
+        class="flex items-center justify-between gap-2"
+      >
+        <.panel_title :if={@title} title={@title} />
+        <div data-part="sidebar-panel-header-action" class="ml-auto flex flex-none items-center">
+          {render_slot(@header_action)}
+        </div>
+      </div>
       {render_slot(@inner_block)}
     </div>
     """
   end
+
+  # the plain title (no header row) only when there is a title and no action beside it
+  defp bare?(title, header_action), do: title != nil and header_action == []
+
+  defp panel_title(assigns),
+    do: ~H|<h4 data-part="sidebar-panel-title" class={subnav_title_classes()}>{@title}</h4>|
 
   attr :active_link, :boolean,
     default: false,

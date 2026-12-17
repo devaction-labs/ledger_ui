@@ -112,6 +112,7 @@ Slots:
 
 - Source: `lib/ledger_ui/components/pagination.ex`
 - Tests:
+  - `test/ledger_ui/components/midone_skin_test.exs`
   - `test/ledger_ui/components/pagination_test.exs`
 - Hook files: none
 - i18n files:

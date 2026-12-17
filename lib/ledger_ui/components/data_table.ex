@@ -113,6 +113,13 @@ defmodule LedgerUI.Components.DataTable do
   attr :rows, :any, required: true, doc: "The rows of the current page, a list or a stream."
   attr :variant, :string, default: "advanced", values: ~w(advanced grid)
   attr :body, :string, default: "wrap", values: ~w(wrap card)
+
+  attr :row_variant, :string,
+    default: nil,
+    values: [nil, "inset", "boxed"],
+    doc:
+      "The look of the rows (`variant` of `table/1`; `variant` here is advanced/grid). `inset`: the row lines and the hover fill stop 1rem short of the panel edges. `boxed`: every row is a card. `nil` is the table as always; it replaces `variant=\"grid\"`'s cell lines when given."
+
   attr :row_id, :any, default: nil
   attr :row_key, :any, default: nil
   attr :row_item, :any, default: &Function.identity/1
@@ -428,6 +435,7 @@ defmodule LedgerUI.Components.DataTable do
           loading={@loading}
           loading_rows={@loading_rows}
           variant={@variant}
+          row_variant={@row_variant}
           col={@col}
           action={@action}
           empty={@empty}
@@ -555,7 +563,7 @@ defmodule LedgerUI.Components.DataTable do
       row_click: a.row_click,
       row_class: a.row_class,
       row_attrs: a.row_attrs,
-      variant: if(a.variant == "grid", do: "grid"),
+      variant: a.row_variant || if(a.variant == "grid", do: "grid"),
       hoverable: a.hoverable,
       sort_by: a.sort_by,
       sort_dir: a.sort_dir,
@@ -598,7 +606,11 @@ defmodule LedgerUI.Components.DataTable do
   # names (every attr goes through as itself; `id` and `variant` come from the one of the same
   # name). `loading` and `loading_rows` never reach the table. No `__changed__` (the first render,
   # a static render) means everything changed (`nil`).
-  defp table_changed(%{} = changed), do: Map.drop(changed, [:loading, :loading_rows])
+  defp table_changed(%{} = changed) do
+    changed = Map.drop(changed, [:loading, :loading_rows])
+    if Map.has_key?(changed, :row_variant), do: Map.put(changed, :variant, true), else: changed
+  end
+
   defp table_changed(_), do: nil
 
   defp total_of(rows) when is_list(rows), do: length(rows)

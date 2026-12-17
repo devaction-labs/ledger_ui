@@ -152,6 +152,7 @@ The storage stat is plain composition (the figure and the bar are ordinary marku
 | `shape` | `:string` | `"rounded"` | `rounded`, `xl`, `plain` - `xl` raises the radius of a surface. `plain` (composed card with `size="canvas"`) is the non-Aurora canvas radius, 14px. |
 | `frame` | `:string` | `"none"` | `none`, `tray` - `tray` is the framed look of the app: a `bg-tray` frame with the header on it (small uppercase title, `actions` at the right, no rule under it) and the body as an inner panel. Only the default card (not `canvas`'s bare parts, not `body`, not a link or a plain surface variant). |
 | `padded` | `:boolean` | `true` |  |
+| `raised` | `:integer` | `nil` | `nil`, `1`, `2` - Cards stacked behind the card, as the Midone Box `raised`: `1` shows one layer under it, `2` two (`before:`/`after:` strips). Works on the default card, the composed card (`body`) and the surface variants; the default card drops its `overflow-hidden` so the layers show. `nil` (default) is the card as always. |
 | `loading` | `:boolean` | `false` | Swaps the body (the content, or the `canvas` parts) for skeleton lines while the data has not arrived (a first result, an `assign_async`). Header and footer stay. Not applied to link cards and plain surfaces. |
 | `loading_rows` | `:integer` | `3` | Skeleton lines shown by `loading`. |
 | `canvas` | `:boolean` | `false` | The bare tray: the content is `card_header/1`, `card_body/1`, `card_footer/1`. |
@@ -176,6 +177,7 @@ Slots:
 - `<:footer>`
 - `<:inner_block>`
 - `<:meta>` - Composed cards (`body`): muted secondary text in the title (13px, regular).
+- `<:panel>` - The tinted card (`bg-tray`, like `frame="tray"`) with the content on a white panel inside it, whose radius is the box radius minus `0.25rem` (Midone CARD + PANEL). It is the body: the default content is ignored when it is given. Only the default card (not `canvas`, `body` or a link/plain surface).
 - `<:title>` - attrs: `class` - The heading as markup (`title="text"` is the same as text).
 - `<:title_extra>` - Beside the title (a badge, a counter).
 
@@ -277,6 +279,7 @@ Slots:
 
 - Source: `lib/ledger_ui/components/card.ex`
 - Tests:
+  - `test/ledger_ui/components/card_midone_test.exs`
   - `test/ledger_ui/components/card_test.exs`
 - Hook files: none
 - i18n files: none, this module has no `LedgerUI.I18n` texts

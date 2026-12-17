@@ -56,6 +56,7 @@ Slots:
 
 - Source: `lib/ledger_ui/components/mini_card.ex`
 - Tests:
+  - `test/ledger_ui/components/card_midone_test.exs`
   - `test/ledger_ui/components/mini_card_test.exs`
 - Hook files: none
 - i18n files: none, this module has no `LedgerUI.I18n` texts

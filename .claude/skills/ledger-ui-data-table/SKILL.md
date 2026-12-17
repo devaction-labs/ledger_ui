@@ -97,6 +97,7 @@ focusable (they carry `phx-click` only).
 | `rows` (required) | `:any` |  | The rows of the current page, a list or a stream. |
 | `variant` | `:string` | `"advanced"` | `advanced`, `grid` |
 | `body` | `:string` | `"wrap"` | `wrap`, `card` |
+| `row_variant` | `:string` | `nil` | `nil`, `inset`, `boxed` - The look of the rows (`variant` of `table/1`; `variant` here is advanced/grid). `inset`: the row lines and the hover fill stop 1rem short of the panel edges. `boxed`: every row is a card. `nil` is the table as always; it replaces `variant="grid"`'s cell lines when given. |
 | `row_id` | `:any` | `nil` |  |
 | `row_key` | `:any` | `nil` |  |
 | `row_item` | `:any` | `&Function.identity/1` |  |
@@ -253,6 +254,7 @@ Slots:
 - Source: `lib/ledger_ui/components/data_table.ex`
 - Tests:
   - `test/ledger_ui/components/data_table_test.exs`
+  - `test/ledger_ui/components/table_midone_test.exs`
   - `test/ledger_ui/components/table_row_groups_test.exs`
 - Hook files: none
 - i18n files:

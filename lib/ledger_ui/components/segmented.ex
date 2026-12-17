@@ -16,6 +16,9 @@ defmodule LedgerUI.Components.Segmented do
   with `aria-pressed`, which is what the chosen look reads; with `role="tablist"` the buttons are
   `role="tab"` and carry `aria-selected` instead.
 
+  Under the Midone palette (`data-palette="midone"`) the track is a bordered line with `p-[3px]` (no
+  fill) and the chosen segment is the white panel with the item radius (`rounded-sm`, 7px).
+
   `icons` is the icons-only control (the chart type of a report): square buttons (as tall as the
   `size`), a centred icon and no text; give each option an `icon` and a `title`:
 
@@ -37,8 +40,8 @@ defmodule LedgerUI.Components.Segmented do
 
   alias LedgerUI.Components.Select.Options
 
-  @track "gap-0.5 bg-tray p-[3px]"
-  @track_sunken "gap-0.5 bg-sunken p-[3px]"
+  @track "gap-0.5 bg-tray p-[3px] midone:border midone:border-line midone:bg-transparent"
+  @track_sunken "gap-0.5 bg-sunken p-[3px] midone:border midone:border-line"
 
   @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-medium text-muted transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)] aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)] not-disabled:cursor-pointer"
 
@@ -78,7 +81,7 @@ defmodule LedgerUI.Components.Segmented do
             do: "size-7 justify-center p-0 text-[13.5px]",
             else: "h-7 px-3 text-[13.5px]"
           ),
-          !pill? && if(tight?, do: "rounded-[7px]", else: "rounded-[9px]")
+          !pill? && if(tight?, do: "rounded-[7px]", else: "rounded-[9px] midone:rounded-sm")
         ]
       ),
       pill? && "rounded-full",

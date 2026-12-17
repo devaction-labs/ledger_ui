@@ -138,12 +138,12 @@ defmodule LedgerUI.Components.Card do
   # {background/box look, colour of the <span>s inside}
   @surfaces %{
     "default" =>
-      {"bg-panel border border-line shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl",
+      {"bg-panel border border-line shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised midone:shadow-md midone:in-data-[surface=nest]:shadow-md in-data-[surface=nest]:rounded-2xl midone:rounded-lg midone:in-data-[surface=nest]:rounded-lg",
        "[&_span]:text-muted"},
     "flat" => {"bg-sunken", "[&_span]:text-muted"},
     "canvas" => {"bg-sunken", "[&_span]:text-muted"},
     "page" =>
-      {"bg-panel border border-line shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl",
+      {"bg-panel border border-line shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised midone:shadow-md midone:in-data-[surface=nest]:shadow-md in-data-[surface=nest]:rounded-2xl midone:rounded-lg midone:in-data-[surface=nest]:rounded-lg",
        "[&_span]:text-muted"},
     "bordered" => {"bg-panel border border-line-strong", "[&_span]:text-muted"},
     "outline" => {"bg-transparent border border-line-strong", "[&_span]:text-muted"},
@@ -196,6 +196,14 @@ defmodule LedgerUI.Components.Card do
         "Only the default card (not `canvas`'s bare parts, not `body`, not a link or a plain surface variant)."
 
   attr :padded, :boolean, default: true
+
+  attr :raised, :integer,
+    default: nil,
+    values: [nil, 1, 2],
+    doc:
+      "Cards stacked behind the card, as the Midone Box `raised`: `1` shows one layer under it, `2` two " <>
+        "(`before:`/`after:` strips). Works on the default card, the composed card (`body`) and the surface " <>
+        "variants; the default card drops its `overflow-hidden` so the layers show. `nil` (default) is the card as always."
 
   attr :loading, :boolean,
     default: false,
@@ -252,6 +260,12 @@ defmodule LedgerUI.Components.Card do
 
   slot :footer
 
+  slot :panel,
+    doc:
+      "The tinted card (`bg-tray`, like `frame=\"tray\"`) with the content on a white panel inside it, " <>
+        "whose radius is the box radius minus `0.25rem` (Midone CARD + PANEL). It is the body: the default " <>
+        "content is ignored when it is given. Only the default card (not `canvas`, `body` or a link/plain surface)."
+
   def card(%{body: body, navigate: nil, patch: nil, href: nil} = assigns) when is_binary(body) do
     changed0 = assigns.__changed__
     {from_rest, rest} = Map.pop(assigns.rest, :title)
@@ -282,7 +296,7 @@ defmodule LedgerUI.Components.Card do
         lead: [:actions],
         trail: [:actions],
         cv: [:variant],
-        cls: [:size, :body, :variant],
+        cls: [:size, :body, :variant, :raised],
         header?: [:text, :title, :actions],
         body?: [:canvas, :inner_block, :bleed]
       )
@@ -433,7 +447,9 @@ defmodule LedgerUI.Components.Card do
           :shape,
           :padded,
           :size,
-          :frame
+          :frame,
+          :panel,
+          :raised
         ],
         header?: [:text, :title, :actions],
         raw?: [:canvas, :header?]
@@ -465,9 +481,9 @@ defmodule LedgerUI.Components.Card do
       <header
         :if={@header?}
         data-part="card-header"
-        class={header_classes(@frame, @raw?)}
+        class={header_classes(frame_of(@frame, @panel), @raw?)}
       >
-        <h3 data-part="card-heading" class={heading_classes(heading_size(@frame))}>
+        <h3 data-part="card-heading" class={heading_classes(heading_size(frame_of(@frame, @panel)))}>
           <span :for={t <- @title} data-part="card-title" class={t[:class]}>{render_slot(t)}</span>{@text}{render_slot(
             @title_extra
           )}
@@ -477,7 +493,7 @@ defmodule LedgerUI.Components.Card do
         </div>
       </header>
       <div
-        :if={!@raw?}
+        :if={!@raw? and @panel == []}
         data-part="card-body"
         class={[
           body_classes(@frame),
@@ -489,6 +505,19 @@ defmodule LedgerUI.Components.Card do
           {render_slot(@inner_block)}
         </.card_content>
       </div>
+      <div
+        :if={@panel != []}
+        data-part="card-body"
+        class={[
+          panel_class(),
+          if(@body_padded, do: "p-4", else: "p-0"),
+          @body_class
+        ]}
+      >
+        <.card_content loading={@loading} rows={@loading_rows}>
+          {render_slot(@panel)}
+        </.card_content>
+      </div>
       <%= if @raw? do %>
         <.card_content loading={@loading} rows={@loading_rows}>
           {render_slot(@inner_block)}
@@ -497,7 +526,7 @@ defmodule LedgerUI.Components.Card do
       <footer
         :if={@footer != []}
         data-part="card-footer"
-        class={footer_classes(@frame)}
+        class={footer_classes(frame_of(@frame, @panel))}
       >
         {render_slot(@footer)}
       </footer>
@@ -542,16 +571,16 @@ defmodule LedgerUI.Components.Card do
     "sm" =>
       "[--card-p:14px] [--card-py:12px] [--card-r:12px] [--card-gap:4px] [--card-line:18px] [--card-btn:26px] [--card-fs:14px] [--card-dfs:12.5px] text-[13px]",
     "md" =>
-      "[--card-p:16px] [--card-py:14px] [--card-r:18px] in-data-[surface=nest]:[--card-r:16px] [--card-gap:6px] [--card-line:20px] [--card-btn:30px] [--card-fs:15px] [--card-dfs:13px] text-sm",
+      "[--card-p:16px] [--card-py:14px] [--card-r:18px] in-data-[surface=nest]:[--card-r:16px] midone:[--card-r:var(--radius-lg)] midone:in-data-[surface=nest]:[--card-r:var(--radius-lg)] [--card-gap:6px] [--card-line:20px] [--card-btn:30px] [--card-fs:15px] [--card-dfs:13px] text-sm",
     "canvas" =>
       "[--card-p:16px] [--card-py:12px] [--card-r:20px] [--card-gap:6px] [--card-line:20px] [--card-btn:30px] [--card-fs:14px] [--card-dfs:12.5px] text-sm",
     "lg" =>
-      "[--card-p:24px] [--card-py:20px] [--card-r:20px] in-data-[surface=nest]:[--card-r:16px] [--card-gap:8px] [--card-line:24px] [--card-btn:30px] [--card-fs:17px] [--card-dfs:14px] text-sm"
+      "[--card-p:24px] [--card-py:20px] [--card-r:20px] in-data-[surface=nest]:[--card-r:16px] midone:[--card-r:var(--radius-lg)] midone:in-data-[surface=nest]:[--card-r:var(--radius-lg)] [--card-gap:8px] [--card-line:24px] [--card-btn:30px] [--card-fs:17px] [--card-dfs:14px] text-sm"
   }
 
   @composed_variant_classes %{
     "default" =>
-      "border border-line bg-(--card-panel) shadow-xs in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised",
+      "border border-line bg-(--card-panel) shadow-xs in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised midone:shadow-md midone:in-data-[surface=nest]:shadow-md",
     "muted" => "border border-line bg-(--card-band)",
     "soft" =>
       "border border-[color-mix(in_oklab,var(--lu-ink)_6%,transparent)] bg-[color-mix(in_oklab,var(--card-band)_55%,transparent)]",
@@ -600,7 +629,8 @@ defmodule LedgerUI.Components.Card do
       String.replace(@composed_common, "[&>[data-part=card-header]]:min-h-0 ", ""),
       @composed_pad_canvas,
       @composed_bodies[a.body],
-      @composed_canvas
+      @composed_canvas,
+      raised_classes(a.raised)
     ]
   end
 
@@ -611,13 +641,14 @@ defmodule LedgerUI.Components.Card do
       @composed_variant_classes[variant],
       @composed_common,
       @composed_pad,
-      @composed_bodies[a.body]
+      @composed_bodies[a.body],
+      raised_classes(a.raised)
     ]
   end
 
   defp canvas_variant("default"),
     do:
-      "border border-line bg-(--card-panel) in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised"
+      "border border-line bg-(--card-panel) in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised midone:shadow-md midone:in-data-[surface=nest]:shadow-md"
 
   defp canvas_variant(variant), do: @composed_variant_classes[variant]
 
@@ -656,19 +687,40 @@ defmodule LedgerUI.Components.Card do
   defp heading_size("tray"), do: "tray"
   defp heading_size(_), do: "base"
 
-  defp tray_classes(%{frame: "tray"} = a) do
-    [
-      "flex min-w-0 flex-col overflow-hidden border border-line bg-tray p-1.5 in-data-[surface=nest]:rounded-2xl",
-      if(a.shape == "xl", do: "rounded-xl", else: "rounded-[18px]")
-    ]
-  end
+  defp frame_of(_frame, [_ | _]), do: "tray"
+  defp frame_of(frame, _panel), do: frame
+
+  # the white panel of `<:panel>`: the box radius minus 0.25rem
+  defp panel_class,
+    do:
+      "relative min-w-0 flex-1 overflow-hidden rounded-[calc(var(--radius-lg)-0.25rem)] border border-line bg-panel shadow-xs in-data-[surface=nest]:bg-raised"
+
+  # the layers behind a `raised` card (Midone `box-stack`): 12px in from each side, a 10px strip showing
+  @raised_1 "isolate before:pointer-events-none before:absolute before:inset-x-3 before:top-3 before:-bottom-[11px] before:-z-1 before:rounded-[inherit] before:border before:border-line before:bg-[linear-gradient(color-mix(in_oklab,var(--lu-ink)_4%,transparent),transparent)_bottom/100%_10px_no-repeat,color-mix(in_oklab,var(--lu-bg-panel)_50%,var(--lu-bg-page))] before:content-[''] before:[clip-path:inset(calc(100%-10px)_-24px_-24px_-24px)] dark:before:bg-[linear-gradient(color-mix(in_oklab,var(--lu-ink)_7%,transparent),transparent)_bottom/100%_10px_no-repeat,color-mix(in_oklab,var(--lu-bg-panel)_97%,var(--lu-ink))]"
+  @raised_2 @raised_1 <>
+              " after:pointer-events-none after:absolute after:inset-x-6 after:top-6 after:-bottom-[21px] after:-z-2 after:rounded-[inherit] after:border after:border-line after:bg-[linear-gradient(color-mix(in_oklab,var(--lu-ink)_4%,transparent),transparent)_bottom/100%_10px_no-repeat,color-mix(in_oklab,var(--lu-bg-panel)_50%,var(--lu-bg-page))] after:shadow-xs after:content-[''] after:[clip-path:inset(calc(100%-10px)_-24px_-24px_-24px)] dark:after:bg-[linear-gradient(color-mix(in_oklab,var(--lu-ink)_7%,transparent),transparent)_bottom/100%_10px_no-repeat,color-mix(in_oklab,var(--lu-bg-panel)_95%,var(--lu-ink))]"
+
+  @tray_frame "flex min-w-0 flex-col overflow-hidden border border-line bg-tray p-1.5 in-data-[surface=nest]:rounded-2xl midone:shadow-md"
+  @tray_plain "flex min-w-0 flex-col overflow-hidden border border-line bg-panel shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised midone:shadow-md midone:in-data-[surface=nest]:shadow-md in-data-[surface=nest]:rounded-2xl midone:rounded-lg midone:in-data-[surface=nest]:rounded-lg"
+
+  defp raised_classes(1), do: @raised_1
+  defp raised_classes(2), do: @raised_2
+  defp raised_classes(_), do: nil
 
   defp tray_classes(a) do
     [
-      "flex min-w-0 flex-col overflow-hidden border border-line bg-panel shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl",
-      if(a.shape == "xl", do: "rounded-xl", else: "rounded-[18px]")
+      if(frame_of(a.frame, a.panel) == "tray", do: @tray_frame, else: @tray_plain),
+      if(a.shape == "xl", do: "rounded-xl", else: "rounded-[18px]"),
+      raised_classes(a.raised)
     ]
+    |> drop_overflow(a.raised)
   end
+
+  # the layers of `raised` are drawn outside the card: it cannot clip
+  defp drop_overflow([base | rest], nil), do: [base | rest]
+
+  defp drop_overflow([base | rest], _raised),
+    do: [String.replace(base, "overflow-hidden ", "") | rest]
 
   defp surface_classes(a, link?) do
     variant = if a.variant in @surface_variants, do: a.variant, else: "default"
@@ -683,7 +735,8 @@ defmodule LedgerUI.Components.Card do
       a.gradient && @gradients[a.gradient],
       if(a.shape == "xl", do: "rounded-xl", else: "rounded-lg"),
       if(a.padded, do: @sizes[a.size], else: "p-0"),
-      if(a.size == "md", do: "min-h-[92px]", else: "min-h-0")
+      if(a.size == "md", do: "min-h-[92px]", else: "min-h-0"),
+      raised_classes(a.raised)
     ]
   end
 

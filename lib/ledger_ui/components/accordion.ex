@@ -32,15 +32,16 @@ defmodule LedgerUI.Components.Accordion do
     "basic" => "*:border-0",
     "divided" => "*:border-b *:border-line",
     "border-bottom" => "*:border-b *:border-line",
-    "bordered" => "gap-2 *:rounded-[12px] *:border *:border-line *:px-2.5",
-    "canvas" => "*:mb-1.5 *:rounded-[12px] *:border-0 *:bg-sunken *:px-3",
+    "bordered" =>
+      "gap-2 *:rounded-[12px] *:border *:border-line *:px-2.5 midone:gap-3 midone:*:rounded-lg midone:*:px-4",
+    "canvas" => "*:mb-1.5 *:rounded-[12px] *:border-0 *:bg-sunken *:px-3 midone:*:rounded-lg",
     "advanced" => "*:border-b *:border-line " <> @open_card,
     "primary" =>
       "*:border-b *:border-line *:data-[state=open]:[&>[data-part=accordion-header]]:text-(--c-ink)"
   }
-  @header "flex items-center gap-2.5 px-1 py-3 text-sm font-medium"
+  @header "flex items-center gap-2.5 px-1 py-3 text-sm font-medium midone:py-4 midone:hover:underline"
   @chevron "ml-auto inline-grid text-muted"
-  @body "px-1 pb-3 text-[13.5px] text-muted"
+  @body "px-1 pb-3 text-[13.5px] text-muted midone:pb-4"
 
   attr :id, :string, required: true
 

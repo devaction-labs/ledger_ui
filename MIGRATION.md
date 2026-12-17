@@ -124,6 +124,42 @@ Como adicionar sem conflito:
 * **Keyframe novo** ou token novo: vem do bundle/tokens da referência; peça regeneração do CSS (`tw_theme.py`), nunca edite à mão.
 * Cor semântica nova: entrada em `LedgerUI.Color` (compartilhado).
 
+## Fundos no tema escuro (G13 "Fundos no escuro")
+
+Só o bloco `[data-theme="dark"]` muda (`assets/css/ledger_ui.css`, gerado por `python3 scripts/tw/tw_theme.py` a partir de `scripts/tw/tokens.json`). Antes: `bg-shell` e `bg-page` ambos `#121113`.
+
+| token | antes | agora |
+|---|---|---|
+| `bg-shell` | `#121113` | `#0d0c0e` |
+| `bg-page` | `#121113` | `#171619` |
+| `bg-tray` | `#1a191c` | `#1c1b1f` |
+| `bg-panel` | `#1d1c1f` | `#201f23` |
+| `bg-sunken` | `#232226` | `#272629` |
+| `bg-hover` | `#28272b` | `#2c2b2f` |
+| `bg-selected` | `#2e2d32` | `#323135` |
+| `line` | `#2b2a2e` | `#302f34` |
+| `line-strong` | `#3a383e` | `#403e44` |
+| `on-inverse` | `#1d1c1f` | `#201f23` |
+| `tip` / `tip-glass` | `#2a282d` / `rgba(58,55,62,.88)` | `#2d2b31` / `rgba(62,59,67,.88)` |
+| base de `bg-app` | `#121113` | `#0d0c0e` |
+| `bg-nest` (kit) | `#141316` | `#19181b` (page + 2, abaixo do tray) |
+| `bg-raised` (kit) | `#212024` | `#242327` (panel + 4 por canal, abaixo do sunken) |
+| `line-raised` (kit) | `#2f2d33` | `#34323a` (line + 4, 3, 5 por canal, como antes) |
+
+Mantidos: `glass`, `glass-line`, `tab-1`, `tab-2`, `tab-hov` (o `folder_tabs` troca por `color-mix` em outra fase). A paleta `classic` (escuro) usa os mesmos degraus em L por `oklch(from var(--color-gray-*) L c h)`: shell .155, page .205, tray .228, panel .245, sunken .27, hover .29, selected .32, line .31, line-strong .36, on-inverse .245; kit: nest .215, raised .258, line-raised .324.
+
+Efeito esperado: telas sem shell (login, erro, landing) ficam `#171619` em vez de `#121113`, e a paridade visual acusa a diferença em todos os boards escuros.
+
+Contraste WCAG (escuro padrão; AA texto 4,5:1, não texto 3:1):
+
+| texto | page `#171619` | panel `#201f23` | antes (page / panel) |
+|---|---|---|---|
+| `muted` `#928c96` | 5,50 | 5,00 | 5,75 / 5,18 |
+| `subtle` `#746f79` | 3,68 | 3,35 | 3,85 / 3,47 |
+| `ink-2` `#cdc8d1` | 10,97 | 9,97 | 11,46 / 10,32 |
+
+`muted` passa AA e `subtle` passa 3:1 sobre page e panel. Sobre `bg-sunken`: muted 4,60 / subtle 3,08; sobre `bg-hover`: muted 4,29 (abaixo de 4,5) / subtle 2,87 (abaixo de 3). No `classic` escuro: muted 7,08 / 6,48 e subtle 4,91 / 4,49 (page / panel; o `subtle` do classic subiu de L .6334 para .67 porque o teste #117 exige 4,5:1 também sobre o sunken, que ficou mais claro). Abas inativas do `folder_tabs` (tokens não alterados): `tab-1` `#1a191c`, `tab-2` `#161517` e `tab-hov` `#232226` ficam a 1,07, 1,11 e 1,04 do panel (leitura pela borda, não pelo fundo); muted sobre elas 5,35 / 5,56 / 4,83, subtle 3,58 / 3,72 / 3,23, ink-2 >= 9,6.
+
 ## Interações a preservar nos lotes seguintes
 
 Drawer/modal abrir e fechar; toasts; upload abrindo o seletor de arquivos e arrastar-e-soltar; treeview expandir/recolher com

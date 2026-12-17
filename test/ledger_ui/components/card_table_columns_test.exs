@@ -39,20 +39,33 @@ defmodule LedgerUI.Components.CardTableColumnsTest do
       |> Enum.map(&(&1 |> LazyHTML.attribute("class") |> List.first()))
 
   describe "columns_state (#189)" do
-    test "without it the markup is the one of the columns as they are" do
+    test "without it and without ids the markup is the one of the columns as they are" do
       assigns = %{rows: rows()}
 
-      plain = rendered_to_string(~H|<.card_table id="t" rows={@rows}>
+      a = rendered_to_string(~H|<.card_table id="t" rows={@rows}>
   <:col :let={r} label="A">{r.a}</:col>
   <:col :let={r} label="B" priority={1}>{r.b}</:col>
 </.card_table>|)
 
-      with_ids = rendered_to_string(~H|<.card_table id="t" rows={@rows}>
-  <:col :let={r} id="a" label="A">{r.a}</:col>
-  <:col :let={r} id="b" label="B" priority={1}>{r.b}</:col>
+      b = rendered_to_string(~H|<.card_table id="t" rows={@rows} columns_state={nil}>
+  <:col :let={r} label="A">{r.a}</:col>
+  <:col :let={r} label="B" priority={1}>{r.b}</:col>
 </.card_table>|)
 
-      assert plain == with_ids
+      assert a == b
+      assert head_classes(a) |> Enum.at(1) =~ "@max-[1180px]:hidden"
+    end
+
+    test "ids without columns_state: the default state, priority from the position" do
+      html = render_table(nil)
+      classes = head_classes(html)
+      assert heads(html) == ["A", "B", "C", "D", "E"]
+      refute Enum.at(classes, 0) =~ "@max-"
+      refute Enum.at(classes, 1) =~ "@max-"
+      assert Enum.at(classes, 2) =~ "@max-[720px]:hidden"
+      assert Enum.at(classes, 3) =~ "@max-[960px]:hidden"
+      assert Enum.at(classes, 4) =~ "@max-[1180px]:hidden"
+      assert classes == head_classes(render_table(%{order: [], hidden: []}))
     end
 
     test "order reorders the columns by id; the fixed one keeps its place" do

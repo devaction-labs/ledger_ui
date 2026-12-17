@@ -96,8 +96,10 @@ visibility of the columns from the app (see `card_table_columns/1`, the menu tha
 the ones that are), left out when in `hidden`, and its cut priority comes from its place: the
 LAST visible column leaves first (priority 1), then the one before it (2)... up to the number of
 `breakpoints` (the `priority` of the column is ignored). A column with `fixed` (or no `id`) keeps
-its place, is never hidden and never leaves. Without `columns_state` the columns are used as
-they are. The `:foot` and `:action` cells are not reordered.
+its place, is never hidden and never leaves. Without `columns_state` but with an `id` on some `<:col>`, the default state applies (the order of
+the template, nothing hidden) and the priority comes from the position all the same, so the table
+cuts what `card_table_columns/1` says does not fit; an explicit `priority` on a column with `id`
+is ignored. With no `id` on any column the columns are used as they are. The `:foot` and `:action` cells are not reordered.
 
 The menu that edits that state is `card_table_columns/1` (a "Colunas" button and a popover); the
 app keeps the choice, the kit only sends the event:

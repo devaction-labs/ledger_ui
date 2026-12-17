@@ -72,8 +72,10 @@ defmodule LedgerUI.Components.CardTable do
   the ones that are), left out when in `hidden`, and its cut priority comes from its place: the
   LAST visible column leaves first (priority 1), then the one before it (2)... up to the number of
   `breakpoints` (the `priority` of the column is ignored). A column with `fixed` (or no `id`) keeps
-  its place, is never hidden and never leaves. Without `columns_state` the columns are used as
-  they are. The `:foot` and `:action` cells are not reordered.
+  its place, is never hidden and never leaves. Without `columns_state` but with an `id` on some `<:col>`, the default state applies (the order of
+  the template, nothing hidden) and the priority comes from the position all the same, so the table
+  cuts what `card_table_columns/1` says does not fit; an explicit `priority` on a column with `id`
+  is ignored. With no `id` on any column the columns are used as they are. The `:foot` and `:action` cells are not reordered.
 
   The menu that edits that state is `card_table_columns/1` (a "Colunas" button and a popover); the
   app keeps the choice, the kit only sends the event:
@@ -679,8 +681,13 @@ defmodule LedgerUI.Components.CardTable do
 
   @doc false
   # The `:col` entries after `columns_state`: reordered, without the hidden ones and with the cut
-  # priority of the place (the last visible leaves first). `nil`: the columns as they are.
-  def columns_for(cols, nil, _breakpoints), do: cols
+  # priority of the place (the last visible leaves first). `nil`: the default state (the order of
+  # the template, nothing hidden) when some column has an `id`, else the columns as they are.
+  def columns_for(cols, nil, breakpoints) do
+    if Enum.any?(cols, &(&1[:id] != nil)),
+      do: columns_for(cols, %{order: [], hidden: []}, breakpoints),
+      else: cols
+  end
 
   def columns_for(cols, state, breakpoints) do
     order = state_ids(state, :order)

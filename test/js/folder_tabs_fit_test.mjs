@@ -104,3 +104,25 @@ test("destroyed disconnects the observer and cancels the frame", {skip}, () => {
   t.h.destroyed()
   assert.equal(off, 1)
 })
+
+// #187: the list is as wide as its tabs minus the negative margin of the last one, plus the right padding
+// (= the overlap) the component gives it. The occupied width of the k visible tabs must fit in it.
+test("the occupied width of the visible tabs never exceeds the width of the bar", {skip}, () => {
+  for (const width of [300, 400, 650, 825, 905, 961, 1130, 1545]) {
+    for (const count of [5, 6]) {
+      const t = mount({width, count})
+      const w = parseInt(t.w())
+      const k = t.shownTabs().length
+      const room = width - (t.more.hidden ? 0 : 110)
+      assert.ok(k * w - (k - 1) * 38 <= room || k === 1, `${count} tabs at ${width}px: ${k} tabs of ${w}px overflow ${room}px`)
+    }
+  }
+})
+
+test("exactly fitting tabs: n*w - (n-1)*overlap equals the room, nothing goes to the menu", {skip}, () => {
+  // 6 tabs of 169px in 825px: 6*169 - 5*38 = 824
+  const t = mount({width: 825, count: 6})
+  assert.equal(t.w(), "169px")
+  assert.equal(t.shownTabs().length, 6)
+  assert.equal(t.more.hidden, true)
+})

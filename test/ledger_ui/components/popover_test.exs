@@ -60,4 +60,19 @@ defmodule LedgerUI.Components.PopoverTest do
     assert html =~ ~s(data-lu-arrow="false")
     refute html =~ " hidden"
   end
+
+  test "the floating box goes in the top layer and cancels the UA style of [popover] (#192)" do
+    html =
+      html(fn assigns ->
+        ~H"""
+        <.popover id="p2">
+          <:trigger><button>Open</button></:trigger>
+          Body
+        </.popover>
+        """
+      end)
+
+    assert html =~ ~r/data-part="popover-float"[^>]*popover="manual"/s
+    assert html =~ "inset-auto m-0 p-0 border-0 overflow-visible bg-transparent"
+  end
 end

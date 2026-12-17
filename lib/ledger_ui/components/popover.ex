@@ -131,6 +131,7 @@ defmodule LedgerUI.Components.Popover do
       <span
         id={@fl_id}
         data-part="popover-float"
+        popover="manual"
         data-lu-fl=""
         data-lu-placement={@placement}
         class={@fl_class}

@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+- **`navbar_lang/1` com a medida do canvas (G11PageTrail):** o grupo PT/EN passa a `rounded-sm` (8px) sobre `bg-tray`, padding 2px e vão de 1px; cada item tem 26px de altura e `min-w` de 30px, `px-1.5`, raio 6, mono 11.5px semibold (antes 24px, 12.5px médio, fundo `sunken`, raio 12). Dentro do `navbar_cluster`: margem lateral de 2px, itens de 22px / 26px no `size="sm"` e redondos no `shape="pill"`. O HTML muda só nas classes.
+
+- **Tons das abas-pasta relativos ao painel (`--lu-tab-1`, `--lu-tab-2`, `--lu-tab-hov`):** deixam de ser hex fixos e viram `color-mix(in oklab, …)` como no board "Refino das abas-pasta v2": `tab-1` = painel + `ink` 4% (escuro 4,5%), `tab-hov` = painel + `ink` 1,5% (escuro 8%), `tab-2` = `ink` 5% sobre transparente (escuro 4%). O `folder_tabs` já desenhava esses tons; o token agora diz o mesmo. As paletas `classic` e `crepusculo` não mudam. Contraste AA (`muted`, `subtle`, `focus-ring`, `neg-count`), série 5, `ring_month`, tooltip/toast no escuro, contador das abas, botão outline e o preenchimento 1px do `folder_tabs` já estavam no código.
+
+- **CONVENTIONS.md: a tabela "Estado de UI no cliente, dados no servidor" marca a aba-pasta por rota como pronta** (`folder_tabs` `persist` + `LedgerUI.Persist`). Auditoria do board "Comportamento do shell": os itens 1 a 8 já estavam no kit, sem mudança de código.
+
 - **Tema escuro: nova escada de fundos (prancha G13 "Fundos no escuro")**. Só o escuro muda; o claro, o Aurora claro e a paleta Crepúsculo não mudam de desenho. `bg-shell` `#0d0c0e` (era `#121113`), `bg-page` `#171619` (era `#121113`, antes iguais), `bg-tray` `#1c1b1f`, `bg-panel` `#201f23`, `bg-sunken` `#272629`, `bg-hover` `#2c2b2f`, `bg-selected` `#323135`, `line` `#302f34`, `line-strong` `#403e44`, `on-inverse` `#201f23`, `tip` `#2d2b31`, `tip-glass` `rgba(62,59,67,.88)`; a base do gradiente `bg-app` passa a `#0d0c0e`. Os tokens do kit sem par no canvas acompanham a escada: `bg-nest` `#19181b`, `bg-raised` `#242327` (um degrau acima do panel) e `line-raised` `#34323a`. A paleta `classic` (escuro) segue os mesmos degraus em L (shell .155, page .205, tray .228, panel .245, sunken .27, hover .29, line .31, line-strong .36). Telas sem shell (login, erro) ficam `#171619` em vez de `#121113`. Detalhes e contrastes no `MIGRATION.md`.
 
 ## 0.32.0 — 2026-12-17

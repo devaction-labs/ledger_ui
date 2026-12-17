@@ -19,6 +19,18 @@ defmodule LedgerUI.ThemeCssTest do
     end
   end
 
+  test "tab tokens of the default theme are relative to the panel (color-mix), not fixed hex" do
+    light = decls(Map.fetch!(rules(), :light))
+    dark = decls(Map.fetch!(rules(), :dark))
+
+    assert light["tab-1"] == "color-mix(in oklab,var(--lu-bg-panel),var(--lu-ink) 4%)"
+    assert dark["tab-1"] == "color-mix(in oklab,var(--lu-bg-panel),var(--lu-ink) 4.5%)"
+    assert light["tab-2"] == "color-mix(in oklab,var(--lu-ink) 5%,transparent)"
+    assert dark["tab-2"] == "color-mix(in oklab,var(--lu-ink) 4%,transparent)"
+    assert light["tab-hov"] == "color-mix(in oklab,var(--lu-bg-panel),var(--lu-ink) 1.5%)"
+    assert dark["tab-hov"] == "color-mix(in oklab,var(--lu-bg-panel),var(--lu-ink) 8%)"
+  end
+
   test "forced-colors: the focus outline, the switch, the segmented item and the checkbox have a state" do
     [_, block] = Regex.run(~r/@media \(forced-colors: active\) \{(.*?)\n\}\n/s, @css)
 

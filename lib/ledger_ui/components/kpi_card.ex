@@ -390,6 +390,19 @@ defmodule LedgerUI.Components.KpiCard do
     canvas? = assigns.size == "canvas" and not tray?
     clickable? = assigns.on_click != nil
 
+    # `:foot` is the whole footer: it takes the place of the footer slot and silences the rest.
+    assigns =
+      if canvas? and assigns.foot != [],
+        do:
+          assign(assigns,
+            delta: nil,
+            compare: nil,
+            legend: [],
+            open_label: nil,
+            footer: assigns.foot
+          ),
+        else: assigns
+
     assigns =
       assigns
       |> assign(:canvas?, canvas?)
@@ -407,7 +420,13 @@ defmodule LedgerUI.Components.KpiCard do
       |> assign(:badge?, badge?)
       |> assign(:inline?, inline?)
       |> assign(:body, body_class(tray?, canvas?))
-      |> assign(:footer_class, footer_class(assigns.footer_layout, tray?, ui, canvas?))
+      |> assign(
+        :footer_class,
+        cx([
+          footer_class(assigns.footer_layout, tray?, ui, canvas?),
+          clickable? && "relative z-10"
+        ])
+      )
       |> assign(:stack?, assigns.footer_layout == "stack")
       |> assign(:tone_class, @value_tones[assigns.value_tone])
       |> assign(:dot?, assigns.spark_variant != "corner")
@@ -451,10 +470,10 @@ defmodule LedgerUI.Components.KpiCard do
       |> assign(:subtitle_class, @subtitle_tone[ui])
       |> assign(:legend_items, legend_items(assigns.legend))
       |> assign(:affix, cx([if(canvas?, do: @affix_canvas, else: @affix), @affix_tone[ui]]))
-      |> assign(:foot?, canvas? and assigns.foot != [])
+      |> assign(:click_layer, if(clickable?, do: click_layer(assigns)))
       |> assign(
         :footer?,
-        (canvas? and assigns.foot != []) or assigns.delta != nil or assigns.compare != nil or
+        assigns.delta != nil or assigns.compare != nil or
           assigns.open_label != nil or assigns.footer != [] or assigns.legend != []
       )
       |> assign(:spark_id, (assigns.id && assigns.id <> "-spark") || spark_id(assigns))
@@ -471,13 +490,13 @@ defmodule LedgerUI.Components.KpiCard do
       settle(assigns, changed0,
         canvas?: [:size, :frame, :tone],
         clickable?: [:on_click],
-        foot?: [:size, :frame, :tone, :foot],
+        click_layer: [:on_click, :pressed, :label],
         classes: [:class, :tone, :frame, :on_click, :pressed],
         dtone: [:delta_tone, :trend],
         badge?: [:variant],
         inline?: [:icon, :layout],
         body: [:frame, :tone, :size],
-        footer_class: [:footer_layout, :tone, :frame, :size],
+        footer_class: [:footer_layout, :tone, :frame, :size, :on_click],
         stack?: [:footer_layout],
         tone_class: [:value_tone],
         dot?: [:spark_variant],
@@ -663,57 +682,54 @@ defmodule LedgerUI.Components.KpiCard do
           >{render_slot(@viz)}</span>
         </div>
       </div>
-      <button
-        :if={@clickable?}
-        type="button"
-        data-part="kpi-click"
-        aria-label={@label}
-        aria-pressed={@pressed != nil && to_string(@pressed)}
-        phx-click={@on_click}
-        class="absolute inset-0 size-full cursor-pointer rounded-[inherit] border-0 bg-transparent p-0 outline-none"
-      ></button>
-      <div
-        :if={@footer?}
-        data-part="kpi-footer"
-        class={cx([@footer_class, @clickable? && "relative"])}
-      >
-        <%= if @foot? do %>
-          {render_slot(@foot)}
+      <div :if={@footer?} data-part="kpi-footer" class={@footer_class}>
+        <%= if @badge? do %>
+          <Badge.badge :if={@delta} canvas color={@badge_color}>{@delta}</Badge.badge>
         <% else %>
-          <%= if @badge? do %>
-            <Badge.badge :if={@delta} canvas color={@badge_color}>{@delta}</Badge.badge>
-          <% else %>
-            <span :if={@delta} data-part="kpi-delta" class={@delta_class}>{@delta}</span>
-          <% end %>
-          <span :if={@compare} data-part="kpi-compare">{@compare}</span><span
-            :if={@legend != []}
-            data-part="kpi-legend"
-            class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs"
-          >
-            <span
-              :for={l <- @legend_items}
-              :key={l.key}
-              data-part="kpi-legend-item"
-              class="inline-flex items-center gap-1.5"
-            >
-              <i data-part="kpi-legend-mark" data-tone={l.tone} class={l.mark}></i>{l.label}
-            </span>
-          </span>
-          {render_slot(@footer)}
-          <span :if={@open_label && !@stack?} class="min-w-0 flex-1"></span>
-          <button
-            :if={@open_label}
-            data-part="kpi-open"
-            aria-label={@open_label}
-            class={if @stack?, do: [@go, "self-end"], else: @go}
-            type="button"
-            phx-click={@on_open}
-          >
-            <.icon name="arrow-right" size="sm" />
-          </button>
+          <span :if={@delta} data-part="kpi-delta" class={@delta_class}>{@delta}</span>
         <% end %>
-      </div>
+        <span :if={@compare} data-part="kpi-compare">{@compare}</span><span
+          :if={@legend != []}
+          data-part="kpi-legend"
+          class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs"
+        >
+          <span
+            :for={l <- @legend_items}
+            :key={l.key}
+            data-part="kpi-legend-item"
+            class="inline-flex items-center gap-1.5"
+          >
+            <i data-part="kpi-legend-mark" data-tone={l.tone} class={l.mark}></i>{l.label}
+          </span>
+        </span>
+        {render_slot(@footer)}
+        <span :if={@open_label && !@stack?} class="min-w-0 flex-1"></span>
+        <button
+          :if={@open_label}
+          data-part="kpi-open"
+          aria-label={@open_label}
+          class={if @stack?, do: [@go, "self-end"], else: @go}
+          type="button"
+          phx-click={@on_open}
+        >
+          <.icon name="arrow-right" size="sm" />
+        </button>
+      </div>{@click_layer}
     </section>
+    """
+  end
+
+  # The native button laid over the card (a rendered value, so the default markup gets no new node).
+  defp click_layer(assigns) do
+    ~H"""
+    <button
+      type="button"
+      data-part="kpi-click"
+      aria-label={@label}
+      aria-pressed={@pressed != nil && to_string(@pressed)}
+      phx-click={@on_click}
+      class="absolute inset-0 size-full cursor-pointer rounded-[inherit] border-0 bg-transparent p-0 outline-none"
+    ></button>
     """
   end
 

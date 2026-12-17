@@ -211,8 +211,8 @@ defmodule LedgerUI.Components.BulkBarTest do
 
     test "field buttons are styled ghost" do
       html = inline_html()
-      assert html =~ "[&amp;_button:not([role=menuitem])]:bg-transparent"
-      assert html =~ "[&amp;_button:not([role=menuitem])]:border-transparent"
+      assert html =~ "[&amp;_button:not([role=menuitem]):not([role=option])]:bg-transparent"
+      assert html =~ "[&amp;_button:not([role=menuitem]):not([role=option])]:border-transparent"
     end
   end
 
@@ -325,11 +325,40 @@ defmodule LedgerUI.Components.BulkBarTest do
           """)
 
         [_, field] = Regex.run(~r/<div data-part="bulk-bar-field" class="([^"]*)"/, html)
-        assert field =~ "[&amp;_button:not([role=menuitem])]:#{color}"
-        assert field =~ "[&amp;_button:not([role=menuitem])]:bg-transparent"
-        assert field =~ "[&amp;_button:not([role=menuitem])]:border-transparent"
-        assert field =~ "[&amp;_button:not([role=menuitem])]:shadow-none"
-        assert field =~ "[&amp;_button:not([role=menuitem]):hover]:bg-[rgba(127,127,127,.22)]"
+        assert field =~ "[&amp;_button:not([role=menuitem]):not([role=option])]:#{color}"
+        assert field =~ "[&amp;_button:not([role=menuitem]):not([role=option])]:bg-transparent"
+
+        assert field =~
+                 "[&amp;_button:not([role=menuitem]):not([role=option])]:border-transparent"
+
+        assert field =~ "[&amp;_button:not([role=menuitem]):not([role=option])]:shadow-none"
+
+        assert field =~
+                 "[&amp;_button:not([role=menuitem]):not([role=option]):hover]:bg-[rgba(127,127,127,.22)]"
+      end
+    end
+  end
+
+  test "field styles target the trigger, never the listbox options of a select (#220)" do
+    assigns = %{}
+
+    for variant <- ["inverse", "soft", "solid", "inline"] do
+      assigns = Map.put(assigns, :variant, variant)
+
+      html =
+        rendered_to_string(~H"""
+        <.bulk_bar id="b" variant={@variant} count={2}>
+          <:field>
+            <LedgerUI.Components.Select.select id="s" name="s" options={[{"A", "a"}, {"B", "b"}]} />
+          </:field>
+        </.bulk_bar>
+        """)
+
+      assert html =~ ~s(role="option")
+      [_, field] = Regex.run(~r/<div data-part="bulk-bar-field" class="([^"]*)"/, html)
+
+      for token <- String.split(field), String.contains?(token, "_button") do
+        assert token =~ ":not([role=option])"
       end
     end
   end

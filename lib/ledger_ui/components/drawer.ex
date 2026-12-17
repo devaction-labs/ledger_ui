@@ -34,6 +34,21 @@ defmodule LedgerUI.Components.Drawer do
 
   `inline` renders it in the page flow (a static preview, always open, without the hook).
 
+  ## Canvas header and footer (opt-in)
+
+  Defaults are unchanged. For the canvas' flush drawer: `header_rule` draws a `border-b border-line`
+  under the header (`pb-3.5`); `footer_align="between"` puts the first child of the footer on the left
+  and the others on the right; `footer_tone="body"` drops the `bg-tray` band; `avatar="AS"` shows the
+  initials in a 40px square (10px corners) before the title, as an alternative to `icon`. Not for `layout="page"`.
+
+      <.drawer id="d" variant="flush" placement="right" title="Order" avatar="AS" header_rule footer_align="between" footer_tone="body">
+        ...
+        <:footer>
+          <.button variant="ghost">Cancel</.button>
+          <.button variant="primary">Save</.button>
+        </:footer>
+      </.drawer>
+
   ## Width
 
   `size` picks a fixed width (`sm` 400 px, `md`, `lg`, `wide` 800 px, `xl` 1080 px). Two ways to take another:
@@ -57,6 +72,7 @@ defmodule LedgerUI.Components.Drawer do
   to `layout="page"`. `sheet/1` takes the same; note that its `placement` is `bottom` by default.
   """
   use LedgerUI.Component
+  alias LedgerUI.Components.Avatar
   alias LedgerUI.Components.Modal.Support
 
   @width_class %{
@@ -89,7 +105,11 @@ defmodule LedgerUI.Components.Drawer do
   @title "m-0 text-[18px]/[26px] font-semibold tracking-[-.01em]"
   @desc "mt-1 mb-0 text-[14px] text-muted"
   @body "flex flex-1 flex-col gap-3.5 overflow-auto px-5 py-3.5"
+  @header_rule "flex items-start gap-3 border-b border-line px-5 pt-5 pb-3.5"
   @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5"
+  @footer_body "flex justify-end gap-2 border-t border-line px-5 py-3.5"
+  @footer_between "[&>:first-child]:mr-auto"
+  @avatar_class "rounded-[10px]! flex-none"
   @x "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
   @x_lg "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
   @tile [box_size: "40", box_radius: "md", box_icon: "18"]
@@ -199,6 +219,28 @@ defmodule LedgerUI.Components.Drawer do
     default: "circle",
     values: ~w(circle tile),
     doc: "`tile`: a 40px box with 12px corners and an 18px icon (default: a 36px circle)."
+
+  attr :header_rule, :boolean,
+    default: false,
+    doc:
+      "Opt-in: a `border-b border-line` rule under the header with `pb-3.5` (the canvas' flush drawer). Default: no rule."
+
+  attr :avatar, :string,
+    default: nil,
+    doc:
+      "Initials in a 40px square with 10px corners before the title, as an alternative to `icon` (`icon` wins when both are given)."
+
+  attr :footer_align, :string,
+    default: "end",
+    values: ~w(end between),
+    doc:
+      "`between`: the first child of the footer goes to the left, the others to the right (\"Cancel\" left, \"Save\" right). Default `end`."
+
+  attr :footer_tone, :string,
+    default: "tray",
+    values: ~w(tray body),
+    doc:
+      "`body`: the footer without the `bg-tray` band, on the background of the body. Default `tray`."
 
   attr :class, :any, default: nil, doc: "Merged into the sliding frame."
   attr :panel_class, :any, default: nil
@@ -636,6 +678,8 @@ defmodule LedgerUI.Components.Drawer do
           icon={@icon}
           icon_tone={@icon_tone_s}
           icon_style={@icon_style}
+          header_rule={@header_rule}
+          avatar={@avatar}
           class={@header_slot && @header_slot[:class]}
           style={@header_slot && @header_slot[:style]}
         >
@@ -657,7 +701,9 @@ defmodule LedgerUI.Components.Drawer do
         <%= if !@sheet? do %>
           {render_slot(@inner_block)}
         <% end %>
-        <.sheet_footer :for={f <- @footer} class={f[:class]}>{render_slot(f)}</.sheet_footer>
+        <.sheet_footer :for={f <- @footer} class={f[:class]} align={@footer_align} tone={@footer_tone}>
+          {render_slot(f)}
+        </.sheet_footer>
       </div>
     </div>
     """
@@ -741,6 +787,28 @@ defmodule LedgerUI.Components.Drawer do
     values: ~w(circle tile),
     doc: "`tile`: a 40px box with 12px corners and an 18px icon (default: a 36px circle)."
 
+  attr :header_rule, :boolean,
+    default: false,
+    doc:
+      "Opt-in: a `border-b border-line` rule under the header with `pb-3.5` (the canvas' flush drawer). Default: no rule."
+
+  attr :avatar, :string,
+    default: nil,
+    doc:
+      "Initials in a 40px square with 10px corners before the title, as an alternative to `icon` (`icon` wins when both are given)."
+
+  attr :footer_align, :string,
+    default: "end",
+    values: ~w(end between),
+    doc:
+      "`between`: the first child of the footer goes to the left, the others to the right (\"Cancel\" left, \"Save\" right). Default `end`."
+
+  attr :footer_tone, :string,
+    default: "tray",
+    values: ~w(tray body),
+    doc:
+      "`body`: the footer without the `bg-tray` band, on the background of the body. Default `tray`."
+
   attr :class, :any, default: nil, doc: "Merged into the sliding frame."
   attr :panel_class, :any, default: nil
   attr :body_class, :any, default: nil
@@ -802,6 +870,15 @@ defmodule LedgerUI.Components.Drawer do
   attr :icon_tone, :string, default: "neutral"
   attr :icon_style, :string, default: "circle", values: ~w(circle tile)
   attr :title_tag, :string, default: "h3", values: ~w(h1 h2 h3 h4 h5 h6 div p)
+
+  attr :header_rule, :boolean,
+    default: false,
+    doc: "A `border-b border-line` rule under the header."
+
+  attr :avatar, :string,
+    default: nil,
+    doc: "Initials in a 40px square (10px corners); `icon` wins."
+
   attr :class, :any, default: nil
   attr :style, :string, default: nil
   attr :rest, :global
@@ -830,24 +907,26 @@ defmodule LedgerUI.Components.Drawer do
     assigns =
       assigns
       |> assign(:close_js, close)
-      |> assign(:header_class, @header)
+      |> assign(:header_class, if(assigns.header_rule, do: @header_rule, else: @header))
       |> assign(:title_class, @title)
       |> assign(:desc_class, @desc)
       |> assign(:x_class, if(assigns.close_size == "lg", do: @x_lg, else: @x))
       |> assign(:x_icon, if(assigns.close_size == "lg", do: "base", else: "md"))
       |> assign(:icon_attrs, if(assigns.icon_style == "tile", do: @tile, else: []))
+      |> assign(:avatar_class, @avatar_class)
       |> assign(:h3?, assigns.title_tag == "h3")
 
     assigns =
       settle(assigns, changed0,
         h3?: [:title_tag],
         close_js: [:drawer],
-        header_class: [],
+        header_class: [:header_rule],
         title_class: [],
         desc_class: [],
         x_class: [:close_size],
         x_icon: [:close_size],
-        icon_attrs: [:icon_style]
+        icon_attrs: [:icon_style],
+        avatar_class: []
       )
 
     ~H"""
@@ -860,6 +939,13 @@ defmodule LedgerUI.Components.Drawer do
     >
       {render_slot(@back)}
       <.icon :if={@icon} name={@icon} boxed tone={@icon_tone} {@icon_attrs} />
+      <Avatar.avatar
+        :if={@avatar && !@icon}
+        initials={@avatar}
+        shape="square"
+        size="40"
+        class={@avatar_class}
+      />
       <%= if @content == [] do %>
         <div data-part="drawer-heading">
           <h3 :if={@h3?} id={@id} data-part="drawer-title" class={@title_class}>{@title}</h3>
@@ -908,14 +994,28 @@ defmodule LedgerUI.Components.Drawer do
     """
   end
 
+  attr :align, :string,
+    default: "end",
+    values: ~w(end between),
+    doc: "`between`: the first child to the left, the others to the right."
+
+  attr :tone, :string,
+    default: "tray",
+    values: ~w(tray body),
+    doc: "`body`: no `bg-tray` band (the background of the body)."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
 
-  @doc "The footer of a sheet: the buttons, aligned to the end on a tinted bar."
+  @doc "The footer of a sheet: the buttons, aligned to the end on a tinted bar (`tone=\"body\"` drops the tint, `align=\"between\"` puts the first button on the left)."
   def sheet_footer(assigns) do
     changed0 = assigns.__changed__
-    assigns = settle(assign(assigns, :footer_class, @footer), changed0, footer_class: [])
+
+    assigns =
+      settle(assign(assigns, :footer_class, footer_class(assigns.tone, assigns.align)), changed0,
+        footer_class: [:tone, :align]
+      )
 
     ~H"""
     <div data-part="drawer-footer" class={cx([@footer_class, @class])} {@rest}>
@@ -923,4 +1023,11 @@ defmodule LedgerUI.Components.Drawer do
     </div>
     """
   end
+
+  defp footer_class(tone, align),
+    do:
+      cx([
+        if(tone == "body", do: @footer_body, else: @footer),
+        align == "between" && @footer_between
+      ])
 end

@@ -108,4 +108,21 @@ defmodule LedgerUI.Components.IconTest do
   test "icon dictionary is complete" do
     assert length(names()) == 142
   end
+
+  test "boxed canvas tile: 32px, 10px corners, 18px icon; default radius unchanged" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(
+        ~H|<.icon name="user" boxed box_size="32" box_radius="10" box_icon="18" />|
+      )
+
+    assert html =~ "rounded-[10px]"
+    assert html =~ "[&amp;&gt;svg]:size-[18px]"
+    assert html =~ "width:32px;height:32px"
+
+    default = rendered_to_string(~H|<.icon name="user" boxed />|)
+    assert default =~ "rounded-full"
+    refute default =~ "rounded-[10px]"
+  end
 end

@@ -472,3 +472,73 @@ test("the steps bar drawn by the hook is a progressbar named by the title (#122)
   assert.equal(bar.getAttribute("aria-valuenow"), "2")
   assert.equal(bar.getAttribute("aria-valuemax"), "4")
 })
+
+// Anchored placement: the layout is faked (jsdom has no boxes): the anchor reports a rect, the window a size.
+function anchored(data, rect = {left: 272, right: 1272, top: 0, bottom: 800, width: 1000}) {
+  const m = mount(data)
+  const main = document.createElement("main")
+  main.dataset.part = "shell-main"
+  main.getBoundingClientRect = () => ({...rect, height: rect.bottom - rect.top})
+  document.body.append(main)
+  m.el.style.position = "fixed"
+  Object.assign(window, {innerWidth: 1280, innerHeight: 800})
+  m.h.place()
+  return {...m, main}
+}
+const stackOf = (m) => m.el.querySelector(":scope > [data-part=toast-stack]")
+
+test("anchor: the pill centres in the anchor at 24px, the card sits at top 84 / right 24 of it", {skip}, () => {
+  document.body.innerHTML = ""
+  const m = anchored({luAnchor: "[data-part=shell-main]"})
+  const st = stackOf(m)
+  assert.equal(st.style.left, "772px")
+  assert.equal(st.style.bottom, "24px")
+  m.h.show({id: "c", title: "Hi", position: "right-top"})
+  const card = m.el.querySelector(':scope > [data-part=toast-stack][data-pos="right-top"]')
+  assert.equal(card.style.top, "84px")
+  assert.equal(card.style.right, "32px")
+  assert.equal(card.style.left, "auto")
+})
+
+test("anchor: a resize places the stacks again", {skip}, () => {
+  document.body.innerHTML = ""
+  const m = anchored({luAnchor: "[data-part=shell-main]"})
+  m.main.getBoundingClientRect = () => ({left: 0, right: 1000, top: 0, bottom: 800, width: 1000, height: 800})
+  window.dispatchEvent(new window.Event("resize"))
+  assert.equal(stackOf(m).style.left, "500px")
+  m.h.destroyed()
+})
+
+test("anchor: a visible bulk bar lifts the bottom stack to 92px; hidden, it goes back", {skip}, () => {
+  document.body.innerHTML = ""
+  const m = anchored({luAnchor: "[data-part=shell-main]"})
+  const bar = document.createElement("div")
+  bar.dataset.part = "bulk-bar"
+  document.body.append(bar)
+  m.h.place()
+  assert.equal(stackOf(m).style.bottom, "92px")
+  bar.hidden = true
+  m.h.place()
+  assert.equal(stackOf(m).style.bottom, "24px")
+  m.h.destroyed()
+})
+
+test("offset_x and offset_top alone inset from the viewport", {skip}, () => {
+  document.body.innerHTML = ""
+  const m = anchored({luOffsetX: "40", luOffsetTop: "100", pos: "right-top"}, {left: 0, right: 1280, top: 0, bottom: 800, width: 1280})
+  m.main.remove()
+  m.h.place()
+  const st = stackOf(m)
+  assert.equal(st.style.right, "40px")
+  assert.equal(st.style.top, "100px")
+  m.h.destroyed()
+})
+
+test("without anchor or offsets nothing is placed", {skip}, () => {
+  const m = mount()
+  m.el.style.position = "fixed"
+  m.h.place()
+  assert.equal(stackOf(m).style.left, "")
+  assert.equal(stackOf(m).style.bottom, "")
+  assert.equal(m.h.placer, undefined)
+})

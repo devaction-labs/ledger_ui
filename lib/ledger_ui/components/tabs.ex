@@ -127,8 +127,10 @@ defmodule LedgerUI.Components.Tabs do
 
   attr :count_shape, :string,
     default: "pill",
-    values: ~w(pill rounded),
-    doc: "`rounded`: the neutral count of a tab has 8px corners instead of the full pill."
+    values: ~w(pill rounded badge),
+    doc:
+      "`rounded`: the neutral count of a tab has 8px corners instead of the full pill. " <>
+        "`badge`: the canvas `lu-tab .lu-badge` (18px high, `px-1.5`, 11px, 6px corners, `bg-sunken`)."
 
   attr :color, :string, default: nil, values: [nil, "primary", "neutral"]
   attr :orientation, :string, default: "horizontal", values: ~w(horizontal vertical)
@@ -427,6 +429,15 @@ defmodule LedgerUI.Components.Tabs do
   defp tab_count(%{opts: %{style: "plain"}} = assigns) do
     ~H"""
     <span data-part="tab-count" class="text-xs font-normal text-muted tabular-nums">{@count}</span>
+    """
+  end
+
+  defp tab_count(%{color: "neutral", opts: %{shape: "badge"}} = assigns) do
+    ~H"""
+    <span
+      data-part="tab-count"
+      class="inline-flex h-[18px] items-center rounded-xs bg-sunken px-1.5 text-[11px] leading-none font-medium text-ink-2 tabular-nums"
+    >{@count}</span>
     """
   end
 

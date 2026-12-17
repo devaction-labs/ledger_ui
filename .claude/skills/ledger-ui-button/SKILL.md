@@ -71,10 +71,10 @@ class list are resolved by the stylesheet, never by their order, so `class` is f
 | `variant` | `:string` | `"solid"` | `bordered`, `dim`, `flat`, `ghost`, `glass`, `glow`, `link`, `outline`, `soft`, `solid`, `tint` - `tint` is the soft outline: a 30% `--c` border over a 40% `--c-soft` fill, `--c-ink` text, semibold (with `color="primary"`: `border-accent-500/30 bg-accent-soft/40 text-accent-content`). |
 | `weight` | `:string` | `"medium"` | `medium`, `semibold` - Font weight of the label; `semibold` also on the `link` variant. `variant="tint"` is always semibold. |
 | `size` | `:string` | `"md"` | `lg`, `md`, `sm`, `xl`, `xs` |
-| `shape` | `:string` | `nil` | `nil`, `rounded`, `pill`, `square` - `square` is the icon-only button; without `shape` it is chosen from `icon` and the content. |
+| `shape` | `:string` | `nil` | `nil`, `rounded`, `pill`, `square`, `aurora` - `square` is the icon-only button; without `shape` it is chosen from `icon` and the content. `aurora` only applies to `canvas`: radius 12 on every size (the default canvas `sm` is 8). |
 | `icon` | `:any` | `nil` | An icon name (`"huge-plus"`, `"plus"`): that icon before the label; without content the button is icon-only. `true`: a square button holding only the slot (pass `aria-label`). |
 | `trailing_icon` | `:string` | `nil` | An icon name after the label. |
-| `canvas` | `:boolean` | `false` | The compact toolbar button of the canvas: `size` (`sm`/`lg`) and `appearance` apply, `color`, `variant` and `shape` do not. |
+| `canvas` | `:boolean` | `false` | The compact toolbar button of the canvas: `size` (`sm`/`lg`) and `appearance` apply, and so does `shape="aurora"`; `color`, `variant` and the other shapes do not. |
 | `appearance` | `:string` | `"default"` | `default`, `primary`, `accent`, `soft`, `ghost`, `link`, `danger-soft`, `topbar`, `go` - Look of the `canvas` button: `default` (panel with a border), `primary` (the inverse, black button), `accent` (the Aurora yellow, `highlight`: one per screen), `soft`, `ghost` (no box), `link` (accent text, no box, underlined on hover), `danger-soft`, `topbar` (the 40x40 top bar button) or `go` (the 30px round accent arrow). `topbar` and `go` have a fixed size: `size` is ignored. |
 | `part` | `:string` | `"button"` | The `data-part` of the element (`"icon-button"` for the canvas icon buttons). |
 | `type` | `:string` | `"button"` | `button`, `submit`, `reset` |

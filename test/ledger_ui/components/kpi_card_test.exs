@@ -415,4 +415,86 @@ defmodule LedgerUI.Components.KpiCardTest do
     refute plain =~ "bg-tray"
     assert plain =~ "border-t px-4"
   end
+
+  describe "size=canvas (lu-kpi metric)" do
+    test "the default size keeps the footer rule and the 13px label" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.kpi_card id="d" label="MRR" value="1" delta="2%" />|)
+      assert html =~ "border-t"
+      refute html =~ "min-h-[118px]"
+      refute html =~ "data-size"
+      refute html =~ "aria-pressed"
+      refute html =~ "role=\"button\""
+    end
+
+    test "canvas numbers: body, label, figure, unit and footer" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.kpi_card id="c" size="canvas" label="MRR" prefix="R$" value="1" unit="mil" delta="2%" />|
+        )
+
+      assert html =~ ~s(data-size="canvas")
+      assert html =~ "min-h-[118px]"
+      assert html =~ "px-[18px] pt-4 pb-3.5"
+      assert html =~ "text-[12.5px]!"
+      assert html =~ "leading-[38px]"
+      assert html =~ "text-base leading-5"
+      assert html =~ "px-[18px] pb-3.5 text-[12.5px]"
+      refute html =~ "border-t px-4"
+    end
+
+    test "spark is the small 96x30 corner one, with no end dot" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.kpi_card id="s" size="canvas" label="a" value="1" spark={[1, 3, 2]} />|
+        )
+
+      assert html =~ "right-3 bottom-3 h-[30px] w-24"
+      assert html =~ "pointer-events-none"
+      refute html =~ ~s(data-part="sparkline-dot")
+      refute html =~ "w-[40%]"
+    end
+
+    test "the :foot slot is the whole footer" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.kpi_card id="f" size="canvas" label="MRR" value="1" delta="9%">
+          <:foot><b>livre</b></:foot>
+        </.kpi_card>
+        """)
+
+      assert html =~ "<b>livre</b>"
+      refute html =~ ~s(data-part="kpi-delta")
+    end
+
+    test "on_click makes a button; pressed draws the accent border and the ring" do
+      assigns = %{}
+
+      off =
+        rendered_to_string(
+          ~H|<.kpi_card id="o" size="canvas" label="a" value="1" on_click="pick" pressed={false} />|
+        )
+
+      on =
+        rendered_to_string(
+          ~H|<.kpi_card id="p" size="canvas" label="a" value="1" on_click="pick" pressed />|
+        )
+
+      assert off =~ ~s(<button type="button" data-part="kpi-click")
+      refute off =~ ~s(role="button")
+      assert off =~ ~s(phx-click="pick")
+      assert off =~ ~s(aria-pressed="false")
+      assert off =~ "has-focus-visible:shadow-focus-control"
+      refute off =~ "0_0_0_3px"
+      assert on =~ ~s(aria-pressed="true")
+      assert on =~ "color-mix(in_oklab,var(--lu-accent)_55%,transparent)"
+      assert on =~ "0_0_0_3px"
+    end
+  end
 end

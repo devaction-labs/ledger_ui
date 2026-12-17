@@ -33,14 +33,16 @@ defmodule LedgerUI.Components.FieldBox do
     "sm" => {"h-9", "px-2.5", "rounded-md"},
     "compact" => {"h-[38px]", "px-3", "rounded-md"},
     "md" => {"h-10", "px-3", "rounded-md"},
-    "lg" => {"h-11", "px-3", "rounded-[14px]"}
+    "lg" => {"h-11", "px-3", "rounded-[14px]"},
+    "canvas" => {"h-9", "px-3", "rounded-[9px]"}
   }
 
   @min_heights %{
     "sm" => "min-h-9",
     "compact" => "min-h-[38px]",
     "md" => "min-h-10",
-    "lg" => "min-h-11"
+    "lg" => "min-h-11",
+    "canvas" => "min-h-9"
   }
 
   @doc """
@@ -117,7 +119,7 @@ defmodule LedgerUI.Components.FieldBox do
   of the field; it is never a fixed pill.
   """
   # (size, shape) takes ~8 values and the result is constant: built once at compile time.
-  @chip_classes (for size <- ~w(sm compact md lg), shape <- ~w(rounded pill), into: %{} do
+  @chip_classes (for size <- ~w(sm compact md lg canvas), shape <- ~w(rounded pill), into: %{} do
                    {{size, shape}, LedgerUI.Components.FieldBox.ChipClass.build(size, shape)}
                  end)
 

@@ -330,5 +330,34 @@ defmodule LedgerUI.Components.StatTest do
       refute html =~ "@max-[29.9rem]/sg:grid-cols-2"
       assert html =~ "grid-cols-3"
     end
+
+    test "variant=canvas: grid with a 14px gap, one card per item" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.stat_group variant="canvas" cols={4}><.stat_item label="a" value="1" unit="mil" /></.stat_group>|
+        )
+
+      assert html =~ ~s(data-lu-variant="canvas")
+      assert html =~ ~s(data-lu-card="false")
+      assert html =~ "gap-3.5"
+      assert html =~ "grid-cols-4"
+      assert html =~ "[data-part=stat]]:min-h-[118px]"
+      refute html =~ "data-lu-highlight"
+    end
+
+    test "highlight_first paints the first item" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.stat_group variant="canvas" highlight_first><.stat_item label="a" value="1" /></.stat_group>|
+        )
+
+      assert html =~ ~s(data-lu-highlight="true")
+      assert html =~ ":first-child]:bg-highlight"
+      assert html =~ "text-highlight-ink"
+    end
   end
 end

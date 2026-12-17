@@ -349,6 +349,44 @@ defmodule LedgerUI.Components.TableTest do
     assert html =~ "[:where(&amp;&gt;thead&gt;tr&gt;th)]:text-muted"
   end
 
+  test "head=canvas (#197): 11px caps, subtle, 10px; compact is untouched" do
+    assigns = %{rows: [%{id: 1, n: "a"}]}
+
+    html =
+      rendered_to_string(~H"""
+      <.table id="t" rows={@rows} head="canvas" compact>
+        <:col :let={r} label="N">{r.n}</:col>
+      </.table>
+      """)
+
+    assert html =~ "[--th-fs:11px]"
+    assert html =~ "[--th-py:10px]"
+    assert html =~ "th]:uppercase"
+    assert html =~ "th]:tracking-[.06em]"
+    assert html =~ "th]:text-subtle"
+    assert html =~ "bg-transparent"
+    refute html =~ "[--th-py:9px]"
+    refute html =~ "[--th-py:8px]"
+  end
+
+  test "num on a col (#197): right, tabular, sans, ink-2; strong is ink 500" do
+    assigns = %{rows: [%{id: 1, n: 5}]}
+
+    html =
+      rendered_to_string(~H"""
+      <.table id="t" rows={@rows}>
+        <:col :let={r} label="A" num>{r.n}</:col>
+        <:col :let={r} label="B" num="strong">{r.n}</:col>
+        <:col :let={r} label="C">{r.n}</:col>
+      </.table>
+      """)
+
+    assert html =~ "text-right tabular-nums font-sans text-ink-2"
+    assert html =~ "text-right tabular-nums font-sans font-medium text-ink"
+    assert length(String.split(html, "font-sans")) - 1 == 2
+    assert html =~ ~s(<th)
+  end
+
   test "head=compact makes a dense uppercase header; the default is untouched" do
     assigns = %{rows: [%{id: 1, n: "a"}]}
 

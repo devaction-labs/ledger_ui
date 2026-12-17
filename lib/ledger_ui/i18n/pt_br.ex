@@ -190,6 +190,7 @@ defmodule LedgerUI.I18n.PtBR do
     "pagination.prev_page" => "Página anterior",
     "pagination.next_page" => "Próxima página",
     "pagination.summary" => "Mostrando %{first}–%{last} de %{total}",
+    "pagination.summary_short" => "%{first}–%{last} de %{total} %{label}",
     "password.show" => "Mostrar a senha",
     "password.hide" => "Ocultar a senha",
     "phone.country" => "País",

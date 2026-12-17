@@ -52,6 +52,7 @@ A caption for the control with the id `for`.
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `for` | `:string` | `nil` |  |
+| `size` | `:string` | `nil` | `nil`, ``, `default`, `canvas` - `canvas`: 12.5px, weight 500, `ink-2` (the canvas' `.lu-label`). Default: 13px `ink`. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.
@@ -111,6 +112,8 @@ the control. When there are errors they replace the help line.
 | `as` | `:string` | `"label"` | `label`, `div` |
 | `layout` | `:string` | `"stacked"` | `stacked`, `inline` |
 | `required` | `:boolean` | `false` | Adds the red asterisk to the caption. |
+| `label_size` | `:string` | `nil` | `nil`, ``, `default`, `canvas` - `canvas`: the caption in 12.5px, weight 500, `ink-2` (the canvas' `.lu-label`). |
+| `hint_align` | `:string` | `"end"` | `end`, `inline` - Where `label_hint` goes: `end` (default, pushed to the right) or `inline` (muted, right after the caption; with `required`: "Name * obrigatorio"). |
 | `label_id` | `:string` | `nil` | Id of the caption (for `aria-labelledby`). |
 | `msg_id` | `:string` | `nil` | Id of the first help/error line (`aria-describedby`). |
 | `class` | `:any` | `nil` |  |

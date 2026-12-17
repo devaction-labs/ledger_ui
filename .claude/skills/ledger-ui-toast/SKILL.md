@@ -93,6 +93,17 @@ more than one action make a card, and everything else a pill. Each format has it
 `<.toaster position="center-bottom" card_position="right-top" />` (`status_position` is the pill's
 when it must differ from `position`), and a toast's own `position:` wins.
 
+## Anchored in the content area
+
+By default the stacks sit 16px from the viewport edges. `anchor` is a CSS selector of the content area
+(the shell's main panel): the pill is centred in it, `24px` above its bottom edge, and the card sits
+`84px` below its top and `24px` from its right edge, placed again on resize. `offset_x` and `offset_top`
+(pixels) override those distances (with no `anchor` they inset from the viewport). With either of them a
+visible `[data-part=bulk-bar]` lifts the bottom stacks to `92px`, above the bar. Without these attrs
+nothing changes.
+
+    <.toaster anchor="[data-part=shell-main]" card_position="right-top" />
+
 ## Queue and updates
 
 Each stack shows `max_visible` toasts (three, the blades of the pile); the rest wait in a queue and
@@ -129,6 +140,9 @@ loops (toasts piling up, or a loading toast giving way to its answer) with CSS o
 | `close_label` | `:string` | `nil` |  |
 | `loading_label` | `:string` | `nil` |  |
 | `contained` | `:boolean` | `false` | Draw the toaster inside its parent (a demo panel) instead of over the page. |
+| `anchor` | `:string` | `nil` | CSS selector of the content area (`"[data-part=shell-main]"`): the stacks are placed in it instead of the viewport (the pill centred in it at `bottom: 24px`, the card at `top: 84px; right: 24px` of it), and again on resize. Needs the page (not `contained`). |
+| `offset_x` | `:integer` | `nil` | Pixels: the inset of the left and right stacks (`24` with an `anchor`, `16` otherwise) and the shift of the centred ones. |
+| `offset_top` | `:integer` | `nil` | Pixels: the distance of the top stacks from the top edge (`84` with an `anchor`). |
 | `class` | `:any` | `nil` |  |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 

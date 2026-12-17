@@ -58,6 +58,21 @@ with no hook; the page owns the state. The overlay, the Esc key and the × push 
 
 `inline` renders it in the page flow (a static preview, always open, without the hook).
 
+## Canvas header and footer (opt-in)
+
+Defaults are unchanged. For the canvas' flush drawer: `header_rule` draws a `border-b border-line`
+under the header (`pb-3.5`); `footer_align="between"` puts the first child of the footer on the left
+and the others on the right; `footer_tone="body"` drops the `bg-tray` band; `avatar="AS"` shows the
+initials in a 40px square (10px corners) before the title, as an alternative to `icon`. Not for `layout="page"`.
+
+    <.drawer id="d" variant="flush" placement="right" title="Order" avatar="AS" header_rule footer_align="between" footer_tone="body">
+      ...
+      <:footer>
+        <.button variant="ghost">Cancel</.button>
+        <.button variant="primary">Save</.button>
+      </:footer>
+    </.drawer>
+
 ## Width
 
 `size` picks a fixed width (`sm` 400 px, `md`, `lg`, `wide` 800 px, `xl` 1080 px). Two ways to take another:
@@ -109,6 +124,10 @@ to `layout="page"`. `sheet/1` takes the same; note that its `placement` is `bott
 | `icon` | `:string` | `nil` | An icon tile before the title (needs `title`). |
 | `icon_tone` | `:string` | `"neutral"` | `neutral`, `accent`, `success`, `error`, `warning`, `info`, `lime`, `violet` |
 | `icon_style` | `:string` | `"circle"` | `circle`, `tile` - `tile`: a 40px box with 12px corners and an 18px icon (default: a 36px circle). |
+| `header_rule` | `:boolean` | `false` | Opt-in: a `border-b border-line` rule under the header with `pb-3.5` (the canvas' flush drawer). Default: no rule. |
+| `avatar` | `:string` | `nil` | Initials in a 40px square with 10px corners before the title, as an alternative to `icon` (`icon` wins when both are given). |
+| `footer_align` | `:string` | `"end"` | `end`, `between` - `between`: the first child of the footer goes to the left, the others to the right ("Cancel" left, "Save" right). Default `end`. |
+| `footer_tone` | `:string` | `"tray"` | `tray`, `body` - `body`: the footer without the `bg-tray` band, on the background of the body. Default `tray`. |
 | `class` | `:any` | `nil` | Merged into the sliding frame. |
 | `panel_class` | `:any` | `nil` |  |
 | `body_class` | `:any` | `nil` |  |
@@ -158,6 +177,10 @@ Same as `drawer/1` (same attributes and slots), under the name the design vitrin
 | `icon` | `:string` | `nil` | An icon tile before the title (needs `title`). |
 | `icon_tone` | `:string` | `"neutral"` | `neutral`, `accent`, `success`, `error`, `warning`, `info`, `lime`, `violet` |
 | `icon_style` | `:string` | `"circle"` | `circle`, `tile` - `tile`: a 40px box with 12px corners and an 18px icon (default: a 36px circle). |
+| `header_rule` | `:boolean` | `false` | Opt-in: a `border-b border-line` rule under the header with `pb-3.5` (the canvas' flush drawer). Default: no rule. |
+| `avatar` | `:string` | `nil` | Initials in a 40px square with 10px corners before the title, as an alternative to `icon` (`icon` wins when both are given). |
+| `footer_align` | `:string` | `"end"` | `end`, `between` - `between`: the first child of the footer goes to the left, the others to the right ("Cancel" left, "Save" right). Default `end`. |
+| `footer_tone` | `:string` | `"tray"` | `tray`, `body` - `body`: the footer without the `bg-tray` band, on the background of the body. Default `tray`. |
 | `class` | `:any` | `nil` | Merged into the sliding frame. |
 | `panel_class` | `:any` | `nil` |  |
 | `body_class` | `:any` | `nil` |  |
@@ -194,6 +217,8 @@ The header of a sheet: title and description (or `:content`), a back arrow, butt
 | `icon_tone` | `:string` | `"neutral"` |  |
 | `icon_style` | `:string` | `"circle"` | `circle`, `tile` |
 | `title_tag` | `:string` | `"h3"` | `h1`, `h2`, `h3`, `h4`, `h5`, `h6`, `div`, `p` |
+| `header_rule` | `:boolean` | `false` | A `border-b border-line` rule under the header. |
+| `avatar` | `:string` | `nil` | Initials in a 40px square (10px corners); `icon` wins. |
 | `class` | `:any` | `nil` |  |
 | `style` | `:string` | `nil` |  |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
@@ -222,10 +247,12 @@ Slots:
 
 ## `<.sheet_footer>`
 
-The footer of a sheet: the buttons, aligned to the end on a tinted bar.
+The footer of a sheet: the buttons, aligned to the end on a tinted bar (`tone="body"` drops the tint, `align="between"` puts the first button on the left).
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
+| `align` | `:string` | `"end"` | `end`, `between` - `between`: the first child to the left, the others to the right. |
+| `tone` | `:string` | `"tray"` | `tray`, `body` - `body`: no `bg-tray` band (the background of the body). |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.

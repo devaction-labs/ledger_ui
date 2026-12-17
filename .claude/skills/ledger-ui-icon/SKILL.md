@@ -82,7 +82,7 @@ box; any number of pixels sets width/height inline. The inner block replaces `na
 | `tone` | `:string` | `nil` | `nil`, `acc`, `accent`, `error`, `info`, `lime`, `neg`, `neutral`, `pos`, `success`, `violet`, `warn`, `warning` - Box colour (needs `boxed`). |
 | `box_size` | `:any` | `nil` | `"lg"` or a size in pixels. |
 | `box_class` | `:any` | `nil` |  |
-| `box_radius` | `:string` | `"full"` | `full`, `md`, `lg` - Corners of the box: `full` (round, default), `md` (12px) or `lg` (16px). |
+| `box_radius` | `:string` | `"full"` | `full`, `md`, `lg`, `10` - Corners of the box: `full` (round, default), `md` (12px), `lg` (16px) or `10` (10px, the canvas' `.lu-ic`: with `box_size="32"` and `box_icon="18"`). |
 | `box_icon` | `:string` | `nil` | `nil`, `16`, `18` - Size of the icon inside the box in pixels (default 20). |
 
 Any other HTML/phx attribute goes to the root element.

@@ -79,7 +79,7 @@ raises an `ArgumentError` for one.
 | `disabled` | `:boolean` | `false` |  |
 | `native` | `:boolean` | `false` |  |
 | `variant` | `:string` | `"outline"` | `outline`, `filled` |
-| `size` | `:string` | `"md"` | `sm`, `compact`, `md`, `lg` - Box height: `sm` 36px, `compact` 38px (the portal filters), `md` 40px, `lg` 44px. |
+| `size` | `:string` | `"md"` | `sm`, `compact`, `md`, `lg`, `canvas` - Box height: `sm` 36px, `compact` 38px (the portal filters), `md` 40px, `lg` 44px, `canvas` 36px with 9px corners and the canvas' label (12.5px, 500, `ink-2`). |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` |
 | `inline` | `:boolean` | `false` |  |
 | `icon` | `:string` | `nil` | An icon before the text. |

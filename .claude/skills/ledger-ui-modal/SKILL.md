@@ -39,6 +39,10 @@ Modal dialog for short tasks and confirmations (`<.modal>`).
 The title is either `title="Export report"` or the `<:title>` slot (markup); the footer is `<:footer>`
 or `<:actions>`; `show` is `open` under the name of Phoenix's generated `modal`.
 
+Canvas options (all opt-in, the default is unchanged): `radius="xl"` (20px corners), `avatar="AS"`
+(initials in a 40px square before the title, as an alternative to `icon`), `footer_align="between"`
+(first child of the footer on the left) and `footer_tone="body"` (no `bg-tray` band).
+
 It opens and closes in the browser (`LedgerUI.open/close/toggle("export")`, no round trip),
 from the server (`LedgerUI.open(socket, "export")`) or from the `open` assign. The
 `LedgerUI.Overlay` hook (`priv/static/ledger_ui/hooks/overlay.js`) keeps the focus inside, closes on
@@ -110,7 +114,10 @@ is a `<form>` (so its controls validate and submit); `phx-target` goes to the fo
 | `icon_tone` | `:string` | `"neutral"` | `accent`, `error`, `info`, `lime`, `neutral`, `success`, `violet`, `warning` |
 | `icon_style` | `:string` | `"circle"` | `circle`, `tile` - `tile`: the icon in a 40px box with 12px corners and an 18px icon (default: a 36px circle). |
 | `surface` | `:string` | `"nest"` | `nest`, `panel`, `tray` - The card's background: `nest` (default, the nesting surface), `panel` (the flat white card of the canvas boards, with its soft shadow) or `tray`. |
-| `radius` | `:string` | `"default"` | `default`, `lg` - `lg`: 18px corners on the card (default 16px; not with `size="full"`). |
+| `radius` | `:string` | `"default"` | `default`, `lg`, `xl` - `lg`: 18px corners on the card; `xl`: 20px, the canvas' `--radius-xl` (default 16px; not with `size="full"`). |
+| `avatar` | `:string` | `nil` | Initials in a 40px square with 10px corners before the title, as an alternative to `icon` (`icon` wins when both are given). |
+| `footer_align` | `:string` | `"end"` | `end`, `between` - `between`: the first child of the footer goes to the left, the others to the right. Default `end`. |
+| `footer_tone` | `:string` | `"tray"` | `tray`, `body` - `body`: the footer without the `bg-tray` band. Default `tray`. |
 | `close_size` | `:string` | `"md"` | `md`, `lg` - `lg`: the × button with 9px corners and an 18px icon (default: `rounded-md` and a 16px icon). |
 | `card_style` | `:string` | `nil` | Inline style of the card (overrides the `size` width; merged with the `width` variable). |
 | `inline` | `:boolean` | `false` | Static preview: in the page flow, always open, no hook. |

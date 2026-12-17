@@ -6,8 +6,10 @@
 // the framed menu renders its own (`data-lu-sb-burger` already in the markup).
 // The saved choice (localStorage "ledger-rail", `persist`) wins over `collapsed` in both directions; `collapsed` is the
 // start of a browser with no saved choice.
-// `format="aurora"` (data-lu-format): the state also goes to `data-collapsed` of <html> (the pre-paint script of
-// `sidebar_script/1` writes it first, or `data-expanded` for a saved "expanded"), a pointer resting on the collapsed menu opens it over the page (`peek`),
+// `format="aurora"` (data-lu-format): with `persist` the state also goes to `data-collapsed` of <html> (the pre-paint script of
+// `sidebar_script/1` writes it first, or `data-expanded` for a saved "expanded"); with `persist={false}` it stays on the menu
+// itself and <html> is never touched (so several menus can live on one page; Ctrl/Cmd + key then toggles only the menu that
+// holds the focus, or the first one when none does). A pointer resting on the collapsed menu opens it over the page (`peek`),
 // an item with children opens a floating submenu on hover or focus, and the arrows move between the items.
 // Everything it listens to is on the menu element; the only listeners outside it are the two of every format.
 // An item with `data-lu-hotkey="g c"` (the `hotkey` of the item) is clicked by that shortcut from anywhere in
@@ -88,6 +90,7 @@ export default {
       const key = attr("shortcut")
       if (!key || editable(e.target)) return
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === key.toLowerCase()) {
+        if (!this.persist && !this.ownsShortcut()) return
         e.preventDefault()
         if (window.matchMedia("(max-width: 767px)").matches) this.toggleMobile()
         else this.setCollapsed(!this.collapsed)
@@ -207,6 +210,12 @@ export default {
     }
     this.burger = b
     b.setAttribute("aria-expanded", String(el.hasAttribute("data-mobile-open")))
+  },
+  // `persist={false}` menus do not share <html>: the shortcut belongs to the menu with the focus, else to the first
+  ownsShortcut() {
+    const menus = [...document.querySelectorAll("[phx-hook='LedgerUI.Sidebar']")].filter((m) => m.getAttribute("data-lu-persist") === "false")
+    const focused = menus.find((m) => m.contains(document.activeElement))
+    return (focused || menus[0] || this.el) === this.el
   },
   setCollapsed(v) {
     this.collapsed = v
@@ -361,8 +370,10 @@ export default {
     this.clearTimer("close")
     this.clearTimer("peek")
     this.closeMenu()
-    document.documentElement.removeAttribute("data-collapsed")
-    document.documentElement.removeAttribute("data-expanded")
+    if (this.persist) {
+      document.documentElement.removeAttribute("data-collapsed")
+      document.documentElement.removeAttribute("data-expanded")
+    }
   },
   clearTimer(name) {
     if (this.timers && this.timers[name]) clearTimeout(this.timers[name])
@@ -389,11 +400,13 @@ export default {
     for (const nav of this.el.querySelectorAll("[phx-hook='LedgerUI.RailPreview']")) nav.dispatchEvent(new CustomEvent("ledger:preview-off"))
   },
   applyAurora(visual, idx) {
-    const root = document.documentElement
-    if (visual) root.setAttribute("data-collapsed", "")
-    else root.removeAttribute("data-collapsed")
-    // the hook owns the state now: the pre-paint "expanded" mark of the script is no longer needed
-    root.removeAttribute("data-expanded")
+    if (this.persist) {
+      const root = document.documentElement
+      if (visual) root.setAttribute("data-collapsed", "")
+      else root.removeAttribute("data-collapsed")
+      // the hook owns the state now: the pre-paint "expanded" mark of the script is no longer needed
+      root.removeAttribute("data-expanded")
+    }
     stickAttr(this, this.el, "data-peek", this.peeking ? "" : null)
     for (const a of idx.auItems) {
       if (a.hasAttribute("aria-describedby")) continue

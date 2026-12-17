@@ -3,6 +3,7 @@
 ## Não lançado
 
 - **`sidebar` `format="aurora"` e `shell` com as medidas da prancha "Sidebar recolhível":** aberto 248px (era 256px; a coluna do `shell` vai de 272px a 264px com a margem de 16px) e recolhido 64px (era 76px; o padding lateral dos cartões de 56px passa de 10px a 4px, `(64 - 56) / 2`). Muda o padrão de propósito: o atalho (Ctrl/Cmd + `b`), o botão no topo, a transição de 200ms e os rótulos que somem na primeira metade seguem como estavam. `--lu-sidebar-open-w`, `--lu-rail-collapsed` e `collapsed_width` continuam mandando: quem quer 256px/76px passa `style="--lu-sidebar-open-w: 256px"` e `collapsed_width={76}`.
+- **`sidebar` `format="aurora"` com `persist={false}` não escreve no `<html>`:** o estado recolhido fica só no `<aside>` do menu (o hook não grava nem remove `data-collapsed`/`data-expanded` do `<html>`), então vários menus aurora podem dividir a página sem se afetar. O atalho Ctrl/Cmd + tecla alterna o menu com o foco, ou o primeiro quando nenhum tem. Com `persist` (padrão) nada muda: o `<html>` segue sendo o dono, por causa do `sidebar_script/1`.
 - Documentação: o showcase ganha dois exemplos do rail recolhido e do subnav por hover (no repositório de design).
 
 ## 0.32.0 — 2026-12-17

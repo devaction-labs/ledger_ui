@@ -123,6 +123,12 @@ defmodule LedgerUI.Components.Sidebar do
   (like `theme_script/1`); without it the menu draws as `collapsed` says until the hook mounts. It is for `md` and up (below it the menu is the top bar with a hamburger).
   `active_link` does not work with this format (it raises, as with `rail`).
 
+  With `persist` (the default) the collapsed state lives on `<html>` (`data-collapsed`), so use one
+  `aurora` menu per page. With `persist={false}` the state stays on the menu's own `<aside>` and the
+  hook never touches `<html>`: several menus can share a page (the showcase does), each toggled by
+  its own button, `rail_toggle/1` or, for Ctrl/Cmd + `shortcut`, the one that holds the focus (or the
+  first of them when none does).
+
   ## Configuration
 
       config :ledger_ui, :shell, sidebar: :sections, nav: {MyAppWeb.Nav, :items}, footer: :version, version: "v1.4.2"

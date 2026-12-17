@@ -515,3 +515,38 @@ test("updated: a patch that dropped what the client set puts the state and the o
   assert.equal($("m-orders").hasAttribute("data-open"), true)
   assert.ok($("m-orders").style.left !== "")
 })
+
+test("persist={false}: the state stays on the menu, <html> is never touched, the toggle still works", {skip}, () => {
+  const ctx = mount('data-lu-persist="false" data-lu-collapsed="true" data-collapsed=""')
+  assert.equal(ctx.el.hasAttribute("data-collapsed"), true)
+  assert.equal(ctx.root.hasAttribute("data-collapsed"), false)
+  $("tog").click()
+  assert.equal(ctx.el.hasAttribute("data-collapsed"), false)
+  assert.equal(ctx.root.hasAttribute("data-collapsed"), false)
+  $("tog").click()
+  assert.equal(ctx.el.hasAttribute("data-collapsed"), true)
+  assert.equal(ctx.root.hasAttribute("data-collapsed"), false)
+  assert.equal(store["ledger-rail"], undefined)
+  // an <html> mark of another menu is neither written nor removed
+  ctx.root.setAttribute("data-collapsed", "")
+  $("tog").click()
+  assert.equal(ctx.root.hasAttribute("data-collapsed"), true)
+  ctx.h.unmountAurora()
+  assert.equal(ctx.root.hasAttribute("data-collapsed"), true)
+})
+
+test("persist={false}: Ctrl+B toggles only the menu that owns the shortcut", {skip}, () => {
+  const ctx = mount('data-lu-persist="false" phx-hook="LedgerUI.Sidebar"')
+  const other = document.createElement("aside")
+  other.id = "other"
+  other.setAttribute("phx-hook", "LedgerUI.Sidebar")
+  other.setAttribute("data-lu-persist", "false")
+  document.body.prepend(other)
+  // `other` comes first in the document: it owns the shortcut when nothing is focused
+  ctx.h.onKey(new w.KeyboardEvent("keydown", {key: "b", ctrlKey: true, cancelable: true}))
+  assert.equal(ctx.h.collapsed, false)
+  $("tog").focus()
+  ctx.h.onKey(new w.KeyboardEvent("keydown", {key: "b", ctrlKey: true, cancelable: true}))
+  assert.equal(ctx.h.collapsed, true)
+  assert.equal(ctx.root.hasAttribute("data-collapsed"), false)
+})

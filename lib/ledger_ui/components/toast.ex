@@ -69,6 +69,17 @@ defmodule LedgerUI.Components.Toast do
   `<.toaster position="center-bottom" card_position="right-top" />` (`status_position` is the pill's
   when it must differ from `position`), and a toast's own `position:` wins.
 
+  ## Anchored in the content area
+
+  By default the stacks sit 16px from the viewport edges. `anchor` is a CSS selector of the content area
+  (the shell's main panel): the pill is centred in it, `24px` above its bottom edge, and the card sits
+  `84px` below its top and `24px` from its right edge, placed again on resize. `offset_x` and `offset_top`
+  (pixels) override those distances (with no `anchor` they inset from the viewport). With either of them a
+  visible `[data-part=bulk-bar]` lifts the bottom stacks to `92px`, above the bar. Without these attrs
+  nothing changes.
+
+      <.toaster anchor="[data-part=shell-main]" card_position="right-top" />
+
   ## Queue and updates
 
   Each stack shows `max_visible` toasts (three, the blades of the pile); the rest wait in a queue and
@@ -334,6 +345,20 @@ defmodule LedgerUI.Components.Toast do
     default: false,
     doc: "Draw the toaster inside its parent (a demo panel) instead of over the page."
 
+  attr :anchor, :string,
+    default: nil,
+    doc:
+      "CSS selector of the content area (`\"[data-part=shell-main]\"`): the stacks are placed in it instead of the viewport (the pill centred in it at `bottom: 24px`, the card at `top: 84px; right: 24px` of it), and again on resize. Needs the page (not `contained`)."
+
+  attr :offset_x, :integer,
+    default: nil,
+    doc:
+      "Pixels: the inset of the left and right stacks (`24` with an `anchor`, `16` otherwise) and the shift of the centred ones."
+
+  attr :offset_top, :integer,
+    default: nil,
+    doc: "Pixels: the distance of the top stacks from the top edge (`84` with an `anchor`)."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -370,6 +395,7 @@ defmodule LedgerUI.Components.Toast do
     assigns =
       settle(assigns, changed0,
         attrs: [
+          :anchor,
           :card_position,
           :close_label,
           :duration,
@@ -378,6 +404,8 @@ defmodule LedgerUI.Components.Toast do
           :loading_label,
           :locale,
           :max_visible,
+          :offset_top,
+          :offset_x,
           :persist_errors,
           :rest,
           :stack,
@@ -417,6 +445,9 @@ defmodule LedgerUI.Components.Toast do
     |> put_if(a.max_visible != 3, :"data-lu-max-visible", a.max_visible)
     |> put_if(a.status_position != nil, :"data-lu-status-position", a.status_position)
     |> put_if(a.card_position != nil, :"data-lu-card-position", a.card_position)
+    |> put_if(a.anchor != nil, :"data-lu-anchor", a.anchor)
+    |> put_if(a.offset_x != nil, :"data-lu-offset-x", a.offset_x)
+    |> put_if(a.offset_top != nil, :"data-lu-offset-top", a.offset_top)
     |> put_if(not a.stack, :"data-lu-stack", "false")
     |> put_if(not a.timer, :"data-lu-timer", "false")
     |> put_if(a.invert, :"data-lu-invert", "true")

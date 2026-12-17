@@ -67,6 +67,17 @@ The grid is as many columns as `cols`: pass 1 for a narrow panel.
       <.stat_item label="Contra 2026" value="+14,1%" note="2026: R$ 2,54 mi" />
     </.stat_group>
 
+`stat_group variant="canvas"` is the row of metrics of the app canvas (`lu-kpi`): a grid of `cols` columns
+with a 14px gap, every item its own card (`rounded-[18px]`, 1px `border-line`, `shadow-xs`, body
+`16px 18px 14px`, `min-h-[118px]`, label 12.5px muted, figure 32/38 at `-.03em`, `prefix`/`unit` 16/20).
+`highlight_first` paints the first item in `bg-highlight` with `text-highlight-ink` (the `--lu-highlight`
+/ `--lu-highlight-ink` tokens, `#f7d53f` / `#3b3216` in the kit's themes). `card` does not apply.
+
+    <.stat_group variant="canvas" cols={4} highlight_first>
+      <.stat_item label="MRR" prefix="R$" value="184,3" unit="mil" delta="8,8%" note="vs set" />
+      <.stat_item label="Churn" value="2,1" unit="%" delta="0,4 pt" trend="down" />
+    </.stat_group>
+
 `badge` puts a small caps badge beside the label (`badge_tone` is a `LedgerUI.Color` name, `primary`
 by default; `badge_dot` adds a dot, `"live"` pulses it: `<.stat_item badge="Ao vivo" badge_dot="live" .../>`).
 For free content use `<:label_badge>`, which replaces the text. `prefix` is a small raised mark before the
@@ -119,8 +130,9 @@ Slots:
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `card` | `:boolean` | `true` | Frames the strip; `false` leaves a bare row. |
-| `variant` | `:string` | `"default"` | `default`, `sunken`, `tile` |
-| `cols` | `:integer` | `2` | `1`, `2`, `3`, `4` - `tile` only: the columns of the grid. |
+| `variant` | `:string` | `"default"` | `default`, `sunken`, `tile`, `canvas` |
+| `cols` | `:integer` | `2` | `1`, `2`, `3`, `4` - `tile` and `canvas`: the columns of the grid. |
+| `highlight_first` | `:boolean` | `false` | `canvas` only: the first item in `bg-highlight` / `text-highlight-ink`. |
 | `animated` | `:boolean` | `false` | The canvas loop: figures rise, lines draw, changes pop in. |
 | `class` | `:any` | `nil` |  |
 

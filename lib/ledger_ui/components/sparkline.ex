@@ -10,7 +10,7 @@ defmodule LedgerUI.Components.Sparkline do
   `color="primary"` draws it in the accent, `neutral` (default) in the ink. The SVG stretches to
   the width of its box (`preserveAspectRatio="none"`); the box gets its size from `class`/`style`.
   `variant="backdrop"` is the faded panel at the right of a `kpi_card` (it positions itself
-  absolutely inside the card body); `variant="corner"` is the small 96x30 one at the bottom right of the
+  absolutely inside the card body); `variant="canvas"` is the 96x30 one of `kpi_card size="canvas"`, at `right-3 bottom-3` (12px), `opacity-95`, not catching the pointer; `variant="corner"` is the small 96x30 one at the bottom right of the
   card body (no panel behind it). `dot={false}` leaves out the dot at the end of the line.
   `id` names the gradient of the fill and must be unique on the page.
   """
@@ -27,7 +27,8 @@ defmodule LedgerUI.Components.Sparkline do
     "inline" => "relative",
     "backdrop" =>
       "absolute inset-y-0 right-0 w-[40%] border-l border-line bg-[linear-gradient(90deg,transparent,var(--lu-accent-soft))] [mask-image:linear-gradient(90deg,transparent,#000_30%)]",
-    "corner" => "absolute right-4 bottom-4 h-[30px] w-24"
+    "corner" => "absolute right-4 bottom-4 h-[30px] w-24",
+    "canvas" => "pointer-events-none absolute right-3 bottom-3 h-[30px] w-24 opacity-95"
   }
 
   @dot "absolute -mt-1.5 -ml-1.5 size-3 rounded-full border-[3px] border-accent-500 bg-panel " <>
@@ -39,7 +40,7 @@ defmodule LedgerUI.Components.Sparkline do
   attr :id, :string, required: true, doc: "Names the gradient of the fill, so it must be unique."
   attr :values, :list, required: true, doc: "Numbers for the line."
   attr :color, :string, default: "neutral", values: ~w(neutral primary)
-  attr :variant, :string, default: "inline", values: ~w(inline backdrop corner)
+  attr :variant, :string, default: "inline", values: ~w(inline backdrop corner canvas)
 
   attr :dot, :boolean,
     default: true,

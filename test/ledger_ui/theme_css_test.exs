@@ -581,7 +581,9 @@ defmodule LedgerUI.ThemeCssTest do
       assert d["accent-#{st}"] =~ "color-mix(in oklab,var(--lu-accent-600)"
     end
 
-    assert Map.fetch!(decls(rules().midone_light_inputs), "color-accent") == "oklch(.379 .146 265.522)"
+    assert Map.fetch!(decls(rules().midone_light_inputs), "color-accent") ==
+             "oklch(.379 .146 265.522)"
+
     assert Map.fetch!(decls(rules().midone_dark_inputs), "color-accent") == "#4874f6"
   end
 

@@ -366,16 +366,17 @@ defmodule LedgerUI.Components.Input do
     ~H"""
     <Form.field
       :for={
-        {id, name, errors, state, box_class, input_attrs, value_attr, shortcut_on, required} <- [
+        {id, name, errors, state, box_class, input_attrs, value_attr, shortcut_on, required,
+         label_size} <- [
           {@id, @name, @errors, @eff_state, @box_class, @input_attrs, @value_attr, @shortcut_on,
-           @required}
+           @required, @label_size}
         ]
       }
       :if={@has_msg}
       as={@as}
       label={@label}
       label_class={@label_class}
-      label_size={@label_size}
+      label_size={label_size}
       label_hint={@hint || @label_hint}
       hint_align={@hint_align}
       optional={@optional}

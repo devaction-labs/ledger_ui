@@ -256,6 +256,23 @@ defmodule LedgerUI.Components.NavbarTest do
     end
   end
 
+  describe "navbar_lang (canvas measures)" do
+    test "8px tray group, 26px mono items; the cluster resizes them for sm and pill" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.navbar_lang locales={["PT", "EN"]} current="PT" />|)
+      assert html =~ "rounded-sm bg-tray p-0.5"
+      assert html =~ "h-[26px] min-w-[30px]"
+      assert html =~ "font-mono text-[11.5px] font-semibold"
+
+      sm = rendered_to_string(~H|<.navbar_cluster size="sm">x</.navbar_cluster>|)
+      assert sm =~ "[&amp;_[data-part^=navbar-lang-]]:h-[22px]"
+      assert sm =~ "[&amp;_[data-part^=navbar-lang-]]:min-w-[26px]"
+
+      pill = rendered_to_string(~H|<.navbar_cluster shape="pill">x</.navbar_cluster>|)
+      assert pill =~ "[&amp;_[data-part^=navbar-lang-]]:rounded-full"
+    end
+  end
+
   describe "navbar_search icon_only" do
     test "only the icon, a button when clickable" do
       assigns = %{}

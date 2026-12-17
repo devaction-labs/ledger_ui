@@ -340,27 +340,65 @@ defmodule LedgerUI.Components.Select.Options do
   @doc false
   def group_head_class, do: @group_head
 
+  # Names beyond the kit's own long names (`LedgerUI.Helpers.tone_short/1`: success, error, warning,
+  # accent) that an app may use for the tone of an option.
+  @tone_aliases %{
+    "danger" => "neg",
+    "negative" => "neg",
+    "err" => "neg",
+    "positive" => "pos",
+    "ok" => "pos",
+    "pending" => "warn",
+    "info" => "accent",
+    "primary" => "accent",
+    "brand" => "accent",
+    "acc" => "accent",
+    "muted" => "neutral",
+    "gray" => "neutral",
+    "grey" => "neutral",
+    "default" => "neutral"
+  }
+
   @doc """
-  The class of the dot of an option `tone` (`:neutral | :pos | :warn | :neg | :accent` or a `#hex`
-  colour, the colour of the data: it goes in `dot_style/1`), or `nil` when the tone draws no dot
-  (none, or the `t1`..`t5` of an avatar).
+  The tone name an option `tone` stands for: `"neutral" | "pos" | "warn" | "neg" | "accent"`, a `#hex`
+  colour, or `nil` for none or an unknown name. An atom or a string, case-insensitive, with the aliases
+  of the kit (`success`, `error`, `warning`) and the usual ones (`danger`, `negative`, `positive`, `ok`,
+  `pending`, `info`, `primary`, `brand`, `muted`, `gray`, `default`).
   """
-  def dot_class(nil), do: nil
+  def tone_name(nil), do: nil
 
+  def tone_name(tone) do
+    t = tone |> str() |> String.trim()
+
+    if hex?(t) do
+      t
+    else
+      t = t |> String.downcase() |> LedgerUI.Helpers.tone_short()
+      t = Map.get(@tone_aliases, t, t)
+      if is_map_key(@dot_tones, t), do: t
+    end
+  end
+
+  @doc """
+  The class of the dot of an option `tone` (see `tone_name/1`; a `#hex` colour is the colour of the
+  data: it goes in `dot_style/1`), or `nil` when the tone draws no dot (none, unknown, or the `t1`..`t5`
+  of an avatar).
+  """
   def dot_class(tone) do
-    t = str(tone)
-
-    case @dot_tones do
-      %{^t => cls} -> [@dot, cls]
-      _ -> if hex?(t), do: @dot, else: nil
+    case tone_name(tone) do
+      nil -> nil
+      "#" <> _ -> @dot
+      name -> [@dot, Map.fetch!(@dot_tones, name)]
     end
   end
 
   @doc false
   # The inline colour of a hex `tone` (the colour is the data's), `nil` for the others.
   def dot_style(tone) do
-    t = str(tone)
-    if hex?(t), do: "background-color:" <> t, else: nil
+    case tone_name(tone) do
+      "#" <> _ = hex -> "background-color:" <> hex
+      _ -> nil
+    end
   end
 
   defp hex?("#" <> h) when byte_size(h) in [3, 4, 6, 8],
@@ -1006,6 +1044,7 @@ defmodule LedgerUI.Components.Select do
       |> assign(:readonly, Map.get(assigns, :readonly, false))
       |> assign(:chevron, Map.get(assigns, :chevron, true))
       |> assign(:single_label, chosen |> List.first() |> then(&(&1 && &1.label)))
+      |> assign(:value_tone, chosen |> List.first() |> then(&(&1 && &1.tone)))
       |> assign(:truncate?, Map.get(assigns, :truncate, true))
       |> assign(:rich?, assigns.item == [] and assigns.option != [] and !chips?)
       |> assign(
@@ -1072,6 +1111,7 @@ defmodule LedgerUI.Components.Select do
         readonly: own.(:readonly),
         chevron: own.(:chevron),
         single_label: [:chosen],
+        value_tone: [:chosen],
         truncate?: own.(:truncate),
         rich?: [:item, :option, :chips?],
         box_class:
@@ -1191,6 +1231,13 @@ defmodule LedgerUI.Components.Select do
             >{@placeholder}</span>
           <% else %>
             <span
+              :if={@chosen != [] && @item == [] && !@rich? && Options.dot_class(@value_tone)}
+              data-part="select-value-dot"
+              class={Options.dot_class(@value_tone)}
+              style={Options.dot_style(@value_tone)}
+              aria-hidden="true"
+            ></span>
+            <span
               data-part="select-value"
               data-ph={@chosen == [] && ""}
               data-lu-rich={@rich? && ""}
@@ -1212,7 +1259,7 @@ defmodule LedgerUI.Components.Select do
             :if={@search_mode == "control" && !@disabled}
             type="text"
             data-part="select-search"
-            class={@control_class}
+            class={[@control_class, "text-ink placeholder:text-muted data-sel:placeholder:text-ink"]}
             data-lu-q
             hidden
             autocomplete="off"
@@ -1444,8 +1491,8 @@ defmodule LedgerUI.Components.Select do
     """
   end
 
-  defp value_class(false), do: "min-w-0 flex-1 text-sm leading-5 data-ph:text-muted"
-  defp value_class(_), do: "min-w-0 flex-1 truncate text-sm data-ph:text-muted"
+  defp value_class(false), do: "min-w-0 flex-1 text-sm leading-5 text-ink data-ph:text-muted"
+  defp value_class(_), do: "min-w-0 flex-1 truncate text-sm text-ink data-ph:text-muted"
 
   defp static_rows(%{o: %{group: group, options: options}} = assigns) do
     assigns = assign(assigns, group: group, options: options)

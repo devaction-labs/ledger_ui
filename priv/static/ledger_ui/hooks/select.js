@@ -362,9 +362,34 @@ export default {
           val.textContent = this.sel.length ? this.sel[0].label : this.d().luPlaceholder || ""
         }
         val.toggleAttribute("data-ph", !this.sel.length)
+        this.valueDot(ctrl, val, row)
       }
     }
     this.clearBtn()
+  },
+
+  // The dot of the chosen option's tone, before the value (the server draws it the same way): copied from
+  // the chosen row, so the tone, class and colour are the row's own. A custom `:option` slot draws the
+  // dot itself (inside the cloned content), and a value that has no row (a server search) has none.
+  valueDot(ctrl, val, richRow) {
+    let dot = ctrl.querySelector('[data-part="select-value-dot"]')
+    const row = this.sel.length && !val.hasAttribute("data-lu-rich")
+      ? richRow || this.rowOf(this.sel[0].value)
+      : null
+    const src = row && row.querySelector(':scope > [data-part="listbox-option-dot"]')
+    if (!src) {
+      if (dot) dot.remove()
+      return
+    }
+    if (!dot) {
+      dot = document.createElement("span")
+      dot.dataset.part = "select-value-dot"
+      dot.setAttribute("aria-hidden", "true")
+      ctrl.insertBefore(dot, val)
+    }
+    dot.className = src.className
+    dot.setAttribute("style", src.getAttribute("style") || "")
+    if (!dot.getAttribute("style")) dot.removeAttribute("style")
   },
 
   // Are the chips (and the placeholder) in the control already what `sel` asks for? Then they are kept:
@@ -702,6 +727,8 @@ export default {
     if (val && !this.chips()) {
       const cur = this.sel[0] && this.sel[0].label
       qi.placeholder = cur || this.d().luPlaceholder || ""
+      // the chosen label is the text of the field (ink), only the real placeholder is muted
+      qi.toggleAttribute("data-sel", !!cur)
       hide(val, true)
     }
   },

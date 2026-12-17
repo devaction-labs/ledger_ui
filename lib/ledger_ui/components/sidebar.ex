@@ -845,6 +845,20 @@ defmodule LedgerUI.Components.Sidebar do
     """
   end
 
+  # `data-palette="midone"`: the rail is on `bg-shell`, so its icons, fills and logo take `on-shell` (the same
+  # choices as the floating layout's rail: rest 80%, hover and active `on-shell/10`; see MIGRATION.md).
+  @rail_midone [
+    "midone:[&_:is([data-part=rail-btn-link],[data-part=sidebar-rail-button]):not([aria-current=page])]:text-on-shell/80",
+    "midone:[&_:is([data-part=rail-btn-link],[data-part=sidebar-rail-button]):not([aria-current=page]):hover]:bg-on-shell/10",
+    "midone:[&_:is([data-part=rail-btn-link],[data-part=sidebar-rail-button]):not([aria-current=page]):hover]:text-on-shell",
+    "midone:[&_[data-part=rail-btn-link][aria-current=page]]:bg-on-shell/10",
+    "midone:[&_[data-part=rail-btn-link][aria-current=page]]:text-on-shell",
+    "midone:[&_[data-part=rail-logo]]:bg-on-shell/15",
+    "midone:[&_[data-part=rail-logo]]:text-on-shell"
+  ]
+
+  defp rail_midone, do: @rail_midone
+
   defp sb_rail(assigns) do
     changed0 = assigns.__changed__
     assigns = assign_new(assigns, :locale, fn -> nil end)
@@ -884,7 +898,7 @@ defmodule LedgerUI.Components.Sidebar do
     <nav
       data-part="sidebar-rail-nav"
       aria-label={@label}
-      class="flex w-16 flex-none flex-col items-center gap-1.5 bg-shell py-3"
+      class={["flex w-16 flex-none flex-col items-center gap-1.5 bg-shell py-3", rail_midone()]}
     >
       <span data-part="rail-logo" class={rail_logo_classes()}>
         <img

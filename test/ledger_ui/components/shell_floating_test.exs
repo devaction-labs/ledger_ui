@@ -224,4 +224,74 @@ defmodule LedgerUI.Components.ShellFloatingTest do
       assert h =~ ~s(data-part="sidebar-nav")
     end
   end
+
+  describe "midone: what sits on bg-shell takes on-shell" do
+    defp classes_of(html, part) do
+      [tag] = Regex.run(~r/<[a-z]+ [^>]*data-part="#{part}"[^>]*>/, html)
+      [_, c] = Regex.run(~r/class="([^"]*)"/, tag)
+      String.split(c)
+    end
+
+    defp without_midone(html), do: Regex.replace(~r/\s?midone:\S+/, html, "")
+
+    @prefix "midone:[[data-layout=floating]_&_"
+
+    test "the rail: links at rest, hover and active, and the logo" do
+      h = render_floating([])
+      rail = classes_of(h, "shell-rail")
+
+      assert "#{@prefix}[data-part=main-sidebar-link]:not([aria-current=page])]:text-on-shell/80" in rail
+
+      assert "#{@prefix}[data-part=main-sidebar-link]:not([aria-current=page]):hover]:bg-on-shell/10" in rail
+
+      assert "#{@prefix}[data-part=main-sidebar-link]:not([aria-current=page]):hover]:text-on-shell" in rail
+
+      assert "#{@prefix}[data-part=main-sidebar-link][aria-current=page]]:bg-on-shell/10" in rail
+      assert "#{@prefix}[data-part=main-sidebar-link][aria-current=page]]:text-on-shell" in rail
+      assert "#{@prefix}[data-part=main-sidebar-logo]]:bg-on-shell/15" in rail
+    end
+
+    test "the sub menu: text, line, links, counts, headings, caret, divider and header action" do
+      h = render_floating([])
+      sub = classes_of(h, "shell-submenu")
+
+      links =
+        ":is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link])"
+
+      assert "midone:[[data-layout=floating]_&]:text-on-shell" in sub
+      assert "midone:[[data-layout=floating]_&]:border-on-shell/12" in sub
+      assert "#{@prefix}#{links}:not([aria-current=page])]:text-on-shell/80" in sub
+      assert "#{@prefix}#{links}:not([aria-current=page]):hover]:bg-on-shell/10" in sub
+      assert "#{@prefix}#{links}[aria-current=page]]:bg-on-shell/10" in sub
+      assert "#{@prefix}#{links}[aria-current=page]]:shadow-none" in sub
+      assert "#{@prefix}#{links}[aria-current=page]_svg]:text-on-shell" in sub
+      assert "#{@prefix}[data-part=nav-caret]]:text-on-shell/60" in sub
+
+      assert "#{@prefix}:is([data-part=sidebar-nav-count],[data-part=sidebar-nav-heading],[data-part=sub-nav-button])]:text-on-shell/80" in sub
+
+      assert "#{@prefix}[data-part=sidebar-nav-divider]]:bg-on-shell/12" in sub
+
+      assert "#{@prefix}[data-part=sidebar-panel-header-action]_:is(button,a)]:text-on-shell/80" in sub
+
+      assert "#{@prefix}[data-part=sidebar-panel-header-action]_:is(button,a):hover]:text-on-shell" in sub
+    end
+
+    test "the page and the root keep the ink: the page is not on the shell" do
+      h = render_floating([])
+      main = classes_of(h, "shell-main")
+      refute Enum.any?(main, &String.contains?(&1, "on-shell"))
+      assert "text-ink" in classes_of(h, "shell")
+    end
+
+    test "without the midone classes the visual HTML is the same as before" do
+      h = [] |> render_floating() |> without_midone()
+
+      refute h =~ "on-shell"
+      assert h =~ "[&_[data-part=main-sidebar-link]]:text-muted"
+      assert h =~ "[&_[data-part=sidebar-nav-link]:not([aria-current=page])]:text-ink-2"
+      assert h =~ "[&_[data-part=sidebar-nav-link][aria-current=page]]:bg-panel"
+      assert h =~ "md:border-l md:border-line"
+      assert h =~ "bg-shell text-ink"
+    end
+  end
 end

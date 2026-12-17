@@ -269,14 +269,14 @@ defmodule LedgerUI.Components.Modal do
 
   # the backdrop: closed = `hidden`; open (the `open` class LedgerUI.open sets, or data-state="open") and
   # closing (the hook plays the leave animation while it is `closing`) are `flex`
-  @scrim_hooked "fixed inset-0 z-[var(--ledger-z-modal,60)] hidden overflow-hidden rounded-none bg-overlay p-7 " <>
+  @scrim_hooked "fixed inset-0 z-[var(--ledger-z-modal,60)] hidden overflow-hidden rounded-none bg-overlay p-7 midone:backdrop-blur-xs " <>
                   "data-[state=open]:flex data-[state=closing]:pointer-events-none data-[state=closing]:flex [&.open]:flex"
   @scrim_inline "relative flex justify-center overflow-hidden rounded-lg bg-overlay p-7"
 
   # the card, as the canvas draws it over its backdrop: centred by `transform` (the hook animates the
   # separate `translate` / `scale` properties, so they compose with it). With only the corner ×
   # (no header) it stays a flex item of the backdrop instead, which centres it.
-  @card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest " <>
+  @card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest midone:bg-popover " <>
           "shadow-lg"
 
   # `size="auto"` / `width`: the same card with `max-w-[calc(100%-56px)]` (the backdrop's `p-7` margin,
@@ -299,15 +299,15 @@ defmodule LedgerUI.Components.Modal do
     "bottom" => "bottom-3 [transform:translate(-50%,0)_var(--lu-m,)]",
     "bottom-right" => "right-3 bottom-3 [transform:none_var(--lu-m,)]"
   }
-  @card_corner "relative z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest " <>
+  @card_corner "relative z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest midone:bg-popover " <>
                  "shadow-lg"
 
-  @header "flex items-start gap-3 px-5 pt-5 pb-1.5"
-  @title "m-0 text-[18px]/[26px] font-semibold tracking-[-.01em]"
+  @header "flex items-start gap-3 px-5 pt-5 pb-1.5 midone:px-6 midone:pt-6"
+  @title "m-0 text-[18px]/[26px] font-semibold tracking-[-.01em] midone:text-base/6 midone:font-medium midone:tracking-normal"
   @desc "mt-1 mb-0 text-[14px] text-muted"
-  @body "flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-3.5"
-  @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5"
-  @footer_body "flex justify-end gap-2 border-t border-line px-5 py-3.5"
+  @body "flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-3.5 midone:px-6"
+  @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5 midone:border-t-0 midone:bg-transparent midone:px-6 midone:pt-2 midone:pb-7"
+  @footer_body "flex justify-end gap-2 border-t border-line px-5 py-3.5 midone:border-t-0 midone:px-6 midone:pt-2 midone:pb-7"
   @footer_between "[&>:first-child]:mr-auto"
   @avatar_class "rounded-[10px]! flex-none"
   @x "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
@@ -315,8 +315,8 @@ defmodule LedgerUI.Components.Modal do
   @tile [box_size: "40", box_radius: "md", box_icon: "18"]
 
   # `layout="page"`: the dialog of the app templates
-  @overlay "absolute inset-0 z-40 bg-[rgba(12,14,14,.38)] backdrop-blur-[2px] dark:bg-[rgba(0,0,0,.55)]"
-  @page_card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] w-[620px] max-w-full flex-col overflow-hidden rounded-lg border border-line bg-nest " <>
+  @overlay "absolute inset-0 z-40 bg-[rgba(12,14,14,.38)] backdrop-blur-[2px] dark:bg-[rgba(0,0,0,.55)] midone:bg-overlay midone:backdrop-blur-xs"
+  @page_card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] w-[620px] max-w-full flex-col overflow-hidden rounded-lg border border-line bg-nest midone:bg-popover " <>
                "shadow-lg " <>
                "[&>[data-part=modal-body]>*]:shrink-0"
   @page_header "flex items-start gap-3 px-[22px] pt-5 pb-3.5 [&_h3]:m-0 [&_h3]:font-display [&_h3]:text-[18px] [&_h3]:font-[650] [&_h3]:tracking-[-.02em] " <>

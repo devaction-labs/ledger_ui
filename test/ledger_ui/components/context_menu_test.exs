@@ -52,4 +52,21 @@ defmodule LedgerUI.Components.ContextMenuTest do
 </.context_menu>|)
     assert html =~ ~s(aria-label="Actions")
   end
+
+  describe "midone skin" do
+    test "shares the popup box and item classes of the dropdown" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.context_menu id="cm">
+          <:item kbd="Ctrl E">Edit</:item>
+          <p>area</p>
+        </.context_menu>
+        """)
+
+      assert html =~ "midone:bg-popover"
+      assert html =~ "midone:rounded-sm"
+    end
+  end
 end

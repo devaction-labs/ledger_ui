@@ -293,4 +293,12 @@ defmodule LedgerUI.Components.DrawerTest do
       refute h =~ "bg-tray"
     end
   end
+
+  describe "midone skin" do
+    test "the panel sits on bg-popover and the backdrop blurs" do
+      html = html(fn assigns -> ~H|<.drawer id="d">x</.drawer>| end)
+      assert html =~ "midone:bg-popover"
+      assert html =~ "midone:backdrop-blur-xs"
+    end
+  end
 end

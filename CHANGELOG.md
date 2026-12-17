@@ -8,6 +8,15 @@
 - **Variante Tailwind `midone:`** (`&:where([data-palette=midone], [data-palette=midone] *)`), ao lado de `dark:` (combine `midone:dark:`).
 - **Os raios do `@theme` leem `var(--lu-radius-*)`** (o valor mora no `:root`, os mesmos de antes) para a paleta poder trocá-los: `rounded-sm/md/lg` não mudam fora da midone. Detalhes, tabela de valores e contrastes no `MIGRATION.md`.
 
+- **Pele midone nas sobreposições (Fase 7C4)**: sob `data-palette="midone"` ficam como o template (`bg-popover`, `rounded-lg` = 15px, itens `rounded-sm`, `shadow-lg` = popup, overlay com `backdrop-blur-xs`), só com classes `midone:`; sem a paleta o visual é o de antes.
+  - `tooltip`: bolha neutra vira `bg-popover` com borda (a seta herda borda e fundo) e `px-3 py-1.5`; vale também no modo leve (`tip`).
+  - `popover`: cartão em `bg-popover`, `p-4`, título 16px medium. A seta já existia (`arrow`, ligada por padrão).
+  - `dropdown` / `context_menu`: caixa e itens do Midone (`h-8`, `rounded-sm`, ícone `muted`), atalho (`shortcut`/`kbd`) como texto à direita, separador e `dropdown_header` com a linha do template. `dropdown_checkbox` ganha `indicator="box"` (caixinha à esquerda que enche com o accent; o padrão `check` segue igual); itens-checkbox já mantinham o menu aberto.
+  - `modal`, `drawer`: cartão em `bg-popover`, título 16/18px medium, rodapé sem faixa e com `px-6 pb-7`, overlay `bg-overlay` com blur.
+  - `command_palette`: cartão `w-2xl`, linha de busca de 56px, `esc` em caixinha, filtros em pílulas (`rounded-full`, selecionado `accent/8`), grupos separados por linha tracejada com rótulo `text-xs`, itens `rounded-sm`. Novo `command_pill/1` (`for="id"`): a pílula de busca redonda com a lupa e `⌘K` que abre a paleta.
+  - `toast_card` (e os toasts criados pelo navegador, que usam as mesmas classes): `bg-popover`, `rounded-lg` e a barra de 3px à esquerda na cor do `kind` (pseudo-elemento `midone:before`, sem elemento novo). `status_toast` mantém a pílula escura, só com `rounded-lg` e `shadow-lg`. Largura `--lu-toast-w`, clamp e "Ver mais" intactos.
+  - Chave i18n nova `cmd.search` (en/pt-BR).
+
 ## 0.33.0 — 2026-12-17
 
 - **`navbar_lang/1` com a medida do canvas (G11PageTrail):** o grupo PT/EN passa a `rounded-sm` (8px) sobre `bg-tray`, padding 2px e vão de 1px; cada item tem 26px de altura e `min-w` de 30px, `px-1.5`, raio 6, mono 11.5px semibold (antes 24px, 12.5px médio, fundo `sunken`, raio 12). Dentro do `navbar_cluster`: margem lateral de 2px, itens de 22px / 26px no `size="sm"` e redondos no `shape="pill"`. O HTML muda só nas classes.

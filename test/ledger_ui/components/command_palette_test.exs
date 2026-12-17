@@ -141,4 +141,40 @@ defmodule LedgerUI.Components.CommandPaletteTest do
     assert inline =~ "relative flex"
     refute inline =~ "phx-hook"
   end
+
+  describe "midone skin" do
+    test "card, search row, chips, groups and rows carry the midone classes" do
+      assigns = %{items: @items}
+
+      html =
+        rendered_to_string(~H"""
+        <.command_palette id="p" items={@items} scopes={[{"All", "all"}, {"Pages", "pages"}]} />
+        """)
+
+      assert html =~ "midone:bg-popover"
+      assert html =~ "midone:w-2xl"
+      assert html =~ "midone:h-14"
+      assert html =~ "midone:rounded-full"
+      assert html =~ "midone:border-dashed"
+      assert html =~ "midone:rounded-sm"
+      assert html =~ "midone:backdrop-blur-xs"
+    end
+  end
+
+  describe "command_pill" do
+    test "is a round button that opens the palette" do
+      html = html(fn assigns -> ~H|<.command_pill for="palette" />| end)
+      assert html =~ ~s(data-part="palette-pill")
+      assert html =~ "rounded-full"
+      assert html =~ "⌘K"
+      assert html =~ ~s(aria-label="Search")
+      assert html =~ "palette"
+    end
+
+    test "hint nil hides the keys; the label is translated" do
+      html = html(fn assigns -> ~H|<.command_pill for="p" hint={nil} locale="pt_BR" />| end)
+      refute html =~ "⌘K"
+      assert html =~ ~s(aria-label="Buscar")
+    end
+  end
 end

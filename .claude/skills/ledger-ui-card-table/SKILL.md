@@ -1,26 +1,26 @@
 ---
 name: ledger-ui-card-table
 description: >-
-  Working on the Ledger UI component card_table (card_table, ctable_sub) in the ledger_ui repo: The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines.
+  Working on the Ledger UI component card_table (card_table, card_table_columns, ctable_sub) in the ledger_ui repo: The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines.
 disable-model-invocation: true
 ---
 
 # LedgerUI.Components.CardTable
 
-Components: `<.card_table>`, `<.ctable_sub>`. Source: `lib/ledger_ui/components/card_table.ex`.
+Components: `<.card_table>`, `<.card_table_columns>`, `<.ctable_sub>`. Source: `lib/ledger_ui/components/card_table.ex`.
 
 ## How it works
 
 The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines. For long lists (orders, invoices, clients).
 
 - Source: `lib/ledger_ui/components/card_table.ex`
-- Hooks: none (JS commands only).
+- Hooks: `LedgerUI.CardTableColumns`
 
 ## Install
 
 - Theme: `@import "tailwindcss"; @import "../../deps/ledger_ui/assets/css/ledger_ui.css";` in the app CSS.
 - Components: `use LedgerUI` imports them (or `import LedgerUI.Components.CardTable`).
-- Hooks: none, nothing to import in JS.
+- Hook `LedgerUI.CardTableColumns` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
 
 ## Use
 
@@ -49,6 +49,68 @@ Columns leave by `priority` (1 to 4) when the table's own box is narrower than `
 `priority`, or shows only once the columns of `when_hidden` (`p1`..`p4`) have left.
 `<:expand :let={row}>` is a full-width line under each row for which `row_expanded` is true.
 
+## Row tooltip: `peek`
+
+`peek` (`true` or `"cursor"`) shows, over a row, a tooltip that follows the cursor with the
+columns that LEFT by `priority` at the current width (label + the same content as the cell), then
+the optional `<:peek_extra :let={row}>` slot (`:peek` is the attribute, a slot cannot share its name):
+
+    <.card_table id="orders" rows={@orders} peek row_panel={false}>
+      <:col :let={o} label="Pedido">{o.number}</:col>
+      <:col :let={o} label="Emissor" priority={2}>{o.issuer}</:col>
+      <:col :let={o} label="Total" priority={1} align="right">{o.total}</:col>
+      <:peek_extra :let={o}>Atualizado {o.updated_at}</:peek_extra>
+    </.card_table>
+
+It is read only (`role="tooltip"`, no pointer events), shows without delay and does not blink when
+the cursor goes from one row to the next. A focused row (`tabindex="0"`) shows it too, under the
+row, and the row gets `aria-describedby` while it is shown; Esc closes it. ONE hook (`LedgerUI.CardTable`)
+and one tooltip element serve the whole table: the content of the columns that may leave is rendered
+once per row in a hidden element of its first cell and the hook shows the ones whose cell is
+`display: none` at that width (`getComputedStyle`), so the tooltip follows the container
+queries without a request to the server. When nothing left and there is no `<:peek_extra>` the tooltip
+does not appear. It adds, per row, a second copy of the columns that may leave.
+
+## Click without a panel: `row_panel`, `on_row_click`
+
+`row_panel` (default `true`) keeps the panel under the clicked row; `row_panel={false}` turns it off.
+`on_row_click` makes a click on a row an event: a string (`phx-click` with the id of the row,
+the key `on_select` uses, in `phx-value-id`, sent to `target`), a `%JS{}` or a function
+`fn row -> JS | event end` (the row as `:col` receives it). The row gets `tabindex="0"` and Enter or
+Space click it.
+
+    <.card_table id="orders" rows={@orders} row_panel={false} on_row_click="open_order">
+      ...
+    </.card_table>
+
+    def handle_event("open_order", %{"id" => id}, socket), do: ...
+
+A click on a link or a button inside a row that has no `phx-click` of its own also sends the
+event: give those a `phx-click` (or `JS.exec`) as with `Table`'s `row_click`.
+
+## Columns chosen by the user: `columns_state`
+
+`columns_state` (`%{order: [ids], hidden: [ids]}`, atom or string keys) takes the order and the
+visibility of the columns from the app (see `card_table_columns/1`, the menu that edits it). A
+`<:col id="...">` is reordered by `order` (ids not in it keep the order of the template, after
+the ones that are), left out when in `hidden`, and its cut priority comes from its place: the
+LAST visible column leaves first (priority 1), then the one before it (2)... up to the number of
+`breakpoints` (the `priority` of the column is ignored). A column with `fixed` (or no `id`) keeps
+its place, is never hidden and never leaves. Without `columns_state` but with an `id` on some `<:col>`, the default state applies (the order of
+the template, nothing hidden) and the priority comes from the position all the same, so the table
+cuts what `card_table_columns/1` says does not fit; an explicit `priority` on a column with `id`
+is ignored. With no `id` on any column the columns are used as they are. The `:foot` and `:action` cells are not reordered.
+
+The menu that edits that state is `card_table_columns/1` (a "Colunas" button and a popover); the
+app keeps the choice, the kit only sends the event:
+
+    <.card_table_columns id="orders-cols" for="orders" columns={@columns}
+      on_change="columns_changed" on_reset="columns_reset" />
+
+    def handle_event("columns_changed", %{"order" => order, "hidden" => hidden}, socket) do
+      {:noreply, assign(socket, columns_state: %{order: order, hidden: hidden})}
+    end
+
 ## Optimistic selection
 
 With `on_select`/`on_select_all` a click on a row checkbox shows, in the browser and at once,
@@ -68,6 +130,7 @@ an `aria-selected` on each selectable row.
     `width` shape the tracks, `<:action card={false}>` leaves the action cell out.
   * With `<:detail>` slots or columns with `priority`, a click on a row (rows variant) opens a
     panel under it (hook `LedgerUI.CardTable`, on the `<tbody>`); `panel_label` names it.
+    `row_panel={false}` turns the panel off (see "Row tooltip" and "Click without a panel").
   * `copy` / `copy_label` / `copied_label` / `copy_show` / `copy_tip` on a column draw a copy button
     (same hook). A copy shows a toast with the value in bold (`ledger:toast`, as `clipboard/1`; the
     page needs a `toaster`): `copy_toast={false}` turns it off, `copy_toast_message="%s copiado"`
@@ -120,6 +183,10 @@ container-query utilities (`Table.Layout`), from the `breakpoints` it is given.
 | `body_class` | `:any` | `nil` | Classes of the `<tbody>`. |
 | `row_groups` | `:boolean` | `nil` | One `<tbody>` per row (with its panel and `:expand` rows), so a stream moves them together. `nil` turns it on for a stream with `:expand`/`row_expanded` or a details panel; `false` keeps the single `<tbody>`. See `Table`. |
 | `variant` | `:string` | `"rows"` | `rows`, `flat` |
+| `peek` | `:any` | `false` | `true` or `"cursor"`: a tooltip that follows the cursor over a row with the columns that left by priority, plus the `:peek_extra` slot. |
+| `row_panel` | `:boolean` | `true` | `false` turns off the panel under the clicked row (the `:detail` slots and the columns that left). |
+| `on_row_click` | `:any` | `nil` | A click (and Enter / Space) on a row: an event name (with `phx-value-id`, sent to `target`), a `%JS{}` or a function of the row returning either. |
+| `columns_state` | `:any` | `nil` | `%{order: [ids], hidden: [ids]}`: reorders the `:col`s by `id`, leaves the hidden ones out and takes the cut priority from the place (the last leaves first). |
 | `copy_toast` | `:boolean` | `true` | A toast (event `ledger:toast` on the page's `toaster`) with the copied value in bold after a `copy` column copies. `false` turns it off; a column's own `copy_toast` wins. Not shown while `loading` or with an `error` (no rows then). |
 | `copy_toast_message` | `:string` | `nil` | The toast text, `%s` is the copied value (`"%s copiado"`). Default: `"%s · <copied_label>"`. |
 | `selection_label` | `:string` | `nil` | The text after the count in the `:selection` badge, for one selected. |
@@ -140,15 +207,52 @@ Slots:
 
 - `<:action>` - attrs: `priority`, `card` - The last cell of every row (a menu button); receives the row.
 - `<:actions>` - Buttons at the right of the heading.
-- `<:col>` (required) - attrs: `label`, `width`, `priority`, `role`, `align`, `truncate`, `grow`, `wrap`, `min`, `class`, `sort_key`, `copy`, `copy_label`, `copied_label`, `copy_show`, `card`, `copy_tip`, `style`, `copy_toast`, `copy_toast_message` - A column; receives the row (after `row_item`).
+- `<:col>` (required) - attrs: `label`, `width`, `priority`, `role`, `align`, `truncate`, `grow`, `wrap`, `min`, `class`, `sort_key`, `copy`, `copy_label`, `copied_label`, `copy_show`, `card`, `copy_tip`, `style`, `copy_toast`, `copy_toast_message`, `id`, `fixed` - A column; receives the row (after `row_item`).
 - `<:detail>` - attrs: `label` - A line of the details panel that opens when a row is clicked.
 - `<:edit>` - Inline form in place of the cells of a row being edited.
 - `<:empty>` - Shown when there are no rows. Receives `%{id, rows, selected, title}`.
 - `<:expand>` - A full-width line under a row (see `row_expanded`); receives the row.
 - `<:foot>` - A line inside the card under the rows. Receives `%{id, rows, selected, title}`.
+- `<:peek_extra>` - With `peek`: a line of the row tooltip after the columns that left; receives the row.
 - `<:selection>` - A strip under the toolbar, only while something is selected, with the `accent-soft` fill and no border. Receives `%{count, selected}`; the count badge is drawn before it.
 - `<:toolbar>` - A strip inside the card, between the heading and the table (search, filters, export), with a hairline under it.
 - `<:top>` - With `variant="flat"`, what heads the card instead of the title (tabs).
+
+## `<.card_table_columns>`
+
+The "Colunas" menu of a `card_table`: a button that opens a popover with the numbered list of the
+columns. Each one has a switch (shows or hides it) and a handle (`⋮⋮`) to drag it, or Alt + Up /
+Down on the keyboard; a `fixed?` column has no switch or handle and says "fixa". The order is the
+cut priority: the last column that is on leaves first.
+
+The header "Cabem N de M nesta largura (W px)" and the divider "Não cabem nesta largura" are
+worked out in the browser (hook `LedgerUI.CardTableColumns`) from the width of the table `for` and
+the `breakpoints`, in the same way the table cuts its columns, and follow the width as it
+changes. A switch or a move sends `on_change` with `%{"order" => ids, "hidden" => ids}` (the whole
+state, as `card_table/1` takes it in `columns_state`) and updates the list at once; the app keeps
+the choice and sends the columns back. "Restore default" is `on_reset` (the app clears its state).
+
+    <.card_table_columns id="orders-cols" for="orders" columns={@columns}
+      on_change="columns_changed" on_reset="columns_reset" />
+
+    # @columns: [%{id: "number", label: "Pedido", fixed?: true, visible?: true}, ...]
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `id` (required) | `:string` |  |  |
+| `for` (required) | `:string` |  | The `id` of the `card_table` whose width is measured. |
+| `columns` (required) | `:list` |  | The columns in their current order: maps `%{id, label, fixed?, visible?}` (`fixed?` default false, `visible?` default true). |
+| `on_change` (required) | `:any` |  | Event name sent with `%{"order" => [ids], "hidden" => [ids]}` (to `target`) when a column is switched or moved. |
+| `on_reset` | `:any` | `nil` | Event name or `JS` of the "Restore default" button; without it the button is left out. |
+| `target` | `:any` | `nil` |  |
+| `breakpoints` | `:list` | `[1180, 960, 720, 520]` | The `breakpoints` of the `card_table`: with the width of its container they say how many columns fit. |
+| `label` | `:string` | `nil` | The text of the button (default: "Columns"). |
+| `placement` | `:string` | `"bottom-end"` |  |
+| `width` | `:string` | `"320px"` |  |
+| `class` | `:any` | `nil` |  |
+| `locale` | `:string` | `nil` |  |
+
+Any other HTML/phx attribute goes to the root element.
 
 ## `<.ctable_sub>`
 
@@ -172,10 +276,13 @@ Slots:
 
 - Source: `lib/ledger_ui/components/card_table.ex`
 - Tests:
+  - `test/ledger_ui/components/card_table_columns_test.exs`
+  - `test/ledger_ui/components/card_table_focus_test.exs`
   - `test/ledger_ui/components/card_table_test.exs`
   - `test/ledger_ui/components/table_row_groups_test.exs`
   - `test/ledger_ui/wrap_test.exs`
-- Hook files: none
+- Hook files:
+  - `priv/static/ledger_ui/hooks/card_table_columns.js`
 - i18n files:
   - `lib/ledger_ui/i18n/en.ex`
   - `lib/ledger_ui/i18n/pt_br.ex`

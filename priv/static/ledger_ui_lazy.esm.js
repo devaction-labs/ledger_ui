@@ -46,6 +46,7 @@ export const Hooks = {
   "LedgerUI.BulkBar": lazyHook(() => import("./ledger_ui/hooks/bulk_bar.js")),
   "LedgerUI.Calendar": lazyHook(() => import("./ledger_ui/hooks/calendar.js")),
   "LedgerUI.CardTable": lazyHook(() => import("./ledger_ui/hooks/card_table.js")),
+  "LedgerUI.CardTableColumns": lazyHook(() => import("./ledger_ui/hooks/card_table_columns.js")),
   "LedgerUI.Carousel": lazyHook(() => import("./ledger_ui/hooks/carousel.js")),
   "LedgerUI.Chart": lazyHook(() => import("./ledger_ui/hooks/chart.js")),
   "LedgerUI.Clipboard": lazyHook(() => import("./ledger_ui/hooks/clipboard.js")),

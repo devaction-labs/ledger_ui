@@ -82,6 +82,7 @@ import HookThemeSwitch from "./ledger_ui/hooks/theme_switch.js"
 import HookTimePicker from "./ledger_ui/hooks/time_picker.js"
 import HookTimer from "./ledger_ui/hooks/timer.js"
 import HookTip from "./ledger_ui/hooks/tip.js"
+import HookToastMore from "./ledger_ui/hooks/toast_more.js"
 import HookToaster from "./ledger_ui/hooks/toaster.js"
 import HookTreeview from "./ledger_ui/hooks/treeview.js"
 import HookUpload from "./ledger_ui/hooks/upload.js"
@@ -161,6 +162,7 @@ export const Hooks = {
   "LedgerUI.TimePicker": HookTimePicker,
   "LedgerUI.Timer": HookTimer,
   "LedgerUI.Tip": HookTip,
+  "LedgerUI.ToastMore": HookToastMore,
   "LedgerUI.Toaster": HookToaster,
   "LedgerUI.Treeview": HookTreeview,
   "LedgerUI.Upload": HookUpload,

@@ -85,6 +85,8 @@ defmodule LedgerUI.I18n.PtBR do
     "ring_month.all_received" => "Tudo recebido",
     "clipboard.label" => "Copiar",
     "clipboard.toast" => "Texto copiado",
+    "toast.more" => "Ver mais",
+    "toast.less" => "Ver menos",
     "clipboard.error" => "Erro ao copiar",
     "code_block.copy" => "Copiar",
     "collapse.more" => "Mostrar mais",

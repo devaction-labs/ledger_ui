@@ -126,7 +126,7 @@ defmodule LedgerUI.Components.Toast do
   # ---------------------------------------------------------------------------
 
   @toaster_fixed "pointer-events-none fixed inset-0 z-[var(--ledger-z-toast,60)]"
-  @toaster_contained "relative h-[230px] overflow-hidden rounded-xl border border-line bg-tray"
+  @toaster_contained "relative h-[230px] overflow-hidden rounded-md border border-line bg-tray"
 
   # where the stack sits, by `position` (the stack is `absolute` inside the toaster)
   @stack_pos %{
@@ -150,7 +150,7 @@ defmodule LedgerUI.Components.Toast do
   @stack_top "[&:not(:hover)>:nth-child(2)]:-mt-[42px] [&:not(:hover)>:nth-child(3)]:-mt-[42px]"
 
   # the card
-  @card "relative flex w-full items-start gap-3 overflow-hidden rounded-[14px] border p-3 text-sm leading-5 shadow-lg"
+  @card "relative flex min-h-14 w-full items-start gap-3 overflow-hidden rounded-md border p-3 text-sm leading-5 shadow-lg"
   @card_light "border-line bg-panel text-ink"
   @card_dark "border-[rgba(255,255,255,.08)] bg-tip text-white"
   @card_fail "border-[color-mix(in_oklab,var(--lu-neg)_30%,transparent)] bg-neg-soft"
@@ -174,10 +174,30 @@ defmodule LedgerUI.Components.Toast do
   @seg "h-1 flex-1 rounded-[2px] bg-sunken"
   @seg_done "h-1 flex-1 rounded-[2px] bg-accent-500"
   @seg_cur "h-1 flex-1 rounded-[2px] bg-(--lu-violet) animate-[lu-pulse_1.2s_infinite]"
-  @wrap "w-[380px] max-w-full"
+  @wrap "w-(--lu-toast-w) max-w-full"
+  @title "truncate"
+
+  # Long text: the description is cut in `clamp` lines (it is all in the DOM) and a "Show more" button opens the
+  # card (`data-expanded`, set by the `LedgerUI.ToastMore` hook). `data-clamped` (also the hook's) says the text
+  # really is cut: only then the actions wait for the card to open.
+  @clamp_lines %{
+    1 => "line-clamp-1 in-data-[expanded]:line-clamp-none",
+    2 => "line-clamp-2 in-data-[expanded]:line-clamp-none",
+    3 => "line-clamp-3 in-data-[expanded]:line-clamp-none",
+    4 => "line-clamp-4 in-data-[expanded]:line-clamp-none",
+    5 => "line-clamp-5 in-data-[expanded]:line-clamp-none",
+    6 => "line-clamp-6 in-data-[expanded]:line-clamp-none"
+  }
+  @more "mt-1 inline-flex w-fit cursor-pointer items-center gap-1 self-start border-0 bg-transparent p-0 text-[12.5px] leading-[18px] font-medium [&[hidden]]:hidden"
+  @more_light "text-ink-2"
+  @more_dark "text-white/75"
+  @more_chevron "size-3 flex-none transition-transform duration-180 in-data-[expanded]:rotate-180 motion-reduce:transition-none"
+  @more_status "flex-none cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-medium whitespace-nowrap text-[color-mix(in_oklab,white_95%,var(--stp))] opacity-70 hover:opacity-100 [&[hidden]]:hidden"
+  @actions_hide "[[data-clamped]:not([data-expanded])_&]:hidden"
+  @actions "flex flex-none items-start gap-3 " <> @actions_hide
 
   # the status toast: compact and dark in both themes. The surface (`--stp`) is the kit's `tip` token; every shade is white mixed over it: no loose colour.
-  @stoast "inline-flex w-auto [--stp:var(--lu-tip)] max-w-[440px] items-center gap-3 rounded-[14px] bg-tip py-2.5 pr-2.5 pl-3.5 text-sm leading-5 " <>
+  @stoast "box-border inline-flex min-h-11 w-(--lu-toast-w) max-w-full [--stp:var(--lu-tip)] items-center gap-3 rounded-md bg-tip py-2.5 pr-2.5 pl-3.5 text-sm leading-5 " <>
             "text-[color-mix(in_oklab,white_62%,var(--stp))] " <>
             "shadow-[0_0_0_1px_color-mix(in_oklab,white_10%,var(--stp)),0_12px_28px_-6px_rgb(0_0_0_/_.35),0_2px_6px_rgb(0_0_0_/_.18)] " <>
             "[&_b]:font-[550] [&_b]:text-[color-mix(in_oklab,white_95%,var(--stp))]"
@@ -210,7 +230,7 @@ defmodule LedgerUI.Components.Toast do
 
   # `look: "board"`: the notice of the app boards: a dark rounded card with a coloured icon (or the dot), the title,
   # a dimmed second line and the action as a bold link (the toast is dark in both themes, so the icon colours are fixed)
-  @board "flex w-max max-w-[440px] items-center gap-3 rounded-[14px] bg-tip px-4 py-3 text-white shadow-[0_16px_40px_rgba(0,0,0,.28)]"
+  @board "flex w-max max-w-[440px] items-center gap-3 rounded-md bg-tip px-4 py-3 text-white shadow-[0_16px_40px_rgba(0,0,0,.28)]"
   @board_text "flex min-w-0 flex-col gap-0.5"
   @board_title "text-[14px] font-medium"
   @board_desc "text-[13px] text-white/70"
@@ -235,6 +255,14 @@ defmodule LedgerUI.Components.Toast do
       "top" => @stack_top
     },
     "wrap" => @wrap,
+    "title" => @title,
+    "clamp" => Map.new(@clamp_lines, fn {n, cls} -> {Integer.to_string(n), cls} end),
+    "more" => @more,
+    "more_light" => @more_light,
+    "more_dark" => @more_dark,
+    "more_chevron" => @more_chevron,
+    "more_status" => @more_status,
+    "actions_hide" => @actions_hide,
     "card" => @card,
     "light" => @card_light,
     "dark" => @card_dark,
@@ -275,7 +303,7 @@ defmodule LedgerUI.Components.Toast do
     "icon_sm" => "size-3.5",
     "icon_md" => "size-4",
     "aura" => %{
-      "base" => aura.base <> " w-[380px] [--r:15px]",
+      "base" => aura.base <> " w-(--lu-toast-w) [--r:13px]",
       "modes" => aura.modes,
       "tones" => aura.tones,
       "widths" => aura.widths,
@@ -341,6 +369,14 @@ defmodule LedgerUI.Components.Toast do
   attr :close_label, :string, default: nil
   attr :loading_label, :string, default: nil
 
+  attr :more_label, :string,
+    default: nil,
+    doc: "The \"Show more\" button of the toasts the browser draws."
+
+  attr :less_label, :string,
+    default: nil,
+    doc: "The \"Show less\" button of the toasts the browser draws."
+
   attr :contained, :boolean,
     default: false,
     doc: "Draw the toaster inside its parent (a demo panel) instead of over the page."
@@ -372,7 +408,14 @@ defmodule LedgerUI.Components.Toast do
 
   def toaster(assigns) do
     changed0 = assigns.__changed__
-    assigns = I18n.texts(assigns, close_label: "common.close", loading_label: "common.loading")
+
+    assigns =
+      I18n.texts(assigns,
+        close_label: "common.close",
+        loading_label: "common.loading",
+        more_label: "toast.more",
+        less_label: "toast.less"
+      )
 
     assigns =
       assigns
@@ -401,8 +444,10 @@ defmodule LedgerUI.Components.Toast do
           :duration,
           :flash,
           :invert,
+          :less_label,
           :loading_label,
           :locale,
+          :more_label,
           :max_visible,
           :offset_top,
           :offset_x,
@@ -461,6 +506,16 @@ defmodule LedgerUI.Components.Toast do
       I18n.non_default(a.loading_label, "common.loading") != nil,
       :"data-lu-loading-label",
       a.loading_label
+    )
+    |> put_if(
+      I18n.non_default(a.more_label, "toast.more") != nil,
+      :"data-lu-more-label",
+      a.more_label
+    )
+    |> put_if(
+      I18n.non_default(a.less_label, "toast.less") != nil,
+      :"data-lu-less-label",
+      a.less_label
     )
     |> put_if(flash_json(a.flash) != nil, :"data-lu-flash", flash_json(a.flash))
     |> Map.merge(Map.delete(a.rest, :"data-lu-cls"))
@@ -705,6 +760,22 @@ defmodule LedgerUI.Components.Toast do
   attr :icon, :string, default: nil
   attr :title, :string, required: true
   attr :description, :string, default: nil
+
+  attr :clamp, :any,
+    default: 2,
+    doc:
+      "Lines of the description before it is cut with an ellipsis and a \"Show more\" button appears " <>
+        "(`1..6`, an integer; `false`: never cut). The whole text is always in the DOM. The `:action` slot waits " <>
+        "for the card to open while the text is really cut."
+
+  attr :more_label, :string,
+    default: nil,
+    doc: "Text of the button that opens the card (default: \"Show more\")."
+
+  attr :less_label, :string,
+    default: nil,
+    doc: "Text of the button that closes it (default: \"Show less\")."
+
   attr :dismissible, :boolean, default: true
   attr :close_label, :string, default: nil
   attr :on_dismiss, :any, default: nil
@@ -756,7 +827,13 @@ defmodule LedgerUI.Components.Toast do
 
   def toast_card(assigns) do
     changed0 = assigns.__changed__
-    assigns = I18n.texts(assigns, close_label: "common.close")
+
+    assigns =
+      I18n.texts(assigns,
+        close_label: "common.close",
+        more_label: "toast.more",
+        less_label: "toast.less"
+      )
 
     loop? = assigns.progress_loop
     assigns = if loop?, do: assign(assigns, :progress, nil), else: assigns
@@ -784,7 +861,10 @@ defmodule LedgerUI.Components.Toast do
         if(dark?, do: @tile_dark, else: @tile_light),
         tile_fill(state, assigns) && @tile_filling
       ])
+      |> assign(:clamp_n, clamp_lines(assigns.clamp, assigns.description))
       |> assign(:desc_cls, if(dark?, do: @desc_dark, else: @desc_light))
+      |> assign(:more_cls, [@more, if(dark?, do: @more_dark, else: @more_light)])
+      |> assign(:more_id, more_id(assigns))
       |> assign(:body_cls, @body)
       |> assign(:close_cls, @close)
       |> assign(:tile_fill_cls, @tile_fill)
@@ -805,7 +885,7 @@ defmodule LedgerUI.Components.Toast do
         :aura_classes,
         cx([
           aura_parts.base,
-          "w-full [--r:15px]",
+          "w-full [--r:13px]",
           aura_parts.modes[assigns.aura],
           aura_parts.tones[assigns.aura_tone],
           aura_parts.widths[assigns.aura_width],
@@ -821,7 +901,10 @@ defmodule LedgerUI.Components.Toast do
       settle(assigns, changed0,
         classes: [:kind, :tone, :progress, :progress_state, :progress_loop],
         tile_cls: [:tone, :progress, :progress_state, :progress_loop, :icon, :icon_tile],
+        clamp_n: [:clamp, :description],
         desc_cls: [:tone],
+        more_cls: [:tone],
+        more_id: [:id, :description],
         body_cls: [],
         close_cls: [],
         tile_fill_cls: [],
@@ -848,6 +931,7 @@ defmodule LedgerUI.Components.Toast do
         classes={@classes}
         close_cls={@close_cls}
         close_label={@close_label}
+        clamp_n={@clamp_n}
         desc_cls={@desc_cls}
         description={@description}
         dismiss_js={@dismiss_js}
@@ -856,6 +940,10 @@ defmodule LedgerUI.Components.Toast do
         icon={@icon}
         icon_tile={@icon_tile}
         id={@id}
+        less_label={@less_label}
+        more_cls={@more_cls}
+        more_id={@more_id}
+        more_label={@more_label}
         pct={@pct}
         pct_cls={@pct_cls}
         rest={@rest}
@@ -879,6 +967,7 @@ defmodule LedgerUI.Components.Toast do
       classes={@classes}
       close_cls={@close_cls}
       close_label={@close_label}
+      clamp_n={@clamp_n}
       desc_cls={@desc_cls}
       description={@description}
       dismiss_js={@dismiss_js}
@@ -887,6 +976,10 @@ defmodule LedgerUI.Components.Toast do
       icon={@icon}
       icon_tile={@icon_tile}
       id={@id}
+      less_label={@less_label}
+      more_cls={@more_cls}
+      more_id={@more_id}
+      more_label={@more_label}
       pct={@pct}
       pct_cls={@pct_cls}
       rest={@rest}
@@ -912,6 +1005,24 @@ defmodule LedgerUI.Components.Toast do
   }
 
   # the segments of a stepped card: a list of `class` (nil when the card has no steps)
+  # constants of the card's template: functions with no assign, so a patch does not send them again
+  defp clamp_cls(n), do: @clamp_lines[n]
+  defp more_chevron, do: @more_chevron
+  defp actions_cls, do: @actions
+
+  # the lines a description is cut in (`nil`: it is not: no `clamp`, or nothing to cut)
+  defp clamp_lines(n, description)
+       when is_integer(n) and n in 1..6 and is_binary(description) and description != "",
+       do: n
+
+  defp clamp_lines(_clamp, _description), do: nil
+
+  # the `phx-hook` of the "Show more" button needs an id: the card's, or one made of the description
+  defp more_id(%{id: id}) when is_binary(id) and id != "", do: id <> "-more"
+
+  defp more_id(%{description: description}),
+    do: "toast-more-" <> Integer.to_string(:erlang.phash2(description))
+
   defp segs(%{steps: n}) when not is_integer(n) or n < 1, do: nil
 
   defp segs(%{steps: n, step: step, steps_loop: loop?}) do
@@ -987,8 +1098,28 @@ defmodule LedgerUI.Components.Toast do
         ></span>{if @icon_tile == [], do: icon_tag(@icon), else: render_slot(@icon_tile)}
       </span>
       <div data-part="toast-body" class={@body_cls}>
-        <b data-part="toast-title">{@title}</b>
-        <span :if={@description} data-part="toast-description" class={@desc_cls}>{@description}</span>
+        <b class="truncate" data-part="toast-title">{@title}</b>
+        <%= if @description do %>
+          <span
+            data-part="toast-description"
+            data-clamp={@clamp_n}
+            class={[@desc_cls, clamp_cls(@clamp_n)]}
+          >{@description}</span>
+          <button
+            :if={@clamp_n}
+            id={@more_id}
+            type="button"
+            data-part="toast-more"
+            data-more={@more_label}
+            data-less={@less_label}
+            aria-expanded="false"
+            phx-hook="LedgerUI.ToastMore"
+            class={@more_cls}
+          >
+            <span data-part="toast-more-label">{@more_label}</span>
+            <.icon name="chevron-down" class={more_chevron()} />
+          </button>
+        <% end %>
         <div
           :if={@segs}
           data-part="toast-segs"
@@ -1002,7 +1133,9 @@ defmodule LedgerUI.Components.Toast do
           <i :for={cls <- @segs} data-part="toast-seg" class={cls}></i>
         </div>
       </div>
-      {render_slot(@action)}
+      <div :if={@action != []} data-part="toast-actions" class={actions_cls()}>
+        {render_slot(@action)}
+      </div>
       <.spinner
         :if={@spin}
         variant="border"
@@ -1052,6 +1185,26 @@ defmodule LedgerUI.Components.Toast do
 
   attr :icon, :string, default: nil, doc: "The icon of the `board` look (the dot when `nil`)."
   attr :description, :string, default: nil, doc: "The dimmed second line of the `board` look."
+
+  attr :clamp, :any,
+    default: 2,
+    doc:
+      "Lines of the message before it is cut with an ellipsis and a \"Show more\" button appears beside it " <>
+        "(`1..6`, an integer; `false`: never cut). The whole text is always in the DOM. Not in the `board` look."
+
+  attr :more_label, :string,
+    default: nil,
+    doc: "Text of the button that opens the toast (default: \"Show more\")."
+
+  attr :less_label, :string,
+    default: nil,
+    doc: "Text of the button that closes it (default: \"Show less\")."
+
+  attr :locale, :string,
+    default: nil,
+    doc:
+      "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
+
   attr :class, :any, default: nil
 
   attr :rest, :global,
@@ -1131,6 +1284,10 @@ defmodule LedgerUI.Components.Toast do
 
   def status_toast(assigns) do
     changed0 = assigns.__changed__
+
+    assigns =
+      I18n.texts(assigns, more_label: "toast.more", less_label: "toast.less")
+
     {title, rest} = Map.pop(assigns.rest, :title)
     {action_rest, rest} = Map.pop(rest, :action)
     {action_variant, rest} = Map.pop(rest, :action_variant)
@@ -1153,6 +1310,9 @@ defmodule LedgerUI.Components.Toast do
       |> assign(:custom_msg?, !LedgerUI.Components.Modal.Support.blank?(assigns.inner_block))
       |> assign(:stoast, @stoast)
       |> assign(:msg_cls, @msg)
+      |> assign(:clamp_n, status_clamp(assigns.clamp, rest, title, assigns.inner_block))
+      |> assign(:more_id, status_more_id(rest, title))
+      |> assign(:more_cls, @more_status)
       |> assign(:act, @act)
       |> assign(:act_ghost, @act_ghost)
       |> assign(:lead, lead(assigns.state, assigns.percent))
@@ -1170,6 +1330,9 @@ defmodule LedgerUI.Components.Toast do
         custom_msg?: [:inner_block],
         stoast: [],
         msg_cls: [],
+        clamp_n: [:clamp, :rest, :inner_block],
+        more_id: [:rest],
+        more_cls: [],
         act: [],
         act_ghost: [],
         lead: [:state, :status, :percent],
@@ -1192,9 +1355,24 @@ defmodule LedgerUI.Components.Toast do
       ></i><i :if={@state == "queue"} data-part="status-toast-liquid" class="hidden"></i></span>
       <span :if={@state == "ok"} data-part="status-toast-dot" class={@dot_ok}></span>
       <span :if={@state == "err"} data-part="status-toast-dot" class={@dot_err}></span>
-      <span data-part="status-toast-msg" class={@msg_cls}>{if @custom_msg?,
+      <span
+        data-part="status-toast-msg"
+        data-clamp={@clamp_n}
+        class={[@msg_cls, clamp_cls(@clamp_n)]}
+      >{if @custom_msg?,
         do: render_slot(@inner_block),
         else: @title_text}</span>
+      <button
+        :if={@clamp_n}
+        id={@more_id}
+        type="button"
+        data-part="toast-more"
+        data-more={@more_label}
+        data-less={@less_label}
+        aria-expanded="false"
+        phx-hook="LedgerUI.ToastMore"
+        class={@more_cls}
+      ><span data-part="toast-more-label">{@more_label}</span></button>
       <button
         :if={@action_text}
         type="button"
@@ -1225,6 +1403,17 @@ defmodule LedgerUI.Components.Toast do
     </div>
     """
   end
+
+  # the status toast cuts its message too; the button is there from the start (the hook hides it when the text fits),
+  # so a message it cannot know (a slot) gets one as well. Without an `id` the button's is made of the `title`:
+  # give an `id` to two toasts that share a message (or have a slot message and no title)
+  defp status_clamp(n, _rest, _title, _inner) when is_integer(n) and n in 1..6, do: n
+  defp status_clamp(_n, _rest, _title, _inner), do: nil
+
+  defp status_more_id(%{id: id}, _title) when is_binary(id) and id != "", do: id <> "-more"
+
+  defp status_more_id(_rest, title),
+    do: "toast-more-" <> Integer.to_string(:erlang.phash2(title))
 
   # the lead of a running toast fills by itself, unless the level is known (`percent`)
   defp lead_attrs({_, nil}), do: %{}

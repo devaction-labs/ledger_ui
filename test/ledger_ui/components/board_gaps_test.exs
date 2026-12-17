@@ -49,7 +49,8 @@ defmodule LedgerUI.Components.BoardGapsTest do
       assert html =~ ~s(data-surface="nest")
       assert html =~ "bg-nest"
       assert html =~ "shadow-lg"
-      assert html =~ "rounded-2xl"
+      assert html =~ "rounded-lg"
+      refute html =~ "rounded-2xl"
       assert html =~ "size-9 rounded-full"
       assert html =~ "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-md"
     end
@@ -301,7 +302,7 @@ defmodule LedgerUI.Components.BoardGapsTest do
         """)
 
       assert html =~
-               "rounded-[14px] bg-tip px-4 py-3 text-white shadow-[0_16px_40px_rgba(0,0,0,.28)]"
+               "rounded-md bg-tip px-4 py-3 text-white shadow-[0_16px_40px_rgba(0,0,0,.28)]"
 
       assert html =~ "text-[#5fe3b8]"
       assert html =~ "text-[14px] font-medium"
@@ -333,7 +334,7 @@ defmodule LedgerUI.Components.BoardGapsTest do
 
       assigns = %{}
       html = rendered_to_string(~H|<.status_toast state="ok" title="Done" />|)
-      assert html =~ "inline-flex w-auto"
+      assert html =~ "inline-flex min-h-11 w-(--lu-toast-w) max-w-full"
       refute html =~ "data-look"
     end
   end

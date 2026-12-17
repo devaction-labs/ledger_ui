@@ -86,6 +86,8 @@ defmodule LedgerUI.I18n.En do
     "ring_month.all_received" => "All received",
     "clipboard.label" => "Copy",
     "clipboard.toast" => "Text Copied",
+    "toast.more" => "Show more",
+    "toast.less" => "Show less",
     "clipboard.error" => "Error",
     "code_block.copy" => "Copy",
     "collapse.more" => "Show more",

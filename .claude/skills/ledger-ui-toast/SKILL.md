@@ -14,12 +14,13 @@ Components: `<.toaster>`, `<.toast_card>`, `<.status_toast>`, `<.toast_loop>`. S
 Notifications: the toaster, toasts pushed by the server, and the cards drawn in the page.
 
 - Source: `lib/ledger_ui/components/toast.ex`
-- Hooks: `LedgerUI.Toaster`
+- Hooks: `LedgerUI.ToastMore`, `LedgerUI.Toaster`
 
 ## Install
 
 - Theme: `@import "tailwindcss"; @import "../../deps/ledger_ui/assets/css/ledger_ui.css";` in the app CSS.
 - Components: `use LedgerUI` imports them (or `import LedgerUI.Components.Toast`).
+- Hook `LedgerUI.ToastMore` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
 - Hook `LedgerUI.Toaster` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
 
 ## Use
@@ -139,6 +140,8 @@ loops (toasts piling up, or a loading toast giving way to its answer) with CSS o
 | `invert` | `:boolean` | `false` |  |
 | `close_label` | `:string` | `nil` |  |
 | `loading_label` | `:string` | `nil` |  |
+| `more_label` | `:string` | `nil` | The "Show more" button of the toasts the browser draws. |
+| `less_label` | `:string` | `nil` | The "Show less" button of the toasts the browser draws. |
 | `contained` | `:boolean` | `false` | Draw the toaster inside its parent (a demo panel) instead of over the page. |
 | `anchor` | `:string` | `nil` | CSS selector of the content area (`"[data-part=shell-main]"`): the stacks are placed in it instead of the viewport (the pill centred in it at `bottom: 24px`, the card at `top: 84px; right: 24px` of it), and again on resize. Needs the page (not `contained`). |
 | `offset_x` | `:integer` | `nil` | Pixels: the inset of the left and right stacks (`24` with an `anchor`, `16` otherwise) and the shift of the centred ones. |
@@ -162,6 +165,9 @@ Slots:
 | `icon` | `:string` | `nil` |  |
 | `title` (required) | `:string` |  |  |
 | `description` | `:string` | `nil` |  |
+| `clamp` | `:any` | `2` | Lines of the description before it is cut with an ellipsis and a "Show more" button appears (`1..6`, an integer; `false`: never cut). The whole text is always in the DOM. The `:action` slot waits for the card to open while the text is really cut. |
+| `more_label` | `:string` | `nil` | Text of the button that opens the card (default: "Show more"). |
+| `less_label` | `:string` | `nil` | Text of the button that closes it (default: "Show less"). |
 | `dismissible` | `:boolean` | `true` |  |
 | `close_label` | `:string` | `nil` |  |
 | `on_dismiss` | `:any` | `nil` |  |
@@ -198,6 +204,10 @@ Slots:
 | `look` | `:string` | `"default"` | `default`, `board` - `board`: the dark card of the app boards (icon or dot, title, dimmed `description`, the action as a bold link). |
 | `icon` | `:string` | `nil` | The icon of the `board` look (the dot when `nil`). |
 | `description` | `:string` | `nil` | The dimmed second line of the `board` look. |
+| `clamp` | `:any` | `2` | Lines of the message before it is cut with an ellipsis and a "Show more" button appears beside it (`1..6`, an integer; `false`: never cut). The whole text is always in the DOM. Not in the `board` look. |
+| `more_label` | `:string` | `nil` | Text of the button that opens the toast (default: "Show more"). |
+| `less_label` | `:string` | `nil` | Text of the button that closes it (default: "Show less"). |
+| `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element, including `action`, `action_variant`.
@@ -238,6 +248,7 @@ Slots:
   - `test/ledger_ui/components/toast_test.exs`
   - `test/ledger_ui/perf/content_w1_test.exs`
 - Hook files:
+  - `priv/static/ledger_ui/hooks/toast_more.js`
   - `priv/static/ledger_ui/hooks/toaster.js`
 - i18n files:
   - `lib/ledger_ui/i18n/en.ex`

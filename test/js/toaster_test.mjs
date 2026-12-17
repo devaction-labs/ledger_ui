@@ -32,7 +32,8 @@ if (JSDOM) {
     return a
   }
   const dir = mkdtempSync(join(tmpdir(), "lu-toaster-"))
-  writeFileSync(join(dir, "toaster.mjs"), readFileSync(join(here, "../../priv/static/ledger_ui/hooks/toaster.js"), "utf8").replace("../lib/motion.js", pathToFileURL(join(here, "../../priv/static/ledger_ui/lib/motion.js")).href))
+  const lib = (f) => pathToFileURL(join(here, "../../priv/static/ledger_ui/lib", f)).href
+  writeFileSync(join(dir, "toaster.mjs"), readFileSync(join(here, "../../priv/static/ledger_ui/hooks/toaster.js"), "utf8").replace("../lib/motion.js", lib("motion.js")).replace("../lib/toast_more.js", lib("toast_more.js")))
   hook = (await import(pathToFileURL(join(dir, "toaster.mjs")))).default
 }
 
@@ -44,6 +45,8 @@ const CLS = {
   wrap: "wrap", tile_filling: "filling", tile_fill: "tfill", icon: "icon", icon_sm: "is", icon_md: "im", spinner: "sp", spinner_tile: "spt",
   colors: {}, buttons: {}, stack: {kids: "kids", top: "top", bottom: "bottom"},
   aura: {base: "a", modes: {}, tones: {}, widths: {}, shadow: ""},
+  title: "truncate", clamp: {1: "lc1", 2: "lc2", 3: "lc3", 4: "lc4", 5: "lc5", 6: "lc6"}, more: "more", more_light: "ml", more_dark: "md",
+  more_chevron: "mchev", more_status: "mstatus", actions_hide: "ahide",
 }
 
 let seq = 0
@@ -541,4 +544,88 @@ test("without anchor or offsets nothing is placed", {skip}, () => {
   assert.equal(stackOf(m).style.left, "")
   assert.equal(stackOf(m).style.bottom, "")
   assert.equal(m.h.placer, undefined)
+})
+
+// jsdom has no layout: the text "overflows" when its element says so.
+const overflow = (on) => {
+  Object.defineProperty(window.HTMLElement.prototype, "scrollHeight", {configurable: true, get() { return on ? 80 : 0 }})
+  Object.defineProperty(window.HTMLElement.prototype, "clientHeight", {configurable: true, get() { return on ? 40 : 0 }})
+}
+
+test("Show more: the card cuts the description at 2 lines by default and keeps all of it in the DOM", {skip}, () => {
+  overflow(true)
+  const t = mount()
+  t.h.handle({op: "show", id: "m", kind: "card", title: "Pending", description: "x".repeat(300), actions: [{label: "Undo"}]})
+  const card = t.toast("m").querySelector("[data-part=toast-card]")
+  const desc = card.querySelector("[data-part=toast-description]")
+  assert.equal(desc.dataset.clamp, "2")
+  assert.match(desc.className, /lc2/)
+  assert.equal(desc.textContent.length, 300)
+  const more = card.querySelector("[data-part=toast-more]")
+  assert.equal(more.getAttribute("aria-expanded"), "false")
+  assert.equal(more.hidden, false)
+  assert.equal(more.querySelector("[data-part=toast-more-label]").textContent, "Show more")
+  assert.equal(card.hasAttribute("data-clamped"), true)
+  assert.match(card.querySelector("[data-part=toast-action]").className, /ahide/)
+  assert.match(card.querySelector("[data-part=toast-title]").className, /truncate/)
+})
+
+test("Show more: the button hides when the text fits, and clamp false or no description draws none", {skip}, () => {
+  overflow(false)
+  const t = mount()
+  t.h.handle({op: "show", id: "s", kind: "card", title: "Saved", description: "short"})
+  const card = t.toast("s").querySelector("[data-part=toast-card]")
+  assert.equal(card.querySelector("[data-part=toast-more]").hidden, true)
+  assert.equal(card.hasAttribute("data-clamped"), false)
+  t.h.handle({op: "show", id: "n", kind: "card", title: "Saved", description: "x".repeat(300), clamp: false})
+  assert.equal(t.toast("n").querySelector("[data-part=toast-more]"), null)
+  assert.equal(t.toast("n").querySelector("[data-clamp]"), null)
+  t.h.handle({op: "show", id: "d", kind: "card", title: "Only a title"})
+  assert.equal(t.toast("d").querySelector("[data-part=toast-more]"), null)
+})
+
+test("Show more: opening pauses the timers of the toaster, closing resumes them; the label and aria-expanded follow", {skip}, () => {
+  overflow(true)
+  const t = mount({luMoreLabel: "Ver mais", luLessLabel: "Ver menos"})
+  t.h.handle({op: "show", id: "m", kind: "card", title: "Pending", description: "x".repeat(300)})
+  const card = t.toast("m").querySelector("[data-part=toast-card]")
+  const more = card.querySelector("[data-part=toast-more]")
+  const clock = t.clock("m")
+  assert.equal(more.textContent.trim(), "Ver mais")
+  more.click()
+  assert.equal(card.hasAttribute("data-expanded"), true)
+  assert.equal(card.hasAttribute("data-lu-paused"), true)
+  assert.equal(more.getAttribute("aria-expanded"), "true")
+  assert.equal(more.querySelector("[data-part=toast-more-label]").textContent, "Ver menos")
+  assert.equal(clock.paused, true, "the toast does not leave while it is open")
+  more.click()
+  assert.equal(card.hasAttribute("data-expanded"), false)
+  assert.equal(more.getAttribute("aria-expanded"), "false")
+  assert.equal(clock.paused, false)
+})
+
+test("Show more: dismissing an open toast resumes the others", {skip}, () => {
+  overflow(true)
+  const t = mount()
+  t.h.handle({op: "show", id: "a", kind: "card", title: "A", description: "x".repeat(300)})
+  t.h.handle({op: "show", id: "b", title: "B"})
+  t.toast("a").querySelector("[data-part=toast-more]").click()
+  assert.equal(t.clock("b").paused, true)
+  t.h.dismiss("a")
+  assert.equal(t.clock("b").paused, false)
+})
+
+test("Show more: the status pill cuts its message and the button sits beside it", {skip}, () => {
+  overflow(true)
+  const t = mount()
+  t.h.handle({op: "show", id: "p", kind: "status", title: "y".repeat(300)})
+  const pill = t.toast("p")
+  const msg = pill.querySelector("[data-part=status-toast-msg]")
+  assert.equal(msg.dataset.clamp, "2")
+  const more = pill.querySelector("[data-part=toast-more]")
+  assert.equal(more.className, "mstatus")
+  assert.equal(msg.nextElementSibling, more)
+  more.click()
+  assert.equal(pill.hasAttribute("data-expanded"), true)
+  assert.equal(t.clock("p").paused, true)
 })

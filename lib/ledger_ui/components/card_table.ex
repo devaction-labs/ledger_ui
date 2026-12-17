@@ -75,6 +75,16 @@ defmodule LedgerUI.Components.CardTable do
   its place, is never hidden and never leaves. Without `columns_state` the columns are used as
   they are. The `:foot` and `:action` cells are not reordered.
 
+  The menu that edits that state is `card_table_columns/1` (a "Colunas" button and a popover); the
+  app keeps the choice, the kit only sends the event:
+
+      <.card_table_columns id="orders-cols" for="orders" columns={@columns}
+        on_change="columns_changed" on_reset="columns_reset" />
+
+      def handle_event("columns_changed", %{"order" => order, "hidden" => hidden}, socket) do
+        {:noreply, assign(socket, columns_state: %{order: order, hidden: hidden})}
+      end
+
   ## Optimistic selection
 
   With `on_select`/`on_select_all` a click on a row checkbox shows, in the browser and at once,
@@ -114,6 +124,8 @@ defmodule LedgerUI.Components.CardTable do
 
   import LedgerUI.Components.Skeleton, only: [skeleton: 1]
 
+  alias LedgerUI.Components.Popover
+  alias LedgerUI.Components.Switch
   alias LedgerUI.Components.Table
 
   @tray "flex min-w-0 flex-col overflow-hidden rounded-[18px]"
@@ -745,6 +757,210 @@ defmodule LedgerUI.Components.CardTable do
           ArgumentError,
           "card_table breakpoints must be 2 to 5 strictly descending integers, got: #{inspect(bps)}"
         )
+  end
+
+  # -- the columns menu -------------------------------------------------------------------------
+
+  @cols_item "relative flex min-h-9 items-center gap-2 rounded-lg px-1.5 hover:bg-hover focus-within:bg-hover data-[dragging]:opacity-40 data-[drop=before]:shadow-[inset_0_2px_0_var(--lu-accent)] data-[drop=after]:shadow-[inset_0_-2px_0_var(--lu-accent)]"
+  @cols_handle "inline-flex size-6 flex-none cursor-grab touch-none items-center justify-center rounded-md border-0 bg-transparent p-0 text-base leading-none text-muted select-none hover:text-ink active:cursor-grabbing focus-visible:outline-none focus-visible:shadow-focus-control"
+
+  attr :id, :string, required: true
+  attr :for, :string, required: true, doc: "The `id` of the `card_table` whose width is measured."
+
+  attr :columns, :list,
+    required: true,
+    doc:
+      "The columns in their current order: maps `%{id, label, fixed?, visible?}` (`fixed?` default false, `visible?` default true)."
+
+  attr :on_change, :any,
+    required: true,
+    doc:
+      "Event name sent with `%{\"order\" => [ids], \"hidden\" => [ids]}` (to `target`) when a column is switched or moved."
+
+  attr :on_reset, :any,
+    default: nil,
+    doc:
+      "Event name or `JS` of the \"Restore default\" button; without it the button is left out."
+
+  attr :target, :any, default: nil
+
+  attr :breakpoints, :list,
+    default: [1180, 960, 720, 520],
+    doc:
+      "The `breakpoints` of the `card_table`: with the width of its container they say how many columns fit."
+
+  attr :label, :string, default: nil, doc: "The text of the button (default: \"Columns\")."
+  attr :placement, :string, default: "bottom-end"
+  attr :width, :string, default: "320px"
+  attr :class, :any, default: nil
+  attr :locale, :string, default: nil
+  attr :rest, :global
+
+  @doc """
+  The "Colunas" menu of a `card_table`: a button that opens a popover with the numbered list of the
+  columns. Each one has a switch (shows or hides it) and a handle (`⋮⋮`) to drag it, or Alt + Up /
+  Down on the keyboard; a `fixed?` column has no switch or handle and says "fixa". The order is the
+  cut priority: the last column that is on leaves first.
+
+  The header "Cabem N de M nesta largura (W px)" and the divider "Não cabem nesta largura" are
+  worked out in the browser (hook `LedgerUI.CardTableColumns`) from the width of the table `for` and
+  the `breakpoints`, in the same way the table cuts its columns, and follow the width as it
+  changes. A switch or a move sends `on_change` with `%{"order" => ids, "hidden" => ids}` (the whole
+  state, as `card_table/1` takes it in `columns_state`) and updates the list at once; the app keeps
+  the choice and sends the columns back. "Restore default" is `on_reset` (the app clears its state).
+
+      <.card_table_columns id="orders-cols" for="orders" columns={@columns}
+        on_change="columns_changed" on_reset="columns_reset" />
+
+      # @columns: [%{id: "number", label: "Pedido", fixed?: true, visible?: true}, ...]
+  """
+  def card_table_columns(assigns) do
+    loc = assigns.locale
+    cols = Enum.map(assigns.columns, &menu_column/1)
+    on = Enum.count(cols, & &1.visible?)
+
+    assigns =
+      assigns
+      |> assign(:cols, Enum.with_index(cols, 1))
+      |> assign(:menu_label, assigns.label || I18n.t("card_table_columns.label", loc))
+      |> assign(
+        :fit_template,
+        I18n.t("card_table_columns.fit", loc, n: "%{n}", m: "%{m}", w: "%{w}")
+      )
+      |> assign(:fit_text, I18n.t("card_table_columns.fit", loc, n: on, m: on, w: "…"))
+      |> assign(:cut_text, I18n.t("card_table_columns.cut", loc))
+      |> assign(:fixed_text, I18n.t("card_table_columns.fixed", loc))
+      |> assign(:reset_text, I18n.t("card_table_columns.reset", loc))
+      |> assign(:saved_text, I18n.t("card_table_columns.saved", loc))
+      |> assign(:bps, Jason.encode!(assigns.breakpoints))
+      |> assign(:event, if(is_binary(assigns.on_change), do: assigns.on_change))
+      |> assign(:item_class, @cols_item)
+      |> assign(:handle_class, @cols_handle)
+
+    ~H"""
+    <Popover.popover
+      id={@id}
+      placement={@placement}
+      width={@width}
+      label={@menu_label}
+      locale={@locale}
+      class={@class}
+      {@rest}
+    >
+      <:trigger :let={aria}>
+        <button
+          type="button"
+          data-part="card-table-columns-button"
+          class="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-panel px-3 text-[13px] font-medium text-ink hover:bg-hover focus-visible:outline-none focus-visible:shadow-focus-control"
+          {aria}
+        >
+          {@menu_label}
+          <span class="text-muted tabular-nums" aria-hidden="true">{length(@cols)}</span>
+        </button>
+      </:trigger>
+      <div
+        id={@id <> "-menu"}
+        data-part="card-table-columns"
+        phx-hook="LedgerUI.CardTableColumns"
+        data-lu-for={@for}
+        data-lu-bps={@bps}
+        data-lu-event={@event}
+        data-lu-target={@target}
+        data-lu-fit={@fit_template}
+        class="flex flex-col text-[13px] text-ink"
+      >
+        <p
+          data-part="card-table-columns-fit"
+          data-lu-fit-text
+          class="m-0 border-b border-line pb-2.5 text-xs/4 text-muted tabular-nums"
+        >
+          {@fit_text}
+        </p>
+        <ol
+          data-part="card-table-columns-list"
+          aria-label={@menu_label}
+          class="m-0 flex list-none flex-col gap-0.5 p-0 py-2"
+        >
+          <li
+            :for={{c, n} <- @cols}
+            id={@id <> "-col-" <> c.id}
+            data-part="card-table-columns-item"
+            data-col-id={c.id}
+            data-fixed={c.fixed? && "true"}
+            data-on={to_string(c.visible?)}
+            class={[@item_class, "data-[on=false]:text-muted"]}
+          >
+            <span
+              data-part="card-table-columns-number"
+              class="w-5 flex-none text-right text-xs text-muted tabular-nums"
+            >
+              {n}
+            </span>
+            <span :if={c.fixed?} class="size-6 flex-none" aria-hidden="true"></span>
+            <button
+              :if={!c.fixed?}
+              type="button"
+              data-handle
+              aria-label={I18n.t("card_table_columns.move", @locale, label: c.label)}
+              class={@handle_class}
+            >
+              <span aria-hidden="true">⋮⋮</span>
+            </button>
+            <span class="min-w-0 flex-1 truncate">{c.label}</span>
+            <span
+              :if={c.fixed?}
+              data-part="card-table-columns-fixed"
+              class="flex-none rounded-full bg-sunken px-2 text-[11px] leading-5 text-muted"
+            >
+              {@fixed_text}
+            </span>
+            <Switch.switch
+              :if={!c.fixed?}
+              size="sm"
+              checked={c.visible?}
+              aria-label={I18n.t("card_table_columns.show", @locale, label: c.label)}
+            />
+          </li>
+          <li
+            id={@id <> "-divider"}
+            data-part="card-table-columns-divider"
+            role="separator"
+            hidden
+            class="mt-1.5 border-t border-dashed border-line-strong px-1.5 pt-2 text-[11.5px] leading-4 text-muted"
+          >
+            {@cut_text}
+          </li>
+        </ol>
+        <div
+          data-part="card-table-columns-foot"
+          class="flex items-center justify-between gap-3 border-t border-line pt-2.5"
+        >
+          <button
+            :if={@on_reset}
+            type="button"
+            data-part="card-table-columns-reset"
+            class="inline-flex h-7 cursor-pointer items-center rounded-md border-0 bg-transparent px-2 text-[13px] font-medium text-accent-content hover:bg-hover focus-visible:outline-none focus-visible:shadow-focus-control"
+            phx-click={@on_reset}
+            phx-target={@target}
+          >
+            {@reset_text}
+          </button>
+          <span data-part="card-table-columns-saved" class="ml-auto text-xs/4 text-muted">
+            {@saved_text}
+          </span>
+        </div>
+      </div>
+    </Popover.popover>
+    """
+  end
+
+  defp menu_column(c) do
+    %{
+      id: to_string(Map.fetch!(c, :id)),
+      label: Map.get(c, :label) || to_string(c.id),
+      fixed?: Map.get(c, :fixed?, false) == true,
+      visible?: Map.get(c, :visible?, true) != false
+    }
   end
 
   # -- sub line ---------------------------------------------------------------------------------

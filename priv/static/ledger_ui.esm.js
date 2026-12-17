@@ -16,6 +16,7 @@ import HookAvatarMore from "./ledger_ui/hooks/avatar_more.js"
 import HookBulkBar from "./ledger_ui/hooks/bulk_bar.js"
 import HookCalendar from "./ledger_ui/hooks/calendar.js"
 import HookCardTable from "./ledger_ui/hooks/card_table.js"
+import HookCardTableColumns from "./ledger_ui/hooks/card_table_columns.js"
 import HookCarousel from "./ledger_ui/hooks/carousel.js"
 import HookChart from "./ledger_ui/hooks/chart.js"
 import HookClipboard from "./ledger_ui/hooks/clipboard.js"
@@ -94,6 +95,7 @@ export const Hooks = {
   "LedgerUI.BulkBar": HookBulkBar,
   "LedgerUI.Calendar": HookCalendar,
   "LedgerUI.CardTable": HookCardTable,
+  "LedgerUI.CardTableColumns": HookCardTableColumns,
   "LedgerUI.Carousel": HookCarousel,
   "LedgerUI.Chart": HookChart,
   "LedgerUI.Clipboard": HookClipboard,

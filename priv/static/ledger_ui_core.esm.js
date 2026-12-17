@@ -10,6 +10,7 @@ import HookAutocomplete from "./ledger_ui/hooks/autocomplete.js"
 import HookAvatarMore from "./ledger_ui/hooks/avatar_more.js"
 import HookBulkBar from "./ledger_ui/hooks/bulk_bar.js"
 import HookCardTable from "./ledger_ui/hooks/card_table.js"
+import HookCardTableColumns from "./ledger_ui/hooks/card_table_columns.js"
 import HookCarousel from "./ledger_ui/hooks/carousel.js"
 import HookClipboard from "./ledger_ui/hooks/clipboard.js"
 import HookClock from "./ledger_ui/hooks/clock.js"
@@ -72,6 +73,7 @@ export const Hooks = {
   "LedgerUI.AvatarMore": HookAvatarMore,
   "LedgerUI.BulkBar": HookBulkBar,
   "LedgerUI.CardTable": HookCardTable,
+  "LedgerUI.CardTableColumns": HookCardTableColumns,
   "LedgerUI.Carousel": HookCarousel,
   "LedgerUI.Clipboard": HookClipboard,
   "LedgerUI.Clock": HookClock,

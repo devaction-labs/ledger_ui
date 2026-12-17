@@ -420,7 +420,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-button` | `button`, `button_group`, `insight_button` | Buttons, styled only with Tailwind utilities: `button/1` (which also covers the icon-only, top bar (`appearance="topbar"`) and round "go" (`appearance="go"`) buttons), `button_group/1` and `insight_button/1`. |
 | `/ledger-ui-calendar` | `calendar`, `due_calendar` | A calendar for dates that matter (due dates, appointments, deadlines): a month grid or a week grid of hours with colored event chips, month/week switching and keyboard navigation; plus `due_calendar/1`, the agenda of due items by day. |
 | `/ledger-ui-card` | `card`, `card_header`, `card_heading`, `card_subheading`, `card_actions`, `card_body`, `card_footer`, `card_bleed` | The card of the system, styled only with Tailwind utilities: one single surface (`bg-panel`, `rounded-[18px]`, 1px `border-line`, `shadow-xs`), no tray around it. |
-| `/ledger-ui-card-table` | `card_table`, `ctable_sub` | The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines. |
+| `/ledger-ui-card-table` | `card_table`, `card_table_columns`, `ctable_sub` | The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines. |
 | `/ledger-ui-carousel` | `carousel`, `carousel_slide` | Carousels without Swiper: slides on a track, and the `LedgerUI.Carousel` hook for arrows, pagination, autoplay, keyboard, swipe and effects. |
 | `/ledger-ui-cash-timer` | `cash_timer` | Status card of a cash register shift: an icon in the colour of the state, a title and a line, the time the register has been open (ticking in the browser) and a balance, a difference or an action. |
 | `/ledger-ui-chart` | `line_chart`, `donut_chart`, `waterfall_chart`, `bar_chart`, `cohort_heatmap`, `bar_list`, `heatmap`, `chart` | Charts drawn by the package itself, as SVG (axis labels, grid lines, legend, tooltips, light and dark). |
@@ -1645,6 +1645,18 @@ The "card" table: one row per record in a rounded tray (styled with utilities on
 <.ctable_sub>
   Texto
 </.ctable_sub>
+```
+
+`<.card_table_columns>` — O menu "Colunas" de um `card_table`: liga/desliga, ordem e prioridade do corte; o app guarda a escolha (`columns_state` do `card_table`).
+
+```heex
+<.card_table_columns
+  id="card_table_columns-1"
+  for="orders"
+  columns={[%{id: "number", label: "Pedido", fixed?: true}, %{id: "client", label: "Cliente"}]}
+  on_change="columns_changed"
+  on_reset="columns_reset"
+/>
 ```
 
 #### DataTable

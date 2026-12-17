@@ -1,26 +1,26 @@
 ---
 name: ledger-ui-card-table
 description: >-
-  Working on the Ledger UI component card_table (card_table, ctable_sub) in the ledger_ui repo: The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines.
+  Working on the Ledger UI component card_table (card_table, card_table_columns, ctable_sub) in the ledger_ui repo: The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines.
 disable-model-invocation: true
 ---
 
 # LedgerUI.Components.CardTable
 
-Components: `<.card_table>`, `<.ctable_sub>`. Source: `lib/ledger_ui/components/card_table.ex`.
+Components: `<.card_table>`, `<.card_table_columns>`, `<.ctable_sub>`. Source: `lib/ledger_ui/components/card_table.ex`.
 
 ## How it works
 
 The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines. For long lists (orders, invoices, clients).
 
 - Source: `lib/ledger_ui/components/card_table.ex`
-- Hooks: none (JS commands only).
+- Hooks: `LedgerUI.CardTableColumns`
 
 ## Install
 
 - Theme: `@import "tailwindcss"; @import "../../deps/ledger_ui/assets/css/ledger_ui.css";` in the app CSS.
 - Components: `use LedgerUI` imports them (or `import LedgerUI.Components.CardTable`).
-- Hooks: none, nothing to import in JS.
+- Hook `LedgerUI.CardTableColumns` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
 
 ## Use
 
@@ -98,6 +98,16 @@ LAST visible column leaves first (priority 1), then the one before it (2)... up 
 `breakpoints` (the `priority` of the column is ignored). A column with `fixed` (or no `id`) keeps
 its place, is never hidden and never leaves. Without `columns_state` the columns are used as
 they are. The `:foot` and `:action` cells are not reordered.
+
+The menu that edits that state is `card_table_columns/1` (a "Colunas" button and a popover); the
+app keeps the choice, the kit only sends the event:
+
+    <.card_table_columns id="orders-cols" for="orders" columns={@columns}
+      on_change="columns_changed" on_reset="columns_reset" />
+
+    def handle_event("columns_changed", %{"order" => order, "hidden" => hidden}, socket) do
+      {:noreply, assign(socket, columns_state: %{order: order, hidden: hidden})}
+    end
 
 ## Optimistic selection
 
@@ -206,6 +216,42 @@ Slots:
 - `<:toolbar>` - A strip inside the card, between the heading and the table (search, filters, export), with a hairline under it.
 - `<:top>` - With `variant="flat"`, what heads the card instead of the title (tabs).
 
+## `<.card_table_columns>`
+
+The "Colunas" menu of a `card_table`: a button that opens a popover with the numbered list of the
+columns. Each one has a switch (shows or hides it) and a handle (`⋮⋮`) to drag it, or Alt + Up /
+Down on the keyboard; a `fixed?` column has no switch or handle and says "fixa". The order is the
+cut priority: the last column that is on leaves first.
+
+The header "Cabem N de M nesta largura (W px)" and the divider "Não cabem nesta largura" are
+worked out in the browser (hook `LedgerUI.CardTableColumns`) from the width of the table `for` and
+the `breakpoints`, in the same way the table cuts its columns, and follow the width as it
+changes. A switch or a move sends `on_change` with `%{"order" => ids, "hidden" => ids}` (the whole
+state, as `card_table/1` takes it in `columns_state`) and updates the list at once; the app keeps
+the choice and sends the columns back. "Restore default" is `on_reset` (the app clears its state).
+
+    <.card_table_columns id="orders-cols" for="orders" columns={@columns}
+      on_change="columns_changed" on_reset="columns_reset" />
+
+    # @columns: [%{id: "number", label: "Pedido", fixed?: true, visible?: true}, ...]
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `id` (required) | `:string` |  |  |
+| `for` (required) | `:string` |  | The `id` of the `card_table` whose width is measured. |
+| `columns` (required) | `:list` |  | The columns in their current order: maps `%{id, label, fixed?, visible?}` (`fixed?` default false, `visible?` default true). |
+| `on_change` (required) | `:any` |  | Event name sent with `%{"order" => [ids], "hidden" => [ids]}` (to `target`) when a column is switched or moved. |
+| `on_reset` | `:any` | `nil` | Event name or `JS` of the "Restore default" button; without it the button is left out. |
+| `target` | `:any` | `nil` |  |
+| `breakpoints` | `:list` | `[1180, 960, 720, 520]` | The `breakpoints` of the `card_table`: with the width of its container they say how many columns fit. |
+| `label` | `:string` | `nil` | The text of the button (default: "Columns"). |
+| `placement` | `:string` | `"bottom-end"` |  |
+| `width` | `:string` | `"320px"` |  |
+| `class` | `:any` | `nil` |  |
+| `locale` | `:string` | `nil` |  |
+
+Any other HTML/phx attribute goes to the root element.
+
 ## `<.ctable_sub>`
 
 A second line inside a `card_table` cell (12px, faint) that leaves by its own `priority`; or,
@@ -228,11 +274,13 @@ Slots:
 
 - Source: `lib/ledger_ui/components/card_table.ex`
 - Tests:
+  - `test/ledger_ui/components/card_table_columns_test.exs`
   - `test/ledger_ui/components/card_table_focus_test.exs`
   - `test/ledger_ui/components/card_table_test.exs`
   - `test/ledger_ui/components/table_row_groups_test.exs`
   - `test/ledger_ui/wrap_test.exs`
-- Hook files: none
+- Hook files:
+  - `priv/static/ledger_ui/hooks/card_table_columns.js`
 - i18n files:
   - `lib/ledger_ui/i18n/en.ex`
   - `lib/ledger_ui/i18n/pt_br.ex`

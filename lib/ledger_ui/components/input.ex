@@ -171,6 +171,12 @@ defmodule LedgerUI.Components.Input do
   attr :label_class, :any, default: nil
   attr :hint, :string, default: nil, doc: "Text at the right of the label (alias: `label_hint`)."
   attr :label_hint, :string, default: nil
+
+  attr :hint_align, :string,
+    default: "end",
+    values: ~w(end inline),
+    doc: "`inline`: the hint goes muted right after the label, not at the right (default `end`)."
+
   attr :optional, :boolean, default: false, doc: "Adds \"(opcional)\" to the label."
   attr :required, :boolean, default: false
   attr :layout, :string, default: "stacked", values: ~w(stacked inline)
@@ -353,6 +359,7 @@ defmodule LedgerUI.Components.Input do
       label={@label}
       label_class={@label_class}
       label_hint={@hint || @label_hint}
+      hint_align={@hint_align}
       optional={@optional}
       help={@help}
       errors={errors}

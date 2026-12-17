@@ -33,6 +33,21 @@ defmodule LedgerUI.Components.FormTest do
     assert html =~ ~s(data-icon="warn-circle")
   end
 
+  test "hint_align inline puts the label_hint right after the caption, muted" do
+    assigns = %{}
+
+    default = rendered_to_string(~H|<.field label="Nome" label_hint="obrigatorio">x</.field>|)
+    assert default =~ "ml-auto text-[12.5px] font-normal text-muted"
+
+    html =
+      rendered_to_string(
+        ~H|<.field label="Nome" label_hint="obrigatorio" hint_align="inline">x</.field>|
+      )
+
+    refute html =~ "ml-auto"
+    assert html =~ ~s(class="text-[12.5px] font-normal text-muted")
+  end
+
   test "field wraps the control in a label with caption and help" do
     assigns = %{}
 

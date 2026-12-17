@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- **`form_section/1` com título-rótulo (`title_style="label"`) e `field/1` com `hint_align="inline"`** (#204). Opt-in, o padrão não muda. `title_style="label"` é o `np-fsec` do canvas: título em 13px, caixa alta, `.07em`, muted e peso 500; seção com gap 12, `py-4`, `border-b border-line` (o `divider={false}` o tira) e a primeira da lista com `pt-1`. `hint_align="inline"` no `field/1` e no `input/1` põe o `label_hint` ("obrigatório") em muted logo depois do rótulo e do `*`, em vez de empurrá-lo à direita com `ml-auto` (o padrão `end`).
+
 - **`drawer/1` e `modal/1`: cabeçalho com filete, rodapé "Cancelar à esquerda", avatar e raio 20** (#199). Tudo opt-in, o HTML padrão não muda. `drawer`: `header_rule` (`border-b border-line` e `pb-3.5` sob o cabeçalho, como o drawer `flush` das pranchas). `drawer` e `modal`: `footer_align="between"` (o primeiro filho do rodapé à esquerda, os demais à direita), `footer_tone="body"` (rodapé sem a faixa `bg-tray`, `tray` é o padrão) e `avatar="AS"` (iniciais num quadrado de 40px com raio 10 antes do título, alternativa ao `icon`, que vence se vierem os dois). `modal`: `radius="xl"` (raio 20px, o `--radius-xl` do canvas). `sheet_header/1` ganhou `header_rule` e `avatar`; `sheet_footer/1`, `align` e `tone`. Não valem para `layout="page"`.
 
 ## 0.31.0 — 2026-12-17

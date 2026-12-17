@@ -102,6 +102,7 @@ Renders a text-like `<input>`, with its caption, help and errors when given.
 | `label_class` | `:any` | `nil` |  |
 | `hint` | `:string` | `nil` | Text at the right of the label (alias: `label_hint`). |
 | `label_hint` | `:string` | `nil` |  |
+| `hint_align` | `:string` | `"end"` | `end`, `inline` - `inline`: the hint goes muted right after the label, not at the right (default `end`). |
 | `optional` | `:boolean` | `false` | Adds "(opcional)" to the label. |
 | `required` | `:boolean` | `false` |  |
 | `layout` | `:string` | `"stacked"` | `stacked`, `inline` |

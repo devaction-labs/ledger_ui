@@ -241,4 +241,19 @@ defmodule LedgerUI.Components.InputTest do
       refute default =~ "h-[38px]"
     end
   end
+
+  test "hint_align inline: the hint goes right after the label" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(
+        ~H|<.input name="q" label="Nome" label_hint="obrigatorio" hint_align="inline" />|
+      )
+
+    refute html =~ "ml-auto"
+    assert html =~ "obrigatorio"
+
+    default = rendered_to_string(~H|<.input name="q" label="Nome" label_hint="obrigatorio" />|)
+    assert default =~ "ml-auto"
+  end
 end

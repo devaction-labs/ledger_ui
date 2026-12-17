@@ -377,6 +377,30 @@ defmodule LedgerUI.Components.SidebarTest do
       end
     end
 
+    test "rail: on the shell the midone palette gives the rail on-shell (and nothing else changes)" do
+      html = "rail" |> render_sidebar() |> String.replace("&amp;", "&")
+      [nav] = Regex.run(~r/<nav[^>]*data-part="sidebar-rail-nav"[^>]*>/, html)
+      classes = nav |> then(&Regex.run(~r/class="([^"]*)"/, &1)) |> List.last() |> String.split()
+
+      o =
+        ":is([data-part=rail-btn-link],[data-part=sidebar-rail-button]):not([aria-current=page])"
+
+      assert "midone:[&_#{o}]:text-on-shell/80" in classes
+      assert "midone:[&_#{o}:hover]:bg-on-shell/10" in classes
+      assert "midone:[&_#{o}:hover]:text-on-shell" in classes
+      assert "midone:[&_[data-part=rail-btn-link][aria-current=page]]:bg-on-shell/10" in classes
+      assert "midone:[&_[data-part=rail-btn-link][aria-current=page]]:text-on-shell" in classes
+      assert "midone:[&_[data-part=rail-logo]]:bg-on-shell/15" in classes
+
+      # the visual classes of the rail are the same without the midone ones
+      base = Enum.reject(classes, &String.starts_with?(&1, "midone:"))
+      assert base == ~w(flex w-16 flex-none flex-col items-center gap-1.5 bg-shell py-3)
+
+      # the panel next to it is on bg-panel: no on-shell there
+      [_, panel] = String.split(html, ~s(data-part="rail-panel"), parts: 2)
+      refute panel =~ "on-shell"
+    end
+
     test "rail: the icon of an item carries its shortcut" do
       html = render_sidebar("rail", %{nav: @hot, current: "/x"})
       assert LazyHTML.attribute(hot_link(html, "g d"), "href") == ["/"]

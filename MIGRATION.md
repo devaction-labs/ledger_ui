@@ -173,6 +173,22 @@ valores do `[data-theme=...]` de `midone.css`; `graphite` também inverte o `on-
 * Contrastes de texto branco sobre as cores cheias no claro: pos 4,77, neg 5,32, warn 4,54, warn-2 4,03 (abaixo de 4,5; vale como texto grande) e neutral 6,54. No escuro `on-accent` `#eff6ff` sobre `#4874f6` dá 3,78 (o template usa assim);
   `accent-ink` no escuro é clareado em 20% (mistura com branco) para o texto de marca passar de 4,5:1 sobre page, panel e popover.
 
+## Menu sobre `bg-shell` na paleta midone (`on-shell`)
+
+Tudo que fica sobre `bg-shell` (rail e submenu do `shell layout="floating"`, rail do `sidebar format="rail"`, `sidebar format="midone"`) usa `on-shell` sob `midone:`: repouso `on-shell/80`, hover e ativo `bg-on-shell/10` com `on-shell` (100%), ornamentos (seta) `on-shell/60`, divisores `on-shell/12`. Contrastes calculados (WCAG 2.x, `on-shell` já com seu alfa .92 no claro):
+
+| Fundo `bg-shell` | `on-shell` 100% | `/80` (texto de repouso) | `/80` sobre hover (10%) | 100% sobre hover | `/60` (seta, ícone) |
+|---|---|---|---|---|---|
+| claro, acento padrão (#1c398e) | 9,03 | 6,39 | 5,22 | 7,18 | 4,29 |
+| claro, `sky` | 6,64 | 4,84 | 4,09 | 5,43 | 3,44 |
+| claro, `cyan` | 6,38 | 4,70 | 3,97 | 5,20 | 3,33 |
+| claro, `indigo` | 9,96 | 6,95 | 5,66 | 7,84 | 4,60 |
+| claro, `midnight` | 12,63 | 8,58 | 6,91 | 9,82 | 5,48 |
+| claro, `graphite` | 15,14 | 9,95 | 8,23 | 11,89 | 6,13 |
+| escuro (#0c0f15, `on-shell` = `ink`) | 15,56 | 10,13 | 8,49 | 12,49 | 6,05 |
+
+Texto em repouso (`/80`) passa de 4,5:1 em todos os acentos; no hover e no ativo o texto sobe para 100% (por isso `/80` sobre hover não é usado). Ícones e setas passam de 3:1. `/70` foi descartado: 4,42:1 sobre hover no acento padrão. Os divisores `on-shell/12` (cerca de 1,3:1) são decorativos, como `line` nos outros temas.
+
 ## Fundos no tema escuro (G13 "Fundos no escuro")
 
 Só o bloco `[data-theme="dark"]` muda (`assets/css/ledger_ui.css`, gerado por `python3 scripts/tw/tw_theme.py` a partir de `scripts/tw/tokens.json`). Antes: `bg-shell` e `bg-page` ambos `#121113`.

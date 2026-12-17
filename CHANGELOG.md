@@ -1,5 +1,12 @@
 # Changelog
 
+## Não lançado
+
+- **Midone: o menu sobre `bg-shell` usa `on-shell`:** com `data-palette="midone"` no tema claro `bg-shell` é o azul do acento, mas os menus que ficam sobre ele seguiam com `ink`/`muted`/`ink-2` e sumiam. Só classes `midone:` novas (sem a paleta o visual não muda; as classes extras aparecem no HTML):
+  - `shell layout="floating"`: o rail (ícones em `on-shell/80`; hover e ativo `bg-on-shell/10` com `on-shell`; logo `bg-on-shell/15`) e a coluna do submenu (título, linhas de `sidebar_nav_link`/`sidebar_nav_group`/`sub_nav` em repouso, hover e ativo, contador, títulos de grupo, seta, divisor `on-shell/12`, linha da coluna e os botões do slot `:header_action`). O `<main>` segue em `ink`.
+  - `sidebar format="rail"` (Aurora): botões, botão de recolher e logo do rail em `on-shell`; o painel ao lado (`bg-panel`) não muda. `format="midone"` já usava `on-shell` (conferido).
+  - Contraste (WCAG) de `on-shell` sobre `bg-shell`, nos dois temas: ver a seção "Menu sobre bg-shell" do `MIGRATION.md`.
+
 ## 0.35.0 — 2026-12-17
 
 - **bulk_bar:** os estilos do campo da pílula (`@pill_field`, `@inline_field` e a cor por variante) deixam de pegar as opções de um `select` no slot `:field`: o seletor passa a `button:not([role=menuitem]):not([role=option])`, então as opções mantêm o próprio fundo, cor e destaque de teclado (#220).

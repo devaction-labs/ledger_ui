@@ -1553,6 +1553,42 @@ defmodule LedgerUI.Components.Shell do
   defp floating_class(_),
     do: "flex min-h-dvh bg-shell text-ink max-md:flex-col max-md:gap-2 max-md:p-2 md:py-2 md:pr-2"
 
+  # `data-palette="midone"`: the rail sits on `bg-shell` (the accent in the light theme), so its icons, the
+  # active and hover fills and the logo take `on-shell` (rest 80%: 6.4:1 on the default accent, see MIGRATION.md).
+  # The `[data-layout=floating]` prefix lifts the specificity above the base rules, whatever the CSS order.
+  @floating_midone_rail [
+    "midone:[[data-layout=floating]_&_[data-part=main-sidebar-link]:not([aria-current=page])]:text-on-shell/80",
+    "midone:[[data-layout=floating]_&_[data-part=main-sidebar-link]:not([aria-current=page]):hover]:bg-on-shell/10",
+    "midone:[[data-layout=floating]_&_[data-part=main-sidebar-link]:not([aria-current=page]):hover]:text-on-shell",
+    "midone:[[data-layout=floating]_&_[data-part=main-sidebar-link][aria-current=page]]:bg-on-shell/10",
+    "midone:[[data-layout=floating]_&_[data-part=main-sidebar-link][aria-current=page]]:text-on-shell",
+    "midone:[[data-layout=floating]_&_[data-part=main-sidebar-logo]]:bg-on-shell/15",
+    "midone:[[data-layout=floating]_&_[data-part=main-sidebar-logo]]:text-on-shell"
+  ]
+
+  # Same for the sub menu column (it has no background of its own): title, links (rest, hover, active),
+  # counts, headings, caret, divider, the line of the column and the buttons of `:header_action`.
+  @floating_midone_submenu [
+    "midone:[[data-layout=floating]_&]:border-on-shell/12",
+    "midone:[[data-layout=floating]_&]:text-on-shell",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link]):not([aria-current=page])]:text-on-shell/80",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link]):not([aria-current=page])_svg:not([data-part=nav-caret])]:text-on-shell/80",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link]):not([aria-current=page]):hover]:bg-on-shell/10",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link]):not([aria-current=page]):hover]:text-on-shell",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link]):not([aria-current=page]):hover_svg:not([data-part=nav-caret])]:text-on-shell",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link])[aria-current=page]]:bg-on-shell/10",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link])[aria-current=page]]:text-on-shell",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link])[aria-current=page]]:shadow-none",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link])[aria-current=page]]:ring-on-shell/15",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-link],[data-part=sidebar-nav-group-button],[data-part=sidebar-nav-group-link])[aria-current=page]_svg]:text-on-shell",
+    "midone:[[data-layout=floating]_&_[data-part=nav-caret]]:text-on-shell/60",
+    "midone:[[data-layout=floating]_&_:is([data-part=sidebar-nav-count],[data-part=sidebar-nav-heading],[data-part=sub-nav-button])]:text-on-shell/80",
+    "midone:[[data-layout=floating]_&_[data-part=sidebar-nav-divider]]:bg-on-shell/12",
+    "midone:[[data-layout=floating]_&_[data-part=sidebar-panel-header-action]_:is(button,a)]:text-on-shell/80",
+    "midone:[[data-layout=floating]_&_[data-part=sidebar-panel-header-action]_:is(button,a):hover]:bg-on-shell/10",
+    "midone:[[data-layout=floating]_&_[data-part=sidebar-panel-header-action]_:is(button,a):hover]:text-on-shell"
+  ]
+
   defp floating_rail_class(mobile),
     do: [
       "flex flex-none max-md:overflow-x-auto max-md:[&>[data-part=main-sidebar]]:w-full max-md:[&>[data-part=main-sidebar]]:flex-row max-md:[&>[data-part=main-sidebar]]:py-0 max-md:[&_[data-part=main-sidebar-logo]]:mb-0",
@@ -1560,6 +1596,7 @@ defmodule LedgerUI.Components.Shell do
       "[&_[data-part=main-sidebar-link]]:size-[42px] [&_[data-part=main-sidebar-link]]:rounded-[11px] [&_[data-part=main-sidebar-link]]:text-muted [&_[data-part=main-sidebar-link]_svg]:size-[21px]",
       "[&_[data-part=main-sidebar-link][aria-current=page]]:bg-selected [&_[data-part=main-sidebar-link][aria-current=page]]:text-ink",
       "[&_[data-part=main-sidebar-link-count]]:h-4 [&_[data-part=main-sidebar-link-count]]:min-w-4 [&_[data-part=main-sidebar-link-count]]:rounded-lg [&_[data-part=main-sidebar-link-count]]:px-1 [&_[data-part=main-sidebar-link-count]]:text-[10px] [&_[data-part=main-sidebar-link-count]]:leading-4",
+      @floating_midone_rail,
       mobile == "none" && "max-md:hidden"
     ]
 
@@ -1579,7 +1616,8 @@ defmodule LedgerUI.Components.Shell do
       "[&_[data-part=sidebar-nav-link]:not([aria-current=page])]:text-ink-2 [&_[data-part=sidebar-nav-link]:not([aria-current=page])_svg]:text-muted",
       "[&_[data-part=sidebar-nav-link][aria-current=page]]:bg-panel [&_[data-part=sidebar-nav-link][aria-current=page]]:text-ink [&_[data-part=sidebar-nav-link][aria-current=page]]:shadow-sm [&_[data-part=sidebar-nav-link][aria-current=page]]:ring-1 [&_[data-part=sidebar-nav-link][aria-current=page]]:ring-line [&_[data-part=sidebar-nav-link][aria-current=page]_svg]:text-ink",
       # the group label: 12.5, muted, 16px above
-      "[&_[data-part=sub-nav-button]]:pt-4 [&_[data-part=sidebar-nav-heading]]:pt-4"
+      "[&_[data-part=sub-nav-button]]:pt-4 [&_[data-part=sidebar-nav-heading]]:pt-4",
+      @floating_midone_submenu
     ]
 
   defp floating_main_class("screen"),

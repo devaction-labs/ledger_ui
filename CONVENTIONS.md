@@ -158,7 +158,7 @@ The table is section 5 of the board "Comportamento do shell" (canvas, page 13).
 | sidebar open / rail collapsed | `localStorage` (+ `data-collapsed` on `<html>`) | `LedgerUI.Shell`, `LedgerUI.Sidebar`, pre-paint in `sidebar_script/1`; `rail/1` `expanded` reads `data-collapsed` | done |
 | open groups of the menu | `localStorage` | `persist_groups` in `LedgerUI.Sidebar` | done |
 | pinned and recent pages | `localStorage` | `LedgerUI.PageTrail` | done |
-| chosen folder tab (without `patch`) | `sessionStorage` per route | `LedgerUI.Tabs` + `LedgerUI.Persist` | to do |
+| chosen folder tab (without `patch`) | `sessionStorage` per route | `LedgerUI.Tabs` + `LedgerUI.Persist` (`folder_tabs` `persist`) | done |
 | scroll of the panel per route | `sessionStorage` (`lu-scroll:<pathname>`) | `LedgerUI.ScrollMemory` in `shell_main/1` (`scroll_memory`): saves on `phx:page-loading-start` / `phx:navigate`, restores on `phx:page-loading-stop` | done |
 | column width, open filter, table density | `localStorage` | `LedgerUI.Persist` with `storage="local"` | document and apply in `data_table` |
 | theme and palette | `localStorage` + cookie | `ThemeSwitch`; the cookie is for the dead render | done |

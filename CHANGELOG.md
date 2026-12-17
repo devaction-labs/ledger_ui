@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **CONVENTIONS.md: a tabela "Estado de UI no cliente, dados no servidor" marca a aba-pasta por rota como pronta** (`folder_tabs` `persist` + `LedgerUI.Persist`). Auditoria do board "Comportamento do shell": os itens 1 a 8 já estavam no kit, sem mudança de código.
+
 ## 0.32.0 — 2026-12-17
 
 - **`card/1` e `card_table/1`: `size="canvas"` com a métrica do canvas Aurora** (#196). Opt-in: raio 20px, sem sombra, uma única superfície `bg-panel` (sem o painel mais claro do escuro), cabeçalho `min-h-[52px]` centralizado com `py-3 px-4` e borda inferior, título 14px peso 500 com `tracking-[-.005em]`, meta e descrição 12,5px, ações do cabeçalho com margem de -4px e rodapé `py-2.5 px-4` a 12,5px com borda superior. No `card` vale para o card composto (`body`); o `card_table` ganha os attrs `size` (`md` | `canvas`) e `shape`. `shape="plain"` dá o raio do canvas sem Aurora (14px). Sem `size="canvas"` o HTML não muda.

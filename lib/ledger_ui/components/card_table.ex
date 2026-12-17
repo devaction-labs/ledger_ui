@@ -1,6 +1,6 @@
 defmodule LedgerUI.Components.CardTable do
   @moduledoc """
-  The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a
+  The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`; `size="canvas"` is the Aurora metric: radius 20, no shadow, 52px header, title weight 500, `shape="plain"` radius 14; styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a
   footer line and sub-lines. For long lists (orders, invoices, clients).
 
       <.card_table id="orders" rows={@streams.orders} on_select="select" selected={@selected}
@@ -135,6 +135,13 @@ defmodule LedgerUI.Components.CardTable do
   @tray_bare "border-0 bg-transparent"
   @head "flex min-h-12 items-center gap-2.5 border-b border-line px-4 py-3"
   @title "inline-flex items-center gap-2 font-display text-sm leading-5 font-semibold text-ink"
+  # `size="canvas"`: the Aurora canvas metric (radius 20, no shadow, 52px header, title 500)
+  @tray_canvas "flex min-w-0 flex-col overflow-hidden rounded-[20px]"
+  @tray_canvas_plain "flex min-w-0 flex-col overflow-hidden rounded-[14px]"
+  @tray_look_canvas "border border-line bg-panel in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl"
+  @head_canvas "flex min-h-[52px] items-center gap-2.5 border-b border-line px-4 py-3"
+  @title_canvas "inline-flex items-center gap-2 font-display text-sm leading-5 font-medium tracking-[-.005em] text-ink"
+  @foot_canvas "flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-[12.5px] text-muted"
   @body "relative min-w-0 flex-1 p-0"
   @toolbar "flex flex-wrap items-center gap-2.5 border-b border-line px-4 py-2.5"
   @selection "flex flex-wrap items-center gap-2.5 border-b border-line bg-accent-soft px-4 py-2 text-[13px] text-accent-content"
@@ -192,6 +199,17 @@ defmodule LedgerUI.Components.CardTable do
   attr :title, :string, default: nil
   attr :description, :string, default: nil
   attr :meta, :string, default: nil, doc: "A small muted text right after the title."
+
+  attr :size, :string,
+    default: "md",
+    values: ~w(md canvas),
+    doc:
+      "`canvas`: the Aurora canvas metric of the card (radius 20, no shadow, 52px header with a bottom border, title 14px weight 500, meta 12.5px, actions at -4px, footer `py-2.5` at 12.5px). Opt-in; `md` is unchanged."
+
+  attr :shape, :string,
+    default: "rounded",
+    values: ~w(rounded plain),
+    doc: "With `size=\"canvas\"`, `plain` is the canvas radius without Aurora (14px)."
 
   attr :bordered, :boolean,
     default: true,
@@ -394,11 +412,12 @@ defmodule LedgerUI.Components.CardTable do
       |> assign(:flat?, flat?)
       |> assign(:card?, card?)
       |> assign(:head?, assigns.title != nil or assigns.actions != [] or assigns.top != [])
-      |> assign(:tray_class, [@tray, if(assigns.bordered, do: @tray_look, else: @tray_bare)])
-      |> assign(:head_class, @head)
-      |> assign(:title_class, @title)
+      |> assign(:canvas?, assigns.size == "canvas")
+      |> assign(:tray_class, tray_class(assigns))
+      |> assign(:head_class, if(assigns.size == "canvas", do: @head_canvas, else: @head))
+      |> assign(:title_class, if(assigns.size == "canvas", do: @title_canvas, else: @title))
       |> assign(:body_class_tray, @body)
-      |> assign(:foot_class, @foot)
+      |> assign(:foot_class, if(assigns.size == "canvas", do: @foot_canvas, else: @foot))
       |> Table.settle(changed0, [
         :toolbar_class,
         :selection_class,
@@ -408,6 +427,7 @@ defmodule LedgerUI.Components.CardTable do
         :flat?,
         :card?,
         :head?,
+        :canvas?,
         :tray_class,
         :head_class,
         :title_class,
@@ -428,12 +448,16 @@ defmodule LedgerUI.Components.CardTable do
             {render_slot(@top)}
           <% else %>
             <span :if={@title} data-part="card-table-title" class={@title_class}>{@title}</span>
-            <span :if={@meta} data-part="card-table-meta" class="text-xs/4 text-muted">{@meta}</span>
+            <span
+              :if={@meta}
+              data-part="card-table-meta"
+              class={["text-muted", if(@canvas?, do: "text-[12.5px]/4", else: "text-xs/4")]}
+            >{@meta}</span>
           <% end %>
           <div
             :if={@actions != []}
             data-part="card-table-actions"
-            class="ml-auto flex items-center gap-1.5"
+            class={["ml-auto flex items-center gap-1.5", @canvas? && "-my-1 -mr-1"]}
           >
             {render_slot(@actions)}
           </div>
@@ -464,6 +488,15 @@ defmodule LedgerUI.Components.CardTable do
     <% end %>
     """
   end
+
+  defp tray_class(%{size: "canvas"} = a) do
+    [
+      if(a.shape == "plain", do: @tray_canvas_plain, else: @tray_canvas),
+      if(a.bordered, do: @tray_look_canvas, else: @tray_bare)
+    ]
+  end
+
+  defp tray_class(a), do: [@tray, if(a.bordered, do: @tray_look, else: @tray_bare)]
 
   defp strips(assigns) do
     ~H"""
@@ -610,7 +643,7 @@ defmodule LedgerUI.Components.CardTable do
   # other key (or none known: the first render) means everything changed (`nil`). So a new
   # description sends nothing of the table, and a new selection sends the checkboxes and the rows
   # put back, but not the header, the classes or the structure.
-  @card_only ~w(description class meta toolbar selection foot actions top rest ctx count title
+  @card_only ~w(description class meta toolbar selection foot actions top rest ctx count title size shape canvas?
     toolbar_class selection_class selection_badge_class state_class cell_class flat? card? head?
     tray_class head_class title_class body_class_tray foot_class)a
   @table_inputs [:selected, :all_selected, :rows, :sort_by, :sort_dir, :sort_patch]

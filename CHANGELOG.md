@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.34.0 — 2026-12-17
 
 - **CI do PR da pele midone:** `status_toast` sem título: o id do "Ver mais" passa a usar o ponto de chamada do slot (fingerprint), não os valores que ele captura (o id deixava de acompanhar o rastreamento de mudanças e a página ficava velha). `badge` soft sob midone não leva mais a camada `::before` (só os botões interativos pintam). A caixa literal do `table_checkbox` ganha as classes `midone:` da caixa dinâmica (as duas formas voltam a ser iguais). README: exemplos de `command_pill`, `donut_list`, `donut_alert`, `kpi_strip` e `kpi_tabs`. Orçamentos de bytes dos testes de performance ajustados para a pele (comentados nos próprios testes).
 

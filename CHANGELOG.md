@@ -1,5 +1,10 @@
 # Changelog
 
+## Não lançado
+
+- **select:** o `tone` das opções agora aceita os nomes do kit e os usuais, como atom ou string, sem diferenciar maiúsculas: `neg` (`danger`, `error`, `negative`, `err`), `pos` (`success`, `positive`, `ok`), `warn` (`warning`, `pending`), `accent` (`info`, `primary`, `brand`, `acc`) e `neutral` (`muted`, `gray`, `default`), além de `#hex`; antes um nome fora de `neutral|pos|warn|neg|accent` (ex. `:danger`, `:error`) não desenhava ponto nenhum. A normalização reaproveita `LedgerUI.Helpers.tone_short/1`. Novo `Select.Options.tone_name/1`; um nome desconhecido continua sem ponto.
+- **select:** o valor escolhido no controle (select simples) mostra o ponto de tom da opção (`data-part="select-value-dot"`, mesmas classes e `style` do ponto da lista) e o rótulo em `text-ink`; só o placeholder real (sem valor) é `text-muted`. Com a busca embutida no campo, o rótulo escolhido aparece em ink (`data-sel` no `<input>`) e não mais na cor apagada de placeholder; o hook `select.js` desenha/atualiza o ponto ao escolher uma opção, sem round-trip. Sem `tone` não há ponto; a única mudança no HTML é `text-ink` no valor e as classes `text-ink placeholder:text-muted data-sel:placeholder:text-ink` no `<input>` de busca do campo.
+
 ## 0.35.0 — 2026-12-17
 
 - **bulk_bar:** os estilos do campo da pílula (`@pill_field`, `@inline_field` e a cor por variante) deixam de pegar as opções de um `select` no slot `:field`: o seletor passa a `button:not([role=menuitem]):not([role=option])`, então as opções mantêm o próprio fundo, cor e destaque de teclado (#220).

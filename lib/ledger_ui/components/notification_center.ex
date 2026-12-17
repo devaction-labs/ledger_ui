@@ -323,6 +323,7 @@ defmodule LedgerUI.Components.NotificationCenter do
         </button>
         <span
           data-part="notification-float"
+          popover="manual"
           data-lu-fl=""
           data-lu-placement={@placement}
           class={@fl_class}

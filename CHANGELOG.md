@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- **Painéis flutuantes sempre por cima do conteúdo** (#192). `popover/1`, `tooltip/1`, `notification_center/1` e as dicas de `tip/1` abriam atrás dos cartões que vinham depois no DOM quando o gatilho ficava num ancestral com contexto de empilhamento (a barra do shell, por exemplo): o painel era `position: absolute` dentro do gatilho. Agora o painel leva `popover="manual"`, o hook `LedgerUI.Float` (e o `LedgerUI.Tip`) o abre com `showPopover()` e o fecha com `hidePopover()`, e ele vai para a camada de topo do navegador, posicionado por coordenadas da viewport (`position: fixed`, calculadas do retângulo do gatilho e refeitas em scroll e resize). O elemento continua no mesmo lugar do DOM, então o patch do LiveView não muda, e o app não precisa de `z-index`. Flip para os fallbacks, seta e `follow_cursor` seguem iguais; sem a Popover API o comportamento anterior (posição por CSS) é mantido. `Support.float_class/0` ganhou as classes que anulam o estilo padrão de `[popover]` (margem, padding, borda, overflow, fundo, cor). Helper novo `priv/static/ledger_ui/lib/toplayer.js`.
+
 - **Skills do Claude Code para quem trabalha neste repositório**: `.claude/skills/ledger-ui/` (instalação, regras e como criar um componente) e uma skill `ledger-ui-<componente>` por componente (como funciona, instala, usa e implementa: fonte, testes, hooks, i18n). São geradas por `mix run scripts/gen_skills.exs`, que também mantém a tabela de skills do README; `test/ledger_ui/skills_gen_test.exs` falha, com esse comando, quando uma skill falta, está velha ou sobra. `AGENTS.md` novo na raiz para agentes. O pacote não muda: só `LedgerUI.Skill.reference/1` passou a ser público (`@doc false`).
 
 ## 0.30.2 — 2026-12-14

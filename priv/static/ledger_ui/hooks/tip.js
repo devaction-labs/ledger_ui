@@ -6,7 +6,10 @@
 // tooltip: the host carries `data-lu-float-class` and `data-lu-tip-classes`, a JSON by colour) is
 // appended to the trigger, the trigger gets `aria-describedby`, and everything is undone when the
 // pointer or the focus leaves, on Esc, on scroll and on resize. One hint is shown at a time.
+// With the Popover API the hint (`popover="manual"`) goes in the top layer and is placed with viewport
+// coordinates from the trigger's rectangle, so no stacking context hides it (#192).
 import {reduced} from "../lib/motion.js"
+import {topSupported, topShow, topPlace} from "../lib/toplayer.js"
 
 const OPPOSITE = {top: "bottom", bottom: "top", left: "right", right: "left"}
 const EASE_OUT = "cubic-bezier(.2,.8,.2,1)"
@@ -37,13 +40,14 @@ export default {
     this.onKey = (e) => {
       if (e.key === "Escape" && this.cur) this.hideNow()
     }
-    // The hint is anchored to its trigger by CSS, so a scroll or resize only closes it when the trigger
-    // left the viewport. (Hiding on any scroll also closed it at once on the first hover, when the
+    // A scroll or resize closes the hint when the trigger left the viewport; otherwise, in the top
+    // layer, it is placed again. (Hiding on any scroll also closed it at once on the first hover, when the
     // browser was still scrolling the trigger into view.)
     this.onReflow = () => {
       if (!this.cur) return
       const r = this.cur.trigger.getBoundingClientRect()
       if (r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) this.hideNow()
+      else if (topSupported(this.cur.panel)) topPlace(this.cur.panel, r, this.cur.side || "top", 8)
     }
     this.el.addEventListener("mouseover", this.onOver)
     this.el.addEventListener("mouseout", this.onOut)
@@ -137,12 +141,14 @@ export default {
     panel.setAttribute("data-lu-placement", place)
     panel.setAttribute("role", "tooltip")
     panel.className = this.el.getAttribute("data-lu-float-class") || ""
+    panel.setAttribute("popover", "manual")
     const tip = document.createElement("span")
     tip.setAttribute("data-part", "tooltip-tip")
     tip.className = this.classes[color] || this.classes.neutral || ""
     tip.appendChild(document.createTextNode(text))
     panel.appendChild(tip)
     t.appendChild(panel)
+    topShow(panel)
 
     // the element the description belongs to: the focusable trigger inside the wrapper, if any
     const target = t.firstElementChild || t
@@ -166,13 +172,19 @@ export default {
       const r = panel.getBoundingClientRect()
       return r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight
     }
+    const top = topSupported(panel)
+    const at = (p) => {
+      panel.setAttribute("data-lu-placement", p)
+      if (top) topPlace(panel, this.cur.trigger.getBoundingClientRect(), p, 8)
+    }
     this.cur.side = pref
+    at(pref)
     if (fits()) return
     const [side, align] = pref.split("-")
     const flipped = OPPOSITE[side] + (align ? "-" + align : "")
-    panel.setAttribute("data-lu-placement", flipped)
+    at(flipped)
     if (fits()) this.cur.side = flipped
-    else panel.setAttribute("data-lu-placement", pref)
+    else at(pref)
   },
 
   drawArrow(box, placement) {

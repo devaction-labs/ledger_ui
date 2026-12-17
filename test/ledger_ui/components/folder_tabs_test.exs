@@ -496,6 +496,10 @@ defmodule LedgerUI.Components.FolderTabsTest do
       assert html =~ ~s(data-lu-fit="160 220 38")
       assert bar =~ "overflow-x-clip"
       assert bar =~ "min-w-0"
+
+      # room inside the clip for the tail (slanted edge) of the last tab, which sticks out by its overlap (#187)
+      assert bar =~ "pr-[38px]"
+      assert tag(render_page(%{max: :auto, size: "md"}), "folder-tabs-list", 0) =~ "pr-[46px]"
       assert tag(html, "folder-tabs") =~ "min-w-0"
       assert Regex.scan(~r/data-fit-tab="[a-z]+"/, html) |> length() == 5
       assert html =~ ~s(<span data-part="folder-tabs-more-count">0</span>)
@@ -547,6 +551,7 @@ defmodule LedgerUI.Components.FolderTabsTest do
         refute html =~ "preserveAspectRatio"
         refute html =~ "--ft-w"
         refute html =~ "overflow-x-clip"
+        refute tag(html, "folder-tabs-list", 0) =~ "pr-["
       end
     end
 

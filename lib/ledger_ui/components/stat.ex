@@ -413,7 +413,7 @@ defmodule LedgerUI.Components.Stat do
         "@container/sg group/stats w-full",
         @framed? && "overflow-hidden rounded-[18px] border",
         @framed? && @variant == "default" &&
-          "border-line bg-panel shadow-xs in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:bg-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl",
+          "border-line bg-panel shadow-xs in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:bg-raised in-data-[surface=nest]:shadow-raised midone:shadow-md midone:in-data-[surface=nest]:shadow-md in-data-[surface=nest]:rounded-2xl midone:rounded-lg midone:in-data-[surface=nest]:rounded-lg",
         @framed? && @variant == "sunken" && "border-transparent bg-sunken",
         @class
       ]}

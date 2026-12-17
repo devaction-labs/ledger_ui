@@ -97,6 +97,9 @@ last one, the page itself, is the current one, and an item with no link is plain
 | `icon` | `:string` | `nil` | An icon before the trail (`grid`). |
 | `link_padding` | `:string` | `"default"` | `default`, `flush` - `flush`: a linked crumb of the `canvas` variant has no side padding (the current one keeps it). |
 | `radius` | `:string` | `"md"` | `md`, `compact` - The corners of the crumb pills of the `canvas` variant: `md` or `compact` (7px). |
+| `max` | `:integer` | `nil` | A long path folds: it keeps the first crumb and the last `max - 2` (at least 3 in all), and the ones between become a "…" that opens a `dropdown/1` (id `"#{id}-more"`). `nil` shows them all. |
+| `id` | `:string` | `nil` | Prefix of the id of the "…" menu (`max`). |
+| `more_label` | `:string` | `nil` | The `aria-label` of the "…" button (`max`). |
 | `class` | `:any` | `nil` |  |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 
@@ -481,6 +484,7 @@ Slots:
 - Source: `lib/ledger_ui/components/navbar.ex`
 - Tests:
   - `test/ledger_ui/components/canvas_gaps_test.exs`
+  - `test/ledger_ui/components/midone_skin_test.exs`
   - `test/ledger_ui/components/navbar_test.exs`
   - `test/ledger_ui/focus_ring_test.exs`
   - `test/ledger_ui/js_hidden_attr_test.exs`

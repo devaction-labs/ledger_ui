@@ -131,14 +131,14 @@ defmodule LedgerUI.Components.CardTable do
   alias LedgerUI.Components.Table
 
   @tray "flex min-w-0 flex-col overflow-hidden rounded-[18px]"
-  @tray_look "border border-line bg-panel shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl"
+  @tray_look "border border-line bg-panel shadow-xs in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised midone:shadow-md midone:in-data-[surface=nest]:shadow-md in-data-[surface=nest]:rounded-2xl midone:rounded-lg midone:in-data-[surface=nest]:rounded-lg"
   @tray_bare "border-0 bg-transparent"
   @head "flex min-h-12 items-center gap-2.5 border-b border-line px-4 py-3"
   @title "inline-flex items-center gap-2 font-display text-sm leading-5 font-semibold text-ink"
   # `size="canvas"`: the Aurora canvas metric (radius 20, no shadow, 52px header, title 500)
   @tray_canvas "flex min-w-0 flex-col overflow-hidden rounded-[20px]"
   @tray_canvas_plain "flex min-w-0 flex-col overflow-hidden rounded-[14px]"
-  @tray_look_canvas "border border-line bg-panel in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised in-data-[surface=nest]:rounded-2xl"
+  @tray_look_canvas "border border-line bg-panel in-data-[surface=nest]:bg-raised in-data-[surface=nest]:border-line-raised in-data-[surface=nest]:shadow-raised midone:shadow-md midone:in-data-[surface=nest]:shadow-md in-data-[surface=nest]:rounded-2xl midone:rounded-lg midone:in-data-[surface=nest]:rounded-lg"
   @head_canvas "flex min-h-[52px] items-center gap-2.5 border-b border-line px-4 py-3"
   @title_canvas "inline-flex items-center gap-2 font-display text-sm leading-5 font-medium tracking-[-.005em] text-ink"
   @foot_canvas "flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-[12.5px] text-muted"

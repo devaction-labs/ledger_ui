@@ -270,15 +270,15 @@ defmodule LedgerUI.ThemeCssTest do
   # -- Aurora (default palette): the exact values of the spec ------------------------------------
 
   @aurora %{
-    "bg-page" => {"#ffffff", "#121113"},
-    "bg-shell" => {"#f4f1f5", "#121113"},
-    "bg-tray" => {"#f6f4f7", "#1a191c"},
-    "bg-panel" => {"#ffffff", "#1d1c1f"},
-    "bg-sunken" => {"#f3f1f4", "#232226"},
-    "bg-hover" => {"#f3f1f4", "#28272b"},
-    "bg-selected" => {"#ece8ee", "#2e2d32"},
-    "line" => {"#ece9ee", "#2b2a2e"},
-    "line-strong" => {"#e1dde4", "#3a383e"},
+    "bg-page" => {"#ffffff", "#171619"},
+    "bg-shell" => {"#f4f1f5", "#0d0c0e"},
+    "bg-tray" => {"#f6f4f7", "#1c1b1f"},
+    "bg-panel" => {"#ffffff", "#201f23"},
+    "bg-sunken" => {"#f3f1f4", "#272629"},
+    "bg-hover" => {"#f3f1f4", "#2c2b2f"},
+    "bg-selected" => {"#ece8ee", "#323135"},
+    "line" => {"#ece9ee", "#302f34"},
+    "line-strong" => {"#e1dde4", "#403e44"},
     "ink" => {"#2a2530", "#f2eff4"},
     "ink-2" => {"#4a4450", "#cdc8d1"},
     "muted" => {"#716c76", "#928c96"},
@@ -287,7 +287,7 @@ defmodule LedgerUI.ThemeCssTest do
     "neg-count" => {"#b8204e", "#ff8fae"},
     "on-neg-count" => {"#ffffff", "#2a0a14"},
     "inverse" => {"#3b3440", "#f2eff4"},
-    "on-inverse" => {"#ffffff", "#1d1c1f"},
+    "on-inverse" => {"#ffffff", "#201f23"},
     "accent-50" => {"#e6f9f1", "#10261f"},
     "accent-100" => {"#c9f1e1", "#133328"},
     "accent-200" => {"#98e4c8", "#17473a"},
@@ -313,7 +313,7 @@ defmodule LedgerUI.ThemeCssTest do
     "lime-soft" => {"#d8f6ea", "#13281f"},
     "highlight" => {"#f7d53f", "#f7d53f"},
     "highlight-ink" => {"#3b3216", "#3b3216"},
-    "tip" => {"#141215", "#2a282d"},
+    "tip" => {"#141215", "#2d2b31"},
     "chart-1" => {"#20c08f", "#2fd6a0"},
     "chart-2" => {"#3b3440", "#f2eff4"},
     "chart-3" => {"#f7d53f", "#f7d53f"},
@@ -342,7 +342,7 @@ defmodule LedgerUI.ThemeCssTest do
     assert {light["focus"], dark["focus"]} == {"rgba(59,52,64,.16)", "rgba(242,239,244,.18)"}
 
     assert {light["tip-glass"], dark["tip-glass"]} ==
-             {"rgba(78,72,82,.82)", "rgba(58,55,62,.88)"}
+             {"rgba(78,72,82,.82)", "rgba(62,59,67,.88)"}
 
     assert light["bg-app"] =~ "radial-gradient(1200px 800px at 0% 0%,#efe3f6 0%,transparent 60%)"
 
@@ -351,7 +351,7 @@ defmodule LedgerUI.ThemeCssTest do
     assert dark["bg-app"] =~
              "radial-gradient(1000px 700px at 0% 100%,rgba(70,160,90,.15) 0%,transparent 60%)"
 
-    assert dark["bg-app"] =~ "rgba(150,90,170,.10) 0%,transparent 60%),#121113"
+    assert dark["bg-app"] =~ "rgba(150,90,170,.10) 0%,transparent 60%),#0d0c0e"
 
     assert light["shadow-xs"] == "0 1px 2px rgba(40,30,50,.05)"
     assert light["shadow-sm"] == "0 1px 3px rgba(40,30,50,.07)"

@@ -40,6 +40,12 @@ A group of fields under a small title, laid out in a grid.
 The fields go in `columns` columns (two by default). The `:action` slot sits at the right of a
 stacked title.
 
+`title_style="label"` (opt-in) is the canvas' `np-fsec`: the title becomes a label (13px, upper case,
+`.07em` tracking, muted, weight 500) and the section has a 12px gap, `py-4` and the `border-b`
+(the first section of a list has `pt-1`). The default look is unchanged.
+
+    <.form_section title="Contato" title_style="label">...</.form_section>
+
 ## `<.form_section>`
 
 Renders a form section; the inner block is its fields.
@@ -52,6 +58,7 @@ Renders a form section; the inner block is its fields.
 | `variant` | `:string` | `nil` | `nil`, `stacked`, `aside` - The same as `layout`; it wins when given. |
 | `columns` | `:integer` | `2` | `1`, `2`, `3` |
 | `divider` | `:boolean` | `nil` | On by default for `stacked`, off for `aside`. |
+| `title_style` | `:string` | `nil` | `nil`, ``, `default`, `label` - `label`: the canvas' `np-fsec` (title as a 13px upper-case muted label, gap 12, `py-4`, first section `pt-1`). Default: unchanged. |
 | `id` | `:string` | `nil` |  |
 | `class` | `:any` | `nil` |  |
 

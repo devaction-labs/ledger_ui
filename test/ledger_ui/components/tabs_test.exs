@@ -253,5 +253,16 @@ defmodule LedgerUI.Components.TabsTest do
       assert rounded =~ "rounded-lg"
       refute rounded =~ "rounded-full"
     end
+
+    test "count_shape=badge is the canvas lu-tab badge (18px, 11px, r6, bg-sunken)" do
+      for variant <- ~w(line pill classic) do
+        html = tabs_html(%{count_shape: "badge", variant: variant})
+        assert html =~ "h-[18px]", variant
+        assert html =~ "px-1.5 text-[11px]", variant
+        assert html =~ "rounded-xs bg-sunken", variant
+        refute html =~ "bg-line-strong", variant
+        refute html =~ "rounded-full", variant
+      end
+    end
   end
 end

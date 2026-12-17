@@ -92,7 +92,7 @@ defmodule LedgerUI.Components.Icon do
     "violet" => "bg-violet-soft text-violet border-transparent"
   }
 
-  @box_radii %{"md" => "rounded-md", "lg" => "rounded-lg"}
+  @box_radii %{"md" => "rounded-md", "lg" => "rounded-lg", "10" => "rounded-[10px]"}
   @box_icons %{"16" => "[&>svg]:size-4", "18" => "[&>svg]:size-[18px]"}
   @box_icon_default "[&>svg]:size-5"
 
@@ -202,8 +202,9 @@ defmodule LedgerUI.Components.Icon do
 
   attr :box_radius, :string,
     default: "full",
-    values: ~w(full md lg),
-    doc: "Corners of the box: `full` (round, default), `md` (12px) or `lg` (16px)."
+    values: ~w(full md lg 10),
+    doc:
+      "Corners of the box: `full` (round, default), `md` (12px), `lg` (16px) or `10` (10px, the canvas' `.lu-ic`: with `box_size=\"32\"` and `box_icon=\"18\"`)."
 
   attr :box_icon, :string,
     default: nil,

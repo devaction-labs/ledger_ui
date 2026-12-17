@@ -65,4 +65,34 @@ defmodule LedgerUI.Components.FormSectionTest do
     assert html =~ ~r/class="[^"]* mt"/
     assert html =~ ~s(data-x="1")
   end
+
+  test "title_style=label: the canvas' np-fsec (label title, gap 12, py-4); default unchanged" do
+    assigns = %{}
+
+    default = rendered_to_string(~H|<.form_section title="Contato">x</.form_section>|)
+    assert default =~ "gap-[18px]"
+    assert default =~ "text-[15px]"
+    refute default =~ "uppercase"
+
+    html =
+      rendered_to_string(~H|<.form_section title="Contato" title_style="label">x</.form_section>|)
+
+    assert html =~ "grid gap-3 py-4 first:pt-1"
+    assert html =~ "border-b border-line"
+    refute html =~ "gap-[18px]"
+    refute html =~ "pb-[18px]"
+    assert html =~ "text-[13px] font-medium tracking-[.07em] text-muted uppercase"
+    refute html =~ "text-[15px]"
+  end
+
+  test "title_style=label without divider has no rule" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(
+        ~H|<.form_section title="C" title_style="label" divider={false}>x</.form_section>|
+      )
+
+    refute html =~ "border-b"
+  end
 end

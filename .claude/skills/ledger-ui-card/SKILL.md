@@ -106,6 +106,20 @@ rounded by the card itself. Without `body` nothing below applies and the markup 
     `--card-py`, `--card-r` (8/12/18/20px), `--card-gap` and the type
     scale, the padding, radius, gap and typography.
     `card_bleed/1` and `card_table`-like content read `--card-p`.
+  * `size="canvas"` is the metric of the Aurora canvas (`lu-card` of the Nexus Pro boards), opt-in: radius
+    20px, no shadow, one `bg-panel` surface in light and dark (no banded panel), header `min-h-[52px]`
+    with `py-3 px-4` and a bottom border, title 14px weight 500 (`tracking-[-.005em]`), `<:meta>` and
+    description 12.5px, header actions with a -4px margin, footer `py-2.5 px-4` at 12.5px with a top
+    border. `shape="plain"` gives the canvas radius without Aurora (14px).
+
+        <.card body="inset" size="canvas">
+          <:title>Orders</:title>
+          <:meta>12 open</:meta>
+          <:actions><.button size="sm" variant="ghost">Export</.button></:actions>
+          ...
+          <:footer>Updated now</:footer>
+        </.card>
+
   * `<:description>` goes under the title. `<:actions>` hang into the header padding: the buttons
     are vertically centred on the first line of the heading without making the header taller and
     their distance to the top and to the side edge is the same. Use `size="xs"` buttons in `xs`/`sm`
@@ -132,10 +146,10 @@ The storage stat is plain composition (the figure and the bar are ordinary marku
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `variant` | `:string` | `"tray"` | `tray`, `panel`, `default`, `flat`, `canvas`, `page`, `bordered`, `outline`, `muted`, `soft`, `filled`, `solid`, `glow`, `gradient`, `gradient_outline` |
-| `size` | `:string` | `"md"` | `xs`, `sm`, `md`, `lg` - Padding of a surface. |
+| `size` | `:string` | `"md"` | `xs`, `sm`, `md`, `lg`, `canvas` - Padding of a surface. `canvas` (composed card only, `body`) is the Aurora canvas metric, see the moduledoc. |
 | `color` | `:string` | `"primary"` | `nil`, `primary`, `secondary`, `info`, `success`, `warning`, `error` - Tint of `soft`, `filled`, `solid`, `glow`. |
 | `gradient` | `:string` | `"purple-indigo"` | `nil`, `amber-orange`, `fuchsia-pink`, `green-fuchsia`, `purple-indigo`, `sky-blue` |
-| `shape` | `:string` | `"rounded"` | `rounded`, `xl` |
+| `shape` | `:string` | `"rounded"` | `rounded`, `xl`, `plain` - `xl` raises the radius of a surface. `plain` (composed card with `size="canvas"`) is the non-Aurora canvas radius, 14px. |
 | `frame` | `:string` | `"none"` | `none`, `tray` - `tray` is the framed look of the app: a `bg-tray` frame with the header on it (small uppercase title, `actions` at the right, no rule under it) and the body as an inner panel. Only the default card (not `canvas`'s bare parts, not `body`, not a link or a plain surface variant). |
 | `padded` | `:boolean` | `true` |  |
 | `loading` | `:boolean` | `false` | Swaps the body (the content, or the `canvas` parts) for skeleton lines while the data has not arrived (a first result, an `assign_async`). Header and footer stay. Not applied to link cards and plain surfaces. |

@@ -175,9 +175,10 @@ defmodule LedgerUI.Components.Button do
 
   attr :shape, :string,
     default: nil,
-    values: [nil, "rounded", "pill", "square"],
+    values: [nil, "rounded", "pill", "square", "aurora"],
     doc:
-      "`square` is the icon-only button; without `shape` it is chosen from `icon` and the content."
+      "`square` is the icon-only button; without `shape` it is chosen from `icon` and the content. " <>
+        "`aurora` only applies to `canvas`: radius 12 on every size (the default canvas `sm` is 8)."
 
   attr :icon, :any,
     default: nil,
@@ -190,7 +191,7 @@ defmodule LedgerUI.Components.Button do
   attr :canvas, :boolean,
     default: false,
     doc:
-      "The compact toolbar button of the canvas: `size` (`sm`/`lg`) and `appearance` apply, `color`, `variant` and `shape` do not."
+      "The compact toolbar button of the canvas: `size` (`sm`/`lg`) and `appearance` apply, and so does `shape=\"aurora\"`; `color`, `variant` and the other shapes do not."
 
   attr :appearance, :string,
     default: "default",
@@ -337,7 +338,7 @@ defmodule LedgerUI.Components.Button do
 
   defp button_classes(%{canvas: true} = a, _shape, icon_only?),
     do: [
-      canvas_classes(a.size, a.appearance, icon_only?),
+      canvas_classes(a.size, a.appearance, icon_only?, a.shape == "aurora"),
       a.pip && a.appearance != "topbar" && "relative"
     ]
 
@@ -408,11 +409,12 @@ defmodule LedgerUI.Components.Button do
         "shadow-[0_4px_10px_color-mix(in_oklab,var(--lu-accent-500)_45%,transparent),inset_0_1px_0_rgba(255,255,255,.3)]"
   }
 
-  # height, width of the icon-only button, horizontal padding, font + gap + radius
+  # height, width of the icon-only button, horizontal padding, font + gap, radius (ledger.css `.lu-btn`:
+  # sm 30px r8, md 36px r12, lg 44px r12)
   @canvas_sizes %{
-    "sm" => {"h-8", "w-8", "px-2.5", "text-[13px] gap-1.5 rounded-[10px]"},
-    "md" => {"h-9", "w-9", "px-3.5", "text-sm gap-2 rounded-md"},
-    "lg" => {"h-10", "w-10", "px-[18px]", "text-[15px] gap-2 rounded-[14px]"}
+    "sm" => {"h-[30px]", "w-[30px]", "px-2.5", "text-[13px] gap-1.5", "rounded-[8px]"},
+    "md" => {"h-9", "w-9", "px-3.5", "text-sm gap-2", "rounded-md"},
+    "lg" => {"h-11", "w-11", "px-[18px]", "text-[15px] gap-2", "rounded-md"}
   }
 
   @canvas_base "inline-flex items-center justify-center border font-medium leading-none whitespace-nowrap no-underline cursor-pointer " <>
@@ -422,15 +424,18 @@ defmodule LedgerUI.Components.Button do
 
   @doc false
   # The class list of a canvas button (`<.button canvas>`): for hooks that build the button in JS and need its classes.
-  def canvas_classes(size, appearance \\ "default", icon? \\ false)
+  # `aurora?` (`shape="aurora"`): radius 12 on every size (np.css `.np-aurora .lu-btn`).
+  def canvas_classes(size, appearance \\ "default", icon? \\ false, aurora? \\ false)
 
-  def canvas_classes(_size, appearance, _icon?) when is_map_key(@fixed_looks, appearance),
-    do: @fixed_looks[appearance]
+  def canvas_classes(_size, appearance, _icon?, _aurora?)
+      when is_map_key(@fixed_looks, appearance),
+      do: @fixed_looks[appearance]
 
-  def canvas_classes(size, look, icon?) do
-    {h, w, px, rest} = @canvas_sizes[size] || @canvas_sizes["md"]
+  def canvas_classes(size, look, icon?, aurora?) do
+    {h, w, px, rest, r} = @canvas_sizes[size] || @canvas_sizes["md"]
     px = if(look == "link", do: "px-1", else: px)
-    [@canvas_base, @canvas_looks[look], h, rest, if(icon?, do: [w, "px-0"], else: px)]
+    r = if(aurora?, do: "rounded-md", else: r)
+    [@canvas_base, @canvas_looks[look], h, rest, r, if(icon?, do: [w, "px-0"], else: px)]
   end
 
   @doc """

@@ -94,14 +94,16 @@ Renders a text-like `<input>`, with its caption, help and errors when given.
 | `value` | `:any` | `nil` |  |
 | `type` | `:string` | `"text"` | `text`, `email`, `password`, `number`, `search`, `tel`, `url`, `date`, `time`, `datetime-local`, `month`, `week`, `color`, `file`, `hidden` |
 | `variant` | `:string` | `"outlined"` | `outlined`, `filled`, `plain` |
-| `size` | `:string` | `"md"` | `compact`, `lg`, `md`, `sm` - `sm` 36px, `md` 40px, `compact` 38px with 13px text, `lg` 44px. |
+| `size` | `:string` | `"md"` | `canvas`, `compact`, `lg`, `md`, `sm` - `sm` 36px, `md` 40px, `compact` 38px with 13px text, `lg` 44px, `canvas` 36px with 9px corners (the canvas' `.lu-input`; its label is the canvas' too: 12.5px, 500, `ink-2`). |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` |
 | `align` | `:string` | `"left"` | `left`, `right` |
 | `state` | `:string` | `nil` | `nil`, ``, `success`, `error` |
 | `label` | `:string` | `nil` |  |
 | `label_class` | `:any` | `nil` |  |
+| `label_size` | `:string` | `nil` | `nil`, ``, `default`, `canvas` - `canvas`: the label in 12.5px, weight 500, `ink-2`. Default: `canvas` when `size="canvas"`, else the 13px `ink` label. |
 | `hint` | `:string` | `nil` | Text at the right of the label (alias: `label_hint`). |
 | `label_hint` | `:string` | `nil` |  |
+| `hint_align` | `:string` | `"end"` | `end`, `inline` - `inline`: the hint goes muted right after the label, not at the right (default `end`). |
 | `optional` | `:boolean` | `false` | Adds "(opcional)" to the label. |
 | `required` | `:boolean` | `false` |  |
 | `layout` | `:string` | `"stacked"` | `stacked`, `inline` |

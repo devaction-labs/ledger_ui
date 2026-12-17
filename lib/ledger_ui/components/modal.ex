@@ -194,6 +194,10 @@ defmodule LedgerUI.Components.Modal do
   The title is either `title="Export report"` or the `<:title>` slot (markup); the footer is `<:footer>`
   or `<:actions>`; `show` is `open` under the name of Phoenix's generated `modal`.
 
+  Canvas options (all opt-in, the default is unchanged): `radius="xl"` (20px corners), `avatar="AS"`
+  (initials in a 40px square before the title, as an alternative to `icon`), `footer_align="between"`
+  (first child of the footer on the left) and `footer_tone="body"` (no `bg-tray` band).
+
   It opens and closes in the browser (`LedgerUI.open/close/toggle("export")`, no round trip),
   from the server (`LedgerUI.open(socket, "export")`) or from the `open` assign. The
   `LedgerUI.Overlay` hook (`priv/static/ledger_ui/hooks/overlay.js`) keeps the focus inside, closes on
@@ -234,6 +238,7 @@ defmodule LedgerUI.Components.Modal do
   is a `<form>` (so its controls validate and submit); `phx-target` goes to the form.
   """
   use LedgerUI.Component
+  alias LedgerUI.Components.Avatar
   alias LedgerUI.Components.Modal.Support
 
   # width of the card (px) and the placement of the dialog in its backdrop
@@ -302,6 +307,9 @@ defmodule LedgerUI.Components.Modal do
   @desc "mt-1 mb-0 text-[14px] text-muted"
   @body "flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-3.5"
   @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5"
+  @footer_body "flex justify-end gap-2 border-t border-line px-5 py-3.5"
+  @footer_between "[&>:first-child]:mr-auto"
+  @avatar_class "rounded-[10px]! flex-none"
   @x "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
   @x_lg "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
   @tile [box_size: "40", box_radius: "md", box_icon: "18"]
@@ -412,8 +420,25 @@ defmodule LedgerUI.Components.Modal do
 
   attr :radius, :string,
     default: "default",
-    values: ~w(default lg),
-    doc: "`lg`: 18px corners on the card (default 16px; not with `size=\"full\"`)."
+    values: ~w(default lg xl),
+    doc:
+      "`lg`: 18px corners on the card; `xl`: 20px, the canvas' `--radius-xl` (default 16px; not with `size=\"full\"`)."
+
+  attr :avatar, :string,
+    default: nil,
+    doc:
+      "Initials in a 40px square with 10px corners before the title, as an alternative to `icon` (`icon` wins when both are given)."
+
+  attr :footer_align, :string,
+    default: "end",
+    values: ~w(end between),
+    doc:
+      "`between`: the first child of the footer goes to the left, the others to the right. Default `end`."
+
+  attr :footer_tone, :string,
+    default: "tray",
+    values: ~w(tray body),
+    doc: "`body`: the footer without the `bg-tray` band. Default `tray`."
 
   attr :close_size, :string,
     default: "md",
@@ -774,7 +799,14 @@ defmodule LedgerUI.Components.Modal do
       |> assign(:icon_attrs, if(assigns.icon_style == "tile", do: @tile, else: []))
       |> assign(:nest, if(assigns.surface == "nest", do: "nest"))
       |> assign(:body_class_s, @body)
-      |> assign(:footer_class, @footer)
+      |> assign(
+        :footer_class,
+        cx([
+          if(assigns.footer_tone == "body", do: @footer_body, else: @footer),
+          assigns.footer_align == "between" && @footer_between
+        ])
+      )
+      |> assign(:avatar_class, @avatar_class)
       |> assign(:cfg, cfg)
       |> assign(:hook, if(inline, do: nil, else: "LedgerUI.Overlay"))
       |> assign(:icon_tone_s, @tones[assigns.icon_tone])
@@ -801,7 +833,8 @@ defmodule LedgerUI.Components.Modal do
         icon_attrs: [:icon_style],
         nest: [:surface],
         body_class_s: [],
-        footer_class: [],
+        footer_class: [:footer_tone, :footer_align],
+        avatar_class: [],
         cfg: [
           :inline,
           :animation,
@@ -845,6 +878,13 @@ defmodule LedgerUI.Components.Modal do
           {Support.st(header_style(@header))}
         >
           <.icon :if={@icon} name={@icon} boxed tone={@icon_tone_s} {@icon_attrs} />
+          <Avatar.avatar
+            :if={@avatar && !@icon}
+            initials={@avatar}
+            shape="square"
+            size="40"
+            class={@avatar_class}
+          />
           <div :if={@header == []} data-part="modal-heading">
             <.title_text
               id={@id <> "-title"}
@@ -913,6 +953,7 @@ defmodule LedgerUI.Components.Modal do
   defp surface(cls, _), do: cls
 
   defp radius(cls, "lg"), do: String.replace(cls, "rounded-2xl", "rounded-[18px]")
+  defp radius(cls, "xl"), do: String.replace(cls, "rounded-2xl", "rounded-[20px]")
   defp radius(cls, _), do: cls
 
   defp fit?(a), do: a.size == "auto" or Support.panel_width(a.width) != nil

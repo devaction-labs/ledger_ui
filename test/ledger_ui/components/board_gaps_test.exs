@@ -229,7 +229,7 @@ defmodule LedgerUI.Components.BoardGapsTest do
       assigns = %{opts: @opts}
       html = rendered_to_string(~H|<.select id="s" name="s" options={@opts} value="high" />|)
       refute html =~ "data-lu-rich"
-      assert html =~ "min-w-0 flex-1 truncate text-sm data-ph:text-muted"
+      assert html =~ "min-w-0 flex-1 truncate text-sm text-ink data-ph:text-muted"
     end
 
     test "truncate={false} wraps the text and lets the box grow" do
@@ -241,7 +241,7 @@ defmodule LedgerUI.Components.BoardGapsTest do
         )
 
       refute html =~ "flex-1 truncate"
-      assert html =~ "min-w-0 flex-1 text-sm leading-5 data-ph:text-muted"
+      assert html =~ "min-w-0 flex-1 text-sm leading-5 text-ink data-ph:text-muted"
       assert html =~ "h-auto! min-h-10"
     end
   end

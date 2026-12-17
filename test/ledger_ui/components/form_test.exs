@@ -150,4 +150,17 @@ defmodule LedgerUI.Components.FormTest do
     assert LedgerUI.Components.Form.lu_translate_error({"at least %{count}", count: 3}) ==
              "at least 3"
   end
+
+  test "label_size canvas on field and label" do
+    assigns = %{}
+
+    field = rendered_to_string(~H|<.field label="Nome" label_size="canvas">x</.field>|)
+    assert field =~ "text-[12.5px] font-medium text-ink-2"
+
+    label = rendered_to_string(~H|<.label size="canvas">Nome</.label>|)
+    assert label =~ "text-[12.5px] font-medium text-ink-2"
+
+    default = rendered_to_string(~H|<.label>Nome</.label>|)
+    assert default =~ "text-[13px] font-medium text-ink"
+  end
 end

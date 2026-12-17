@@ -256,4 +256,27 @@ defmodule LedgerUI.Components.InputTest do
     default = rendered_to_string(~H|<.input name="q" label="Nome" label_hint="obrigatorio" />|)
     assert default =~ "ml-auto"
   end
+
+  test "size canvas: 36px, 9px corners, canvas label (12.5px, 500, ink-2); md unchanged" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.input name="q" label="Nome" size="canvas" />|)
+    assert html =~ "h-9"
+    assert html =~ "rounded-[9px]"
+    assert html =~ "border-line-strong"
+    refute html =~ "shadow-xs"
+    assert html =~ "text-[12.5px] font-medium text-ink-2"
+
+    md = rendered_to_string(~H|<.input name="q" label="Nome" />|)
+    assert md =~ "h-10"
+    assert md =~ "text-[13px] font-medium text-ink"
+    refute md =~ "rounded-[9px]"
+    refute md =~ "text-ink-2"
+  end
+
+  test "label_size canvas works on any size" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.input name="q" label="Nome" label_size="canvas" />|)
+    assert html =~ "text-[12.5px] font-medium text-ink-2"
+    assert html =~ "h-10"
+  end
 end

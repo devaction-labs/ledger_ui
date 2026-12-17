@@ -14,7 +14,7 @@ Components: `<.shell>`, `<.shell_main>`, `<.main_sidebar>`, `<.main_sidebar_link
 The one frame of the app: the side menu, the top bar, the page and the parts that lie over them. `shell/1` draws the menu in one of two ways and keeps the same frame around it.
 
 - Source: `lib/ledger_ui/components/shell.ex`
-- Hooks: `LedgerUI.ActiveLink`, `LedgerUI.Clock`, `LedgerUI.FocusOnPatch`, `LedgerUI.MonochromeToggle`, `LedgerUI.RightSidebar`, `LedgerUI.ScrollMemory`, `LedgerUI.Shell`, `LedgerUI.Sidebar`
+- Hooks: `LedgerUI.ActiveLink`, `LedgerUI.Clock`, `LedgerUI.FocusOnPatch`, `LedgerUI.MonochromeToggle`, `LedgerUI.RightSidebar`, `LedgerUI.ScrollBar`, `LedgerUI.ScrollMemory`, `LedgerUI.Shell`, `LedgerUI.Sidebar`
 
 ## Install
 
@@ -25,6 +25,7 @@ The one frame of the app: the side menu, the top bar, the page and the parts tha
 - Hook `LedgerUI.FocusOnPatch` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
 - Hook `LedgerUI.MonochromeToggle` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
 - Hook `LedgerUI.RightSidebar` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
+- Hook `LedgerUI.ScrollBar` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
 - Hook `LedgerUI.ScrollMemory` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
 - Hook `LedgerUI.Shell` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
 - Hook `LedgerUI.Sidebar` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
@@ -214,6 +215,35 @@ on `<html>`, see `LedgerUI.Components.Rail`). The grid animates the change
 (`grid-template-columns`, 200ms `cubic-bezier(.2,.8,.2,1)`; none with reduced motion). With
 something else in `:rail` the column is `auto`, or the `--lu-rail-w` an ancestor sets.
 
+## Midone layout: `layout="midone"`
+
+The frame of the Midone template: the menu on `bg-shell`, the page a panel of `bg-page` with rounded corners (1.5rem,
+1.75rem from `md`) and the `shadow-lg` of a pop-up (in the dark theme a 1px ring of `line` and no shadow), and what scrolls
+is the content inside the panel. It uses the tokens, so it needs no palette, but it is drawn for `data-palette="midone"`.
+The shell has a height of its own (the panel scrolls): the viewport with `full`, otherwise 640px, or `min_height`.
+
+    <.shell layout="midone" full>
+      <:sidebar>
+        <.sidebar id="nav" format="midone" current={@current_path} nav={@nav}
+          brand={%{name: "Nexus Pro", logo: "N"}} user={%{name: "Alex", role: "Admin"}} />
+      </:sidebar>
+      <:topbar>
+        <.navbar_crumbs items={@crumbs} max={3} />
+      </:topbar>
+      {@inner_content}
+    </.shell>
+
+  * `menu="side"` (default): the `:sidebar` slot, or, without it, the `sidebar/1` of `format="midone"` built from `nav`,
+    `current`, `brand`, `user`, `footer`, `persist_groups`, `collapsible` and `collapsed`. The `:topbar` is the bar of the
+    page, sticky at the top of the panel: a line under it; once the content scrolls, a card with a blur (the hook
+    `LedgerUI.ScrollBar` writes `data-scrolled`, nothing else). With no `:topbar` there is no bar.
+  * `menu="top"`: `brand`, the entries of `nav` in a row (a group, or an item with `children`, opens a menu of its items;
+    the entry that holds `current` is the tab into the page) and the `:topbar` slot at the right of that row (search,
+    theme, bell, account). From `lg`: below it the row has no entries (put a menu button in `:topbar`). The `:sidebar`
+    slot is not used.
+  * The `:banner` goes at the top of the panel, `:aside` after the frame (a drawer, a modal), `class` on the shell and
+    `main_class` on the panel. The other layouts do not change.
+
 ## Persistent shell: `sticky` and `shell_main/1`
 
 A `push_navigate` mounts a new LiveView, and a shell drawn by each page is mounted again with it:
@@ -329,7 +359,8 @@ Attributes always win over the config.
 |---|---|---|---|
 | `id` | `:string` | `"shell"` |  |
 | `variant` | `:string` | `"app"` | `app`, `preview` |
-| `layout` | `:string` | `"sidebar"` | `sidebar`, `minimal`, `sideblock`, `horizontal`, `framed`, `rail`, `aurora`, `floating` - The arrangement of the `:sidebar` slot (`rail` is only a wireframe, drawn as `sidebar`); with `preview`: the wireframe. `aurora`: the Aurora grid `rail \| main \| aside` (the `:rail`, `:tabs` and `:aside` slots; its preview is the `rail` wireframe). `floating`: the icon rail, the sub menu and a floating panel (the `:rail`, `:submenu` and `:aside` slots; its preview is the `rail` wireframe). |
+| `layout` | `:string` | `"sidebar"` | `sidebar`, `minimal`, `sideblock`, `horizontal`, `framed`, `rail`, `aurora`, `floating`, `midone` - The arrangement of the `:sidebar` slot (`rail` is only a wireframe, drawn as `sidebar`); with `preview`: the wireframe. `aurora`: the Aurora grid `rail \| main \| aside` (the `:rail`, `:tabs` and `:aside` slots; its preview is the `rail` wireframe). `floating`: the icon rail, the sub menu and a floating panel (the `:rail`, `:submenu` and `:aside` slots; its preview is the `rail` wireframe). `midone`: the Midone frame (see "Midone layout" and `menu`; its preview is the `rail` wireframe). |
+| `menu` | `:string` | `"side"` | `side`, `top` - `layout="midone"`: where the menu is. `side` (default): the `:sidebar` slot (or the built-in `sidebar/1` of `nav`) beside the page. `top`: the entries of `nav` in one row above the page, with `brand` at the left and the `:topbar` slot at the right. |
 | `loop` | `:boolean` | `false` | With `preview`: the menu collapses and expands on its own (the showcase demo). |
 | `flat` | `:boolean` | `false` | Data mode: the items of the menu without the column around them. |
 | `format` | `:any` | `nil` | Data mode: how the menu is drawn, `sections`, `rail`, `tree` or `nested` (the `format` of `sidebar/1`; it was the `sidebar` attribute). |
@@ -1111,6 +1142,7 @@ Slots:
   - `priv/static/ledger_ui/hooks/focus_on_patch.js`
   - `priv/static/ledger_ui/hooks/monochrome_toggle.js`
   - `priv/static/ledger_ui/hooks/right_sidebar.js`
+  - `priv/static/ledger_ui/hooks/scroll_bar.js`
   - `priv/static/ledger_ui/hooks/scroll_memory.js`
   - `priv/static/ledger_ui/hooks/shell.js`
   - `priv/static/ledger_ui/hooks/sidebar.js`

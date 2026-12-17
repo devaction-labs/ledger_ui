@@ -183,6 +183,35 @@ defmodule LedgerUI.Components.Shell do
   (`grid-template-columns`, 200ms `cubic-bezier(.2,.8,.2,1)`; none with reduced motion). With
   something else in `:rail` the column is `auto`, or the `--lu-rail-w` an ancestor sets.
 
+  ## Midone layout: `layout="midone"`
+
+  The frame of the Midone template: the menu on `bg-shell`, the page a panel of `bg-page` with rounded corners (1.5rem,
+  1.75rem from `md`) and the `shadow-lg` of a pop-up (in the dark theme a 1px ring of `line` and no shadow), and what scrolls
+  is the content inside the panel. It uses the tokens, so it needs no palette, but it is drawn for `data-palette="midone"`.
+  The shell has a height of its own (the panel scrolls): the viewport with `full`, otherwise 640px, or `min_height`.
+
+      <.shell layout="midone" full>
+        <:sidebar>
+          <.sidebar id="nav" format="midone" current={@current_path} nav={@nav}
+            brand={%{name: "Nexus Pro", logo: "N"}} user={%{name: "Alex", role: "Admin"}} />
+        </:sidebar>
+        <:topbar>
+          <.navbar_crumbs items={@crumbs} max={3} />
+        </:topbar>
+        {@inner_content}
+      </.shell>
+
+    * `menu="side"` (default): the `:sidebar` slot, or, without it, the `sidebar/1` of `format="midone"` built from `nav`,
+      `current`, `brand`, `user`, `footer`, `persist_groups`, `collapsible` and `collapsed`. The `:topbar` is the bar of the
+      page, sticky at the top of the panel: a line under it; once the content scrolls, a card with a blur (the hook
+      `LedgerUI.ScrollBar` writes `data-scrolled`, nothing else). With no `:topbar` there is no bar.
+    * `menu="top"`: `brand`, the entries of `nav` in a row (a group, or an item with `children`, opens a menu of its items;
+      the entry that holds `current` is the tab into the page) and the `:topbar` slot at the right of that row (search,
+      theme, bell, account). From `lg`: below it the row has no entries (put a menu button in `:topbar`). The `:sidebar`
+      slot is not used.
+    * The `:banner` goes at the top of the panel, `:aside` after the frame (a drawer, a modal), `class` on the shell and
+      `main_class` on the panel. The other layouts do not change.
+
   ## Persistent shell: `sticky` and `shell_main/1`
 
   A `push_navigate` mounts a new LiveView, and a shell drawn by each page is mounted again with it:
@@ -303,7 +332,7 @@ defmodule LedgerUI.Components.Shell do
 
   ## The frame
 
-  @layouts ~w(sidebar minimal sideblock horizontal framed rail aurora floating)
+  @layouts ~w(sidebar minimal sideblock horizontal framed rail aurora floating midone)
 
   # `layout="aurora"`: the width of the rail column. The shell knows it from the `rail/1` it holds:
   # 64px for `compact`, 232px for `expanded`, and 64px again while `expanded` is collapsed
@@ -325,7 +354,13 @@ defmodule LedgerUI.Components.Shell do
     default: "sidebar",
     values: @layouts,
     doc:
-      "The arrangement of the `:sidebar` slot (`rail` is only a wireframe, drawn as `sidebar`); with `preview`: the wireframe. `aurora`: the Aurora grid `rail | main | aside` (the `:rail`, `:tabs` and `:aside` slots; its preview is the `rail` wireframe). `floating`: the icon rail, the sub menu and a floating panel (the `:rail`, `:submenu` and `:aside` slots; its preview is the `rail` wireframe)."
+      "The arrangement of the `:sidebar` slot (`rail` is only a wireframe, drawn as `sidebar`); with `preview`: the wireframe. `aurora`: the Aurora grid `rail | main | aside` (the `:rail`, `:tabs` and `:aside` slots; its preview is the `rail` wireframe). `floating`: the icon rail, the sub menu and a floating panel (the `:rail`, `:submenu` and `:aside` slots; its preview is the `rail` wireframe). `midone`: the Midone frame (see \"Midone layout\" and `menu`; its preview is the `rail` wireframe)."
+
+  attr :menu, :string,
+    default: "side",
+    values: ~w(side top),
+    doc:
+      "`layout=\"midone\"`: where the menu is. `side` (default): the `:sidebar` slot (or the built-in `sidebar/1` of `nav`) beside the page. `top`: the entries of `nav` in one row above the page, with `brand` at the left and the `:topbar` slot at the right."
 
   attr :loop, :boolean,
     default: false,
@@ -537,7 +572,7 @@ defmodule LedgerUI.Components.Shell do
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
 
   def shell(%{variant: "preview", layout: layout} = assigns)
-      when layout in ["aurora", "floating"],
+      when layout in ["aurora", "floating", "midone"],
       do: shell(assign(assigns, :layout, "rail"))
 
   def shell(%{variant: "preview"} = assigns) do
@@ -705,6 +740,128 @@ defmodule LedgerUI.Components.Shell do
       >
         {render_slot(@aside)}
       </aside>
+    </div>
+    """
+  end
+
+  def shell(%{layout: "midone"} = assigns) do
+    changed0 = assigns.__changed__
+
+    assigns =
+      assigns
+      |> assign(:midone_class, midone_class(assigns.full, assigns.menu, assigns.class))
+      |> assign(:midone_main, midone_main(assigns.menu, assigns.main_class))
+      |> assign(:style, shell_style(assigns))
+      |> assign(:top_entries, midone_top(assigns))
+
+    assigns =
+      settle(assigns, changed0,
+        midone_class: [:full, :menu, :class],
+        midone_main: [:menu, :main_class],
+        style: [:min_height, :aside, :aside_mode, :aside_width, :rest],
+        top_entries: [:menu, :nav, :current]
+      )
+
+    ~H"""
+    <div
+      id={@id}
+      data-part="shell"
+      data-layout="midone"
+      data-menu={@menu}
+      data-full={@full && "true"}
+      data-lu-overlay
+      class={@midone_class}
+      {style_attr(@style)}
+      {Map.delete(@rest, :style)}
+    >
+      <%= if @menu == "top" do %>
+        <header
+          data-part="shell-top"
+          class="flex h-[60px] shrink-0 items-end gap-2 px-2 md:px-3"
+        >
+          <div
+            data-part="shell-top-brand"
+            class="flex h-12 shrink-0 items-center gap-3.5 ps-2 lg:me-6"
+          >
+            <.midone_brand brand={@brand} brand_mark={@brand_mark} />
+          </div>
+          <nav
+            :if={@top_entries != []}
+            data-part="shell-top-nav"
+            aria-label={I18n.t("shell.main_menu", @locale)}
+            class="relative z-10 -mb-px hidden min-w-0 items-end gap-1 lg:flex"
+          >
+            <.midone_top_entry :for={e <- @top_entries} :key={e.key} id={"#{@id}-top"} entry={e} />
+          </nav>
+          <div data-part="shell-top-actions" class="ms-auto flex h-12 items-center gap-2">
+            {render_slot(@topbar)}
+          </div>
+        </header>
+        <main data-part="shell-main" id={"#{@id}-main"} class={@midone_main}>
+          {render_slot(@banner)}
+          <div data-part="shell-content" class="flex-1 px-4 pt-5 pb-6 md:px-6">
+            {render_slot(@inner_block)}
+          </div>
+        </main>
+      <% else %>
+        <div
+          data-part="shell-frame"
+          class="flex min-h-0 flex-1 p-3 max-md:flex-col md:py-3 md:pe-3 md:ps-0 xl:py-4 xl:pe-4"
+        >
+          <%= if @sidebar != [] do %>
+            {render_slot(@sidebar)}
+          <% else %>
+            <LedgerUI.Components.Sidebar.sidebar
+              locale={@locale}
+              id={"#{@id}-menu"}
+              format="midone"
+              nav={@nav}
+              current={@current}
+              brand={@brand}
+              user={@user}
+              footer={@footer}
+              show_user={@show_user}
+              match={@match}
+              persist_groups={@persist_groups}
+              collapsible={@collapsible}
+              collapsed={@collapsed}
+              variant="sidebar"
+              flat={@flat}
+            >
+              <:brand_mark :if={@brand_mark != []}>{render_slot(@brand_mark)}</:brand_mark>
+              <:mobile_drawer :if={@mobile_drawer != []}>
+                {render_slot(@mobile_drawer)}
+              </:mobile_drawer>
+              <:sidebar_footer :if={@sidebar_footer != []}>
+                {render_slot(@sidebar_footer)}
+              </:sidebar_footer>
+            </LedgerUI.Components.Sidebar.sidebar>
+          <% end %>
+          <div data-part="shell-column" class="relative flex min-w-0 flex-1 flex-col max-md:mt-3">
+            <main data-part="shell-main" id={"#{@id}-main"} class={@midone_main}>
+              {render_slot(@banner)}
+              <header
+                :if={@topbar != []}
+                data-part="shell-topbar"
+                class="sticky top-0 z-30 px-4 pt-1.5 md:px-6"
+              >
+                <div
+                  id={"#{@id}-bar"}
+                  data-part="shell-bar"
+                  phx-hook="LedgerUI.ScrollBar"
+                  class="flex h-14 items-center gap-2 border-b border-line transition-[padding,border-radius,box-shadow,background-color] duration-200 motion-reduce:transition-none data-[scrolled]:rounded-2xl data-[scrolled]:border data-[scrolled]:bg-page/90 data-[scrolled]:px-3 data-[scrolled]:shadow-md data-[scrolled]:backdrop-blur-lg md:data-[scrolled]:px-5"
+                >
+                  {render_slot(@topbar)}
+                </div>
+              </header>
+              <div data-part="shell-content" class="flex-1 px-4 py-6 md:px-6">
+                {render_slot(@inner_block)}
+              </div>
+            </main>
+          </div>
+        </div>
+      <% end %>
+      {render_slot(@aside)}
     </div>
     """
   end
@@ -978,6 +1135,197 @@ defmodule LedgerUI.Components.Shell do
     </div>
     """
   end
+
+  # The frame: `bg-shell` with the text of the frame. `full` is the viewport, otherwise 640px (`min_height` is the height
+  # here, through `--lu-shell-min`): the page scrolls inside the panel, so the shell needs a height of its own.
+  defp midone_class(full, menu, class) do
+    cx([
+      "relative isolate flex flex-col overflow-hidden bg-shell text-on-shell",
+      if(full, do: "h-dvh", else: "h-(--lu-shell-min,640px)"),
+      menu == "top" && "px-3 pb-3 xl:px-4 xl:pb-4",
+      class
+    ])
+  end
+
+  # The content panel: `bg-page`, the corners of 1.5rem (1.75rem from `md`) and the pop-up shadow; in the dark theme a
+  # 1px ring (`line`) in place of the shadow.
+  defp midone_main(menu, class) do
+    cx([
+      "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-[1.5rem] bg-page text-ink shadow-lg [scrollbar-color:var(--lu-line-strong)_transparent] [scrollbar-width:thin] md:rounded-[1.75rem] dark:shadow-none dark:ring-1 dark:ring-line dark:ring-inset",
+      menu == "top" && "max-lg:mt-2",
+      class
+    ])
+  end
+
+  attr :brand, :map, default: nil
+  attr :brand_mark, :list, default: []
+
+  defp midone_brand(assigns) do
+    assigns = assign(assigns, :b, assigns.brand || %{})
+
+    ~H"""
+    <%= if @brand_mark != [] do %>
+      {render_slot(@brand_mark)}
+    <% else %>
+      <span
+        data-part="sidebar-brand-logo"
+        class="relative grid size-8 flex-none place-items-center overflow-hidden rounded-[10px] bg-on-shell/15 text-sm font-semibold text-on-shell"
+      >
+        <img
+          :if={@b[:src]}
+          src={@b[:src]}
+          alt=""
+          class="absolute inset-0 size-full rounded-[inherit] object-cover"
+        />
+        <%= if !@b[:src] do %>
+          {@b[:logo] || midone_letter(@b[:name])}
+        <% end %>
+      </span>
+      <span class="truncate text-base whitespace-nowrap max-sm:sr-only">
+        <span class="font-medium">{@b[:name]}</span>
+        <span :if={@b[:subtitle] || @b[:sub]} class="font-light">{@b[:subtitle] || @b[:sub]}</span>
+      </span>
+    <% end %>
+    """
+  end
+
+  defp midone_letter(nil), do: ""
+  defp midone_letter(name), do: name |> to_string() |> String.first() |> String.upcase()
+
+  # `menu="top"`: the entries of `nav` in one row. A group, or an item with `children`, is a button that opens a
+  # panel with its items; any other item is a link. The entry that holds `current` (or an `active: true`) is the tab.
+  defp midone_top(%{menu: "top", nav: nav, current: current}) when is_list(nav) do
+    current = current && to_string(current)
+
+    nav
+    |> Enum.reject(&(&1 == :separator))
+    |> Enum.with_index()
+    |> Enum.map(fn {entry, n} -> top_entry(entry, n, current) end)
+  end
+
+  defp midone_top(_), do: []
+
+  defp top_entry(%{group: label} = g, n, current),
+    do: top_group(label, g[:icon], g[:items] || [], n, current, g)
+
+  defp top_entry(%{children: [_ | _] = kids} = i, n, current),
+    do: top_group(i[:label], i[:icon], kids, n, current, i)
+
+  defp top_entry(i, n, current) do
+    %{
+      key: "e#{n}",
+      label: i[:label],
+      icon: i[:icon],
+      dest: top_dest(i),
+      items: [],
+      active: top_active?(i, current)
+    }
+  end
+
+  defp top_group(label, icon, items, n, current, own) do
+    items =
+      Enum.flat_map(items, fn
+        %{children: [_ | _] = kids} = i -> Enum.filter([i | kids], &top_dest/1)
+        i -> [i]
+      end)
+
+    items =
+      for i <- items,
+          do: %{
+            label: i[:label],
+            icon: i[:icon],
+            count: i[:count],
+            dest: top_dest(i),
+            active: top_active?(i, current)
+          }
+
+    %{
+      key: "e#{n}",
+      label: label,
+      icon: icon,
+      dest: nil,
+      items: items,
+      active: own[:active] == true or Enum.any?(items, & &1.active)
+    }
+  end
+
+  defp top_dest(%{navigate: to}) when is_binary(to), do: [navigate: to]
+  defp top_dest(%{patch: to}) when is_binary(to), do: [patch: to]
+  defp top_dest(%{href: to}) when is_binary(to), do: [href: to]
+  defp top_dest(_), do: nil
+
+  defp top_active?(%{active: true}, _), do: true
+
+  defp top_active?(i, current) do
+    case top_dest(i) do
+      [{_, to}] -> current != nil and to == current
+      _ -> false
+    end
+  end
+
+  @top_tab_vars "[--tab-radius:1.25rem] [--tab-fill:var(--lu-bg-page)] [--tab-line:var(--lu-bg-page)] dark:[--tab-line:color-mix(in_oklab,var(--lu-ink)_12%,var(--lu-bg-page))]"
+  @top_tab "relative rounded-t-[1.25rem] bg-page font-medium text-accent-600 dark:text-ink dark:shadow-[inset_1px_0_0_var(--tab-line),inset_-1px_0_0_var(--tab-line),inset_0_1px_0_var(--tab-line)] " <>
+             "before:pointer-events-none before:absolute before:right-[calc(100%-1px)] before:bottom-0 before:size-(--tab-radius) before:bg-[radial-gradient(circle_at_0_0,#0000_calc(var(--tab-radius)-1.5px),var(--tab-line)_calc(var(--tab-radius)-1px),var(--tab-line)_calc(var(--tab-radius)-0.5px),var(--tab-fill)_var(--tab-radius))] before:content-[''] " <>
+             "after:pointer-events-none after:absolute after:bottom-0 after:left-[calc(100%-1px)] after:size-(--tab-radius) after:bg-[radial-gradient(circle_at_100%_0,#0000_calc(var(--tab-radius)-1.5px),var(--tab-line)_calc(var(--tab-radius)-1px),var(--tab-line)_calc(var(--tab-radius)-0.5px),var(--tab-fill)_var(--tab-radius))] after:content-['']"
+  @top_entry "group/top flex h-12 cursor-pointer items-center gap-2.5 px-4 text-sm whitespace-nowrap no-underline outline-none focus-visible:ring-3 focus-visible:ring-on-shell/30 min-[1440px]:px-5 [&_svg:not([data-caret])]:size-[1.1rem] [&_svg:not([data-caret])]:flex-none"
+  @top_off "rounded-t-[1.25rem] text-on-shell/80 hover:text-on-shell"
+
+  attr :id, :string, required: true
+  attr :entry, :map, required: true
+
+  defp midone_top_entry(%{entry: %{items: []}} = assigns) do
+    ~H"""
+    <a
+      data-part="shell-top-link"
+      {LedgerUI.LinkAttrs.resolve(@entry.dest || [href: "#"])}
+      title={@entry.label}
+      aria-current={@entry.active && "page"}
+      class={midone_top_class(@entry.active)}
+    >
+      <.icon :if={@entry.icon} name={@entry.icon} />
+      <span class="hidden min-[1440px]:inline">{@entry.label}</span>
+    </a>
+    """
+  end
+
+  defp midone_top_entry(assigns) do
+    ~H"""
+    <Dropdown.dropdown id={"#{@id}-#{@entry.key}"} placement="bottom-start">
+      <:toggle :let={t}>
+        <button
+          type="button"
+          data-part="shell-top-trigger"
+          title={@entry.label}
+          aria-label={@entry.label}
+          aria-current={@entry.active && "page"}
+          class={midone_top_class(@entry.active)}
+          {t}
+        >
+          <.icon :if={@entry.icon} name={@entry.icon} />
+          <span class="hidden min-[1440px]:inline">{@entry.label}</span>
+          <.icon
+            name="chevron-down"
+            size="sm"
+            data-caret
+            class="hidden flex-none opacity-70 transition-transform duration-200 group-aria-expanded/top:rotate-180 min-[1440px]:block"
+          />
+        </button>
+      </:toggle>
+      <Dropdown.dropdown_item
+        :for={i <- @entry.items}
+        {i.dest || []}
+        selected={i.active}
+      >
+        <:icon :if={i.icon}><.icon name={i.icon} /></:icon>
+        {i.label}
+        <:trailing :if={i.count != nil}>{i.count}</:trailing>
+      </Dropdown.dropdown_item>
+    </Dropdown.dropdown>
+    """
+  end
+
+  defp midone_top_class(true), do: cx([@top_entry, @top_tab_vars, @top_tab])
+  defp midone_top_class(_), do: cx([@top_entry, @top_off])
 
   defp surface_class("page"), do: "bg-page"
   defp surface_class(_), do: "bg-shell"

@@ -279,12 +279,12 @@ defmodule LedgerUI.Components.Select.Options do
     end
   end
 
-  @panel "rounded-lg border border-line bg-panel shadow-popover"
-  @item "flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 text-left text-sm text-ink-2 hover:bg-hover hover:text-ink data-hl:bg-hover data-hl:text-ink aria-selected:font-medium aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
+  @panel "rounded-lg border border-line bg-panel shadow-popover midone:bg-popover"
+  @item "flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 text-left text-sm text-ink-2 hover:bg-hover hover:text-ink data-hl:bg-hover data-hl:text-ink aria-selected:font-medium aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-45 midone:rounded-sm"
   # The rows of a hook-driven listbox (`select`, `pillbox`) take @item from the panel: one rule per panel
   # instead of ~300 characters of class on every row. The tokens are spelled out because Tailwind reads
   # class names from the source; keep it equal to @item.
-  @option_class "[&_[data-part=listbox-option]]:flex [&_[data-part=listbox-option]]:h-[34px] [&_[data-part=listbox-option]]:w-full [&_[data-part=listbox-option]]:cursor-pointer [&_[data-part=listbox-option]]:items-center [&_[data-part=listbox-option]]:gap-2.5 [&_[data-part=listbox-option]]:rounded-md [&_[data-part=listbox-option]]:border-0 [&_[data-part=listbox-option]]:bg-transparent [&_[data-part=listbox-option]]:px-2.5 [&_[data-part=listbox-option]]:text-left [&_[data-part=listbox-option]]:text-sm [&_[data-part=listbox-option]]:text-ink-2 [&_[data-part=listbox-option]]:hover:bg-hover [&_[data-part=listbox-option]]:hover:text-ink [&_[data-part=listbox-option]]:data-hl:bg-hover [&_[data-part=listbox-option]]:data-hl:text-ink [&_[data-part=listbox-option]]:aria-selected:font-medium [&_[data-part=listbox-option]]:aria-selected:text-ink [&_[data-part=listbox-option]]:aria-disabled:cursor-not-allowed [&_[data-part=listbox-option]]:aria-disabled:opacity-45"
+  @option_class "[&_[data-part=listbox-option]]:flex [&_[data-part=listbox-option]]:h-[34px] [&_[data-part=listbox-option]]:w-full [&_[data-part=listbox-option]]:cursor-pointer [&_[data-part=listbox-option]]:items-center [&_[data-part=listbox-option]]:gap-2.5 [&_[data-part=listbox-option]]:rounded-md [&_[data-part=listbox-option]]:border-0 [&_[data-part=listbox-option]]:bg-transparent [&_[data-part=listbox-option]]:px-2.5 [&_[data-part=listbox-option]]:text-left [&_[data-part=listbox-option]]:text-sm [&_[data-part=listbox-option]]:text-ink-2 [&_[data-part=listbox-option]]:hover:bg-hover [&_[data-part=listbox-option]]:hover:text-ink [&_[data-part=listbox-option]]:data-hl:bg-hover [&_[data-part=listbox-option]]:data-hl:text-ink [&_[data-part=listbox-option]]:aria-selected:font-medium [&_[data-part=listbox-option]]:aria-selected:text-ink [&_[data-part=listbox-option]]:aria-disabled:cursor-not-allowed [&_[data-part=listbox-option]]:aria-disabled:opacity-45 [&_[data-part=listbox-option]]:midone:rounded-sm"
   @right "ml-auto flex items-center gap-1 text-xs text-muted"
   @group_label "px-2.5 pt-2 pb-1 text-[11.5px] font-medium text-muted"
   @sep "-mx-[5px] my-[5px] h-px bg-line"
@@ -589,8 +589,8 @@ defmodule LedgerUI.Components.Select do
   alias LedgerUI.Components.Select.Options
 
   defp box_radius(_size, "pill"), do: "rounded-full"
-  defp box_radius("lg", _shape), do: "rounded-[14px]"
-  defp box_radius("canvas", _shape), do: "rounded-[9px]"
+  defp box_radius("lg", _shape), do: "rounded-[14px] midone:rounded-md"
+  defp box_radius("canvas", _shape), do: "rounded-[9px] midone:rounded-md"
   defp box_radius(_size, _shape), do: "rounded-md"
 
   attr :id, :string, default: nil
@@ -935,7 +935,7 @@ defmodule LedgerUI.Components.Select do
         if chips? do
           [
             [
-              "flex items-center gap-1.5 border border-line-strong bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-focus-ring focus-within:shadow-focus-field",
+              "flex items-center gap-1.5 border border-line-strong bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-focus-ring focus-within:shadow-focus-field midone:not-focus-within:shadow-xs midone:focus-within:shadow-[0_0_0_3px_var(--lu-focus-ring)]",
               box_radius(assigns.size, assigns.shape),
               if(assigns.shape == "pill", do: "px-2.5", else: "px-2")
             ],

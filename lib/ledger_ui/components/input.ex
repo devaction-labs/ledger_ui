@@ -106,7 +106,8 @@ defmodule LedgerUI.Components.Input do
       colors(variant, state, disabled),
       focus(variant, state, focus_ring),
       disabled && "cursor-not-allowed [&_input]:cursor-not-allowed",
-      invalid? && FieldBox.invalid_classes(:within, variant, state)
+      invalid? && FieldBox.invalid_classes(:within, variant, state),
+      FieldBox.midone_classes(variant, size, shape, state, if(invalid?, do: :within))
     ]
   end
 

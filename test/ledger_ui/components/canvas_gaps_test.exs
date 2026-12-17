@@ -510,9 +510,10 @@ defmodule LedgerUI.Components.CanvasGapsTest do
       base = r(~H|<.drawer id="d" title="T">x</.drawer>|)
       page = r(~H|<.drawer id="d" layout="page" open radius="lg">x</.drawer>|)
       assert lg =~ "rounded-[18px]"
-      refute lg =~ "rounded-2xl"
+      refute lg =~ "rounded-lg border"
       assert page =~ "rounded-[18px]"
-      assert base =~ "rounded-2xl"
+      assert base =~ "rounded-lg"
+      refute base =~ "rounded-2xl"
     end
   end
 

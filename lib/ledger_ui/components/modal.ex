@@ -243,11 +243,11 @@ defmodule LedgerUI.Components.Modal do
 
   # width of the card (px) and the placement of the dialog in its backdrop
   @sizes %{
-    "xs" => "w-[320px] rounded-2xl",
-    "sm" => "w-[440px] rounded-2xl",
-    "md" => "w-[560px] rounded-2xl",
-    "lg" => "w-[720px] rounded-2xl",
-    "xl" => "w-[960px] rounded-2xl",
+    "xs" => "w-[320px] rounded-lg",
+    "sm" => "w-[440px] rounded-lg",
+    "md" => "w-[560px] rounded-lg",
+    "lg" => "w-[720px] rounded-lg",
+    "xl" => "w-[960px] rounded-lg",
     "full" => "h-full w-full rounded-none"
   }
   @align %{
@@ -282,8 +282,8 @@ defmodule LedgerUI.Components.Modal do
   # `size="auto"` / `width`: the same card with `max-w-[calc(100%-56px)]` (the backdrop's `p-7` margin,
   # as the absolute card's `100%` is the whole backdrop)
   @card_fit String.replace(@card, "max-w-full", "max-w-[calc(100%-56px)]")
-  @auto "w-max min-w-[min(440px,100%)] rounded-2xl"
-  @fixed "w-(--lu-panel-w) rounded-2xl"
+  @auto "w-max min-w-[min(440px,100%)] rounded-lg"
+  @fixed "w-(--lu-panel-w) rounded-lg"
 
   # where the absolute card sits: centred, or against the top / bottom edge with the 12px margin of the
   # canvas drawers (`placement`); the transform only centres the horizontal axis then
@@ -316,7 +316,7 @@ defmodule LedgerUI.Components.Modal do
 
   # `layout="page"`: the dialog of the app templates
   @overlay "absolute inset-0 z-40 bg-[rgba(12,14,14,.38)] backdrop-blur-[2px] dark:bg-[rgba(0,0,0,.55)]"
-  @page_card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] w-[620px] max-w-full flex-col overflow-hidden rounded-2xl border border-line bg-nest " <>
+  @page_card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] w-[620px] max-w-full flex-col overflow-hidden rounded-lg border border-line bg-nest " <>
                "shadow-lg " <>
                "[&>[data-part=modal-body]>*]:shrink-0"
   @page_header "flex items-start gap-3 px-[22px] pt-5 pb-3.5 [&_h3]:m-0 [&_h3]:font-display [&_h3]:text-[18px] [&_h3]:font-[650] [&_h3]:tracking-[-.02em] " <>
@@ -952,8 +952,8 @@ defmodule LedgerUI.Components.Modal do
 
   defp surface(cls, _), do: cls
 
-  defp radius(cls, "lg"), do: String.replace(cls, "rounded-2xl", "rounded-[18px]")
-  defp radius(cls, "xl"), do: String.replace(cls, "rounded-2xl", "rounded-[20px]")
+  defp radius(cls, "lg"), do: String.replace(cls, "rounded-lg", "rounded-[18px]")
+  defp radius(cls, "xl"), do: String.replace(cls, "rounded-lg", "rounded-[20px]")
   defp radius(cls, _), do: cls
 
   defp fit?(a), do: a.size == "auto" or Support.panel_width(a.width) != nil

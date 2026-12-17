@@ -91,6 +91,7 @@ defmodule LedgerUI.I18n.PtBR do
     "code_block.copy" => "Copiar",
     "collapse.more" => "Mostrar mais",
     "collapse.less" => "Mostrar menos",
+    "cmd.search" => "Buscar",
     "cmd.label" => "Paleta de comandos",
     "cmd.placeholder" => "Busque ou digite um comando",
     "cmd.scopes" => "Onde buscar",

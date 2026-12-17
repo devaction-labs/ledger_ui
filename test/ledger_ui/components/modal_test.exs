@@ -404,4 +404,20 @@ defmodule LedgerUI.Components.ModalTest do
       refute h =~ "bg-tray"
     end
   end
+
+  describe "midone skin" do
+    test "the card sits on bg-popover, the backdrop blurs, the title is 16px medium and the footer has no band" do
+      html =
+        html(%{}, fn assigns ->
+          ~H"""
+          <.modal id="m" title="Delete?"><:footer>ok</:footer>Body</.modal>
+          """
+        end)
+
+      assert html =~ "midone:bg-popover"
+      assert html =~ "midone:backdrop-blur-xs"
+      assert html =~ "midone:font-medium"
+      assert html =~ "midone:border-t-0 midone:bg-transparent"
+    end
+  end
 end

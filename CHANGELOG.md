@@ -3,7 +3,10 @@
 ## Não lançado
 
 - **`navbar_lang/1` com a medida do canvas (G11PageTrail):** o grupo PT/EN passa a `rounded-sm` (8px) sobre `bg-tray`, padding 2px e vão de 1px; cada item tem 26px de altura e `min-w` de 30px, `px-1.5`, raio 6, mono 11.5px semibold (antes 24px, 12.5px médio, fundo `sunken`, raio 12). Dentro do `navbar_cluster`: margem lateral de 2px, itens de 22px / 26px no `size="sm"` e redondos no `shape="pill"`. O HTML muda só nas classes.
+
 - **Tons das abas-pasta relativos ao painel (`--lu-tab-1`, `--lu-tab-2`, `--lu-tab-hov`):** deixam de ser hex fixos e viram `color-mix(in oklab, …)` como no board "Refino das abas-pasta v2": `tab-1` = painel + `ink` 4% (escuro 4,5%), `tab-hov` = painel + `ink` 1,5% (escuro 8%), `tab-2` = `ink` 5% sobre transparente (escuro 4%). O `folder_tabs` já desenhava esses tons; o token agora diz o mesmo. As paletas `classic` e `crepusculo` não mudam. Contraste AA (`muted`, `subtle`, `focus-ring`, `neg-count`), série 5, `ring_month`, tooltip/toast no escuro, contador das abas, botão outline e o preenchimento 1px do `folder_tabs` já estavam no código.
+
+- **CONVENTIONS.md: a tabela "Estado de UI no cliente, dados no servidor" marca a aba-pasta por rota como pronta** (`folder_tabs` `persist` + `LedgerUI.Persist`). Auditoria do board "Comportamento do shell": os itens 1 a 8 já estavam no kit, sem mudança de código.
 
 ## 0.32.0 — 2026-12-17
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **`drawer/1` e `modal/1`: cabeçalho com filete, rodapé "Cancelar à esquerda", avatar e raio 20** (#199). Tudo opt-in, o HTML padrão não muda. `drawer`: `header_rule` (`border-b border-line` e `pb-3.5` sob o cabeçalho, como o drawer `flush` das pranchas). `drawer` e `modal`: `footer_align="between"` (o primeiro filho do rodapé à esquerda, os demais à direita), `footer_tone="body"` (rodapé sem a faixa `bg-tray`, `tray` é o padrão) e `avatar="AS"` (iniciais num quadrado de 40px com raio 10 antes do título, alternativa ao `icon`, que vence se vierem os dois). `modal`: `radius="xl"` (raio 20px, o `--radius-xl` do canvas). `sheet_header/1` ganhou `header_rule` e `avatar`; `sheet_footer/1`, `align` e `tone`. Não valem para `layout="page"`.
+
 ## 0.31.0 — 2026-12-17
 
 - **Painéis flutuantes sempre por cima do conteúdo** (#192). `popover/1`, `tooltip/1`, `notification_center/1` e as dicas de `tip/1` abriam atrás dos cartões que vinham depois no DOM quando o gatilho ficava num ancestral com contexto de empilhamento (a barra do shell, por exemplo): o painel era `position: absolute` dentro do gatilho. Agora o painel leva `popover="manual"`, o hook `LedgerUI.Float` (e o `LedgerUI.Tip`) o abre com `showPopover()` e o fecha com `hidePopover()`, e ele vai para a camada de topo do navegador, posicionado por coordenadas da viewport (`position: fixed`, calculadas do retângulo do gatilho e refeitas em scroll e resize). O elemento continua no mesmo lugar do DOM, então o patch do LiveView não muda, e o app não precisa de `z-index`. Flip para os fallbacks, seta e `follow_cursor` seguem iguais; sem a Popover API o comportamento anterior (posição por CSS) é mantido. `Support.float_class/0` ganhou as classes que anulam o estilo padrão de `[popover]` (margem, padding, borda, overflow, fundo, cor). Helper novo `priv/static/ledger_ui/lib/toplayer.js`.

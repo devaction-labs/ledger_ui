@@ -91,15 +91,15 @@ Not for the `rail` format (it raises), and the items of a `footer: true` group s
 ## The aurora format
 
 Open, one glass card (radius 20, padding 10, 16px from the edge) with the brand, a collapse button and
-a search button, the navigation and the user, 256px wide (labels, group titles, counts, children with
-a guide line). Collapsed, a 76px rail of icons (padding 16px 10px) where the same three groups are
+a search button, the navigation and the user, 248px wide (labels, group titles, counts, children with
+a guide line). Collapsed, a 64px rail of icons (padding 16px 4px) where the same three groups are
 three cards of their own (radius 18), the navigation 40px lower. The items of a `footer: true` group
 are in the last card, above the user. The toggle button, Ctrl/Cmd + `shortcut` (default `b`) and
 `rail_toggle/1` switch the two states on the client with no round trip, and the choice (and the
 open groups with `persist_groups`) is kept in the browser. Put it in the `:rail` slot of
 `<.shell layout="aurora">`: the grid column follows the width.
 
-The measures are the kit's (the board "Nexus Pro Redesign"): 256px open, 76px collapsed. An app
+The measures are the kit's (the board "Sidebar recolhível"): 248px open, 64px collapsed. An app
 with another menu sets `collapsed_width` (the collapsed width; the cards stay centred) and
 `--lu-sidebar-open-w` (for example `style="--lu-sidebar-open-w: 240px"` on the menu, or in CSS) for
 the open width. The peek body is 16px wider than the open width.
@@ -196,7 +196,7 @@ Below 768px the menu is a top bar with a hamburger.
 | `search` | `:map` | `nil` | `format="aurora"`: the search button under the brand, `%{label:, kbd:, click:, navigate:}` (`click` a `%JS{}` or an event name). None without it. |
 | `peek` | `:boolean` | `false` | `format="aurora"`: collapsed, a pointer resting on the menu for `peek_delay` ms opens the full menu over the page (it does not push it) and it closes when the pointer leaves. |
 | `peek_delay` | `:integer` | `300` | `format="aurora"` with `peek`: the milliseconds the pointer must rest. |
-| `collapsed_width` | `:integer` | `nil` | The width of the collapsed menu in px (default 60; `format="aurora"`: 76, the Aurora board). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS. With `aurora` the cards stay 56px wide and the side padding grows with the width (76 gives 10px), so the icons stay centred. |
+| `collapsed_width` | `:integer` | `nil` | The width of the collapsed menu in px (default 60; `format="aurora"`: 64, the Aurora board "Sidebar recolhível"). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS. With `aurora` the cards stay 56px wide and the side padding grows with the width (64 gives 4px), so the icons stay centred. |
 | `persist` | `:boolean` | `true` | Keeps the person's choice in `localStorage["ledger-rail"]` and applies it on load, in both directions, over `collapsed`. `false`: `collapsed` always decides (and `sidebar_script/1` must not be used). |
 | `on_collapse` | `:string` | `nil` | An event name pushed with `%{"id", "collapsed"}` (a `%JS{}` raises). |
 | `target` | `:any` | `nil` |  |

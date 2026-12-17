@@ -1,5 +1,10 @@
 # Changelog
 
+## Não lançado
+
+- **`sidebar` `format="aurora"` e `shell` com as medidas da prancha "Sidebar recolhível":** aberto 248px (era 256px; a coluna do `shell` vai de 272px a 264px com a margem de 16px) e recolhido 64px (era 76px; o padding lateral dos cartões de 56px passa de 10px a 4px, `(64 - 56) / 2`). Muda o padrão de propósito: o atalho (Ctrl/Cmd + `b`), o botão no topo, a transição de 200ms e os rótulos que somem na primeira metade seguem como estavam. `--lu-sidebar-open-w`, `--lu-rail-collapsed` e `collapsed_width` continuam mandando: quem quer 256px/76px passa `style="--lu-sidebar-open-w: 256px"` e `collapsed_width={76}`.
+- Documentação: o showcase ganha dois exemplos do rail recolhido e do subnav por hover (no repositório de design).
+
 ## 0.32.0 — 2026-12-17
 
 - **`card/1` e `card_table/1`: `size="canvas"` com a métrica do canvas Aurora** (#196). Opt-in: raio 20px, sem sombra, uma única superfície `bg-panel` (sem o painel mais claro do escuro), cabeçalho `min-h-[52px]` centralizado com `py-3 px-4` e borda inferior, título 14px peso 500 com `tracking-[-.005em]`, meta e descrição 12,5px, ações do cabeçalho com margem de -4px e rodapé `py-2.5 px-4` a 12,5px com borda superior. No `card` vale para o card composto (`body`); o `card_table` ganha os attrs `size` (`md` | `canvas`) e `shape`. `shape="plain"` dá o raio do canvas sem Aurora (14px). Sem `size="canvas"` o HTML não muda.

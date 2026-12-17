@@ -108,6 +108,23 @@ defmodule LedgerUI.Components.ToastTest do
       refute html =~ "data-lu-card-position"
     end
 
+    test "anchor, offset_x and offset_top are rendered only when set" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.toaster anchor="[data-part=shell-main]" offset_x={24} offset_top={84} />|
+        )
+
+      assert html =~ ~s(data-lu-anchor="[data-part=shell-main]")
+      assert html =~ ~s(data-lu-offset-x="24")
+      assert html =~ ~s(data-lu-offset-top="84")
+
+      html = rendered_to_string(~H|<.toaster />|)
+      refute html =~ "data-lu-anchor"
+      refute html =~ "data-lu-offset"
+    end
+
     test "the pill is dark in both themes, from tokens: no loose colour in the classes the hook draws" do
       cls = LedgerUI.Components.Toast.hook_classes()
 

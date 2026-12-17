@@ -75,6 +75,27 @@ Tailwind utilities; the figure fades in once on mount.
       <:legend tone="neg" label="6 zerados" />
     </.kpi_card>
 
+## Canvas metric (`size="canvas"`)
+
+Opt-in: `size="canvas"` takes the numbers of the app canvas (`lu-kpi`): body `16px 18px 14px` with a
+118px minimum height, the label 12.5px / 500 in `muted`, the figure 32/38 (weight 500, `-.03em`), the
+`prefix` and the `unit` 16/20, and the footer without a rule (`0 18px 14px`, 12.5px). The `:foot`
+slot is then the whole footer (free content: delta, legend, badges), in place of `delta`, `compare`,
+`legend` and `open_label`. `spark` draws the corner sparkline. The default size does not change.
+
+With `on_click` the card is a button (`role="button"`, `tabindex`, Enter/click); `pressed` sets
+`aria-pressed` and, when true, an accent border (`accent` at 55%) and a 3px ring. Focus shows the
+focus ring. The first card of a grid can be the highlight one with `tone="highlight"`
+(`--lu-highlight` / `--lu-highlight-ink`).
+
+    <.kpi_card size="canvas" label="MRR" prefix="R$" value="184,3" unit="mil" spark={@series}
+      on_click="filter" pressed={@filter == :mrr}>
+      <:foot><span class="text-pos">+8,8%</span> vs set</:foot>
+    </.kpi_card>
+
+The canvas hides the sparkline while the assistant panel is open; the kit has no selector for that
+state, so the app hides it with its own rule (for example `class="in-[.app-agent]:[&_[data-spark]]:hidden"`).
+
 `color` is kept for the API of the canvas; the card follows the accent (its arrow, sparkline and
 round button), as the design does.
 
@@ -101,6 +122,9 @@ round button), as the design does.
 | `color` | `:string` | `"primary"` | `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error` - Kept for the canvas API; the card always follows the accent. |
 | `variant` | `:string` | `"canvas"` | `canvas`, `badge` |
 | `layout` | `:string` | `"inline"` | `stack`, `inline` |
+| `size` | `:string` | `"default"` | `default`, `canvas` - `canvas`: the `lu-kpi` metric of the app canvas (body `16px 18px 14px`, `min-h-[118px]`, label 12.5px muted, figure 32/38, footer without a rule). Not with `frame="tray"`. |
+| `on_click` | `:any` | `nil` | Event name or `%JS{}`: the card becomes a button (`role="button"`, `tabindex="0"`, Enter or click). |
+| `pressed` | `:boolean` | `nil` | With `on_click`: sets `aria-pressed`; `true` draws the accent border and the 3px ring. |
 | `frame` | `:string` | `"none"` | `none`, `tray` - `tray` is the framed look of the app (same as `card`'s `frame`): a `bg-tray` frame, the figure in an inner panel, the footer on the frame without a rule, and a small uppercase label. Only with `tone="default"`. |
 | `count` | `:integer` | `nil` | `badge` variant: the figure counts up to this number, in CSS. |
 | `progress` | `:integer` | `nil` | 0 to 100: a meter under the figure, in place of the sparkline. |
@@ -124,6 +148,7 @@ Slots:
 
 - `<:detail>` - A row between the figure and the mini chart (`Pior  Apex Indústria  2 de 6`).
 - `<:figure>` - (`:value` would clash with the `value` attr.) In place of the figure (a `<.count_up>`); `prefix`, `unit`, `suffix` and the `:status` stay around it.
+- `<:foot>` - `size="canvas"`: the whole footer as free content (delta, legend, badges), in place of `delta`, `compare`, `legend` and `open_label`.
 - `<:footer>` - A link or caption in the card's footer, after the delta and the comparison.
 - `<:icon>` - An icon shown in a tinted chip before the label.
 - `<:label_extra>` - Content at the end of the label row (a small button, a hint).

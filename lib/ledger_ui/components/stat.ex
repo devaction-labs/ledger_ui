@@ -43,6 +43,17 @@ defmodule LedgerUI.Components.Stat do
         <.stat_item label="Contra 2026" value="+14,1%" note="2026: R$ 2,54 mi" />
       </.stat_group>
 
+  `stat_group variant="canvas"` is the row of metrics of the app canvas (`lu-kpi`): a grid of `cols` columns
+  with a 14px gap, every item its own card (`rounded-[18px]`, 1px `border-line`, `shadow-xs`, body
+  `16px 18px 14px`, `min-h-[118px]`, label 12.5px muted, figure 32/38 at `-.03em`, `prefix`/`unit` 16/20).
+  `highlight_first` paints the first item in `bg-highlight` with `text-highlight-ink` (the `--lu-highlight`
+  / `--lu-highlight-ink` tokens, `#f7d53f` / `#3b3216` in the kit's themes). `card` does not apply.
+
+      <.stat_group variant="canvas" cols={4} highlight_first>
+        <.stat_item label="MRR" prefix="R$" value="184,3" unit="mil" delta="8,8%" note="vs set" />
+        <.stat_item label="Churn" value="2,1" unit="%" delta="0,4 pt" trend="down" />
+      </.stat_group>
+
   `badge` puts a small caps badge beside the label (`badge_tone` is a `LedgerUI.Color` name, `primary`
   by default; `badge_dot` adds a dot, `"live"` pulses it: `<.stat_item badge="Ao vivo" badge_dot="live" .../>`).
   For free content use `<:label_badge>`, which replaces the text. `prefix` is a small raised mark before the
@@ -334,13 +345,32 @@ defmodule LedgerUI.Components.Stat do
 
   @tile_cols %{1 => "grid-cols-1", 2 => "grid-cols-2", 3 => "grid-cols-3", 4 => "grid-cols-4"}
 
+  # `variant="canvas"`: the items are cards of the app canvas; the styles live on the group so a
+  # plain item carries none of them.
+  @canvas_items [
+    "[&>[data-part=stat]]:min-h-[118px] [&>[data-part=stat]]:gap-2.5 [&>[data-part=stat]]:rounded-[18px]",
+    "[&>[data-part=stat]]:border! [&>[data-part=stat]]:border-line [&>[data-part=stat]]:bg-panel [&>[data-part=stat]]:shadow-xs",
+    "[&>[data-part=stat]]:px-[18px]! [&>[data-part=stat]]:pt-4! [&>[data-part=stat]]:pb-3.5!",
+    "[&>[data-part=stat]>[data-part=stat-value]]:leading-[38px] [&>[data-part=stat]>[data-part=stat-value]>[data-part=stat-unit]]:text-base/5",
+    "[&>[data-part=stat]>[data-part=stat-foot]]:mt-auto"
+  ]
+  @canvas_highlight [
+    "[&>[data-part=stat]:first-child]:border-transparent! [&>[data-part=stat]:first-child]:bg-highlight",
+    "[&>[data-part=stat]:first-child_*]:text-highlight-ink",
+    "[&>[data-part=stat]:first-child_[data-part=stat-delta]]:bg-highlight-ink/12"
+  ]
+
   attr :card, :boolean, default: true, doc: "Frames the strip; `false` leaves a bare row."
-  attr :variant, :string, default: "default", values: ~w(default sunken tile)
+  attr :variant, :string, default: "default", values: ~w(default sunken tile canvas)
 
   attr :cols, :integer,
     default: 2,
     values: [1, 2, 3, 4],
-    doc: "`tile` only: the columns of the grid."
+    doc: "`tile` and `canvas`: the columns of the grid."
+
+  attr :highlight_first, :boolean,
+    default: false,
+    doc: "`canvas` only: the first item in `bg-highlight` / `text-highlight-ink`."
 
   attr :animated, :boolean,
     default: false,
@@ -353,16 +383,21 @@ defmodule LedgerUI.Components.Stat do
   def stat_group(assigns) do
     changed0 = assigns.__changed__
     tile? = assigns.variant == "tile"
+    grid? = tile? or assigns.variant == "canvas"
 
     assigns =
       assigns
       |> assign(:tile?, tile?)
-      |> assign(:framed?, assigns.card and not tile?)
+      |> assign(:grid?, grid?)
+      |> assign(:framed?, assigns.card and not grid?)
       |> assign(:cols_class, @tile_cols[assigns.cols])
+      |> assign(:canvas_items, @canvas_items)
+      |> assign(:canvas_highlight, @canvas_highlight)
 
     assigns =
       settle(assigns, changed0,
         tile?: [:variant],
+        grid?: [:variant],
         framed?: [:card, :variant],
         cols_class: [:cols]
       )
@@ -373,6 +408,7 @@ defmodule LedgerUI.Components.Stat do
       data-lu-variant={@variant}
       data-lu-card={to_string(@framed?)}
       data-lu-animated={to_string(@animated)}
+      data-lu-highlight={@variant == "canvas" && @highlight_first && "true"}
       class={[
         "@container/sg group/stats w-full",
         @framed? && "overflow-hidden rounded-[18px] border",
@@ -387,9 +423,11 @@ defmodule LedgerUI.Components.Stat do
         data-part="stat-grid"
         class={[
           "grid w-full",
-          !@tile? &&
+          !@grid? &&
             "auto-cols-fr grid-flow-col @max-[29.9rem]/sg:auto-cols-auto @max-[29.9rem]/sg:grid-flow-row @max-[29.9rem]/sg:grid-cols-2",
-          @tile? && ["gap-2.5", @cols_class]
+          @tile? && ["gap-2.5", @cols_class],
+          @variant == "canvas" && ["gap-3.5", @cols_class, @canvas_items],
+          @variant == "canvas" && @highlight_first && @canvas_highlight
         ]}
       >
         {render_slot(@inner_block)}

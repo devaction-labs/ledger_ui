@@ -118,6 +118,7 @@ focusable (they carry `phx-click` only).
 | `page_path` | `:any` | `nil` |  |
 | `footer` | `:boolean` | `true` |  |
 | `compact` | `:boolean` | `false` |  |
+| `head` | `:string` | `"default"` | `default`, `compact`, `canvas` - The table header look (see `Table.table/1`). |
 | `sticky_header` | `:boolean` | `false` |  |
 | `scroll_label` | `:string` | `nil` | Makes the scrolling box of the table a focusable `region` with this accessible name, so the keyboard can scroll it. Off by default: give it to a table that can be wider or taller than its box. See `Table.table/1`. |
 | `on_viewport_top` | `:any` | `nil` | A stream only: infinite scroll upwards (`phx-viewport-top`); see `Table.table/1`. |
@@ -165,7 +166,7 @@ Slots:
 - `<:action>`
 - `<:actions>` - Buttons at the right of the title bar.
 - `<:bulk>` - Rendered under the table (a `bulk_bar`).
-- `<:col>` (required) - attrs: `label`, `class`, `head_class`, `align`, `sort_key`, `priority`, `style`, `grow`, `wrap`, `min`
+- `<:col>` (required) - attrs: `label`, `class`, `head_class`, `align`, `num`, `sort_key`, `priority`, `style`, `grow`, `wrap`, `min`
 - `<:empty>`
 - `<:expand>`
 - `<:filters>` - A filter panel the title bar's filter button opens. Receives the `JS` that toggles it.

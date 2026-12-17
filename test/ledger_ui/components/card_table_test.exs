@@ -54,6 +54,39 @@ defmodule LedgerUI.Components.CardTableTest do
     assert plain =~ "rounded-[14px]"
   end
 
+  test "head canvas by default with size canvas (#197); head overrides" do
+    assigns = %{rows: [%{n: 1}]}
+
+    html = rendered_to_string(~H|<.card_table id="c" size="canvas" rows={@rows}>
+  <:col :let={r} label="N">{r.n}</:col>
+</.card_table>|)
+    assert html =~ "[--th-py:10px]"
+    assert html =~ "[&amp;&gt;thead&gt;tr&gt;th]:text-subtle"
+
+    md = rendered_to_string(~H|<.card_table id="c" rows={@rows}>
+  <:col :let={r} label="N">{r.n}</:col>
+</.card_table>|)
+    refute md =~ "text-subtle"
+
+    compact = rendered_to_string(~H|<.card_table id="c" size="canvas" head="compact" rows={@rows}>
+  <:col :let={r} label="N">{r.n}</:col>
+</.card_table>|)
+    assert compact =~ "[--th-py:8px]"
+    refute compact =~ "text-subtle"
+  end
+
+  test "num on a col (#197)" do
+    assigns = %{rows: [%{n: 1}]}
+
+    html = rendered_to_string(~H|<.card_table id="c" rows={@rows}>
+  <:col :let={r} label="N" num>{r.n}</:col>
+  <:col :let={r} label="M" num="strong">{r.n}</:col>
+  <:col :let={r} label="K">{r.n}</:col>
+</.card_table>|)
+    assert html =~ "text-right tabular-nums font-sans text-ink-2"
+    assert html =~ "text-right tabular-nums font-sans font-medium text-ink"
+  end
+
   test "status adds a bar" do
     assigns = %{rows: [%{n: 1}]}
 

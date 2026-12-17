@@ -211,6 +211,12 @@ defmodule LedgerUI.Components.CardTable do
     values: ~w(rounded plain),
     doc: "With `size=\"canvas\"`, `plain` is the canvas radius without Aurora (14px)."
 
+  attr :head, :string,
+    default: nil,
+    values: [nil | ~w(default compact canvas)],
+    doc:
+      "The table header look (see `Table.table/1`). `nil`: `canvas` with `size=\"canvas\"`, else `default`."
+
   attr :bordered, :boolean,
     default: true,
     doc: "`false` drops the card's own border, shadow and background."
@@ -322,6 +328,10 @@ defmodule LedgerUI.Components.CardTable do
     attr :priority, :integer
     attr :role, :string
     attr :align, :string, values: ~w(start end left center right)
+
+    attr :num, :any,
+      doc: "A numeric column: `true` (right, tabular, sans, `ink-2`) or `\"strong\"`."
+
     attr :truncate, :boolean
     attr :grow, :integer
     attr :wrap, :string, values: ~w(auto never truncate)
@@ -550,7 +560,10 @@ defmodule LedgerUI.Components.CardTable do
           <tr>
             <th
               :for={c <- columns_for(@col, @columns_state, @breakpoints)}
-              class="px-3.5 py-3 text-left text-[12.5px] leading-4 font-medium whitespace-nowrap text-muted"
+              class={[
+                "px-3.5 py-3 text-left text-[12.5px] leading-4 font-medium whitespace-nowrap text-muted",
+                @canvas? && "py-2.5 text-[11px] tracking-[.06em] text-subtle uppercase"
+              ]}
             >
               {c[:label]}
             </th>
@@ -601,6 +614,7 @@ defmodule LedgerUI.Components.CardTable do
       row_click: row_click_fun(a.on_row_click),
       row_click_event: is_binary(a.on_row_click),
       variant: if(a.variant == "flat", do: "flat"),
+      head: a.head || if(a.size == "canvas", do: "canvas", else: "default"),
       bleed: a.card?,
       sort_by: a.sort_by,
       sort_dir: a.sort_dir,
@@ -643,7 +657,7 @@ defmodule LedgerUI.Components.CardTable do
   # other key (or none known: the first render) means everything changed (`nil`). So a new
   # description sends nothing of the table, and a new selection sends the checkboxes and the rows
   # put back, but not the header, the classes or the structure.
-  @card_only ~w(description class meta toolbar selection foot actions top rest ctx count title size shape canvas?
+  @card_only ~w(description class meta toolbar selection foot actions top rest ctx count title size shape head canvas?
     toolbar_class selection_class selection_badge_class state_class cell_class flat? card? head?
     tray_class head_class title_class body_class_tray foot_class)a
   @table_inputs [:selected, :all_selected, :rows, :sort_by, :sort_dir, :sort_patch]

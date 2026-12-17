@@ -305,7 +305,7 @@ Without either the markup does not change.
 | `select_sync` | `:string` | `"server"` | `server`, `client` - `"client"`: the browser paints the selection from `selected` (`data-lu-selected` on the `<table>`) and the rows are rendered unticked, so with a stream there is no `stream_insert` to tick a box. See "Selection of a stream". |
 | `hoverable` | `:boolean` | `nil` |  |
 | `compact` | `:boolean` | `false` |  |
-| `head` | `:string` | `"default"` | `default`, `compact` - `compact` is the dense header of the app tables: 11px uppercase labels with letter spacing and 8px of vertical padding (it wins over `compact`'s header padding). |
+| `head` | `:string` | `"default"` | `default`, `compact`, `canvas` - `compact` is the dense header of the app tables: 11px uppercase labels with letter spacing and 8px of vertical padding (it wins over `compact`'s header padding). `canvas` is the header of the Aurora canvas: 11px, upper-case, `.06em`, weight 500, `text-subtle`, 10px of vertical padding, transparent. |
 | `headless` | `:boolean` | `false` |  |
 | `sticky_header` | `:boolean` | `false` |  |
 | `borderless` | `:boolean` | `false` |  |
@@ -347,7 +347,7 @@ Any other HTML/phx attribute goes to the root element.
 Slots:
 
 - `<:action>` - attrs: `priority`, `card` - Cells appended to every row, after the columns.
-- `<:col>` - attrs: `label`, `class`, `head_class`, `dim`, `align`, `sort_key`, `priority`, `style`, `role`, `width`, `truncate`, `grow`, `wrap`, `min`, `card`, `copy`, `copy_label`, `copied_label`, `copy_show`, `copy_tip`, `copy_toast`, `copy_toast_message` - A column; receives the row (after `row_item`).
+- `<:col>` - attrs: `label`, `class`, `head_class`, `dim`, `align`, `num`, `sort_key`, `priority`, `style`, `role`, `width`, `truncate`, `grow`, `wrap`, `min`, `card`, `copy`, `copy_label`, `copied_label`, `copy_show`, `copy_tip`, `copy_toast`, `copy_toast_message` - A column; receives the row (after `row_item`).
 - `<:detail>` - attrs: `label` - A `label: value` line of the details panel; receives the row.
 - `<:edit>` - Inline form in place of the cells of a row for which `row_editing` is true.
 - `<:empty>` - Shown in a full-width row when there are no rows.

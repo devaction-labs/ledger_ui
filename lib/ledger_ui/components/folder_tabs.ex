@@ -210,6 +210,11 @@ defmodule LedgerUI.Components.FolderTabs do
   # min, full width and overlap, in px (read by the hook)
   @fit %{"md" => "210 270 46", "sm" => "160 220 38"}
 
+  # `max={:auto}`: the tab list is as wide as its tabs minus the negative margin of the last one, so the
+  # tail of the last tab (its slanted edge, as wide as the overlap) would stick out and the `overflow-x-clip`
+  # would cut it. The right padding (= the overlap) gives that tail room inside the clip.
+  @auto_list_pad %{"md" => "pr-[46px]", "sm" => "pr-[38px]"}
+
   @tab_base "group/ft relative flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 text-left font-medium " <>
               "text-muted no-underline z-(--z) not-data-[state=on]:hover:text-ink-2 data-[state=on]:z-10 data-[state=on]:text-ink " <>
               "focus-visible:outline-none"
@@ -305,6 +310,13 @@ defmodule LedgerUI.Components.FolderTabs do
         cx(["flex flex-col", assigns.max == :auto && "min-w-0", assigns.class])
       )
       |> assign(:fit, if(assigns.max == :auto, do: @fit[assigns.size]))
+      |> assign(
+        :list_class,
+        if(assigns.max == :auto,
+          do: ["flex min-w-0 items-end overflow-x-clip", @auto_list_pad[assigns.size]],
+          else: "flex items-end"
+        )
+      )
       |> assign(:visible, view.visible)
       |> assign(:overflow, view.overflow)
       |> assign(:more_gap, @more_gap[assigns.size])
@@ -318,6 +330,7 @@ defmodule LedgerUI.Components.FolderTabs do
       settle(assigns, changed0,
         auto?: [:max],
         fit: [:max, :size],
+        list_class: [:max, :size],
         root_class: [:class, :max],
         visible: [:tab, :active, :max, :size, :id, :on_change, :target, :view_transition],
         overflow: [:tab, :active, :max, :id, :on_change, :target],
@@ -348,7 +361,7 @@ defmodule LedgerUI.Components.FolderTabs do
           data-part="folder-tabs-list"
           role="tablist"
           aria-label={@label}
-          class={if @auto?, do: "flex min-w-0 items-end overflow-x-clip", else: "flex items-end"}
+          class={@list_class}
         >
           <%= for t <- @visible do %>
             <a

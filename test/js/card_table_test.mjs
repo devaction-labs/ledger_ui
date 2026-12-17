@@ -28,10 +28,11 @@ if (JSDOM) {
   win.isSecureContext = true
   globalThis.isSecureContext = true
   const dir = mkdtempSync(join(tmpdir(), "lu-ct-"))
-  // the hook imports ../lib/table_select.js: both go to a temp dir as .mjs
+  // the hook imports ../lib/table_select.js and ../lib/row_peek.js: all go to a temp dir as .mjs
   const base = join(here, "../../priv/static/ledger_ui")
   writeFileSync(join(dir, "table_select.mjs"), readFileSync(join(base, "lib/table_select.js"), "utf8"))
-  writeFileSync(join(dir, "card_table.mjs"), readFileSync(join(base, "hooks/card_table.js"), "utf8").replaceAll("../lib/table_select.js", "./table_select.mjs"))
+  writeFileSync(join(dir, "row_peek.mjs"), readFileSync(join(base, "lib/row_peek.js"), "utf8").replaceAll("./table_select.js", "./table_select.mjs"))
+  writeFileSync(join(dir, "card_table.mjs"), readFileSync(join(base, "hooks/card_table.js"), "utf8").replaceAll("../lib/table_select.js", "./table_select.mjs").replaceAll("../lib/row_peek.js", "./row_peek.mjs"))
   hook = (await import(pathToFileURL(join(dir, "card_table.mjs")))).default
 }
 

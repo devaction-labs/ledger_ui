@@ -179,6 +179,7 @@ defmodule LedgerUI.Components.Tooltip do
       <span
         id={@fl_id}
         data-part="tooltip-float"
+        popover="manual"
         data-lu-fl=""
         data-lu-placement={@placement}
         role="tooltip"

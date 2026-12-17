@@ -17,6 +17,40 @@ defmodule LedgerUI.Components.AlertTest do
     refute html =~ "rounded-lg"
   end
 
+  test "size=sm is the one-line soft strip: 12.5px, py-2 px-3, r12, centered" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.alert size="sm" color="warning" variant="soft"><:icon><.icon name="alert" /></:icon>x</.alert>
+      """)
+
+    for c <-
+          ~w(text-[12.5px] leading-[18px] px-3 py-2 rounded-[12px] items-center border-transparent) do
+      assert html =~ c, c
+    end
+
+    for c <- ~w(text-sm px-3.5 py-3 rounded-lg items-start) do
+      refute html =~ c, c
+    end
+
+    assert html =~ ~s(data-icon="alert")
+    # the banner layout ignores the size
+    banner = rendered_to_string(~H|<.alert size="sm" layout="banner">x</.alert>|)
+    assert banner =~ "rounded-none" and banner =~ "px-6 py-3" and banner =~ "text-sm"
+    pill = rendered_to_string(~H|<.alert size="sm" shape="pill">x</.alert>|)
+    assert pill =~ "rounded-full" and pill =~ "px-3 py-2"
+  end
+
+  test "shape=canvas has the 14px corners of .lu-alert; the default stays 16px" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.alert shape="canvas">x</.alert>|)
+    assert html =~ "rounded-[14px]"
+    assert html =~ "px-3.5 py-3"
+    refute html =~ "rounded-lg"
+    assert rendered_to_string(~H|<.alert>x</.alert>|) =~ "rounded-lg"
+  end
+
   test "the default layout keeps the boxed look" do
     assigns = %{}
     html = rendered_to_string(~H|<.alert>x</.alert>|)

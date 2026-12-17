@@ -2158,6 +2158,31 @@ defmodule LedgerUI.Components.Chart do
   `line_chart/1` the same exist as functions (`format_thousands_br/1`, `format_k/1`,
   `format_brl_thousands/1`, `format_brl_compact/1`, `format_brl_full/1`) to pass as `axis_format` / `value_format`.
 
+  ## Chart.js engine (optional)
+
+  `engine="chartjs"` draws `line`, `area`, `bar`, `donut` and `pie` with [Chart.js](https://www.chartjs.org/)
+  instead of the kit's SVG. The package does **not** bundle Chart.js: the app loads it and exposes it
+  as `window.Chart` (`import Chart from "chart.js/auto"; window.Chart = Chart`, or a `<script>` tag). The
+  hook uses it only when `window.Chart` exists; without it (or for any other chart type) the SVG is
+  drawn, so the page never breaks. The same options are read (`series`, `xaxis.categories`, `labels`,
+  `colors`, `stroke`, `markers`, `chart.stacked`, `plotOptions.bar.horizontal`, `yaxis`, formatters);
+  the tooltip is Chart.js's own and the legend is always the one rendered by the server (`legend`), so
+  the canvas has none.
+
+  Series colours come from the kit tokens: `--lu-series-1` to `--lu-series-5` (under
+  `data-palette="midone"`: accent, pending = warn, success = pos, warning = warn-2, danger = neg),
+  or a name in `colors` / `series[].color`: `primary`, `secondary` (neutral), `success`, `pending`,
+  `warning`, `danger`, or any CSS colour / `var(--lu-...)`. Colours are read when the chart is drawn;
+  after a theme switch draw again (push `ledger:chart` or patch). Areas and bars use the colour at
+  15% and 40%, a doughnut slice the colour at 40% with a 1px edge, as the Midone chart does.
+
+      <.chart
+        id="sales"
+        engine="chartjs"
+        options={%{chart: %{type: "area", height: 230}, series: [...], xaxis: %{categories: ~w(Jan Feb)}}}
+        legend={[%{label: "This year"}, %{label: "Last year", tone: "secondary", dashed: true}]}
+      />
+
   ## Options reference
   """
   attr :id, :string, required: true, doc: "DOM id; also what `push_event` payloads target."
@@ -2180,6 +2205,18 @@ defmodule LedgerUI.Components.Chart do
     doc: "Reserved: the cursor summary line (not drawn yet)."
 
   attr :on_cursor, :string, default: nil, doc: "LiveView event pushed as the cursor moves."
+
+  attr :engine, :string,
+    default: "svg",
+    values: ~w(svg chartjs),
+    doc:
+      "`\"svg\"` (the default) draws the SVG of the kit; `\"chartjs\"` draws with Chart.js when the app provides `window.Chart` (see \"Chart.js engine\"), else the SVG."
+
+  attr :legend, :list,
+    default: nil,
+    doc:
+      "Legend drawn by the server under the chart: maps with `:label`, `:series` (1..5, the series colour; default the item's position) or `:tone`, `:value` and `:dashed`."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -2231,6 +2268,7 @@ defmodule LedgerUI.Components.Chart do
       data-options={json(@options)}
       data-formatters={Jason.encode!(@formatters)}
       data-on-cursor={@on_cursor}
+      data-engine={@engine == "chartjs" && "chartjs"}
       data-lu-chart-label={hook_text("chart.aria", @locale)}
       data-lu-total-label={hook_text("chart.sum", @locale)}
       data-lu-split-before={hook_text("chart.split_before", @locale)}
@@ -2241,8 +2279,60 @@ defmodule LedgerUI.Components.Chart do
       {@rest}
     >
       <div id={@canvas_id} phx-update="ignore" data-canvas></div>
+      <ul
+        :if={@legend}
+        data-part="chart-legend"
+        class="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted"
+      >
+        <li :for={{item, i} <- Enum.with_index(@legend, 1)} class="flex items-center gap-2">
+          <span class={legend_swatch(item, i)}></span>
+          {item[:label]}
+          <span :if={item[:value]} class="ms-auto font-medium text-ink">{item[:value]}</span>
+        </li>
+      </ul>
     </div>
     """
+  end
+
+  # The series colour of a legend item: `:tone` (the Midone names) or `:series` (the `--lu-series-N`
+  # tokens, which the midone palette maps to accent, warn, pos, warn-2, neg); `:dashed` draws a dash.
+  @legend_series %{
+    1 => "bg-series-1",
+    2 => "bg-series-2",
+    3 => "bg-series-3",
+    4 => "bg-series-4",
+    5 => "bg-series-5"
+  }
+  @legend_dash %{
+    1 => "border-series-1",
+    2 => "border-series-2",
+    3 => "border-series-3",
+    4 => "border-series-4",
+    5 => "border-series-5"
+  }
+  @legend_tone %{
+    "primary" => {"bg-accent", "border-accent"},
+    "secondary" => {"bg-neutral", "border-neutral"},
+    "success" => {"bg-pos", "border-pos"},
+    "pending" => {"bg-warn", "border-warn"},
+    "warning" => {"bg-warn-2", "border-warn-2"},
+    "danger" => {"bg-neg", "border-neg"}
+  }
+
+  defp legend_swatch(item, i) do
+    {bg, border} =
+      case item[:tone] do
+        nil ->
+          n = item[:series] || rem(i - 1, 5) + 1
+          {@legend_series[n], @legend_dash[n]}
+
+        tone ->
+          @legend_tone[tone]
+      end
+
+    if item[:dashed],
+      do: ["w-3.5 border-t-2 border-dashed", border],
+      else: ["size-2.5 shrink-0 rounded-full", bg]
   end
 
   defp cls_json, do: @chart_cls_json

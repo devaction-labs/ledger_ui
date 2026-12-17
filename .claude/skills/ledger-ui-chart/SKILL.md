@@ -307,6 +307,31 @@ plus the older `thousands` (`12k`, no rounding), `thousands_round`, `dollars`, `
 `line_chart/1` the same exist as functions (`format_thousands_br/1`, `format_k/1`,
 `format_brl_thousands/1`, `format_brl_compact/1`, `format_brl_full/1`) to pass as `axis_format` / `value_format`.
 
+## Chart.js engine (optional)
+
+`engine="chartjs"` draws `line`, `area`, `bar`, `donut` and `pie` with [Chart.js](https://www.chartjs.org/)
+instead of the kit's SVG. The package does **not** bundle Chart.js: the app loads it and exposes it
+as `window.Chart` (`import Chart from "chart.js/auto"; window.Chart = Chart`, or a `<script>` tag). The
+hook uses it only when `window.Chart` exists; without it (or for any other chart type) the SVG is
+drawn, so the page never breaks. The same options are read (`series`, `xaxis.categories`, `labels`,
+`colors`, `stroke`, `markers`, `chart.stacked`, `plotOptions.bar.horizontal`, `yaxis`, formatters);
+the tooltip is Chart.js's own and the legend is always the one rendered by the server (`legend`), so
+the canvas has none.
+
+Series colours come from the kit tokens: `--lu-series-1` to `--lu-series-5` (under
+`data-palette="midone"`: accent, pending = warn, success = pos, warning = warn-2, danger = neg),
+or a name in `colors` / `series[].color`: `primary`, `secondary` (neutral), `success`, `pending`,
+`warning`, `danger`, or any CSS colour / `var(--lu-...)`. Colours are read when the chart is drawn;
+after a theme switch draw again (push `ledger:chart` or patch). Areas and bars use the colour at
+15% and 40%, a doughnut slice the colour at 40% with a 1px edge, as the Midone chart does.
+
+    <.chart
+      id="sales"
+      engine="chartjs"
+      options={%{chart: %{type: "area", height: 230}, series: [...], xaxis: %{categories: ~w(Jan Feb)}}}
+      legend={[%{label: "This year"}, %{label: "Last year", tone: "secondary", dashed: true}]}
+    />
+
 ## Options reference
 
 | Attr | Type | Default | Values / notes |
@@ -317,6 +342,8 @@ plus the older `thousands` (`12k`, no rounding), `thousands_round`, `dollars`, `
 | `table_toggle` | `:any` | `false` | Reserved: a Chart / Table switch (not drawn yet). |
 | `summary` | `:boolean` | `false` | Reserved: the cursor summary line (not drawn yet). |
 | `on_cursor` | `:string` | `nil` | LiveView event pushed as the cursor moves. |
+| `engine` | `:string` | `"svg"` | `svg`, `chartjs` - `"svg"` (the default) draws the SVG of the kit; `"chartjs"` draws with Chart.js when the app provides `window.Chart` (see "Chart.js engine"), else the SVG. |
+| `legend` | `:list` | `nil` | Legend drawn by the server under the chart: maps with `:label`, `:series` (1..5, the series colour; default the item's position) or `:tone`, `:value` and `:dashed`. |
 | `class` | `:any` | `nil` |  |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 
@@ -326,6 +353,7 @@ Any other HTML/phx attribute goes to the root element.
 
 - Source: `lib/ledger_ui/components/chart.ex`
 - Tests:
+  - `test/ledger_ui/components/chart_engine_test.exs`
   - `test/ledger_ui/components/chart_test.exs`
   - `test/ledger_ui/escape_scan_test.exs`
 - Hook files:

@@ -10,6 +10,11 @@
 // and carry a `data-part`; the hook never depends on a style class.
 const LEGEND_H = 12 // px the legend takes at the top of the SVG
 const NS = "http://www.w3.org/2000/svg"
+// Optional Chart.js engine (`data-engine="chartjs"`, see `chart/1`): used only when the app provides `window.Chart`
+// (the package does not bundle it); otherwise the SVG above is drawn. Series colours come from the kit tokens.
+const SERIES = ["var(--lu-series-1)", "var(--lu-series-2)", "var(--lu-series-3)", "var(--lu-series-4)", "var(--lu-series-5)"]
+const TONES = {primary: "var(--lu-accent)", secondary: "var(--lu-neutral)", success: "var(--lu-pos)", pending: "var(--lu-warn)", warning: "var(--lu-warn-2)", danger: "var(--lu-neg)"}
+const JS_TYPES = {line: "line", area: "line", bar: "bar", donut: "doughnut", pie: "pie"}
 const PALETTE = ["var(--lu-chart-1)", "var(--lu-chart-2)", "var(--lu-chart-3)", "var(--lu-chart-4)", "var(--lu-chart-5)"]
 
 const group = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".")
@@ -93,6 +98,7 @@ export default {
   },
   updated() { this.extra = {}; this.load() },
   destroyed() {
+    this.dropJs()
     cancelAnimationFrame(this.raf)
     this.ro && this.ro.disconnect()
   },
@@ -123,6 +129,7 @@ export default {
   draw() {
     const o = this.config()
     const type = o.chart?.type || "line"
+    if (this.chartjs(o, type)) return
     const W = Math.max(this.el.clientWidth || 600, 120)
     const H = typeof o.chart?.height === "number" ? o.chart.height : parseInt(o.chart?.height) || 300
     const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, class: this.cls.svg, "data-part": "chart-svg", role: "img", "aria-label": o.title?.text || this.el.dataset.luChartLabel || "Chart"})
@@ -131,6 +138,74 @@ export default {
     if (type === "donut" || type === "pie") this.circular(svg, o, W, H, type === "donut")
     else this.cartesian(svg, o, W, H, type)
     this.canvas.replaceChildren(...[svg, this.tip].filter(Boolean))
+  },
+
+  // The Chart.js engine. Returns false (and the SVG is drawn) when it was not asked for, `window.Chart`
+  // is missing or the type is not one of line, area, bar, donut, pie.
+  chartjs(o, type) {
+    const Chart = typeof window !== "undefined" ? window.Chart : undefined
+    if (this.el.dataset.engine !== "chartjs" || typeof Chart !== "function" || !JS_TYPES[type]) { this.dropJs(); return false }
+    const kind = JS_TYPES[type], circular = kind !== "line" && kind !== "bar"
+    const cfg = this.jsConfig(o, type, kind, circular)
+    if (this.js && this.js.config.type === kind) {
+      this.js.data = cfg.data; this.js.options = cfg.options; this.js.update()
+      return true
+    }
+    this.dropJs()
+    const H = typeof o.chart?.height === "number" ? o.chart.height : parseInt(o.chart?.height) || 300
+    const box = document.createElement("div")
+    box.setAttribute("data-part", "chart-js"); box.style.cssText = `position:relative;width:100%;height:${H}px`
+    const cv = document.createElement("canvas")
+    cv.setAttribute("role", "img"); cv.setAttribute("aria-label", o.title?.text || this.el.dataset.luChartLabel || "Chart")
+    box.appendChild(cv)
+    this.canvas.replaceChildren(box)
+    this.js = new Chart(cv, cfg)
+    return true
+  },
+
+  dropJs() { if (this.js) { this.js.destroy(); this.js = null } },
+
+  // a CSS colour (a `var(--lu-..)`, a tone name) as the colour the browser computes, so the canvas can paint it
+  paint(c) {
+    const v = TONES[c] || c
+    if (!/^var\(/.test(v)) return v
+    const probe = document.createElement("span")
+    probe.style.color = v; probe.style.display = "none"
+    this.el.appendChild(probe)
+    const out = window.getComputedStyle(probe).color
+    probe.remove()
+    return out || v
+  },
+
+  jsConfig(o, type, kind, circular) {
+    const ink = this.paint("var(--lu-muted)"), grid = this.paint("var(--lu-chart-grid)")
+    const mix = (c, pct) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
+    const fmtY = this.fmt(o, "yaxis.labels.formatter"), fmtTip = o.tooltip?.y?.formatter ? this.fmt(o, "tooltip.y.formatter") : fmtY
+    const base = {responsive: true, maintainAspectRatio: false, ...(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? {animation: false} : {}),
+      plugins: {legend: {display: false}, tooltip: {callbacks: {label: (c) => `${c.dataset.label ? c.dataset.label + ": " : (c.label ? c.label + ": " : "")}${fmtTip(c.parsed?.y ?? c.parsed)}`}}}}
+    if (circular) {
+      const vals = (o.series || []).map(Number)
+      const cols = Array.from({length: vals.length}, (_, i) => this.paint(o.colors?.[i] || SERIES[i % SERIES.length]))
+      return {type: kind, data: {labels: o.labels || [], datasets: [{data: vals, backgroundColor: cols.map((c) => mix(c, 40)), borderColor: cols, borderWidth: 1}]},
+        options: {...base, cutout: kind === "doughnut" ? "70%" : 0}}
+    }
+    const horizontal = !!o.plotOptions?.bar?.horizontal, stacked = !!o.chart?.stacked
+    const datasets = (o.series || []).map((s, i) => {
+      const col = this.paint(s.color || o.colors?.[i] || SERIES[i % SERIES.length])
+      const dash = pick(o.stroke?.dashArray, i), w = pick(o.stroke?.width, i)
+      const area = type === "area" || s.area === true || s.type === "area"
+      const d = {label: s.name ?? `Series ${i + 1}`, data: s.data, borderColor: col, backgroundColor: kind === "bar" ? mix(col, 40) : mix(col, 15)}
+      if (kind === "bar") { d.borderWidth = 1; d.borderRadius = 4 } else {
+        d.fill = area; d.borderWidth = w || 2; d.tension = (pick(o.stroke?.curve, i) || "smooth") === "smooth" ? 0.35 : 0
+        d.pointRadius = Number(pick(o.markers?.size, i)) || 0
+        if (dash && dash !== "0") d.borderDash = String(dash).split(/[ ,]+/).map(Number)
+      }
+      return d
+    })
+    const axis = (extra) => ({grid: {color: grid}, border: {display: false}, ticks: {color: ink}, ...extra})
+    const cat = axis({grid: {display: false}, stacked}), val = axis({stacked, min: o.yaxis?.min, max: o.yaxis?.max, ticks: {color: ink, callback: (v) => fmtY(v)}})
+    return {type: kind, data: {labels: o.xaxis?.categories || [], datasets},
+      options: {...base, indexAxis: horizontal ? "y" : "x", interaction: {mode: "index", intersect: false}, scales: horizontal ? {y: cat, x: val} : {x: cat, y: val}}}
   },
 
   colors(o, n) { return Array.from({length: n}, (_, i) => o.colors?.[i] || PALETTE[i % PALETTE.length]) },

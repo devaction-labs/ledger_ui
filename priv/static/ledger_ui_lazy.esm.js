@@ -32,6 +32,7 @@ import HookTableCheckbox from "./ledger_ui/hooks/table_checkbox.js"
 import HookTabs from "./ledger_ui/hooks/tabs.js"
 import HookThemePicker from "./ledger_ui/hooks/theme_picker.js"
 import HookThemeSwitch from "./ledger_ui/hooks/theme_switch.js"
+import HookToastMore from "./ledger_ui/hooks/toast_more.js"
 import HookToaster from "./ledger_ui/hooks/toaster.js"
 import HookUpload from "./ledger_ui/hooks/upload.js"
 
@@ -112,6 +113,7 @@ export const Hooks = {
   "LedgerUI.TimePicker": lazyHook(() => import("./ledger_ui/hooks/time_picker.js")),
   "LedgerUI.Timer": lazyHook(() => import("./ledger_ui/hooks/timer.js")),
   "LedgerUI.Tip": lazyHook(() => import("./ledger_ui/hooks/tip.js")),
+  "LedgerUI.ToastMore": HookToastMore,
   "LedgerUI.Toaster": HookToaster,
   "LedgerUI.Treeview": lazyHook(() => import("./ledger_ui/hooks/treeview.js")),
   "LedgerUI.Upload": HookUpload,

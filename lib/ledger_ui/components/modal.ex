@@ -7,7 +7,11 @@ defmodule LedgerUI.Components.Modal.Support do
   # The floating box of a tooltip / popover / notification panel: placed next to its anchor by the
   # `data-lu-placement` the `LedgerUI.Float` hook keeps (it flips it when there is no room). The centring
   # uses `transform`, since the hook animates the separate `translate` property.
-  @float "absolute z-[4] whitespace-nowrap " <>
+  # With the Popover API (`popover="manual"` on the box) the hook puts it in the top layer and places it
+  # with inline viewport coordinates (#192); the first line of utilities cancels the UA style of
+  # `[popover]` (inset, margin, padding, border, overflow, background, colour) and the rest is the
+  # fallback placement for browsers without it.
+  @float "absolute z-[4] whitespace-nowrap inset-auto m-0 p-0 border-0 overflow-visible bg-transparent text-inherit " <>
            "data-[lu-placement^=top]:bottom-[calc(100%+8px)] data-[lu-placement^=bottom]:top-[calc(100%+8px)] " <>
            "data-[lu-placement=top]:left-1/2 data-[lu-placement=top]:[transform:translateX(-50%)] " <>
            "data-[lu-placement=bottom]:left-1/2 data-[lu-placement=bottom]:[transform:translateX(-50%)] " <>

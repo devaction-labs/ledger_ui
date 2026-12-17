@@ -4,9 +4,14 @@
 // floating `[data-lu-fl]` element, placed by its `data-lu-placement` (utilities, see Support.float_class/0). The state is the class `open` on the root (what
 // LedgerUI.open/close/toggle change); the hook shows/hides `.fl`, places it (flipping to the
 // fallbacks when there is no room), draws the arrow and runs on_open / on_close.
+//
+// With the Popover API the floating element (`popover="manual"`) goes in the browser's top layer
+// (showPopover/hidePopover) and is placed with viewport coordinates from the root's rectangle, so no
+// ancestor stacking context hides it (#192). Without it, the CSS placement of the utilities stays.
 
 import {keep, stickAttr, stickClass} from "../lib/keep.js"
 import {reduced} from "../lib/motion.js"
+import {topSupported, topShow, topHide, topPlace} from "../lib/toplayer.js"
 
 const OPPOSITE = {top: "bottom", bottom: "top", left: "right", right: "left"}
 const EASE_OUT = "cubic-bezier(.2,.8,.2,1)"
@@ -45,7 +50,10 @@ export default {
     }
     this.keepPanel()
     this.ensureAria()
-    if (this.isOpen) this.place()
+    if (this.isOpen) {
+      topShow(this.fl)
+      this.place()
+    }
     if (this.attr("notifications")) this.ncApply()
   },
 
@@ -174,6 +182,7 @@ export default {
     if (!this.fl) return
     this.cancelLeave()
     this.fl.hidden = false
+    topShow(this.fl)
     if (this.kind !== "tooltip" && this.trigger.setAttribute) stickAttr(this, this.trigger, "aria-expanded", "true")
     if (this.attr("interactive") === "false") this.fl.style.pointerEvents = "none"
     this.place()
@@ -219,7 +228,7 @@ export default {
     const fl = this.fl
     this.cancelLeave()
     if (reduced() || !fl.animate || fl.hidden || !fl.isConnected) {
-      fl.hidden = true
+      this.hideFl()
       return
     }
     const a = fl.animate([{opacity: 1, ...this.restFrame()}, {opacity: 0, ...this.shift()}], {duration: 120, easing: "ease-in"})
@@ -228,11 +237,16 @@ export default {
       () => {
         if (this.leaving === a) {
           this.leaving = null
-          if (!this.isOpen) fl.hidden = true
+          if (!this.isOpen) this.hideFl()
         }
       },
       () => {},
     )
+  },
+
+  hideFl() {
+    this.fl.hidden = true
+    topHide(this.fl)
   },
 
   cancelLeave() {
@@ -249,8 +263,10 @@ export default {
     this.onOutside = (e) => {
       if (this.mode === "click" && !this.el.contains(e.target)) this.setOpen(false)
     }
-    this.onReflow = () => {
+    this.onReflow = (e) => {
       if (!this.isOpen) return
+      // a scroll inside the floating box itself does not move it
+      if (e && e.target instanceof Node && this.fl && this.fl.contains(e.target)) return
       const r = this.trigger.getBoundingClientRect()
       const off = r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth
       // an `open` the server holds (a pinned preview) stays open when scrolled out of view
@@ -306,6 +322,12 @@ export default {
     this.fl.setAttribute("data-lu-placement", p)
     const side = p.split("-")[0]
     const offset = parseInt(this.attr("offset") || "8", 10)
+    if (topSupported(this.fl)) {
+      // top layer: coordinates of the viewport from the root's rectangle (the margins are not used)
+      for (const m of ["Top", "Bottom", "Left", "Right"]) this.fl.style["margin" + m] = ""
+      topPlace(this.fl, this.el.getBoundingClientRect(), p, offset)
+      return
+    }
     for (const m of ["Top", "Bottom", "Left", "Right"]) this.fl.style["margin" + m] = ""
     if (offset !== 8) {
       const prop = "margin" + OPPOSITE[side][0].toUpperCase() + OPPOSITE[side].slice(1)

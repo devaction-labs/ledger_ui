@@ -69,11 +69,15 @@ defmodule LedgerUI.Components.Select.Options do
 
   @doc """
   True when no row needs more than the value, the label and whether it is chosen: no group, count,
-  hint or disabled flag. The list is then drawn by a template with fewer dynamic parts (a search
+  hint, tone or disabled flag. The list is then drawn by a template with fewer dynamic parts (a search
   answer of 20 options is smaller).
   """
   def plain_rows?(opts),
-    do: Enum.all?(opts, &(!is_map_key(&1, :group) && !(&1.count || &1.hint || &1.disabled)))
+    do:
+      Enum.all?(
+        opts,
+        &(!is_map_key(&1, :group) && !(&1.count || &1.hint || &1.disabled || &1.tone))
+      )
 
   @doc "Normalizes options and groups (see the module doc)."
   def normalize(nil), do: []
@@ -279,21 +283,32 @@ defmodule LedgerUI.Components.Select.Options do
     end
   end
 
-  @panel "rounded-lg border border-line bg-panel shadow-popover midone:bg-popover"
-  @item "flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 text-left text-sm text-ink-2 hover:bg-hover hover:text-ink data-hl:bg-hover data-hl:text-ink aria-selected:font-medium aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-45 midone:rounded-sm"
+  @panel "rounded-md border border-line bg-panel shadow-md dark:bg-popover dark:shadow-lg midone:rounded-lg midone:bg-popover midone:shadow-popover"
+  @item "flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-sm border-0 bg-transparent px-2.5 text-left text-sm text-ink-2 not-aria-selected:not-aria-disabled:hover:bg-hover/60 hover:text-ink data-hl:bg-hover data-hl:text-ink data-hl:shadow-focus-inset data-active:bg-hover data-active:shadow-focus-inset aria-selected:bg-hover aria-selected:font-medium aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 midone:rounded-sm"
   # The rows of a hook-driven listbox (`select`, `pillbox`) take @item from the panel: one rule per panel
   # instead of ~300 characters of class on every row. The tokens are spelled out because Tailwind reads
   # class names from the source; keep it equal to @item.
-  @option_class "[&_[data-part=listbox-option]]:flex [&_[data-part=listbox-option]]:h-[34px] [&_[data-part=listbox-option]]:w-full [&_[data-part=listbox-option]]:cursor-pointer [&_[data-part=listbox-option]]:items-center [&_[data-part=listbox-option]]:gap-2.5 [&_[data-part=listbox-option]]:rounded-md [&_[data-part=listbox-option]]:border-0 [&_[data-part=listbox-option]]:bg-transparent [&_[data-part=listbox-option]]:px-2.5 [&_[data-part=listbox-option]]:text-left [&_[data-part=listbox-option]]:text-sm [&_[data-part=listbox-option]]:text-ink-2 [&_[data-part=listbox-option]]:hover:bg-hover [&_[data-part=listbox-option]]:hover:text-ink [&_[data-part=listbox-option]]:data-hl:bg-hover [&_[data-part=listbox-option]]:data-hl:text-ink [&_[data-part=listbox-option]]:aria-selected:font-medium [&_[data-part=listbox-option]]:aria-selected:text-ink [&_[data-part=listbox-option]]:aria-disabled:cursor-not-allowed [&_[data-part=listbox-option]]:aria-disabled:opacity-45 [&_[data-part=listbox-option]]:midone:rounded-sm"
+  @option_class "[&_[data-part=listbox-option]]:flex [&_[data-part=listbox-option]]:h-[34px] [&_[data-part=listbox-option]]:w-full [&_[data-part=listbox-option]]:cursor-pointer [&_[data-part=listbox-option]]:items-center [&_[data-part=listbox-option]]:gap-2.5 [&_[data-part=listbox-option]]:rounded-sm [&_[data-part=listbox-option]]:border-0 [&_[data-part=listbox-option]]:bg-transparent [&_[data-part=listbox-option]]:px-2.5 [&_[data-part=listbox-option]]:text-left [&_[data-part=listbox-option]]:text-sm [&_[data-part=listbox-option]]:text-ink-2 [&_[data-part=listbox-option]]:not-aria-selected:not-aria-disabled:hover:bg-hover/60 [&_[data-part=listbox-option]]:hover:text-ink [&_[data-part=listbox-option]]:data-hl:bg-hover [&_[data-part=listbox-option]]:data-hl:text-ink [&_[data-part=listbox-option]]:data-hl:shadow-focus-inset [&_[data-part=listbox-option]]:data-active:bg-hover [&_[data-part=listbox-option]]:data-active:shadow-focus-inset [&_[data-part=listbox-option]]:aria-selected:bg-hover [&_[data-part=listbox-option]]:aria-selected:font-medium [&_[data-part=listbox-option]]:aria-selected:text-ink [&_[data-part=listbox-option]]:aria-disabled:cursor-not-allowed [&_[data-part=listbox-option]]:aria-disabled:opacity-50 [&_[data-part=listbox-option]]:midone:rounded-sm"
   @right "ml-auto flex items-center gap-1 text-xs text-muted"
   @group_label "px-2.5 pt-2 pb-1 text-[11.5px] font-medium text-muted"
+  # The caption of a group of options: caps, 10.5px, mono.
+  @group_head "px-2.5 pt-2 pb-1 font-mono text-[10.5px] font-medium tracking-[.06em] text-muted uppercase"
   @sep "-mx-[5px] my-[5px] h-px bg-line"
+  # The dot of an option's `tone` (8px, 10px of gap from the label); a hex colour goes in `style`.
+  @dot "size-2 shrink-0 rounded-full"
+  @dot_tones %{
+    "neutral" => "bg-muted",
+    "pos" => "bg-pos",
+    "warn" => "bg-warn",
+    "neg" => "bg-neg",
+    "accent" => "bg-accent"
+  }
   # classes of `<.icon size="sm">`, for the icons the hooks draw
   @icon_sm "inline flex-none fill-none stroke-current stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round] align-middle size-3.5"
   @more "shrink-0 font-mono text-xs text-muted"
 
   @doc false
-  def panel_class(min_width \\ "min-w-[220px]", padding \\ "p-1.5"),
+  def panel_class(min_width \\ "min-w-[220px]", padding \\ "p-[5px]"),
     do: [@panel, padding, min_width]
 
   @doc false
@@ -322,6 +337,37 @@ defmodule LedgerUI.Components.Select.Options do
 
   @doc false
   def group_label_class, do: @group_label
+  @doc false
+  def group_head_class, do: @group_head
+
+  @doc """
+  The class of the dot of an option `tone` (`:neutral | :pos | :warn | :neg | :accent` or a `#hex`
+  colour, the colour of the data: it goes in `dot_style/1`), or `nil` when the tone draws no dot
+  (none, or the `t1`..`t5` of an avatar).
+  """
+  def dot_class(nil), do: nil
+
+  def dot_class(tone) do
+    t = str(tone)
+
+    case @dot_tones do
+      %{^t => cls} -> [@dot, cls]
+      _ -> if hex?(t), do: @dot, else: nil
+    end
+  end
+
+  @doc false
+  # The inline colour of a hex `tone` (the colour is the data's), `nil` for the others.
+  def dot_style(tone) do
+    t = str(tone)
+    if hex?(t), do: "background-color:" <> t, else: nil
+  end
+
+  defp hex?("#" <> h) when byte_size(h) in [3, 4, 6, 8],
+    do: for(<<c <- h>>, c not in ?0..?9 and c not in ?a..?f and c not in ?A..?F, do: c) == []
+
+  defp hex?(_), do: false
+
   @doc false
   def sep_class, do: @sep
   @doc false
@@ -638,10 +684,19 @@ defmodule LedgerUI.Components.Select do
   attr :more_label, :string, default: nil
   attr :no_results, :string, default: nil
 
-  attr :search, :string,
+  attr :no_match, :string,
+    default: nil,
+    doc:
+      "The empty row while a text is typed: `%{what}` (the `label`, lowercase) and `%{q}` (the text). " <>
+        "Not used when `no_results` is given."
+
+  attr :search, :any,
     default: "auto",
-    values: ~w(auto control panel none),
-    doc: "Where the filter box is: `auto` is `panel` when `multiple` and `control` otherwise."
+    values: ["auto", "control", "panel", "none", :auto, true, false],
+    doc:
+      "Where the filter box is: `\"auto\"` is `panel` when `multiple` and `control` otherwise. " <>
+        "`:auto` puts it at the top of the panel (focused when it opens) only with more than 8 options; " <>
+        "`true` always at the top of the panel; `false` none."
 
   attr :search_placeholder, :string, default: nil
   attr :panel_min_width, :string, default: nil
@@ -718,6 +773,11 @@ defmodule LedgerUI.Components.Select do
     "lg" => "h-11 py-0",
     "canvas" => "h-9 py-0"
   }
+
+  # The panel of the select: up to 8 rows (282px) and then it scrolls (the hook limits the height to the
+  # room left; never `h-` or `min-h-`), it enters in 120ms from the edge of the field (`data-side`, set by
+  # the hook) and without transition under `prefers-reduced-motion`.
+  @panel_motion "max-h-[282px] overflow-auto origin-top transition-[opacity,scale] duration-120 starting:scale-98 starting:opacity-0 data-[side=top]:origin-bottom motion-reduce:transition-none"
 
   attr :locale, :string,
     default: nil,
@@ -826,6 +886,18 @@ defmodule LedgerUI.Components.Select do
   def select(assigns) do
     assigns = LedgerUI.Remote.apply(assigns)
 
+    # The empty row of a search names the field (`label`): "No status matching “x”". A caller's own
+    # `no_results` wins over it, so no default text is filled then.
+    no_match =
+      cond do
+        assigns.no_results != nil -> []
+        assigns.label -> [no_match: "select.no_match"]
+        true -> [no_match: "select.no_match_any"]
+      end
+
+    assigns =
+      I18n.texts(assigns, no_match)
+
     assigns =
       I18n.texts(assigns,
         clear_label: "common.clear",
@@ -900,6 +972,9 @@ defmodule LedgerUI.Components.Select do
     search =
       cond do
         pillbox? -> if assigns.search == "none", do: "none", else: "panel"
+        assigns.search == :auto -> if length(flat) > 8, do: "panel", else: "none"
+        assigns.search == true -> "panel"
+        assigns.search == false -> "none"
         assigns.search == "auto" -> if multiple?, do: "panel", else: "control"
         true -> assigns.search
       end
@@ -960,6 +1035,7 @@ defmodule LedgerUI.Components.Select do
           ]
         end
       )
+      |> assign(:empty_q, empty_q(Map.get(assigns, :no_match), assigns.label))
       |> assign(:pop_style, assigns.panel_min_width && "min-width:#{assigns.panel_min_width}")
       |> assign(:total, length(flat))
       |> assign(:pop_id, assigns.id <> "-pop")
@@ -967,6 +1043,7 @@ defmodule LedgerUI.Components.Select do
       |> assign(:cls_json, Options.js_classes(assigns.size, assigns.shape))
       |> assign(:chip_class, FieldBox.chip_class(assigns.size, assigns.shape))
       |> assign(:option_class, Options.option_class())
+      |> assign(:panel_motion, @panel_motion)
       |> assign(:value_json, value_json(chosen))
       |> assign(:control_class, FieldBox.control_class())
       |> assign(:check_color, Checkbox.color_vars("primary"))
@@ -986,7 +1063,7 @@ defmodule LedgerUI.Components.Select do
         selected: [:value, :multiple],
         rows: [:opts, :selected, :id],
         chosen: [:selected, :options] ++ own.(:selected_options),
-        search_mode: [:search, :multiple] ++ own.(:pillbox),
+        search_mode: [:search, :multiple, :options] ++ own.(:pillbox),
         pillbox?: own.(:pillbox),
         plain?: [:option, :opts, :pillbox?],
         chips?: [:multiple, :pillbox?],
@@ -1006,6 +1083,7 @@ defmodule LedgerUI.Components.Select do
             :variant,
             :disabled
           ] ++ own.(:truncate),
+        empty_q: [:label, :no_results] ++ own.(:no_match),
         pop_style: [:panel_min_width],
         total: [:options],
         pop_id: [:id],
@@ -1013,6 +1091,7 @@ defmodule LedgerUI.Components.Select do
         cls_json: [:size, :shape],
         chip_class: [:size, :shape],
         option_class: [],
+        panel_motion: [],
         value_json: [:chosen],
         control_class: [],
         check_color: [],
@@ -1056,6 +1135,7 @@ defmodule LedgerUI.Components.Select do
         data-lu-on-load-more={@has_more && @on_load_more}
         data-lu-more-label={I18n.non_default(@more_label, "select.more")}
         data-lu-no-results={I18n.non_default(@no_results, "select.no_results")}
+        data-lu-empty-q={@empty_q}
         data-lu-footer-count={@footer && @footer_count}
         data-lu-footer-hint={@footer && @footer_hint}
         data-lu-readonly={@readonly && ""}
@@ -1171,17 +1251,23 @@ defmodule LedgerUI.Components.Select do
         <div
           id={pop_id}
           data-part="select-panel"
-          class={[Options.panel_class(), "mt-1.5", @option_class, @panel_class]}
+          class={[
+            Options.panel_class(),
+            @panel_motion,
+            "mt-1.5",
+            @option_class,
+            @panel_class
+          ]}
           {Options.style_attrs(@pop_style)}
           hidden={!@open}
-          phx-mounted={JS.ignore_attributes(["hidden", "style"])}
+          phx-mounted={JS.ignore_attributes(["hidden", "style", "data-side"])}
         >
           <div
             :if={@search_mode == "panel"}
             data-part="select-panel-search"
             class={[
               FieldBox.classes("outlined", "sm", "rounded", nil, false),
-              "mb-[5px]"
+              "sticky top-0 z-10 mb-[5px]"
             ]}
           >
             <.icon name="search" size="md" class="text-ink" />
@@ -1293,6 +1379,11 @@ defmodule LedgerUI.Components.Select do
     """
   end
 
+  # The text of the empty row while something is typed, with the name of the field in it and `%{q}` for
+  # the hook to fill; `nil` (no attribute) when the caller gave `no_results` or it is a pillbox.
+  defp empty_q(nil, _label), do: nil
+  defp empty_q(text, label), do: Options.interpolate(text, what: String.downcase(label || ""))
+
   # What the server drew as chosen, as `data-lu-value` on the root: the hook compares it with the one of
   # the last patch to tell a value the server changed from one it only drew again, and reads the chosen
   # (value and label) from it, never from nodes it has edited itself.
@@ -1365,7 +1456,7 @@ defmodule LedgerUI.Components.Select do
     <div
       :if={@group != ""}
       data-part="listbox-group"
-      class={Options.group_label_class()}
+      class={Options.group_head_class()}
       role="presentation"
     >
       {@group}
@@ -1392,6 +1483,13 @@ defmodule LedgerUI.Components.Select do
       aria-selected={to_string(@sel?)}
       aria-disabled={@o.disabled && "true"}
     >
+      <span
+        :if={@option == [] && Options.dot_class(@o.tone)}
+        data-part="listbox-option-dot"
+        class={Options.dot_class(@o.tone)}
+        style={Options.dot_style(@o.tone)}
+        aria-hidden="true"
+      ></span>
       <%= if @option != [] do %>
         {render_slot(@option, @o)}
       <% else %>
@@ -1400,7 +1498,7 @@ defmodule LedgerUI.Components.Select do
       <span
         :if={@o.count || @o.hint || @sel?}
         data-part="listbox-option-right"
-        class={Options.right_class()}
+        class={[Options.right_class(), @o.count && "font-mono"]}
       >
         {@o.count || @o.hint}<.icon :if={@sel?} name="check" size="sm" class="text-accent-content" />
       </span>
@@ -1412,7 +1510,7 @@ defmodule LedgerUI.Components.Select do
     assigns = assign(assigns, group: group, options: options)
 
     ~H"""
-    <div data-part="listbox-group" class={Options.group_label_class()} role="presentation">
+    <div data-part="listbox-group" class={Options.group_head_class()} role="presentation">
       {@group}
     </div>
     <.option_row
@@ -1458,6 +1556,13 @@ defmodule LedgerUI.Components.Select do
         initials={@o.initials || Options.initials(@o.label)}
         size={24}
       />
+      <span
+        :if={@option == [] && !@pillbox && Options.dot_class(@o.tone)}
+        data-part="listbox-option-dot"
+        class={Options.dot_class(@o.tone)}
+        style={Options.dot_style(@o.tone)}
+        aria-hidden="true"
+      ></span>
       <%= cond do %>
         <% @option != [] -> %>
           {render_slot(@option, @o)}
@@ -1474,7 +1579,7 @@ defmodule LedgerUI.Components.Select do
       <span
         :if={@o.count || @o.hint || (@sel && !@pillbox)}
         data-part="listbox-option-right"
-        class={Options.right_class()}
+        class={[Options.right_class(), @o.count && "font-mono"]}
       >
         {@o.count || @o.hint}<.icon
           :if={@sel && !@pillbox}

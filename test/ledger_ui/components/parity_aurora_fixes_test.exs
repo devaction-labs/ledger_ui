@@ -21,7 +21,8 @@ defmodule LedgerUI.Components.ParityAuroraFixesTest do
     assert dd =~ "shadow-popover p-1.5"
     refute dd =~ "p-[5px]"
 
-    assert "p-1.5" in LedgerUI.Components.Select.Options.panel_class()
+    # the panel of the listbox (select, autocomplete...) has 5px since the board "Select · painel"
+    assert "p-[5px]" in LedgerUI.Components.Select.Options.panel_class()
 
     tp = rendered_to_string(~H|<.time_picker id="t" name="at" value="13:05" />|)
     [panel] = Regex.run(~r/<div[^>]*data-part="time-picker-panel"[^>]*>/, tp)

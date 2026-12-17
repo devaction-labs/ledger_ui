@@ -209,6 +209,28 @@ Contraste WCAG (escuro padrão; AA texto 4,5:1, não texto 3:1):
 
 `muted` passa AA e `subtle` passa 3:1 sobre page e panel. Sobre `bg-sunken`: muted 4,60 / subtle 3,08; sobre `bg-hover`: muted 4,29 (abaixo de 4,5) / subtle 2,87 (abaixo de 3). No `classic` escuro: muted 7,08 / 6,48 e subtle 4,91 / 4,49 (page / panel; o `subtle` do classic subiu de L .6334 para .67 porque o teste #117 exige 4,5:1 também sobre o sunken, que ficou mais claro). Abas inativas do `folder_tabs` (tokens não alterados): `tab-1` `#1a191c`, `tab-2` `#161517` e `tab-hov` `#232226` ficam a 1,07, 1,11 e 1,04 do panel (leitura pela borda, não pelo fundo); muted sobre elas 5,35 / 5,56 / 4,83, subtle 3,58 / 3,72 / 3,23, ink-2 >= 9,6.
 
+## Select · painel (Fase 8)
+
+O painel do `select` e a lista de opções que `autocomplete`, `pillbox`, `tags_input`, `filter_menu`, `phone_input` e `listbox` dividem (`Options.panel_class/2`, `item_class/0`, `option_class/0`) seguem o board "Select · painel". O que muda no visual padrão, sem mudar nenhum attr:
+
+| O quê | Antes | Agora |
+|---|---|---|
+| Padding do painel | `p-1.5` (6px) | `p-[5px]` |
+| Raio do painel | `rounded-lg` | `rounded-md` (a pele midone mantém `rounded-lg`) |
+| Fundo / sombra do painel | `bg-panel`, `shadow-popover` | `bg-panel` + `shadow-md` no claro; `bg-popover` + `shadow-lg` no escuro (midone: `bg-popover` + `shadow-popover`, como antes) |
+| Altura do painel do `select` | sem limite no CSS (o hook limitava a 320px) | `max-h-[282px]` (8 linhas) e rolagem; o hook limita ao espaço livre − 14 e nunca define `height` |
+| Raio do item | `rounded-md` (12px) | `rounded-sm` (8px) |
+| Item selecionado | só negrito | `bg-hover`, negrito e check |
+| Hover do item | `bg-hover` cheio | `bg-hover` a 60% (não no selecionado nem no desabilitado) |
+| Item com foco de teclado (`data-hl`) | `bg-hover` | `bg-hover` + anel interno de 2px (`data-active` faz o mesmo) |
+| Item desabilitado | opacidade 45% | opacidade 50%, sem hover |
+| `count` | texto `text-xs` | também `font-mono` |
+| Rótulo de grupo (`select`, `listbox`) | `text-[11.5px] font-medium` | caixa alta, 10,5px, mono |
+| Largura mínima do painel | `min-w-[220px]` | igual; o hook agora também fixa a largura em max(campo, 220) |
+| Distância do campo | 6px | 6px |
+
+Quem fixou classes do painel em testes (`p-1.5`, `rounded-lg`, `rounded-md` nas linhas) precisa trocá-las pelas novas. `option_class/0` passou de 22 para 26 utilitários. O attr `search` do `select` agora é `:any` (`"auto"`, `"control"`, `"panel"`, `"none"`, `:auto`, `true`, `false`); o padrão continua sendo a string `"auto"` (busca no campo no `select` simples, no painel no `multiple`). O HTML do `select` ganha `data-lu-empty-q` (texto da linha vazia com busca) quando o app não passa `no_results`.
+
 ## Interações a preservar nos lotes seguintes
 
 Drawer/modal abrir e fechar; toasts; upload abrindo o seletor de arquivos e arrastar-e-soltar; treeview expandir/recolher com

@@ -342,7 +342,8 @@ defmodule LedgerUI.Components.SelectTest do
       )
 
     assert pill =~ "rounded-full"
-    refute pill =~ ~r/(?<!midone:)rounded-sm/
+    # the rows of the panel are 8px (`rounded-sm`, Fase 8): only the chips are looked at
+    refute String.replace(pill, ~r/<div id="m-pop"[^>]*>/, "") =~ ~r/(?<!midone:)rounded-sm/
   end
 
   describe "size canvas" do
@@ -374,6 +375,136 @@ defmodule LedgerUI.Components.SelectTest do
 
       assert html =~ "h-9"
       assert html =~ "rounded-[9px]"
+    end
+  end
+
+  describe "panel (Fase 8, board Select · painel)" do
+    defp panel_tag(html), do: hd(Regex.run(~r/<div[^>]*data-part="select-panel"[^>]*>/, html))
+    defp many(n), do: for(i <- 1..n, do: {"Option #{i}", "v#{i}"})
+
+    test "5px of padding, 12px radius, 282px of max height and scroll; never h- nor min-h-" do
+      assigns = %{}
+      panel = panel_tag(rendered_to_string(~H|<.select id="s" options={~w(a b)} />|))
+
+      for c <-
+            ~w(p-[5px] rounded-md max-h-[282px] overflow-auto bg-panel dark:bg-popover shadow-md dark:shadow-lg) do
+        assert panel =~ c, c
+      end
+
+      refute panel =~ ~r/(?<![\w:\[-])(min-)?h-/
+      refute panel =~ ~r/(?<![\w:\[-])h-\[/
+      assert panel =~ "starting:opacity-0"
+      assert panel =~ "motion-reduce:transition-none"
+      assert panel =~ "data-[side=top]:origin-bottom"
+      assert panel =~ "&quot;data-side&quot;"
+    end
+
+    test "the midone skin keeps its classes" do
+      assigns = %{}
+      panel = panel_tag(rendered_to_string(~H|<.select id="s" options={~w(a b)} />|))
+      assert panel =~ "midone:bg-popover"
+      assert panel =~ "midone:shadow-popover"
+      assert panel =~ "midone:rounded-lg"
+      assert panel =~ "[&amp;_[data-part=listbox-option]]:midone:rounded-sm"
+    end
+
+    test "the state of a row: selected is hover + check, data-hl/data-active are hover + inner ring, hover is 60%" do
+      cls = Options.option_class()
+      assert cls =~ "[data-part=listbox-option]]:aria-selected:bg-hover"
+      assert cls =~ "[data-part=listbox-option]]:data-hl:shadow-focus-inset"
+      assert cls =~ "[data-part=listbox-option]]:data-active:shadow-focus-inset"
+
+      assert cls =~
+               "[data-part=listbox-option]]:not-aria-selected:not-aria-disabled:hover:bg-hover/60"
+
+      assert cls =~ "[data-part=listbox-option]]:aria-disabled:opacity-50"
+    end
+
+    test "the tone of an option is an 8px dot: token classes, hex only in style" do
+      opts = [
+        %{label: "Rascunho", value: "d", tone: :neutral},
+        %{label: "Pendente", value: "p", tone: :warn, count: 12},
+        %{label: "Emitido", value: "i", tone: "pos"},
+        %{label: "Cancelado", value: "c", tone: :neg},
+        %{label: "Novo", value: "n", tone: :accent},
+        %{label: "Roxo", value: "r", tone: "#7b5cd6"},
+        %{label: "Ruim", value: "x", tone: "#zzz;background:url(x)"},
+        %{label: "Sem", value: "s"}
+      ]
+
+      assigns = %{opts: opts}
+      html = rendered_to_string(~H|<.select id="s" options={@opts} value="p" />|)
+
+      assert Regex.scan(~r/data-part="listbox-option-dot"/, html) |> length() == 6
+
+      for c <- ~w(bg-muted bg-warn bg-pos bg-neg bg-accent) do
+        assert html =~ ~r/class="size-2 shrink-0 rounded-full #{c}"/
+      end
+
+      assert html =~ ~s(style="background-color:#7b5cd6")
+      refute html =~ "url(x)"
+      assert html =~ ~r/listbox-option-right" class="[^"]*font-mono"[^>]*>\s*12/
+    end
+
+    test "groups have a caps 10.5px mono caption" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.select id="s" options={[{"Em aberto", ["a", "b"]}, {"Encerrados", ["c"]}]} />|
+        )
+
+      assert html =~
+               ~r/data-part="listbox-group" class="[^"]*font-mono text-\[10\.5px\][^"]*uppercase/
+    end
+
+    test "search={:auto} shows the search at the top of the panel only with more than 8 options" do
+      assigns = %{few: many(8), lots: many(9)}
+      few = rendered_to_string(~H|<.select id="s" options={@few} search={:auto} />|)
+      lots = rendered_to_string(~H|<.select id="s" options={@lots} search={:auto} />|)
+
+      refute few =~ "select-panel-search"
+      refute few =~ "data-lu-q"
+      assert lots =~ "select-panel-search"
+      assert lots =~ ~s(data-lu-search="panel")
+    end
+
+    test "search true and false; the string \"auto\" keeps the search in the control" do
+      assigns = %{few: many(3)}
+      on = rendered_to_string(~H|<.select id="s" options={@few} search={true} />|)
+      off = rendered_to_string(~H|<.select id="s" options={@few} search={false} />|)
+      old = rendered_to_string(~H|<.select id="s" options={@few} />|)
+
+      assert on =~ "select-panel-search"
+      refute off =~ "data-lu-q"
+      assert old =~ ~r/<input[^>]*data-part="select-search"[^>]*data-lu-q[^>]*hidden/
+      refute old =~ "select-panel-search"
+    end
+
+    test "the empty row with a text says what was searched (label), in both locales" do
+      assigns = %{}
+      en = rendered_to_string(~H|<.select id="s" label="Status" options={~w(a)} locale="en" />|)
+
+      pt =
+        rendered_to_string(~H|<.select id="s" label="Status" options={~w(a)} locale="pt_BR" />|)
+
+      any = rendered_to_string(~H|<.select id="s" options={~w(a)} locale="pt_BR" />|)
+
+      assert en =~ ~s(data-lu-empty-q="No status matching “%{q}”")
+      assert pt =~ ~s(data-lu-empty-q="Nenhum status com “%{q}”")
+      assert any =~ ~s(data-lu-empty-q="Nenhum resultado com “%{q}”")
+    end
+
+    test "a no_results of the caller wins: no empty-q" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.select id="s" label="Status" options={~w(a)} no_results="Nada" />|
+        )
+
+      refute html =~ "data-lu-empty-q"
+      assert html =~ "Nada"
     end
   end
 end

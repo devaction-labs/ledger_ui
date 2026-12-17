@@ -77,6 +77,16 @@
   - `sidebar_panel`: `title` opcional (sem título e sem ação não há cabeçalho) e slot `:header_action` (o cabeçalho vira uma linha com a ação no fim).
   - `sidebar_nav` já era importado por `use LedgerUI`; teste de regressão adicionado.
 
+- **Select · painel (Fase 8, board "Select · painel")**: o painel do `select` (e a lista compartilhada com `autocomplete`, `pillbox`, `tags_input`, `filter_menu`, `phone_input`, `listbox`) ganha a forma do board.
+  - Painel: `p-[5px]`, `rounded-md`, `bg-panel` no claro e `bg-popover` no escuro, `shadow-md` (claro) / `shadow-lg` (escuro; o anel de 1px do escuro já vem no token), `max-h-[282px]` com rolagem (8 linhas) só no `select`, nunca `h-` nem `min-h-`. A entrada dura 120ms (opacidade e `scale` .98 → 1, `starting:`), com a origem na borda do campo (`data-side`) e sem transição sob `prefers-reduced-motion`.
+  - Item: 34px, `px-2.5`, `gap-2.5`, raio `rounded-sm` (8px); selecionado = `bg-hover` + check; `data-hl` e `data-active` = `bg-hover` + anel interno de 2px (`shadow-focus-inset`); hover = `bg-hover` a 60%; desabilitado a 50% e sem hover. O `count` sai em mono.
+  - `tone` da opção (`:neutral | :pos | :warn | :neg | :accent` ou `"#hex"`) desenha um ponto de 8px antes do rótulo; o hex só vai em `style` (cor do dado, validada). Os `t1`..`t5` (avatar do `pillbox`) não desenham ponto.
+  - `groups`: o rótulo do grupo é caixa alta, 10,5px, mono, `muted` (`Options.group_head_class/0`).
+  - `search`: aceita também `:auto` (busca no topo do painel, com foco ao abrir, só com mais de 8 opções), `true` (sempre no painel) e `false` (sem busca). O padrão `"auto"` (string) não muda.
+  - Vazio: com texto digitado a linha diz o que se procurou ("Nenhum status com “xyz”" / "No status matching “xyz”", o nome vem do `label`); novo attr `no_match` e chaves `select.no_match` e `select.no_match_any` em `en` e `pt_br`. Um `no_results` do app continua valendo.
+  - Hook `select.js`: `position()` nunca define `height`; `max-height` = min(282, espaço livre − 14); `data-side="top|bottom"`; largura = max(campo, 220); ao abrir rola até o `[aria-selected=true]`.
+  - O que muda no visual de quem já usa: ver "Select · painel (Fase 8)" no `MIGRATION.md`.
+
 ## 0.32.0 — 2026-12-17
 
 - **`card/1` e `card_table/1`: `size="canvas"` com a métrica do canvas Aurora** (#196). Opt-in: raio 20px, sem sombra, uma única superfície `bg-panel` (sem o painel mais claro do escuro), cabeçalho `min-h-[52px]` centralizado com `py-3 px-4` e borda inferior, título 14px peso 500 com `tracking-[-.005em]`, meta e descrição 12,5px, ações do cabeçalho com margem de -4px e rodapé `py-2.5 px-4` a 12,5px com borda superior. No `card` vale para o card composto (`body`); o `card_table` ganha os attrs `size` (`md` | `canvas`) e `shape`. `shape="plain"` dá o raio do canvas sem Aurora (14px). Sem `size="canvas"` o HTML não muda.

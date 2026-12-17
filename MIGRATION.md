@@ -124,6 +124,55 @@ Como adicionar sem conflito:
 * **Keyframe novo** ou token novo: vem do bundle/tokens da referência; peça regeneração do CSS (`tw_theme.py`), nunca edite à mão.
 * Cor semântica nova: entrada em `LedgerUI.Color` (compartilhado).
 
+## Paleta `midone` e tokens novos (Fase 7A, "Direção Midone")
+
+`data-palette="midone"` no `<html>` liga a pele do template Midone (claro e escuro) sobre os tokens do kit; é só CSS, o servidor não sabe a paleta.
+Os componentes se adaptam com a variante Tailwind `midone:` (`@custom-variant midone (&:where([data-palette=midone], [data-palette=midone] *))`,
+ao lado de `dark:`; combine `midone:dark:`). Fonte: `scripts/tw/tokens.json` (`color.palettes[midone]`), regerado por `python3 scripts/tw/tw_theme.py`.
+
+**Tokens novos (existem em todas as paletas; fora da midone o valor é o equivalente neutro):**
+
+| token | utilitários | padrão (aurora, classic, crepusculo) | midone claro / escuro |
+|---|---|---|---|
+| `on-shell` | `text-on-shell`, `border-on-shell/12`... | `ink` | branco 92% / `ink` |
+| `bg-popover` | `bg-popover` | `bg-panel` | `#ffffff` / `#1d222c` |
+| `warn-2` | `bg-warn-2`, `text-warn-2` | `warn` | `oklch(.6 .12 75)` / `oklch(.78 .12 80)` |
+| `neutral`, `on-neutral` | `bg-neutral`, `text-on-neutral` | `ink`, `on-inverse` | `oklch(.48 .03 262)` + branco / `#acb7c9` + `#0f172a` (o `secondary` do Midone, o cinza-azulado do botão/badge neutro) |
+| `shadow-pressed` | `shadow-pressed` | nenhuma | relevo afundado do botão em `:active` |
+| `font-system` | `font-system` | `system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif` (a fonte padrão segue Inter) | igual |
+
+**Valores da paleta (claro / escuro):**
+
+| token | claro | escuro |
+|---|---|---|
+| `bg-page` | `#f8fafc` (slate-50) | `#11151b` |
+| `bg-shell` | = `accent` (a moldura é o primary) | `#0c0f15` |
+| `bg-panel` | `#ffffff` | `#181c24` |
+| `ink` | `#334155` (slate-700) | `#e2e8f0` (slate-200) |
+| `ink-2`, `subtle` | ink 85%, ink 50% | idem |
+| `muted` | ink 76% (o template usa 65%: 3,7:1 no claro, não passa AA; 76% dá 4,5:1+ em page, panel, tray e selected) | ink 65% |
+| `line`, `line-strong`, `focus`, `focus-ring` | ink 12%, 18%, 18%, 18% | idem |
+| `bg-tray`, `bg-sunken`, `bg-nest`, `bg-hover`, `bg-selected` | ink 8%, 6%, 4%, 5%, 12% | idem |
+| `accent` (= `accent-600`) | `#1e3a8a` (blue-900) | `#4874f6` |
+| `accent-50..900` | mistura de `accent-600` com branco (50..500) e preto (700..900) | mistura com `bg-panel` (50..500) e branco (700..900) |
+| `on-accent` | `#eff6ff` | `#eff6ff` |
+| `pos` / `neg` / `warn` / `warn-2` | oklch `.54/.12/160`, `.55/.18/25`, `.58/.15/48`, `.60/.12/75` | `.68/.12/160`, `.66/.16/25`, `.70/.14/50`, `.78/.12/80` |
+| `shadow-sm` (control), `shadow-md` (box), `shadow-lg` (popup) | `0 1px 2px .05`, `0 1px 2px .03 + 0 4px 12px -2px .05`, `0 4px 8px -4px .06 + 0 16px 32px -8px .16` | com aro 1px branco 4-6% e sombras mais fortes |
+| `shadow-raised`, `shadow-pressed` | do template (`midone.css`) | versão escura do template |
+| `radius-sm`, `radius-md`, `radius-lg` | 7px, 10px, 15px | idem |
+
+Os raios saem do `@theme` como `var(--lu-radius-*)` (o valor mora no `:root`: 6, 8, 12, 16, 20, 24px) para a paleta poder trocá-los; fora da midone nada muda.
+`chart-1..5` e `series-1..5` seguem a ordem do Midone (accent, pending, success, warning, danger); `chart-ghost` = `neutral`.
+
+**`data-accent`** (`midnight`, `sky`, `cyan`, `indigo`, `graphite`; vale só sob `data-palette="midone"`, no mesmo elemento do tema) troca o `accent` (e, no claro, a moldura e a escala) pelos
+valores do `[data-theme=...]` de `midone.css`; `graphite` também inverte o `on-accent`.
+
+**Atenção (deliberado, a pedido do canvas):**
+* `shadow-raised` já existia (card elevado dentro de drawer/sheet/modal, `in-data-[surface=nest]:shadow-raised`). Sob a midone ele vira o relevo do botão preenchido; um card em `data-surface="nest"` herda esse relevo.
+* `focus-ring` e `focus` são ink 18% (o `ring` do template), translúcidos: a razão do anel sobre o painel é ~1,4:1 no claro, abaixo dos 3:1 que as demais paletas garantem.
+* Contrastes de texto branco sobre as cores cheias no claro: pos 4,77, neg 5,32, warn 4,54, warn-2 4,03 (abaixo de 4,5; vale como texto grande) e neutral 6,54. No escuro `on-accent` `#eff6ff` sobre `#4874f6` dá 3,78 (o template usa assim);
+  `accent-ink` no escuro é clareado em 20% (mistura com branco) para o texto de marca passar de 4,5:1 sobre page, panel e popover.
+
 ## Fundos no tema escuro (G13 "Fundos no escuro")
 
 Só o bloco `[data-theme="dark"]` muda (`assets/css/ledger_ui.css`, gerado por `python3 scripts/tw/tw_theme.py` a partir de `scripts/tw/tokens.json`). Antes: `bg-shell` e `bg-page` ambos `#121113`.

@@ -1,5 +1,13 @@
 # Changelog
 
+## Não lançado
+
+- **Paleta `midone` (Fase 7A, "Direção Midone")**: `data-palette="midone"` no `<html>` liga a pele do template Midone, claro e escuro (accent = primary `#1e3a8a` / `#4874f6`, moldura em primary no claro e `#0c0f15` no escuro, página slate, painéis `#ffffff` / `#181c24`, `ink` slate-700 / slate-200, `line`/`muted`/`bg-tray`/`bg-hover` derivados do `ink` em oklab, status em oklch `pos`/`neg`/`warn`/`warn-2`, sombras control/box/popup em `shadow-sm`/`md`/`lg`, raios 7/10/15px em `radius-sm`/`md`/`lg`). `muted` no claro é ink 76% (o template usa 65%, que dá 3,7:1 e não passa AA). Não muda nada para quem não usa a paleta.
+- **Tokens novos em todas as paletas** (fora da midone valem o equivalente neutro): `on-shell` (`text-on-shell`; = `ink`), `bg-popover` (= `bg-panel`), `warn-2` (= `warn`), `neutral` / `on-neutral` (o `secondary` do Midone; = `ink` / `on-inverse`), `shadow-pressed` (nenhuma) e `font-system` (`font-system`, a pilha de fontes do sistema; a padrão segue Inter). `shadow-raised` já existia (card elevado em drawer/modal) e na midone vira o relevo do botão preenchido.
+- **`data-accent`** (`midnight`, `sky`, `cyan`, `indigo`, `graphite`) sob `data-palette="midone"`: troca o accent, a moldura (claro) e a escala `accent-50..900`.
+- **Variante Tailwind `midone:`** (`&:where([data-palette=midone], [data-palette=midone] *)`), ao lado de `dark:` (combine `midone:dark:`).
+- **Os raios do `@theme` leem `var(--lu-radius-*)`** (o valor mora no `:root`, os mesmos de antes) para a paleta poder trocá-los: `rounded-sm/md/lg` não mudam fora da midone. Detalhes, tabela de valores e contrastes no `MIGRATION.md`.
+
 ## 0.33.0 — 2026-12-17
 
 - **`navbar_lang/1` com a medida do canvas (G11PageTrail):** o grupo PT/EN passa a `rounded-sm` (8px) sobre `bg-tray`, padding 2px e vão de 1px; cada item tem 26px de altura e `min-w` de 30px, `px-1.5`, raio 6, mono 11.5px semibold (antes 24px, 12.5px médio, fundo `sunken`, raio 12). Dentro do `navbar_cluster`: margem lateral de 2px, itens de 22px / 26px no `size="sm"` e redondos no `shape="pill"`. O HTML muda só nas classes.

@@ -23,12 +23,14 @@
 // (`LedgerUI.Components.Toast.hook_classes/0`, JSON in `data-lu-cls`), so the cards drawn here and the
 // ones `toast_card/1` renders in the page are the same, and the stylesheet generator sees every class.
 import {reduced} from "../lib/motion.js"
+import {bindMore, syncMore} from "../lib/toast_more.js"
 
 const ICONS = {
   "check-circle": "<path d=\"M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z\"/><path d=\"M8 12.5L10.5 15L16 9\"/>",
   "x-circle": "<path d=\"M14.9994 15L9 9M9.00064 15L15 9\"/><path d=\"M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z\"/>",
   "alert": "<path d=\"M5.32171 9.6829C7.73539 5.41196 8.94222 3.27648 10.5983 2.72678C11.5093 2.42437 12.4907 2.42437 13.4017 2.72678C15.0578 3.27648 16.2646 5.41196 18.6783 9.6829C21.092 13.9538 22.2988 16.0893 21.9368 17.8293C21.7376 18.7866 21.2469 19.6548 20.535 20.3097C19.241 21.5 16.8274 21.5 12 21.5C7.17265 21.5 4.75897 21.5 3.46496 20.3097C2.75308 19.6548 2.26239 18.7866 2.06322 17.8293C1.70119 16.0893 2.90803 13.9538 5.32171 9.6829Z\"/><path d=\"M11.992 16H12.001\"/><path d=\"M12 13L12 8.99997\"/>",
   "info": "<path d=\"M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z\"/><path d=\"M12.2422 17V12C12.2422 11.5286 12.2422 11.2929 12.0957 11.1464C11.9493 11 11.7136 11 11.2422 11\"/><path d=\"M11.992 8H12.001\"/>",
+  "chevron-down": "<path d=\"m7 10 5 5 5-5\"/>",
   "x": "<path d=\"M19.0005 4.99988L5.00049 18.9999M5.00049 4.99988L19.0005 18.9999\"/>",
   "check": "<path d=\"M5 14L8.5 17.5L19 6.5\"/>"
 }
@@ -88,13 +90,17 @@ export default {
     this.pending = new Map()
     this.paused = false
     this.watched = new Set()
+    this.mores = new Map()
+    // A toast opened with "Show more" (`data-lu-paused`, see lib/toast_more.js) holds the timers like the pointer does.
+    this.onMore = () => this.holdOpen()
     this.onEvent = (e) => this.handle(e.detail || {})
     this.el.addEventListener("ledger:toast", this.onEvent)
+    this.el.addEventListener("ledger:toast-more", this.onMore)
     this.handleEvent("ledger:toast", (p) => this.handle(p))
     this.aliases = LIVE.map((op) => [`toast:${op}`, (e) => this.handle(Object.assign({}, e.detail, {op}))])
     this.aliases.forEach(([name, fn]) => this.el.addEventListener(name, fn))
     LIVE.forEach((op) => this.handleEvent(`toast:${op}`, (p) => this.handle(Object.assign({}, p, {op}))))
-    this.holds = {hover: false, focus: false}
+    this.holds = {hover: false, focus: false, expanded: false}
     this.onEnter = () => this.hold("hover", true)
     this.onLeave = () => this.hold("hover", false)
     this.onFocusIn = () => this.hold("focus", true)
@@ -185,6 +191,9 @@ export default {
   destroyed() {
     this.stopPlacing()
     this.el.removeEventListener("ledger:toast", this.onEvent)
+    this.el.removeEventListener("ledger:toast-more", this.onMore)
+    this.mores.forEach((off) => off())
+    this.mores.clear()
     this.aliases.forEach(([name, fn]) => this.el.removeEventListener(name, fn))
     this.pending.clear()
     this.watched.forEach((st) => {
@@ -216,6 +225,8 @@ export default {
       invert: d.luInvert === "true",
       persistErrors: d.luPersistErrors === "true",
       closeLabel: d.luCloseLabel || "Close",
+      moreLabel: d.luMoreLabel || "Show more",
+      lessLabel: d.luLessLabel || "Show less",
       loadingLabel: d.luLoadingLabel || "Loading",
       position: d.pos || "center-bottom",
       statusPosition: d.luStatusPosition || null,
@@ -417,6 +428,8 @@ export default {
       st.appendChild(el)
     }
     this.toasts.set(d.id, {el, data: d, anim, stack: st})
+    if (prev && this.mores.has(prev.el)) this.mores.get(prev.el)()
+    this.mountMore(el)
     if (prev && prev.stack !== st) this.drain(prev.stack)
   },
 
@@ -448,6 +461,18 @@ export default {
       now.style.setProperty("--lu-stp", was)
       requestAnimationFrame(() => requestAnimationFrame(() => now.style.setProperty("--lu-stp", level)))
     }
+  },
+
+  // The lines a text is cut in: `clamp` of the toast (default 2; `false`/`0` never), `null` when there is no text.
+  linesOf(d, text) {
+    if (!text) return null
+    const n = d.clamp === false ? 0 : d.clamp == null ? 2 : Number(d.clamp)
+    return Number.isInteger(n) && n >= 1 && n <= 6 ? n : null
+  },
+
+  moreHtml(lines, cfg, cls, inner) {
+    if (!lines) return ""
+    return `<button type="button" data-part="toast-more" data-more="${esc(cfg.moreLabel)}" data-less="${esc(cfg.lessLabel)}" aria-expanded="false" class="${cls}">${inner}</button>`
   },
 
   closeBtn(label) {
@@ -527,7 +552,8 @@ export default {
     // The automatic end of a progress pill (done, 1.6 s) is the exception: it only confirms what was followed.
     const autoDone = d.duration == null && ((d.value != null && d.value >= 100) || (d.steps && d.step >= d.steps))
     const showClose = d.close != null ? d.close === true : duration < MIN_READ_MS && !autoDone
-    el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.msg}">${rich(d.title)}</span>${pct}${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, cls)}${showClose ? this.closeBtn(cfg.closeLabel) : ""}`
+    const lines = this.linesOf(d, d.title)
+    el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.msg}${lines ? ` ${C.clamp[lines]}` : ""}"${lines ? ` data-clamp="${lines}"` : ""}>${rich(d.title)}</span>${this.moreHtml(lines, cfg, C.more_status, `<span data-part="toast-more-label">${esc(cfg.moreLabel)}</span>`)}${pct}${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, cls)}${showClose ? this.closeBtn(cfg.closeLabel) : ""}`
     return el
   },
 
@@ -560,10 +586,11 @@ export default {
     const abtn = (a) => C.buttons[`${a.color === "primary" ? "primary" : a.color === "error" ? "error" : "neutral"}:${a.variant || "outline"}`] || C.buttons["neutral:outline"]
     const closable = d.close != null ? d.close : !course
     const desc = inverse ? C.desc_dark : C.desc_light
+    const lines = this.linesOf(d, d.description)
     const html =
       `${fill}${bar}<span data-part="toast-tile" class="${C.tile} ${dark ? C.tile_dark : C.tile_light}${filling ? ` ${C.tile_filling}` : ""}">${tileFill}${tile}</span>` +
-      `<div data-part="toast-body" class="${C.body}"><b data-part="toast-title">${esc(String(d.title == null ? "" : d.title).replace(/\*\*/g, ""))}${counter}</b>${d.description ? `<span data-part="toast-description" class="${desc}">${esc(d.description)}</span>` : ""}${segs}</div>` +
-      `${this.actionsHtml(d, abtn)}${showSpinner ? spinner(true) : ""}${pct}` +
+      `<div data-part="toast-body" class="${C.body}"><b data-part="toast-title" class="${C.title}">${esc(String(d.title == null ? "" : d.title).replace(/\*\*/g, ""))}${counter}</b>${d.description ? `<span data-part="toast-description" class="${desc}${lines ? ` ${C.clamp[lines]}` : ""}"${lines ? ` data-clamp="${lines}"` : ""}>${esc(d.description)}</span>${this.moreHtml(lines, cfg, `${C.more} ${inverse ? C.more_dark : C.more_light}`, `<span data-part="toast-more-label">${esc(cfg.moreLabel)}</span>${icon(C, "chevron-down", "sm").replace(/class="[^"]*"/, `class="${C.more_chevron}"`)}`)}` : ""}${segs}</div>` +
+      `${this.actionsHtml(d, lines ? (a) => `${abtn(a)} ${C.actions_hide}` : abtn)}${showSpinner ? spinner(true) : ""}${pct}` +
       `${closable ? this.closeBtn(cfg.closeLabel) : ""}`
 
     const card = document.createElement("div")
@@ -597,7 +624,22 @@ export default {
   // Paused while the pointer is over the stack OR focus is inside it.
   hold(kind, on) {
     this.holds[kind] = on
-    this.pause(this.holds.hover || this.holds.focus)
+    this.pause(this.holds.hover || this.holds.focus || this.holds.expanded)
+  },
+
+  // True while a toast of this toaster is open (`data-lu-paused`): its timer, and the others', wait for it to close.
+  holdOpen() {
+    const open = Array.from(this.toasts.values()).some((t) => t.el.isConnected && (t.el.hasAttribute("data-lu-paused") || t.el.querySelector("[data-lu-paused]")))
+    this.hold("expanded", open)
+  },
+
+  // The "Show more" button of a toast drawn here: hides if the text fits, opens the toast on click.
+  mountMore(el) {
+    const btn = el.querySelector("[data-part=toast-more]")
+    if (!btn) return
+    const off = bindMore(btn)
+    this.mores.set(el, () => { off(); this.mores.delete(el) })
+    syncMore(btn)
   },
 
   pause(on) {
@@ -613,6 +655,8 @@ export default {
     this.toasts.delete(id)
     if (t.anim) t.anim.cancel()
     const el = t.el
+    if (this.mores.has(el)) this.mores.get(el)()
+    this.holdOpen()
     if (reduced()) el.remove()
     else {
       el.style.transition = "opacity .25s, transform .25s"

@@ -42,7 +42,8 @@ defmodule LedgerUI.Components.ToastTest do
             ~w(card light dark fail tile body close fill pct segs spinner buttons aura stoast act dot_ok st_auto st_liquid),
           do: assert(Map.has_key?(cls, key), key)
 
-      assert cls["card"] =~ "rounded-[14px]"
+      assert cls["card"] =~ "rounded-md"
+      refute cls["card"] =~ "rounded-[14px]"
       assert cls["aura"]["modes"]["spin"] =~ "overflow-hidden"
       assert cls["buttons"]["primary:outline"] =~ "[--c:var(--color-accent)]"
       assert cls["colors"]["success"] =~ "[--c:var(--lu-pos)]"
@@ -401,7 +402,7 @@ defmodule LedgerUI.Components.ToastTest do
       assert html =~ "var(--a2)_72%"
       assert html =~ "[--t1:var(--lu-ai-1)]"
       assert html =~ "[--w:2px]"
-      assert html =~ "[--r:15px]"
+      assert html =~ "[--r:13px]"
       assert html =~ ~s(data-part="spinner")
       refute html =~ "toast-close"
     end
@@ -487,7 +488,9 @@ defmodule LedgerUI.Components.ToastTest do
              ) =~
                "bg-transparent"
 
-      refute rendered_to_string(~H|<.status_toast state="ok" title="t" action="Hide" />|) =~
+      refute rendered_to_string(
+               ~H|<.status_toast state="ok" title="t" action="Hide" clamp={false} />|
+             ) =~
                "bg-transparent"
     end
 
@@ -608,6 +611,125 @@ defmodule LedgerUI.Components.ToastTest do
       assert swap =~ "lu-swapa_5s"
       assert swap =~ "lu-swapb_5s"
       assert swap =~ "Issuing" and swap =~ "Done"
+    end
+  end
+
+  describe "fixed width, radius and Show more" do
+    test "the card and the pill take the toast width token and a minimum height" do
+      assigns = %{}
+      card = rendered_to_string(~H|<.toast_card title="Saved" />|)
+      pill = rendered_to_string(~H|<.status_toast state="ok" title="Saved" />|)
+
+      assert card =~ "min-h-14"
+      assert card =~ "rounded-md"
+      refute card =~ "rounded-[14px]"
+      assert card =~ ~s(class="truncate" data-part="toast-title")
+      assert pill =~ "w-(--lu-toast-w) max-w-full"
+      assert pill =~ "min-h-11"
+      assert pill =~ "box-border"
+      assert pill =~ "rounded-md"
+      refute pill =~ "max-w-[440px]"
+      assert hook_classes()["wrap"] =~ "w-(--lu-toast-w)"
+      refute hook_classes()["wrap"] =~ "380px"
+    end
+
+    test "the token and its utility are in the theme" do
+      css = File.read!("assets/css/ledger_ui.css")
+      assert css =~ "--lu-toast-w:380px"
+      assert css =~ "@media (max-width: 420px) { :root { --lu-toast-w: calc(100vw - 32px); } }"
+      assert css =~ "@utility w-toast { width: var(--lu-toast-w); }"
+    end
+
+    test "toast_card cuts the description in 2 lines by default and draws the button" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.toast_card id="t1" title="T" description="A long description">
+  <:action>Undo</:action>
+</.toast_card>|)
+
+      assert html =~ ~s(data-part="toast-description" data-clamp="2")
+      assert html =~ "line-clamp-2"
+      assert html =~ "A long description"
+      assert html =~ ~s(id="t1-more")
+      assert html =~ ~s(data-part="toast-more")
+      assert html =~ ~s(aria-expanded="false")
+      assert html =~ ~s(phx-hook="LedgerUI.ToastMore")
+      assert html =~ ~s(data-more="Show more")
+      assert html =~ ~s(data-less="Show less")
+      assert html =~ ~s(data-part="toast-actions")
+      assert html =~ "[[data-clamped]:not([data-expanded])_&amp;]:hidden"
+    end
+
+    test "clamp takes the lines; false, nil or no description draw no cut and no button" do
+      assigns = %{}
+      three = rendered_to_string(~H|<.toast_card title="T" description="D" clamp={3} />|)
+      assert three =~ ~s(data-clamp="3")
+      assert three =~ "line-clamp-3"
+
+      for html <- [
+            rendered_to_string(~H|<.toast_card title="T" description="D" clamp={false} />|),
+            rendered_to_string(~H|<.toast_card title="T" />|)
+          ] do
+        refute html =~ "data-clamp"
+        refute html =~ "toast-more"
+        refute html =~ "line-clamp"
+      end
+    end
+
+    test "the button is in the language of the card" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.toast_card title="T" description="D" locale="pt_BR" />|)
+      assert html =~ ~s(data-more="Ver mais")
+      assert html =~ ~s(data-less="Ver menos")
+
+      html =
+        rendered_to_string(
+          ~H|<.toast_card title="T" description="D" more_label="Más" less_label="Menos" />|
+        )
+
+      assert html =~ ~s(data-more="Más")
+    end
+
+    test "an action slot gets no wrapper when there is none" do
+      assigns = %{}
+      refute rendered_to_string(~H|<.toast_card title="T" description="D" />|) =~ "toast-actions"
+    end
+
+    test "status_toast cuts its message and puts the button beside it" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.status_toast id="s1" state="err" title="A long message" />|)
+      assert html =~ ~s(data-part="status-toast-msg")
+      assert html =~ ~s(data-clamp="2")
+      assert html =~ "line-clamp-2"
+      assert html =~ ~s(id="s1-more")
+      assert html =~ ~s(phx-hook="LedgerUI.ToastMore")
+      [msg, more] = String.split(html, ~s(data-part="toast-more"))
+      assert msg =~ "A long message"
+      refute more =~ "A long message"
+
+      off = rendered_to_string(~H|<.status_toast state="err" title="M" clamp={false} />|)
+      refute off =~ "toast-more"
+      refute off =~ "data-clamp"
+    end
+
+    test "the board look is not cut" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.status_toast look="board" title="T" description="D" />|)
+      refute html =~ "toast-more"
+    end
+
+    test "the hook draws with the same classes and the toaster carries the labels" do
+      cls = hook_classes()
+      assert cls["clamp"]["2"] =~ "line-clamp-2"
+      assert cls["more_status"] =~ "opacity-70"
+      assert cls["actions_hide"] == "[[data-clamped]:not([data-expanded])_&]:hidden"
+      assigns = %{}
+
+      assert rendered_to_string(~H|<.toaster id="t" more_label="Más" />|) =~
+               ~s(data-lu-more-label="Más")
+
+      refute rendered_to_string(~H|<.toaster id="t" />|) =~ "data-lu-more-label"
     end
   end
 end

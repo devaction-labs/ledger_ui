@@ -91,12 +91,12 @@ defmodule LedgerUI.Components.Drawer do
 
   # the sliding frame: a side panel (`lu-drawer`) or the bottom sheet; the hook slides it with `translate`
   @panel "absolute z-[41] flex flex-col overflow-hidden border border-line bg-nest shadow-lg"
-  @sheet "absolute inset-x-2 bottom-2 rounded-2xl border border-line bg-nest shadow-lg"
+  @sheet "absolute inset-x-2 bottom-2 rounded-lg border border-line bg-nest shadow-lg"
   # side x (floating | flush against the edge)
   @position %{
-    {"right", false} => "top-3 right-3 bottom-3 rounded-2xl",
+    {"right", false} => "top-3 right-3 bottom-3 rounded-lg",
     {"right", true} => "inset-y-0 right-0 rounded-none border-0 border-l",
-    {"left", false} => "top-3 bottom-3 left-2 rounded-2xl",
+    {"left", false} => "top-3 bottom-3 left-2 rounded-lg",
     {"left", true} => "inset-y-0 left-0 rounded-none border-0 border-r"
   }
 
@@ -127,7 +127,7 @@ defmodule LedgerUI.Components.Drawer do
 
   # `layout="page"`: the sheet of the app templates
   @overlay "absolute inset-0 z-40 bg-[rgba(12,14,14,.38)] backdrop-blur-[2px] dark:bg-[rgba(0,0,0,.55)]"
-  @page_panel "absolute top-3 right-3 bottom-3 z-[41] flex w-[500px] max-w-[80%] flex-col overflow-hidden rounded-2xl border border-line bg-nest " <>
+  @page_panel "absolute top-3 right-3 bottom-3 z-[41] flex w-[500px] max-w-[80%] flex-col overflow-hidden rounded-lg border border-line bg-nest " <>
                 "shadow-lg [&>[data-part=drawer-body]>*]:shrink-0"
   @page_header "flex items-start gap-3 px-[22px] pt-5 pb-3.5 [&_h3]:m-0 [&_h3]:font-display [&_h3]:text-[18px] [&_h3]:font-[650] [&_h3]:tracking-[-.02em] " <>
                  "[&_p]:mt-[3px] [&_p]:mb-0 [&_p]:text-[13.5px] [&_p]:text-muted"
@@ -343,13 +343,13 @@ defmodule LedgerUI.Components.Drawer do
   end
 
   defp drawer_radius(classes, "lg") when is_binary(classes),
-    do: String.replace(classes, "rounded-2xl", "rounded-[18px]")
+    do: String.replace(classes, "rounded-lg", "rounded-[18px]")
 
   defp drawer_radius(classes, "lg") do
     classes
     |> List.flatten()
     |> Enum.map(
-      &if(is_binary(&1), do: String.replace(&1, "rounded-2xl", "rounded-[18px]"), else: &1)
+      &if(is_binary(&1), do: String.replace(&1, "rounded-lg", "rounded-[18px]"), else: &1)
     )
   end
 

@@ -284,7 +284,7 @@ the shell toggles it (`sidebar_toggle/1`).
 The root also exposes `--lu-sidebar-w`, the current width of the left menu (open, closed or
 collapsed, switched by CSS, so it follows the hook). Defaults: 248px open and 60px closed or
 collapsed (`sideblock`: 260px and 0; `minimal`: 60px; `horizontal`: 0; data mode with
-`format="aurora"`: 272px open, the 256px card plus its 16px margin, and 76px closed or collapsed,
+`format="aurora"`: 264px open, the 248px card plus its 16px margin, and 64px closed or collapsed,
 which follow `--lu-sidebar-open-w` (+16px) and `--lu-rail-collapsed`). Override
 `--lu-sidebar-open-w`, `--lu-sidebar-closed-w` and `--lu-sidebar-collapsed-w` for another menu.
 `--lu-aside-w` (not set by the shell, 0 by default) is the width of a panel an app docks on the

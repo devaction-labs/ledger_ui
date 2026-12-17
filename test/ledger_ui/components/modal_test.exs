@@ -379,7 +379,8 @@ defmodule LedgerUI.Components.ModalTest do
   describe "canvas options (opt-in)" do
     test "defaults unchanged" do
       h = html(%{}, fn assigns -> ~H|<.modal id="m" title="T"><:footer>f</:footer>x</.modal>| end)
-      assert h =~ "rounded-2xl"
+      assert h =~ "rounded-lg"
+      refute h =~ "rounded-2xl"
       refute h =~ "rounded-[20px]"
       assert h =~ "border-t border-line bg-tray px-5 py-3.5"
       refute h =~ "mr-auto"

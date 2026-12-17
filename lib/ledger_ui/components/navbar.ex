@@ -648,7 +648,7 @@ defmodule LedgerUI.Components.Navbar do
         "[&_[data-part=theme-toggle]]:rounded-sm [&_[data-part=navbar-bell]]:rounded-sm",
     "pill" =>
       "rounded-full [&_[data-part=navbar-search]]:rounded-full [&_[data-part=navbar-icon]]:rounded-full " <>
-        "[&_[data-part=theme-toggle]]:rounded-full [&_[data-part=navbar-bell]]:rounded-full"
+        "[&_[data-part=theme-toggle]]:rounded-full [&_[data-part=navbar-bell]]:rounded-full [&_[data-part=navbar-lang]]:rounded-full [&_[data-part^=navbar-lang-]]:rounded-full"
   }
 
   # md: 32px cells in 4px of padding; sm: 28px cells in 3px. The unread dot is 8px (with a 2px panel ring).
@@ -656,12 +656,13 @@ defmodule LedgerUI.Components.Navbar do
     "md" =>
       "gap-0.5 p-1 [&_[data-part=navbar-icon]]:size-8 [&_[data-part=theme-toggle]]:size-8 [&_[data-part=navbar-bell]]:size-8 " <>
         "[&_[data-part=navbar-bell-count]]:h-[18px] [&_[data-part=navbar-bell-count]]:min-w-[18px] " <>
-        "[&_[data-part=navbar-search]]:h-8 [&_[data-part=navbar-search][data-icon-only]]:size-8 " <>
+        "[&_[data-part=navbar-search]]:h-8 [&_[data-part=navbar-search][data-icon-only]]:size-8 [&_[data-part=navbar-lang]]:mx-0.5 " <>
         "[&_[data-part=navbar-icon]]:after:absolute [&_[data-part=navbar-icon]]:after:top-1.5 [&_[data-part=navbar-icon]]:after:right-1.5 [&_[data-part=navbar-icon]]:after:size-2",
     "sm" =>
       "gap-0.5 p-[3px] [&_[data-part=navbar-icon]]:size-7 [&_[data-part=theme-toggle]]:size-7 [&_[data-part=navbar-bell]]:size-7 " <>
         "[&_[data-part=navbar-bell-count]]:h-4 [&_[data-part=navbar-bell-count]]:min-w-4 " <>
-        "[&_[data-part=navbar-search]]:h-7 [&_[data-part=navbar-search][data-icon-only]]:size-7 " <>
+        "[&_[data-part=navbar-search]]:h-7 [&_[data-part=navbar-search][data-icon-only]]:size-7 [&_[data-part=navbar-lang]]:mx-0.5 " <>
+        "[&_[data-part^=navbar-lang-]]:h-[22px] [&_[data-part^=navbar-lang-]]:min-w-[26px] " <>
         "[&_[data-part=navbar-icon]]:after:absolute [&_[data-part=navbar-icon]]:after:top-1 [&_[data-part=navbar-icon]]:after:right-1 [&_[data-part=navbar-icon]]:after:size-2"
   }
 
@@ -956,7 +957,7 @@ defmodule LedgerUI.Components.Navbar do
   attr :class, :any, default: nil
   attr :rest, :global
 
-  @seg_item "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-[6px] border-0 px-[9px] text-[12.5px] font-medium no-underline transition-[color,background-color] duration-150"
+  @seg_item "inline-flex h-[26px] min-w-[30px] cursor-pointer items-center justify-center gap-1.5 rounded-xs border-0 px-1.5 font-mono text-[11.5px] font-semibold no-underline transition-[color,background-color] duration-150"
   @seg_on "bg-panel text-ink shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)]"
   @seg_off "bg-transparent text-muted hover:text-ink"
 
@@ -987,7 +988,7 @@ defmodule LedgerUI.Components.Navbar do
       data-part="navbar-lang"
       role="group"
       aria-label={@label}
-      class={cx(["inline-flex gap-0.5 rounded-md bg-sunken p-[3px]", @class])}
+      class={cx(["inline-flex gap-px rounded-sm bg-tray p-0.5", @class])}
       {@rest}
     >
       <%= for l <- @locales do %>

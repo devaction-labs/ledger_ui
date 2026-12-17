@@ -28,7 +28,7 @@
 eager =
   ~w(active_link clock count_up dropdown enter focus_on_patch hotkey indeterminate monochrome_toggle overlay
            folder_tabs_fit page_trail persist right_sidebar scroll_bottom scroll_memory scroll_target shell sidebar
-           table_checkbox tabs theme_picker theme_switch toaster upload)
+           table_checkbox tabs theme_picker theme_switch toast_more toaster upload)
 
 heavy =
   ~w(ai_composer calendar chart code_block color_picker date_picker datetime_picker donut_chart flow

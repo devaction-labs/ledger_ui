@@ -170,6 +170,8 @@ Tudo vem de `scripts/tw/tw_theme.py` (nunca edite `assets/css/ledger_ui.css`):
 
 ### Notas do CSS gerado (o legado já saiu)
 
+* `--lu-tab-1`, `--lu-tab-2` e `--lu-tab-hov` (tema padrão) são `color-mix(in oklab, …)` sobre `--lu-bg-panel` e `--lu-ink`, não mais hex fixos (claro 4% / 5% translúcido / 1,5%; escuro 4,5% / 4% translúcido / 8%). Quem usava `bg-tab-1` com a cor antiga vê o tom do painel mais o `ink`.
+
 * O CSS gerado (`tw_theme.py`, `properties()`) NÃO registra `--lu-a` (o ângulo do aura do legado colidia com o preenchimento do `range`, que usa `--lu-rlo`).
 * `color-mix(…, transparent)` dentro de `@keyframes` é reescrito pelo Tailwind/lightningcss com um `@supports` ANINHADO no keyframe (inválido: o anel
   de `mo-glow` ficava sólido). `tw_theme.py` (`no_color_mix`) escreve esses casos como cor relativa `oklab(from X l a b / N%)`. Sobra só `lu-pxbd`

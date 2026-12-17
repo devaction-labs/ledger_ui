@@ -446,6 +446,101 @@ defmodule LedgerUI.Components.SelectTest do
       assert html =~ ~r/listbox-option-right" class="[^"]*font-mono"[^>]*>\s*12/
     end
 
+    test "the tone accepts the aliases of the kit, atom or string, in any case" do
+      cases = %{
+        "bg-neg" => ~w(neg danger error negative err NEG Danger ERROR)a ++ ~w(Negative),
+        "bg-pos" => ~w(pos success positive ok Success POSITIVE)a,
+        "bg-warn" => ~w(warn warning pending Warning PENDING)a,
+        "bg-accent" => ~w(accent info primary brand acc Info BRAND)a,
+        "bg-muted" => ~w(neutral muted gray grey default Neutral GRAY)a
+      }
+
+      for {cls, tones} <- cases, tone <- tones do
+        for t <- [tone, to_string(tone)] do
+          assert Options.dot_class(t) == ["size-2 shrink-0 rounded-full", cls],
+                 "#{inspect(t)} should be #{cls}"
+        end
+      end
+
+      assert Options.dot_class("  danger ") == ["size-2 shrink-0 rounded-full", "bg-neg"]
+      assert Options.dot_class("#7b5cd6") == "size-2 shrink-0 rounded-full"
+      assert Options.dot_style("#7b5cd6") == "background-color:#7b5cd6"
+      assert Options.dot_style(:danger) == nil
+      assert Options.dot_class(:t1) == nil
+      assert Options.dot_class(:whatever) == nil
+      assert Options.dot_class(nil) == nil
+    end
+
+    test "neg is always bg-neg and warn bg-warn, never swapped, in the list and in the control" do
+      opts = [
+        %{label: "Cancelado", value: "c", tone: :neg},
+        %{label: "Pendente", value: "p", tone: :warn}
+      ]
+
+      for {value, own, other} <- [{"c", "bg-neg", "bg-warn"}, {"p", "bg-warn", "bg-neg"}] do
+        assigns = %{opts: opts, v: value}
+        html = rendered_to_string(~H|<.select id="s" options={@opts} value={@v} />|)
+        [control] = Regex.run(~r/data-part="select-value-dot"[^>]*>/, html)
+        assert control =~ own
+        refute control =~ other
+      end
+
+      assigns = %{opts: opts}
+      html = rendered_to_string(~H|<.select id="s" options={@opts} />|)
+
+      assert html =~
+               ~r/listbox-option-dot" class="size-2 shrink-0 rounded-full bg-neg"[^>]*><\/span>\s*Cancelado/
+
+      assert html =~
+               ~r/listbox-option-dot" class="size-2 shrink-0 rounded-full bg-warn"[^>]*><\/span>\s*Pendente/
+    end
+
+    test "the midone palette keeps --lu-neg and --lu-warn apart, light and dark" do
+      css = File.read!("assets/css/ledger_ui.css")
+
+      for theme <- ["light", "dark"] do
+        line =
+          css
+          |> String.split("\n")
+          |> Enum.find(&(&1 =~ ~s([data-palette="midone"]) and &1 =~ ~s(data-theme="#{theme}")))
+
+        [neg] = Regex.run(~r/--lu-neg:([^;}]+)/, line, capture: :all_but_first)
+        [warn] = Regex.run(~r/--lu-warn:([^;}]+)/, line, capture: :all_but_first)
+        refute neg == warn, "#{theme}: neg and warn are the same colour"
+      end
+    end
+
+    test "the chosen option draws its tone dot and its label in ink in the control" do
+      opts = [%{label: "Cancelado", value: "c", tone: "Danger"}, %{label: "Livre", value: "l"}]
+      assigns = %{opts: opts}
+
+      html = rendered_to_string(~H|<.select id="s" options={@opts} value="c" />|)
+
+      assert html =~
+               ~r/data-part="select-value-dot" class="size-2 shrink-0 rounded-full bg-neg"[^>]*aria-hidden="true"><\/span>\s*<span[^>]*data-part="select-value"/
+
+      [value] = Regex.run(~r/<span[^>]*data-part="select-value"[^>]*>/, html)
+      assert value =~ "text-ink"
+      assert value =~ "data-ph:text-muted"
+      refute value =~ ~s(data-ph="")
+
+      # the search of the field: the label is ink, the real placeholder is muted
+      [input] = Regex.run(~r/<input[^>]*data-part="select-search"[^>]*>/, html)
+      assert input =~ "placeholder:text-muted"
+      assert input =~ "data-sel:placeholder:text-ink"
+
+      # no value: placeholder in muted (data-ph), no dot
+      empty = rendered_to_string(~H|<.select id="s" options={@opts} placeholder="Status" />|)
+      refute empty =~ "select-value-dot"
+      [ph] = Regex.run(~r/<span[^>]*data-part="select-value"[^>]*>/, empty)
+      assert ph =~ ~s(data-ph="")
+      assert ph =~ "data-ph:text-muted"
+
+      # an option without tone: no dot
+      plain = rendered_to_string(~H|<.select id="s" options={@opts} value="l" />|)
+      refute plain =~ "select-value-dot"
+    end
+
     test "groups have a caps 10.5px mono caption" do
       assigns = %{}
 

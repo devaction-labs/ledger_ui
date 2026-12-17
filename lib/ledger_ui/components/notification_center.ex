@@ -536,7 +536,7 @@ defmodule LedgerUI.Components.NotificationCenter do
     ~H"""
     <div
       data-part="notification-panel"
-      class={cx([@pop, "w-[360px] p-1.5", @class])}
+      class={cx([@pop, "w-[360px] p-1.5 whitespace-normal", @class])}
       role="dialog"
       aria-label={@bell_label}
       {@root_attrs}

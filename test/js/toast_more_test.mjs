@@ -125,3 +125,31 @@ test("destroyed stops listening and leaves the card closed", {skip}, () => {
   el.click()
   assert.equal(card.hasAttribute("data-expanded"), false)
 })
+
+test("measured small, then the text grows: the button shows and data-clamped turns on (ResizeObserver)", {skip}, () => {
+  const observers = []
+  globalThis.ResizeObserver = class { constructor(fn) { this.fn = fn; this.on = true; observers.push(this) } observe() {} disconnect() { this.on = false } }
+  let width = 0, tall = false
+  Object.defineProperty(window.HTMLElement.prototype, "clientWidth", {configurable: true, get() { return width }})
+  Object.defineProperty(window.HTMLElement.prototype, "scrollHeight", {configurable: true, get() { return tall ? 144 : 36 }})
+  Object.defineProperty(window.HTMLElement.prototype, "clientHeight", {configurable: true, get() { return 36 }})
+  try {
+    const {h, el, card} = mount()
+    el.hidden = true
+    h.updated() // no size yet: nothing is decided
+    assert.equal(el.hidden, true)
+    assert.equal(card.hasAttribute("data-clamped"), false)
+    width = 340
+    observers[0].fn() // it fits
+    assert.equal(el.hidden, true)
+    tall = true // the layout settled and the text is cut
+    observers[0].fn()
+    assert.equal(el.hidden, false)
+    assert.equal(card.hasAttribute("data-clamped"), true)
+    h.destroyed()
+    assert.equal(observers[0].on, false, "destroyed disconnects the observer")
+  } finally {
+    delete globalThis.ResizeObserver
+    delete window.HTMLElement.prototype.clientWidth
+  }
+})

@@ -34,6 +34,9 @@ export function syncMore(btn) {
   const open = !!btn.__luOpen
   apply(btn, card, open)
   const text = card.querySelector("[data-clamp]")
+  // Not laid out yet (a stack that is moving in, a hidden panel): the measure would say "fits". Wait for the
+  // observer in `bindMore`, which measures again when the text gets a size. (No ResizeObserver: decide now.)
+  if (!open && text && typeof ResizeObserver !== "undefined" && text.clientWidth === 0) return
   const cut = open || (!!text && text.scrollHeight > text.clientHeight)
   btn.hidden = !cut
   card.toggleAttribute("data-clamped", cut)
@@ -59,9 +62,19 @@ export function toggleMore(btn) {
   card.dispatchEvent(new Ev("ledger:toast-more", {bubbles: true, detail: {expanded: open}}))
 }
 
-// Listens to the button; returns the function that stops it.
+// Listens to the button and watches the text: its size changing (the toast entering, the stack opening, a resize)
+// measures again. Returns the function that stops both.
 export function bindMore(btn) {
   const onClick = (e) => { e.preventDefault(); toggleMore(btn) }
   btn.addEventListener("click", onClick)
-  return () => btn.removeEventListener("click", onClick)
+  let watcher = null
+  const text = cardOf(btn) && cardOf(btn).querySelector("[data-clamp]")
+  if (text && typeof ResizeObserver !== "undefined") {
+    watcher = new ResizeObserver(() => syncMore(btn))
+    watcher.observe(text)
+  }
+  return () => {
+    btn.removeEventListener("click", onClick)
+    if (watcher) watcher.disconnect()
+  }
 }

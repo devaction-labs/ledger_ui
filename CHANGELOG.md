@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- **`folder_tabs/1` com `max={:auto}`: a última aba cabe inteira na lista** (#187). A lista de abas tem a largura das abas menos a margem negativa da última (que não tem aba seguinte para se sobrepor), então a borda inclinada da última aba (38px no `sm`, 46px no `md`) passava do fim da lista e o `overflow-x-clip` a cortava: sumia a borda da direita e, com as abas encolhidas, o corte pegava o rótulo ou o contador. A lista ganha `pr-[38px]` (`sm`) / `pr-[46px]` (`md`), o espaço dessa borda, dentro do recorte; vale com qualquer número de abas visíveis (`hidden`, `+N`). O hook não muda. Sem `:auto` o HTML não muda.
+
 - **Skills do Claude Code para quem trabalha neste repositório**: `.claude/skills/ledger-ui/` (instalação, regras e como criar um componente) e uma skill `ledger-ui-<componente>` por componente (como funciona, instala, usa e implementa: fonte, testes, hooks, i18n). São geradas por `mix run scripts/gen_skills.exs`, que também mantém a tabela de skills do README; `test/ledger_ui/skills_gen_test.exs` falha, com esse comando, quando uma skill falta, está velha ou sobra. `AGENTS.md` novo na raiz para agentes. O pacote não muda: só `LedgerUI.Skill.reference/1` passou a ser público (`@doc false`).
 
 ## 0.30.2 — 2026-12-14

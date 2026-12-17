@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.33.0 — 2026-12-17
 
 - **`navbar_lang/1` com a medida do canvas (G11PageTrail):** o grupo PT/EN passa a `rounded-sm` (8px) sobre `bg-tray`, padding 2px e vão de 1px; cada item tem 26px de altura e `min-w` de 30px, `px-1.5`, raio 6, mono 11.5px semibold (antes 24px, 12.5px médio, fundo `sunken`, raio 12). Dentro do `navbar_cluster`: margem lateral de 2px, itens de 22px / 26px no `size="sm"` e redondos no `shape="pill"`. O HTML muda só nas classes.
 

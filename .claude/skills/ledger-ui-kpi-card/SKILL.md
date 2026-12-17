@@ -81,7 +81,7 @@ Opt-in: `size="canvas"` takes the numbers of the app canvas (`lu-kpi`): body `16
 118px minimum height, the label 12.5px / 500 in `muted`, the figure 32/38 (weight 500, `-.03em`), the
 `prefix` and the `unit` 16/20, and the footer without a rule (`0 18px 14px`, 12.5px). The `:foot`
 slot is then the whole footer (free content: delta, legend, badges), in place of `delta`, `compare`,
-`legend` and `open_label`. `spark` draws the corner sparkline. The default size does not change.
+`legend` and `open_label`. `spark` draws the 96x30 sparkline at the bottom right (12px from the edges, no end dot, `spark_variant` is ignored). The default size does not change.
 
 With `on_click` the card holds a native `<button data-part="kpi-click">` laid over it (`aria-label` is the
 `label`), so Enter and Space work with no hook and no scroll; the footer stays above it, so its own

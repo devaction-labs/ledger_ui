@@ -57,7 +57,7 @@ defmodule LedgerUI.Components.KpiCard do
   118px minimum height, the label 12.5px / 500 in `muted`, the figure 32/38 (weight 500, `-.03em`), the
   `prefix` and the `unit` 16/20, and the footer without a rule (`0 18px 14px`, 12.5px). The `:foot`
   slot is then the whole footer (free content: delta, legend, badges), in place of `delta`, `compare`,
-  `legend` and `open_label`. `spark` draws the corner sparkline. The default size does not change.
+  `legend` and `open_label`. `spark` draws the 96x30 sparkline at the bottom right (12px from the edges, no end dot, `spark_variant` is ignored). The default size does not change.
 
   With `on_click` the card holds a native `<button data-part="kpi-click">` laid over it (`aria-label` is the
   `label`), so Enter and Space work with no hook and no scroll; the footer stays above it, so its own
@@ -257,8 +257,7 @@ defmodule LedgerUI.Components.KpiCard do
 
   attr :on_click, :any,
     default: nil,
-    doc:
-      "Event name or `%JS{}`: a native button over the card (Enter, Space and click)."
+    doc: "Event name or `%JS{}`: a native button over the card (Enter, Space and click)."
 
   attr :pressed, :boolean,
     default: nil,
@@ -458,7 +457,6 @@ defmodule LedgerUI.Components.KpiCard do
         (canvas? and assigns.foot != []) or assigns.delta != nil or assigns.compare != nil or
           assigns.open_label != nil or assigns.footer != [] or assigns.legend != []
       )
-
       |> assign(:spark_id, (assigns.id && assigns.id <> "-spark") || spark_id(assigns))
       |> assign(:spark?, assigns.spark != [] and assigns.progress == nil)
       |> assign(:progress_style, "width:#{assigns.progress || 0}%")
@@ -521,8 +519,8 @@ defmodule LedgerUI.Components.KpiCard do
           id={@spark_id}
           values={@spark}
           color="primary"
-          variant={@spark_variant}
-          dot={@dot?}
+          variant={if @canvas?, do: "canvas", else: @spark_variant}
+          dot={@dot? and not @canvas?}
           data-spark=""
         />
         <div
@@ -673,8 +671,7 @@ defmodule LedgerUI.Components.KpiCard do
         aria-pressed={@pressed != nil && to_string(@pressed)}
         phx-click={@on_click}
         class="absolute inset-0 size-full cursor-pointer rounded-[inherit] border-0 bg-transparent p-0 outline-none"
-      >
-      </button>
+      ></button>
       <div
         :if={@footer?}
         data-part="kpi-footer"

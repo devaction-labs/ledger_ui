@@ -445,6 +445,20 @@ defmodule LedgerUI.Components.KpiCardTest do
       refute html =~ "border-t px-4"
     end
 
+    test "spark is the small 96x30 corner one, with no end dot" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.kpi_card id="s" size="canvas" label="a" value="1" spark={[1, 3, 2]} />|
+        )
+
+      assert html =~ "right-3 bottom-3 h-[30px] w-24"
+      assert html =~ "pointer-events-none"
+      refute html =~ ~s(data-part="sparkline-dot")
+      refute html =~ "w-[40%]"
+    end
+
     test "the :foot slot is the whole footer" do
       assigns = %{}
 

@@ -34,7 +34,7 @@ utilities; the line draws in once on mount (the area fades in, the end dot pops)
 `color="primary"` draws it in the accent, `neutral` (default) in the ink. The SVG stretches to
 the width of its box (`preserveAspectRatio="none"`); the box gets its size from `class`/`style`.
 `variant="backdrop"` is the faded panel at the right of a `kpi_card` (it positions itself
-absolutely inside the card body); `variant="corner"` is the small 96x30 one at the bottom right of the
+absolutely inside the card body); `variant="canvas"` is the 96x30 one of `kpi_card size="canvas"`, at `right-3 bottom-3` (12px), `opacity-95`, not catching the pointer; `variant="corner"` is the small 96x30 one at the bottom right of the
 card body (no panel behind it). `dot={false}` leaves out the dot at the end of the line.
 `id` names the gradient of the fill and must be unique on the page.
 
@@ -45,7 +45,7 @@ card body (no panel behind it). `dot={false}` leaves out the dot at the end of t
 | `id` (required) | `:string` |  | Names the gradient of the fill, so it must be unique. |
 | `values` (required) | `:list` |  | Numbers for the line. |
 | `color` | `:string` | `"neutral"` | `neutral`, `primary` |
-| `variant` | `:string` | `"inline"` | `inline`, `backdrop`, `corner` |
+| `variant` | `:string` | `"inline"` | `inline`, `backdrop`, `corner`, `canvas` |
 | `dot` | `:boolean` | `true` | The dot at the end of the line; `false` leaves it out. |
 | `class` | `:any` | `nil` |  |
 

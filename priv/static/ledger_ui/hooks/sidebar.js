@@ -6,7 +6,7 @@
 // the framed menu renders its own (`data-lu-sb-burger` already in the markup).
 // The saved choice (localStorage "ledger-rail", `persist`) wins over `collapsed` in both directions; `collapsed` is the
 // start of a browser with no saved choice.
-// `format="aurora"` (data-lu-format): with `persist` the state also goes to `data-collapsed` of <html> (the pre-paint script of
+// `format="aurora"` or `"midone"` (data-lu-format): with `persist` the state also goes to `data-collapsed` of <html> (the pre-paint script of
 // `sidebar_script/1` writes it first, or `data-expanded` for a saved "expanded"); with `persist={false}` it stays on the menu
 // itself and <html> is never touched (so several menus can live on one page; Ctrl/Cmd + key then toggles only the menu that
 // holds the focus, or the first one when none does). A pointer resting on the collapsed menu opens it over the page (`peek`),
@@ -57,7 +57,8 @@ export default {
     this.groupsKey = attr("groups") === "true" ? `ledger-sidebar-groups:${el.id}` : null
     this.groupState = this.groupsKey ? JSON.parse(read(this.groupsKey) || "{}") : {}
 
-    this.aurora = attr("format") === "aurora"
+    // `midone` is the same menu drawn with the Midone look: the same data-lu-au-* markup and the same behaviour
+    this.aurora = attr("format") === "aurora" || attr("format") === "midone"
     this.peeking = false
     this.menu = null
     this.menuOwner = null

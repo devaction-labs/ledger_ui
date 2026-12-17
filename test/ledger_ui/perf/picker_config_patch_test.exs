@@ -199,7 +199,8 @@ defmodule LedgerUI.Perf.PickerConfigPatchTest do
   # Ceilings a little over what was measured (the header of this file): the config is in these
   # patches, the classes are not (with them the label patch was 2 602, 8 544 and 1 034 B).
   @ceilings %{
-    "date_picker" => {1_680, 1_890, 1_750},
+    # date_picker value: 1 890 -> 1 960 B (1 933 measured), the `midone:` utilities of the day tone
+    "date_picker" => {1_680, 1_960, 1_750},
     "datetime_picker" => {4_300, 4_520, 4_390},
     "time_picker" => {790, 880, 930}
   }

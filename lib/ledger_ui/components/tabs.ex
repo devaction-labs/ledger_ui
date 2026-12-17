@@ -31,6 +31,9 @@ defmodule LedgerUI.Components.Tabs do
   canvas demo where the panels come in from the left or from below by themselves). `bordered`, `overlap` and
   `grow` are kept for compatibility and have no visual effect.
 
+  Under the Midone palette (`data-palette="midone"`) the `boxed` tabs are the Midone tabs: a bordered
+  list with no fill (`p-[3px]`), the chosen tab the white panel with the item radius (`rounded-sm`).
+
   Every part carries `data-part`: `tabs`, `tabs-list`, `tab`, `tab-count`, `tabs-panels`, `tabs-panel`.
 
   Additive tab attrs: `role` (pass `nil` to drop it) and `count_tone` (`acc`, `neg`...).
@@ -48,8 +51,8 @@ defmodule LedgerUI.Components.Tabs do
   @lists %{
     "line" => {"gap-[22px] border-b border-line", "border-l border-line"},
     "boxed" =>
-      {"inline-flex gap-0.5 rounded-md bg-tray p-[3px]",
-       "inline-flex rounded-md bg-tray p-[3px] border-l border-line"},
+      {"inline-flex gap-0.5 rounded-md bg-tray p-[3px] midone:border midone:border-line midone:bg-transparent",
+       "inline-flex rounded-md bg-tray p-[3px] border-l border-line midone:border midone:bg-transparent"},
     "pill" => {"gap-1", "border-l border-line"},
     "text" => {"gap-[18px]", "border-l border-line"},
     "segmented" =>
@@ -61,7 +64,7 @@ defmodule LedgerUI.Components.Tabs do
   @heights %{
     "line" => "h-10",
     "text" => "h-10",
-    "boxed" => "h-[30px]",
+    "boxed" => "h-[30px] midone:h-7",
     "pill" => "h-8",
     "segmented" => "h-8",
     "nav" => "h-8"
@@ -76,7 +79,11 @@ defmodule LedgerUI.Components.Tabs do
     "nav" => "px-2.5"
   }
 
-  @radii %{"boxed" => "rounded-[9px]", "pill" => "rounded-md", "nav" => "rounded-md"}
+  @radii %{
+    "boxed" => "rounded-[9px] midone:rounded-sm",
+    "pill" => "rounded-md",
+    "nav" => "rounded-md"
+  }
 
   # what the selected tab looks like
   @on %{

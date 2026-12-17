@@ -90,6 +90,7 @@ Slots:
 - Source: `lib/ledger_ui/components/accordion.ex`
 - Tests:
   - `test/ledger_ui/components/accordion_test.exs`
+  - `test/ledger_ui/components/midone_skin_test.exs`
 - Hook files:
   - `priv/static/ledger_ui/hooks/collapse.js`
 - i18n files:

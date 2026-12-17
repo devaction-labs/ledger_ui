@@ -401,7 +401,9 @@ defmodule LedgerUI.Components.BoardGapsTest do
         <.alert title="Heads up" title_tag="span" body_tag="span">Body</.alert>
         """)
 
-      assert html =~ ~r/<span[^>]*class="font-semibold"[^>]*data-part="alert-title"/
+      assert html =~
+               ~r/<span[^>]*class="font-semibold midone:font-medium"[^>]*data-part="alert-title"/
+
       assert html =~ ~r/<span[^>]*data-part="alert-body"/
 
       default = rendered_to_string(~H|<.alert title="Heads up">Body</.alert>|)

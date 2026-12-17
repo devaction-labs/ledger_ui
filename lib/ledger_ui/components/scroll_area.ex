@@ -31,8 +31,12 @@ defmodule LedgerUI.Components.ScrollArea do
     "always" => "[scrollbar-width:thin] [scrollbar-color:var(--lu-line-strong)_transparent]",
     "hidden" => "[scrollbar-width:none]"
   }
-  @frame "relative overflow-hidden rounded-[12px] border border-line bg-panel"
-  @thumb "absolute rounded-[3px] bg-line-strong"
+  # Midone skin: a round thumb of 26% ink (the template's muted-foreground at 40%) on a hover-tinted track
+  @midone_thumb "color-mix(in_oklab,var(--lu-ink)_26%,transparent)"
+  @midone_bar "midone:[scrollbar-color:#{@midone_thumb}_var(--lu-bg-hover)]"
+
+  @frame "relative overflow-hidden rounded-[12px] border border-line bg-panel midone:rounded-lg"
+  @thumb "absolute rounded-[3px] bg-line-strong midone:rounded-full midone:bg-[#{@midone_thumb}]"
 
   attr :variant, :string, default: "plain", values: ~w(plain panel preview)
   attr :orientation, :string, default: "vertical", values: ~w(both horizontal vertical)
@@ -113,6 +117,7 @@ defmodule LedgerUI.Components.ScrollArea do
           assigns.variant == "panel" && "rounded-lg border border-line bg-panel",
           @overflow[assigns.orientation],
           @bars[assigns.scrollbar],
+          assigns.scrollbar != "hidden" && @midone_bar,
           assigns.class
         ])
       )

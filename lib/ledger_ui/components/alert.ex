@@ -28,8 +28,9 @@ defmodule LedgerUI.Components.Alert do
   """
   use LedgerUI.Component
 
-  @colors ~w(neutral primary secondary info success warning error dark)
-  @variants ~w(canvas solid outline soft bordered)
+  @colors ~w(neutral primary secondary info success warning error dark) ++
+            LedgerUI.Midone.extra_colors()
+  @variants ~w(canvas solid outline soft bordered ghost)
 
   # one utility per property: the variant decides background, text and border colour
   @variant_cls %{
@@ -38,8 +39,21 @@ defmodule LedgerUI.Components.Alert do
     "outline" => "border-[color-mix(in_oklab,var(--c)_55%,transparent)] text-(--c-ink)",
     "soft" => "border-transparent bg-(--c-soft) text-(--c-ink)",
     "bordered" =>
-      "border-[color-mix(in_oklab,var(--c)_35%,transparent)] bg-(--c-soft) text-(--c-ink)"
+      "border-[color-mix(in_oklab,var(--c)_35%,transparent)] bg-(--c-soft) text-(--c-ink)",
+    "ghost" => "border-transparent bg-transparent text-(--c-ink)"
   }
+
+  # Midone skin: the template's alert is a box in the button's colours and looks (`LedgerUI.Midone`):
+  # `solid` = filled, `outline`, `soft` = flat, `ghost` = text; `canvas` (the default) is the template's
+  # ghost-colour filled box (panel, ink, relief). The close button floats on the corner.
+  @midone_box "midone:relative midone:border-0 midone:has-[>[data-part=alert-close]]:pe-14"
+  @midone_round "midone:rounded-(--lu-radius-lg) midone:px-5 midone:py-4"
+
+  @midone_close "midone:absolute midone:end-3 midone:top-3 midone:flex midone:size-7 midone:items-center midone:justify-center midone:rounded-sm midone:p-0 " <>
+                  "midone:hover:bg-current/10 midone:hover:opacity-100 midone:focus-visible:ring-3 midone:focus-visible:ring-current/20"
+
+  # the lines under the title keep the colour of the box (80%), not the quiet ink
+  @midone_text "midone:gap-1 midone:[&>:not([data-part=alert-title])]:text-inherit midone:[&>:not([data-part=alert-title])]:opacity-80"
 
   # the line under the title is a quieter ink on the tinted variants
   @quiet ~w(outline soft bordered)
@@ -54,7 +68,7 @@ defmodule LedgerUI.Components.Alert do
   }
 
   # `border-0` of the preflight is undone by the native 1px 6px of the original button
-  @close "cursor-pointer border-0 bg-transparent px-1.5 py-px text-inherit opacity-70"
+  @close "cursor-pointer border-0 bg-transparent px-1.5 py-px text-inherit opacity-70 #{@midone_close}"
 
   attr :id, :string, default: nil
   attr :color, :string, default: "neutral", values: [nil | @colors]
@@ -143,10 +157,12 @@ defmodule LedgerUI.Components.Alert do
             do: "text-[12.5px] leading-[18px]",
             else: "text-sm leading-5"
           ),
-          "[&_b]:font-semibold",
+          "[&_b]:font-semibold midone:[&_b]:font-medium",
           shape_cls(assigns.layout, assigns.shape, assigns.size),
-          assigns.color && LedgerUI.Color.vars(assigns.color),
+          assigns.color && LedgerUI.Midone.color_vars(assigns.color),
           assigns.variant && @variant_cls[assigns.variant],
+          @midone_box,
+          midone_look(assigns),
           !assigns.variant && "border-transparent",
           assigns.color && @accent[assigns.accent],
           assigns.loop &&
@@ -156,6 +172,7 @@ defmodule LedgerUI.Components.Alert do
       |> assign(:quiet?, assigns.variant in @quiet)
       |> assign(:attrs, Map.put_new(rest, :role, "alert"))
       |> assign(:close_cls, @close)
+      |> assign(:midone_text, @midone_text)
       |> assign(:dismiss_js, dismiss_js(assigns))
 
     # A new title, description or body must not send the classes again (`rest` is listed first:
@@ -168,6 +185,7 @@ defmodule LedgerUI.Components.Alert do
         quiet?: [:variant],
         attrs: [:rest],
         close_cls: [],
+        midone_text: [],
         dismiss_js: [:dismissible, :on_dismiss, :id, :target]
       )
 
@@ -190,13 +208,13 @@ defmodule LedgerUI.Components.Alert do
       <div
         :if={@title_text || @description}
         data-part="alert-text"
-        class="flex min-w-0 flex-1 flex-col gap-0.5"
+        class={["flex min-w-0 flex-1 flex-col gap-0.5", @midone_text]}
       >
         <b :if={@title_text && @title_tag == "b"} data-part="alert-title">{@title_text}</b><.dynamic_tag
           :if={@title_text && @title_tag != "b"}
           tag_name={@title_tag}
           data-part="alert-title"
-          class="font-semibold"
+          class="font-semibold midone:font-medium"
         >
           {@title_text}
         </.dynamic_tag><span
@@ -232,6 +250,20 @@ defmodule LedgerUI.Components.Alert do
       </button>
     </div>
     """
+  end
+
+  defp midone_look(%{variant: nil}), do: nil
+
+  defp midone_look(%{variant: variant, color: color} = a) do
+    {color, variant} = if(variant == "canvas", do: {"ghost", "solid"}, else: {color, variant})
+    look = LedgerUI.Midone.look(color, variant)
+
+    look &&
+      [
+        LedgerUI.Midone.vars(color),
+        look,
+        a.layout != "banner" && a.shape != "pill" && @midone_round
+      ]
   end
 
   defp shape_cls("banner", _, _),

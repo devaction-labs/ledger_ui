@@ -42,8 +42,8 @@ and KPI rows use.
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `color` | `:string` | `"neutral"` | `current`, `dark`, `error`, `info`, `light`, `lime`, `mono`, `neutral`, `primary`, `secondary`, `success`, `warning`, `white` |
-| `variant` | `:string` | `"soft"` | `bordered`, `flat`, `glow`, `outline`, `soft`, `solid` |
+| `color` | `:string` | `"neutral"` | `current`, `dark`, `error`, `info`, `light`, `lime`, `mono`, `neutral`, `primary`, `secondary`, `success`, `warning`, `white`, `warn-2`, `ghost` - `warn-2` (yellow) and `ghost` (ink on the panel) are the extra colours of the Midone skin; outside it they are a plain tint. |
+| `variant` | `:string` | `"soft"` | `bordered`, `flat`, `ghost`, `glow`, `outline`, `soft`, `solid` - With `data-palette="midone"`: `solid` = filled, `outline`, `soft` = flat, `ghost` = text; the others keep their look. |
 | `size` | `:string` | `"md"` | `lg`, `md`, `sm`, `xl`, `xs` |
 | `shape` | `:string` | `"rounded"` | `pill`, `rounded`, `square` |
 | `icon` | `:string` | `nil` | An icon name before the content. |

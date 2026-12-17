@@ -3,6 +3,7 @@ defmodule LedgerUI.Components.ShellTest do
   import Phoenix.Component
   import Phoenix.LiveViewTest
   import LedgerUI.Components.Shell
+  import LedgerUI.DiffCase, only: [each_source: 3]
 
   test "renders sidebar, topbar slot and page" do
     assigns = %{}
@@ -647,6 +648,191 @@ defmodule LedgerUI.Components.ShellTest do
       assigns = %{}
       html = rendered_to_string(~H|<.shell id="s"><:sidebar>m</:sidebar>x</.shell>|)
       refute html =~ "impersonation"
+    end
+  end
+
+  describe "layout=\"midone\"" do
+    test "menu side: the sidebar slot on bg-shell, the page a bg-page panel with a pop-up shadow" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell layout="midone" id="m">
+  <:sidebar>
+    <aside>menu</aside>
+  </:sidebar>
+  <:topbar>crumbs</:topbar>
+  page
+</.shell>|)
+
+      assert html =~ ~s(data-layout="midone")
+      assert html =~ ~s(data-menu="side")
+      assert html =~ "bg-shell"
+      assert html =~ "text-on-shell"
+      assert html =~ "<aside>menu</aside>"
+      assert html =~ "bg-page"
+      assert html =~ "rounded-[1.5rem]"
+      assert html =~ "md:rounded-[1.75rem]"
+      assert html =~ "shadow-lg"
+      assert html =~ "dark:shadow-none"
+      assert html =~ "dark:ring-1 dark:ring-line dark:ring-inset"
+      assert html =~ "overflow-y-auto"
+      assert html =~ "h-(--lu-shell-min,640px)"
+      assert html =~ "page"
+    end
+
+    test "full is the viewport and min_height the height" do
+      assigns = %{}
+
+      html = rendered_to_string(~H|<.shell layout="midone" full><:sidebar>m</:sidebar>x</.shell>|)
+      assert html =~ "h-dvh"
+      assert html =~ ~s(data-full="true")
+
+      html =
+        rendered_to_string(
+          ~H|<.shell layout="midone" min_height="720px"><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      assert html =~ "--lu-shell-min:720px"
+    end
+
+    test "the topbar is sticky and becomes a blurred card once scrolled (hook ScrollBar)" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell layout="midone" id="m">
+  <:sidebar>m</:sidebar><:topbar>bar</:topbar>x
+</.shell>|)
+
+      assert html =~ ~s(data-part="shell-topbar")
+      assert html =~ "sticky top-0"
+      assert html =~ ~s(phx-hook="LedgerUI.ScrollBar")
+      assert html =~ ~s(id="m-bar")
+      assert html =~ "border-b border-line"
+      assert html =~ "data-[scrolled]:rounded-2xl"
+      assert html =~ "data-[scrolled]:backdrop-blur-lg"
+      assert html =~ "data-[scrolled]:bg-page/90"
+      refute html =~ "style="
+    end
+
+    test "no topbar, no bar and no hook" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.shell layout="midone"><:sidebar>m</:sidebar>x</.shell>|)
+      refute html =~ "ScrollBar"
+      refute html =~ "shell-topbar"
+    end
+
+    test "without the slot the sidebar is the midone format of nav" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell
+  layout="midone"
+  nav={[%{label: "Home", icon: "home", navigate: "/"}]}
+  current="/"
+  brand={%{name: "Nexus"}}
+  user={%{name: "Alex"}}
+>
+  x
+</.shell>|)
+
+      assert html =~ ~s(data-lu-format="midone")
+      assert html =~ "sidebar-midone-layer"
+      assert html =~ "Nexus"
+    end
+
+    test "menu top: brand, the entries in a row, the tab for the current one, the topbar at the right" do
+      nav = [
+        %{label: "Home", icon: "home", navigate: "/"},
+        %{
+          group: "Sales",
+          icon: "kanban",
+          items: [
+            %{label: "Orders", navigate: "/orders", count: 3},
+            %{label: "Quotes", navigate: "/q"}
+          ]
+        }
+      ]
+
+      assigns = %{nav: nav}
+
+      html =
+        rendered_to_string(
+          ~H|<.shell layout="midone" menu="top" id="t" nav={@nav} current="/orders" brand={%{name: "Nexus"}}>
+  <:topbar>actions</:topbar>
+  page
+</.shell>|
+        )
+
+      assert html =~ ~s(data-menu="top")
+      assert html =~ ~s(data-part="shell-top")
+      assert html =~ "Nexus"
+      assert html =~ ~s(data-part="shell-top-link")
+      assert html =~ ~s(data-part="shell-top-trigger")
+      assert html =~ "Orders"
+      refute html =~ "top-menu"
+      assert html =~ "[--tab-radius:1.25rem]"
+      assert html =~ "before:bg-[radial-gradient(circle_at_0_0"
+      assert html =~ ~s(aria-current="page")
+      assert html =~ "actions"
+      refute html =~ "shell-topbar"
+      refute html =~ "ScrollBar"
+    end
+
+    def t_midone(assigns) do
+      ~H"""
+      <.shell
+        id="m"
+        layout="midone"
+        menu={@menu}
+        full={@full}
+        class={@class}
+        main_class={@main_class}
+        min_height={@min_height}
+        nav={@nav}
+        current={@current}
+      >
+        <:sidebar>side</:sidebar>
+        <:topbar>bar</:topbar>
+        {@body}
+      </.shell>
+      """
+    end
+
+    test "each source patches to the same page as a fresh render" do
+      nav = [%{label: "Home", href: "/"}, %{label: "Orders", href: "/orders"}]
+
+      base = %{
+        menu: "side",
+        full: false,
+        class: nil,
+        main_class: nil,
+        min_height: nil,
+        nav: nil,
+        current: "/",
+        body: "page"
+      }
+
+      each_source(&t_midone/1, base,
+        menu: "top",
+        full: true,
+        class: "z",
+        main_class: "y",
+        min_height: "700px",
+        body: "other"
+      )
+
+      each_source(&t_midone/1, %{base | menu: "top"}, nav: nav)
+      each_source(&t_midone/1, %{base | menu: "top", nav: nav}, current: "/orders")
+    end
+
+    test "the preview is the rail wireframe and the other layouts are unchanged" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.shell variant="preview" layout="midone" />|)
+      assert html =~ "shell-wire-rail"
+
+      plain = rendered_to_string(~H|<.shell nav={[%{label: "Home", href: "/"}]}>x</.shell>|)
+      refute plain =~ "midone"
+      refute plain =~ "ScrollBar"
     end
   end
 end

@@ -438,4 +438,68 @@ defmodule LedgerUI.Components.ButtonTest do
       refute html =~ "font-medium"
     end
   end
+
+  describe "midone skin" do
+    test "solid: relief, press shadow, sheen and the template font" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.button color="primary" size="lg">Ok</.button>|)
+
+      for c <-
+            ~w|midone:shadow-raised midone:active:shadow-pressed midone:before:bg-linear-to-b midone:before:from-white/8
+               midone:dark:before:from-white/12 midone:text-base midone:rounded-md midone:border-0
+               midone:[--c-on:var(--color-accent-foreground)]| do
+        assert html =~ c, "missing #{c}"
+      end
+    end
+
+    test "the colours read the on-* tokens (dark text on full colour in dark)" do
+      for {color, token} <- [
+            {"success", "on-pos"},
+            {"error", "on-neg"},
+            {"warning", "on-warn"},
+            {"warn-2", "on-warn-2"},
+            {"neutral", "on-neutral"}
+          ] do
+        assigns = %{color: color}
+        html = rendered_to_string(~H|<.button color={@color}>x</.button>|)
+        assert html =~ "midone:[--c-on:var(--lu-#{token})]", color
+      end
+    end
+
+    test "outline, soft (flat) and ghost looks" do
+      assigns = %{}
+      outline = rendered_to_string(~H|<.button color="success" variant="outline">x</.button>|)
+      assert outline =~ "midone:bg-panel"
+      assert outline =~ "midone:before:border"
+      assert outline =~ "midone:before:border-[color-mix(in_oklab,var(--c)_30%,transparent)]"
+
+      soft = rendered_to_string(~H|<.button color="error" variant="soft">x</.button>|)
+      assert soft =~ "midone:bg-(--c) midone:text-(--c-on)"
+      assert soft =~ "midone:shadow-none"
+
+      ghost = rendered_to_string(~H|<.button color="primary" variant="ghost">x</.button>|)
+      assert ghost =~ "midone:hover:bg-hover"
+      assert ghost =~ "midone:before:hidden"
+    end
+
+    test "the ghost colour is the template's neutral button" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.button color="ghost">x</.button>|)
+      assert html =~ "midone:bg-panel midone:text-ink"
+      assert html =~ "midone:before:from-transparent"
+    end
+
+    test "pill keeps its radius, other looks and the default HTML stay as they were" do
+      assigns = %{}
+      pill = rendered_to_string(~H|<.button shape="pill">x</.button>|)
+      refute pill =~ "midone:rounded-md"
+
+      glow = rendered_to_string(~H|<.button variant="glow">x</.button>|)
+      refute glow =~ "midone:shadow-raised"
+
+      default = rendered_to_string(~H|<.button>Save</.button>|)
+      assert default =~ "bg-inverse text-on-inverse"
+      assert default =~ "h-9 text-sm gap-2 px-3.5 rounded-md"
+    end
+  end
 end

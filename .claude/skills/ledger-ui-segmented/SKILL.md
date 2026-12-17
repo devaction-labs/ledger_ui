@@ -40,6 +40,9 @@ an empty `label` with an `icon` does the same). It is a `role="group"` (see `rol
 with `aria-pressed`, which is what the chosen look reads; with `role="tablist"` the buttons are
 `role="tab"` and carry `aria-selected` instead.
 
+Under the Midone palette (`data-palette="midone"`) the track is a bordered line with `p-[3px]` (no
+fill) and the chosen segment is the white panel with the item radius (`rounded-sm`, 7px).
+
 `icons` is the icons-only control (the chart type of a report): square buttons (as tall as the
 `size`), a centred icon and no text; give each option an `icon` and a `title`:
 
@@ -98,6 +101,7 @@ Slots:
 - Tests:
   - `test/ledger_ui/components/board_gaps_test.exs`
   - `test/ledger_ui/components/canvas_gaps_test.exs`
+  - `test/ledger_ui/components/midone_skin_test.exs`
   - `test/ledger_ui/components/segmented_test.exs`
 - Hook files:
   - `priv/static/ledger_ui/hooks/segmented.js`

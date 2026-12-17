@@ -118,4 +118,23 @@ defmodule LedgerUI.Components.CarouselTest do
     assert html =~ "mo-cdot_9s"
     refute html =~ "phx-hook"
   end
+
+  describe "midone skin" do
+    test "round arrows, box-radius slides and stretching indicators" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.carousel id="m" navigation pagination="bullets" slides={2}>
+          <.carousel_slide>a</.carousel_slide>
+          <.carousel_slide>b</.carousel_slide>
+        </.carousel>
+        """)
+
+      for c <-
+            ~w|midone:size-9 midone:rounded-full midone:bg-panel midone:shadow-xs midone:rounded-lg midone:w-4 midone:aria-[current=true]:w-8 midone:aria-[current=true]:bg-accent| do
+        assert html =~ c, c
+      end
+    end
+  end
 end

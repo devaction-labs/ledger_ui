@@ -70,7 +70,7 @@ defmodule LedgerUI.Components.Pagination do
   }
 
   # classic bar: the button of a page, and the ghost icon button of the arrows
-  @classic_base "inline-grid h-8 min-w-8 cursor-pointer place-items-center rounded-md border-0 bg-transparent px-2 text-[13.5px] text-ink-2 tabular-nums no-underline hover:bg-hover"
+  @classic_base "inline-grid h-8 min-w-8 cursor-pointer place-items-center rounded-md midone:rounded-sm border-0 bg-transparent px-2 text-[13.5px] text-ink-2 tabular-nums no-underline hover:bg-hover"
   # the current page is the one with `aria-current="page"` (links and buttons)
   @classic_on "aria-[current=page]:bg-panel aria-[current=page]:font-semibold aria-[current=page]:text-ink aria-[current=page]:shadow-[0_0_0_1px_var(--lu-line-strong),var(--lu-shadow-xs)]"
   @classic_page @classic_base <> " " <> @classic_on
@@ -564,8 +564,8 @@ defmodule LedgerUI.Components.Pagination do
 
   # the canvas `rounded` pager has 8px corners (`.lu-pg2 > span`); the others keep the kit radius
   defp radius("pill"), do: "rounded-full"
-  defp radius("rounded"), do: "rounded-[8px]"
-  defp radius(_), do: "rounded-md"
+  defp radius("rounded"), do: "rounded-[8px] midone:rounded-sm"
+  defp radius(_), do: "rounded-md midone:rounded-sm"
 
   # -- data -------------------------------------------------------------------------------
 

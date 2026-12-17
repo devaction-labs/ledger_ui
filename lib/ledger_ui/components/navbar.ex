@@ -32,6 +32,7 @@ defmodule LedgerUI.Components.Navbar do
   use LedgerUI.Component
 
   alias LedgerUI.Components.Dropdown
+  import LedgerUI.Components.Dropdown, only: [dropdown: 1, dropdown_item: 1]
   import LedgerUI.Components.Avatar, only: [avatar: 1, avatar_group: 1]
   import LedgerUI.Components.Badge, only: [badge: 1]
   import LedgerUI.Components.Typography, only: [kbd: 1]
@@ -184,7 +185,8 @@ defmodule LedgerUI.Components.Navbar do
   attr :variant, :string,
     default: "canvas",
     values: ~w(canvas plain),
-    doc: "`plain` is the bare trail of the app top bar (larger text, no chips)."
+    doc:
+      "`plain` is the bare trail of the app top bar (larger text, no chips). Under `data-palette=\"midone\"` a chevron separates the items in both variants."
 
   attr :icon, :string, default: nil, doc: "An icon before the trail (`grid`)."
 
@@ -199,6 +201,14 @@ defmodule LedgerUI.Components.Navbar do
     values: ~w(md compact),
     doc: "The corners of the crumb pills of the `canvas` variant: `md` or `compact` (7px)."
 
+  attr :max, :integer,
+    default: nil,
+    doc:
+      "A long path folds: it keeps the first crumb and the last `max - 2` (at least 3 in all), and the " <>
+        "ones between become a \"…\" that opens a `dropdown/1` (id `\"\#{id}-more\"`). `nil` shows them all."
+
+  attr :id, :string, default: nil, doc: "Prefix of the id of the \"…\" menu (`max`)."
+  attr :more_label, :string, default: nil, doc: "The `aria-label` of the \"…\" button (`max`)."
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -213,12 +223,14 @@ defmodule LedgerUI.Components.Navbar do
 
   def navbar_crumbs(assigns) do
     changed0 = assigns.__changed__
-    assigns = I18n.texts(assigns, label: "navbar.breadcrumb")
+    assigns = I18n.texts(assigns, label: "navbar.breadcrumb", more_label: "breadcrumb.more")
 
-    last = length(assigns.items) - 1
-    assigns = assign(assigns, :rows, Enum.with_index(assigns.items))
-    assigns = assign(assigns, :last, last)
+    rows = fold_crumbs(assigns.items, assigns.max)
+    assigns = assign(assigns, :rows, Enum.with_index(rows))
+    assigns = assign(assigns, :last, length(rows) - 1)
+    assigns = assign(assigns, :more_id, (assigns.id || "navbar-crumbs") <> "-more")
     canvas? = assigns.variant == "canvas"
+    assigns = assign(assigns, :canvas?, canvas?)
 
     assigns =
       assign(assigns,
@@ -243,8 +255,9 @@ defmodule LedgerUI.Components.Navbar do
 
     assigns =
       settle(assigns, changed0,
-        rows: [:items],
-        last: [:items],
+        rows: [:items, :max],
+        last: [:items, :max],
+        more_id: [:id],
         link_cls: [:variant, :radius, :link_padding],
         cur_cls: [:variant, :radius],
         root_cls: [:variant]
@@ -259,23 +272,68 @@ defmodule LedgerUI.Components.Navbar do
     >
       <.icon :if={@icon} name={@icon} size="md" />
       <%= for {item, i} <- @rows do %>
-        <span :if={i > 0} data-part="navbar-crumbs-separator" class="text-line-strong">/</span>
         <span
-          :if={i == @last}
+          :if={i > 0}
+          data-part="navbar-crumbs-separator"
+          class="text-line-strong midone:hidden"
+        >/</span>
+        <.icon
+          :if={i > 0}
+          name="chevron-right"
+          size="sm"
+          data-part="navbar-crumbs-chevron"
+          class="hidden text-muted midone:block"
+        />
+        <.dropdown :if={more?(item)} id={@more_id} placement="bottom-start">
+          <:toggle :let={t}>
+            <a
+              data-part="navbar-crumbs-more"
+              role="button"
+              tabindex="0"
+              class={[@link_cls, "cursor-pointer"]}
+              aria-label={@more_label}
+              {t}
+            >
+              …
+            </a>
+          </:toggle>
+          <.dropdown_item :for={h <- elem(item, 1)} {Map.new(target(h) || [])}>
+            {h.label}
+          </.dropdown_item>
+        </.dropdown>
+        <span
+          :if={i == @last and !more?(item)}
           data-part="navbar-crumbs-current"
           class={@cur_cls}
           aria-current={@label && "page"}
         >{item.label}</span>
         <a
-          :if={i != @last && target(item)}
+          :if={i != @last && !more?(item) && target(item)}
           data-part="navbar-crumbs-link"
           {LedgerUI.LinkAttrs.resolve(target(item))}
           class={@link_cls}
         >{item.label}</a>
-        <span :if={i != @last && !target(item)}>{item.label}</span>
+        <span :if={i != @last && !more?(item) && !target(item)}>{item.label}</span>
       <% end %>
     </nav>
     """
+  end
+
+  defp more?(item), do: is_tuple(item)
+
+  defp fold_crumbs(items, nil), do: items
+
+  defp fold_crumbs(items, max) do
+    max = max(max, 3)
+    count = length(items)
+
+    if count > max do
+      [first | rest] = items
+      {hidden, shown} = Enum.split(rest, count - 1 - (max - 2))
+      [first, {:more, hidden}] ++ shown
+    else
+      items
+    end
   end
 
   defp crumb_radius("compact"), do: "rounded-[7px]"

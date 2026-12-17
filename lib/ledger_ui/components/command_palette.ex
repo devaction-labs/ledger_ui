@@ -59,22 +59,27 @@ defmodule LedgerUI.Components.CommandPalette do
   # the backdrop: closed = `hidden`; open (the `open` class LedgerUI.open sets, or data-state="open") and
   # closing (the hook plays the leave animation while it is `closing`) are `flex`
   @scrim_hooked "fixed inset-0 z-[var(--ledger-z-modal,60)] hidden items-start justify-center overflow-hidden rounded-none bg-overlay px-7 pt-[12vh] pb-7 " <>
-                  "data-[state=open]:flex data-[state=closing]:pointer-events-none data-[state=closing]:flex [&.open]:flex"
+                  "data-[state=open]:flex data-[state=closing]:pointer-events-none data-[state=closing]:flex [&.open]:flex midone:backdrop-blur-xs"
   @scrim_inline "relative flex items-center justify-center overflow-hidden rounded-lg bg-overlay p-7"
-  @card "w-[560px] max-w-full overflow-hidden border border-line bg-panel shadow-lg"
-  @input_row "flex h-[52px] items-center gap-2.5 border-b border-line px-4"
-  @input "min-w-0 flex-1 border-0 bg-transparent px-0.5 py-px text-base outline-0"
-  @kbd "inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-sm border border-line-strong bg-panel px-1.5 font-mono text-[11.5px] leading-none text-ink-2 shadow-[inset_0_-1px_0_var(--lu-line)]"
+  @card "w-[560px] max-w-full overflow-hidden border border-line bg-panel shadow-lg midone:bg-popover midone:w-2xl"
+  @input_row "flex h-[52px] items-center gap-2.5 border-b border-line px-4 midone:h-14 midone:gap-3 midone:border-b-0 midone:px-5 midone:text-muted"
+  @input "min-w-0 flex-1 border-0 bg-transparent px-0.5 py-px text-base outline-0 midone:h-full midone:text-sm midone:text-ink"
+  @kbd "inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-sm border border-line-strong bg-panel px-1.5 font-mono text-[11.5px] leading-none text-ink-2 shadow-[inset_0_-1px_0_var(--lu-line)] " <>
+         "midone:h-6 midone:min-w-0 midone:rounded-md midone:border-line midone:font-sans midone:text-xs midone:text-muted midone:shadow-sm"
   @chip "inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-md border border-line-strong bg-panel px-[11px] text-[13px] font-medium text-ink-2 " <>
-          "aria-[pressed=false]:hover:bg-hover aria-pressed:border-inverse aria-pressed:bg-inverse aria-pressed:text-on-inverse"
-  @label "px-2.5 pt-2 pb-1 text-[11.5px] font-medium tracking-[.06em] text-muted uppercase"
+          "aria-[pressed=false]:hover:bg-hover aria-pressed:border-inverse aria-pressed:bg-inverse aria-pressed:text-on-inverse " <>
+          "midone:h-8 midone:gap-2 midone:rounded-full midone:border-line midone:px-3.5 midone:text-sm midone:font-normal midone:text-muted midone:shadow-sm midone:hover:text-ink " <>
+          "midone:aria-pressed:border-accent/30 midone:aria-pressed:bg-accent/8 midone:aria-pressed:text-accent"
+  @label "px-2.5 pt-2 pb-1 text-[11.5px] font-medium tracking-[.06em] text-muted uppercase " <>
+           "midone:mt-2 midone:border-t midone:border-dashed midone:border-line midone:pt-3 midone:pb-2 midone:text-xs midone:font-normal midone:tracking-wider midone:first:mt-0 midone:first:border-t-0 midone:first:pt-2"
   @item "flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2.5 text-left text-sm text-ink-2 [&_svg]:size-4 [&_svg]:text-ink " <>
-          "hover:bg-hover hover:text-ink data-[lu-hl]:bg-hover data-[lu-hl]:text-ink focus-visible:shadow-focus-control focus-visible:outline-none"
-  @keys "ml-auto flex items-center gap-1 text-[12px] text-muted"
+          "hover:bg-hover hover:text-ink data-[lu-hl]:bg-hover data-[lu-hl]:text-ink focus-visible:shadow-focus-control focus-visible:outline-none " <>
+          "midone:h-auto midone:gap-3 midone:rounded-sm midone:py-2 midone:text-ink midone:[&_svg]:text-muted"
+  @keys "ml-auto flex items-center gap-1 text-[12px] text-muted midone:ps-4 midone:text-xs"
   @count "inline-grid h-4 min-w-[18px] place-items-center rounded-[5px] bg-neg-count px-[5px] text-[11px] font-semibold text-on-neg-count tabular-nums"
   @avatar "relative inline-grid size-6 flex-none place-items-center rounded-[30%] text-[calc(24px*.36)] font-semibold tracking-[-.01em] text-ink-2"
   @sub "ml-2 text-xs/4 text-muted"
-  @footer "flex gap-3.5 border-t border-line bg-tray px-3.5 py-[9px] text-[12px] text-muted"
+  @footer "flex gap-3.5 border-t border-line bg-tray px-3.5 py-[9px] text-[12px] text-muted midone:border-dashed midone:bg-transparent midone:px-5"
 
   @spotlight %{
     scrim: String.replace(@scrim_hooked, "pt-[12vh]", "pt-[110px]"),
@@ -447,7 +452,11 @@ defmodule LedgerUI.Components.CommandPalette do
       )
       |> assign(
         :list_class,
-        cx(["max-h-[300px] overflow-auto", list_padding(assigns.variant)])
+        cx([
+          "max-h-[300px] overflow-auto",
+          list_padding(assigns.variant),
+          "midone:max-h-[min(60vh,34rem)] midone:border-t midone:border-dashed midone:border-line"
+        ])
       )
       |> assign(
         :list_attrs,
@@ -552,7 +561,7 @@ defmodule LedgerUI.Components.CommandPalette do
       <div
         :if={@scope_list != []}
         data-part="palette-scopes"
-        class="flex flex-wrap items-center gap-1.5 px-3 pt-2"
+        class="flex flex-wrap items-center gap-1.5 px-3 pt-2 midone:gap-2 midone:border-t midone:border-dashed midone:border-line midone:px-5 midone:py-3.5"
         role="group"
         aria-label={@scopes_label}
       >
@@ -900,7 +909,7 @@ defmodule LedgerUI.Components.CommandPalette do
   defp card_radius("spotlight"), do: "rounded-[20px]"
   defp card_radius(_variant), do: "rounded-2xl"
 
-  defp list_padding("canvas"), do: "p-1"
+  defp list_padding("canvas"), do: "p-1 midone:px-3 midone:py-3"
   defp list_padding("spotlight"), do: @spotlight.list
   defp list_padding(_variant), do: "p-1.5"
 
@@ -1016,4 +1025,48 @@ defmodule LedgerUI.Components.CommandPalette do
 
   @doc "Same as `command_palette/1` (same attributes and slots), under the name the design vitrine uses."
   def command_palette_dialog(assigns), do: command_palette(assigns)
+
+  attr :for, :string, required: true, doc: "The `id` of the `command_palette/1` it opens."
+  attr :hint, :string, default: "⌘K", doc: "The keys shown next to the icon; `nil` hides them."
+
+  attr :label, :string,
+    default: nil,
+    doc: "The accessible name (default: \"Search\", from `LedgerUI.I18n`)."
+
+  attr :locale, :string,
+    default: nil,
+    doc:
+      "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
+
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  @doc """
+  The search pill that opens a `command_palette/1` (the trigger of the Midone template): a round
+  button with the search icon and the shortcut. It works under any palette.
+
+      <.command_pill for="palette" />
+      <.command_palette id="palette" items={@pages} />
+  """
+  def command_pill(assigns) do
+    assigns = I18n.texts(assigns, label: "cmd.search")
+
+    ~H"""
+    <button
+      type="button"
+      data-part="palette-pill"
+      aria-label={@label}
+      aria-haspopup="dialog"
+      phx-click={LedgerUI.open(@for)}
+      class={[
+        "inline-flex h-9 cursor-pointer items-center gap-2.5 rounded-full border border-line bg-panel px-3.5 text-sm text-muted shadow-sm transition-colors outline-none [&_svg]:size-4",
+        "hover:text-ink focus-visible:shadow-focus-control",
+        @class
+      ]}
+      {@rest}
+    >
+      <.icon name="search" /><span :if={@hint}>{@hint}</span>
+    </button>
+    """
+  end
 end

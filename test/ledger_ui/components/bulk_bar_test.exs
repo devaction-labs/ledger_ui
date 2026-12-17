@@ -178,7 +178,9 @@ defmodule LedgerUI.Components.BulkBarTest do
 
       refute plain =~ "bg-neg-soft"
       refute plain =~ "bg-inverse"
-      refute plain =~ "shadow-xs"
+
+      # the select-all checkbox (a label) carries the midone `shadow-xs`; the actions are the buttons
+      refute Regex.replace(~r/<label.*?<\/label>/s, plain, "") =~ "shadow-xs"
       assert length(String.split(html, "text-ink-2 hover:bg-hover")) - 1 == 3
       assert html =~ "text-neg hover:bg-hover"
       assert length(String.split(html, "data-neg")) == 2

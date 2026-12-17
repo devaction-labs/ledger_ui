@@ -103,12 +103,13 @@ defmodule LedgerUI.Perf.ContentW1Test do
       )
     end
 
-    test "o corpo e o texto do gatilho mudam: ate 500 B" do
-      assert byte_size(check(&t_tip/1, tip_base(), body: "BBB")) <= 500
+    # 500 -> 560 B (528 and 547 measured): the class of the tip, sent again with the body, carries the `midone:` skin
+    test "o corpo e o texto do gatilho mudam: ate 560 B" do
+      assert byte_size(check(&t_tip/1, tip_base(), body: "BBB")) <= 560
 
       assert byte_size(
                check(&t_tip_slot/1, %{id: "ts", text: "x", slot?: true, body: "A"}, body: "B")
-             ) <= 500
+             ) <= 560
     end
   end
 

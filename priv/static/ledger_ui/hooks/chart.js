@@ -10,6 +10,11 @@
 // and carry a `data-part`; the hook never depends on a style class.
 const LEGEND_H = 12 // px the legend takes at the top of the SVG
 const NS = "http://www.w3.org/2000/svg"
+// Optional Chart.js engine (`data-engine="chartjs"`, see `chart/1`): used only when the app provides `window.Chart`
+// (the package does not bundle it); otherwise the SVG above is drawn. Series colours come from the kit tokens.
+const SERIES = ["var(--lu-series-1)", "var(--lu-series-2)", "var(--lu-series-3)", "var(--lu-series-4)", "var(--lu-series-5)"]
+const TONES = {primary: "var(--lu-accent)", secondary: "var(--lu-neutral)", success: "var(--lu-pos)", pending: "var(--lu-warn)", warning: "var(--lu-warn-2)", danger: "var(--lu-neg)"}
+const JS_TYPES = {line: "line", area: "line", bar: "bar", donut: "doughnut", pie: "pie"}
 const PALETTE = ["var(--lu-chart-1)", "var(--lu-chart-2)", "var(--lu-chart-3)", "var(--lu-chart-4)", "var(--lu-chart-5)"]
 
 const group = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".")
@@ -93,6 +98,7 @@ export default {
   },
   updated() { this.extra = {}; this.load() },
   destroyed() {
+    this.dropJs()
     cancelAnimationFrame(this.raf)
     this.ro && this.ro.disconnect()
   },
@@ -123,6 +129,7 @@ export default {
   draw() {
     const o = this.config()
     const type = o.chart?.type || "line"
+    if (this.chartjs(o, type)) return
     const W = Math.max(this.el.clientWidth || 600, 120)
     const H = typeof o.chart?.height === "number" ? o.chart.height : parseInt(o.chart?.height) || 300
     const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, class: this.cls.svg, "data-part": "chart-svg", role: "img", "aria-label": o.title?.text || this.el.dataset.luChartLabel || "Chart"})
@@ -133,7 +140,80 @@ export default {
     this.canvas.replaceChildren(...[svg, this.tip].filter(Boolean))
   },
 
-  colors(o, n) { return Array.from({length: n}, (_, i) => o.colors?.[i] || PALETTE[i % PALETTE.length]) },
+  // The Chart.js engine. Returns false (and the SVG is drawn) when it was not asked for, `window.Chart`
+  // is missing or the type is not one of line, area, bar, donut, pie.
+  chartjs(o, type) {
+    const Chart = typeof window !== "undefined" ? window.Chart : undefined
+    if (this.el.dataset.engine !== "chartjs" || typeof Chart !== "function" || !JS_TYPES[type]) { this.dropJs(); return false }
+    const kind = JS_TYPES[type], circular = kind !== "line" && kind !== "bar"
+    const cfg = this.jsConfig(o, type, kind, circular)
+    if (this._cjs && this._cjs.config.type === kind) {
+      this._cjs.data = cfg.data; this._cjs.options = cfg.options; this._cjs.update()
+      return true
+    }
+    this.dropJs()
+    const H = typeof o.chart?.height === "number" ? o.chart.height : parseInt(o.chart?.height) || 300
+    const box = document.createElement("div")
+    box.setAttribute("data-part", "chart-js"); box.style.cssText = `position:relative;width:100%;height:${H}px`
+    const cv = document.createElement("canvas")
+    cv.setAttribute("role", "img"); cv.setAttribute("aria-label", o.title?.text || this.el.dataset.luChartLabel || "Chart")
+    box.appendChild(cv)
+    this.canvas.replaceChildren(box)
+    this._cjs = new Chart(cv, cfg)
+    return true
+  },
+
+  dropJs() { if (this._cjs) { this._cjs.destroy(); this._cjs = null } },
+
+  // a CSS colour (a `var(--lu-..)`, a tone name) as the colour the browser computes, so the canvas can paint it
+  paint(c) {
+    const v = TONES[c] || c
+    if (!/^var\(/.test(v)) return v
+    const probe = document.createElement("span")
+    probe.style.color = v; probe.style.display = "none"
+    this.el.appendChild(probe)
+    const out = window.getComputedStyle(probe).color
+    probe.remove()
+    return out || v
+  },
+
+  jsConfig(o, type, kind, circular) {
+    const ink = this.paint("var(--lu-muted)"), grid = this.paint("var(--lu-chart-grid)")
+    const mix = (c, pct) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
+    const fmtY = this.fmt(o, "yaxis.labels.formatter"), fmtTip = o.tooltip?.y?.formatter ? this.fmt(o, "tooltip.y.formatter") : fmtY
+    const base = {responsive: true, maintainAspectRatio: false, ...(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? {animation: false} : {}),
+      plugins: {legend: {display: false}, tooltip: {callbacks: {label: (c) => `${c.dataset.label ? c.dataset.label + ": " : (c.label ? c.label + ": " : "")}${fmtTip(c.parsed?.y ?? c.parsed)}`}}}}
+    if (circular) {
+      const vals = (o.series || []).map(Number)
+      const cols = Array.from({length: vals.length}, (_, i) => this.paint(o.colors?.[i] || SERIES[i % SERIES.length]))
+      return {type: kind, data: {labels: o.labels || [], datasets: [{data: vals, backgroundColor: cols.map((c) => mix(c, 40)), borderColor: cols, borderWidth: 1}]},
+        options: {...base, cutout: kind === "doughnut" ? "70%" : 0}}
+    }
+    const horizontal = !!o.plotOptions?.bar?.horizontal, stacked = !!o.chart?.stacked
+    const datasets = (o.series || []).map((s, i) => {
+      const col = this.paint(s.color || o.colors?.[i] || SERIES[i % SERIES.length])
+      const dash = pick(o.stroke?.dashArray, i), w = pick(o.stroke?.width, i)
+      const area = type === "area" || s.area === true || s.type === "area"
+      const d = {label: s.name ?? `Series ${i + 1}`, data: s.data, borderColor: col, backgroundColor: kind === "bar" ? mix(col, 40) : mix(col, 15)}
+      if (kind === "bar") { d.borderWidth = 1; d.borderRadius = 4 } else {
+        d.fill = area; d.borderWidth = w || 2; d.tension = (pick(o.stroke?.curve, i) || "smooth") === "smooth" ? 0.35 : 0
+        d.pointRadius = Number(pick(o.markers?.size, i)) || 0
+        if (dash && dash !== "0") d.borderDash = String(dash).split(/[ ,]+/).map(Number)
+      }
+      return d
+    })
+    const axis = (extra) => ({grid: {color: grid}, border: {display: false}, ticks: {color: ink}, ...extra})
+    const cat = axis({grid: {display: false}, stacked}), val = axis({stacked, min: o.yaxis?.min, max: o.yaxis?.max, ticks: {color: ink, callback: (v) => fmtY(v)}})
+    return {type: kind, data: {labels: o.xaxis?.categories || [], datasets},
+      options: {...base, indexAxis: horizontal ? "y" : "x", interaction: {mode: "index", intersect: false}, scales: horizontal ? {y: cat, x: val} : {x: cat, y: val}}}
+  },
+
+  // a series colour: a tone name (primary, success, ...) or any CSS colour; `series[i].color` wins over `colors[i]`
+  colors(o, n, series) { return Array.from({length: n}, (_, i) => { const c = series?.[i]?.color || o.colors?.[i] || PALETTE[i % PALETTE.length]; return TONES[c] || c }) },
+
+  // under data-palette="midone" bars and slices are the colour at 40% with a 1px edge (as the template's Chart.js)
+  midone() { return !!this.el.closest('[data-palette="midone"]') },
+  soft(col) { return this.midone() ? {fill: `color-mix(in srgb, ${col} 40%, transparent)`, stroke: col, "stroke-width": 1} : {fill: col} },
 
   circular(svg, o, W, H, donut) {
     const vals = (o.series || []).map(Number), total = vals.reduce((a, b) => a + b, 0) || 1
@@ -142,10 +222,10 @@ export default {
     vals.forEach((v, i) => {
       const a1 = a0 + v / total * Math.PI * 2 - 1e-4, large = a1 - a0 > Math.PI ? 1 : 0
       const p = (a, rad) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)]
-      const [x0, y0] = p(a0, r), [x1, y1] = p(a1, r), ri = donut ? r * 0.62 : 0
+      const [x0, y0] = p(a0, r), [x1, y1] = p(a1, r), ri = donut ? r * (this.midone() ? 0.7 : 0.62) : 0
       const [x2, y2] = p(a1, ri), [x3, y3] = p(a0, ri)
       const d = `M${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1} ` + (donut ? `L${x2} ${y2} A${ri} ${ri} 0 ${large} 0 ${x3} ${y3}Z` : `L${cx} ${cy}Z`)
-      const path = el("path", {d, fill: cols[i], class: this.cls.seg, "data-part": "chart-segment"})
+      const path = el("path", {d, ...this.soft(cols[i]), "stroke-linejoin": "round", class: this.cls.seg, "data-part": "chart-segment"})
       path.appendChild(el("title", {}, `${o.labels?.[i] ?? ""} ${v}`.trim()))
       svg.appendChild(path); a0 += v / total * Math.PI * 2
     })
@@ -205,7 +285,7 @@ export default {
     const series = (o.series || []).map((s) => (typeof s === "object" && !Array.isArray(s) ? s : {data: s}))
     const horizontal = type === "bar" && o.plotOptions?.bar?.horizontal
     const cats = o.xaxis?.categories || (series[0]?.data || []).map((_, i) => i + 1)
-    const n = cats.length, cols = this.colors(o, series.length)
+    const n = cats.length, cols = this.colors(o, series.length, series)
     const stacked = type === "bar" && !!o.chart?.stacked
     const yOf = (d) => (typeof d === "object" && d !== null ? d.y : d)
     let all = series.flatMap((s) => s.data.map(yOf)).filter((v) => v != null)
@@ -290,7 +370,7 @@ export default {
             ? {x: Math.min(a, b), y: C(i) - bw / 2, width: Math.abs(b - a), height: bw}
             : {x: C(i) - bw / 2, y: Math.min(a, b), width: bw, height: Math.abs(a - b)}
           const last = !series.slice(si + 1).some((t) => { const w = yOf(t.data[i]); return w != null && w !== 0 && (w > 0) === (v > 0) })
-          const r = el("rect", {...attrs, rx: last ? radius : 0, fill: cols[si], ...(proj(i) ? projAttrs(cols[si]) : {}), "data-part": "chart-stack-segment", "data-series": si, "data-index": i})
+          const r = el("rect", {...attrs, rx: last ? radius : 0, ...this.soft(cols[si]), ...(proj(i) ? projAttrs(cols[si]) : {}), "data-part": "chart-stack-segment", "data-series": si, "data-index": i})
           r.appendChild(el("title", {}, `${s.name ?? ""} ${v}`.trim()))
           svg.appendChild(r)
         })
@@ -304,7 +384,7 @@ export default {
           const attrs = horizontal
             ? {x: Math.min(base, tip), y: C(i) + off - bw / 2, width: Math.abs(tip - base), height: bw}
             : {x: C(i) + off - bw / 2, y: Math.min(base, tip), width: bw, height: Math.abs(base - tip)}
-          const r = el("rect", {...attrs, rx: o.plotOptions?.bar?.borderRadius ?? 4, fill: cols[si], ...(proj(i) ? projAttrs(cols[si]) : {})})
+          const r = el("rect", {...attrs, rx: o.plotOptions?.bar?.borderRadius ?? 4, ...this.soft(cols[si]), ...(proj(i) ? projAttrs(cols[si]) : {})})
           r.appendChild(el("title", {}, `${s.name ?? ""} ${v}`.trim()))
           svg.appendChild(r)
           // whisker of the interval: a stem and two 6px caps, only on the projected bars (all of them without `projectedFrom`)

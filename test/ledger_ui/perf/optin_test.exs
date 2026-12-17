@@ -68,13 +68,15 @@ defmodule LedgerUI.Perf.OptinTest do
       refute a =~ "phx-update"
     end
 
-    test "40 items, closed: the payload is under 10 KB (54 KB to 116 KB by default)" do
+    test "40 items, closed: the payload is under 12 KB (54 KB to 116 KB by default)" do
       plain = %{items: plain_items(40), scopes: ["All", "pages"]}
       normal = palette(plain)
       deferred = palette(Map.put(plain, :extra, %{defer_items: true}))
 
       assert byte_size(normal) > 50_000
-      assert byte_size(deferred) < 10_000
+
+      # 10 KB -> 12 KB (11 366 B measured): the dialog, the input and the scopes carry the `midone:` utilities
+      assert byte_size(deferred) < 12_000
 
       # rich items (sub, keys, keywords, 10 icons): the JSON grows, the rows stay out
       rich = palette(%{extra: %{defer_items: true}})

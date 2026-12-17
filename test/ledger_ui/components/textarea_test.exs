@@ -49,7 +49,9 @@ defmodule LedgerUI.Components.TextareaTest do
       <.textarea name="obs" label="Observações" label_hint="opcional" help="Ate 6 linhas" />
       """)
 
-    assert html =~ ~s(<div class="flex min-w-0 flex-col gap-1.5" data-part="field")
+    assert html =~
+             ~s(<div class="flex min-w-0 flex-col gap-1.5 midone:gap-2 midone:has-[[data-part=error]]:[&amp;_[data-part=label]]:text-neg" data-part="field")
+
     assert html =~ "Observações"
     assert html =~ "opcional"
     assert html =~ "Ate 6 linhas"

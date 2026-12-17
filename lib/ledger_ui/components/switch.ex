@@ -35,6 +35,13 @@ defmodule LedgerUI.Components.Switch do
     "slim" => "[--tw:36px] [--th:20px] text-sm",
     "lg" => "[--tw:46px] [--th:28px] text-[15px]"
   }
+  # the template's two sizes (40x20 and 48x24) under `data-palette="midone"`; the thumb is inset 2px and the track is round
+  @midone_sizes %{
+    "sm" => "midone:[--tw:36px] midone:[--th:18px]",
+    "md" => "midone:[--tw:40px] midone:[--th:20px]",
+    "slim" => "midone:[--tw:40px] midone:[--th:20px]",
+    "lg" => "midone:[--tw:48px] midone:[--th:24px]"
+  }
   @radius %{
     "sm" => "[--r:6px]",
     "md" => "[--r:7px]",
@@ -78,6 +85,20 @@ defmodule LedgerUI.Components.Switch do
   defp solid(_name, "panel"), do: @solid_peer_panel
   defp solid(_name, _), do: @solid_peer
 
+  # Midone look of the solid track: `tray` (ink 8%) with a 1px `line-strong` ring when off, the colour when on, a `panel`
+  # thumb with `shadow-xs` (the on-accent colour when on) and the 3px focus ring.
+  defp midone_track(%{variant: "outline"}), do: nil
+
+  defp midone_track(%{name: name}) do
+    case name != nil do
+      true ->
+        "midone:[--r:999px] midone:[--in:2px] midone:not-peer-checked:bg-tray midone:not-peer-checked:shadow-[inset_0_0_0_1px_var(--lu-line-strong)] midone:peer-checked:shadow-[inset_0_0_0_1px_var(--c)] midone:after:bg-panel midone:after:shadow-xs midone:peer-checked:after:bg-accent-foreground midone:dark:not-peer-checked:after:bg-ink midone:[input:focus-visible+&]:outline-3 midone:[input:focus-visible+&]:outline-offset-0"
+
+      false ->
+        "midone:[--r:999px] midone:[--in:2px] midone:not-group-aria-checked:bg-tray midone:not-group-aria-checked:shadow-[inset_0_0_0_1px_var(--lu-line-strong)] midone:group-aria-checked:shadow-[inset_0_0_0_1px_var(--c)] midone:after:bg-panel midone:after:shadow-xs midone:group-aria-checked:after:bg-accent-foreground midone:dark:not-group-aria-checked:after:bg-ink midone:group-focus-visible:outline-3 midone:group-focus-visible:outline-offset-0"
+    end
+  end
+
   defp track_class(a) do
     radius = if a.shape == "pill", do: "[--r:999px]", else: @radius[a.size]
 
@@ -93,6 +114,7 @@ defmodule LedgerUI.Components.Switch do
       ),
       radius,
       @inset[a.thumb_inset || if(a.size == "slim", do: 2, else: 3)],
+      midone_track(a),
       a.loop && if(a.variant == "outline", do: @loop_outline, else: @loop)
     ]
   end
@@ -153,6 +175,7 @@ defmodule LedgerUI.Components.Switch do
         if(assigns.name, do: @label_peer, else: @label),
         Color.vars(assigns.color),
         @sizes[assigns.size],
+        @midone_sizes[assigns.size],
         assigns.label_position == "left" && "flex-row-reverse",
         assigns.disabled && "cursor-not-allowed opacity-45",
         !assigns.disabled && "cursor-pointer",

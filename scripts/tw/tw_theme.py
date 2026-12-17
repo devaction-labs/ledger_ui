@@ -15,7 +15,7 @@ T = render.T
 # componente (--c, --th, --tw, --t1, --n, --to, --o1…) ficam como no bundle, e o que já nasce --lu-* não é prefixado de novo.
 # ANIMATED: variáveis animadas que os componentes definem com o prefixo (`--lu-sp`, `--lu-stp`).
 _T = json.load(open(ref.TOKENS))
-TOKEN_NAMES = ({t["name"] for k in ("color", "shadow", "radius", "spacing") for t in _T[k]["tokens"]} | {"font-sans", "font-mono", "font-display"}
+TOKEN_NAMES = ({t["name"] for k in ("color", "shadow", "radius", "spacing") for t in _T[k]["tokens"]} | {"font-sans", "font-mono", "font-display", "font-system"}
                | {k for p in _T["color"].get("palettes", []) for k in (p.get("overrides") or {})})
 ANIMATED = {"stp", "sp"}
 def _pref(m):
@@ -133,8 +133,10 @@ FOCUS_SHADOWS = {"focus-control": "0 0 0 2px var(--lu-bg-panel), 0 0 0 4px var(-
                  "focus-field": "0 0 0 1px var(--lu-focus-ring), 0 0 0 5px var(--lu-focus)",
                  "focus-inset": "inset 0 0 0 2px var(--lu-focus-ring)"}
 theme += [f"  --shadow-{n}: {v};" for n, v in FOCUS_SHADOWS.items()]
-theme += ["  --radius-*: initial;"] + [f"  --{n}: {v};" for n, v in radius.items()]
-theme += ["  --font-sans: var(--lu-font-sans);", "  --font-mono: var(--lu-font-mono);", "  --font-display: var(--lu-font-display);", "}"]
+# Raios por variável (var(--lu-radius-*), definidos no :root): a paleta `midone` troca radius-sm/md/lg (7/10/15px) sem tocar nos componentes.
+theme += ["  --radius-*: initial;"] + [f"  --{n}: var(--lu-{n});" for n in radius]
+theme += ["  --font-sans: var(--lu-font-sans);", "  --font-mono: var(--lu-font-mono);", "  --font-display: var(--lu-font-display);",
+          "  --font-system: var(--lu-font-system);", "}"]
 
 def palette_inputs():
     """Paletas prontas (data-palette) também alimentam as entradas do accent."""
@@ -148,6 +150,20 @@ def palette_inputs():
             v = lambda k, d: pref(re.sub(r"\{([^}]+)\}", r"var(--\1)", (o.get(k) or TOK[d])[th]))
             gray = "".join(f"--color-gray-{st}:{x};" for st, x in (p.get("gray") or {}).items())   # escala de cinza própria (classic)
             out.append(f"{sel}{{--color-accent:{v('teal-600','teal-600')};--color-accent-content:{v('accent-ink','accent-ink')};--color-accent-foreground:{v('on-accent','on-accent')};{gray}}}")
+    return "\n".join(out)
+
+def accent_rules():
+    """`data-accent` (midnight, sky, cyan, indigo, graphite) sob `data-palette="midone"`: só troca o accent (primary do Midone) e, no claro, a
+    moldura (bg-shell = accent-600). A escala accent-50..900 da paleta é feita por mistura sobre accent-600 e acompanha. Vem DEPOIS das
+    paletas e com mais especificidade (accent no mesmo elemento que a paleta e o tema)."""
+    out = []
+    for a in T["color"].get("accents", []):
+        q = f'[data-palette="midone"][data-accent="{a["id"]}"]'
+        for th, sel in (("light", q), ("dark", f'[data-theme="dark"]{q}, [data-theme="dark"] {q}, {q} [data-theme="dark"]')):
+            v = a[th]
+            body = f"--color-accent:{v['accent']};--lu-accent-600:var(--color-accent);"
+            if "on-accent" in v: body += f"--color-accent-foreground:{v['on-accent']};--lu-on-accent:{v['on-accent']};"
+            out.append(f"{sel}{{{body}}}")
     return "\n".join(out)
 
 def properties():
@@ -323,6 +339,7 @@ css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py 
 @source "../../lib";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@custom-variant midone (&:where([data-palette=midone], [data-palette=midone] *));
 
 {chr(10).join(inputs)}
 
@@ -345,6 +362,9 @@ css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py 
 {pref(chr(10).join(l for l in render.css().splitlines()[3:] if '.lu-' not in l))}
 
 {palette_inputs()}
+
+/* data-accent (paleta midone): a cor da marca; a moldura e a escala accent-50..900 acompanham */
+{accent_rules()}
 
 @layer base {{
   /* tipo, cor e fundo do kit: no body (desligue com <body data-lu-base="off">) e em [data-ui="ledger"]; :where() não sobe a especificidade */

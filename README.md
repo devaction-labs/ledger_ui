@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.33.0"}]
+  [{:ledger_ui, "~> 0.34.0"}]
 end
 ```
 
@@ -430,7 +430,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-code-block` | `code_block` | Code, terminal output, logs and diffs in a dark card (the same dark palette in every theme), styled only with Tailwind utilities: an optional header with a title and a copy button, line numbers, wrapping, added, removed and highlighted lines, and a small size for tool output inside a `LedgerUI.Components.Trace.trace/1`. |
 | `/ledger-ui-collapse` | `collapse`, `collapse_text` | A section that opens and closes under its trigger (`<.collapse>`) and a text clamped to a few lines with a "show more" link (`<.collapse_text>`). |
 | `/ledger-ui-color-picker` | `color_picker` | A color picker that outputs hex text: a saturation/brightness area to drag, a hue slider, an optional opacity slider, a hex field and a row of preset swatches. |
-| `/ledger-ui-command-palette` | `command_palette`, `command_palette_dialog` | A dialog opened with Ctrl K (or `LedgerUI.open/1`) where the person types, narrows the results by scope and jumps to a page or runs an action from the keyboard (`<.command_palette>`). |
+| `/ledger-ui-command-palette` | `command_palette`, `command_palette_dialog`, `command_pill` | A dialog opened with Ctrl K (or `LedgerUI.open/1`) where the person types, narrows the results by scope and jumps to a page or runs an action from the keyboard (`<.command_palette>`). |
 | `/ledger-ui-connection-banner` | `connection_banner` | The notice of a lost connection. |
 | `/ledger-ui-container` | `container_fixed`, `container_fluid`, `container` | Page containers: `container_fixed/1` centers its content up to the `xl` breakpoint (1280px), `container_fluid/1` fills the width. |
 | `/ledger-ui-context-menu` | `context_menu` | A menu that opens under the pointer on a right click. |
@@ -442,6 +442,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-datetime-picker` | `datetime_picker_panel`, `datetime_picker`, `date_time_picker` | A date and a time chosen in one panel: a calendar with a list of times beside it or, for a range, two months side by side with a start and an end time. |
 | `/ledger-ui-description-list` | `description_list` | Label and value pairs in a grid, as the canvas description list: the label small and faint, the value in the ink colour. |
 | `/ledger-ui-divider` | `divider` | A 1px separator in the `line` colour, horizontal or vertical, with optional centred or left-aligned text. |
+| `/ledger-ui-donut-list` | `donut_list`, `donut_alert` | A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot, the label, the amount and the percentage (the "orders by status" block of a dashboard). |
 | `/ledger-ui-drawer` | `drawer`, `sheet`, `sheet_header`, `sheet_body`, `sheet_footer` | Side panel (`<.drawer>`) and its sheet parts (`<.sheet_header>`, `<.sheet_body>`, `<.sheet_footer>`). |
 | `/ledger-ui-dropdown` | `dropdown`, `dropdown_item`, `dropdown_separator`, `menu_panel`, `dropdown_label`, `dropdown_header`, `dropdown_search`, `dropdown_checkbox`, `dropdown_radio`, `dropdown_submenu`, `dropdown_footer`, `action_button` | Dropdown menu: a button (or any trigger) that opens a floating menu of links and actions. |
 | `/ledger-ui-email` | `email_layout`, `email_p`, `email_code`, `email_facts`, `email_steps` | Ledger UI's transactional e-mail: one layout for the e-mails a system sends (a sign-in code, a reset link, an order update): the logo, a card with an icon badge, an eyebrow, a title, text, a block of code, facts or steps, a main button with its address spelled out, a note and a footer. |
@@ -463,6 +464,8 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-input-group` | `input_group`, `input_group_addon` | Joins inputs, addons, selects and buttons into one row with shared borders. |
 | `/ledger-ui-kanban` | `kanban`, `kanban_column`, `kanban_card`, `kanban_lost` | Kanban board: a row of tinted columns holding cards that are dragged between them. |
 | `/ledger-ui-kpi-card` | `kpi_card` | Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer. |
+| `/ledger-ui-kpi-strip` | `kpi_strip` | A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard). |
+| `/ledger-ui-kpi-tabs` | `kpi_tabs` | Each key figure is a tab: pick one and the chart beside it changes to that series (the "sales report" block of a dashboard). |
 | `/ledger-ui-landing-nav` | `landing_nav`, `landing_login`, `landing_cta`, `landing_mega`, `landing_product`, `landing_feature`, `landing_mega_side`, `landing_announcement` | The marketing-site top bar: the logo on the left, the links in the center (one may open a mega menu), Entrar and the primary button on the right. |
 | `/ledger-ui-logo` | `logo` | The Ledger UI mark. |
 | `/ledger-ui-mask` | `mask` | Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2` and `heart`. |
@@ -499,7 +502,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-segmented` | `segmented` | A segmented control: a row of toggle buttons where exactly one is chosen. |
 | `/ledger-ui-select` | `select`, `listbox` | Select: the styled native `<select>` (`native`) and a searchable listbox driven by the `LedgerUI.Select` hook (`priv/static/ledger_ui/hooks/select.js`). |
 | `/ledger-ui-shell` | `shell`, `shell_main`, `main_sidebar`, `main_sidebar_link`, `sidebar_profile`, `sidebar_panel`, `sidebar_nav`, `sidebar_nav_link`, `sidebar_nav_count`, `sidebar_nav_heading`, `sidebar_nav_group`, `sidebar_nav_divider`, `sidebar_panel_min`, `sidebar_min_group`, `sidebar_min_link`, `sidebar_min_divider`, `sideblock`, `header`, `sidebar_toggle`, `horizontal_nav_menu`, `horizontal_nav_link`, `horizontal_nav_divider`, `right_sidebar`, `right_sidebar_toggle`, `framed_sidebar`, `tab_bar`, `rail_toggle`, `rail_link`, `rail_heading`, `rail_module`, `rail_workspace`, `rail_user`, `page_header`, `monochrome_toggle`, `icon_rail`, `sub_nav` | The one frame of the app: the side menu, the top bar, the page and the parts that lie over them. |
-| `/ledger-ui-sidebar` | `sidebar`, `sidebar_script`, `sidebar_collapse` | The side menu of the shell, in five formats that read the same data: |
+| `/ledger-ui-sidebar` | `sidebar`, `sidebar_script`, `sidebar_collapse` | The side menu of the shell, in six formats that read the same data: |
 | `/ledger-ui-signature-pad` | `signature_pad` | A signature field: sign with a finger, a pen or the mouse (pointer events), or type a name that is set in a handwriting font. |
 | `/ledger-ui-skeleton` | `skeleton`, `skeleton_group` | Loading placeholder that mirrors the final layout. |
 | `/ledger-ui-sparkline` | `sparkline` | The canvas's sparkline: a line with a soft fill under it, drawn on the server from a list of numbers (the highest at the top), so it renders without JavaScript. |
@@ -1513,6 +1516,71 @@ Indicator card: a big tabular figure, its unit in `subtle` and a coloured delta 
 </.kpi_card>
 ```
 
+#### KpiStrip
+
+A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard).
+
+`<.kpi_strip>`
+
+```heex
+<.kpi_strip items={[
+  %{icon: "wallet", label: "Item sales", value: "$724,091", delta: "12.4%", note: "vs last month"},
+  %{icon: "clock", label: "Pending", value: "1,304", delta: "-4.1%", icon_tone: "pending"}
+]} />
+```
+
+#### KpiTabs
+
+Each key figure is a tab: pick one and the chart beside it changes to that series (the "sales report" block of a dashboard).
+
+`<.kpi_tabs>`
+
+```heex
+<.kpi_tabs
+  id="sales"
+  active="revenue"
+  on_change="set_metric"
+  tabs={[
+    %{name: "revenue", label: "Revenue", value: "$396,000", delta: "32.9%"},
+    %{name: "orders", label: "Orders", value: "4,812", delta: "18.2%"}
+  ]}
+>
+  <p>Chart</p>
+</.kpi_tabs>
+```
+
+#### DonutList
+
+A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot, the label, the amount and the percentage (the "orders by status" block of a dashboard).
+
+`<.donut_list>`
+
+```heex
+<.donut_list
+  id="orders-status"
+  total="1,304"
+  total_label="Total orders"
+  unit="orders"
+  items={[
+    %{label: "Paid", value: 812, pct: 62, tone: "success"},
+    %{label: "Waiting", value: 364, pct: 28, tone: "pending"},
+    %{label: "Refunded", value: 128, pct: 10, tone: "danger"}
+  ]}
+>
+  <:footer>
+    <.donut_alert href="/orders" action="Review">
+      <span class="font-medium">12</span> waiting over 2 days
+    </.donut_alert>
+  </:footer>
+</.donut_list>
+```
+
+`<.donut_alert>` — The alert row under a `donut_list` (a link with an action).
+
+```heex
+<.donut_alert href="/orders" action="Review">12 waiting over 2 days</.donut_alert>
+```
+
 #### Sparkline
 
 The canvas's sparkline: a line with a soft fill under it, drawn on the server from a list of numbers (the highest at the top), so it renders without JavaScript.
@@ -2364,6 +2432,12 @@ A dialog opened with Ctrl K (or `LedgerUI.open/1`) where the person types, narro
 
 ```heex
 <.command_palette_dialog id="command_palette_dialog-1" />
+```
+
+`<.command_pill>` — The pill of the top bar that opens a command palette (icon, label and the keys), for the `midone` look of the shell.
+
+```heex
+<.command_pill for="command-palette" />
 ```
 
 #### Drawer

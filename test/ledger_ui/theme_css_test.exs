@@ -7,7 +7,7 @@ defmodule LedgerUI.ThemeCssTest do
   test "--lu-focus: Aurora (default) is a translucent ring; classic and crepusculo keep the opaque accent (#116)" do
     values = Regex.scan(~r/--lu-focus:([^;]+);/, @css) |> Enum.map(&List.last/1)
 
-    assert length(values) == 6
+    assert length(values) == 8
     assert "rgba(59,52,64,.16)" in values and "rgba(242,239,244,.18)" in values
 
     for set <- [:classic_light, :classic_dark, :crepusculo_light, :crepusculo_dark] do
@@ -16,6 +16,15 @@ defmodule LedgerUI.ThemeCssTest do
 
     for set <- [:light, :dark] do
       refute Map.fetch!(decls(Map.fetch!(rules(), set)), "focus") =~ "var("
+    end
+  end
+
+  # the focus ring of the midone palette is ink at 18% (the template's `ring`), translucent on purpose
+  test "midone palette keeps the translucent focus of the template (ink 18%), not the accent" do
+    for set <- [:midone_light, :midone_dark] do
+      d = decls(Map.fetch!(rules(), set))
+      assert d["focus"] == "color-mix(in oklab,var(--lu-ink) 18%,transparent)"
+      assert d["focus-ring"] == "color-mix(in oklab,var(--lu-ink) 18%,transparent)"
     end
   end
 
@@ -86,6 +95,10 @@ defmodule LedgerUI.ThemeCssTest do
       crepusculo_dark: find.(~s([data-theme="dark"][data-palette="crepusculo"])),
       classic_light: find.(~s([data-palette="classic"], [data-theme="light"][data-palette)),
       classic_dark: find.(~s([data-theme="dark"][data-palette="classic"])),
+      midone_light: find.(~s([data-palette="midone"], [data-theme="light"][data-palette)),
+      midone_dark: find.(~s([data-theme="dark"][data-palette="midone"], )),
+      midone_light_inputs: find.(~s([data-palette="midone"], [data-theme=light][data-palette)),
+      midone_dark_inputs: find.(~s([data-theme=dark][data-palette="midone"])),
       classic_light_inputs: find.(~s([data-palette="classic"], [data-theme=light][data-palette)),
       classic_dark_inputs: find.(~s([data-theme=dark][data-palette="classic"]))
     }
@@ -367,7 +380,9 @@ defmodule LedgerUI.ThemeCssTest do
     assert dark["shadow-popover"] == dark["shadow-md"] and dark["shadow-btn"] == "0 0 #0000"
 
     for {k, v} <- [xs: 6, sm: 8, md: 12, lg: 16, xl: 20, "2xl": 24] do
-      assert @css =~ "--radius-#{k}: #{v}px;"
+      # the utility reads the variable (the midone palette overrides radius-sm/md/lg); the value stays in :root
+      assert @css =~ "--radius-#{k}: var(--lu-radius-#{k});"
+      assert @css =~ "--lu-radius-#{k}:#{v}px;"
     end
   end
 
@@ -476,5 +491,146 @@ defmodule LedgerUI.ThemeCssTest do
              "--shadow-focus-field: 0 0 0 1px var(--lu-focus-ring), 0 0 0 5px var(--lu-focus);"
 
     assert @css =~ "--shadow-focus-inset: inset 0 0 0 2px var(--lu-focus-ring);"
+  end
+
+  # -- midone palette (data-palette="midone") and data-accent ----------------------------------
+
+  @new_color_tokens ~w(on-shell bg-popover warn-2 neutral on-neutral)
+
+  test "midone: variant, new tokens and utilities exist" do
+    assert @css =~
+             "@custom-variant midone (&:where([data-palette=midone], [data-palette=midone] *));"
+
+    for {util, var} <- [
+          {"on-shell", "on-shell"},
+          {"popover", "bg-popover"},
+          {"warn-2", "warn-2"},
+          {"neutral", "neutral"},
+          {"on-neutral", "on-neutral"}
+        ] do
+      assert @css =~ "--color-#{util}: var(--lu-#{var});"
+    end
+
+    assert @css =~ "--shadow-pressed: var(--lu-shadow-pressed);"
+    assert @css =~ "--shadow-raised: var(--lu-shadow-raised);"
+    assert @css =~ "--font-system: var(--lu-font-system);"
+
+    assert @css =~
+             "--lu-font-system:system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;"
+
+    # the default font stays Inter
+    assert @css =~ "--font-sans: var(--lu-font-sans);"
+    assert @css =~ ~s|--lu-font-sans:"Inter", ui-sans-serif, system-ui, sans-serif;|
+  end
+
+  test "the new tokens exist in every palette (equivalent neutral value outside midone)" do
+    for set <- [:light, :dark, :classic_light, :classic_dark, :crepusculo_light, :crepusculo_dark],
+        n <- @new_color_tokens do
+      assert Map.has_key?(decls(Map.fetch!(rules(), set)), n), "#{set} lacks #{n}"
+    end
+
+    for set <- [:classic_light, :classic_dark, :crepusculo_light, :crepusculo_dark] do
+      d = decls(Map.fetch!(rules(), set))
+
+      assert {d["on-shell"], d["bg-popover"], d["warn-2"], d["neutral"], d["on-neutral"]} ==
+               {"var(--lu-ink)", "var(--lu-bg-panel)", "var(--lu-warn)", "var(--lu-ink)",
+                "var(--lu-on-inverse)"}
+    end
+
+    for set <- [:light, :dark] do
+      assert Map.fetch!(decls(Map.fetch!(rules(), set)), "shadow-pressed") == "0 0 #0000"
+    end
+  end
+
+  test "midone: the values of the board's table, light and dark" do
+    l = decls(rules().midone_light)
+    d = decls(rules().midone_dark)
+
+    assert {l["bg-page"], d["bg-page"]} == {"#f8fafc", "#11151b"}
+    assert {l["bg-panel"], d["bg-panel"]} == {"#ffffff", "#181c24"}
+    assert {l["bg-popover"], d["bg-popover"]} == {"#ffffff", "#1d222c"}
+    assert {l["bg-shell"], d["bg-shell"]} == {"var(--lu-accent-600)", "#0c0f15"}
+    assert {l["ink"], d["ink"]} == {"oklch(.372 .044 257.287)", "#e2e8f0"}
+    assert {l["on-shell"], d["on-shell"]} == {"rgba(255,255,255,.92)", "var(--lu-ink)"}
+
+    assert {l["line"], l["line-strong"]} ==
+             {"color-mix(in oklab,var(--lu-ink) 12%,transparent)",
+              "color-mix(in oklab,var(--lu-ink) 18%,transparent)"}
+
+    assert l["bg-tray"] == "color-mix(in oklab,var(--lu-ink) 8%,transparent)"
+    assert l["bg-hover"] == "color-mix(in oklab,var(--lu-ink) 5%,transparent)"
+
+    # AA: the template's 65% gives 3.7:1 on slate-50; 76% reaches 4.5:1 on page, panel, tray and selected
+    assert l["muted"] == "color-mix(in oklab,var(--lu-ink) 76%,transparent)"
+    assert d["muted"] == "color-mix(in oklab,var(--lu-ink) 65%,transparent)"
+
+    assert {l["pos"], l["neg"], l["warn"], l["warn-2"]} ==
+             {"oklch(.54 .12 160)", "oklch(.55 .18 25)", "oklch(.58 .15 48)", "oklch(.6 .12 75)"}
+
+    assert {d["pos"], d["neg"], d["warn"], d["warn-2"]} ==
+             {"oklch(.68 .12 160)", "oklch(.66 .16 25)", "oklch(.7 .14 50)", "oklch(.78 .12 80)"}
+
+    assert {l["neutral"], d["neutral"]} == {"oklch(.48 .03 262)", "#acb7c9"}
+
+    # accent = primary (blue-900 / #4874f6) and the scale 50..900 follows it
+    assert {l["accent"], d["accent"]} == {"var(--lu-accent-600)", "var(--lu-accent-600)"}
+    assert {l["accent-600"], d["accent-600"]} == {"oklch(.379 .146 265.522)", "#4874f6"}
+
+    for st <- ~w(50 100 200 300 400 500 700 800 900) do
+      assert l["accent-#{st}"] =~ "color-mix(in oklab,var(--lu-accent-600)"
+      assert d["accent-#{st}"] =~ "color-mix(in oklab,var(--lu-accent-600)"
+    end
+
+    assert Map.fetch!(decls(rules().midone_light_inputs), "color-accent") ==
+             "oklch(.379 .146 265.522)"
+
+    assert Map.fetch!(decls(rules().midone_dark_inputs), "color-accent") == "#4874f6"
+  end
+
+  test "midone: shadows (control/box/popup, raised, pressed) and radii 7/10/15 under the palette only" do
+    l = decls(rules().midone_light)
+    d = decls(rules().midone_dark)
+
+    assert l["shadow-sm"] == "0 1px 2px 0 rgba(0,0,0,.05)"
+    assert l["shadow-md"] == "0 1px 2px 0 rgba(0,0,0,.03),0 4px 12px -2px rgba(0,0,0,.05)"
+    assert l["shadow-lg"] == "0 4px 8px -4px rgba(0,0,0,.06),0 16px 32px -8px rgba(0,0,0,.16)"
+
+    assert l["shadow-raised"] =~
+             "inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(0,0,0,.16)"
+
+    assert l["shadow-pressed"] ==
+             "inset 0 1px 2px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.16)"
+
+    assert d["shadow-raised"] =~ "inset 0 -1px 0 rgba(0,0,0,.14)"
+    assert d["shadow-pressed"] == "inset 0 1px 2px rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.1)"
+
+    for {r, px} <- [{"radius-sm", "7px"}, {"radius-md", "10px"}, {"radius-lg", "15px"}] do
+      assert l[r] == px and d[r] == px
+      # utilities read the variable (the palette overrides it); the default stays in :root
+      assert @css =~ "--#{r}: var(--lu-#{r});"
+    end
+
+    assert @css =~ "--lu-radius-sm:8px;--lu-radius-md:12px;--lu-radius-lg:16px;"
+  end
+
+  test "data-accent: midnight, sky, cyan, indigo and graphite only change the accent under midone" do
+    for a <- ~w(midnight sky cyan indigo graphite) do
+      light = ~s([data-palette="midone"][data-accent="#{a}"]{--color-accent:)
+      dark = ~s([data-theme="dark"][data-palette="midone"][data-accent="#{a}"], )
+      assert @css =~ light, "light #{a}"
+      assert @css =~ dark, "dark #{a}"
+    end
+
+    # the rules come after the palettes (same specificity in the light case)
+    {i_palette, _} = :binary.match(@css, ~s([data-theme=dark][data-palette="midone"], ))
+    {i_accent, _} = :binary.match(@css, ~s([data-palette="midone"][data-accent="midnight"]{))
+    assert i_accent > i_palette
+
+    # graphite flips the text on the accent (gray-50 on gray-900, gray-900 on gray-200)
+    assert @css =~
+             ~s|[data-palette="midone"][data-accent="graphite"]{--color-accent:oklch(.21 .034 264.665);--lu-accent-600:var(--color-accent);--color-accent-foreground:oklch(.985 .002 247.839);|
+
+    # no data-accent rule outside the midone palette
+    refute @css =~ ~r/(^|\n)\[data-accent/
   end
 end

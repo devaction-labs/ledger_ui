@@ -1,13 +1,13 @@
 ---
 name: ledger-ui-command-palette
 description: >-
-  Working on the Ledger UI component command_palette (command_palette, command_palette_dialog) in the ledger_ui repo: A dialog opened with Ctrl K (or `LedgerUI.open/1`) where the person types, narrows the results by scope and jumps to a page or runs an action from the keyboard (`<.command_palette>`).
+  Working on the Ledger UI component command_palette (command_palette, command_palette_dialog, command_pill) in the ledger_ui repo: A dialog opened with Ctrl K (or `LedgerUI.open/1`) where the person types, narrows the results by scope and jumps to a page or runs an action from the keyboard (`<.command_palette>`).
 disable-model-invocation: true
 ---
 
 # LedgerUI.Components.CommandPalette
 
-Components: `<.command_palette>`, `<.command_palette_dialog>`. Source: `lib/ledger_ui/components/command_palette.ex`.
+Components: `<.command_palette>`, `<.command_palette_dialog>`, `<.command_pill>`. Source: `lib/ledger_ui/components/command_palette.ex`.
 
 ## How it works
 
@@ -168,6 +168,24 @@ Slots:
 
 - `<:footer>`
 - `<:item_icon>`
+
+## `<.command_pill>`
+
+The search pill that opens a `command_palette/1` (the trigger of the Midone template): a round
+button with the search icon and the shortcut. It works under any palette.
+
+    <.command_pill for="palette" />
+    <.command_palette id="palette" items={@pages} />
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `for` (required) | `:string` |  | The `id` of the `command_palette/1` it opens. |
+| `hint` | `:string` | `"⌘K"` | The keys shown next to the icon; `nil` hides them. |
+| `label` | `:string` | `nil` | The accessible name (default: "Search", from `LedgerUI.I18n`). |
+| `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
+| `class` | `:any` | `nil` |  |
+
+Any other HTML/phx attribute goes to the root element.
 
 ## Implement / change
 

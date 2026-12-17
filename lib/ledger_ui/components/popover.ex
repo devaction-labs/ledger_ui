@@ -76,7 +76,7 @@ defmodule LedgerUI.Components.Popover do
       |> assign(
         :card_class,
         cx([
-          "min-w-[220px] rounded-lg border border-line bg-panel p-3.5 whitespace-normal shadow-popover",
+          "min-w-[220px] rounded-lg border border-line bg-panel p-3.5 whitespace-normal shadow-popover midone:bg-popover midone:p-4 midone:[&_[data-part=popover-title]]:text-base midone:[&_[data-part=popover-title]]:font-medium",
           assigns.width && "w-(--w) max-w-[90vw]",
           assigns.class
         ])
@@ -145,7 +145,11 @@ defmodule LedgerUI.Components.Popover do
           aria-labelledby={@title_id}
           aria-label={@aria_label}
         >
-          <b :if={@title != []} data-part="popover-title" id={@title_id}>{render_slot(@title)}</b>
+          <b
+            :if={@title != []}
+            data-part="popover-title"
+            id={@title_id}
+          >{render_slot(@title)}</b>
           {render_slot(@inner_block)}
         </div>
       </span>

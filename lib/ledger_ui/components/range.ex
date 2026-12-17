@@ -42,6 +42,9 @@ defmodule LedgerUI.Components.Range do
     "lg" => {"size-5", "-ml-2.5"}
   }
 
+  # `data-palette="midone"`: a 2px accent ring on a `panel` thumb, a 6px `tray` track and the 3px focus ring of the template
+  @midone_thumb "midone:border-2 midone:border-(--c,var(--lu-accent-600)) midone:bg-panel midone:shadow-xs midone:focus-visible:outline-3 midone:focus-visible:outline-offset-0"
+
   @grab "animate-[lu-grab_5s_infinite]"
   # `before:` is an invisible 24px square centred on the thumb (12 to 20px wide): the touch target is
   # 24x24 and the look is the same.
@@ -333,24 +336,31 @@ defmodule LedgerUI.Components.Range do
 
     if vertical? do
       %{
-        track: "absolute inset-y-0 left-[7px] w-1 rounded-[3px] bg-selected",
+        track: "absolute inset-y-0 left-[7px] w-1 rounded-[3px] bg-selected midone:bg-tray",
         fill: [
           "absolute bottom-[var(--lu-rlo,0%)] left-[7px] h-[calc(var(--lu-sp)-var(--lu-rlo,0%))] w-1 rounded-[3px] bg-[var(--c,var(--lu-accent-600))]",
           !filled? && "hidden"
         ],
-        thumb: [@thumb, radius, thumb, "left-px bottom-(--lu-sp) -mb-2", loop? && @grab],
-        thumb_a: [@thumb, radius, thumb, "left-px bottom-(--lu-rlo) -mb-2"]
+        thumb: [
+          @thumb,
+          @midone_thumb,
+          radius,
+          thumb,
+          "left-px bottom-(--lu-sp) -mb-2",
+          loop? && @grab
+        ],
+        thumb_a: [@thumb, @midone_thumb, radius, thumb, "left-px bottom-(--lu-rlo) -mb-2"]
       }
     else
       %{
-        track: ["absolute inset-x-0 rounded-[3px] bg-selected", bar],
+        track: ["absolute inset-x-0 rounded-[3px] bg-selected midone:h-1.5 midone:bg-tray", bar],
         fill: [
-          "absolute left-[var(--lu-rlo,0%)] w-[calc(var(--lu-sp)-var(--lu-rlo,0%))] rounded-[3px] bg-[var(--c,var(--lu-accent-600))]",
+          "absolute left-[var(--lu-rlo,0%)] w-[calc(var(--lu-sp)-var(--lu-rlo,0%))] rounded-[3px] bg-[var(--c,var(--lu-accent-600))] midone:h-1.5",
           bar,
           !filled? && "hidden"
         ],
-        thumb: [@thumb, radius, thumb, ml, "left-(--lu-sp)", loop? && @grab],
-        thumb_a: [@thumb, radius, thumb, ml, "left-(--lu-rlo)"]
+        thumb: [@thumb, @midone_thumb, radius, thumb, ml, "left-(--lu-sp)", loop? && @grab],
+        thumb_a: [@thumb, @midone_thumb, radius, thumb, ml, "left-(--lu-rlo)"]
       }
     end
   end

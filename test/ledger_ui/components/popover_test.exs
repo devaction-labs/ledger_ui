@@ -75,4 +75,33 @@ defmodule LedgerUI.Components.PopoverTest do
     assert html =~ ~r/data-part="popover-float"[^>]*popover="manual"/s
     assert html =~ "inset-auto m-0 p-0 border-0 overflow-visible bg-transparent"
   end
+
+  describe "midone skin" do
+    test "the card sits on bg-popover with 16px padding and a 16px/medium title; the arrow stays on by default" do
+      html =
+        html(fn assigns ->
+          ~H"""
+          <.popover id="p">
+            <:trigger><button>Go</button></:trigger><:title>Share</:title>Body
+          </.popover>
+          """
+        end)
+
+      assert html =~ "midone:bg-popover"
+      assert html =~ "midone:p-4"
+      assert html =~ "midone:[&amp;_[data-part=popover-title]]:text-base"
+      assert html =~ ~s(data-lu-arrow="true")
+    end
+
+    test "arrow={false} turns the arrow off" do
+      html =
+        html(fn assigns ->
+          ~H"""
+          <.popover id="p" arrow={false}><:trigger><button>Go</button></:trigger>x</.popover>
+          """
+        end)
+
+      refute html =~ ~s(data-lu-arrow="true")
+    end
+  end
 end

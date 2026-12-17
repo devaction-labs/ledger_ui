@@ -51,7 +51,8 @@ defmodule LedgerUI.Components.Tooltip do
 
   # one utility per property; the colour is `--c` / `--c-on` (see `LedgerUI.Color`) except the three fixed looks
   @tips %{
-    "neutral" => "bg-tip text-white",
+    "neutral" =>
+      "bg-tip text-white midone:border midone:border-line midone:bg-popover midone:text-ink midone:shadow-lg",
     "dark" => "bg-tip text-white",
     "light" => "bg-panel text-ink"
   }
@@ -290,7 +291,7 @@ defmodule LedgerUI.Components.Tooltip do
                              "gap-1.5 text-xs/4",
                              look.(color),
                              color not in ~w(neutral dark light) && LedgerUI.Color.vars(color),
-                             "px-2 py-[5px]"
+                             "px-2 py-[5px] midone:px-3 midone:py-1.5"
                            ])}
                         end)
                         |> Jason.encode!()
@@ -305,7 +306,7 @@ defmodule LedgerUI.Components.Tooltip do
       "gap-1.5 text-xs/4",
       look(assigns.color, "shadow-sm"),
       assigns.color not in ~w(neutral dark light) && LedgerUI.Color.vars(assigns.color),
-      if(assigns.content != [], do: "p-0", else: "px-2 py-[5px]"),
+      if(assigns.content != [], do: "p-0", else: "px-2 py-[5px] midone:px-3 midone:py-1.5"),
       assigns.tip_class
     ])
   end
@@ -363,7 +364,7 @@ defmodule LedgerUI.Components.Tooltip do
           "relative",
           if(assigns.size == "md",
             do: "px-[9px] py-1.5 text-[12.5px]/4 whitespace-nowrap",
-            else: "px-2 py-[5px] text-xs/4"
+            else: "px-2 py-[5px] text-xs/4 midone:px-3 midone:py-1.5"
           ),
           look(assigns.color, if(assigns.size == "md", do: "shadow-md", else: "shadow-sm")),
           assigns.color not in ~w(neutral dark light) && LedgerUI.Color.vars(assigns.color),

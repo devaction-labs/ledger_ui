@@ -263,7 +263,7 @@ defmodule LedgerUI.Components.InputTest do
     assert html =~ "h-9"
     assert html =~ "rounded-[9px]"
     assert html =~ "border-line-strong"
-    refute html =~ "shadow-xs"
+    refute html =~ ~r/(?<![:\w-])shadow-xs/
     assert html =~ "text-[12.5px] font-medium text-ink-2"
 
     md = rendered_to_string(~H|<.input name="q" label="Nome" />|)

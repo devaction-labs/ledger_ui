@@ -86,12 +86,12 @@ defmodule LedgerUI.Components.Drawer do
   # the backdrop: closed = `hidden`; open (the `open` class LedgerUI.open sets, or data-state="open") and
   # closing (the hook plays the leave animation while it is `closing`) are `flex`
   @scrim_hooked "fixed inset-0 z-[var(--ledger-z-overlay,50)] hidden items-center justify-center overflow-hidden rounded-none p-7 " <>
-                  "data-[state=open]:flex data-[state=closing]:pointer-events-none data-[state=closing]:flex [&.open]:flex"
+                  "data-[state=open]:flex data-[state=closing]:pointer-events-none data-[state=closing]:flex [&.open]:flex midone:backdrop-blur-xs"
   @scrim_inline "relative flex items-center justify-center overflow-hidden rounded-lg bg-overlay p-7"
 
   # the sliding frame: a side panel (`lu-drawer`) or the bottom sheet; the hook slides it with `translate`
-  @panel "absolute z-[41] flex flex-col overflow-hidden border border-line bg-nest shadow-lg"
-  @sheet "absolute inset-x-2 bottom-2 rounded-lg border border-line bg-nest shadow-lg"
+  @panel "absolute z-[41] flex flex-col overflow-hidden border border-line bg-nest shadow-lg midone:overflow-visible midone:bg-popover"
+  @sheet "absolute inset-x-2 bottom-2 rounded-lg border border-line bg-nest shadow-lg midone:bg-popover"
   # side x (floating | flush against the edge)
   @position %{
     {"right", false} => "top-3 right-3 bottom-3 rounded-lg",
@@ -101,17 +101,18 @@ defmodule LedgerUI.Components.Drawer do
   }
 
   # sheet header / body / footer (the canvas' modal parts)
-  @header "flex items-start gap-3 px-5 pt-5 pb-1.5"
-  @title "m-0 text-[18px]/[26px] font-semibold tracking-[-.01em]"
+  @header "flex items-start gap-3 px-5 pt-5 pb-1.5 midone:px-6 midone:pt-6"
+  @title "m-0 text-[18px]/[26px] font-semibold tracking-[-.01em] midone:text-lg midone:font-medium midone:tracking-normal"
   @desc "mt-1 mb-0 text-[14px] text-muted"
-  @body "flex flex-1 flex-col gap-3.5 overflow-auto px-5 py-3.5"
+  @body "flex flex-1 flex-col gap-3.5 overflow-auto px-5 py-3.5 midone:px-6"
   @header_rule "flex items-start gap-3 border-b border-line px-5 pt-5 pb-3.5"
   @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5"
   @footer_body "flex justify-end gap-2 border-t border-line px-5 py-3.5"
+  @footer_midone "midone:border-t-0 midone:bg-transparent midone:px-6 midone:pt-2 midone:pb-7"
   @footer_between "[&>:first-child]:mr-auto"
   @avatar_class "rounded-[10px]! flex-none"
-  @x "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
-  @x_lg "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
+  @x "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
+  @x_lg "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
   @tile [box_size: "40", box_radius: "md", box_icon: "18"]
   @flat_shadow "shadow-[0_30px_80px_rgba(0,0,0,.22),0_2px_8px_rgba(0,0,0,.08)]"
   @tones %{
@@ -126,8 +127,8 @@ defmodule LedgerUI.Components.Drawer do
   }
 
   # `layout="page"`: the sheet of the app templates
-  @overlay "absolute inset-0 z-40 bg-[rgba(12,14,14,.38)] backdrop-blur-[2px] dark:bg-[rgba(0,0,0,.55)]"
-  @page_panel "absolute top-3 right-3 bottom-3 z-[41] flex w-[500px] max-w-[80%] flex-col overflow-hidden rounded-lg border border-line bg-nest " <>
+  @overlay "absolute inset-0 z-40 bg-[rgba(12,14,14,.38)] backdrop-blur-[2px] dark:bg-[rgba(0,0,0,.55)] midone:bg-overlay midone:backdrop-blur-xs"
+  @page_panel "absolute top-3 right-3 bottom-3 z-[41] flex w-[500px] max-w-[80%] flex-col overflow-hidden rounded-lg border border-line bg-nest midone:bg-popover " <>
                 "shadow-lg [&>[data-part=drawer-body]>*]:shrink-0"
   @page_header "flex items-start gap-3 px-[22px] pt-5 pb-3.5 [&_h3]:m-0 [&_h3]:font-display [&_h3]:text-[18px] [&_h3]:font-[650] [&_h3]:tracking-[-.02em] " <>
                  "[&_p]:mt-[3px] [&_p]:mb-0 [&_p]:text-[13.5px] [&_p]:text-muted"
@@ -1028,6 +1029,7 @@ defmodule LedgerUI.Components.Drawer do
     do:
       cx([
         if(tone == "body", do: @footer_body, else: @footer),
-        align == "between" && @footer_between
+        align == "between" && @footer_between,
+        @footer_midone
       ])
 end

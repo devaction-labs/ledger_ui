@@ -110,6 +110,7 @@ defmodule LedgerUI.Components.Checkbox do
       s.box,
       radius,
       surface,
+      midone(radio?, filled, disabled, size || "md"),
       if(radio?,
         do: ["checked:border-(--c) checked:bg-panel", s.ring],
         else: ["checked:border-(--c) checked:bg-(--c)", @tick, s.tick, @dash, loop && @loop]
@@ -117,10 +118,23 @@ defmodule LedgerUI.Components.Checkbox do
     ]
   end
 
+  # `data-palette="midone"`: a 1px `line-strong` border, the template's 3px ring (ink 18%) and `shadow-xs`; the radio is a
+  # 1px ring with an 8px dot (half the box) in the colour, not the thick border of the default look.
+  defp midone(radio?, filled, disabled, size) do
+    [
+      size == "md" && "midone:size-4",
+      size == "md" && !radio? && "midone:checked:after:h-[6.5px] midone:checked:after:w-2.5",
+      "midone:border midone:not-focus-visible:shadow-xs midone:focus-visible:shadow-[0_0_0_3px_var(--lu-focus-ring)]",
+      (!filled and !disabled) && "midone:border-line-strong midone:hover:border-line-strong",
+      radio? &&
+        "midone:checked:border midone:checked:bg-[radial-gradient(circle_closest-side,var(--c)_0_50%,transparent_55%)]"
+    ]
+  end
+
   @doc false
   def label_class(size, disabled) do
     [
-      "inline-flex items-start gap-2.5",
+      "inline-flex items-start gap-2.5 midone:gap-3",
       @sizes[size || "md"].text,
       if(disabled, do: "cursor-not-allowed text-muted", else: "cursor-pointer text-ink")
     ]

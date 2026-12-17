@@ -91,6 +91,7 @@ defmodule LedgerUI.I18n.PtBR do
     "code_block.copy" => "Copiar",
     "collapse.more" => "Mostrar mais",
     "collapse.less" => "Mostrar menos",
+    "cmd.search" => "Buscar",
     "cmd.label" => "Paleta de comandos",
     "cmd.placeholder" => "Busque ou digite um comando",
     "cmd.scopes" => "Onde buscar",
@@ -503,6 +504,8 @@ defmodule LedgerUI.I18n.PtBR do
       "%{count} pontos, último %{last}, meta %{target}, %{below} fora da meta",
     "countdown_bar.summary" => "%{pct} restante",
     "rank_list.units" => "un",
+    "donut_list.total" => "Total",
+    "kpi_tabs.label" => "Métricas",
     "breakdown_list.total" => "Total"
     # <<END>>
   }

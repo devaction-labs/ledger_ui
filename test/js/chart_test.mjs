@@ -303,3 +303,109 @@ test("area per series: only the marked series fill in a line chart; type area fi
   const none = mount({chart: {type: "line"}, series: [{name: "A", data: [1, 2]}], xaxis: {categories: ["a", "b"]}})
   assert.equal(parts(none.svg, "chart-area").length, 0)
 })
+
+// --- Chart.js engine (optional): only when the app provides window.Chart ---
+function mountJs(options, engine = "chartjs") {
+  const el = document.createElement("div")
+  el.id = "j" + Math.random().toString(36).slice(2)
+  el.dataset.luCls = JSON.stringify(CLS)
+  el.dataset.options = JSON.stringify(options)
+  el.dataset.engine = engine
+  el.innerHTML = "<div data-canvas></div>"
+  document.body.appendChild(el)
+  const h = Object.assign(Object.create(hook), {el, handleEvent() {}})
+  h.mounted()
+  return {el, h, canvas: el.querySelector("[data-canvas]")}
+}
+
+test("engine chartjs without window.Chart falls back to the SVG", {skip}, () => {
+  delete globalThis.window.Chart
+  const {canvas} = mountJs({chart: {type: "line"}, series: [{name: "A", data: [1, 2, 3]}], xaxis: {categories: ["a", "b", "c"]}})
+  assert.ok(canvas.querySelector("svg"))
+  assert.equal(canvas.querySelector("canvas"), null)
+})
+
+test("engine chartjs with window.Chart draws a canvas with series colours from the tokens", {skip}, () => {
+  const made = []
+  globalThis.window.Chart = class { constructor(cv, cfg) { this.cv = cv; this.config = cfg; this.data = cfg.data; made.push(this) } update() { this.updated = true } destroy() { this.dead = true } }
+  try {
+    const {canvas, h} = mountJs({
+      chart: {type: "area", height: 230},
+      series: [{name: "This year", data: [1, 2]}, {name: "Last year", data: [1, 1], color: "secondary"}],
+      stroke: {dashArray: [0, 4]},
+      xaxis: {categories: ["a", "b"]}
+    })
+    assert.equal(canvas.querySelector("svg"), null)
+    assert.ok(canvas.querySelector("canvas"))
+    const c = made[0]
+    assert.equal(c.config.type, "line")
+    assert.equal(c.config.data.datasets.length, 2)
+    assert.equal(c.config.data.datasets[0].fill, true)
+    assert.deepEqual(c.config.data.datasets[1].borderDash, [4])
+    assert.equal(c.config.options.plugins.legend.display, false)
+    assert.deepEqual(c.config.data.labels, ["a", "b"])
+    // a redraw updates the same chart; the engine is dropped on destroy
+    h.draw()
+    assert.equal(made.length, 1)
+    assert.ok(c.updated)
+    globalThis.cancelAnimationFrame ??= () => {}
+    h.destroyed()
+    assert.ok(c.dead)
+  } finally { delete globalThis.window.Chart }
+})
+
+test("engine chartjs maps donut to doughnut with the slice colours at 40%", {skip}, () => {
+  const made = []
+  globalThis.window.Chart = class { constructor(cv, cfg) { this.config = cfg; made.push(this) } update() {} destroy() {} }
+  try {
+    mountJs({chart: {type: "donut", height: 220}, series: [812, 364, 128], labels: ["Paid", "Waiting", "Refunded"], colors: ["success", "pending", "danger"]})
+    const cfg = made[0].config
+    assert.equal(cfg.type, "doughnut")
+    assert.deepEqual(cfg.data.labels, ["Paid", "Waiting", "Refunded"])
+    assert.deepEqual(cfg.data.datasets[0].data, [812, 364, 128])
+    assert.match(cfg.data.datasets[0].backgroundColor[0], /color-mix\(in srgb, .* 40%, transparent\)/)
+  } finally { delete globalThis.window.Chart }
+})
+
+// --- the SVG engine: tone names and the midone look ---
+test("a Chart.js chart survives a hook that has a js() method (the LiveView ViewHook one)", {skip}, () => {
+  const made = []
+  globalThis.window.Chart = class { constructor(cv, cfg) { this.config = cfg; made.push(this) } update() {} destroy() { this.dead = true } }
+  try {
+    const el = document.createElement("div")
+    el.id = "vh" + Math.random().toString(36).slice(2)
+    el.dataset.luCls = JSON.stringify(CLS)
+    el.dataset.options = JSON.stringify({chart: {type: "bar"}, series: [{name: "A", data: [1, 2]}], xaxis: {categories: ["a", "b"]}})
+    el.dataset.engine = "chartjs"
+    el.innerHTML = "<div data-canvas></div>"
+    document.body.appendChild(el)
+    const h = Object.assign(Object.create(hook), {el, handleEvent() {}, js() { return {} }})
+    h.mounted()
+    assert.equal(made.length, 1)
+    globalThis.cancelAnimationFrame ??= () => {}
+    h.destroyed()
+    assert.ok(made[0].dead)
+  } finally { delete globalThis.window.Chart }
+})
+
+test("tone names in colors paint the SVG (primary = accent, success = pos)", {skip}, () => {
+  const {svg} = mount({chart: {type: "bar", height: 200}, series: [{name: "A", data: [1, 2]}, {name: "B", data: [2, 1], color: "danger"}], colors: ["primary", "success"], xaxis: {categories: ["a", "b"]}})
+  const fills = [...svg.querySelectorAll("rect")].map((r) => r.getAttribute("fill")).filter(Boolean)
+  assert.ok(fills.includes("var(--lu-accent)"), fills.join())
+  assert.ok(fills.includes("var(--lu-neg)"), fills.join())
+})
+
+test("under data-palette=midone bars and slices are the colour at 40% with a 1px edge", {skip}, () => {
+  document.body.setAttribute("data-palette", "midone")
+  try {
+    const {svg} = mount({chart: {type: "bar", height: 200}, series: [{name: "A", data: [1, 2]}], colors: ["primary"], xaxis: {categories: ["a", "b"]}})
+    const bar = svg.querySelector('rect[fill^="color-mix"]')
+    assert.ok(bar)
+    assert.equal(bar.getAttribute("stroke"), "var(--lu-accent)")
+    assert.equal(bar.getAttribute("stroke-width"), "1")
+    const d = mount({chart: {type: "donut", height: 200}, series: [1, 2], labels: ["a", "b"], colors: ["success", "danger"]}).svg
+    const seg = parts(d, "chart-segment")[0]
+    assert.match(seg.getAttribute("fill"), /color-mix/)
+    assert.equal(seg.getAttribute("stroke"), "var(--lu-pos)")
+  } finally { document.body.removeAttribute("data-palette") }
+})

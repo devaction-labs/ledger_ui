@@ -4,6 +4,7 @@ defmodule LedgerUI.Components.ToastTest do
   import Phoenix.LiveViewTest
   import LedgerUI.Components.Toast
 
+  alias LedgerUI.Components.Toast
   alias Phoenix.LiveView.{JS, Socket}
 
   defp socket, do: %Socket{assigns: %{flash: %{}, __changed__: %{}}}
@@ -730,6 +731,64 @@ defmodule LedgerUI.Components.ToastTest do
                ~s(data-lu-more-label="Más")
 
       refute rendered_to_string(~H|<.toaster id="t" />|) =~ "data-lu-more-label"
+    end
+  end
+
+  describe "midone skin" do
+    test "toast_card: popover surface, 3px bar tinted by the kind, no new element" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.toast_card kind="success" title="Saved" description="ok" />|)
+
+      assert html =~ "midone:bg-popover"
+      assert html =~ "midone:before:w-[3px]"
+      assert html =~ "midone:before:bg-(--c)"
+      assert html =~ "midone:rounded-lg"
+      assert html =~ "--lu-pos"
+    end
+
+    test "status_toast keeps its pill and only rounds like the box" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.status_toast title="Done" />|)
+      assert html =~ "midone:rounded-lg"
+      assert html =~ "bg-tip"
+    end
+
+    test "the browser-built toasts get the same classes, and the fixed width and clamp stay" do
+      assert Toast.hook_classes()["card"] =~ "midone:before:w-[3px]"
+      assert Toast.hook_classes()["light"] =~ "midone:bg-popover"
+      assert Toast.hook_classes()["wrap"] =~ "--lu-toast-w"
+    end
+  end
+
+  describe "show more ids" do
+    test "status toasts with slot messages and no title get distinct ids" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.status_toast state="run">Importando <b>a.csv</b></.status_toast>
+        <.status_toast state="ok">Backup concluído</.status_toast>
+        """)
+
+      ids = Regex.scan(~r/id="(toast-more-[^"]+)"/, html) |> Enum.map(&List.last/1)
+      assert length(ids) == 2
+      assert ids == Enum.uniq(ids)
+    end
+
+    test "toast cards sharing a description but not a title get distinct ids" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.toast_card title="Um" description="Mesmo texto" />
+        <.toast_card title="Dois" description="Mesmo texto" />
+        """)
+
+      ids = Regex.scan(~r/id="(toast-more-[^"]+)"/, html) |> Enum.map(&List.last/1)
+      assert length(ids) == 2
+      assert ids == Enum.uniq(ids)
     end
   end
 end

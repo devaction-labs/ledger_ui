@@ -18,7 +18,7 @@ defmodule LedgerUI.Components.FieldBox.ChipClass do
       |> Enum.flat_map(&String.split/1)
       |> Enum.reject(&String.starts_with?(&1, "rounded"))
 
-    [Enum.join(tokens, " "), radius]
+    [Enum.join(tokens, " "), radius, size == "lg" && shape != "pill" && "midone:rounded-sm"]
   end
 end
 
@@ -78,9 +78,65 @@ defmodule LedgerUI.Components.FieldBox do
       colors(variant, state, disabled),
       focus(variant, state),
       disabled && "cursor-not-allowed",
-      invalid && invalid_classes(invalid, variant, state)
+      invalid && invalid_classes(invalid, variant, state),
+      midone_classes(variant, size || "md", shape, state, invalid, free?)
     ]
   end
+
+  @doc false
+  # The look of the box under `data-palette="midone"` (every class is a `midone:` variant, so the
+  # default HTML is the same for whoever does not use the palette): the template's heights (sm 32 / md 36 / lg 40px), the control radius (10px) also in
+  # the `lg` and `canvas` sizes, the template's 3px ring (ink 18%) instead of the halo, the resting
+  # `shadow-xs` and, on error, the same ring in `neg` at 20%. `invalid` is `nil`, `:self` or `:within`.
+  def midone_classes(variant, size, shape, state, invalid, free? \\ false) do
+    ok = "midone:focus-within:shadow-[0_0_0_3px_var(--lu-focus-ring)]"
+
+    bad =
+      "midone:focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-neg)_20%,transparent)]"
+
+    radius =
+      cond do
+        shape == "pill" -> nil
+        size in ["lg", "canvas"] -> "midone:rounded-md"
+        true -> nil
+      end
+
+    ring =
+      cond do
+        variant == "plain" ->
+          nil
+
+        invalid == :within ->
+          [
+            "midone:focus-within:not-has-aria-invalid:shadow-[0_0_0_3px_var(--lu-focus-ring)]",
+            "midone:has-aria-invalid:focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-neg)_20%,transparent)]"
+          ]
+
+        invalid == :self ->
+          [
+            "midone:focus-within:not-aria-invalid:shadow-[0_0_0_3px_var(--lu-focus-ring)]",
+            "midone:aria-invalid:focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-neg)_20%,transparent)]"
+          ]
+
+        state == "error" ->
+          bad
+
+        true ->
+          ok
+      end
+
+    rest = if variant == "plain", do: nil, else: "midone:not-focus-within:shadow-xs"
+    [radius, ring, rest, midone_height(size, free?)]
+  end
+
+  # the template's heights (sm 32 / md 36 / lg 40px; Input has no xl) under midone
+  defp midone_height("sm", free?), do: if(free?, do: "midone:min-h-8", else: "midone:h-8")
+
+  defp midone_height(s, free?) when s in ["md", "compact"],
+    do: if(free?, do: "midone:min-h-9", else: "midone:h-9")
+
+  defp midone_height("lg", free?), do: if(free?, do: "midone:min-h-10", else: "midone:h-10")
+  defp midone_height(_, _), do: nil
 
   @doc false
   # The error look as variants of `aria-invalid` (`:self`) or of an `aria-invalid` inside (`:within`):

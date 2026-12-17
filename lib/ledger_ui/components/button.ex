@@ -35,6 +35,12 @@ defmodule LedgerUI.Components.Button do
   `aria-busy`, hides the label keeping the width and shows a spinner on top. It is not `inert`, so the
   spinner's `role="status"` is announced. `pip` puts the notification dot on the corner.
 
+  With `data-palette="midone"` the button is the template's: `variant` `solid` (relief and sheen, `shadow-raised`,
+  pressed `shadow-pressed`), `outline`, `soft` (the flat look) and `ghost` (the text look), in the colours
+  `primary`, `neutral` (secondary), `success`, `error`, `warning` (pending), `warn-2` (warning) and `ghost` (the
+  panel button); sizes `sm`/`md`/`lg`/`xl`. `warn-2` and `ghost` are button colours only. The other variants and
+  colours keep their look. Without the palette nothing changes.
+
   To change a measure pick the matching attr (`size`, `shape`): two utilities of one property in a
   class list are resolved by the stylesheet, never by their order, so `class` is for layout
   (`w-full`, `ml-auto`), not for overriding the component's own look.
@@ -44,7 +50,27 @@ defmodule LedgerUI.Components.Button do
   # `highlight` (Aurora yellow, one per screen) lives here: the shared palette of `LedgerUI.Color` has no such colour.
   @highlight_vars "[--c:var(--lu-highlight)] [--c-on:var(--lu-highlight-ink)] [--c-soft:color-mix(in_oklab,var(--lu-highlight)_22%,transparent)] [--c-ink:var(--lu-highlight-ink)]"
 
-  @colors LedgerUI.Color.names() ++ ["highlight"]
+  @colors LedgerUI.Color.names() ++ ["highlight" | LedgerUI.Midone.extra_colors()]
+
+  # Midone skin (`data-palette="midone"`): the 7 colours x 4 looks of the template's button, see
+  # `LedgerUI.Midone`. The template's sizes sm/md/lg/xl only change the font (height and padding match the kit's).
+  @midone_base "midone:border-0 midone:gap-2 midone:disabled:opacity-50 midone:disabled:pointer-events-none " <>
+                 "midone:[&_svg]:size-3.5 midone:[&_svg]:stroke-2 midone:focus-visible:ring-3 midone:focus-visible:ring-focus-ring"
+
+  @midone_sizes %{
+    "sm" => "midone:text-xs",
+    "md" => "midone:text-sm",
+    "lg" => "midone:text-base",
+    "xl" => "midone:text-lg"
+  }
+
+  # the focus ring keeps the shadow of the look under it
+  @midone_focus %{
+    "solid" => "midone:focus-visible:shadow-raised",
+    "outline" => "midone:focus-visible:shadow-xs",
+    "soft" => "midone:focus-visible:shadow-none",
+    "ghost" => "midone:focus-visible:shadow-none"
+  }
 
   # a variant only reads --c, --c-on, --c-soft and --c-ink
   @variants %{
@@ -121,13 +147,28 @@ defmodule LedgerUI.Components.Button do
   def sizes, do: Map.keys(@sizes)
 
   defp color_vars("highlight"), do: @highlight_vars
-  defp color_vars(color), do: LedgerUI.Color.vars(color)
+  defp color_vars(color), do: LedgerUI.Midone.color_vars(color)
 
   defp base("tint", _weight), do: semibold(@base)
   defp base(_variant, "semibold"), do: semibold(@base)
   defp base(_variant, _weight), do: @base
 
   defp semibold(base), do: String.replace(base, "font-medium", "font-semibold")
+
+  # The Midone skin of a button: nil outside the four template looks (solid, outline, soft, ghost).
+  defp midone(color, variant, size, shape) do
+    look = LedgerUI.Midone.look(color, variant, true)
+
+    look &&
+      [
+        @midone_base,
+        @midone_focus[variant],
+        LedgerUI.Midone.vars(color),
+        look,
+        @midone_sizes[size],
+        if(shape != "pill", do: "midone:rounded-md")
+      ]
+  end
 
   @doc false
   # The class list of a button.
@@ -144,6 +185,7 @@ defmodule LedgerUI.Components.Button do
       text,
       if(shape == "square", do: [w, "px-0"], else: if(variant == "link", do: "px-1", else: px)),
       if(shape == "pill", do: "rounded-full", else: r),
+      midone(color, variant, size, shape),
       if(opts[:loading],
         do: "cursor-progress",
         else:

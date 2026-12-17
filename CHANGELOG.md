@@ -1,5 +1,18 @@
 # Changelog
 
+## Não lançado
+
+- **Raios das sobreposições: `modal`, `drawer` (flutuante, folha e `layout="page"`) e o cartão do `dialog`/`alert_dialog` passam de `rounded-2xl` (24px) para `rounded-lg` (16px, o mesmo do card)**. Muda o padrão de propósito, a pedido do canvas (prancha 12). Não quebra os opt-ins: `radius="lg"` (18px) e `radius="xl"` (20px) do `modal` e `radius="lg"` do `drawer` seguem iguais; o `edge` do drawer continua com raio 0. Popover, dropdown e menu não mudam.
+
+- **Raios dos toasts: `toast_card`, `status_toast` (e o `look="board"`), o `toaster` contido e o aura do cartão passam de `rounded-[14px]`/`rounded-xl` para `rounded-md` (12px)**. A aura do cartão acompanha (`--r:13px`, o raio do cartão mais o anel de 1px). Muda o padrão de propósito.
+
+- **Toasts com largura fixa, altura mínima e "Ver mais"** (prancha 10, "Toasts · largura fixa e Ver mais"). Muda o padrão de propósito:
+  - Token `--lu-toast-w` (380px; abaixo de 420px de viewport vira `calc(100vw - 32px)`) e o utilitário `w-toast`. `status_toast` troca `w-auto max-w-[440px]` por `w-(--lu-toast-w) max-w-full min-h-11 box-border` (a pílula deixa de ter a largura do texto); o `toast_card` usa `w-(--lu-toast-w)` e ganha `min-h-14`; o título tem `truncate` (1 linha). O `toaster` desenha os toasts do navegador com as mesmas classes.
+  - Attr `clamp` (inteiro de 1 a 6 ou `false`; padrão `2`) em `toast_card` e `status_toast`: a descrição (`data-part="toast-description"` / `status-toast-msg`) ganha `data-clamp="N"` e `line-clamp-N`, e o texto inteiro fica sempre no DOM. Com `clamp`, um botão `data-part="toast-more"` ("Ver mais" / "Ver menos", `more_label` e `less_label`, i18n `toast.more`/`toast.less`) fica abaixo da descrição no cartão e ao lado da mensagem na pílula. `clamp={false}` volta ao texto sem corte.
+  - Hook novo `LedgerUI.ToastMore` (eager): esconde o botão quando o texto cabe (`scrollHeight <= clientHeight`, no mount e em `updated`), alterna `data-expanded` no cartão, troca o rótulo e `aria-expanded`, e anima só a altura (180ms, `cubic-bezier(.2,.8,.2,1)`; sem animação em `prefers-reduced-motion`). O cartão aberto leva `data-lu-paused`: o `toaster` pausa os temporizadores e retoma ao fechar (ou ao dispensar o toast). Os toasts que o próprio `toaster` desenha têm o mesmo corte (`clamp` no payload) e usam `more_label`/`less_label` do `toaster`.
+  - O slot `:action` do `toast_card` (agora dentro de `data-part="toast-actions"`) fica oculto enquanto o texto está de fato cortado e o cartão fechado; aparece ao abrir. Sem corte (texto curto ou `clamp={false}`), nada muda.
+  - Sem `id`, o botão usa um id derivado da descrição (a pílula, do título): dê um `id` quando dois toasts tiverem a mesma mensagem.
+
 ## 0.32.0 — 2026-12-17
 
 - **`card/1` e `card_table/1`: `size="canvas"` com a métrica do canvas Aurora** (#196). Opt-in: raio 20px, sem sombra, uma única superfície `bg-panel` (sem o painel mais claro do escuro), cabeçalho `min-h-[52px]` centralizado com `py-3 px-4` e borda inferior, título 14px peso 500 com `tracking-[-.005em]`, meta e descrição 12,5px, ações do cabeçalho com margem de -4px e rodapé `py-2.5 px-4` a 12,5px com borda superior. No `card` vale para o card composto (`body`); o `card_table` ganha os attrs `size` (`md` | `canvas`) e `shape`. `shape="plain"` dá o raio do canvas sem Aurora (14px). Sem `size="canvas"` o HTML não muda.

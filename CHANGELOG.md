@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **bulk_bar:** os estilos do campo da pílula (`@pill_field`, `@inline_field` e a cor por variante) deixam de pegar as opções de um `select` no slot `:field`: o seletor passa a `button:not([role=menuitem]):not([role=option])`, então as opções mantêm o próprio fundo, cor e destaque de teclado (#220).
+
 ## 0.34.0 — 2026-12-17
 
 - **CI do PR da pele midone:** `status_toast` sem título: o id do "Ver mais" passa a usar o ponto de chamada do slot (fingerprint), não os valores que ele captura (o id deixava de acompanhar o rastreamento de mudanças e a página ficava velha). `badge` soft sob midone não leva mais a camada `::before` (só os botões interativos pintam). A caixa literal do `table_checkbox` ganha as classes `midone:` da caixa dinâmica (as duas formas voltam a ser iguais). README: exemplos de `command_pill`, `donut_list`, `donut_alert`, `kpi_strip` e `kpi_tabs`. Orçamentos de bytes dos testes de performance ajustados para a pele (comentados nos próprios testes).

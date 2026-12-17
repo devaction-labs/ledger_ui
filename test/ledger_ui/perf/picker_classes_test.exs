@@ -34,7 +34,8 @@ defmodule LedgerUI.Perf.PickerClassesTest do
     days = Regex.scan(~r/<button[^>]*data-part="date-picker-day"[^>]*>/, html)
     assert length(days) == 35
     assert Enum.all?(days, fn [d] -> d =~ ~r/class="[^"]*(rounded-md|rounded-none)/ end)
-    assert byte_size(html) <= 12_500
+    # 12 500 -> 13 000 B (12 828 measured): the `midone:` utilities of the day cells and the grid
+    assert byte_size(html) <= 13_000
   end
 
   test "date_picker: the config has no today unless the attr gives one" do
@@ -120,6 +121,7 @@ defmodule LedgerUI.Perf.PickerClassesTest do
     assert cls =~ "&quot;slot&quot;:&quot;h-8 cursor-pointer"
     refute config =~ "&quot;classes&quot;"
     refute config =~ "relative grid h-[34px]"
-    assert byte_size(html) <= 24_000
+    # 24 000 -> 24 500 B (24 108 measured): the `midone:` utilities of the panel and the inputs
+    assert byte_size(html) <= 24_500
   end
 end

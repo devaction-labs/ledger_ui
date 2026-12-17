@@ -91,4 +91,33 @@ defmodule LedgerUI.Components.ProgressTest do
     refute rendered_to_string(~H|<.progress_bar value={60} indeterminate loop />|) =~ "mo-fillw"
     assert rendered_to_string(~H|<.progress_bar value={60} loop />|) =~ "mo-fillw"
   end
+
+  describe "midone skin" do
+    test "tray track and a 40% bar with a 90% border; the default colour takes the accent" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.progress value={64} />|)
+      assert html =~ "midone:bg-tray"
+      assert html =~ "midone:[--c:var(--color-accent)]"
+
+      assert html =~
+               "midone:border-[color-mix(in_oklab,var(--c)_90%,transparent)] midone:bg-[color-mix(in_oklab,var(--c)_40%,transparent)]"
+
+      ok = rendered_to_string(~H|<.progress value={64} color="success" />|)
+      assert ok =~ "midone:[--c:var(--lu-pos)]"
+      refute ok =~ "midone:[--c:var(--color-accent)]"
+      gradient = rendered_to_string(~H|<.progress value={64} variant="gradient" />|)
+      refute gradient =~ "midone:bg-[color-mix(in_oklab,var(--c)_40%"
+    end
+
+    test "the ring has the tray track, a thinner arc and a medium label" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.progress_ring value={64} />|)
+
+      assert html =~
+               "midone:bg-[conic-gradient(color-mix(in_oklab,var(--ring,var(--lu-accent-500))_90%,transparent)"
+
+      assert html =~ "var(--lu-bg-tray)_0)]"
+      assert html =~ "midone:size-[83.33%] midone:text-xs midone:font-medium"
+    end
+  end
 end

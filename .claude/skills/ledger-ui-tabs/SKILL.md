@@ -55,6 +55,9 @@ are `role="tabpanel"` boxes that the hook shows/hides; there is no sliding trans
 canvas demo where the panels come in from the left or from below by themselves). `bordered`, `overlap` and
 `grow` are kept for compatibility and have no visual effect.
 
+Under the Midone palette (`data-palette="midone"`) the `boxed` tabs are the Midone tabs: a bordered
+list with no fill (`p-[3px]`), the chosen tab the white panel with the item radius (`rounded-sm`).
+
 Every part carries `data-part`: `tabs`, `tabs-list`, `tab`, `tab-count`, `tabs-panels`, `tabs-panel`.
 
 Additive tab attrs: `role` (pass `nil` to drop it) and `count_tone` (`acc`, `neg`...).
@@ -101,6 +104,7 @@ Slots:
 - Tests:
   - `test/ledger_ui/components/board_gaps_026_test.exs`
   - `test/ledger_ui/components/board_gaps_test.exs`
+  - `test/ledger_ui/components/midone_skin_test.exs`
   - `test/ledger_ui/components/tabs_test.exs`
 - Hook files:
   - `priv/static/ledger_ui/hooks/tabs.js`

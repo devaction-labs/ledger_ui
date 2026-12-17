@@ -225,6 +225,7 @@ Any other HTML/phx attribute goes to the root element, including `phx-debounce`,
 | `id` | `:string` | `nil` |  |
 | `count` | `:any` | `nil` |  |
 | `disabled` | `:boolean` | `false` |  |
+| `indicator` | `:string` | `"check"` | `check`, `box` - `check`: a tick at the end of the row (the default). `box`: the Midone form, a small box at the start that fills when checked. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element, including `form`.
@@ -243,6 +244,7 @@ Slots:
 | `id` | `:string` | `nil` |  |
 | `count` | `:any` | `nil` |  |
 | `disabled` | `:boolean` | `false` |  |
+| `indicator` | `:string` | `"check"` | `check` - Only the tick (kept for symmetry with the checkbox). |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element, including `form`.

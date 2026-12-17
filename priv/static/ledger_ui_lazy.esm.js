@@ -90,6 +90,7 @@ export const Hooks = {
   "LedgerUI.Rating": lazyHook(() => import("./ledger_ui/hooks/rating.js")),
   "LedgerUI.RightSidebar": HookRightSidebar,
   "LedgerUI.RingMonth": lazyHook(() => import("./ledger_ui/hooks/ring_month.js")),
+  "LedgerUI.ScrollBar": lazyHook(() => import("./ledger_ui/hooks/scroll_bar.js")),
   "LedgerUI.ScrollBottom": HookScrollBottom,
   "LedgerUI.ScrollMemory": HookScrollMemory,
   "LedgerUI.ScrollTarget": HookScrollTarget,

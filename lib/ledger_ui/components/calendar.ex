@@ -891,22 +891,22 @@ defmodule LedgerUI.Components.Calendar do
         cond do
           rc in ["rs", "re"] -> "text-white"
           rc == "r" -> "text-accent-content"
-          sel? -> "text-on-inverse"
+          sel? -> "text-on-inverse midone:text-accent-foreground"
           in_month? -> "text-ink-2"
           true -> "text-muted"
         end,
         cond do
           tint -> @tints[tint]
           rc in ["rs", "re"] -> "bg-accent-600"
-          rc == "r" -> "bg-accent-soft"
-          sel? -> "bg-inverse"
+          rc == "r" -> "bg-accent-soft midone:bg-accent-600/12"
+          sel? -> "bg-inverse midone:bg-accent-600"
           true -> nil
         end,
         case rc do
-          "rs" -> "rounded-l-[8px] rounded-r-none"
-          "re" -> "rounded-r-[8px] rounded-l-none"
+          "rs" -> "rounded-l-[8px] rounded-r-none midone:rounded-l-sm"
+          "re" -> "rounded-r-[8px] rounded-l-none midone:rounded-r-sm"
           "r" -> "rounded-none"
-          _ -> "rounded-[8px]"
+          _ -> "rounded-[8px] midone:rounded-sm"
         end,
         (shown? and d == today) && "shadow-[inset_0_0_0_1px_var(--lu-line-strong)]",
         (has? and a.marks == "dot") &&

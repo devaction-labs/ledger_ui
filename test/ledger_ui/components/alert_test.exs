@@ -228,4 +228,40 @@ defmodule LedgerUI.Components.AlertTest do
       refute html =~ "alert-body"
     end
   end
+
+  describe "midone skin" do
+    test "solid is the filled box with the 80% description and a floating close" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.alert color="primary" variant="solid" title="Store is live" description="Now" dismissible />|
+        )
+
+      for c <-
+            ~w|midone:shadow-raised midone:before:bg-linear-to-b midone:bg-(--c) midone:text-(--c-on) midone:rounded-(--lu-radius-lg) midone:px-5 midone:py-4 midone:border-0
+               midone:has-[&gt;[data-part=alert-close]]:pe-14 midone:absolute midone:end-3 midone:top-3 midone:size-7| do
+        assert html =~ c, c
+      end
+
+      assert html =~ "midone:[&amp;&gt;:not([data-part=alert-title])]:opacity-80"
+    end
+
+    test "canvas (the default) is the ghost-colour box; soft is the flat look; ghost is the text look" do
+      assigns = %{}
+      canvas = rendered_to_string(~H|<.alert>x</.alert>|)
+      assert canvas =~ "midone:bg-panel midone:text-ink"
+      soft = rendered_to_string(~H|<.alert color="error" variant="soft">x</.alert>|)
+      assert soft =~ "midone:bg-(--c) midone:text-(--c-on)"
+      ghost = rendered_to_string(~H|<.alert color="warn-2" variant="ghost">x</.alert>|)
+      assert ghost =~ "midone:before:hidden"
+    end
+
+    test "the banner layout keeps its radius and padding" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.alert layout="banner" variant="solid">x</.alert>|)
+      refute html =~ "midone:px-5"
+      assert html =~ "rounded-none"
+    end
+  end
 end

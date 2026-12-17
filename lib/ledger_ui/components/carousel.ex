@@ -33,9 +33,11 @@ defmodule LedgerUI.Components.Carousel do
   alias LedgerUI.Components.Button
 
   @root "relative overflow-hidden rounded-lg"
-  @arrow "absolute z-[2] top-[calc(50%-15px)]"
-  @slide "flex flex-none items-end rounded-[12px] p-3 font-semibold text-white [:where(&)]:h-[130px] [:where(&)]:w-[260px]"
-  @dot "h-1 w-[18px] cursor-pointer rounded-[2px] bg-line-strong aria-[current=true]:bg-ink"
+  # Midone skin: round 36px arrows (panel, hairline, light shadow), box-radius slides, pill indicators
+  # that stretch when current.
+  @arrow "absolute z-[2] top-[calc(50%-15px)] midone:top-[calc(50%-18px)] midone:size-9 midone:rounded-full midone:border-line midone:bg-panel midone:shadow-xs midone:hover:bg-hover midone:focus-visible:ring-3 midone:focus-visible:ring-focus-ring midone:[&_svg]:size-4"
+  @slide "flex flex-none items-end rounded-[12px] midone:rounded-lg p-3 font-semibold text-white [:where(&)]:h-[130px] [:where(&)]:w-[260px]"
+  @dot "h-1 w-[18px] cursor-pointer rounded-[2px] bg-line-strong aria-[current=true]:bg-ink midone:h-1.5 midone:w-4 midone:rounded-full midone:transition-all midone:aria-[current=true]:w-8 midone:aria-[current=true]:bg-accent"
   @dot_demo "animate-[mo-cdot_9s_infinite] [animation-delay:var(--dl)]"
   @track_demo "animate-[mo-car_9s_cubic-bezier(.6,0,.2,1)_infinite]"
   @fade_demo "[&>*]:animate-[mo-fade3_9s_infinite] [&>*]:[animation-delay:var(--dl)] [&>*]:[grid-area:1/1] [&>*]:w-full [&>*]:opacity-0"

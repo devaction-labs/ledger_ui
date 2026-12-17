@@ -147,7 +147,7 @@ defmodule LedgerUI.Components.TableViewportTest do
         html = html(assigns, &t_list/1)
 
         assert wrap_class(html) =~
-                 ~s(class="overflow-auto rounded-[18px] border border-line bg-panel")
+                 ~s(class="overflow-auto rounded-[18px] border border-line bg-panel midone:rounded-lg")
       end
     end
 

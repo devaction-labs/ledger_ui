@@ -264,7 +264,7 @@ defmodule LedgerUI.Components.Table do
   alias LedgerUI.Components.Checkbox
   alias LedgerUI.Components.Table.Layout
 
-  @variants ~w(basic bordered hoverable zebra grid data data-grid flat)
+  @variants ~w(basic bordered hoverable zebra grid data data-grid flat inset boxed)
   @aligns %{"left" => nil, "center" => "c", "right" => "num"}
   @roles ~w(head status title value meta)
 
@@ -285,7 +285,15 @@ defmodule LedgerUI.Components.Table do
   #   --td-fs / --th-fs  font size         --tff  font family
   #   --tbr  right border of a cell        --tbr-last  that of the last cell of a row
   #   --tbb  bottom border of a cell       --z / --h / --s  background of a cell: zebra, hover, selected
-  @table_base "w-full border-separate border-spacing-0 text-[14px]"
+  @table_base "w-full border-separate border-spacing-0 text-[14px] midone:[--tpx:1rem] midone:[--th-py:14px] midone:[--td-c:var(--lu-ink)]"
+
+  # `variant="inset"` (Midone INSET_ROWS): the row lines and the hover fill stop 1rem (and 0.5rem) short
+  # of the panel's edges. The row's own background is the line (a 1px gradient), the cell's `::before`
+  # is the fill (it reads the same `--z`/`--h`/`--s` as a plain cell).
+  @inset_rows "[--tbb:0_none] [&_th]:border-b-0 [&_tr]:bg-no-repeat [&_tr]:bg-[length:calc(100%-2rem)_1px] [&_tr]:bg-[position:1rem_100%] [&_thead_tr]:bg-linear-to-r [&_thead_tr]:from-line [&_thead_tr]:to-line [&_tbody_tr:not(:last-child)]:bg-linear-to-r [&_tbody_tr:not(:last-child)]:from-line [&_tbody_tr:not(:last-child)]:to-line [&_tbody_td]:relative [&_tbody_td]:isolate [&_tbody_td]:bg-transparent [&_tbody_td]:before:absolute [&_tbody_td]:before:inset-x-0 [&_tbody_td]:before:inset-y-1 [&_tbody_td]:before:-z-1 [&_tbody_td]:before:content-[''] [&_tbody_td]:before:transition-colors [&_tbody_td]:before:bg-[var(--z,var(--h,var(--s,transparent)))] [&_tbody_td:first-child]:before:start-2 [&_tbody_td:first-child]:before:rounded-s-sm [&_tbody_td:last-child]:before:end-2 [&_tbody_td:last-child]:before:rounded-e-sm"
+
+  # `variant="boxed"` (Midone boxed table): every body row is a card, a gap of 10px between them.
+  @boxed_rows "border-spacing-y-2.5! [--tbb:0_none] [&_th]:border-b-0 [&_tbody_td]:relative [&_tbody_td]:border-y [&_tbody_td]:border-line [&_tbody_td]:bg-panel [&_tbody_td]:bg-[linear-gradient(var(--z,var(--h,var(--s,transparent))),var(--z,var(--h,var(--s,transparent))))] [&_tbody_td:first-child]:rounded-s-lg [&_tbody_td:first-child]:border-s [&_tbody_td:last-child]:rounded-e-lg [&_tbody_td:last-child]:border-e"
 
   @variant_classes %{
     "basic" => nil,
@@ -297,7 +305,9 @@ defmodule LedgerUI.Components.Table do
     "data" => "[--td-py:7px] [--td-fs:13px] [--th-fs:12px]",
     "data-grid" =>
       "[--td-py:6px] [--th-py:6px] [--td-fs:13px] [--th-fs:13px] [--tff:var(--lu-font-mono)] [--tbr:1px_solid_var(--lu-line)] [--tbr-last:1px_solid_var(--lu-line)]",
-    "flat" => "[--tbb:0_none]"
+    "flat" => "[--tbb:0_none]",
+    "inset" => @inset_rows,
+    "boxed" => @boxed_rows
   }
 
   @rounded %{
@@ -424,7 +434,7 @@ defmodule LedgerUI.Components.Table do
     default: nil,
     values: [nil | @variants],
     doc:
-      "`nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`."
+      "`nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. `inset`: row lines and hover fill 1rem short of the panel edges (Midone INSET_ROWS). `boxed`: every row is a card (no outer border on the wrapper)."
 
   attr :rounded, :string, default: nil, values: [nil, "row", "top", "none"]
   attr :sort_by, :string, default: nil
@@ -2017,7 +2027,9 @@ defmodule LedgerUI.Components.Table do
       class: table_class(a),
       wrap_class: [
         wrap_overflow(a, stream?),
-        unless(Map.get(a, :bleed), do: "rounded-[18px] border border-line bg-panel"),
+        unless(Map.get(a, :bleed) or a.variant == "boxed",
+          do: "rounded-[18px] border border-line bg-panel midone:rounded-lg"
+        ),
         container? && "@container",
         a.wrapper_class
       ],
@@ -2584,7 +2596,7 @@ defmodule LedgerUI.Components.Table do
       id={@id}
       data-part="table-checkbox-input"
       type="checkbox"
-      class="m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:shadow-focus-control focus-visible:outline-none size-[18px] rounded-[5px] cursor-pointer border-[color-mix(in_oklab,var(--lu-line-strong),var(--lu-muted)_30%)] bg-panel hover:border-muted checked:border-(--c) checked:bg-(--c) checked:after:content-[''] checked:after:border-2 checked:after:border-t-0 checked:after:border-r-0 checked:after:border-(--c-on) checked:after:[transform:rotate(-45deg)_translate(1px,-1px)] checked:after:h-[7px] checked:after:w-[11px] indeterminate:relative indeterminate:border-(--c) indeterminate:bg-(--c) indeterminate:after:absolute indeterminate:after:top-1/2 indeterminate:after:left-1/2 indeterminate:after:h-0.5 indeterminate:after:w-2 indeterminate:after:-translate-1/2 indeterminate:after:rounded-[1px] indeterminate:after:bg-(--c-on) indeterminate:after:content-[''] aria-[checked=mixed]:relative aria-[checked=mixed]:border-(--c) aria-[checked=mixed]:bg-(--c) aria-[checked=mixed]:after:absolute aria-[checked=mixed]:after:top-1/2 aria-[checked=mixed]:after:left-1/2 aria-[checked=mixed]:after:h-0.5 aria-[checked=mixed]:after:w-2 aria-[checked=mixed]:after:-translate-1/2 aria-[checked=mixed]:after:rounded-[1px] aria-[checked=mixed]:after:bg-(--c-on) aria-[checked=mixed]:after:content-['']"
+      class="m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:shadow-focus-control focus-visible:outline-none size-[18px] rounded-[5px] cursor-pointer border-[color-mix(in_oklab,var(--lu-line-strong),var(--lu-muted)_30%)] bg-panel hover:border-muted midone:size-4 midone:checked:after:h-[6.5px] midone:checked:after:w-2.5 midone:border midone:not-focus-visible:shadow-xs midone:focus-visible:shadow-[0_0_0_3px_var(--lu-focus-ring)] midone:border-line-strong midone:hover:border-line-strong checked:border-(--c) checked:bg-(--c) checked:after:content-[''] checked:after:border-2 checked:after:border-t-0 checked:after:border-r-0 checked:after:border-(--c-on) checked:after:[transform:rotate(-45deg)_translate(1px,-1px)] checked:after:h-[7px] checked:after:w-[11px] indeterminate:relative indeterminate:border-(--c) indeterminate:bg-(--c) indeterminate:after:absolute indeterminate:after:top-1/2 indeterminate:after:left-1/2 indeterminate:after:h-0.5 indeterminate:after:w-2 indeterminate:after:-translate-1/2 indeterminate:after:rounded-[1px] indeterminate:after:bg-(--c-on) indeterminate:after:content-[''] aria-[checked=mixed]:relative aria-[checked=mixed]:border-(--c) aria-[checked=mixed]:bg-(--c) aria-[checked=mixed]:after:absolute aria-[checked=mixed]:after:top-1/2 aria-[checked=mixed]:after:left-1/2 aria-[checked=mixed]:after:h-0.5 aria-[checked=mixed]:after:w-2 aria-[checked=mixed]:after:-translate-1/2 aria-[checked=mixed]:after:rounded-[1px] aria-[checked=mixed]:after:bg-(--c-on) aria-[checked=mixed]:after:content-['']"
       aria-label={@label}
       checked={@checked}
       data-ind={@ind}

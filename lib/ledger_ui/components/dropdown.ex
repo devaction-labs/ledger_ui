@@ -69,19 +69,23 @@ defmodule LedgerUI.Components.Dropdown do
 
   # --- shared by the three popup menus ---------------------------------------------------
 
-  @box "bg-panel border border-line rounded-lg shadow-popover p-1.5"
+  @box "bg-panel border border-line rounded-lg shadow-popover p-1.5 midone:bg-popover"
   @item "flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent text-left text-[14px] " <>
           "hover:bg-hover focus-visible:outline-none focus-visible:shadow-focus-control " <>
-          "aria-disabled:cursor-not-allowed aria-disabled:opacity-45 [&_svg]:size-4"
+          "aria-disabled:cursor-not-allowed aria-disabled:opacity-45 [&_svg]:size-4 midone:rounded-sm"
   @item_tone %{
-    nil => "text-ink-2 hover:text-ink [&_svg]:text-ink",
+    nil => "text-ink-2 hover:text-ink [&_svg]:text-ink midone:text-ink midone:[&_svg]:text-muted",
     :selected => "font-medium text-ink [&_svg]:text-ink",
     "primary" => "text-accent-content [&_svg]:text-accent-content",
     "danger" => "text-neg [&_svg]:text-neg"
   }
   @item_check "[&_[data-part=pop-check]]:text-accent-content"
-  @item_end "ml-auto flex items-center gap-1 text-[12px] text-muted"
-  @kbd "inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-sm border border-line-strong bg-panel px-1.5 font-mono text-[11.5px] leading-none text-ink-2 shadow-[inset_0_-1px_0_var(--lu-line)]"
+  # the checkbox of the `box` indicator (Midone): fills with the accent when the item is checked
+  @box_cls "flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-line-strong bg-panel " <>
+             "group-aria-checked:border-accent group-aria-checked:bg-accent [&_[data-part=pop-check]]:size-3 [&_[data-part=pop-check]]:text-accent-foreground"
+  @item_end "ml-auto flex items-center gap-1 text-[12px] text-muted midone:ps-4 midone:text-xs"
+  @kbd "inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-sm border border-line-strong bg-panel px-1.5 font-mono text-[11.5px] leading-none text-ink-2 shadow-[inset_0_-1px_0_var(--lu-line)] " <>
+         "midone:h-auto midone:min-w-0 midone:border-0 midone:bg-transparent midone:px-0 midone:font-sans midone:text-xs midone:text-muted midone:shadow-none"
   @highlight "[&_[role^=menuitem]]:animate-[lu-hl_4s_infinite] [&_[role^=menuitem]]:[animation-delay:var(--dl,0s)]"
 
   # the demo menu is placed by the stylesheet, the real one by the hook (inline styles)
@@ -123,10 +127,10 @@ defmodule LedgerUI.Components.Dropdown do
       item_base(opts[:size]),
       @item_tone[if(opts[:selected] && !opts[:tone], do: :selected, else: opts[:tone])],
       cond do
-        opts[:media] -> "h-auto px-2 py-[7px]"
-        opts[:size] == "lg" -> "h-10 px-3"
+        opts[:media] -> "h-auto px-2 py-[7px] midone:px-2.5"
+        opts[:size] == "lg" -> "h-10 px-3 midone:h-9 midone:px-2.5"
         opts[:tall] -> "h-9 px-2.5"
-        true -> "h-[34px] px-2.5"
+        true -> "h-[34px] px-2.5 midone:h-8"
       end,
       opts[:check] && @item_check,
       opts[:checkable] && "aria-checked:text-ink aria-checked:font-medium",
@@ -141,7 +145,7 @@ defmodule LedgerUI.Components.Dropdown do
   def kbd_classes, do: @kbd
 
   @doc false
-  def separator_classes, do: "-mx-[5px] my-[5px] h-px bg-line"
+  def separator_classes, do: "-mx-[5px] my-[5px] h-px bg-line midone:mx-0 midone:my-1.5"
 
   @doc false
   def label_classes(letters \\ "upper")
@@ -806,8 +810,17 @@ defmodule LedgerUI.Components.Dropdown do
 
   def dropdown_header(assigns) do
     ~H"""
-    <div data-part="pop-head" class={["px-2.5 pt-2 pb-1.5", @class]} {@rest}>
-      <div data-part="pop-head-title" class="font-medium text-ink">{render_slot(@inner_block)}</div>
+    <div
+      data-part="pop-head"
+      class={[
+        "px-2.5 pt-2 pb-1.5 midone:mb-1.5 midone:border-b midone:border-line midone:pb-2.5",
+        @class
+      ]}
+      {@rest}
+    >
+      <div data-part="pop-head-title" class="font-medium text-ink midone:font-normal">
+        {render_slot(@inner_block)}
+      </div>
       <div :if={@subtitle} data-part="pop-head-subtitle" class="text-[12px] text-muted">
         {@subtitle}
       </div>
@@ -853,6 +866,13 @@ defmodule LedgerUI.Components.Dropdown do
   attr :id, :string, default: nil
   attr :count, :any, default: nil
   attr :disabled, :boolean, default: false
+
+  attr :indicator, :string,
+    default: "check",
+    values: ~w(check box),
+    doc:
+      "`check`: a tick at the end of the row (the default). `box`: the Midone form, a small box at the start that fills when checked."
+
   attr :class, :any, default: nil
   attr :rest, :global, include: ~w(form)
   slot :inner_block, required: true
@@ -865,6 +885,12 @@ defmodule LedgerUI.Components.Dropdown do
   attr :id, :string, default: nil
   attr :count, :any, default: nil
   attr :disabled, :boolean, default: false
+
+  attr :indicator, :string,
+    default: "check",
+    values: ~w(check),
+    doc: "Only the tick (kept for symmetry with the checkbox)."
+
   attr :class, :any, default: nil
   attr :rest, :global, include: ~w(form)
   slot :inner_block, required: true
@@ -874,18 +900,21 @@ defmodule LedgerUI.Components.Dropdown do
   defp choice(assigns, role, type) do
     changed0 = assigns.__changed__
     input_id = assigns.id || derive_id(assigns.name, assigns.value)
+    box? = Map.get(assigns, :indicator) == "box"
 
     assigns =
       assigns
       |> assign(:role, role)
       |> assign(:type, type)
       |> assign(:input_id, input_id)
+      |> assign(:box?, box?)
+      |> assign(:box_cls, @box_cls)
       |> assign(
         :classes,
         item_classes(
-          check: true,
+          check: !box?,
           checkable: true,
-          class: assigns.class
+          class: [box? && "group", assigns.class]
         )
       )
       |> assign(:ck_style, if(!assigns.checked, do: "visibility:hidden"))
@@ -896,8 +925,10 @@ defmodule LedgerUI.Components.Dropdown do
       settle(assigns, changed0,
         role: [],
         type: [],
+        box?: [:indicator],
+        box_cls: [],
         input_id: [:id, :name, :value],
-        classes: [:class],
+        classes: [:class, :indicator],
         ck_style: [:checked],
         aria_disabled: [:disabled],
         end_cls: []
@@ -923,9 +954,19 @@ defmodule LedgerUI.Components.Dropdown do
         checked={@checked}
         tabindex="-1"
         hidden
-      />{render_slot(@inner_block)}<span data-part="pop-end" class={@end_cls}><span :if={
-        @count != nil
-      }>{@count}</span><.icon
+      /><span :if={@box?} data-part="pop-box" class={@box_cls}><.icon
+          data-part="pop-check"
+          name="check"
+          size="sm"
+          style={@ck_style}
+        /></span>{render_slot(
+        @inner_block
+      )}<span
+        :if={!@box? or @count != nil}
+        data-part="pop-end"
+        class={@end_cls}
+      ><span :if={@count != nil}>{@count}</span><.icon
+        :if={!@box?}
         data-part="pop-check"
         name="check"
         size="sm"

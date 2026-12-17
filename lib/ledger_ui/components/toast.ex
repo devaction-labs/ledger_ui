@@ -150,8 +150,10 @@ defmodule LedgerUI.Components.Toast do
   @stack_top "[&:not(:hover)>:nth-child(2)]:-mt-[42px] [&:not(:hover)>:nth-child(3)]:-mt-[42px]"
 
   # the card
-  @card "relative flex min-h-14 w-full items-start gap-3 overflow-hidden rounded-md border p-3 text-sm leading-5 shadow-lg"
-  @card_light "border-line bg-panel text-ink"
+  @card "relative flex min-h-14 w-full items-start gap-3 overflow-hidden rounded-md border p-3 text-sm leading-5 shadow-lg " <>
+          "midone:rounded-lg midone:py-4 midone:ps-7 " <>
+          "midone:before:absolute midone:before:inset-y-4 midone:before:left-3 midone:before:w-[3px] midone:before:rounded-full midone:before:bg-(--c) midone:before:content-['']"
+  @card_light "border-line bg-panel text-ink midone:bg-popover"
   @card_dark "border-[rgba(255,255,255,.08)] bg-tip text-white"
   @card_fail "border-[color-mix(in_oklab,var(--lu-neg)_30%,transparent)] bg-neg-soft"
   @tile "relative grid size-[30px] flex-none place-items-center rounded-md"
@@ -197,7 +199,7 @@ defmodule LedgerUI.Components.Toast do
   @actions "flex flex-none items-start gap-3 " <> @actions_hide
 
   # the status toast: compact and dark in both themes. The surface (`--stp`) is the kit's `tip` token; every shade is white mixed over it: no loose colour.
-  @stoast "box-border inline-flex min-h-11 w-(--lu-toast-w) max-w-full [--stp:var(--lu-tip)] items-center gap-3 rounded-md bg-tip py-2.5 pr-2.5 pl-3.5 text-sm leading-5 " <>
+  @stoast "box-border inline-flex min-h-11 w-(--lu-toast-w) max-w-full [--stp:var(--lu-tip)] items-center gap-3 rounded-md bg-tip py-2.5 pr-2.5 pl-3.5 text-sm leading-5 midone:rounded-lg midone:shadow-lg " <>
             "text-[color-mix(in_oklab,white_62%,var(--stp))] " <>
             "shadow-[0_0_0_1px_color-mix(in_oklab,white_10%,var(--stp)),0_12px_28px_-6px_rgb(0_0_0_/_.35),0_2px_6px_rgb(0_0_0_/_.18)] " <>
             "[&_b]:font-[550] [&_b]:text-[color-mix(in_oklab,white_95%,var(--stp))]"
@@ -904,7 +906,7 @@ defmodule LedgerUI.Components.Toast do
         clamp_n: [:clamp, :description],
         desc_cls: [:tone],
         more_cls: [:tone],
-        more_id: [:id, :description],
+        more_id: [:id, :description, :title, :kind],
         body_cls: [],
         close_cls: [],
         tile_fill_cls: [],
@@ -1020,8 +1022,10 @@ defmodule LedgerUI.Components.Toast do
   # the `phx-hook` of the "Show more" button needs an id: the card's, or one made of the description
   defp more_id(%{id: id}) when is_binary(id) and id != "", do: id <> "-more"
 
-  defp more_id(%{description: description}),
-    do: "toast-more-" <> Integer.to_string(:erlang.phash2(description))
+  defp more_id(%{description: description} = assigns),
+    do:
+      "toast-more-" <>
+        Integer.to_string(:erlang.phash2({description, assigns[:title], assigns[:kind]}))
 
   defp segs(%{steps: n}) when not is_integer(n) or n < 1, do: nil
 
@@ -1311,7 +1315,7 @@ defmodule LedgerUI.Components.Toast do
       |> assign(:stoast, @stoast)
       |> assign(:msg_cls, @msg)
       |> assign(:clamp_n, status_clamp(assigns.clamp, rest, title, assigns.inner_block))
-      |> assign(:more_id, status_more_id(rest, title))
+      |> assign(:more_id, status_more_id(rest, title, assigns.inner_block))
       |> assign(:more_cls, @more_status)
       |> assign(:act, @act)
       |> assign(:act_ghost, @act_ghost)
@@ -1406,14 +1410,26 @@ defmodule LedgerUI.Components.Toast do
 
   # the status toast cuts its message too; the button is there from the start (the hook hides it when the text fits),
   # so a message it cannot know (a slot) gets one as well. Without an `id` the button's is made of the `title`:
-  # give an `id` to two toasts that share a message (or have a slot message and no title)
+  # give an `id` to two toasts with the same title and the same message
   defp status_clamp(n, _rest, _title, _inner) when is_integer(n) and n in 1..6, do: n
   defp status_clamp(_n, _rest, _title, _inner), do: nil
 
-  defp status_more_id(%{id: id}, _title) when is_binary(id) and id != "", do: id <> "-more"
+  defp status_more_id(%{id: id}, _title, _inner) when is_binary(id) and id != "",
+    do: id <> "-more"
 
-  defp status_more_id(_rest, title),
-    do: "toast-more-" <> Integer.to_string(:erlang.phash2(title))
+  # a slot message is told apart by its call site (the fingerprint of its markup, or the code of its function:
+  # not the values it closes over, which change with the caller's assigns and would make the id disagree with
+  # the change tracking)
+  defp status_more_id(_rest, title, inner),
+    do: "toast-more-" <> Integer.to_string(:erlang.phash2({title, slot_site(inner)}))
+
+  defp slot_site([%{inner_block: %Phoenix.LiveView.Rendered{fingerprint: fp}} | _]), do: fp
+
+  defp slot_site([%{inner_block: fun} | _]) when is_function(fun) do
+    for key <- [:module, :new_index, :new_uniq], do: elem(:erlang.fun_info(fun, key), 1)
+  end
+
+  defp slot_site(_), do: nil
 
   # the lead of a running toast fills by itself, unless the level is known (`percent`)
   defp lead_attrs({_, nil}), do: %{}

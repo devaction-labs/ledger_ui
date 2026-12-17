@@ -26,16 +26,16 @@ defmodule LedgerUI.Components.Form do
   @states %{"success" => "ok", "error" => "err"}
 
   # The look of the caption and of the help/error lines (Tailwind utilities only).
-  @label "flex items-center gap-1.5 text-[13px] font-medium text-ink"
+  @label "flex items-center gap-1.5 text-[13px] font-medium text-ink midone:text-sm"
   # the canvas' `.lu-label` under the Refino: 12.5px, 500, ink-2
-  @label_canvas "flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2"
+  @label_canvas "flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2 midone:text-sm"
   @hint %{
     "end" => "ml-auto text-[12.5px] font-normal text-muted",
     "inline" => "text-[12.5px] font-normal text-muted"
   }
-  @help "text-[12.5px] leading-[17px] text-muted"
-  @help_err "flex items-center gap-[5px] text-[12.5px] leading-[17px] text-neg"
-  @help_ok "flex items-center gap-[5px] text-[12.5px] leading-[17px] text-pos"
+  @help "text-[12.5px] leading-[17px] text-muted midone:text-sm midone:leading-normal"
+  @help_err "flex items-center gap-[5px] text-[12.5px] leading-[17px] text-neg midone:text-sm midone:leading-normal"
+  @help_ok "flex items-center gap-[5px] text-[12.5px] leading-[17px] text-pos midone:text-sm midone:leading-normal"
 
   # ---------------------------------------------------------------------------------------------
   # Shared helpers (used by the other form modules; `@doc false`)
@@ -301,7 +301,8 @@ defmodule LedgerUI.Components.Form do
         "flex min-w-0",
         assigns.layout == "inline" &&
           "flex-row items-center gap-3.5 [&>:not([data-part=label])]:flex-1",
-        assigns.layout != "inline" && "flex-col gap-1.5",
+        assigns.layout != "inline" &&
+          "flex-col gap-1.5 midone:gap-2 midone:has-[[data-part=error]]:[&_[data-part=label]]:text-neg",
         assigns.class
       ])
       |> assign(:label_cls, [

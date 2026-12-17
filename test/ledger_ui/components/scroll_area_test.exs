@@ -68,4 +68,26 @@ defmodule LedgerUI.Components.ScrollAreaTest do
       rendered_to_string(~H|<.scroll_area stick_bottom>x</.scroll_area>|)
     end
   end
+
+  describe "midone skin" do
+    test "thin scrollbar with a 26% ink thumb on a hover track; hidden has none" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.scroll_area>x</.scroll_area>|)
+
+      assert html =~
+               "midone:[scrollbar-color:color-mix(in_oklab,var(--lu-ink)_26%,transparent)_var(--lu-bg-hover)]"
+
+      hidden = rendered_to_string(~H|<.scroll_area scrollbar="hidden">x</.scroll_area>|)
+      refute hidden =~ "midone:[scrollbar-color"
+    end
+
+    test "the preview frame and thumb are box-radius and round" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.scroll_area variant="preview">x</.scroll_area>|)
+      assert html =~ "midone:rounded-lg"
+
+      assert html =~
+               "midone:rounded-full midone:bg-[color-mix(in_oklab,var(--lu-ink)_26%,transparent)]"
+    end
+  end
 end

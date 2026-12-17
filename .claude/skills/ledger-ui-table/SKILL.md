@@ -292,7 +292,7 @@ Without either the markup does not change.
 | `row_attrs` | `:any` | `nil` | Function of the row returning a map of extra `<tr>` attributes. |
 | `row_item` | `:any` | `&Function.identity/1` | Maps each row before the slots get it. |
 | `row_key` | `:any` | `nil` | Function giving the selection key of a row (default: DOM id). |
-| `variant` | `:string` | `nil` | `nil`, `basic`, `bordered`, `hoverable`, `zebra`, `grid`, `data`, `data-grid`, `flat` - `nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. |
+| `variant` | `:string` | `nil` | `nil`, `basic`, `bordered`, `hoverable`, `zebra`, `grid`, `data`, `data-grid`, `flat`, `inset`, `boxed` - `nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. `inset`: row lines and hover fill 1rem short of the panel edges (Midone INSET_ROWS). `boxed`: every row is a card (no outer border on the wrapper). |
 | `rounded` | `:string` | `nil` | `nil`, `row`, `top`, `none` |
 | `sort_by` | `:string` | `nil` |  |
 | `sort_dir` | `:string` | `"asc"` | `asc`, `desc` |
@@ -511,7 +511,7 @@ Slots:
 | `rows` | `:integer` | `5` |  |
 | `columns` | `:list` | `[]` | Header labels; one column each. |
 | `cols` | `:integer` | `4` | How many columns when `columns` is empty. |
-| `variant` | `:string` | `nil` | `nil`, `basic`, `bordered`, `hoverable`, `zebra`, `grid`, `data`, `data-grid`, `flat` |
+| `variant` | `:string` | `nil` | `nil`, `basic`, `bordered`, `hoverable`, `zebra`, `grid`, `data`, `data-grid`, `flat`, `inset`, `boxed` |
 | `rounded` | `:string` | `nil` | `nil`, `row`, `top`, `none` |
 | `compact` | `:boolean` | `false` |  |
 | `headless` | `:boolean` | `false` |  |
@@ -528,6 +528,7 @@ Any other HTML/phx attribute goes to the root element.
 - Tests:
   - `test/ledger_ui/components/table_cell_work_test.exs`
   - `test/ledger_ui/components/table_cell_wrap_test.exs`
+  - `test/ledger_ui/components/table_midone_test.exs`
   - `test/ledger_ui/components/table_row_groups_test.exs`
   - `test/ledger_ui/components/table_test.exs`
 - Hook files:

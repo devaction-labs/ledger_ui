@@ -143,7 +143,10 @@ defmodule LedgerUI.Perf.LinkTest do
         {"fab_dial link", &W.fab_dial_/1, 70},
         {"pixel_card link", &W.pixel/1, 60},
         {"action_button link", &W.act_button/1, 50},
-        {"dropdown action link", &W.drop_action/1, 1800},
+        # 1 800 -> 3 300 B: the two button class strings of the split button (action + arrow) are sent again
+        # (the `cond` of the dropdown re-renders when the action slot changes) and each one grew by the `midone:` skin
+        # of the button (about 650 B each, 3 185 B measured).
+        {"dropdown action link", &W.drop_action/1, 3300},
         {"error_links", &W.err_links/1, 130},
         {"prompt_suggestions link", &W.suggestions/1, 100},
         {"status_toast action link", &W.toast_action/1, 420},

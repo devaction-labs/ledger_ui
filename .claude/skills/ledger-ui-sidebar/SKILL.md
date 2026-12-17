@@ -1,7 +1,7 @@
 ---
 name: ledger-ui-sidebar
 description: >-
-  Working on the Ledger UI component sidebar (sidebar, sidebar_script, sidebar_collapse) in the ledger_ui repo: The side menu of the shell, in five formats that read the same data:
+  Working on the Ledger UI component sidebar (sidebar, sidebar_script, sidebar_collapse) in the ledger_ui repo: The side menu of the shell, in six formats that read the same data:
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,7 @@ Components: `<.sidebar>`, `<.sidebar_script>`, `<.sidebar_collapse>`. Source: `l
 
 ## How it works
 
-The side menu of the shell, in five formats that read the same data:
+The side menu of the shell, in six formats that read the same data:
 
 - Source: `lib/ledger_ui/components/sidebar.ex`
 - Hooks: `LedgerUI.RailPreview`, `LedgerUI.Sidebar`
@@ -25,7 +25,7 @@ The side menu of the shell, in five formats that read the same data:
 
 ## Use
 
-The side menu of the shell, in five formats that read the same data:
+The side menu of the shell, in six formats that read the same data:
 
   * `sections` (default): the brand with a company switcher, groups with an uppercase mono
     label, "settings and help" at the foot and the plan card.
@@ -37,6 +37,7 @@ The side menu of the shell, in five formats that read the same data:
   * `nested`: the shadcn/ui sidebar: team switcher, quiet group labels, items with children and
     the user at the foot, both able to open a menu.
   * `aurora`: the collapsible navigation of the Aurora look (see "The aurora format").
+  * `midone`: the side menu of the Midone template, on the frame (see "The midone format").
 
         <.sidebar format="rail" nav={MyAppWeb.Nav.items(assigns)} current={@current_path}
           brand={%{name: "Ledger", logo: "S"}} user={%{name: "Marina Costa", email: "marina@ledger.com"}} />
@@ -56,7 +57,7 @@ page behind (`bg-app`) shows through.
 Item keys: `label`, `icon` (a short name of the table in the README, or any icon name), `navigate`
 / `patch` / `href`, `count`, `count_style` (`"dot"`: the count as a 7px accent dot at the end of the item in the expanded menu, the number kept as `sr-only` text; the default is the number), `badge`, `color`, `children`, `collapsible`, `open`, `active`,
 `kbd` (a shortcut at the right), `hotkey` (see "Shortcuts"), `caret` (`"down"` | `"right"`: a chevron at the end without children), `loose` (drawn outside the column of the items around it), `current`, `match` (`"exact"` | `"prefix"`), `disabled` (a "coming soon" item: a `span` with
-`aria-disabled="true"`), `title`, `formats`, `style`, and for `format="aurora"` `preview` and `alert`.
+`aria-disabled="true"`), `title`, `formats`, `style`, and for `format="aurora"` and `"midone"` `preview` and `alert`.
 
 Group keys: `group`, `icon`, `items`, `collapsible`, `open`, `navigate` / `patch` / `href`,
 `footer: true` (the foot of the menu), `action` (`%{label, navigate, icon}`) and `try`
@@ -153,6 +154,44 @@ With `persist` (the default) the collapsed state lives on `<html>` (`data-collap
 hook never touches `<html>`: several menus can share a page (the showcase does), each toggled by
 its own button, `rail_toggle/1` or, for Ctrl/Cmd + `shortcut`, the one that holds the focus (or the
 first of them when none does).
+
+## The midone format
+
+The menu of the Midone template (`<.shell layout="midone">`). It sits on the frame, `bg-shell` with the text in `on-shell`
+(it takes the colours of the tokens, so the `midone` palette is not needed), 275px wide (`--lu-sidebar-open-w`) and 64px
+collapsed (`--lu-rail-collapsed`). It reads the same `nav` as `aurora` and works the same way: the toggle button,
+Ctrl/Cmd + `shortcut` and `rail_toggle/1` collapse it on the client, `persist` and `persist_groups` keep the choice,
+`sidebar_script/1` applies it before the first paint, `peek` opens the full menu over the page while the pointer rests on
+the collapsed one, and a collapsed parent opens a floating submenu (the `LedgerUI.Sidebar` hook treats `midone` as `aurora`).
+
+  * the brand (`brand`: `name`, `subtitle`, `logo` / `src` / `mark`, or the `:brand_mark` slot) with the collapse button;
+  * the groups: a title in caps (`on-shell/50`; `collapsible: true` makes it a button, as in `aurora`) over its items;
+  * the items are pills; the active top item (`active`, or a child that is the current page) is the tab: `bg-page`, a
+    round left end and two curves that join it to the page, with a faint copy one step lower. The tab is drawn with
+    arbitrary Tailwind utilities (a masked `::before`, `--tab-radius: 2em`; in the dark theme an SVG line round it,
+    in the colour of the hairline of the page). The line is drawn for a 44px entry and the 14px text of the menu;
+  * `count` is a pill (`on-shell/12`, in the tab `accent/15`); `alert` / `badge` a red dot;
+  * the children of an item (`children`) are a block (`on-shell/10`) that opens under it;
+  * the foot: the items of a `footer: true` group, then the account of `user` (`name`, `role` or `email`, `avatar`,
+    `menu` with the items of its menu) as a pill. `footer: "none"` leaves it out.
+
+`search`, `workspace`, `plan`, `trial`, `rail_extra`, `active_link` and `flat` do not apply (`active_link` raises, as with
+`aurora`). Put it in the `:sidebar` slot of the shell:
+
+    <.shell layout="midone">
+      <:sidebar>
+        <.sidebar id="nav" format="midone" current={@current_path} peek persist_groups
+          brand={%{name: "Nexus Pro", logo: "N"}} user={%{name: "Alex", role: "Admin"}}
+          nav={[
+            %{group: "Overview", items: [
+              %{label: "Dashboards", icon: "home", count: 4, children: [
+                %{label: "Analytics", navigate: ~p"/"}, %{label: "Sales", navigate: ~p"/sales"}
+              ]}
+            ]}
+          ]} />
+      </:sidebar>
+      ...
+    </.shell>
 
 ## Configuration
 

@@ -96,4 +96,24 @@ defmodule LedgerUI.Components.TooltipTest do
     assert html =~ ~s(data-lu-target="#lv")
     assert html =~ "big"
   end
+
+  describe "midone skin" do
+    test "the neutral bubble becomes a bordered popover bubble, same markup otherwise" do
+      html =
+        html(fn assigns -> ~H|<.tooltip id="t" text="Save"><button>Save</button></.tooltip>| end)
+
+      assert html =~ "bg-tip text-white"
+      assert html =~ "midone:bg-popover"
+      assert html =~ "midone:border-line"
+      assert html =~ "midone:shadow-lg"
+      assert html =~ "midone:px-3 midone:py-1.5"
+    end
+
+    test "the light-mode bubble classes carry it too" do
+      html = html(fn assigns -> ~H|<.tip_host id="h">
+  <.tip text="x"><b>a</b></.tip>
+</.tip_host>| end)
+      assert html =~ "midone:bg-popover"
+    end
+  end
 end

@@ -321,4 +321,70 @@ defmodule LedgerUI.Components.DropdownTest do
       assert default =~ "uppercase"
     end
   end
+
+  describe "midone skin" do
+    defp render_s(fun), do: fun |> rendered_to_string()
+
+    test "the box, the item radius, the shortcut as plain text and the separator" do
+      html =
+        render_s(
+          (fn assigns ->
+             ~H"""
+             <.menu_panel>
+               <.dropdown_header>Signed in as Rina</.dropdown_header>
+               <.dropdown_item shortcut="Ctrl E">Edit</.dropdown_item>
+               <.dropdown_separator />
+             </.menu_panel>
+             """
+           end).(%{})
+        )
+
+      assert html =~ "midone:bg-popover"
+      assert html =~ "midone:rounded-sm"
+      assert html =~ "midone:h-8"
+      assert html =~ "midone:border-0 midone:bg-transparent"
+      assert html =~ "midone:my-1.5"
+      assert html =~ "midone:border-b"
+      assert html =~ "Ctrl"
+    end
+
+    test "dropdown_checkbox: the tick at the end by default, a box at the start with indicator=box" do
+      default =
+        render_s(
+          (fn assigns -> ~H|<.dropdown_checkbox checked>Archived</.dropdown_checkbox>| end).(%{})
+        )
+
+      refute default =~ "pop-box"
+      assert default =~ ~s(data-part="pop-check")
+
+      boxed =
+        render_s(
+          (fn assigns ->
+             ~H|<.dropdown_checkbox checked indicator="box">Archived</.dropdown_checkbox>|
+           end).(%{})
+        )
+
+      assert boxed =~ ~s(data-part="pop-box")
+      assert boxed =~ "group-aria-checked:bg-accent"
+      assert boxed =~ ~s(role="menuitemcheckbox")
+      assert boxed =~ ~s(aria-checked="true")
+      assert boxed =~ "group"
+    end
+
+    test "a checkbox item does not close the menu (the hook toggles it)" do
+      html =
+        render_s(
+          (fn assigns ->
+             ~H"""
+             <.dropdown id="d" label="Filter">
+               <.dropdown_checkbox indicator="box">A</.dropdown_checkbox>
+             </.dropdown>
+             """
+           end).(%{})
+        )
+
+      assert html =~ ~s(role="menuitemcheckbox")
+      refute html =~ ~s(data-close-on-select)
+    end
+  end
 end

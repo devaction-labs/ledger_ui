@@ -27,6 +27,12 @@ defmodule LedgerUI.Components.Form do
 
   # The look of the caption and of the help/error lines (Tailwind utilities only).
   @label "flex items-center gap-1.5 text-[13px] font-medium text-ink"
+  # the canvas' `.lu-label` under the Refino: 12.5px, 500, ink-2
+  @label_canvas "flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2"
+  @hint %{
+    "end" => "ml-auto text-[12.5px] font-normal text-muted",
+    "inline" => "text-[12.5px] font-normal text-muted"
+  }
   @help "text-[12.5px] leading-[17px] text-muted"
   @help_err "flex items-center gap-[5px] text-[12.5px] leading-[17px] text-neg"
   @help_ok "flex items-center gap-[5px] text-[12.5px] leading-[17px] text-pos"
@@ -107,11 +113,20 @@ defmodule LedgerUI.Components.Form do
     end
   end
 
+  defp label_base("canvas"), do: @label_canvas
+  defp label_base(_), do: @label
+
   # ---------------------------------------------------------------------------------------------
   # <.label>
   # ---------------------------------------------------------------------------------------------
 
   attr :for, :string, default: nil
+
+  attr :size, :string,
+    default: nil,
+    values: [nil, "", "default", "canvas"],
+    doc: "`canvas`: 12.5px, weight 500, `ink-2` (the canvas' `.lu-label`). Default: 13px `ink`."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
@@ -119,8 +134,8 @@ defmodule LedgerUI.Components.Form do
   @doc "A caption for the control with the id `for`."
   def label(assigns) do
     changed0 = assigns.__changed__
-    assigns = assign(assigns, :label, @label)
-    assigns = settle(assigns, changed0, label: [])
+    assigns = assign(assigns, :label, label_base(assigns.size))
+    assigns = settle(assigns, changed0, label: [:size])
 
     ~H"""
     <label data-part="label" for={@for} class={[@label, @class]} {@rest}>
@@ -213,6 +228,18 @@ defmodule LedgerUI.Components.Form do
   attr :as, :string, default: "label", values: ~w(label div)
   attr :layout, :string, default: "stacked", values: ~w(stacked inline)
   attr :required, :boolean, default: false, doc: "Adds the red asterisk to the caption."
+
+  attr :label_size, :string,
+    default: nil,
+    values: [nil, "", "default", "canvas"],
+    doc: "`canvas`: the caption in 12.5px, weight 500, `ink-2` (the canvas' `.lu-label`)."
+
+  attr :hint_align, :string,
+    default: "end",
+    values: ~w(end inline),
+    doc:
+      "Where `label_hint` goes: `end` (default, pushed to the right) or `inline` (muted, right after the caption; with `required`: \"Name * obrigatorio\")."
+
   attr :label_id, :string, default: nil, doc: "Id of the caption (for `aria-labelledby`)."
 
   attr :msg_id, :string,
@@ -278,10 +305,11 @@ defmodule LedgerUI.Components.Form do
         assigns.class
       ])
       |> assign(:label_cls, [
-        @label,
+        label_base(assigns.label_size),
         assigns.layout == "inline" && "w-[120px] flex-none",
         assigns.label_class
       ])
+      |> assign(:hint_cls, @hint[assigns.hint_align])
       |> assign(:has_aside, has_aside)
       |> assign(:wrap, assigns.layout == "inline" and has_msg)
       |> assign(:help_state, if(assigns.errors == [], do: assigns.state, else: "error"))
@@ -289,7 +317,8 @@ defmodule LedgerUI.Components.Form do
     assigns =
       settle(assigns, changed0,
         root_class: [:layout, :class],
-        label_cls: [:layout, :label_class],
+        label_cls: [:layout, :label_class, :label_size],
+        hint_cls: [:hint_align],
         has_aside: [:aside],
         wrap: [:layout, :errors, :help, :aside],
         help_state: [:errors, :state]
@@ -318,7 +347,7 @@ defmodule LedgerUI.Components.Form do
           <span
             :if={@label_hint}
             data-part="label-hint"
-            class="ml-auto text-[12.5px] font-normal text-muted"
+            class={@hint_cls}
           >{@label_hint}</span>
         </span>
         {render_slot(@label_aside)}
@@ -338,7 +367,7 @@ defmodule LedgerUI.Components.Form do
         <span
           :if={@label_hint}
           data-part="label-hint"
-          class="ml-auto text-[12.5px] font-normal text-muted"
+          class={@hint_cls}
         >{@label_hint}</span>
       </span>
       <div :if={@wrap} data-part="field-body" class="flex flex-col gap-1.5">
@@ -388,7 +417,7 @@ defmodule LedgerUI.Components.Form do
           <span
             :if={@label_hint}
             data-part="label-hint"
-            class="ml-auto text-[12.5px] font-normal text-muted"
+            class={@hint_cls}
           >{@label_hint}</span>
         </span>
         {render_slot(@label_aside)}
@@ -408,7 +437,7 @@ defmodule LedgerUI.Components.Form do
         <span
           :if={@label_hint}
           data-part="label-hint"
-          class="ml-auto text-[12.5px] font-normal text-muted"
+          class={@hint_cls}
         >{@label_hint}</span>
       </span>
       <div :if={@wrap} data-part="field-body" class="flex flex-col gap-1.5">

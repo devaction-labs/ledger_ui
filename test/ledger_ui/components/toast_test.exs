@@ -761,4 +761,34 @@ defmodule LedgerUI.Components.ToastTest do
       assert Toast.hook_classes()["wrap"] =~ "--lu-toast-w"
     end
   end
+
+  describe "show more ids" do
+    test "status toasts with slot messages and no title get distinct ids" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.status_toast state="run">Importando <b>a.csv</b></.status_toast>
+        <.status_toast state="ok">Backup concluído</.status_toast>
+        """)
+
+      ids = Regex.scan(~r/id="(toast-more-[^"]+)"/, html) |> Enum.map(&List.last/1)
+      assert length(ids) == 2
+      assert ids == Enum.uniq(ids)
+    end
+
+    test "toast cards sharing a description but not a title get distinct ids" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.toast_card title="Um" description="Mesmo texto" />
+        <.toast_card title="Dois" description="Mesmo texto" />
+        """)
+
+      ids = Regex.scan(~r/id="(toast-more-[^"]+)"/, html) |> Enum.map(&List.last/1)
+      assert length(ids) == 2
+      assert ids == Enum.uniq(ids)
+    end
+  end
 end

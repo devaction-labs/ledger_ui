@@ -906,7 +906,7 @@ defmodule LedgerUI.Components.Toast do
         clamp_n: [:clamp, :description],
         desc_cls: [:tone],
         more_cls: [:tone],
-        more_id: [:id, :description],
+        more_id: [:id, :description, :title, :kind],
         body_cls: [],
         close_cls: [],
         tile_fill_cls: [],
@@ -1022,8 +1022,10 @@ defmodule LedgerUI.Components.Toast do
   # the `phx-hook` of the "Show more" button needs an id: the card's, or one made of the description
   defp more_id(%{id: id}) when is_binary(id) and id != "", do: id <> "-more"
 
-  defp more_id(%{description: description}),
-    do: "toast-more-" <> Integer.to_string(:erlang.phash2(description))
+  defp more_id(%{description: description} = assigns),
+    do:
+      "toast-more-" <>
+        Integer.to_string(:erlang.phash2({description, assigns[:title], assigns[:kind]}))
 
   defp segs(%{steps: n}) when not is_integer(n) or n < 1, do: nil
 
@@ -1313,7 +1315,7 @@ defmodule LedgerUI.Components.Toast do
       |> assign(:stoast, @stoast)
       |> assign(:msg_cls, @msg)
       |> assign(:clamp_n, status_clamp(assigns.clamp, rest, title, assigns.inner_block))
-      |> assign(:more_id, status_more_id(rest, title))
+      |> assign(:more_id, status_more_id(rest, title, assigns.inner_block))
       |> assign(:more_cls, @more_status)
       |> assign(:act, @act)
       |> assign(:act_ghost, @act_ghost)
@@ -1333,7 +1335,7 @@ defmodule LedgerUI.Components.Toast do
         stoast: [],
         msg_cls: [],
         clamp_n: [:clamp, :rest, :inner_block],
-        more_id: [:rest],
+        more_id: [:rest, :inner_block],
         more_cls: [],
         act: [],
         act_ghost: [],
@@ -1408,14 +1410,16 @@ defmodule LedgerUI.Components.Toast do
 
   # the status toast cuts its message too; the button is there from the start (the hook hides it when the text fits),
   # so a message it cannot know (a slot) gets one as well. Without an `id` the button's is made of the `title`:
-  # give an `id` to two toasts that share a message (or have a slot message and no title)
+  # give an `id` to two toasts with the same title and the same message
   defp status_clamp(n, _rest, _title, _inner) when is_integer(n) and n in 1..6, do: n
   defp status_clamp(_n, _rest, _title, _inner), do: nil
 
-  defp status_more_id(%{id: id}, _title) when is_binary(id) and id != "", do: id <> "-more"
+  defp status_more_id(%{id: id}, _title, _inner) when is_binary(id) and id != "",
+    do: id <> "-more"
 
-  defp status_more_id(_rest, title),
-    do: "toast-more-" <> Integer.to_string(:erlang.phash2(title))
+  # a slot message is a function of its call site and bindings: two toasts in the same page differ by it
+  defp status_more_id(_rest, title, inner),
+    do: "toast-more-" <> Integer.to_string(:erlang.phash2({title, inner}))
 
   # the lead of a running toast fills by itself, unless the level is known (`percent`)
   defp lead_attrs({_, nil}), do: %{}

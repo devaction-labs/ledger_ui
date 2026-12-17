@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- **toast_card e status_toast:** o id do botão "Ver mais" sem `id` agora considera também o título e o tipo (toast_card) ou a mensagem do slot (status_toast). Dois toasts sem título na mesma página deixam de gerar ids duplicados (defeito da 0.33.0).
+
 - **Pele midone em card, tabelas, paginação, breadcrumb, abas, segmented e accordion (Fase 7C2):**
   - `card`: sob `data-palette="midone"` o card normal é a caixa do Midone (`rounded-lg` 15px + `shadow-md`) e nunca o relevo de botão (`shadow-raised`): `card`, `card_table`, `mini_card` e `stat` ganham `midone:shadow-md` / `midone:rounded-lg` (inclusive dentro de `data-surface="nest"`); o card composto (`body`) usa `--card-r` = `var(--radius-lg)` nos tamanhos `md` e `lg`. Novo attr `raised={1|2}` (camadas de sombra por baixo, como o `raised` do Box do Midone; o card padrão deixa de recortar `overflow-hidden` para as camadas aparecerem) e novo slot `<:panel>` (card com tinta leve `bg-tray` e o conteúdo num painel branco de raio `calc(var(--radius-lg) - 0.25rem)`). Sem eles o HTML é o de antes, mais as classes `midone:`.
   - `table`: `variant="inset"` (linhas e preenchimento de hover 1rem mais curtos que o painel, o INSET_ROWS do Midone) e `variant="boxed"` (cada linha um card, 10px entre elas); sob midone a tabela segue o `table.html` (`px` 1rem, cabeçalho de 44px, raio de caixa). `data_table` ganha `row_variant` (`inset` / `boxed`; o `variant` dele já é `advanced`/`grid`).

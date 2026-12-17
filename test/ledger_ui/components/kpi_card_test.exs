@@ -472,11 +472,11 @@ defmodule LedgerUI.Components.KpiCardTest do
           ~H|<.kpi_card id="p" size="canvas" label="a" value="1" on_click="pick" pressed />|
         )
 
-      assert off =~ ~s(role="button")
-      assert off =~ ~s(tabindex="0")
+      assert off =~ ~s(<button type="button" data-part="kpi-click")
+      refute off =~ ~s(role="button")
       assert off =~ ~s(phx-click="pick")
       assert off =~ ~s(aria-pressed="false")
-      assert off =~ "focus-visible:shadow-focus-control"
+      assert off =~ "has-focus-visible:shadow-focus-control"
       refute off =~ "0_0_0_3px"
       assert on =~ ~s(aria-pressed="true")
       assert on =~ "color-mix(in_oklab,var(--lu-accent)_55%,transparent)"

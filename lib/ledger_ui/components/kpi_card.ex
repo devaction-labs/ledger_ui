@@ -59,8 +59,9 @@ defmodule LedgerUI.Components.KpiCard do
   slot is then the whole footer (free content: delta, legend, badges), in place of `delta`, `compare`,
   `legend` and `open_label`. `spark` draws the corner sparkline. The default size does not change.
 
-  With `on_click` the card is a button (`role="button"`, `tabindex`, Enter/click); `pressed` sets
-  `aria-pressed` and, when true, an accent border (`accent` at 55%) and a 3px ring. Focus shows the
+  With `on_click` the card holds a native `<button data-part="kpi-click">` laid over it (`aria-label` is the
+  `label`), so Enter and Space work with no hook and no scroll; the footer stays above it, so its own
+  buttons and links keep working. `pressed` sets `aria-pressed` on that button and, when true, an accent border (`accent` at 55%) and a 3px ring. Focus shows the
   focus ring. The first card of a grid can be the highlight one with `tone="highlight"`
   (`--lu-highlight` / `--lu-highlight-ink`).
 
@@ -147,7 +148,7 @@ defmodule LedgerUI.Components.KpiCard do
   @label_tray "flex items-center gap-2 text-[11px] leading-4 font-semibold tracking-[.08em] uppercase"
   @body_canvas "relative flex min-h-[118px] min-w-0 flex-1 flex-col gap-2.5 overflow-hidden px-[18px] pt-4 pb-3.5"
   @footer_canvas "flex flex-wrap items-center gap-2 px-[18px] pb-3.5 text-[12.5px]"
-  @click "cursor-pointer outline-none transition-[border-color,box-shadow] duration-150 hover:border-line-strong focus-visible:shadow-focus-control"
+  @click "cursor-pointer outline-none transition-[border-color,box-shadow] duration-150 hover:border-line-strong has-focus-visible:shadow-focus-control"
   @pressed "border-[color-mix(in_oklab,var(--lu-accent)_55%,transparent)]! shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-accent)_14%,transparent)]!"
   @footer "flex flex-wrap items-center gap-2 border-t px-4 py-3 text-[13px]"
   @footer_stack "flex flex-col items-start gap-2 border-t px-4 py-3 text-[13px]"
@@ -257,7 +258,7 @@ defmodule LedgerUI.Components.KpiCard do
   attr :on_click, :any,
     default: nil,
     doc:
-      "Event name or `%JS{}`: the card becomes a button (`role=\"button\"`, `tabindex=\"0\"`, Enter or click)."
+      "Event name or `%JS{}`: a native button over the card (Enter, Space and click)."
 
   attr :pressed, :boolean,
     default: nil,
@@ -457,7 +458,7 @@ defmodule LedgerUI.Components.KpiCard do
         (canvas? and assigns.foot != []) or assigns.delta != nil or assigns.compare != nil or
           assigns.open_label != nil or assigns.footer != [] or assigns.legend != []
       )
-      |> assign(:click_rest, click_rest(assigns))
+
       |> assign(:spark_id, (assigns.id && assigns.id <> "-spark") || spark_id(assigns))
       |> assign(:spark?, assigns.spark != [] and assigns.progress == nil)
       |> assign(:progress_style, "width:#{assigns.progress || 0}%")
@@ -473,7 +474,6 @@ defmodule LedgerUI.Components.KpiCard do
         canvas?: [:size, :frame, :tone],
         clickable?: [:on_click],
         foot?: [:size, :frame, :tone, :foot],
-        click_rest: [:on_click, :pressed],
         classes: [:class, :tone, :frame, :on_click, :pressed],
         dtone: [:delta_tone, :trend],
         badge?: [:variant],
@@ -514,7 +514,6 @@ defmodule LedgerUI.Components.KpiCard do
       data-size={@canvas? && "canvas"}
       class={@classes}
       {@root_rest}
-      {@click_rest}
     >
       <div data-part="kpi-body" class={@body}>
         <Sparkline.sparkline
@@ -666,7 +665,21 @@ defmodule LedgerUI.Components.KpiCard do
           >{render_slot(@viz)}</span>
         </div>
       </div>
-      <div :if={@footer?} data-part="kpi-footer" class={@footer_class}>
+      <button
+        :if={@clickable?}
+        type="button"
+        data-part="kpi-click"
+        aria-label={@label}
+        aria-pressed={@pressed != nil && to_string(@pressed)}
+        phx-click={@on_click}
+        class="absolute inset-0 size-full cursor-pointer rounded-[inherit] border-0 bg-transparent p-0 outline-none"
+      >
+      </button>
+      <div
+        :if={@footer?}
+        data-part="kpi-footer"
+        class={cx([@footer_class, @clickable? && "relative"])}
+      >
         <%= if @foot? do %>
           {render_slot(@foot)}
         <% else %>
@@ -710,18 +723,6 @@ defmodule LedgerUI.Components.KpiCard do
   defp body_class(true, _canvas?), do: @body_tray
   defp body_class(false, true), do: @body_canvas
   defp body_class(false, false), do: @body
-
-  defp click_rest(%{on_click: nil}), do: []
-
-  defp click_rest(a) do
-    [
-      {"role", "button"},
-      {"tabindex", "0"},
-      {"phx-click", a.on_click},
-      {"phx-keydown", a.on_click},
-      {"phx-key", "Enter"}
-    ] ++ if(a.pressed == nil, do: [], else: [{"aria-pressed", to_string(a.pressed)}])
-  end
 
   defp footer_class(layout, true, _ui, _canvas?),
     do: if(layout == "stack", do: @footer_tray_stack, else: @footer_tray)

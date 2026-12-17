@@ -83,8 +83,9 @@ Opt-in: `size="canvas"` takes the numbers of the app canvas (`lu-kpi`): body `16
 slot is then the whole footer (free content: delta, legend, badges), in place of `delta`, `compare`,
 `legend` and `open_label`. `spark` draws the corner sparkline. The default size does not change.
 
-With `on_click` the card is a button (`role="button"`, `tabindex`, Enter/click); `pressed` sets
-`aria-pressed` and, when true, an accent border (`accent` at 55%) and a 3px ring. Focus shows the
+With `on_click` the card holds a native `<button data-part="kpi-click">` laid over it (`aria-label` is the
+`label`), so Enter and Space work with no hook and no scroll; the footer stays above it, so its own
+buttons and links keep working. `pressed` sets `aria-pressed` on that button and, when true, an accent border (`accent` at 55%) and a 3px ring. Focus shows the
 focus ring. The first card of a grid can be the highlight one with `tone="highlight"`
 (`--lu-highlight` / `--lu-highlight-ink`).
 
@@ -123,7 +124,7 @@ round button), as the design does.
 | `variant` | `:string` | `"canvas"` | `canvas`, `badge` |
 | `layout` | `:string` | `"inline"` | `stack`, `inline` |
 | `size` | `:string` | `"default"` | `default`, `canvas` - `canvas`: the `lu-kpi` metric of the app canvas (body `16px 18px 14px`, `min-h-[118px]`, label 12.5px muted, figure 32/38, footer without a rule). Not with `frame="tray"`. |
-| `on_click` | `:any` | `nil` | Event name or `%JS{}`: the card becomes a button (`role="button"`, `tabindex="0"`, Enter or click). |
+| `on_click` | `:any` | `nil` | Event name or `%JS{}`: a native button over the card (Enter, Space and click). |
 | `pressed` | `:boolean` | `nil` | With `on_click`: sets `aria-pressed`; `true` draws the accent border and the 3px ring. |
 | `frame` | `:string` | `"none"` | `none`, `tray` - `tray` is the framed look of the app (same as `card`'s `frame`): a `bg-tray` frame, the figure in an inner panel, the footer on the frame without a rule, and a small uppercase label. Only with `tone="default"`. |
 | `count` | `:integer` | `nil` | `badge` variant: the figure counts up to this number, in CSS. |

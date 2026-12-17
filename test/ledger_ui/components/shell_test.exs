@@ -586,15 +586,15 @@ defmodule LedgerUI.Components.ShellTest do
         ~H|<.shell nav={[%{label: "Home", href: "/"}]} format="aurora">page</.shell>|
       )
 
-    assert html =~ "[--lu-sidebar-w:calc(var(--lu-sidebar-open-w,256px)_+_16px)]"
+    assert html =~ "[--lu-sidebar-w:calc(var(--lu-sidebar-open-w,248px)_+_16px)]"
 
     assert html =~
-             "not-[.open]:[--lu-sidebar-w:var(--lu-sidebar-closed-w,var(--lu-rail-collapsed,76px))]"
+             "not-[.open]:[--lu-sidebar-w:var(--lu-sidebar-closed-w,var(--lu-rail-collapsed,64px))]"
 
     assert html =~
-             "has-[aside[data-collapsed]]:[--lu-sidebar-w:var(--lu-sidebar-collapsed-w,var(--lu-rail-collapsed,76px))]"
+             "has-[aside[data-collapsed]]:[--lu-sidebar-w:var(--lu-sidebar-collapsed-w,var(--lu-rail-collapsed,64px))]"
 
-    refute html =~ "open-w,248px"
+    refute html =~ "[--lu-sidebar-w:var(--lu-sidebar-open-w,248px)]"
   end
 
   test "other formats keep the default --lu-sidebar-w" do
@@ -606,7 +606,7 @@ defmodule LedgerUI.Components.ShellTest do
       )
 
     assert html =~ "[--lu-sidebar-w:var(--lu-sidebar-open-w,248px)]"
-    refute html =~ "256px)_+_16px"
+    refute html =~ "248px)_+_16px"
   end
 
   describe ":banner slot" do

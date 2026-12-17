@@ -66,15 +66,15 @@ defmodule LedgerUI.Components.Sidebar do
   ## The aurora format
 
   Open, one glass card (radius 20, padding 10, 16px from the edge) with the brand, a collapse button and
-  a search button, the navigation and the user, 256px wide (labels, group titles, counts, children with
-  a guide line). Collapsed, a 76px rail of icons (padding 16px 10px) where the same three groups are
+  a search button, the navigation and the user, 248px wide (labels, group titles, counts, children with
+  a guide line). Collapsed, a 64px rail of icons (padding 16px 4px) where the same three groups are
   three cards of their own (radius 18), the navigation 40px lower. The items of a `footer: true` group
   are in the last card, above the user. The toggle button, Ctrl/Cmd + `shortcut` (default `b`) and
   `rail_toggle/1` switch the two states on the client with no round trip, and the choice (and the
   open groups with `persist_groups`) is kept in the browser. Put it in the `:rail` slot of
   `<.shell layout="aurora">`: the grid column follows the width.
 
-  The measures are the kit's (the board "Nexus Pro Redesign"): 256px open, 76px collapsed. An app
+  The measures are the kit's (the board "Sidebar recolhível"): 248px open, 64px collapsed. An app
   with another menu sets `collapsed_width` (the collapsed width; the cards stay centred) and
   `--lu-sidebar-open-w` (for example `style="--lu-sidebar-open-w: 240px"` on the menu, or in CSS) for
   the open width. The peek body is 16px wider than the open width.
@@ -122,6 +122,12 @@ defmodule LedgerUI.Components.Sidebar do
   `data-expanded` (saved expanded) attribute of `<html>`, written by `sidebar_script/1` in the `<head>`
   (like `theme_script/1`); without it the menu draws as `collapsed` says until the hook mounts. It is for `md` and up (below it the menu is the top bar with a hamburger).
   `active_link` does not work with this format (it raises, as with `rail`).
+
+  With `persist` (the default) the collapsed state lives on `<html>` (`data-collapsed`), so use one
+  `aurora` menu per page. With `persist={false}` the state stays on the menu's own `<aside>` and the
+  hook never touches `<html>`: several menus can share a page (the showcase does), each toggled by
+  its own button, `rail_toggle/1` or, for Ctrl/Cmd + `shortcut`, the one that holds the focus (or the
+  first of them when none does).
 
   ## Configuration
 
@@ -291,7 +297,7 @@ defmodule LedgerUI.Components.Sidebar do
   attr :collapsed_width, :integer,
     default: nil,
     doc:
-      "The width of the collapsed menu in px (default 60; `format=\"aurora\"`: 76, the Aurora board). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS. With `aurora` the cards stay 56px wide and the side padding grows with the width (76 gives 10px), so the icons stay centred."
+      "The width of the collapsed menu in px (default 60; `format=\"aurora\"`: 64, the Aurora board \"Sidebar recolhível\"). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS. With `aurora` the cards stay 56px wide and the side padding grows with the width (64 gives 4px), so the icons stay centred."
 
   attr :persist, :boolean,
     default: true,
@@ -653,13 +659,13 @@ defmodule LedgerUI.Components.Sidebar do
     cx([@root, "w-auto flex-row p-0", rail_look(variant), class])
   end
 
-  # the width goes 256 -> 76 (`data-collapsed` of the menu, or of `<html>` before the hook mounts); in
+  # the width goes 248 -> 64 (`data-collapsed` of the menu, or of `<html>` before the hook mounts); in
   # `data-peek` it stays 64 so the page does not move and the body floats over it
   defp root_classes("aurora", _variant, class) do
     cx([
       @root,
-      "relative z-[var(--ledger-z-sidebar,30)] ml-4 h-full w-(--lu-sidebar-open-w,256px) flex-col transition-[width,padding,margin] duration-200 ease-out",
-      "data-[collapsed]:not-in-data-[expanded]:ml-0 data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,76px) data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,76px)_-_56px)_/_2)] data-[collapsed]:not-in-data-[expanded]:py-4 in-data-[collapsed]:not-in-data-[expanded]:ml-0 in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,76px) in-data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,76px)_-_56px)_/_2)] in-data-[collapsed]:not-in-data-[expanded]:py-4 data-[peek]:ml-0 data-[peek]:w-(--lu-rail-collapsed,76px)",
+      "relative z-[var(--ledger-z-sidebar,30)] ml-4 h-full w-(--lu-sidebar-open-w,248px) flex-col transition-[width,padding,margin] duration-200 ease-out",
+      "data-[collapsed]:not-in-data-[expanded]:ml-0 data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px) data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,64px)_-_56px)_/_2)] data-[collapsed]:not-in-data-[expanded]:py-4 in-data-[collapsed]:not-in-data-[expanded]:ml-0 in-data-[collapsed]:not-in-data-[expanded]:w-(--lu-rail-collapsed,64px) in-data-[collapsed]:not-in-data-[expanded]:px-[calc((var(--lu-rail-collapsed,64px)_-_56px)_/_2)] in-data-[collapsed]:not-in-data-[expanded]:py-4 data-[peek]:ml-0 data-[peek]:w-(--lu-rail-collapsed,64px)",
       class
     ])
   end
@@ -1027,7 +1033,7 @@ defmodule LedgerUI.Components.Sidebar do
     ~H"""
     <div
       data-part="sidebar-aurora"
-      class="group/aurora relative flex h-full min-h-0 flex-col gap-3 transition-[width,padding] duration-200 group-data-[peek]/side:absolute group-data-[peek]/side:inset-y-0 group-data-[peek]/side:-left-2 group-data-[peek]/side:z-40 group-data-[peek]/side:w-[calc(var(--lu-sidebar-open-w,256px)_+_16px)] group-data-[peek]/side:rounded-2xl group-data-[peek]/side:bg-app group-data-[peek]/side:p-2 group-data-[peek]/side:shadow-popover"
+      class="group/aurora relative flex h-full min-h-0 flex-col gap-3 transition-[width,padding] duration-200 group-data-[peek]/side:absolute group-data-[peek]/side:inset-y-0 group-data-[peek]/side:-left-2 group-data-[peek]/side:z-40 group-data-[peek]/side:w-[calc(var(--lu-sidebar-open-w,248px)_+_16px)] group-data-[peek]/side:rounded-2xl group-data-[peek]/side:bg-app group-data-[peek]/side:p-2 group-data-[peek]/side:shadow-popover"
     >
       <div data-part="sidebar-aurora-card" class={au_shell()}>
         <div data-part="sidebar-aurora-top" class={au_card()}>

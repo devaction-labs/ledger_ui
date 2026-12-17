@@ -77,7 +77,16 @@ defmodule LedgerUI.Components.Textarea do
         else:
           "has-aria-invalid:border-neg has-aria-invalid:focus-within:border-neg has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
 
-    [@frame, bg, border, focus, invalid]
+    # under `data-palette="midone"`: the template's 3px ring (ink 18%) and `shadow-xs` at rest; the error ring is `neg` at 20%
+    midone =
+      if variant == "plain",
+        do: nil,
+        else: [
+          "midone:not-focus-within:shadow-xs midone:focus-within:not-has-aria-invalid:shadow-[0_0_0_3px_var(--lu-focus-ring)]",
+          "midone:has-aria-invalid:focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-neg)_20%,transparent)]"
+        ]
+
+    [@frame, bg, border, focus, invalid, midone]
   end
 
   @token ~r/\{\{[^{}]*\}\}/

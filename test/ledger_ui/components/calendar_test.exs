@@ -125,7 +125,10 @@ defmodule LedgerUI.Components.CalendarTest do
 
     assert html =~ ~r/class="[^"]*bg-inverse[^"]*"[^>]*>\s*12\s*</
     assert html =~ ~r/class="[^"]*rounded-l-\[8px\] rounded-r-none[^"]*"[^>]*>\s*20\s*</
-    assert html =~ ~r/class="[^"]*bg-accent-soft rounded-none[^"]*"[^>]*>\s*21\s*</
+
+    assert html =~
+             ~r/class="[^"]*bg-accent-soft(?: midone:\S+)* rounded-none[^"]*"[^>]*>\s*21\s*</
+
     assert html =~ ~r/class="[^"]*rounded-r-\[8px\] rounded-l-none[^"]*"[^>]*>\s*22\s*</
     refute html =~ "border-line bg-panel p-3.5"
   end

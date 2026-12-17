@@ -342,7 +342,7 @@ defmodule LedgerUI.Components.SelectTest do
       )
 
     assert pill =~ "rounded-full"
-    refute pill =~ "rounded-sm"
+    refute pill =~ ~r/(?<!midone:)rounded-sm/
   end
 
   describe "size canvas" do

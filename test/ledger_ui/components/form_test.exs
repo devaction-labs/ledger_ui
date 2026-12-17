@@ -23,11 +23,14 @@ defmodule LedgerUI.Components.FormTest do
       """)
 
     assert html =~
-             ~s(<label data-part="label" for="email" class="flex items-center gap-1.5 text-[13px] font-medium text-ink">)
+             ~s(<label data-part="label" for="email" class="flex items-center gap-1.5 text-[13px] font-medium text-ink midone:text-sm">)
 
     assert html =~ ~s(role="alert")
     assert html =~ "text-neg"
-    assert html =~ ~s(class="text-[12.5px] leading-[17px] text-muted")
+
+    assert html =~
+             ~s(class="text-[12.5px] leading-[17px] text-muted midone:text-sm midone:leading-normal")
+
     assert html =~ "text-pos"
     assert html =~ ~s(data-icon="check-circle")
     assert html =~ ~s(data-icon="warn-circle")
@@ -56,13 +59,15 @@ defmodule LedgerUI.Components.FormTest do
       <.field label="Pais" label_hint="opcional" help="Onde mora" required><select></select></.field>
       """)
 
-    assert html =~ ~s(<label class="flex min-w-0 flex-col gap-1.5" data-part="field">)
+    assert html =~
+             ~s(<label class="flex min-w-0 flex-col gap-1.5 midone:gap-2 midone:has-[[data-part=error]]:[&amp;_[data-part=label]]:text-neg" data-part="field">)
+
     assert html =~ ~s(data-part="label")
     assert html =~ ~s(<span data-part="label-required" class="text-neg">*</span>)
     assert html =~ ~s(>opcional</span>)
 
     assert html =~
-             ~r/<span data-part="help" class="text-\[12.5px\] leading-\[17px\] text-muted">\s*Onde mora\s*<\/span>/
+             ~r/<span data-part="help" class="text-\[12.5px\] leading-\[17px\] text-muted midone:text-sm midone:leading-normal">\s*Onde mora\s*<\/span>/
   end
 
   test "field as div, inline layout and states" do

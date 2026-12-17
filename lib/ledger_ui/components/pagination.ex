@@ -24,6 +24,9 @@ defmodule LedgerUI.Components.Pagination do
   Accessibility, rendered server-side: the current page carries `aria-current="page"` (on the
   link/button, or on the `span` when the pager is display-only), every page and arrow has an
   `aria-label` (`page_label`, `prev_label`, `next_label`), the summary is `role="status"`.
+  `shape="rounded"` follows the canvas: 8px corners on the pages and arrows and, with `total_entries`
+  and no `summary`, the short summary "1–8 of 120 <summary_label>" (`pagination.summary_short`). It has
+  no page size select unless `page_sizes` is given.
   `shape="classic"` is an addition to the README.
 
   `shape="compact"` is the pager of long lists: the previous arrow, `page / total` in mono and the
@@ -84,6 +87,12 @@ defmodule LedgerUI.Components.Pagination do
   attr :page_sizes, :list, default: []
   attr :on_page_size, :any, default: nil
   attr :summary, :string, default: nil
+
+  attr :summary_label, :string,
+    default: nil,
+    doc:
+      "`shape=\"rounded\"` with `total_entries`: the noun after the short summary (\"1–8 of 120 orders\"); the template can use `%{label}`."
+
   attr :page_size_label, :string, default: nil
   attr :page_size_aria, :string, default: nil
   attr :siblings, :integer, default: 1
@@ -338,7 +347,7 @@ defmodule LedgerUI.Components.Pagination do
     assigns =
       assign(assigns,
         reset: @reset,
-        arrow_class: arrow_class("rounded", assigns.size)
+        arrow_class: arrow_class("compact", assigns.size)
       )
 
     assigns = settle(assigns, changed0, reset: [], arrow_class: [:size])
@@ -540,7 +549,7 @@ defmodule LedgerUI.Components.Pagination do
       "grid place-items-center px-1.5",
       @page_dims[size],
       @pager_font[size],
-      if(shape == "pill", do: "rounded-full", else: "rounded-md")
+      radius(shape)
     ]
   end
 
@@ -549,9 +558,14 @@ defmodule LedgerUI.Components.Pagination do
       "grid place-items-center border border-line-strong px-1.5 text-ink-2",
       @arrow_dims[size],
       @pager_font[size],
-      if(shape == "pill", do: "rounded-full", else: "rounded-md")
+      radius(shape)
     ]
   end
+
+  # the canvas `rounded` pager has 8px corners (`.lu-pg2 > span`); the others keep the kit radius
+  defp radius("pill"), do: "rounded-full"
+  defp radius("rounded"), do: "rounded-[8px]"
+  defp radius(_), do: "rounded-md"
 
   # -- data -------------------------------------------------------------------------------
 
@@ -602,8 +616,14 @@ defmodule LedgerUI.Components.Pagination do
   defp nav_class(a, footer?),
     do: cx(["flex items-center gap-1 font-mono", !footer? && a.class])
 
+  # `shape="rounded"` without `summary`: the short canvas form "1–8 of 120 orders" (`summary_label` is the noun)
+  defp summary_key(%{shape: "rounded"}), do: "pagination.summary_short"
+  defp summary_key(_), do: "pagination.summary"
+
   defp summary_text(a, page) do
-    template = a.summary || if(a.total_entries, do: I18n.t("pagination.summary", a.locale))
+    template =
+      a.summary || if(a.total_entries, do: I18n.t(summary_key(a), a.locale))
+
     loc = I18n.locale(a.locale)
 
     if template do
@@ -618,8 +638,18 @@ defmodule LedgerUI.Components.Pagination do
       |> String.replace("%{last}", fmt(last, loc))
       |> String.replace("%{shown}", fmt(shown, loc))
       |> String.replace("%{total}", fmt(total, loc))
+      |> label(a.summary_label)
     end
   end
+
+  defp label(text, nil),
+    do:
+      if(text =~ "%{label}",
+        do: text |> String.replace("%{label}", "") |> String.trim(),
+        else: text
+      )
+
+  defp label(text, label), do: String.replace(text, "%{label}", label)
 
   defp current_text(%{shape: "compact"} = a, page, total) do
     loc = I18n.locale(a.locale)

@@ -57,7 +57,8 @@ same for a button placed by hand: `<button phx-click={dismiss_alert()}>Later</bu
 | `id` | `:string` | `nil` |  |
 | `color` | `:string` | `"neutral"` | `nil`, `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`, `dark` |
 | `variant` | `:string` | `"canvas"` | `nil`, `canvas`, `solid`, `outline`, `soft`, `bordered` |
-| `shape` | `:string` | `"rounded"` | `rounded`, `pill` |
+| `shape` | `:string` | `"rounded"` | `rounded`, `pill`, `canvas` - `canvas` is the `.lu-alert` of the canvas: 14px corners (`rounded` is 16px, the default). |
+| `size` | `:string` | `"md"` | `md`, `sm` - `sm` is the one-line strip (drawers): 12.5px text, `py-2 px-3`, 12px corners, centered icon. The `banner` layout ignores it. |
 | `layout` | `:string` | `"box"` | `box`, `banner` - `banner` is a full-width strip: no radius, only a bottom border (`shape` is ignored). Put it at the top of a page or a card. |
 | `accent` | `:any` | `nil` | `nil`, ``, `true`, `top`, `left`, `right` - The colored stripe: `top` (or just `accent`), `left`, `right`. |
 | `description` | `:string` | `nil` | The line under the title (`title="..."`). |

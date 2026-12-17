@@ -59,7 +59,19 @@ defmodule LedgerUI.Components.Alert do
   attr :id, :string, default: nil
   attr :color, :string, default: "neutral", values: [nil | @colors]
   attr :variant, :string, default: "canvas", values: [nil | @variants]
-  attr :shape, :string, default: "rounded", values: ~w(rounded pill)
+
+  attr :shape, :string,
+    default: "rounded",
+    values: ~w(rounded pill canvas),
+    doc:
+      "`canvas` is the `.lu-alert` of the canvas: 14px corners (`rounded` is 16px, the default)."
+
+  attr :size, :string,
+    default: "md",
+    values: ~w(md sm),
+    doc:
+      "`sm` is the one-line strip (drawers): 12.5px text, `py-2 px-3`, 12px corners, centered icon. " <>
+        "The `banner` layout ignores it."
 
   attr :layout, :string,
     default: "box",
@@ -126,8 +138,13 @@ defmodule LedgerUI.Components.Alert do
       |> assign(
         :classes,
         cx([
-          "flex gap-3 text-sm leading-5 [&_b]:font-semibold",
-          shape_cls(assigns.layout, assigns.shape),
+          "flex gap-3",
+          if(assigns.size == "sm" and assigns.layout != "banner",
+            do: "text-[12.5px] leading-[18px]",
+            else: "text-sm leading-5"
+          ),
+          "[&_b]:font-semibold",
+          shape_cls(assigns.layout, assigns.shape, assigns.size),
           assigns.color && LedgerUI.Color.vars(assigns.color),
           assigns.variant && @variant_cls[assigns.variant],
           !assigns.variant && "border-transparent",
@@ -147,7 +164,7 @@ defmodule LedgerUI.Components.Alert do
       settle(assigns, changed0,
         rest: [],
         title_text: [:rest],
-        classes: [:layout, :shape, :color, :variant, :accent, :loop],
+        classes: [:layout, :shape, :size, :color, :variant, :accent, :loop],
         quiet?: [:variant],
         attrs: [:rest],
         close_cls: [],
@@ -217,11 +234,14 @@ defmodule LedgerUI.Components.Alert do
     """
   end
 
-  defp shape_cls("banner", _),
+  defp shape_cls("banner", _, _),
     do: "w-full items-center rounded-none border-x-0 border-t-0 border-b px-6 py-3"
 
-  defp shape_cls(_, "pill"), do: "items-center rounded-full border px-[18px] py-2.5"
-  defp shape_cls(_, _), do: "items-start rounded-lg border px-3.5 py-3"
+  defp shape_cls(_, "pill", "sm"), do: "items-center rounded-full border px-3 py-2"
+  defp shape_cls(_, _, "sm"), do: "items-center rounded-[12px] border px-3 py-2"
+  defp shape_cls(_, "pill", _), do: "items-center rounded-full border px-[18px] py-2.5"
+  defp shape_cls(_, "canvas", _), do: "items-start rounded-[14px] border px-3.5 py-3"
+  defp shape_cls(_, _, _), do: "items-start rounded-lg border px-3.5 py-3"
 
   defp assign_body(%{title_text: title, description: description} = assigns)
        when not is_nil(title) or not is_nil(description) do

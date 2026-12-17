@@ -1,7 +1,7 @@
 ---
 name: ledger-ui-card-table
 description: >-
-  Working on the Ledger UI component card_table (card_table, card_table_columns, ctable_sub) in the ledger_ui repo: The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines.
+  Working on the Ledger UI component card_table (card_table, card_table_columns, ctable_sub) in the ledger_ui repo: The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`; `size="canvas"` is the Aurora metric: radius 20, no shadow, 52px header, title weight 500, `shape="plain"` radius 14; styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines.
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,7 @@ Components: `<.card_table>`, `<.card_table_columns>`, `<.ctable_sub>`. Source: `
 
 ## How it works
 
-The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines. For long lists (orders, invoices, clients).
+The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`; `size="canvas"` is the Aurora metric: radius 20, no shadow, 52px header, title weight 500, `shape="plain"` radius 14; styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines. For long lists (orders, invoices, clients).
 
 - Source: `lib/ledger_ui/components/card_table.ex`
 - Hooks: `LedgerUI.CardTableColumns`
@@ -24,7 +24,7 @@ The "card" table: one row per record in a single card surface (`rounded-[18px]`,
 
 ## Use
 
-The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`, styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a
+The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`; `size="canvas"` is the Aurora metric: radius 20, no shadow, 52px header, title weight 500, `shape="plain"` radius 14; styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a
 footer line and sub-lines. For long lists (orders, invoices, clients).
 
     <.card_table id="orders" rows={@streams.orders} on_select="select" selected={@selected}
@@ -173,6 +173,9 @@ container-query utilities (`Table.Layout`), from the `breakpoints` it is given.
 | `title` | `:string` | `nil` |  |
 | `description` | `:string` | `nil` |  |
 | `meta` | `:string` | `nil` | A small muted text right after the title. |
+| `size` | `:string` | `"md"` | `md`, `canvas` - `canvas`: the Aurora canvas metric of the card (radius 20, no shadow, 52px header with a bottom border, title 14px weight 500, meta 12.5px, actions at -4px, footer `py-2.5` at 12.5px). Opt-in; `md` is unchanged. |
+| `shape` | `:string` | `"rounded"` | `rounded`, `plain` - With `size="canvas"`, `plain` is the canvas radius without Aurora (14px). |
+| `head` | `:string` | `nil` | `nil`, `default`, `compact`, `canvas` - The table header look (see `Table.table/1`). `nil`: `canvas` with `size="canvas"`, else `default`. |
 | `bordered` | `:boolean` | `true` | `false` drops the card's own border, shadow and background. |
 | `row_expanded` | `:any` | `nil` |  |
 | `row_editing` | `:any` | `nil` | Function of the row; true shows the `<:edit>` slot in place of the cells. |
@@ -207,7 +210,7 @@ Slots:
 
 - `<:action>` - attrs: `priority`, `card` - The last cell of every row (a menu button); receives the row.
 - `<:actions>` - Buttons at the right of the heading.
-- `<:col>` (required) - attrs: `label`, `width`, `priority`, `role`, `align`, `truncate`, `grow`, `wrap`, `min`, `class`, `sort_key`, `copy`, `copy_label`, `copied_label`, `copy_show`, `card`, `copy_tip`, `style`, `copy_toast`, `copy_toast_message`, `id`, `fixed` - A column; receives the row (after `row_item`).
+- `<:col>` (required) - attrs: `label`, `width`, `priority`, `role`, `align`, `num`, `truncate`, `grow`, `wrap`, `min`, `class`, `sort_key`, `copy`, `copy_label`, `copied_label`, `copy_show`, `card`, `copy_tip`, `style`, `copy_toast`, `copy_toast_message`, `id`, `fixed` - A column; receives the row (after `row_item`).
 - `<:detail>` - attrs: `label` - A line of the details panel that opens when a row is clicked.
 - `<:edit>` - Inline form in place of the cells of a row being edited.
 - `<:empty>` - Shown when there are no rows. Receives `%{id, rows, selected, title}`.

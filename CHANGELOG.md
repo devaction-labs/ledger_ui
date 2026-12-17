@@ -3,7 +3,7 @@
 ## Não lançado
 
 - **`shell layout="floating"`: lacunas da adoção (#213):**
-  - `main_sidebar`: cada `<:item>` aceita `id` (no link) e `tip` (tooltip à direita com o nome do módulo, o modo leve `tip/1`; precisa de um `tip_host/1` em volta). Sem eles o HTML é o de antes.
+  - `main_sidebar`: cada `<:item>` aceita `id` (no link) e `tip` (tooltip à direita com o nome do módulo, o modo leve `tip/1`; com algum `tip` o próprio `<nav>` do rail vira o `tip_host/1`, sem configuração no app). Sem eles o HTML é o de antes.
   - `shell`: slots `:status` (rodapé sticky do `<main>`) e `:overlay` (fora do fluxo, `contents`, posicionado pelo app); attrs `collapsed` (recolhe a coluna do submenu com transição de largura de 200ms, `data-collapsed` na raiz, que o app também liga/desliga com `JS.toggle_attribute`), `mobile` (`rail` | `none`) e `height` (`content` | `screen`). A coluna do submenu ganha as classes de transição (`transition-[width,visibility]`, `motion-reduce:transition-none`); é a única mudança no HTML padrão.
   - `sidebar_panel`: `title` opcional (sem título e sem ação não há cabeçalho) e slot `:header_action` (o cabeçalho vira uma linha com a ação no fim).
   - `sidebar_nav` já era importado por `use LedgerUI`; teste de regressão adicionado.

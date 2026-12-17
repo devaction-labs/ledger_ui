@@ -137,7 +137,7 @@ defmodule LedgerUI.Components.Shell do
     * `mobile`: `"rail"` (default) keeps the rail as a row on top below `md`; `"none"` hides it.
     * `height`: `"content"` (default, `min-h-dvh`) or `"screen"` (`h-dvh`; `<main>` scrolls inside).
     * the rail items of `main_sidebar/1` take `id` and `tip` (a tooltip with the name of the module;
-      needs a `tip_host/1` around the shell).
+      the rail becomes its own `tip_host/1`).
 
   ## Aurora layout: `layout="aurora"`
 
@@ -341,6 +341,7 @@ defmodule LedgerUI.Components.Shell do
   @ledger_ui_event_guard true
 
   alias LedgerUI.Components.Dropdown
+  alias LedgerUI.Components.Tooltip
   import LedgerUI.Components.Avatar, only: [avatar: 1]
   import LedgerUI.Components.ThemeSwitch, only: [theme_toggle: 1]
   import LedgerUI.Components.Tooltip, only: [tip: 1]
@@ -2180,7 +2181,7 @@ defmodule LedgerUI.Components.Shell do
 
     attr :tip, :string,
       doc:
-        "A tooltip (the name of the module) shown to the right of the button on hover or focus: the light mode of `tip/1`, so the rail must be inside a `tip_host/1` (the `LedgerUI.Tip` hook). Without it, no tooltip and the same HTML as before."
+        "A tooltip (the name of the module) shown to the right of the button on hover or focus: the light mode of `tip/1`. When any item has it the rail is its own `tip_host/1` (the `LedgerUI.Tip` hook on the `<nav>`, so it needs its `id`): no setup in the app. Without it, no tooltip and the same HTML as before."
   end
 
   slot :logo do
@@ -2193,12 +2194,20 @@ defmodule LedgerUI.Components.Shell do
 
   @doc "The main sidebar: the icon rail with the logo, the section links and the bottom links."
   def main_sidebar(assigns) do
+    assigns =
+      assign(
+        assigns,
+        :host_attrs,
+        if(Enum.any?(assigns.item, & &1[:tip]), do: Tooltip.host_attrs(), else: %{})
+      )
+
     ~H"""
     <nav
       id={@id}
       data-part="main-sidebar"
       class={cx(["flex w-16 flex-none flex-col items-center gap-1.5 py-3", @class])}
       {active_link_attrs(@active_link, :rail)}
+      {@host_attrs}
       {@rest}
     >
       <%= for l <- @logo do %>

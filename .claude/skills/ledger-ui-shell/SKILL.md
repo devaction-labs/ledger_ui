@@ -169,7 +169,7 @@ Options of the floating layout (all keep the markup as it was when they are not 
   * `mobile`: `"rail"` (default) keeps the rail as a row on top below `md`; `"none"` hides it.
   * `height`: `"content"` (default, `min-h-dvh`) or `"screen"` (`h-dvh`; `<main>` scrolls inside).
   * the rail items of `main_sidebar/1` take `id` and `tip` (a tooltip with the name of the module;
-    needs a `tip_host/1` around the shell).
+    the rail becomes its own `tip_host/1`).
 
 ## Aurora layout: `layout="aurora"`
 

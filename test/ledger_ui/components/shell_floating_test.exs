@@ -126,6 +126,10 @@ defmodule LedgerUI.Components.ShellFloatingTest do
       assert h =~ ~s(data-lu-tip="Entrada")
       assert h =~ ~s(data-lu-tip-placement="right")
       assert length(Regex.scan(~r/data-lu-tip=/, h)) == 1
+      # the rail is its own host: the hook is on the <nav>
+      [nav | _] = String.split(h, "</nav>")
+      assert nav =~ ~s(phx-hook="LedgerUI.Tip")
+      assert nav =~ "data-lu-tip-classes="
 
       assigns = %{}
 
@@ -135,6 +139,7 @@ defmodule LedgerUI.Components.ShellFloatingTest do
         )
 
       refute plain =~ "data-lu-tip"
+      refute plain =~ "phx-hook"
       refute plain =~ ~s( id="rail)
     end
 

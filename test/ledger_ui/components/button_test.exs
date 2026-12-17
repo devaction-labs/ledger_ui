@@ -142,9 +142,35 @@ defmodule LedgerUI.Components.ButtonTest do
   test "canvas is the compact toolbar button" do
     assigns = %{}
     html = rendered_to_string(~H|<.button canvas size="lg">Ok</.button>|)
-    assert html =~ "h-10"
+    assert html =~ "h-11"
     assert html =~ "border-line-strong bg-panel"
     refute html =~ "bg-(--c)"
+  end
+
+  test "canvas sizes follow ledger.css: sm 30px r8, md 36px r12, lg 44px r12" do
+    assigns = %{}
+    sm = rendered_to_string(~H|<.button canvas size="sm">Ok</.button>|)
+
+    assert sm =~ "h-[30px]" and sm =~ "px-2.5" and sm =~ "text-[13px] gap-1.5" and
+             sm =~ "rounded-[8px]"
+
+    md = rendered_to_string(~H|<.button canvas>Ok</.button>|)
+    assert md =~ "h-9" and md =~ "text-sm" and md =~ "rounded-md"
+    lg = rendered_to_string(~H|<.button canvas size="lg">Ok</.button>|)
+    assert lg =~ "h-11" and lg =~ "px-[18px]" and lg =~ "text-[15px]" and lg =~ "rounded-md"
+    refute lg =~ "rounded-[14px]"
+  end
+
+  test "canvas shape=aurora gives radius 12 on every size, default stays 8 on sm" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.button canvas size="sm" shape="aurora">Ok</.button>|)
+    assert html =~ "rounded-md"
+    refute html =~ "rounded-[8px]"
+
+    icon =
+      rendered_to_string(~H|<.button canvas size="sm" shape="aurora" icon="x" aria-label="a" />|)
+
+    assert icon =~ "w-[30px] px-0" and icon =~ "rounded-md"
   end
 
   test "button_group joins the buttons, corners only at the ends" do
@@ -166,8 +192,8 @@ defmodule LedgerUI.Components.ButtonTest do
       )
 
     assert html =~ "bg-inverse text-on-inverse"
-    assert html =~ "h-8"
-    assert html =~ "w-8 px-0"
+    assert html =~ "h-[30px]"
+    assert html =~ "w-[30px] px-0"
     assert html =~ ~s(aria-label="Add")
     assert html =~ ~s(data-icon="plus")
 
@@ -271,7 +297,7 @@ defmodule LedgerUI.Components.ButtonTest do
         rendered_to_string(~H|<.button canvas appearance="link" size="sm">Clear all</.button>|)
 
       for c <-
-            ~w(text-accent-content bg-transparent border-transparent hover:underline px-1 h-8) do
+            ~w(text-accent-content bg-transparent border-transparent hover:underline px-1 h-[30px]) do
         assert html =~ c
       end
 
@@ -301,7 +327,7 @@ defmodule LedgerUI.Components.ButtonTest do
       assigns = %{}
 
       assert rendered_to_string(~H|<.button canvas size="sm" icon="plus" aria-label="a" />|) =~
-               "w-8 px-0"
+               "w-[30px] px-0"
 
       html = rendered_to_string(~H|<.button canvas size="sm" icon="plus">Add</.button>|)
       assert html =~ "px-2.5"

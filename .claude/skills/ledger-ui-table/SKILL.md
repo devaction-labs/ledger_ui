@@ -266,7 +266,19 @@ The `limit:` of the stream counts every child of the container, so with `row_gro
 ## Not implemented
 
 `peek` / `peek_label` (the panel with the hidden columns) are accepted but draw
-nothing yet. `borderless` is accepted: the design has no style for it.
+nothing yet; the row tooltip of `card_table/1` is `row_peek` (below). `borderless` is accepted:
+the design has no style for it.
+
+## Row tooltip and focusable rows: `row_peek`, `row_activate`
+
+`row_peek` (`true` or `"cursor"`) makes the hook of the table (`LedgerUI.CardTable`, ONE per
+table) show a tooltip that follows the cursor over a row (and sits under a focused row): the
+columns of that row that left by `priority` at the current width (label + the cell's content),
+then the `:peek_extra` slot. The content of those columns is rendered once more in a hidden element in the
+first cell of each row (`data-part="table-peek-data"`, only with `row_peek`); the hook picks the
+parts of the columns whose cell is `display: none`. `row_activate` makes the rows focusable
+(`tabindex="0"`, Enter or Space click them, for a `row_attrs`/`row_click` with `phx-click`).
+Without either the markup does not change.
 
 ## `<.table>`
 
@@ -312,6 +324,9 @@ nothing yet. `borderless` is accepted: the design has no style for it.
 | `breakpoints` | `:list` | `[720, 560, 420]` | Widths (px) under which priority 1, 2, 3... leave; each is one of `Table.Layout.hide_widths/0`. |
 | `wrapper` | `:boolean` | `true` | `false` leaves out the bordered box (a table inside a card body). |
 | `container` | `:boolean` | `nil` |  |
+| `row_peek` | `:any` | `false` | `true` or `"cursor"`: a tooltip that follows the cursor with the columns of the row that left by `priority` plus the `:peek_extra` slot (one hook for the table). See "Row tooltip". |
+| `row_click_event` | `:boolean` | `false` | `row_click` returns an event name: it is sent to `target` with the id of the row in `phx-value-id` (the key the selection uses). |
+| `row_activate` | `:boolean` | `false` | Rows are focusable (`tabindex="0"`) and Enter / Space click them (the `phx-click` of `row_attrs` / `row_click`). |
 | `peek` | `:boolean` | `false` | Not implemented yet. |
 | `peek_label` | `:string` | `nil` |  |
 | `target` | `:any` | `nil` |  |
@@ -339,6 +354,7 @@ Slots:
 - `<:expand>` - Detail shown under a row; receives `%{row: row, toggle: js}`.
 - `<:foot>` - attrs: `class`, `align`, `colspan`, `priority` - A cell of the `<tfoot>` row, for totals.
 - `<:inner_block>` - The hand-written table when `rows` is not given.
+- `<:peek_extra>` - With `row_peek`: a line of the row tooltip after the columns that left; receives the row.
 
 ## `<.table_head>`
 

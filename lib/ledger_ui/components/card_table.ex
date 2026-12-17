@@ -25,6 +25,56 @@ defmodule LedgerUI.Components.CardTable do
   `priority`, or shows only once the columns of `when_hidden` (`p1`..`p4`) have left.
   `<:expand :let={row}>` is a full-width line under each row for which `row_expanded` is true.
 
+  ## Row tooltip: `peek`
+
+  `peek` (`true` or `"cursor"`) shows, over a row, a tooltip that follows the cursor with the
+  columns that LEFT by `priority` at the current width (label + the same content as the cell), then
+  the optional `<:peek_extra :let={row}>` slot (`:peek` is the attribute, a slot cannot share its name):
+
+      <.card_table id="orders" rows={@orders} peek row_panel={false}>
+        <:col :let={o} label="Pedido">{o.number}</:col>
+        <:col :let={o} label="Emissor" priority={2}>{o.issuer}</:col>
+        <:col :let={o} label="Total" priority={1} align="right">{o.total}</:col>
+        <:peek_extra :let={o}>Atualizado {o.updated_at}</:peek_extra>
+      </.card_table>
+
+  It is read only (`role="tooltip"`, no pointer events), shows without delay and does not blink when
+  the cursor goes from one row to the next. A focused row (`tabindex="0"`) shows it too, under the
+  row, and the row gets `aria-describedby` while it is shown; Esc closes it. ONE hook (`LedgerUI.CardTable`)
+  and one tooltip element serve the whole table: the content of the columns that may leave is rendered
+  once per row in a hidden element of its first cell and the hook shows the ones whose cell is
+  `display: none` at that width (`getComputedStyle`), so the tooltip follows the container
+  queries without a request to the server. When nothing left and there is no `<:peek_extra>` the tooltip
+  does not appear. It adds, per row, a second copy of the columns that may leave.
+
+  ## Click without a panel: `row_panel`, `on_row_click`
+
+  `row_panel` (default `true`) keeps the panel under the clicked row; `row_panel={false}` turns it off.
+  `on_row_click` makes a click on a row an event: a string (`phx-click` with the id of the row,
+  the key `on_select` uses, in `phx-value-id`, sent to `target`), a `%JS{}` or a function
+  `fn row -> JS | event end` (the row as `:col` receives it). The row gets `tabindex="0"` and Enter or
+  Space click it.
+
+      <.card_table id="orders" rows={@orders} row_panel={false} on_row_click="open_order">
+        ...
+      </.card_table>
+
+      def handle_event("open_order", %{"id" => id}, socket), do: ...
+
+  A click on a link or a button inside a row that has no `phx-click` of its own also sends the
+  event: give those a `phx-click` (or `JS.exec`) as with `Table`'s `row_click`.
+
+  ## Columns chosen by the user: `columns_state`
+
+  `columns_state` (`%{order: [ids], hidden: [ids]}`, atom or string keys) takes the order and the
+  visibility of the columns from the app (see `card_table_columns/1`, the menu that edits it). A
+  `<:col id="...">` is reordered by `order` (ids not in it keep the order of the template, after
+  the ones that are), left out when in `hidden`, and its cut priority comes from its place: the
+  LAST visible column leaves first (priority 1), then the one before it (2)... up to the number of
+  `breakpoints` (the `priority` of the column is ignored). A column with `fixed` (or no `id`) keeps
+  its place, is never hidden and never leaves. Without `columns_state` the columns are used as
+  they are. The `:foot` and `:action` cells are not reordered.
+
   ## Optimistic selection
 
   With `on_select`/`on_select_all` a click on a row checkbox shows, in the browser and at once,
@@ -44,6 +94,7 @@ defmodule LedgerUI.Components.CardTable do
       `width` shape the tracks, `<:action card={false}>` leaves the action cell out.
     * With `<:detail>` slots or columns with `priority`, a click on a row (rows variant) opens a
       panel under it (hook `LedgerUI.CardTable`, on the `<tbody>`); `panel_label` names it.
+      `row_panel={false}` turns the panel off (see "Row tooltip" and "Click without a panel").
     * `copy` / `copy_label` / `copied_label` / `copy_show` / `copy_tip` on a column draw a copy button
       (same hook). A copy shows a toast with the value in bold (`ledger:toast`, as `clipboard/1`; the
       page needs a `toaster`): `copy_toast={false}` turns it off, `copy_toast_message="%s copiado"`
@@ -164,6 +215,26 @@ defmodule LedgerUI.Components.CardTable do
 
   attr :variant, :string, default: "rows", values: ~w(rows flat)
 
+  attr :peek, :any,
+    default: false,
+    doc:
+      "`true` or `\"cursor\"`: a tooltip that follows the cursor over a row with the columns that left by priority, plus the `:peek_extra` slot."
+
+  attr :row_panel, :boolean,
+    default: true,
+    doc:
+      "`false` turns off the panel under the clicked row (the `:detail` slots and the columns that left)."
+
+  attr :on_row_click, :any,
+    default: nil,
+    doc:
+      "A click (and Enter / Space) on a row: an event name (with `phx-value-id`, sent to `target`), a `%JS{}` or a function of the row returning either."
+
+  attr :columns_state, :any,
+    default: nil,
+    doc:
+      "`%{order: [ids], hidden: [ids]}`: reorders the `:col`s by `id`, leaves the hidden ones out and takes the cut priority from the place (the last leaves first)."
+
   attr :copy_toast, :boolean,
     default: true,
     doc:
@@ -234,11 +305,16 @@ defmodule LedgerUI.Components.CardTable do
     attr :style, :string
     attr :copy_toast, :boolean
     attr :copy_toast_message, :string
+    attr :id, :string, doc: "With `columns_state`: the id of the column."
+    attr :fixed, :boolean, doc: "With `columns_state`: keeps its place and never leaves."
   end
 
   slot :detail, doc: "A line of the details panel that opens when a row is clicked." do
     attr :label, :string
   end
+
+  slot :peek_extra,
+    doc: "With `peek`: a line of the row tooltip after the columns that left; receives the row."
 
   slot :edit, doc: "Inline form in place of the cells of a row being edited."
   slot :empty, doc: "Shown when there are no rows. Receives `%{id, rows, selected, title}`."
@@ -426,7 +502,7 @@ defmodule LedgerUI.Components.CardTable do
         <thead>
           <tr>
             <th
-              :for={c <- @col}
+              :for={c <- columns_for(@col, @columns_state, @breakpoints)}
               class="px-3.5 py-3 text-left text-[12.5px] leading-4 font-medium whitespace-nowrap text-muted"
             >
               {c[:label]}
@@ -435,7 +511,7 @@ defmodule LedgerUI.Components.CardTable do
         </thead>
         <tbody>
           <tr :for={_ <- 1..max(@loading_rows, 1)} data-part="card-table-loading-row">
-            <td :for={_ <- @col} class={@cell_class}>
+            <td :for={_ <- columns_for(@col, @columns_state, @breakpoints)} class={@cell_class}>
               <.skeleton class="w-3/5" />
             </td>
           </tr>
@@ -462,6 +538,8 @@ defmodule LedgerUI.Components.CardTable do
   end
 
   defp table_assigns(a) do
+    cols = columns_for(a.col, a.columns_state, a.breakpoints)
+
     %{
       __changed__: table_changed(Map.get(a, :__changed__)),
       locale: a.locale,
@@ -471,6 +549,10 @@ defmodule LedgerUI.Components.CardTable do
       row_item: a.row_item,
       row_key: a.row_key,
       row_attrs: attrs_fun(a.status, a.row_attrs),
+      row_peek: a.peek,
+      row_activate: a.on_row_click != nil,
+      row_click: row_click_fun(a.on_row_click),
+      row_click_event: is_binary(a.on_row_click),
       variant: if(a.variant == "flat", do: "flat"),
       bleed: a.card?,
       sort_by: a.sort_by,
@@ -487,7 +569,7 @@ defmodule LedgerUI.Components.CardTable do
       target: a.target,
       breakpoints: Enum.take(a.breakpoints, length(a.breakpoints) - 1),
       card_below: card_below(a.variant, a.breakpoints),
-      details: details?(a.variant, a.detail, a.col),
+      details: a.row_panel and details?(a.variant, a.detail, cols),
       panel_label: a.panel_label,
       row_editing: a.row_editing,
       row_action: a.row_action,
@@ -498,7 +580,8 @@ defmodule LedgerUI.Components.CardTable do
       row_groups: a.row_groups,
       copy_toast: a.copy_toast,
       copy_toast_message: a.copy_toast_message,
-      col: Enum.map(a.col, &align_entry/1),
+      col: Enum.map(cols, &align_entry/1),
+      peek_extra: a.peek_extra,
       action: a.action,
       detail: a.detail,
       edit: a.edit,
@@ -573,6 +656,66 @@ defmodule LedgerUI.Components.CardTable do
   defp expand_open([], _row_expanded), do: nil
   defp expand_open(_expand, nil), do: fn _ -> true end
   defp expand_open(_expand, f), do: f
+
+  # `on_row_click`: a string is an event (Table adds `phx-value-id` and `phx-target`), a function
+  # of the row returns an event or a `JS`, a `JS` is the click itself.
+  defp row_click_fun(nil), do: nil
+  defp row_click_fun(f) when is_function(f, 1), do: f
+  defp row_click_fun(click), do: fn _row -> click end
+
+  # -- columns chosen by the user -------------------------------------------------------------
+
+  @doc false
+  # The `:col` entries after `columns_state`: reordered, without the hidden ones and with the cut
+  # priority of the place (the last visible leaves first). `nil`: the columns as they are.
+  def columns_for(cols, nil, _breakpoints), do: cols
+
+  def columns_for(cols, state, breakpoints) do
+    order = state_ids(state, :order)
+    hidden = MapSet.new(state_ids(state, :hidden))
+    movable? = fn c -> c[:id] != nil and c[:fixed] != true end
+    by_id = for c <- cols, movable?.(c), into: %{}, do: {to_string(c.id), c}
+    listed = order |> Enum.filter(&Map.has_key?(by_id, &1)) |> Enum.uniq()
+    rest = for c <- cols, movable?.(c), to_string(c.id) not in listed, do: to_string(c.id)
+
+    {placed, _} =
+      Enum.map_reduce(cols, Enum.map(listed ++ rest, &Map.fetch!(by_id, &1)), fn c, queue ->
+        if movable?.(c), do: {hd(queue), tl(queue)}, else: {c, queue}
+      end)
+
+    kept = Enum.reject(placed, &(movable?.(&1) and MapSet.member?(hidden, to_string(&1.id))))
+    leaving = for c <- kept, movable?.(c), do: to_string(c.id)
+    levels = max(length(breakpoints) - 1, 0) |> min(4)
+
+    priorities =
+      leaving
+      |> Enum.reverse()
+      |> Enum.take(levels)
+      |> Enum.with_index(1)
+      |> Map.new()
+
+    for c <- kept do
+      cond do
+        movable?.(c) ->
+          case Map.fetch(priorities, to_string(c.id)) do
+            {:ok, p} -> Map.put(c, :priority, p)
+            :error -> Map.delete(c, :priority)
+          end
+
+        c[:fixed] == true ->
+          Map.delete(c, :priority)
+
+        true ->
+          c
+      end
+    end
+  end
+
+  defp state_ids(state, key) do
+    state
+    |> then(&(Map.get(&1, key) || Map.get(&1, Atom.to_string(key)) || []))
+    |> Enum.map(&to_string/1)
+  end
 
   # Composes the user's row attributes with the status colour.
   defp attrs_fun(nil, attrs), do: attrs

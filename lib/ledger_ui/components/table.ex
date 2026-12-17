@@ -240,7 +240,19 @@ defmodule LedgerUI.Components.Table do
   ## Not implemented
 
   `peek` / `peek_label` (the panel with the hidden columns) are accepted but draw
-  nothing yet. `borderless` is accepted: the design has no style for it.
+  nothing yet; the row tooltip of `card_table/1` is `row_peek` (below). `borderless` is accepted:
+  the design has no style for it.
+
+  ## Row tooltip and focusable rows: `row_peek`, `row_activate`
+
+  `row_peek` (`true` or `"cursor"`) makes the hook of the table (`LedgerUI.CardTable`, ONE per
+  table) show a tooltip that follows the cursor over a row (and sits under a focused row): the
+  columns of that row that left by `priority` at the current width (label + the cell's content),
+  then the `:peek_extra` slot. The content of those columns is rendered once more in a hidden element in the
+  first cell of each row (`data-part="table-peek-data"`, only with `row_peek`); the hook picks the
+  parts of the columns whose cell is `display: none`. `row_activate` makes the rows focusable
+  (`tabindex="0"`, Enter or Space click them, for a `row_attrs`/`row_click` with `phx-click`).
+  Without either the markup does not change.
   """
   use LedgerUI.Component
 
@@ -358,6 +370,8 @@ defmodule LedgerUI.Components.Table do
   @row_sel "[--s:color-mix(in_oklab,var(--lu-accent-soft)_70%,var(--lu-bg-panel))]"
   @row_sub "[--s:var(--lu-bg-tray)] [--td-fs:12.5px] [--td-c:var(--lu-muted)] [&>td:first-child]:pl-11"
   @row_panel "data-[ct-row]:cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring data-[open]:[--h:var(--lu-bg-hover)]"
+
+  @row_focus "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
 
   @check_label "inline-flex cursor-pointer items-start gap-2.5 text-[14px] text-ink"
 
@@ -496,6 +510,22 @@ defmodule LedgerUI.Components.Table do
     doc: "`false` leaves out the bordered box (a table inside a card body)."
 
   attr :container, :boolean, default: nil
+
+  attr :row_peek, :any,
+    default: false,
+    doc:
+      "`true` or `\"cursor\"`: a tooltip that follows the cursor with the columns of the row that left by `priority` plus the `:peek_extra` slot (one hook for the table). See \"Row tooltip\"."
+
+  attr :row_click_event, :boolean,
+    default: false,
+    doc:
+      "`row_click` returns an event name: it is sent to `target` with the id of the row in `phx-value-id` (the key the selection uses)."
+
+  attr :row_activate, :boolean,
+    default: false,
+    doc:
+      "Rows are focusable (`tabindex=\"0\"`) and Enter / Space click them (the `phx-click` of `row_attrs` / `row_click`)."
+
   attr :peek, :boolean, default: false, doc: "Not implemented yet."
   attr :peek_label, :string, default: nil
   attr :target, :any, default: nil
@@ -572,6 +602,10 @@ defmodule LedgerUI.Components.Table do
   end
 
   slot :edit, doc: "Inline form in place of the cells of a row for which `row_editing` is true."
+
+  slot :peek_extra,
+    doc:
+      "With `row_peek`: a line of the row tooltip after the columns that left; receives the row."
 
   slot :empty, doc: "Shown in a full-width row when there are no rows."
   slot :expand, doc: "Detail shown under a row; receives `%{row: row, toggle: js}`."
@@ -653,7 +687,9 @@ defmodule LedgerUI.Components.Table do
       |> assign(:shell, shell)
       |> assign(:rshell, Map.drop(shell, [:class, :wrap_class]))
       |> assign(:cols, Enum.map(assigns.col, &col_info(&1, assigns, shell)))
-      |> assign(:cells, Enum.map(assigns.col, &cell_info(&1, shell)))
+      |> assign(:peek?, peek?(assigns.row_peek))
+      |> assign(:cells, cells_info(assigns.col, shell, peek?(assigns.row_peek)))
+      |> assign(:peek_cols, peek_cols(assigns.col, peek?(assigns.row_peek)))
       |> assign(:action_cells, Enum.map(assigns.action, &action_cell_info(&1, shell)))
       |> assign(:td, td_classes(shell))
       |> assign(:expand?, assigns.expand != [])
@@ -663,7 +699,12 @@ defmodule LedgerUI.Components.Table do
       |> assign(:card?, shell.card != nil)
       |> assign(:panel?, assigns.details and (assigns.detail != [] or has_priority?(assigns.col)))
       |> assign(:panel_cols, panel_cols(assigns, shell))
-      |> assign(:hooked, assigns.details or Enum.any?(assigns.col, & &1[:copy]))
+      |> assign(
+        :hooked,
+        assigns.details or Enum.any?(assigns.col, & &1[:copy]) or peek?(assigns.row_peek) or
+          assigns.row_activate
+      )
+      |> assign(:focus?, peek?(assigns.row_peek) or assigns.row_activate)
       |> assign(:edit?, assigns.row_editing != nil and assigns.edit != [])
 
     assigns =
@@ -694,6 +735,9 @@ defmodule LedgerUI.Components.Table do
            :rshell,
            :cols,
            :cells,
+           :peek?,
+           :peek_cols,
+           :focus?,
            :action_cells,
            :td,
            :expand?,
@@ -729,6 +773,8 @@ defmodule LedgerUI.Components.Table do
         phx-viewport-bottom={@group? && @vp_bottom}
         phx-viewport-overrun-target={@group? && @wrap_id}
         phx-hook={table_hook(@group?, @hooked, @select?, @vp_top || @vp_bottom)}
+        data-lu-peek={@peek? && "cursor"}
+        data-lu-peek-classes={@peek? && peek_classes_json()}
         data-lu-select={@select?}
         data-lu-sel-class={@select? && @sel_class}
         data-lu-selected={@sel_json}
@@ -963,24 +1009,17 @@ defmodule LedgerUI.Components.Table do
       |> assign(:panel, panel)
       |> assign(
         :tr,
-        tr_attrs(
-          ctx.row_attrs,
-          ctx.row_class,
-          ctx.row_click,
-          assigns.row,
-          assigns.item,
-          assigns.sel,
-          ctx.shell,
-          panel,
-          ctx.on_select
-        )
+        tr_attrs(ctx, assigns.row, assigns.item, assigns.sel, assigns.sel_key, panel)
       )
-      |> assign(:extra, row_extra(ctx.card?, panel, assigns.editing, assigns.rid))
+      |> assign(
+        :extra,
+        row_extra(ctx.card?, panel, assigns.editing, assigns.rid, ctx.focus?, ctx.activate?)
+      )
 
     assigns =
       LedgerUI.Helpers.settle(assigns, changed0,
         panel: [:ctx, :editing],
-        tr: [:ctx, :row, :item, :sel, :panel],
+        tr: [:ctx, :row, :item, :sel, :sel_key, :panel],
         extra: [:ctx, :panel, :editing, :rid]
       )
 
@@ -1122,6 +1161,7 @@ defmodule LedgerUI.Components.Table do
         :for={cell <- @ctx.cells}
         data-part="table-cell"
         class={cell.class}
+        data-peek-col={cell.peek}
         {cell.style}
         {ra(@ctx.card?, "cell")}
       >
@@ -1137,6 +1177,15 @@ defmodule LedgerUI.Components.Table do
         <% else %>
           {LedgerUI.Helpers.render_slot_full(cell.col, @item)}
         <% end %>
+        <div :if={cell.first? and @ctx.peek?} data-part="table-peek-data" hidden>
+          <div :for={c <- @ctx.peek_cols} data-peek-col={c.index}>
+            <span data-peek-key>{c.label}</span>
+            <span data-peek-value>{LedgerUI.Helpers.render_slot_full(c.slot, @item)}</span>
+          </div>
+          <div :for={x <- @ctx.peek} data-peek-extra>
+            {LedgerUI.Helpers.render_slot_full(x, @item)}
+          </div>
+        </div>
       </td>
       <td
         :for={cell <- @ctx.action_cells}
@@ -1293,9 +1342,12 @@ defmodule LedgerUI.Components.Table do
   defp vp_host_hook(true), do: "LedgerUI.CardTable"
   defp vp_host_hook(_hooked), do: "LedgerUI.TableSelect"
 
-  defp tr_attrs(row_attrs, row_class, row_click, row, item, sel, shell, panel, on_select) do
+  defp tr_attrs(ctx, row, item, sel, sel_key, panel) do
+    %{row_attrs: row_attrs, row_class: row_class, row_click: row_click, shell: shell} = ctx
+    focus = ctx.focus? and not panel
     base = if row_attrs, do: Map.new(row_attrs.(item)), else: %{}
-    base = if on_select, do: Map.put(base, :"aria-selected", to_string(sel)), else: base
+    base = if ctx.on_select, do: Map.put(base, :"aria-selected", to_string(sel)), else: base
+    click = row_click && row_click.(row)
 
     base
     |> Map.put(
@@ -1304,13 +1356,21 @@ defmodule LedgerUI.Components.Table do
         sel && @row_sel,
         row_click && "cursor-pointer",
         panel && @row_panel,
+        focus && @row_focus,
         shell.card && ((shell.group && shell.card.tr_group) || shell.card.tr),
         row_class && row_class.(item),
         base[:class]
       ])
     )
-    |> click_attrs(row_click && row_click.(row), nil)
+    |> click_attrs(click, if(ctx.click_event?, do: ctx.target))
+    |> click_value(ctx.click_event? and is_binary(click), sel_key)
   end
+
+  # `row_click_event`: the event of the row carries the id of the row (`phx-value-id`).
+  defp click_value(attrs, true, key) when key != nil,
+    do: Map.put(attrs, :"phx-value-id", to_string(key))
+
+  defp click_value(attrs, _event?, _key), do: attrs
 
   defp click_attrs(attrs, nil, _target), do: attrs
 
@@ -1347,6 +1407,12 @@ defmodule LedgerUI.Components.Table do
       edit: a.edit,
       edit?: a.edit?,
       panel?: a.panel?,
+      peek?: a.peek?,
+      peek_cols: a.peek_cols,
+      peek: a.peek_extra,
+      focus?: a.focus?,
+      activate?: a.row_activate,
+      click_event?: a.row_click_event,
       panel_label: a.panel_label,
       detail: a.detail,
       panel_cols: a.panel_cols,
@@ -1575,9 +1641,21 @@ defmodule LedgerUI.Components.Table do
   defp ra(true, role), do: [role: role]
   defp ra(_, _), do: []
 
-  defp row_extra(card?, panel, editing, rid) do
+  defp row_extra(card?, panel, editing, rid, focus, activate) do
     []
     |> Kernel.++(if editing, do: [{:"data-editing", "true"}], else: [])
+    |> Kernel.++(
+      cond do
+        activate and not editing ->
+          if(panel, do: [], else: [{:tabindex, "0"}]) ++ [{:"data-ct-act", ""}]
+
+        focus and not panel and not editing ->
+          [{:tabindex, "0"}]
+
+        true ->
+          []
+      end
+    )
     |> Kernel.++(
       if panel,
         do: [
@@ -1773,6 +1851,43 @@ defmodule LedgerUI.Components.Table do
   defp cell_info(c, shell) do
     %{col: c, class: td_class(:col, c, shell, shell.card != nil), style: st(col_style(c, shell))}
   end
+
+  # With `row_peek`, a cell of a column that may leave carries its index (`data-peek-col`) and the
+  # first cell of the row holds the hidden content of those columns.
+  defp cells_info(cols, shell, false) do
+    for c <- cols, do: Map.merge(cell_info(c, shell), %{peek: nil, first?: false})
+  end
+
+  defp cells_info(cols, shell, true) do
+    for {c, i} <- Enum.with_index(cols) do
+      Map.merge(cell_info(c, shell), %{
+        peek: if(c[:priority] in 1..4, do: i),
+        first?: i == 0
+      })
+    end
+  end
+
+  defp peek_cols(_cols, false), do: []
+
+  defp peek_cols(cols, true) do
+    for {c, i} <- Enum.with_index(cols), c[:priority] in 1..4 do
+      %{index: i, label: c[:label], slot: c}
+    end
+  end
+
+  defp peek?(v), do: v in [true, "cursor"]
+
+  # the classes the hook gives the tooltip it builds (constant: one attribute on the `<table>`)
+  @peek_classes Jason.encode!(%{
+                  "box" =>
+                    "pointer-events-none fixed top-0 left-0 z-50 max-w-[min(360px,calc(100vw-16px))] min-w-40 rounded-[10px] bg-tip px-3 py-2 text-xs/4 text-white shadow-md",
+                  "item" => "flex justify-between gap-3.5 py-[3px]",
+                  "key" => "text-white/70",
+                  "value" => "text-right font-medium text-white",
+                  "extra" =>
+                    "mt-1 border-t border-white/20 pt-1.5 first:mt-0 first:border-t-0 first:pt-0"
+                })
+  defp peek_classes_json, do: @peek_classes
 
   defp action_cell_info(a, shell) do
     %{col: a, class: td_class(:action, a, shell, shell.card != nil)}

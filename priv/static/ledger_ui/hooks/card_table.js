@@ -6,7 +6,10 @@
 // A click on a row opens its panel at the click (16px to the left, 8px inside both sides of the
 // row); a second click, Esc (focus back to the row), a click outside or on a control closes it.
 // Enter/Space on a focused row toggles it at a fixed anchor (96px, 72px under 720px).
+//   tr[data-ct-act]      (`on_row_click`) Enter/Space on the focused row click it (the `phx-click` of the row)
+//   table[data-lu-peek]  (`peek`) the row tooltip that follows the cursor: see ../lib/row_peek.js
 import {tableSelect, tableOf, viewportRows} from "../lib/table_select.js"
+import {rowPeek} from "../lib/row_peek.js"
 
 const CONTROLS = "a,button,input,select,textarea,label,summary,[role=menuitem],[role=button],[data-lu-ct-copy]"
 const COPIED_MS = 2000
@@ -33,6 +36,7 @@ export default {
     this.root = this.el.matches("table,tbody") ? this.el : tableOf(this.el)
     this.sel = this.root.dataset.luSelect != null ? tableSelect(this.root) : null
     this.vp = viewportRows(this.root)
+    this.peek = rowPeek(this.root)
     // a hook on the <thead> is not "updated" by the patches of the rows: watch them
     this.obs = null
     if (this.root !== this.el && typeof MutationObserver !== "undefined") {
@@ -64,6 +68,7 @@ export default {
 
   updated() {
     if (this.sel) this.sel.sync()
+    if (this.peek) this.peek.sync()
     // A patch re-sends the server's `aria-expanded="false"`: put the open state back.
     const s = this.state
     if (!s) return
@@ -92,6 +97,7 @@ export default {
   destroyed() {
     this.sel && this.sel.destroy()
     this.vp && this.vp.destroy()
+    this.peek && this.peek.destroy()
     this.obs && this.obs.disconnect()
     this.root.removeEventListener("click", this.onClick)
     this.root.removeEventListener("keydown", this.onKey)
@@ -117,14 +123,20 @@ export default {
       return
     }
     if (this.state && this.state.row === row) this.close(false)
-    else this.open(row, e.clientX)
+    else this.open(row, this.kbd ? null : e.clientX)
   },
 
   key(e) {
     const row = e.target
-    if (!(row instanceof HTMLElement) || !row.matches("tr[data-ct-row]") || !this.owns(row)) return
+    if (!(row instanceof HTMLElement) || !row.matches("tr[data-ct-row],tr[data-ct-act]") || !this.owns(row)) return
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault()
+      // `on_row_click`: the same as a click (it opens the panel too, when the row has one)
+      if (row.hasAttribute("data-ct-act")) {
+        this.kbd = true
+        try { row.click() } finally { this.kbd = false }
+        return
+      }
       if (this.state && this.state.row === row) this.close(false)
       else this.open(row, null)
     }

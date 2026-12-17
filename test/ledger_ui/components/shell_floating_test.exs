@@ -93,4 +93,135 @@ defmodule LedgerUI.Components.ShellFloatingTest do
     h = rendered_to_string(~H|<.shell variant="preview" layout="floating" />|)
     assert h =~ ~s(data-part="shell-wire-rail")
   end
+
+  describe "gaps of the floating layout (#213)" do
+    defp floating(assigns) do
+      ~H"""
+      <.shell layout="floating" id="app" {@opts}>
+        <:rail>
+          <.main_sidebar>
+            <:item id="rail-inbox" navigate="/inbox" icon="mail" label="Entrada" tip="Entrada" />
+            <:item navigate="/b" icon="home" label="B" />
+          </.main_sidebar>
+        </:rail>
+        <:submenu>
+          <.sidebar_panel title="Entrada">
+            <:header_action><button id="collapse">x</button></:header_action>
+            <.sidebar_nav><.sidebar_nav_link navigate="/a">A</.sidebar_nav_link></.sidebar_nav>
+          </.sidebar_panel>
+        </:submenu>
+        <:status :if={@opts[:status]}>Nexus ao vivo</:status>
+        <:overlay :if={@opts[:overlay]}><button id="agent">agente</button></:overlay>
+        corpo
+      </.shell>
+      """
+    end
+
+    defp render_floating(opts),
+      do: rendered_to_string(floating(%{opts: opts})) |> String.replace("&amp;", "&")
+
+    test "rail items take an id and a tooltip; without them the item is unchanged" do
+      h = render_floating([])
+      assert h =~ ~s(id="rail-inbox")
+      assert h =~ ~s(data-lu-tip="Entrada")
+      assert h =~ ~s(data-lu-tip-placement="right")
+      assert length(Regex.scan(~r/data-lu-tip=/, h)) == 1
+      # the rail is its own host: the hook is on the <nav>
+      [nav | _] = String.split(h, "</nav>")
+      assert nav =~ ~s(phx-hook="LedgerUI.Tip")
+      assert nav =~ "data-lu-tip-classes="
+
+      assigns = %{}
+
+      plain =
+        rendered_to_string(
+          ~H|<.main_sidebar><:item navigate="/b" icon="home" label="B" /></.main_sidebar>|
+        )
+
+      refute plain =~ "data-lu-tip"
+      refute plain =~ "phx-hook"
+      refute plain =~ ~s( id="rail)
+    end
+
+    test "status and overlay slots" do
+      h = render_floating([])
+      refute h =~ "shell-status"
+      refute h =~ "shell-overlay"
+
+      h = render_floating(status: true, overlay: true)
+      assert h =~ ~r/data-part="shell-status"[^>]*>\s*Nexus ao vivo/
+      assert h =~ "sticky bottom-0"
+      assert h =~ ~r/data-part="shell-overlay" class="contents">\s*<button id="agent"/
+
+      # the footer is inside <main>, the overlay is outside it
+      [main | _] = String.split(h, "</main>")
+      assert main =~ "shell-status"
+      refute main =~ "shell-overlay"
+    end
+
+    test "sidebar_panel: optional title and header_action" do
+      assigns = %{}
+      bare = rendered_to_string(~H|<.sidebar_panel>corpo</.sidebar_panel>|)
+      refute bare =~ "<h4"
+      refute bare =~ "sidebar-panel-header"
+
+      titled = rendered_to_string(~H|<.sidebar_panel title="T">corpo</.sidebar_panel>|)
+      assert titled =~ ~r/<h4 data-part="sidebar-panel-title"[^>]*>\s*T\s*<\/h4>/
+      refute titled =~ "sidebar-panel-header"
+
+      h = render_floating([])
+      assert h =~ ~s(data-part="sidebar-panel-header")
+      assert h =~ ~s(data-part="sidebar-panel-header-action")
+      assert h =~ ~s(<button id="collapse">x</button>)
+      assert h =~ ~s(data-part="sidebar-panel-title")
+
+      only_action =
+        rendered_to_string(
+          ~H|<.sidebar_panel><:header_action>A</:header_action>c</.sidebar_panel>|
+        )
+
+      refute only_action =~ "<h4"
+      assert only_action =~ "sidebar-panel-header-action"
+    end
+
+    test "collapsed: data attribute on the root and the width transition on the column" do
+      h = render_floating([])
+      refute h =~ ~s( data-collapsed=)
+      assert h =~ "transition-[width,visibility] duration-200 ease-[cubic-bezier(.2,.8,.2,1)]"
+      assert h =~ "motion-reduce:transition-none"
+      assert h =~ "[[data-layout=floating][data-collapsed]_&]:md:w-0"
+
+      h = render_floating(collapsed: true)
+      assert h =~ ~r/data-layout="floating"\s+data-collapsed=""/
+    end
+
+    test "mobile none hides the rail below md" do
+      rail = ~r/data-part="shell-rail" class="[^"]*\bmax-md:hidden/
+
+      refute render_floating([]) =~ rail
+      refute render_floating(mobile: "rail") =~ rail
+      assert render_floating(mobile: "none") =~ rail
+    end
+
+    test "height screen fits the viewport and scrolls inside" do
+      h = render_floating([])
+      assert h =~ "flex min-h-dvh bg-shell"
+      assert h =~ "overflow-clip"
+      refute h =~ "h-dvh overflow-hidden"
+
+      h = render_floating(height: "screen")
+      assert h =~ "flex h-dvh overflow-hidden bg-shell"
+      assert h =~ "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-[18px]"
+      refute h =~ "min-h-dvh"
+    end
+
+    test "sidebar_nav is imported by use LedgerUI (and listed in the imports of Shell)" do
+      assert {:sidebar_nav, 1} in LedgerUI.Components.__imports__(LedgerUI.Components.Shell)
+      assigns = %{}
+      h = rendered_to_string(~H|<.sidebar_nav class="x">
+  <p>i</p>
+</.sidebar_nav>|)
+      assert h =~ ~s(data-part="sidebar-nav")
+    end
+  end
 end

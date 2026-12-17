@@ -154,6 +154,7 @@ Slots:
 - Tests:
   - `test/ledger_ui/change_tracking_test.exs`
   - `test/ledger_ui/components/board_gaps_test.exs`
+  - `test/ledger_ui/components/bulk_bar_test.exs`
   - `test/ledger_ui/components/canvas_gaps_test.exs`
   - `test/ledger_ui/components/listbox_aria_test.exs`
   - `test/ledger_ui/components/on_js_test.exs`

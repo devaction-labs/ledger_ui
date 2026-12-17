@@ -555,7 +555,14 @@ defmodule LedgerUI.Components.RailTest do
     defp no_csrf(html), do: String.replace(html, ~r/data-csrf="[^"]*"/, ~s(data-csrf="T"))
 
     test "without :item and :footer the HTML is the one of 0.28.0" do
-      html = menu() |> no_csrf() |> LedgerUI.HTMLNormalizer.normalize()
+      # the `midone:` utilities (the popover card skin) are inert outside data-palette="midone": the 0.28.0
+      # markup is compared without them.
+      html =
+        menu()
+        |> no_csrf()
+        |> LedgerUI.HTMLNormalizer.normalize()
+        |> String.replace(~r/ midone:[^ "]+/, "")
+
       assert html == "rail_user_menu_0_28.html" |> fixture() |> no_csrf()
       refute html =~ "rail-user-footer"
     end

@@ -15,7 +15,7 @@ defmodule LedgerUI.Components.OptionClassTest do
     own = String.split(Options.item_class())
     ruled = Options.option_class() |> String.split()
 
-    assert length(own) == 21
+    assert length(own) == 22
     assert Enum.map(own, &(@sel <> &1)) == ruled
     assert Enum.all?(ruled, &String.starts_with?(&1, @sel))
   end

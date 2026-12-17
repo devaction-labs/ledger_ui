@@ -1516,6 +1516,71 @@ Indicator card: a big tabular figure, its unit in `subtle` and a coloured delta 
 </.kpi_card>
 ```
 
+#### KpiStrip
+
+A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard).
+
+`<.kpi_strip>`
+
+```heex
+<.kpi_strip items={[
+  %{icon: "wallet", label: "Item sales", value: "$724,091", delta: "12.4%", note: "vs last month"},
+  %{icon: "clock", label: "Pending", value: "1,304", delta: "-4.1%", icon_tone: "pending"}
+]} />
+```
+
+#### KpiTabs
+
+Each key figure is a tab: pick one and the chart beside it changes to that series (the "sales report" block of a dashboard).
+
+`<.kpi_tabs>`
+
+```heex
+<.kpi_tabs
+  id="sales"
+  active="revenue"
+  on_change="set_metric"
+  tabs={[
+    %{name: "revenue", label: "Revenue", value: "$396,000", delta: "32.9%"},
+    %{name: "orders", label: "Orders", value: "4,812", delta: "18.2%"}
+  ]}
+>
+  <p>Chart</p>
+</.kpi_tabs>
+```
+
+#### DonutList
+
+A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot, the label, the amount and the percentage (the "orders by status" block of a dashboard).
+
+`<.donut_list>`
+
+```heex
+<.donut_list
+  id="orders-status"
+  total="1,304"
+  total_label="Total orders"
+  unit="orders"
+  items={[
+    %{label: "Paid", value: 812, pct: 62, tone: "success"},
+    %{label: "Waiting", value: 364, pct: 28, tone: "pending"},
+    %{label: "Refunded", value: 128, pct: 10, tone: "danger"}
+  ]}
+>
+  <:footer>
+    <.donut_alert href="/orders" action="Review">
+      <span class="font-medium">12</span> waiting over 2 days
+    </.donut_alert>
+  </:footer>
+</.donut_list>
+```
+
+`<.donut_alert>` — The alert row under a `donut_list` (a link with an action).
+
+```heex
+<.donut_alert href="/orders" action="Review">12 waiting over 2 days</.donut_alert>
+```
+
 #### Sparkline
 
 The canvas's sparkline: a line with a soft fill under it, drawn on the server from a list of numbers (the highest at the top), so it renders without JavaScript.
@@ -2367,6 +2432,12 @@ A dialog opened with Ctrl K (or `LedgerUI.open/1`) where the person types, narro
 
 ```heex
 <.command_palette_dialog id="command_palette_dialog-1" />
+```
+
+`<.command_pill>` — The pill of the top bar that opens a command palette (icon, label and the keys), for the `midone` look of the shell.
+
+```heex
+<.command_pill for="command-palette" />
 ```
 
 #### Drawer

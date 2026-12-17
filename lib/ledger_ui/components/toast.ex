@@ -1335,7 +1335,7 @@ defmodule LedgerUI.Components.Toast do
         stoast: [],
         msg_cls: [],
         clamp_n: [:clamp, :rest, :inner_block],
-        more_id: [:rest, :inner_block],
+        more_id: [:rest],
         more_cls: [],
         act: [],
         act_ghost: [],
@@ -1417,9 +1417,19 @@ defmodule LedgerUI.Components.Toast do
   defp status_more_id(%{id: id}, _title, _inner) when is_binary(id) and id != "",
     do: id <> "-more"
 
-  # a slot message is a function of its call site and bindings: two toasts in the same page differ by it
+  # a slot message is told apart by its call site (the fingerprint of its markup, or the code of its function:
+  # not the values it closes over, which change with the caller's assigns and would make the id disagree with
+  # the change tracking)
   defp status_more_id(_rest, title, inner),
-    do: "toast-more-" <> Integer.to_string(:erlang.phash2({title, inner}))
+    do: "toast-more-" <> Integer.to_string(:erlang.phash2({title, slot_site(inner)}))
+
+  defp slot_site([%{inner_block: %Phoenix.LiveView.Rendered{fingerprint: fp}} | _]), do: fp
+
+  defp slot_site([%{inner_block: fun} | _]) when is_function(fun) do
+    for key <- [:module, :new_index, :new_uniq], do: elem(:erlang.fun_info(fun, key), 1)
+  end
+
+  defp slot_site(_), do: nil
 
   # the lead of a running toast fills by itself, unless the level is known (`percent`)
   defp lead_attrs({_, nil}), do: %{}

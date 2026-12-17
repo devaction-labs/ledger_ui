@@ -97,7 +97,10 @@ defmodule LedgerUI.Midone do
     ghost? = color == "ghost"
 
     [
-      "midone:isolate midone:shadow-none midone:before:absolute midone:before:-z-1 midone:before:rounded-[inherit] midone:before:inset-0",
+      "midone:isolate midone:shadow-none",
+      # the layer only paints on hover (buttons): a badge, which is not interactive, does not carry it
+      i? &&
+        "midone:before:absolute midone:before:-z-1 midone:before:rounded-[inherit] midone:before:inset-0",
       if(ghost?,
         do: "midone:bg-tray midone:text-ink",
         else: "midone:bg-(--c) midone:text-(--c-on)"

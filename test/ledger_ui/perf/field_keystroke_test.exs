@@ -238,7 +238,8 @@ defmodule LedgerUI.Perf.FieldKeystrokeTest do
     input: {20, 110},
     switch: {10, 90},
     otp: {10, 200},
-    password: {10, 700},
+    # 700 -> 800 B (772 measured): the box and the eye button carry the `midone:` utilities
+    password: {10, 800},
     phone: {10, 190},
     textarea: {10, 100},
     number: {20, 170}

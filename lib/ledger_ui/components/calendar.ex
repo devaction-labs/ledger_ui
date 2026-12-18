@@ -17,9 +17,25 @@ defmodule LedgerUI.Components.Calendar do
   (`neutral primary secondary info success warning error`), `:start` and `:end` (`"09:00"` or a
   `Time`).
 
+  `view="day"`, `view="week"` and `view="month"` are the three views of the toolbar (day, week, month);
+  day and week draw a grid of 64px per hour, a timed event is a card positioned by its `:start` and
+  `:end` (the hours read `8:30 – 9:30`; `top = 2px + minutes * 64/60`, `height = duration * 64/60 - 4px`, 30 minutes when there is no
+  `:end`). An event takes a `:tone` (`blue green yellow orange violet cyan red gray`, the pastel
+  `tone-*-bg` background; with only `:color` the nearest tone is used, blue by default). Today's header
+  is `neg`, and `now="14:20"` (or a `Time`) draws the line of the moment in today's column.
+
+      <.calendar id="week" view="week" date={@date} today={@today} now="14:20" week_start={1}
+        day_start={8} day_end={19} events={@events} />
+
+  `variant="booking"` is the agenda of appointments (week or day): the day header is its number, the
+  weekday and the count ("4 agend."), today's number in an accent circle, the hours read `8:00`, and each
+  event has a 3px left border in the solid colour of its tone (confirmed green, missed yellow, canceled
+  red, another staff violet); the `:title` carries the time and the name and `:subtitle` the service.
+  Its side panel is `waitlist/1`.
+
   `variant="mini"` is the compact month in a card (round cells, a dot or a tint on the days
   that have events); `size` is `sm`, `md` or `lg`, and `view="week"` draws only the week of
-  `date` (the weekday letters and one row, a strip). `view="day"` is the week grid with a single day, an addition to the README.
+  `date` (the weekday letters and one row, a strip).
 
   The roving focus and the arrow keys live in the `LedgerUI.Calendar` hook
   (`priv/static/ledger_ui/hooks/calendar.js`), attached only when `on_select` is set.
@@ -33,7 +49,7 @@ defmodule LedgerUI.Components.Calendar do
   import LedgerUI.Components.DatePicker,
     only: [locale_data: 1, to_date: 1, iso: 1, grid_days: 2, pad2: 1]
 
-  import LedgerUI.Components.TimePicker, only: [minutes: 1, hhmm: 1]
+  import LedgerUI.Components.TimePicker, only: [minutes: 1]
 
   # the colour of an event chip: the compact canvas badge tones
   @tones %{
@@ -71,6 +87,30 @@ defmodule LedgerUI.Components.Calendar do
     "range" => "animate-[mo-rng_7s_infinite] [animation-delay:var(--dl)]"
   }
 
+  # the pastel card of a timed event (`tone-*-bg`) and, in the booking variant, its 3px left border
+  @block_bg %{
+    "blue" => "bg-tone-blue-bg",
+    "green" => "bg-tone-green-bg",
+    "yellow" => "bg-tone-yellow-bg",
+    "orange" => "bg-tone-orange-bg",
+    "violet" => "bg-tone-violet-bg",
+    "cyan" => "bg-tone-cyan-bg",
+    "red" => "bg-tone-red-bg",
+    "gray" => "bg-tone-gray-bg"
+  }
+  @block_bd %{
+    "blue" => "border-l-tone-blue-solid",
+    "green" => "border-l-tone-green-solid",
+    "yellow" => "border-l-tone-yellow-solid",
+    "orange" => "border-l-tone-orange-solid",
+    "violet" => "border-l-tone-violet-solid",
+    "cyan" => "border-l-tone-cyan-solid",
+    "red" => "border-l-tone-red-solid",
+    "gray" => "border-l-tone-gray-solid"
+  }
+  # pixels of one hour of the day and week grid
+  @hour_px 64
+
   @chip "inline-flex h-[18px] items-center gap-[5px] rounded-sm px-1.5 text-[11px] leading-none font-medium whitespace-nowrap tabular-nums"
 
   @cell "flex h-[78px] flex-col gap-[3px] border-r border-b border-line px-2 py-1.5 text-[12.5px]"
@@ -83,8 +123,8 @@ defmodule LedgerUI.Components.Calendar do
   @nav_plain "border-line-strong bg-panel text-ink shadow-xs hover:bg-hover disabled:shadow-none"
   @nav_ghost "border-transparent bg-transparent text-ink-2 hover:bg-hover hover:text-ink"
 
-  @tab "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-[6px] border-0 px-[9px] text-[12.5px] font-medium transition-[color,background] duration-150 focus-visible:shadow-focus-control focus-visible:outline-none"
-  @tab_on "bg-panel text-ink shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)]"
+  @tab "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-sm border-0 px-[10px] text-[13px] font-medium transition-[color,background] duration-150 focus-visible:shadow-focus-control focus-visible:outline-none"
+  @tab_on "bg-panel text-ink shadow-xs"
   @tab_off "bg-transparent text-muted hover:text-ink"
 
   @doc """
@@ -127,7 +167,13 @@ defmodule LedgerUI.Components.Calendar do
 
   attr :id, :string, required: true
   attr :view, :string, default: "month", values: ~w(month week day)
-  attr :variant, :string, default: "full", values: ~w(full mini)
+  attr :variant, :string, default: "full", values: ~w(full mini booking)
+
+  attr :now, :any,
+    default: nil,
+    doc:
+      "`\"HH:MM\"` or a `Time`: draws the line of the moment (a dot and a `neg` line) in today's column of the day and week views."
+
   attr :range, :any, default: nil
 
   attr :size, :string,
@@ -255,7 +301,7 @@ defmodule LedgerUI.Components.Calendar do
   # ---------------------------------------------------------------------------------------
 
   defp full(assigns, changed0) do
-    %{date_d: date, view: view, month_names: months, week_start: ws} = assigns
+    %{date_d: date, view: view, month_names: months} = assigns
 
     {prev, next} =
       case view do
@@ -276,8 +322,7 @@ defmodule LedgerUI.Components.Calendar do
           "#{Enum.at(months, date.month - 1)} #{date.year}"
 
         "week" ->
-          {a, b} = calendar_range("week", date, week_start: ws)
-          "#{a.day} #{short(months, a)} – #{b.day} #{short(months, b)} #{b.year}"
+          "#{short(months, date)} #{date.year}"
 
         "day" ->
           "#{date.day} #{Enum.at(months, date.month - 1)} #{date.year}"
@@ -286,6 +331,8 @@ defmodule LedgerUI.Components.Calendar do
     assigns =
       assigns
       |> assign(:title, title)
+      |> assign(:week_no, if(view == "month", do: nil, else: iso_week(date)))
+      |> assign(:today_iso, iso(assigns.today_d))
       |> assign(:prev, iso(prev))
       |> assign(:next, iso(next))
       |> assign(:interactive, assigns.on_select != nil)
@@ -297,14 +344,16 @@ defmodule LedgerUI.Components.Calendar do
       |> assign(:tab_off, @tab_off)
       |> assign(:chip_cls, @chip)
       |> assign(:tabs, [
-        {"month", assigns.l.calendar_month},
+        {"day", assigns.l.calendar_day},
         {"week", assigns.l.calendar_week},
-        {"day", assigns.l.calendar_day}
+        {"month", assigns.l.calendar_month}
       ])
 
     assigns =
       settle(assigns, changed0,
         title: [:date_d, :view, :month_names, :week_start],
+        week_no: [:date_d, :view],
+        today_iso: [:today_d],
         prev: [:date_d, :view],
         next: [:date_d, :view],
         grid: [
@@ -318,7 +367,10 @@ defmodule LedgerUI.Components.Calendar do
           :max_events,
           :show_weekends,
           :day_start,
-          :day_end
+          :day_end,
+          :l,
+          :variant,
+          :now
         ],
         tabs: [:l],
         interactive: [:on_select],
@@ -343,11 +395,14 @@ defmodule LedgerUI.Components.Calendar do
         data-part="calendar-header"
         class="flex flex-wrap items-center gap-2.5 border-b border-line px-3.5 py-3"
       >
-        <b data-part="calendar-title" class="text-base">{@title}</b>
+        <b data-part="calendar-title" class="text-[18px] leading-6 font-semibold">{@title}</b>
+        <span :if={@week_no} data-part="calendar-week" class="text-base text-muted">
+          / S{@week_no}
+        </span>
         <span class="min-w-0 flex-1"></span>
         <div
           data-part="calendar-views"
-          class="inline-flex gap-0.5 rounded-md bg-sunken p-[3px]"
+          class="inline-flex gap-0.5 rounded-md bg-tray p-[3px]"
           data-lu-single
           role="tablist"
         >
@@ -396,6 +451,19 @@ defmodule LedgerUI.Components.Calendar do
           phx-value-view={@on_navigate && @view}
         >
           <.icon name="chevron-right" />
+        </button>
+        <button
+          data-part="calendar-today"
+          class="inline-flex h-8 cursor-pointer items-center rounded-sm border-0 bg-transparent px-3 text-[13px] font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink focus-visible:shadow-focus-control focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45"
+          type="button"
+          disabled={@on_navigate == nil}
+          phx-click={@on_navigate}
+          phx-target={@target_attr}
+          phx-value-id={@on_navigate && @id}
+          phx-value-date={@on_navigate && @today_iso}
+          phx-value-view={@on_navigate && @view}
+        >
+          {@l.calendar_today}
         </button>
       </div>
       <%= if @view == "month" do %>
@@ -527,7 +595,8 @@ defmodule LedgerUI.Components.Calendar do
   end
 
   defp full_grid(%{view: view} = a) do
-    %{date_d: date, today_d: today, week_start: ws, evs: evs, day_names: names} = a
+    %{date_d: date, today_d: today, week_start: ws, evs: evs, day_names: names, l: l} = a
+    booking? = a.variant == "booking"
 
     days =
       if view == "day" do
@@ -540,25 +609,47 @@ defmodule LedgerUI.Components.Calendar do
             do: d
       end
 
-    hours = for h <- a.day_start..(a.day_end - 1)//1, do: h
+    hours = for h <- a.day_start..(a.day_end - 1)//1, do: {h, hour_label(h, l, booking?)}
 
     cols =
       for d <- days do
         all = Map.get(evs, d, [])
         {timed, allday} = Enum.split_with(all, & &1.start_m)
+        wd = names |> Enum.at(rem(Date.day_of_week(d), 7)) |> String.slice(0, 3)
 
         %{
           iso: iso(d),
           date: d,
-          label:
-            "#{names |> Enum.at(rem(Date.day_of_week(d), 7)) |> String.slice(0, 3)} #{d.day}",
+          label: "#{wd} #{d.day}",
+          num: d.day,
+          wd: String.downcase(wd),
+          count: String.replace(l.calendar_bookings, "%{count}", to_string(length(all))),
           today: d == today,
           allday: allday,
           timed: timed
         }
       end
 
-    %{cols: cols, hours: hours, n: length(days), day_start: a.day_start, day_end: a.day_end}
+    %{
+      cols: cols,
+      hours: hours,
+      n: length(days),
+      day_start: a.day_start,
+      day_end: a.day_end,
+      booking: booking?,
+      allday: Enum.any?(cols, &(&1.allday != [])),
+      now_m: minutes(a.now)
+    }
+  end
+
+  defp hour_label(h, l, booking?) do
+    fmt = if booking?, do: "%{h}:00", else: l.calendar_hour
+    String.replace(fmt, "%{h}", to_string(h))
+  end
+
+  defp iso_week(date) do
+    {_year, week} = :calendar.iso_week_number({date.year, date.month, date.day})
+    week
   end
 
   attr :grid, :map, required: true
@@ -573,45 +664,65 @@ defmodule LedgerUI.Components.Calendar do
     ~H"""
     <div
       data-part="calendar-grid"
-      class="grid"
-      style={"grid-template-columns:56px repeat(#{@grid.n},1fr)"}
+      class="grid text-xs text-muted"
+      style={"grid-template-columns:52px repeat(#{@grid.n},1fr)"}
     >
-      <div class="border-b border-line px-2.5 py-2"></div>
-      <div
-        :for={c <- @grid.cols}
-        data-part="calendar-weekday"
-        class={[
-          "border-b border-l border-line px-2.5 py-2 text-xs",
-          if(c.today, do: "font-semibold text-ink", else: "text-muted")
-        ]}
-      >
-        {c.label}
-      </div>
-      <div class="border-b border-line px-2 py-1.5 text-xs text-muted">
-        {@l.calendar_all_day}
-      </div>
-      <div
-        :for={c <- @grid.cols}
-        data-part="calendar-cell"
-        class="flex min-h-7 flex-col gap-[3px] border-b border-l border-line p-1"
-        data-date={c.iso}
-        phx-click={@on_select}
-        phx-target={@target}
-        phx-value-id={@on_select && @id}
-        phx-value-date={@on_select && c.iso}
-      >
-        <%= for e <- c.allday do %>
-          <.chip e={e} on_event={@on_event} id={@id} target={@target} slot={@slot} />
-        <% end %>
-      </div>
-      <%= for h <- @grid.hours do %>
-        <div class="h-12 border-b border-line px-2 py-1 font-mono text-xs text-muted">
-          {pad2(h)}:00
+      <div class="h-10 border-b border-line-strong"></div>
+      <%= if @grid.booking do %>
+        <div
+          :for={c <- @grid.cols}
+          data-part="calendar-weekday"
+          class="flex h-10 items-center gap-2 border-b border-l border-line-strong pl-2 text-xs"
+        >
+          <b class={[
+            "text-[15px] text-ink",
+            c.today &&
+              "grid size-[26px] place-items-center rounded-full bg-accent-500 text-[15px] font-semibold text-white"
+          ]}>{c.num}</b>
+          <span class="leading-[15px]">
+            <b class="block text-[11px] font-semibold tracking-[.04em] text-ink uppercase">{c.wd}</b>
+            {c.count}
+          </span>
+        </div>
+      <% else %>
+        <div
+          :for={c <- @grid.cols}
+          data-part="calendar-weekday"
+          class={[
+            "flex h-10 items-center justify-center border-b border-l border-line-strong text-xs tracking-[.04em] uppercase",
+            if(c.today, do: "font-semibold text-neg", else: "text-muted")
+          ]}
+        >
+          {c.label}
+        </div>
+      <% end %>
+      <%= if @grid.allday do %>
+        <div class="border-b border-line px-2 py-1.5 text-xs text-muted">
+          {@l.calendar_all_day}
         </div>
         <div
           :for={c <- @grid.cols}
           data-part="calendar-cell"
-          class="relative h-12 border-b border-l border-line"
+          class="flex min-h-7 flex-col gap-[3px] border-b border-l border-line p-1"
+          data-date={c.iso}
+          phx-click={@on_select}
+          phx-target={@target}
+          phx-value-id={@on_select && @id}
+          phx-value-date={@on_select && c.iso}
+        >
+          <%= for e <- c.allday do %>
+            <.chip e={e} on_event={@on_event} id={@id} target={@target} slot={@slot} />
+          <% end %>
+        </div>
+      <% end %>
+      <%= for {h, label} <- @grid.hours do %>
+        <div class="h-16 -translate-y-[7px] border-r border-line pr-2 text-right text-[11.5px]">
+          {label}
+        </div>
+        <div
+          :for={c <- @grid.cols}
+          data-part="calendar-cell"
+          class="relative h-16 border-r border-b border-line"
           data-date={c.iso}
           data-hour={h}
           phx-click={@on_select}
@@ -620,40 +731,66 @@ defmodule LedgerUI.Components.Calendar do
           phx-value-date={@on_select && c.iso}
         >
           <%= for e <- c.timed, div(e.start_m, 60) == h do %>
-            <.block e={e} on_event={@on_event} id={@id} target={@target} slot={@slot} />
+            <.block
+              e={e}
+              on_event={@on_event}
+              id={@id}
+              target={@target}
+              slot={@slot}
+              booking={@grid.booking}
+            />
           <% end %>
+          <div
+            :if={c.today and @grid.now_m != nil and div(@grid.now_m, 60) == h}
+            data-part="calendar-now"
+            class="pointer-events-none absolute inset-x-0 z-[2] h-px bg-neg before:absolute before:top-[-3px] before:left-[-4px] before:size-[7px] before:rounded-full before:bg-neg"
+            style={"top:#{now_top(@grid.now_m)}px"}
+          >
+          </div>
         </div>
       <% end %>
     </div>
     """
   end
 
+  defp now_top(now_m), do: round(rem(now_m, 60) * @hour_px / 60)
+
   attr :e, :map, required: true
   attr :on_event, :string, default: nil
   attr :id, :string, required: true
   attr :target, :any, default: nil
   attr :slot, :list, default: []
+  attr :booking, :boolean, default: false
 
   defp block(assigns) do
     e = assigns.e
-    top = rem(e.start_m, 60) / 60 * 48
-    height = max(((e.end_m || e.start_m + 60) - e.start_m) / 60 * 48, 18)
+    tone = block_tone(e)
+    top = 2 + round(rem(e.start_m, 60) * @hour_px / 60)
+    minutes = if e.end_m && e.end_m > e.start_m, do: e.end_m - e.start_m, else: 30
+    height = max(round(minutes * @hour_px / 60) - 4, 18)
 
     assigns =
       assigns
-      |> assign(:style, "top:#{trunc(top)}px;height:#{trunc(height)}px")
-      |> assign(
-        :cls,
-        "absolute inset-x-0.5 z-[1] overflow-hidden rounded-[6px] border-l-[3px] border-l-accent-500 bg-accent-soft px-1.5 py-0.5 text-left text-[11.5px] text-ink"
-      )
-      |> assign(:time, "#{hhmm(e.start_m)}#{if e.end_m, do: "–" <> hhmm(e.end_m)}")
+      |> assign(:style, "top:#{top}px;height:#{height}px")
+      |> assign(:cls, [
+        "absolute inset-x-[3px] z-[1] overflow-hidden px-[7px] py-[5px] text-left text-xs leading-[15px] text-ink",
+        @block_bg[tone],
+        if(assigns.booking,
+          do: ["rounded-[4px_7px_7px_4px] border-l-[3px]", @block_bd[tone]],
+          else: "rounded-[7px]"
+        )
+      ])
+      |> assign(:time, if(e.end_m, do: "#{time_label(e.start_m)} – #{time_label(e.end_m)}"))
 
     ~H"""
     <%= if @on_event do %>
       <button
         type="button"
         data-part="calendar-event"
-        class={[@cls, "cursor-pointer"]}
+        class={[
+          @cls,
+          "cursor-pointer border-0 focus-visible:shadow-focus-control focus-visible:outline-none"
+        ]}
         style={@style}
         phx-click={@on_event}
         phx-target={@target}
@@ -661,24 +798,31 @@ defmodule LedgerUI.Components.Calendar do
         phx-value-event={@e[:id]}
         phx-value-date={iso(@e.date)}
       >
-        <.block_body e={@e} time={@time} slot={@slot} />
+        <.block_body e={@e} time={@time} slot={@slot} booking={@booking} />
       </button>
     <% else %>
       <div data-part="calendar-event" class={@cls} style={@style}>
-        <.block_body e={@e} time={@time} slot={@slot} />
+        <.block_body e={@e} time={@time} slot={@slot} booking={@booking} />
       </div>
     <% end %>
     """
   end
+
+  # 8:30, 9, 14:30: no leading zero, no `:00`
+  defp time_label(m) do
+    if rem(m, 60) == 0, do: to_string(div(m, 60)), else: "#{div(m, 60)}:#{pad2(rem(m, 60))}"
+  end
+
+  defp block_tone(e), do: LedgerUI.Tones.legacy(e[:tone] || e[:color]) || "blue"
 
   defp block_body(assigns) do
     ~H"""
     <%= if @slot != [] do %>
       {LedgerUI.Helpers.render_slot_full(@slot, @e)}
     <% else %>
-      <b class="font-medium">{@e.title}</b>
-      <div :if={@e[:subtitle]} class="text-muted">{@e[:subtitle]}</div>
-      <div class="font-mono text-muted">{@time}</div>
+      <b class="block font-medium">{@e.title}</b>
+      <span :if={@e[:subtitle]} class="block text-muted">{@e[:subtitle]}</span>
+      <span :if={@time && !@booking} class="block text-muted">{@time}</span>
     <% end %>
     """
   end

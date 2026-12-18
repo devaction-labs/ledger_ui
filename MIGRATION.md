@@ -532,3 +532,7 @@ A fase Panelo muda o visual padrão destes componentes (veja o board "Direção 
 | `line_chart` | `area: true` chapado a 12%, grade pontilhada, eixos 12px, linha 2px | `area: %{opacity: .18}` (sem gradiente) |
 
 Tokens usados (criados pelo grupo do tema): `border-line-strong`, `bg-sunken`, `bg-accent-500`, `bg-tone-<t>-solid`, `text-tone-<t>-solid`, `chart-ghost`, `chart-grid`.
+
+## Calendário e agenda na "Direção Panelo" (Fase 9, rodada 2)
+
+`calendar view="week"|"day"` muda de propósito para a grade do board "Bloco Calendário": 64px por hora (era 48), coluna de horas de 52px (era 56) com o rótulo `8h` (pt_BR) ou `8:00` (en) no lugar de `08:00`, evento como cartão de raio 7 com o fundo do tom (`tone`), horário `8:30 – 9:30`, hoje em `neg`, linha "Dia todo" só com evento sem horário, título "Dez 2026 / S51" e abas Dia · Semana · Mês. Quem fixava `grid-template-columns:56px ...` ou `h-12` em teste ou CSS deve usar `52px` e `h-16`. O evento sem `:tone` continua valendo pelo `:color` (azul por padrão). Novos: `variant="booking"` e `now` no `calendar/1`, e os componentes `waitlist/1`, `todo_list/1`, `next_up/1` e `live_badge/1`.

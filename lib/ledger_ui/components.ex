@@ -77,12 +77,14 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.KpiStrip,
     LedgerUI.Components.KpiTabs,
     LedgerUI.Components.LandingNav,
+    LedgerUI.Components.LiveBadge,
     LedgerUI.Components.Logo,
     LedgerUI.Components.Mask,
     LedgerUI.Components.MenuList,
     LedgerUI.Components.MiniCard,
     LedgerUI.Components.Modal,
     LedgerUI.Components.Navbar,
+    LedgerUI.Components.NextUp,
     LedgerUI.Components.NoteCard,
     LedgerUI.Components.NoteDocument,
     LedgerUI.Components.NotificationCenter,
@@ -141,6 +143,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.TimePicker,
     LedgerUI.Components.Timeline,
     LedgerUI.Components.Timer,
+    LedgerUI.Components.TodoList,
     LedgerUI.Components.Toast,
     LedgerUI.Components.Tool,
     LedgerUI.Components.Tooltip,
@@ -148,7 +151,8 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.Treeview,
     LedgerUI.Components.Typography,
     LedgerUI.Components.Upload,
-    LedgerUI.Components.ViewSwitcher
+    LedgerUI.Components.ViewSwitcher,
+    LedgerUI.Components.Waitlist
   ]
 
   @doc "All component modules, imported by `use LedgerUI`."

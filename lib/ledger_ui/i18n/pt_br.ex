@@ -20,6 +20,14 @@ defmodule LedgerUI.I18n.PtBR do
     "composer.placeholder" => "Publicar uma atualização…",
     "composer.label" => "Escrever uma atualização",
     "activity_feed.label" => "Atividade recente",
+    "live_badge.label" => "Ao vivo",
+    "next_up.title" => "A seguir",
+    "waitlist.title" => "Lista de espera",
+    "waitlist.book" => "Reservar",
+    "waitlist.label" => "Estado da lista de espera",
+    "waitlist.empty" => "Ninguém na lista",
+    "todo_list.add" => "A fazer",
+    "todo_list.label" => "Lista de tarefas",
     "note_document.checklist" => "Checklist",
     "modal.dialog" => "Diálogo",
     "accordion.toggle" => "Alternar",
@@ -292,7 +300,9 @@ defmodule LedgerUI.I18n.PtBR do
       calendar_day: "Dia",
       calendar_all_day: "Dia todo",
       calendar_more: "+%{count} mais",
-      calendar_more_label: "%{count} eventos a mais"
+      calendar_more_label: "%{count} eventos a mais",
+      calendar_hour: "%{h}h",
+      calendar_bookings: "%{count} agend."
     },
     "labels.picker" => %{
       picker_date_dialog: "Escolher data",

@@ -372,7 +372,11 @@ defmodule LedgerUI.Components.Chart do
       data-part="line-chart-head"
       class="flex flex-wrap items-start gap-2.5"
     >
-      <b :if={@title} data-part="line-chart-heading" class="mb-2 text-[15px] font-semibold text-ink">{@title}</b>
+      <b
+        :if={@title}
+        data-part="line-chart-heading"
+        class="mb-2 text-sm leading-5 font-medium text-ink"
+      >{@title}</b>
       <div
         :if={@head || @sub || @sub_content != [] || !@title}
         data-part="line-chart-title"

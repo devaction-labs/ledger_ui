@@ -43,7 +43,7 @@ defmodule LedgerUI.Components.ToastTest do
             ~w(card light dark fail tile body close fill pct segs spinner buttons aura stoast act dot_ok st_auto st_liquid),
           do: assert(Map.has_key?(cls, key), key)
 
-      assert cls["card"] =~ "rounded-md"
+      assert cls["card"] =~ "rounded-[12px]"
       refute cls["card"] =~ "rounded-[14px]"
       assert cls["aura"]["modes"]["spin"] =~ "overflow-hidden"
       assert cls["buttons"]["primary:outline"] =~ "[--c:var(--color-accent)]"
@@ -127,7 +127,7 @@ defmodule LedgerUI.Components.ToastTest do
       refute html =~ "data-lu-offset"
     end
 
-    test "the pill is dark in both themes, from tokens: no loose colour in the classes the hook draws" do
+    test "the pill is white with a border, from tokens: no loose colour in the classes the hook draws" do
       cls = LedgerUI.Components.Toast.hook_classes()
 
       for key <-
@@ -135,8 +135,10 @@ defmodule LedgerUI.Components.ToastTest do
         refute cls[key] =~ ~r/#[0-9a-fA-F]{3,8}|rgba?\(255|rgb\(255/, key
       end
 
-      assert cls["stoast"] =~ "bg-tip"
-      assert cls["stoast"] =~ "[--stp:var(--lu-tip)]"
+      assert cls["stoast"] =~ "bg-panel"
+      assert cls["stoast"] =~ "border-line-strong"
+      assert cls["stoast"] =~ "[--stp:var(--lu-bg-panel)]"
+      refute cls["stoast"] =~ "bg-tip"
       assert cls["dot_warn"] =~ "var(--lu-warn)"
       assert cls["st_auto"] =~ "motion-reduce:animate-"
       assert cls["stack"]["kids"] =~ "motion-reduce:[&>*]:animate-none"
@@ -542,7 +544,7 @@ defmodule LedgerUI.Components.ToastTest do
             ~s(data-part="status-toast"),
             ~s(role="status"),
             "--lu-stp:64%",
-            "bg-tip",
+            "bg-panel",
             ~s(href="/logs"),
             "Building"
           ],
@@ -628,7 +630,7 @@ defmodule LedgerUI.Components.ToastTest do
       assert pill =~ "w-(--lu-toast-w) max-w-full"
       assert pill =~ "min-h-11"
       assert pill =~ "box-border"
-      assert pill =~ "rounded-md"
+      assert pill =~ "rounded-[12px]"
       refute pill =~ "max-w-[440px]"
       assert hook_classes()["wrap"] =~ "w-(--lu-toast-w)"
       refute hook_classes()["wrap"] =~ "380px"
@@ -752,7 +754,7 @@ defmodule LedgerUI.Components.ToastTest do
       assigns = %{}
       html = rendered_to_string(~H|<.status_toast title="Done" />|)
       assert html =~ "midone:rounded-lg"
-      assert html =~ "bg-tip"
+      assert html =~ "bg-panel"
     end
 
     test "the browser-built toasts get the same classes, and the fixed width and clamp stay" do
@@ -789,6 +791,32 @@ defmodule LedgerUI.Components.ToastTest do
       ids = Regex.scan(~r/id="(toast-more-[^"]+)"/, html) |> Enum.map(&List.last/1)
       assert length(ids) == 2
       assert ids == Enum.uniq(ids)
+    end
+  end
+
+  describe "Panelo look" do
+    test "the card is white with a border, 12px corners and a 3px bar tinted by the kind" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.toast_card kind="success" title="Contato salvo" description="Leslie Andrade entrou em Leads." />|
+        )
+
+      assert html =~ "bg-panel"
+      assert html =~ "border-line-strong"
+      assert html =~ "rounded-[12px]"
+      assert html =~ "shadow-popover"
+      assert html =~ "before:w-[3px]"
+      assert html =~ "before:bg-(--c)"
+      refute html =~ "bg-tip"
+      refute html =~ "blur"
+    end
+
+    test "the dark card is opt-in" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.toast_card tone="dark" title="T" />|)
+      assert html =~ "bg-tip"
     end
   end
 end

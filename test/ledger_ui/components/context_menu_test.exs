@@ -39,7 +39,7 @@ defmodule LedgerUI.Components.ContextMenuTest do
     assert tag(html, "pop-item", 1) =~ "text-neg"
     assert tag(html, "pop-separator") =~ "h-px"
     assert tag(html, "pop") =~ "bg-panel"
-    assert tag(html, "pop-kbd") =~ "font-mono"
+    assert tag(html, "pop-kbd") =~ "text-subtle"
     assert html =~ ~s(aria-disabled="true")
     assert html =~ "F2"
     assert html =~ ~s(class="area")

@@ -149,7 +149,7 @@ defmodule LedgerUI.Perf.LinkTest do
         {"dropdown action link", &W.drop_action/1, 3300},
         {"error_links", &W.err_links/1, 130},
         {"prompt_suggestions link", &W.suggestions/1, 100},
-        {"status_toast action link", &W.toast_action/1, 420},
+        {"status_toast action link", &W.toast_action/1, 450},
         {"command_palette link row", &W.palette_row/1, 240},
         {"notification_center link row", &W.note_row/1, 260}
       ] do

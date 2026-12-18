@@ -119,7 +119,7 @@ to `layout="page"`. `sheet/1` takes the same; note that its `placement` is `bott
 | `target` | `:any` | `nil` |  |
 | `radius` | `:string` | `"default"` | `default`, `lg` - The corners of a floating panel, a sheet and the `page` layout: `lg` is 18px (default 16px). |
 | `title_tag` | `:string` | `"h3"` | `h1`, `h2`, `h3`, `h4`, `h5`, `h6`, `div`, `p` - The element of the title (`h3` by default). |
-| `surface` | `:string` | `"nest"` | `nest`, `panel` - The panel's background: `nest` (default, the nesting surface) or `panel` (the flat white card of the canvas boards, with its soft shadow). Not with `layout="page"`. |
+| `surface` | `:string` | `"panel"` | `panel`, `nest` - The panel's background: `panel` (default: the white card of the Panelo board, with a border and `shadow-popover`) or `nest` (the nesting surface). Not with `layout="page"`. |
 | `close_size` | `:string` | `"md"` | `md`, `lg` - `lg`: the × button with 9px corners and an 18px icon (default: `rounded-md`, 16px icon). |
 | `icon` | `:string` | `nil` | An icon tile before the title (needs `title`). |
 | `icon_tone` | `:string` | `"neutral"` | `neutral`, `accent`, `success`, `error`, `warning`, `info`, `lime`, `violet` |
@@ -172,7 +172,7 @@ Same as `drawer/1` (same attributes and slots), under the name the design vitrin
 | `target` | `:any` | `nil` |  |
 | `radius` | `:string` | `"default"` | `default`, `lg` - The corners of a floating panel, a sheet and the `page` layout: `lg` is 18px (default 16px). |
 | `title_tag` | `:string` | `"h3"` | `h1`, `h2`, `h3`, `h4`, `h5`, `h6`, `div`, `p` - The element of the title (`h3` by default). |
-| `surface` | `:string` | `"nest"` | `nest`, `panel` - The panel's background: `nest` (default, the nesting surface) or `panel` (the flat white card of the canvas boards, with its soft shadow). Not with `layout="page"`. |
+| `surface` | `:string` | `"panel"` | `panel`, `nest` - The panel's background: `panel` (default: the white card of the Panelo board, with a border and `shadow-popover`) or `nest` (the nesting surface). Not with `layout="page"`. |
 | `close_size` | `:string` | `"md"` | `md`, `lg` - `lg`: the × button with 9px corners and an 18px icon (default: `rounded-md`, 16px icon). |
 | `icon` | `:string` | `nil` | An icon tile before the title (needs `title`). |
 | `icon_tone` | `:string` | `"neutral"` | `neutral`, `accent`, `success`, `error`, `warning`, `info`, `lime`, `violet` |

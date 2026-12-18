@@ -20,17 +20,21 @@ defmodule LedgerUI.Components.DrawerTest do
     assert html =~ ~s(data-lu-lock-scroll="false")
   end
 
-  test "the frame (side panel, sheet, page) is a nested surface one level below panel" do
+  test "the frame is the white panel by default (side panel, sheet); the page layout is nested" do
     side = html(fn assigns -> ~H|<.drawer id="d">x</.drawer>| end)
     sheet = html(fn assigns -> ~H|<.drawer id="d" placement="bottom">x</.drawer>| end)
     page = html(fn assigns -> ~H|<.drawer id="d" layout="page" open>x</.drawer>| end)
 
-    for h <- [side, sheet, page] do
-      assert h =~ "bg-nest"
-      refute h =~ "dark:bg-page"
-      assert h =~ ~s(data-surface="nest")
-      refute h =~ "border-line bg-panel shadow"
+    for h <- [side, sheet] do
+      assert h =~ "bg-panel"
+      assert h =~ "border-line-strong"
+      assert h =~ "shadow-popover"
+      refute h =~ "bg-nest"
+      refute h =~ ~s(data-surface="nest")
     end
+
+    assert page =~ "bg-nest"
+    assert page =~ ~s(data-surface="nest")
   end
 
   test "placement overrides side; size sets the width; flush glues it" do

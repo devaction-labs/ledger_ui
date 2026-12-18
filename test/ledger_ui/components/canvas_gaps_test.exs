@@ -315,7 +315,7 @@ defmodule LedgerUI.Components.CanvasGapsTest do
       tall = r(~H|<.navbar_menu_item size="lg">x</.navbar_menu_item>|)
       normal = r(~H|<.navbar_menu_item>x</.navbar_menu_item>|)
       assert tall =~ "h-9"
-      assert normal =~ "h-[34px]"
+      assert normal =~ "h-8"
     end
   end
 

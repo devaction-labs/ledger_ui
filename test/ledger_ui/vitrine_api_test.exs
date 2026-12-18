@@ -360,7 +360,7 @@ defmodule LedgerUI.VitrineApiTest do
         end)
 
       assert html =~ ~r/data-part="status-toast-msg"[^>]*>Importing<\/span>/
-      assert html =~ "text-[color-mix(in_oklab,white_80%,var(--stp))]"
+      assert html =~ "text-[color-mix(in_oklab,var(--lu-ink)_80%,var(--stp))]"
       assert html =~ ">Cancel</button>"
       assert html =~ "lu-st-fill"
 
@@ -370,8 +370,8 @@ defmodule LedgerUI.VitrineApiTest do
           ~H|<.status_toast status="ok" title="Done" action="Open" />|
         end)
 
-      assert done =~ "bg-[color-mix(in_oklab,var(--lu-pos)_70%,white)]"
-      assert done =~ "bg-[color-mix(in_oklab,white_12%,var(--stp))]"
+      assert done =~ "bg-pos shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-pos)_22%,transparent)]"
+      assert done =~ "bg-[color-mix(in_oklab,var(--lu-ink)_12%,var(--stp))]"
 
       # the inner block and the slot still work
       html =

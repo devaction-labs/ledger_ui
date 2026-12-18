@@ -1681,7 +1681,21 @@ defmodule LedgerUI.Components.Chart do
       "Writes the value above each bar (`data-part=\"bar-chart-value\"`), formatted by `y_format` " <>
         "(default: the number, with a decimal comma)."
 
-  attr :shape, :string, default: "round", values: ~w(round square)
+  attr :shape, :string,
+    default: "round",
+    values: ~w(round square soft),
+    doc:
+      "Corners of a bar: `round` (6 at the top, 3 at the base), `square` (2) or `soft` (4 at the top, none at the base)."
+
+  attr :gap, :string,
+    default: "2.5",
+    values: ~w(1 1.5 2 2.5 3 4),
+    doc: "Space between the bars, in Tailwind steps (`2.5` is 10px, `2` is 8px)."
+
+  attr :labels_under, :boolean,
+    default: false,
+    doc:
+      "Puts each label in a column of the same grid as the bars (centred under its bar) instead of spreading them with `justify-between`."
 
   attr :loop, :boolean,
     default: false,
@@ -1713,6 +1727,15 @@ defmodule LedgerUI.Components.Chart do
   attr :width, :any, default: nil, doc: "CSS width of the strip."
   attr :class, :any, default: nil
   attr :rest, :global
+
+  @bar_gaps %{
+    "1" => "gap-1",
+    "1.5" => "gap-1.5",
+    "2" => "gap-2",
+    "2.5" => "gap-2.5",
+    "3" => "gap-3",
+    "4" => "gap-4"
+  }
 
   # a column grows from its base, once (the delay staggers them)
   @bar "relative min-w-0 flex-1 origin-bottom transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] " <>
@@ -1785,10 +1808,31 @@ defmodule LedgerUI.Components.Chart do
       |> assign(:grid, if(assigns.y_grid, do: ticks != [], else: false))
       |> assign(:strip_style, if(style != "", do: style))
       |> assign(:bar, @bar)
+      |> assign(:gap_class, Map.fetch!(@bar_gaps, assigns.gap))
+      |> assign(
+        :labels_class,
+        if(assigns.labels_under,
+          do: ["grid text-center", Map.fetch!(@bar_gaps, assigns.gap)],
+          else: [
+            "flex flex-wrap items-center justify-between",
+            Map.fetch!(@bar_gaps, assigns.gap)
+          ]
+        )
+      )
+      |> assign(
+        :labels_style,
+        if(assigns.labels_under,
+          do: "grid-template-columns:repeat(#{length(assigns.labels)},minmax(0,1fr))"
+        )
+      )
       |> assign(:legend_items, if(assigns.legend, do: bar_legend(assigns.series), else: []))
       |> assign(
         :radius,
-        if(assigns.shape == "square", do: "rounded-[2px]", else: "rounded-[6px_6px_3px_3px]")
+        case assigns.shape do
+          "square" -> "rounded-[2px]"
+          "soft" -> "rounded-[4px_4px_0_0]"
+          _ -> "rounded-[6px_6px_3px_3px]"
+        end
       )
 
     # `bars` and `ticks` are data: they are sent every time.
@@ -1798,6 +1842,9 @@ defmodule LedgerUI.Components.Chart do
         strip_style: [:height, :width],
         bar: [],
         legend_items: [:series, :legend],
+        gap_class: [:gap],
+        labels_class: [:labels_under, :gap],
+        labels_style: [:labels_under, :labels],
         radius: [:shape]
       )
 
@@ -1825,7 +1872,7 @@ defmodule LedgerUI.Components.Chart do
             style={"bottom:#{t.at}%"}
           >
           </div>
-          <div class="relative flex h-full items-end gap-2.5" data-part="bar-chart">
+          <div class={["relative flex h-full items-end", @gap_class]} data-part="bar-chart">
             <.bar_chart_bar :for={b <- @bars} b={b} bar={@bar} radius={@radius} loop={@loop} />
           </div>
         </div>
@@ -1833,7 +1880,8 @@ defmodule LedgerUI.Components.Chart do
       <div
         :if={@labels != []}
         data-part="bar-chart-labels"
-        class="mt-2 ml-12 flex flex-wrap items-center justify-between gap-2.5 text-xs leading-4 text-muted"
+        class={["mt-2 ml-12 text-xs leading-4 text-muted", @labels_class]}
+        style={@labels_style}
       >
         <span :for={l <- @labels} data-part="bar-chart-label">{l}</span>
       </div>
@@ -1841,7 +1889,7 @@ defmodule LedgerUI.Components.Chart do
     </div>
     <div
       :if={@ticks == []}
-      class={cx(["flex h-[140px] items-end gap-2.5", @class])}
+      class={cx(["flex h-[140px] items-end", @gap_class, @class])}
       {st(@strip_style)}
       data-part="bar-chart"
       {@rest}
@@ -1851,7 +1899,8 @@ defmodule LedgerUI.Components.Chart do
     <div
       :if={@labels != [] and @ticks == []}
       data-part="bar-chart-labels"
-      class="mt-2 flex flex-wrap items-center justify-between gap-2.5 text-xs leading-4 text-muted"
+      class={["mt-2 text-xs leading-4 text-muted", @labels_class]}
+      style={@labels_style}
     >
       <span :for={l <- @labels} data-part="bar-chart-label">{l}</span>
     </div>
@@ -1988,7 +2037,7 @@ defmodule LedgerUI.Components.Chart do
 
   defp bar_segments(col, on, shape) do
     last = length(col) - 1
-    round? = shape != "square"
+    round? = shape == "round"
 
     col
     |> Enum.with_index()
@@ -2002,6 +2051,8 @@ defmodule LedgerUI.Components.Chart do
           ),
         radius:
           cond do
+            shape == "soft" and k == last -> "rounded-[4px_4px_0_0]"
+            shape == "soft" -> "rounded-none"
             !round? -> "rounded-[2px]"
             last == 0 -> "rounded-[6px_6px_3px_3px]"
             k == 0 -> "rounded-[2px_2px_6px_6px]"

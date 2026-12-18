@@ -148,7 +148,9 @@ Any other HTML/phx attribute goes to the root element.
 | `legend` | `:boolean` | `false` | Legend of the `series` under the bars (a swatch in the tone of each one and its name). |
 | `today` | `:any` | `nil` | Index of the column (or its label) outlined as "today" (2px of `ink`, 2px apart; `data-today`). |
 | `value_labels` | `:boolean` | `false` | Writes the value above each bar (`data-part="bar-chart-value"`), formatted by `y_format` (default: the number, with a decimal comma). |
-| `shape` | `:string` | `"round"` | `round`, `square` |
+| `shape` | `:string` | `"round"` | `round`, `square`, `soft` - Corners of a bar: `round` (6 at the top, 3 at the base), `square` (2) or `soft` (4 at the top, none at the base). |
+| `gap` | `:string` | `"2.5"` | `1`, `1.5`, `2`, `2.5`, `3`, `4` - Space between the bars, in Tailwind steps (`2.5` is 10px, `2` is 8px). |
+| `labels_under` | `:boolean` | `false` | Puts each label in a column of the same grid as the bars (centred under its bar) instead of spreading them with `justify-between`. |
 | `loop` | `:boolean` | `false` | The canvas loop: the bars grow from the baseline in turn (`mo-bar`, 6s, 80ms apart). |
 | `y_axis` | `:boolean` | `false` | Draws value labels to the left, at the bar heights, on "nice" ticks computed from the highest value (or `max`). The top tick is then the full height of the strip. |
 | `y_ticks` | `:list` | `nil` | Explicit tick values (`[0, 1, 2]`); implies `y_axis`. The highest tick is the full height of the strip. |

@@ -1284,5 +1284,28 @@ defmodule LedgerUI.Components.ChartTest do
       assert length(Regex.scan(~r/data-today/, html)) == 1
       assert html =~ "outline-ink"
     end
+
+    test "soft corners, gap and labels in the grid of the bars" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.bar_chart values={[50, 60, 70]} labels={~w(a b c)} shape="soft" gap="2" labels_under />
+        """)
+
+      assert html =~ "rounded-[4px_4px_0_0]"
+      assert html =~ ~r/items-end gap-2"/
+      refute html =~ "gap-2.5"
+      assert html =~ "grid-template-columns:repeat(3,minmax(0,1fr))"
+      refute html =~ "justify-between"
+    end
+
+    test "the defaults keep the old strip" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.bar_chart values={[50, 60]} labels={~w(a b)} />|)
+      assert html =~ "gap-2.5"
+      assert html =~ "justify-between"
+      assert html =~ "rounded-[6px_6px_3px_3px]"
+    end
   end
 end

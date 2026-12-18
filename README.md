@@ -475,12 +475,14 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-kpi-strip` | `kpi_strip` | A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard). |
 | `/ledger-ui-kpi-tabs` | `kpi_tabs` | Each key figure is a tab: pick one and the chart beside it changes to that series (the "sales report" block of a dashboard). |
 | `/ledger-ui-landing-nav` | `landing_nav`, `landing_login`, `landing_cta`, `landing_mega`, `landing_product`, `landing_feature`, `landing_mega_side`, `landing_announcement` | The marketing-site top bar: the logo on the left, the links in the center (one may open a mega menu), Entrar and the primary button on the right. |
+| `/ledger-ui-live-badge` | `live_badge` | Live badge: the small red tag with a pulsing dot that says a page or a block is live. |
 | `/ledger-ui-logo` | `logo` | The Ledger UI mark. |
 | `/ledger-ui-mask` | `mask` | Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2` and `heart`. |
 | `/ledger-ui-menu-list` | `menu_list`, `menu_item`, `menu_row`, `menu` | Menu lists: a vertical list of links with one active entry, plus `menu_item` and `menu_row`. |
 | `/ledger-ui-mini-card` | `mini_card` | The canvas's mini card: a small card for a shortcut (an icon box over a bold label) or for a short figure (a faint label over a mono value). |
 | `/ledger-ui-modal` | `modal` | Modal dialog for short tasks and confirmations (`<.modal>`). |
 | `/ledger-ui-navbar` | `navbar`, `navbar_brand`, `navbar_crumbs`, `navbar_workspace`, `navbar_chip`, `navbar_slash`, `navbar_links`, `navbar_tabs`, `navbar_title`, `navbar_search`, `navbar_cluster`, `navbar_bell`, `navbar_icon`, `navbar_fullscreen`, `navbar_lang`, `impersonation_banner`, `navbar_sep`, `navbar_env`, `navbar_sync`, `navbar_avatars`, `navbar_user`, `navbar_menu_head`, `navbar_menu_status`, `navbar_menu_row`, `navbar_menu_item` | The app top bar: a container (`navbar/1`) and small pieces to put in it. |
+| `/ledger-ui-next-up` | `next_up` | Next up: the card that lists what comes next on the calendar of a person. |
 | `/ledger-ui-note-card` | `note_card` | Note card: one entry of the list of notes (title, date, excerpt, tags and numbers). |
 | `/ledger-ui-note-document` | `note_document` | Note document: the open note of a split view: title, a grid of facts, the text and a checklist. |
 | `/ledger-ui-notification-center` | `notification_center` | A bell with a count when something is unread and, under it, a panel with the notifications (`<.notification_center>`). |
@@ -539,6 +541,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-timeline` | `timeline`, `timeline_item`, `timeline_event`, `timeline_day` | Events down a line, each marked by a filled, outlined, icon or avatar point. |
 | `/ledger-ui-timer` | `timer` | A timer that ticks in the browser: a ring with the time in the middle (a shift, a countdown, any stretch of time) and a small pill of it for a top bar. |
 | `/ledger-ui-toast` | `toaster`, `toast_card`, `status_toast`, `toast_loop` | Notifications: the toaster, toasts pushed by the server, and the cards drawn in the page. |
+| `/ledger-ui-todo-list` | `todo_list` | To-do list: tasks in colored groups that fold, each with a checkbox and a "+ To do" row. |
 | `/ledger-ui-tool` | `tool`, `tool_approval` | A tool call an agent makes (running a command, reading a file), from input to output, as a line of a `LedgerUI.Components.Trace.trace/1`: a plain line while it runs, a step that opens on its output once it has one, red when it fails. |
 | `/ledger-ui-tooltip` | `tooltip`, `tip`, `tip_host`, `tooltip_tip` | A short hint around a trigger (`<.tooltip>`). |
 | `/ledger-ui-trace` | `trace`, `trace_line`, `trace_step` | What an agent did, one line per step: an icon, a title that truncates, an optional description (a count, a duration, a diff) and a status. |
@@ -546,6 +549,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-typography` | `heading`, `text`, `text_link`, `inline_code`, `kbd`, `typography` | Ledger UI's type scale: headings, running text, text links, inline code and keyboard keys. |
 | `/ledger-ui-upload` | `upload_drop`, `upload_zone`, `upload_file`, `upload_thumbs`, `upload_button`, `upload` | File uploads built on LiveView uploads: the drop panel with each file's progress, errors and cancel button (shown on finished entries too, so a sent file can be removed before submitting), and the styled "Choose File" button. |
 | `/ledger-ui-view-switcher` | `view_switcher` | The views of a collection (List, Board, Table...) as a segmented control, with an optional "+ View" menu to add one and a menu of saved views. |
+| `/ledger-ui-waitlist` | `waitlist` | Waitlist: the side panel of the booking calendar, with counted tabs and one card per person. |
 <!-- skills:end -->
 
 ## Componentes
@@ -3465,6 +3469,16 @@ Each key figure is a tab: pick one and the chart beside it changes to that serie
 <.kpi_tabs id="id" tabs={@tabs} />
 ```
 
+#### LiveBadge
+
+Live badge: the small red tag with a pulsing dot that says a page or a block is live.
+
+`<.live_badge>`
+
+```heex
+<.live_badge />
+```
+
 #### Mask
 
 Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2` and `heart`.
@@ -3473,6 +3487,16 @@ Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `
 
 ```heex
 <.mask />
+```
+
+#### NextUp
+
+Next up: the card that lists what comes next on the calendar of a person.
+
+`<.next_up>`
+
+```heex
+<.next_up items={@items} />
 ```
 
 #### NoteCard
@@ -3642,6 +3666,16 @@ One thin stroke per item, coloured by its status: the mini chart of a `kpi_card`
 <.tick_strip items={@items} />
 ```
 
+#### TodoList
+
+To-do list: tasks in colored groups that fold, each with a checkbox and a "+ To do" row.
+
+`<.todo_list>`
+
+```heex
+<.todo_list groups={@groups} id="id" />
+```
+
 #### ViewSwitcher
 
 The views of a collection (List, Board, Table...) as a segmented control, with an optional "+ View" menu to add one and a menu of saved views.
@@ -3650,6 +3684,16 @@ The views of a collection (List, Board, Table...) as a segmented control, with a
 
 ```heex
 <.view_switcher id="id" />
+```
+
+#### Waitlist
+
+Waitlist: the side panel of the booking calendar, with counted tabs and one card per person.
+
+`<.waitlist>`
+
+```heex
+<.waitlist id="id" />
 ```
 
 <!-- components:end -->

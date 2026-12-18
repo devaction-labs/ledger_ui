@@ -41,9 +41,25 @@ An event is a map with `:date` and `:title`, and optionally `:id`, `:subtitle`, 
 (`neutral primary secondary info success warning error`), `:start` and `:end` (`"09:00"` or a
 `Time`).
 
+`view="day"`, `view="week"` and `view="month"` are the three views of the toolbar (day, week, month);
+day and week draw a grid of 64px per hour, a timed event is a card positioned by its `:start` and
+`:end` (the hours read `8:30 – 9:30`; `top = 2px + minutes * 64/60`, `height = duration * 64/60 - 4px`, 30 minutes when there is no
+`:end`). An event takes a `:tone` (`blue green yellow orange violet cyan red gray`, the pastel
+`tone-*-bg` background; with only `:color` the nearest tone is used, blue by default). Today's header
+is `neg`, and `now="14:20"` (or a `Time`) draws the line of the moment in today's column.
+
+    <.calendar id="week" view="week" date={@date} today={@today} now="14:20" week_start={1}
+      day_start={8} day_end={19} events={@events} />
+
+`variant="booking"` is the agenda of appointments (week or day): the day header is its number, the
+weekday and the count ("4 agend."), today's number in an accent circle, the hours read `8:00`, and each
+event has a 3px left border in the solid colour of its tone (confirmed green, missed yellow, canceled
+red, another staff violet); the `:title` carries the time and the name and `:subtitle` the service.
+Its side panel is `waitlist/1`.
+
 `variant="mini"` is the compact month in a card (round cells, a dot or a tint on the days
 that have events); `size` is `sm`, `md` or `lg`, and `view="week"` draws only the week of
-`date` (the weekday letters and one row, a strip). `view="day"` is the week grid with a single day, an addition to the README.
+`date` (the weekday letters and one row, a strip).
 
 The roving focus and the arrow keys live in the `LedgerUI.Calendar` hook
 (`priv/static/ledger_ui/hooks/calendar.js`), attached only when `on_select` is set.
@@ -56,7 +72,8 @@ Renders the calendar.
 |---|---|---|---|
 | `id` (required) | `:string` |  |  |
 | `view` | `:string` | `"month"` | `month`, `week`, `day` |
-| `variant` | `:string` | `"full"` | `full`, `mini` |
+| `variant` | `:string` | `"full"` | `full`, `mini`, `booking` |
+| `now` | `:any` | `nil` | `"HH:MM"` or a `Time`: draws the line of the moment (a dot and a `neg` line) in today's column of the day and week views. |
 | `range` | `:any` | `nil` |  |
 | `size` | `:string` | `"md"` | `sm`, `md`, `lg` - `variant="mini"` only: the cell size, 28x26 / 34x32 / 42x40px with 12 / 13 / 14px digits. |
 | `loop` | `:string` | `nil` | `nil`, `pick`, `range` - `variant="mini"` only: the canvas demo animation, each day lighting up in turn as the picked day (`pick`) or the picked range (`range`). |

@@ -19,6 +19,14 @@ defmodule LedgerUI.I18n.En do
     "composer.placeholder" => "Post an update…",
     "composer.label" => "Write an update",
     "activity_feed.label" => "Recent activity",
+    "live_badge.label" => "Live",
+    "next_up.title" => "Up next",
+    "waitlist.title" => "Waitlist",
+    "waitlist.book" => "Book",
+    "waitlist.label" => "Waitlist status",
+    "waitlist.empty" => "Nobody on the list",
+    "todo_list.add" => "To do",
+    "todo_list.label" => "To do list",
     "note_document.checklist" => "Checklist",
     "modal.dialog" => "Dialog",
     "accordion.toggle" => "Toggle",
@@ -273,7 +281,9 @@ defmodule LedgerUI.I18n.En do
       calendar_day: "Day",
       calendar_all_day: "All day",
       calendar_more: "+%{count} more",
-      calendar_more_label: "%{count} more events"
+      calendar_more_label: "%{count} more events",
+      calendar_hour: "%{h}:00",
+      calendar_bookings: "%{count} bookings"
     },
     "labels.picker" => %{
       picker_date_dialog: "Choose date",

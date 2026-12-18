@@ -11,7 +11,10 @@ defmodule LedgerUI.Components.WorkspaceSwitcher do
   and, at the end, the avatar (20px, radius 5, tone blue, 9px/600): `initials`, or the `:avatar` slot. The menu
   it opens is the app's (a `dropdown/1` or a `popover/1`); the component only draws the trigger.
 
-  In `sidebar format="card"` it goes in the `:brand_mark` slot (see "Integration" in the sidebar skill).
+  It is the mark of `sidebar format="card"`: the sidebar draws it itself (`variant="card"`, from its `brand`), or you
+  put your own in the `:brand_mark` slot. `variant="card"` is the one of the Panelo sidebar head: a 22px logo, the name
+  in 14.5px and a `chevron-down` (`chevron` changes or, with `nil`, removes it), no padding of its own (the head
+  has it) and filling the room the collapse button leaves.
   """
   use LedgerUI.Component
 
@@ -21,6 +24,15 @@ defmodule LedgerUI.Components.WorkspaceSwitcher do
   attr :initials, :string,
     default: nil,
     doc: "Shown in the avatar at the end; none without it and without `:avatar`."
+
+  attr :variant, :string,
+    default: "default",
+    values: ~w(default card),
+    doc: "`card`: the head of `sidebar format=\"card\"` (22px logo, 14.5px name, no padding)."
+
+  attr :chevron, :any,
+    default: :auto,
+    doc: "The icon after the name (default `updown`, `chevron-down` in `card`); `nil` draws none."
 
   attr :label, :string,
     default: nil,
@@ -35,6 +47,17 @@ defmodule LedgerUI.Components.WorkspaceSwitcher do
 
   def workspace_switcher(assigns) do
     assigns = I18n.texts(assigns, label: "workspace_switcher.label")
+    card? = assigns.variant == "card"
+
+    assigns =
+      assign(assigns,
+        card?: card?,
+        chevron_icon:
+          if(assigns.chevron == :auto,
+            do: if(card?, do: "chevron-down", else: "updown"),
+            else: assigns.chevron
+          )
+      )
 
     ~H"""
     <button
@@ -43,14 +66,21 @@ defmodule LedgerUI.Components.WorkspaceSwitcher do
       aria-haspopup="menu"
       title={@label}
       class={[
-        "flex w-full cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-2 pt-1.5 pb-2.5 text-left text-sm font-semibold text-ink outline-none focus-visible:shadow-focus-control",
+        "flex cursor-pointer items-center gap-2 border-0 bg-transparent text-left font-semibold text-ink outline-none focus-visible:shadow-focus-control",
+        if(@card?,
+          do: "min-w-0 flex-1 rounded-xs p-0 text-[14.5px]",
+          else: "w-full rounded-sm px-2 pt-1.5 pb-2.5 text-sm"
+        ),
         @class
       ]}
       {@rest}
     >
       <span
         data-part="workspace-logo"
-        class="grid size-6 flex-none place-items-center rounded-[7px] bg-inverse text-on-inverse [&>svg]:size-3"
+        class={[
+          "relative grid flex-none place-items-center overflow-hidden rounded-[7px] bg-inverse text-on-inverse",
+          if(@card?, do: "size-[22px] [&>svg]:size-[13px]", else: "size-6 [&>svg]:size-3")
+        ]}
       >
         <%= if @logo != [] do %>
           {render_slot(@logo)}
@@ -59,7 +89,7 @@ defmodule LedgerUI.Components.WorkspaceSwitcher do
         <% end %>
       </span>
       <span data-part="workspace-name" class="min-w-0 truncate">{@name}</span>
-      <.icon name="updown" size="sm" class="flex-none text-muted" />
+      <.icon :if={@chevron_icon} name={@chevron_icon} size="sm" class="flex-none text-muted" />
       <span :if={@avatar != [] || @initials} data-part="workspace-avatar" class="ml-auto flex-none">
         <%= if @avatar != [] do %>
           {render_slot(@avatar)}

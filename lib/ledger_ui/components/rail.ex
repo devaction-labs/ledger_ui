@@ -119,6 +119,9 @@ defmodule LedgerUI.Components.Rail do
   # (The classes are written out in full: Tailwind reads them from this file.)
   @width %{
     "compact" => "w-12 items-center md:gap-1",
+    # `card`: the 44px card of the "rail + panel" sidebar of the Panelo board (it has a box, the others do not)
+    "card" =>
+      "w-11 items-center rounded-lg border border-line-strong bg-panel md:min-h-40 md:gap-1 md:p-1.5",
     "expanded" =>
       "w-[232px] items-stretch md:gap-1 md:in-data-[collapsed]:w-12 md:in-[[data-part=shell-rail]]:w-full md:transition-[width] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
   }
@@ -136,11 +139,17 @@ defmodule LedgerUI.Components.Rail do
   # 27px = half the width of a compact group (a capsule); a fixed radius keeps the expanded one a stadium, not an ellipse
   @group_shape %{"rounded" => "rounded-xl", "pill" => "rounded-[27px]"}
   @stack "flex min-h-0 flex-col max-md:contents"
-  @stack_gap %{"compact" => "items-center gap-1", "expanded" => "gap-1"}
+  @stack_gap %{
+    "compact" => "items-center gap-1",
+    "card" => "items-center gap-1",
+    "expanded" => "gap-1"
+  }
 
   # `max-md:mx-auto`: the auto margins spread the items along the bottom bar (as `justify-around` did)
   # and are 0 when the items overflow, so the first one stays reachable by scrolling.
   @item "relative flex-none no-underline outline-none [&_svg]:size-[18px] focus-visible:shadow-focus-control max-md:mx-auto max-md:size-11 max-md:justify-center max-md:px-0"
+  # the button of `card`: 32px, radius 8, a 16px icon
+  @item_card "relative flex-none no-underline outline-none [&_svg]:size-4 focus-visible:shadow-focus-control max-md:mx-auto max-md:size-11 max-md:justify-center max-md:px-0 grid size-8 place-items-center rounded-sm transition-colors"
   @item_variant %{
     "compact" => "grid size-9 place-items-center transition-colors",
     # collapsed: 15px of padding puts the 18px icon where `compact` has it (the centre of the 48px rail)
@@ -157,7 +166,9 @@ defmodule LedgerUI.Components.Rail do
   @item_disabled "cursor-not-allowed text-ink-2 opacity-35"
 
   # Between two blocks of items (`group` of the `:item`): a hairline across the group, upright in the bottom bar.
+  # In the compact and card rails (`items-center`) the hairline has a width of its own: with none it would be 0px wide.
   @divider "mx-3 my-1.5 h-px flex-none bg-line-strong max-md:mx-1 max-md:my-0 max-md:h-5 max-md:w-px"
+  @divider_narrow "my-1.5 h-px w-6 flex-none self-center bg-line-strong max-md:my-0 max-md:h-5 max-md:w-px"
 
   @dot "size-1.5 flex-none rounded-full bg-neg"
 
@@ -173,8 +184,9 @@ defmodule LedgerUI.Components.Rail do
 
   attr :variant, :string,
     default: "compact",
-    values: ~w(compact expanded),
-    doc: "`compact`: 48px, icons only. `expanded`: 232px with the label and the count."
+    values: ~w(compact expanded card),
+    doc:
+      "`compact`: 48px, icons only. `expanded`: 232px with the label and the count. `card`: 44px in a card (`bg-panel`, `line-strong` border, radius 14, 32px buttons), the icon rail that sits beside `resource_panel/1`."
 
   attr :shape, :string,
     default: "rounded",
@@ -373,7 +385,7 @@ defmodule LedgerUI.Components.Rail do
 
   defp rail_item(%{disabled: true} = assigns) do
     ~H"""
-    <span :if={@divider} aria-hidden="true" data-part="rail-divider" class={divider()}></span><span
+    <span :if={@divider} aria-hidden="true" data-part="rail-divider" class={divider(@variant)}></span><span
       role="link"
       aria-disabled="true"
       aria-describedby={@describedby}
@@ -396,7 +408,7 @@ defmodule LedgerUI.Components.Rail do
 
   defp rail_item(assigns) do
     ~H"""
-    <span :if={@divider} aria-hidden="true" data-part="rail-divider" class={divider()}></span><.link
+    <span :if={@divider} aria-hidden="true" data-part="rail-divider" class={divider(@variant)}></span><.link
       navigate={@path}
       aria-current={@on && "page"}
       aria-describedby={@describedby}
@@ -414,6 +426,17 @@ defmodule LedgerUI.Components.Rail do
       />
     </.link>
     """
+  end
+
+  defp item_class("card", _shape, on, disabled) do
+    cx([
+      @item_card,
+      cond do
+        disabled -> @item_disabled
+        on -> @item_on
+        true -> @item_off
+      end
+    ])
   end
 
   defp item_class(variant, shape, on, disabled) do
@@ -462,7 +485,8 @@ defmodule LedgerUI.Components.Rail do
   end
 
   defp dot, do: @dot
-  defp divider, do: @divider
+  defp divider("expanded"), do: @divider
+  defp divider(_), do: @divider_narrow
   defp label_out, do: @label_out
 
   attr :id, :string, required: true

@@ -136,7 +136,7 @@ Styled only with Tailwind utilities; elements carry `data-part` (`rail`, `rail-g
 |---|---|---|---|
 | `id` (required) | `:string` |  | Needed by the hook; the ids of the previews derive from it. |
 | `current` | `:string` | `nil` | Path of the current page; picks the active item (see "Active item"). |
-| `variant` | `:string` | `"compact"` | `compact`, `expanded` - `compact`: 48px, icons only. `expanded`: 232px with the label and the count. |
+| `variant` | `:string` | `"compact"` | `compact`, `expanded`, `card` - `compact`: 48px, icons only. `expanded`: 232px with the label and the count. `card`: 44px in a card (`bg-panel`, `line-strong` border, radius 14, 32px buttons), the icon rail that sits beside `resource_panel/1`. |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` - `rounded`: radius 9 items (the Panelo board). `pill`: fully round. |
 | `preview_delay` | `:integer` | `80` | Milliseconds of hover or focus before a preview opens. |
 | `prefetch` | `:boolean` | `false` | Pushes `"lu:prefetch"` (`%{"to" => path}`) after 80 ms of hover or focus on an item; the LiveView must handle it (see "Prefetch"). |

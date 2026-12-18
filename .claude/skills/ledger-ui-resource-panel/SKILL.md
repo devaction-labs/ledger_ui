@@ -1,13 +1,13 @@
 ---
 name: ledger-ui-resource-panel
 description: >-
-  Working on the Ledger UI component resource_panel (resource_panel, upgrade_card) in the ledger_ui repo: Resource panel: the card of navigation that sits beside an icon rail (or alone as a sidebar), made of items, children, section labels and a tree of spaces.
+  Working on the Ledger UI component resource_panel (resource_panel) in the ledger_ui repo: Resource panel: the card of navigation that sits beside an icon rail (or alone as a sidebar), made of items, children, section labels and a tree of spaces.
 disable-model-invocation: true
 ---
 
 # LedgerUI.Components.ResourcePanel
 
-Components: `<.resource_panel>`, `<.upgrade_card>`. Source: `lib/ledger_ui/components/resource_panel.ex`.
+Components: `<.resource_panel>`. Source: `lib/ledger_ui/components/resource_panel.ex`.
 
 ## How it works
 
@@ -26,7 +26,7 @@ Resource panel: the card of navigation that sits beside an icon rail (or alone a
 
 Resource panel: the card of navigation that sits beside an icon rail (or alone as a sidebar), made of items, children, section labels and a tree of spaces.
 
-    <.resource_panel title="Recursos" aria-label="Recursos">
+    <.resource_panel id="resources" title="Recursos" label="Recursos">
       <:item label="Tudo" icon="grid" active />
       <:item label="Contatos" icon="users" navigate={~p"/contatos"} />
       <:item kind="section" label="Coleções" on_search="search" on_add="new_collection" />
@@ -34,29 +34,34 @@ Resource panel: the card of navigation that sits beside an icon rail (or alone a
       <:footer><.upgrade_card title="Experimente a IA" action="Upgrade">Upgrade para uploads.</.upgrade_card></:footer>
     </.resource_panel>
 
-A `<nav>` card (`bg-panel`, 14px corner, `border-line-strong`, 8px of padding, 2px between rows, 250px wide;
-`width` changes it). The head is the `:header` slot (a `workspace_switcher/1`) or `title` with the `:actions` slot.
-The rows are one ordered slot, `:item`, with a `kind`:
+It draws no parts of its own: it is a thin wrapper that turns its `:item` slots into the `nav` of
+`sidebar/1` with `format="card"` (the item of 30px, the child of 28px, the section label with `...` and `+`, the
+account square `entity_square/1`, the dashed `upgrade_card/1`) and renders it, 250px wide (`width` changes it). The
+head is the `:header` slot (a `workspace_switcher/1` with `variant="card"`) or `title` with the `:actions` slot. The rows are one ordered slot,
+`:item`, with a `kind`:
 
-  * `item` (default): 30px, radius 8, 13.5px weight 500 in `ink` at 75%; a 16px `icon`, or a colored 20px square
-    (`tone`, a tone name, with the `icon` inside it in white: the root of a tree of spaces); `count` or `kbd` at the end
-    (11.5px, `muted` at 70%); `active` is `ink` at 5% with `aria-current`.
-  * `sub`: a child, 28px, `pl-[34px]`, weight 400, `ink` at 60%.
-  * `section`: 11px, weight 500, uppercase with `.06em`, `muted` at 80%, a chevron at the start and, at the end, a search
-    and a `+` button when `on_search` / `on_add` are given (an event name or a `JS` command).
+  * `item` (default): `icon`, or a colored 20px square (`tone`, a tone name, with the `icon` inside it: the root of a tree
+    of spaces); `count` or `kbd` at the end; `active` is `ink` at 5% with `aria-current`.
+  * `sub`: a child of the item before it (28px, `pl-[34px]`), always open.
+  * `section`: a group label (11px uppercase), a chevron at the start and, at the end, a search and a `+` button when
+    `on_search` / `on_add` are given (an event name or a `JS` command). The group is always open (`keep_open`).
 
-A row with `href`, `navigate` or `patch` is a link, one with `on_click` a button. The `:footer` slot is pinned to the
-bottom (`upgrade_card/1`, a dashed card) and so is an `:item` with `footer` ("Importar arquivos"); `:top` is the line
-under the head, for a search field. No emoji in the collections: an icon per type.
-The icon rail that goes beside it is `resource_rail/1`.
+A row with `href`, `navigate` or `patch` is a link, one with `on_click` is clicked (a `phx-click` on the row). The
+`:footer` slot is pinned to the bottom (`upgrade_card/1`) and so is an `:item` with `footer` ("Importar arquivos"),
+which goes before it; `:top` is the line under the head, for a search field. No emoji in the collections: an icon
+per type. The icon rail that goes beside it is `rail/1` with `variant="card"`.
+
+The corner is the one of the sidebar card (18px), the same as the Panelo board's sidebar: use `sidebar/1` directly
+for the shell, and this one for a panel beside a rail that does not need the brand, the command button or the plan.
 
 ## `<.resource_panel>`
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
+| `id` | `:string` | `"resource-panel"` | Id of the menu inside (the hook needs one). |
 | `title` | `:string` | `nil` |  |
 | `width` | `:integer` | `nil` | Width in px (default 250). |
-| `label` | `:string` | `nil` | `aria-label` of the `<nav>`. |
+| `label` | `:string` | `nil` | `aria-label` of the menu. |
 | `class` | `:any` | `nil` |  |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"` (see `LedgerUI.I18n`). |
 
@@ -66,26 +71,9 @@ Slots:
 
 - `<:actions>` - At the end of the title.
 - `<:footer>` - Pinned to the bottom.
-- `<:header>` - Replaces the title (a `workspace_switcher/1`).
+- `<:header>` - Replaces the title (a `workspace_switcher/1` with `variant="card"`).
 - `<:item>` (required) - attrs: `kind`, `footer`, `label` (required), `icon`, `tone`, `active`, `count`, `kbd`, `href`, `navigate`, `patch`, `on_click`, `on_search`, `on_add`
 - `<:top>` - Under the head: a search field.
-
-## `<.upgrade_card>`
-
-The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button.
-
-| Attr | Type | Default | Values / notes |
-|---|---|---|---|
-| `title` (required) | `:string` |  |  |
-| `action` | `:string` | `nil` | The label of the button (`on_action` or `href`). |
-| `on_action` | `:any` | `nil` |  |
-| `class` | `:any` | `nil` |  |
-
-Any other HTML/phx attribute goes to the root element.
-
-Slots:
-
-- `<:inner_block>` (required)
 
 ## Implement / change
 

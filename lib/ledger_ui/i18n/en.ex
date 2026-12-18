@@ -21,7 +21,6 @@ defmodule LedgerUI.I18n.En do
     "brand_swatches.custom" => "Custom color:",
     "brand_swatches.hex" => "Hex color",
     "workspace_switcher.label" => "Switch workspace",
-    "resource_rail.label" => "Icon navigation",
     "resource_panel.label" => "Resource panel",
     "resource_panel.search" => "Search",
     "resource_panel.add" => "Add",

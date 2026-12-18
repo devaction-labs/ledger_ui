@@ -13,11 +13,11 @@ defmodule LedgerUI.Components.WorkspaceSwitcherTest do
       <.workspace_switcher name="DevAction" initials="AN" phx-click="open" locale="pt_BR" />
       """)
 
-    assert html =~ ~r/<button[^>]*aria-haspopup="menu"[^>]*text-sm[^>]*font-semibold/
+    assert html =~ ~r/<button[^>]*aria-haspopup="menu"[^>]*font-semibold[^>]*text-sm/
     assert html =~ ~s(title="Trocar de workspace")
 
     assert html =~
-             ~r/workspace-logo[^>]*size-6[^>]*rounded-\[7px\][^>]*bg-inverse[^>]*text-on-inverse/
+             ~r/workspace-logo[^>]*rounded-\[7px\][^>]*bg-inverse[^>]*text-on-inverse[^>]*size-6/
 
     assert html =~ ~s(data-icon="layers")
     assert html =~ "DevAction"
@@ -40,5 +40,19 @@ defmodule LedgerUI.Components.WorkspaceSwitcherTest do
     refute html =~ "data-icon=\"layers\""
 
     refute rendered_to_string(~H|<.workspace_switcher name="X" />|) =~ "workspace-avatar"
+  end
+
+  test "variant card is the head of the sidebar card: 22px logo, 14.5px name, chevron-down" do
+    assigns = %{}
+
+    html = rendered_to_string(~H|<.workspace_switcher name="X" variant="card" />|)
+    assert html =~ "size-[22px]"
+    assert html =~ "text-[14.5px]"
+    assert html =~ ~s(data-icon="chevron-down")
+    refute html =~ ~s(data-icon="updown")
+    refute html =~ "pb-2.5"
+
+    assert rendered_to_string(~H|<.workspace_switcher name="X" variant="card" chevron={nil} />|) =~
+             ~r/^(?!.*data-icon="chevron-down")/s
   end
 end

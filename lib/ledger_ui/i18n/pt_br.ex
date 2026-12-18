@@ -21,7 +21,6 @@ defmodule LedgerUI.I18n.PtBR do
     "brand_swatches.custom" => "Cor personalizada:",
     "brand_swatches.hex" => "Cor em hexadecimal",
     "workspace_switcher.label" => "Trocar de workspace",
-    "resource_rail.label" => "Navegação por ícones",
     "resource_panel.label" => "Painel de recursos",
     "resource_panel.search" => "Buscar",
     "resource_panel.add" => "Adicionar",

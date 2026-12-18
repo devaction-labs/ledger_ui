@@ -1,13 +1,13 @@
 ---
 name: ledger-ui-sidebar
 description: >-
-  Working on the Ledger UI component sidebar (sidebar, sidebar_script, sidebar_collapse) in the ledger_ui repo: The side menu of the shell, in seven formats that read the same data:
+  Working on the Ledger UI component sidebar (sidebar, upgrade_card, sidebar_script, sidebar_collapse) in the ledger_ui repo: The side menu of the shell, in seven formats that read the same data:
 disable-model-invocation: true
 ---
 
 # LedgerUI.Components.Sidebar
 
-Components: `<.sidebar>`, `<.sidebar_script>`, `<.sidebar_collapse>`. Source: `lib/ledger_ui/components/sidebar.ex`.
+Components: `<.sidebar>`, `<.upgrade_card>`, `<.sidebar_script>`, `<.sidebar_collapse>`. Source: `lib/ledger_ui/components/sidebar.ex`.
 
 ## How it works
 
@@ -195,6 +195,14 @@ column of `shell layout="aurora"`. Never collapsed (the shortcut and the saved c
     event name) or `navigate` / `patch` / `href`: icon buttons (`more-h`, `plus`) at the end of the label.
   * Account item: `color` (`blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray`) draws a 20px square (`entity_square/1`) of
     the tone with the icon inside, in place of the plain icon.
+  * Brand: the `workspace_switcher/1` with `variant="card"` (22px logo, 14.5px name, `chevron-down`). `brand: %{click: "event"}`
+    makes it the button of the workspaces menu; `brand: %{collapse: %{click: "event", label: "..."}}` draws the collapse
+    button (ghost, 32px, `sidebar` icon) beside it; the `:brand_mark` slot replaces the whole mark.
+  * Always open: `keep_open: true` on a group or an item keeps it open (it is open by default) when another group holds
+    the active item, which closes the others; the chevron still closes it by hand.
+  * Item `actions` (`%{icon:, label:, click:}`, as in a group) are the `+` beside the chevron, outside the link; `click`
+    on an item is a `phx-click` on its link. `:separator` in `nav` is a hairline edge to edge. `upgrade_card/1` (the
+    `:sidebar_footer` slot) is the same dashed card as `plan`, with a button.
   * Foot: `search` is the "Comando /" button (`label`, `kbd`, `click` or `navigate`) under the brand; `plan` is
     `%{name:, text:, value:}`, drawn as "Plano Pro · 62% do limite" over a 4px bar (`value` 0..100).
 
@@ -311,6 +319,24 @@ Slots:
 - `<:mobile_drawer>` - Content of the menu body shown only below 768px.
 - `<:sidebar_footer>` - At the end of the foot of the menu.
 - `<:view>` - attrs: `icon`, `name`, `navigate`, `patch`, `href`, `count`, `label`, `match_path`, `hotkey` - A saved view: an item of the group `views_label` after the `<:item>`s.
+
+## `<.upgrade_card>`
+
+The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button. It is the card of
+`plan` (`format="card"`) with an action: put it in the `:sidebar_footer` slot.
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `title` (required) | `:string` |  |  |
+| `action` | `:string` | `nil` | The label of the button (`on_action`). |
+| `on_action` | `:any` | `nil` |  |
+| `class` | `:any` | `nil` |  |
+
+Any other HTML/phx attribute goes to the root element.
+
+Slots:
+
+- `<:inner_block>` (required)
 
 ## `<.sidebar_script>`
 

@@ -516,8 +516,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-rank-list` | `rank_list` | A ranking of items with a thumb: name, `value · units` and the change in percent with a trend arrow, under a header (title, subtitle and an action such as "See all") and over a footer ("8 of 12 categories"). |
 | `/ledger-ui-rating` | `rating`, `rating_distribution` | A star rating: read-only, with a fractional value and the count of reviews, or interactive, as a group of native radios; and `rating_distribution/1`, the summary with the average and a bar per grade. |
 | `/ledger-ui-record-page` | `record_page`, `record_timeline`, `record_group`, `record_event`, `record_card`, `record_toggle`, `record_label`, `record_fields`, `record_field`, `record_activity` | Record page: the sheet of one company or one contact, with its header, a timeline grouped by day or period and the panel of details (the blocks "Ficha da empresa" and "Ficha do contato" of the Panelo direction). |
-| `/ledger-ui-resource-panel` | `resource_panel`, `upgrade_card` | Resource panel: the card of navigation that sits beside an icon rail (or alone as a sidebar), made of items, children, section labels and a tree of spaces. |
-| `/ledger-ui-resource-rail` | `resource_rail` | Resource rail: the 44px card of icons of the "rail + panel" sidebar, the `icon_rail` of the Panelo board. |
+| `/ledger-ui-resource-panel` | `resource_panel` | Resource panel: the card of navigation that sits beside an icon rail (or alone as a sidebar), made of items, children, section labels and a tree of spaces. |
 | `/ledger-ui-ring-month` | `ring_month` | The month as a ring: one spoke per day (day 1 at the top, clockwise), the outer ring with the share of each series and a hollow circle where the pace says the total should be. |
 | `/ledger-ui-scroll-area` | `scroll_area` | A box that scrolls with a thin scrollbar (6px, transparent track). |
 | `/ledger-ui-scroll-target` | `scroll_target` | `scroll_target/1`: scrolls smoothly to a block when the server changes `target`. |
@@ -528,7 +527,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-select` | `select`, `listbox` | Select: the styled native `<select>` (`native`) and a searchable listbox driven by the `LedgerUI.Select` hook (`priv/static/ledger_ui/hooks/select.js`). |
 | `/ledger-ui-settings-form` | `settings_form` | Settings form: a settings page in one card, as rows of a label on the left and its control on the right. |
 | `/ledger-ui-shell` | `shell`, `shell_main`, `main_sidebar`, `main_sidebar_link`, `sidebar_profile`, `sidebar_panel`, `sidebar_nav`, `sidebar_nav_link`, `sidebar_nav_count`, `sidebar_nav_heading`, `sidebar_nav_group`, `sidebar_nav_divider`, `sidebar_panel_min`, `sidebar_min_group`, `sidebar_min_link`, `sidebar_min_divider`, `sideblock`, `header`, `sidebar_toggle`, `horizontal_nav_menu`, `horizontal_nav_link`, `horizontal_nav_divider`, `right_sidebar`, `right_sidebar_toggle`, `framed_sidebar`, `tab_bar`, `rail_toggle`, `rail_link`, `rail_heading`, `rail_module`, `rail_workspace`, `rail_user`, `page_header`, `monochrome_toggle`, `icon_rail`, `sub_nav` | The one frame of the app: the side menu, the top bar, the page and the parts that lie over them. |
-| `/ledger-ui-sidebar` | `sidebar`, `sidebar_script`, `sidebar_collapse` | The side menu of the shell, in seven formats that read the same data: |
+| `/ledger-ui-sidebar` | `sidebar`, `upgrade_card`, `sidebar_script`, `sidebar_collapse` | The side menu of the shell, in seven formats that read the same data: |
 | `/ledger-ui-signature-pad` | `signature_pad` | A signature field: sign with a finger, a pen or the mouse (pointer events), or type a name that is set in a handwriting font. |
 | `/ledger-ui-skeleton` | `skeleton`, `skeleton_group` | Loading placeholder that mirrors the final layout. |
 | `/ledger-ui-sparkline` | `sparkline` | The canvas's sparkline: a line with a soft fill under it, drawn on the server from a list of numbers (the highest at the top), so it renders without JavaScript. |
@@ -3016,6 +3015,14 @@ The side menu of the shell, in seven formats that read the same data:
 <.sidebar_script />
 ```
 
+`<.upgrade_card>` — The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button.
+
+```heex
+<.upgrade_card title="title">
+  Texto
+</.upgrade_card>
+```
+
 ### Temas e marca
 
 #### GlowText
@@ -3797,26 +3804,6 @@ Resource panel: the card of navigation that sits beside an icon rail (or alone a
 <.resource_panel>
   <:item label="label">Texto</:item>
 </.resource_panel>
-```
-
-`<.upgrade_card>` — The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button.
-
-```heex
-<.upgrade_card title="title">
-  Texto
-</.upgrade_card>
-```
-
-#### ResourceRail
-
-Resource rail: the 44px card of icons of the "rail + panel" sidebar, the `icon_rail` of the Panelo board.
-
-`<.resource_rail>`
-
-```heex
-<.resource_rail>
-  <:item icon="icon" label="label">Texto</:item>
-</.resource_rail>
 ```
 
 #### RingMonth

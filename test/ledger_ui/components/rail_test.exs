@@ -381,6 +381,12 @@ defmodule LedgerUI.Components.RailTest do
       assert length(Regex.scan(~r/data-group="nav"/, html)) == 1
     end
 
+    test "the hairline has a width of its own in the compact rail (it was 0px wide: invisible)" do
+      [divider] = Regex.run(~r/<span[^>]*data-part="rail-divider"[^>]*>/, grouped(["a", "b"]))
+      assert divider =~ "w-6"
+      assert divider =~ "self-center"
+    end
+
     test "an item without group is a block of its own kind (nil is a value)" do
       assert length(Regex.scan(~r/rail-divider/, grouped(["a", nil, nil, "a"]))) == 2
     end
@@ -642,6 +648,44 @@ defmodule LedgerUI.Components.RailTest do
 
       assert after_sign_out =~
                ~r/<div[^>]*data-part="rail-user-footer"[^>]*class="[^"]*border-t border-line[^"]*text-\[12px\] text-muted"[^>]*>\s*v1\.42\.0\s*<\/div>/
+    end
+  end
+
+  describe "variant card (the 44px card of the rail + panel sidebar)" do
+    defp card do
+      html(fn _ ->
+        assigns = %{}
+
+        ~H"""
+        <.rail id="rc" variant="card" current="/recursos">
+          <:top><span>LG</span></:top>
+          <:item path="/recursos" icon="grid" label="Recursos" group="a" />
+          <:item path="/contatos" icon="users" label="Contatos" group="b" />
+          <:bottom><span>BTM</span></:bottom>
+        </.rail>
+        """
+      end)
+    end
+
+    test "a 44px card with the box of the panel and 32px buttons, the active one ink 8%" do
+      html = card()
+
+      assert html =~
+               ~r/<nav[^>]*data-variant="card"[^>]*w-11[^>]*rounded-lg[^>]*border-line-strong[^>]*bg-panel/
+
+      assert html =~ ~r/<a [^>]*size-8[^>]*rounded-sm[^>]*bg-ink\/8[^>]*aria-current="page"/
+      assert html =~ "[&amp;_svg]:size-4"
+      assert html =~ "LG" and html =~ "BTM"
+    end
+
+    test "the other variants have no card" do
+      refute basic() =~ "border-line-strong bg-panel md:min-h-40"
+    end
+
+    test "the divider between groups is visible in the card too" do
+      [divider] = Regex.run(~r/<span[^>]*data-part="rail-divider"[^>]*>/, card())
+      assert divider =~ "w-6"
+      assert divider =~ "bg-line-strong"
     end
   end
 end

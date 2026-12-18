@@ -194,7 +194,132 @@ defmodule LedgerUI.Components.SidebarCardTest do
     assert html =~ "size-[22px]"
     assert html =~ "bg-inverse"
     assert html =~ "DevAction CRM"
-    assert html =~ "text-[14.5px] font-semibold"
+    assert html =~ "text-[14.5px]"
+    assert html =~ "font-semibold"
+    # the mark is the `workspace_switcher` (variant card), not a part of its own
+    assert html =~ ~s(data-part="workspace-switcher")
+    assert html =~ ~s(data-icon="chevron-down")
+  end
+
+  test "the brand is a button when it has a click; the collapse button is beside it" do
+    assigns = %{brand: %{name: "DevAction", click: "workspaces", collapse: %{click: "fold"}}}
+
+    html =
+      rendered_to_string(~H|<.sidebar id="nav" format="card" nav={[]} brand={@brand} />|)
+
+    assert html =~ ~r/<button[^>]*data-part="workspace-switcher"[^>]*phx-click="workspaces"/
+    assert html =~ ~r/data-part="sidebar-card-collapse"[^>]*>\s*<button[^>]*phx-click="fold"/
+    assert html =~ ~s(data-icon="sidebar")
+    assert html =~ ~s(aria-label="Collapse")
+  end
+
+  test "the head accepts a brand_mark slot in place of the switcher" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.sidebar format="card" nav={[]}>
+        <:brand_mark>MINHA MARCA</:brand_mark>
+      </.sidebar>
+      """)
+
+    assert html =~ "MINHA MARCA"
+    refute html =~ "workspace-switcher"
+  end
+
+  test "keep_open: a group and a parent stay open when another group holds the active item" do
+    nav = [
+      %{
+        group: "Workspace",
+        items: [%{label: "Analytics", navigate: "/a", active: true, icon: "chart"}]
+      },
+      %{
+        group: "Contas",
+        keep_open: true,
+        items: [
+          %{
+            label: "Signetum",
+            navigate: "/s",
+            keep_open: true,
+            children: [%{label: "Onboarding", navigate: "/s/o"}]
+          }
+        ]
+      },
+      %{group: "Outros", open: true, items: [%{label: "Z", navigate: "/z"}]}
+    ]
+
+    doc = LazyHTML.from_fragment(render_card(%{nav: nav}))
+
+    open = fn key ->
+      LazyHTML.query(doc, ~s([data-lu-sb-group="#{key}"])) |> LazyHTML.attribute("aria-expanded")
+    end
+
+    assert open.("Workspace") == ["true"]
+    assert open.("Contas") == ["true"]
+    # without keep_open the exclusive opening closes it
+    assert open.("Outros") == ["false"]
+
+    assert LazyHTML.query(doc, ~s([data-lu-sb-parent="Signetum"]))
+           |> LazyHTML.attribute("aria-expanded") == ["true"]
+  end
+
+  test "an item can have actions beside its chevron (outside the link)" do
+    nav = [
+      %{
+        label: "Tarefas",
+        icon: "list",
+        navigate: "/t",
+        actions: [%{icon: "plus", label: "Nova tarefa", click: "new_task"}],
+        children: [%{label: "Kanban", navigate: "/t/k"}]
+      },
+      %{
+        label: "Minhas tarefas",
+        icon: "check-circle",
+        navigate: "/m",
+        actions: [%{icon: "plus", label: "Nova", click: "new"}]
+      },
+      %{label: "Notas", icon: "file", navigate: "/n"}
+    ]
+
+    doc = LazyHTML.from_fragment(render_card(%{nav: nav}))
+    assert LazyHTML.query(doc, "[data-part=sidebar-item-row]") |> Enum.count() == 2
+    assert LazyHTML.query(doc, "[data-part=sidebar-item-row] a button") |> Enum.count() == 0
+
+    assert LazyHTML.query(doc, "[data-part=sidebar-item-actions] button[phx-click=new_task]")
+           |> Enum.count() == 1
+
+    html = LazyHTML.to_html(doc)
+    # the item with the chevron makes room for it
+    assert html =~ "pr-14"
+    assert html =~ "right-7"
+    assert html =~ "right-2"
+  end
+
+  test "a separator in the nav is a hairline edge to edge" do
+    html =
+      render_card(%{
+        nav: [%{label: "A", navigate: "/a"}, :separator, %{label: "B", navigate: "/b"}]
+      })
+
+    assert html =~ ~r/data-part="sidebar-entries-separator"[^>]*-mx-3[^>]*h-px[^>]*bg-line/
+  end
+
+  test "an item with click is a phx-click link" do
+    html = render_card(%{nav: [%{label: "A", click: "go_a"}]})
+    assert html =~ ~r/<a[^>]*data-part="sidebar-item-link"[^>]*phx-click="go_a"/
+  end
+
+  test "upgrade_card and the plan card share the dashed card" do
+    assigns = %{}
+
+    card =
+      rendered_to_string(~H|<.upgrade_card title="IA" action="Upgrade">Texto</.upgrade_card>|)
+
+    assert card =~ "border-dashed"
+    assert card =~ "Upgrade"
+    plan = render_card()
+    assert plan =~ "border-dashed"
+    assert plan =~ "rounded-md"
   end
 
   test "no glass, no hex" do

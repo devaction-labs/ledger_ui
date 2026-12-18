@@ -139,6 +139,7 @@ Slots:
 - Tests:
   - `test/ledger_ui/components/board_gaps_026_test.exs`
   - `test/ledger_ui/components/canvas_gaps_test.exs`
+  - `test/ledger_ui/components/filter_chip_test.exs`
   - `test/ledger_ui/components/input_test.exs`
   - `test/ledger_ui/focus_ring_test.exs`
   - `test/ledger_ui/html_normalizer_test.exs`

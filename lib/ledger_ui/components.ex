@@ -60,6 +60,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.EntitySquare,
     LedgerUI.Components.ErrorPage,
     LedgerUI.Components.Fab,
+    LedgerUI.Components.FilterChip,
     LedgerUI.Components.FilterChips,
     LedgerUI.Components.FilterMenu,
     LedgerUI.Components.Flow,

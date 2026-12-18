@@ -62,6 +62,7 @@ Slots:
 
 - Source: `lib/ledger_ui/components/filter_chips.ex`
 - Tests:
+  - `test/ledger_ui/components/filter_chip_test.exs`
   - `test/ledger_ui/components/filter_chips_test.exs`
 - Hook files: none
 - i18n files:

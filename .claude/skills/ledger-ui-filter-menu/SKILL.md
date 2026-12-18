@@ -100,6 +100,7 @@ Slots:
 
 - Source: `lib/ledger_ui/components/filter_menu.ex`
 - Tests:
+  - `test/ledger_ui/components/filter_chip_test.exs`
   - `test/ledger_ui/components/filter_menu_test.exs`
 - Hook files:
   - `priv/static/ledger_ui/hooks/filter_menu.js`

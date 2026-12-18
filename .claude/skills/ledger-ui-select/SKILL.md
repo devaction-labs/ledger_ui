@@ -79,7 +79,7 @@ raises an `ArgumentError` for one.
 | `disabled` | `:boolean` | `false` |  |
 | `native` | `:boolean` | `false` |  |
 | `variant` | `:string` | `"outline"` | `outline`, `filled` |
-| `size` | `:string` | `"md"` | `sm`, `compact`, `md`, `lg`, `canvas` - Box height: `sm` 36px, `compact` 38px (the portal filters), `md` 40px, `lg` 44px, `canvas` 36px with 9px corners and the canvas' label (12.5px, 500, `ink-2`). |
+| `size` | `:string` | `"md"` | `sm`, `compact`, `md`, `lg`, `canvas` - Box height: `sm` 32px with 9px corners (the filter trigger), `compact` 38px (the portal filters), `md` 36px (default), `lg` 40px with 12px corners, `canvas` 36px and the canvas' label (12.5px, 500, `ink-2`). |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` |
 | `inline` | `:boolean` | `false` |  |
 | `icon` | `:string` | `nil` | An icon before the text. |
@@ -159,6 +159,7 @@ Slots:
   - `test/ledger_ui/components/listbox_aria_test.exs`
   - `test/ledger_ui/components/on_js_test.exs`
   - `test/ledger_ui/components/option_class_test.exs`
+  - `test/ledger_ui/components/panelo_controls_test.exs`
   - `test/ledger_ui/components/parity_aurora_fixes_test.exs`
   - `test/ledger_ui/components/pillbox_test.exs`
   - `test/ledger_ui/components/select_test.exs`

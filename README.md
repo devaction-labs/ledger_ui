@@ -513,7 +513,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-sticky` | `sticky` | A block that sticks to the top of the page and takes classes while the page is scrolled: a header that gets an edge, a bar that gets a shadow. |
 | `/ledger-ui-switch` | `switch` | A switch: a checkbox drawn as a track and thumb, for an effect that is immediate. |
 | `/ledger-ui-table` | `table`, `table_head`, `table_body`, `table_row`, `table_cell`, `table_foot`, `table_empty`, `table_checkbox`, `table_expand_toggle`, `table_detail_row`, `table_skeleton` | Ledger UI's tables: basic, bordered, hoverable, zebra, the grid and the lean `data` looks, with `:col` slots the way Phoenix's generated `CoreComponents.table/1` takes them. |
-| `/ledger-ui-tabs` | `tabs` | Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical. |
+| `/ledger-ui-tabs` | `tabs` | Tabs: `line` (also called `underline`), `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical. |
 | `/ledger-ui-tag` | `tag`, `tag_group` | Tags: clickable badges that represent an attribute, a filter or an action. |
 | `/ledger-ui-tags-input` | `tags_input` | A tag input: what is typed becomes a tag on Enter, Tab or a comma (pasting a comma separated list creates several); tags are removed with Backspace or their remove button. |
 | `/ledger-ui-target-sparkline` | `target_sparkline` | A sparkline with a goal: the line and its soft fill, a dashed line at the `target` with its label, and the points that miss the target drawn as `warn` dots. |

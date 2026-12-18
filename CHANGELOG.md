@@ -1,5 +1,17 @@
 # Changelog
 
+## Não lançado
+
+- **Fase 9 · Panelo, controles (board "Direção Panelo"):** o visual padrão dos controles passa a ser o do board; os attrs antigos seguem valendo. Medidas dos controles: raios 6 (badge) · 8 · 10 · 12 e sem sombra em superfície.
+  - **button:** alturas `xs` 28 · `sm` 32 · `md` 36 · `lg` 40; raio 8 em `xs`/`sm` e 10 em `md`/`lg` (o board desenha o `lg` com raio 10); texto 13/500 (`lg` 14); ícone de 15px. `variant="outline"` é `border-line-strong` + `bg-panel` sem sombra em qualquer cor; `ghost` neutro em `ink-2` e, como ícone, em `text-muted`; `link` neutro em `text-muted` com `px-2`. `color="mono"` (preto/branco) segue a mesma aparência de `neutral` (a ação principal); `color="accent"` e `"danger"` são os nomes do board para `primary` e `error`. Novos attrs: `kbd` (atalho dentro do botão, `<kbd data-part="button-kbd">`) e `dot` (o `pip` com o nome do board: ponto `neg` de 6px com anel de 2px na cor do fundo).
+  - **badge / tag:** `tone` com os 8 tons (`blue green yellow orange violet cyan red gray`, via `bg-tone-*-bg`/`border-tone-*-bd`/`text-tone-*-fg`), com `variant` `soft` (padrão), `outline` ou `solid`; raio 6 (`rounded-xs`), 22px, 12/500. `tag` ganha `dot` (ponto de 6px em `bg-tone-*-solid`) e passa a ter `variant="soft"` como padrão (era `solid`). O ponto do badge passa de 7px a 6px. Os `color` antigos continuam (novo módulo `LedgerUI.Tones` com as classes dos tons e o mapa dos nomes antigos `pos`/`neg`/`warn`/`info`).
+  - **avatar / avatar_group:** sem `color` nem `tone` o avatar é o pastel do board (iniciais 600, tom escolhido pelo nome); novo `tone`. Tamanhos `sm` 22 · `md` 28 (padrão) · `lg` 32 (antes 30/36/44; o `xs` 24 e os números em px seguem). O grupo sobrepõe 5px com anel de 2px (`overlap="5"`, padrão), aceita `people` + `max` (os primeiros e o `+N` em violet; com `id` o `+N` abre a lista dos demais) e o `+N` do `more` também é violet.
+  - **input / textarea / select / number_input:** `md` 36px raio 10 (era 40), `sm` 32px raio 9, `lg` 40px raio 12 (era 44), `canvas` 36px raio 10; foco = borda `focus-ring` + halo de 3px (`--lu-focus`), erro = borda `neg` + halo de 3px `neg-soft` (era 4px `neg`). Painel do select com raio 12 e gatilho `sm` de 32px para filtros.
+  - **checkbox / radio / switch:** checkbox 16px raio 4 (o `md`); radio marcado é anel de 1,5px com miolo de 8px; switch `md` 32×18 (`sm` 28×16) com a bolinha de 14px a 2px da borda; borda do desmarcado em `subtle`.
+  - **segmented:** item de 28px raio 8 com texto 13px; o ligado é `bg-panel` + `shadow-xs` (sem o fio de 1px).
+  - **tabs:** `variant="underline"` (o `line`, 40px, sublinhado de 2px em `ink`), 18px entre abas (era 22), ícone de 15px e o slot `:trailing` no fim da linha (data, ações).
+  - Fixtures/testes que fixavam o HTML antigo foram atualizados (alturas, raios, halos, tamanhos do avatar e do switch, `kpi_card_before_ops.html`, o checkbox literal do `table_checkbox`).
+
 ## 0.35.2 — 2026-12-17
 
 - **rail / sidebar (aurora e midone): a prévia dos itens do rail fica na top layer:** o cartão de prévia (`rail/1` e `sidebar` com menu recolhido) nascia dentro da coluna do menu e o `<main>`, depois no DOM e com `contain: layout paint` e sombra, o cobria. Agora o cartão leva `popover="manual"` e o hook `rail_preview.js` o abre com `showPopover()` (reaproveita `lib/toplayer.js`, como `float`, `tip`, `select` e `dropdown`), acima de qualquer contexto de empilhamento e de `overflow`. O tooltip `tip` do rail do `shell layout="floating"` já usava a top layer (`tip.js`) e não mudou.

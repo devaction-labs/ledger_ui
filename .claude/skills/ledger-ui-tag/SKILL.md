@@ -49,7 +49,7 @@ icon) cover the applied-filter tags of a report; it never wraps its line. Styled
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `color` | `:string` | `"neutral"` | `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`, `light` |
-| `variant` | `:string` | `"solid"` | `solid`, `soft`, `bordered`, `outline`, `flat` |
+| `variant` | `:string` | `"soft"` | `solid`, `soft`, `bordered`, `outline`, `flat` - `soft` (default), `outline` or `solid`; with a `tone` of the eight the look is the tone's (`soft`: bg/border/text, `outline`: border and text on the panel, `solid`: the solid colour). `bordered` and `flat` keep the `color` look. |
 | `tint` | `:string` | `nil` | A CSS colour of its own; overrides `color`. |
 | `active` | `:boolean` | `false` | Selected state of a filter chip. |
 | `count` | `:integer` | `nil` | A small pill with this number after the label. |
@@ -63,7 +63,8 @@ icon) cover the applied-filter tags of a report; it never wraps its line. Styled
 | `canvas` | `:boolean` | `false` | The canvas `lu-tag` (swatch + remove button). |
 | `swatch` | `:string` | `nil` | A CSS colour for the canvas tag's square. |
 | `size` | `:string` | `"md"` | `sm`, `md` - Canvas tag: `sm` is 24px. |
-| `tone` | `:string` | `"neutral"` | `neutral`, `acc`, `accent` - Canvas tag: `acc` is accent text. |
+| `tone` | `:string` | `"neutral"` | `neutral`, `acc`, `accent`, `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` - One of the eight tones (`blue green yellow orange violet cyan red gray`) colours the tag (it wins over `color`). Canvas tag: `neutral` and `acc` (accent text) only. |
+| `dot` | `:boolean` | `false` | A 6px dot before the label (a category tag); in the `tone`'s solid colour, or the text colour without a tone. |
 | `dashed` | `:boolean` | `false` | Canvas tag: dashed border. |
 | `label` | `:string` | `nil` | Canvas tag: a muted label before the value. |
 | `value` | `:string` | `nil` | Canvas tag: the value (ink, 500) after the label. |

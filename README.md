@@ -443,7 +443,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-counter` | `counter` | Counter: the small box that shows how many items a title, a group or a menu entry holds. |
 | `/ledger-ui-cover` | `cover`, `cover_card` | The canvas cover: a wide band in the accent gradient (or a quiet surface) that heads a profile or a page, with a title on it, or a record's avatar overlapping its lower edge. |
 | `/ledger-ui-data-list` | `data_list`, `list_row` | Data list: rows of 40px with a divider, the list of tasks, deals and contacts of the Panelo screens. |
-| `/ledger-ui-data-table` | `data_table`, `data_table_pager`, `table_search`, `table_toolbar` | A table with a search box, sortable headers, a pagination footer and row selection, in the two looks of Ledger UI: `advanced` (title bar, the table as a card, summary and pager underneath) and `grid` (search at the right, the gridjs table, summary and pager). |
+| `/ledger-ui-data-table` | `data_table`, `data_table_presence`, `data_table_pager`, `table_search`, `table_toolbar` | A table with a search box, sortable headers, a pagination footer and row selection, in the two looks of Ledger UI: `advanced` (title bar, the table as a card, summary and pager underneath) and `grid` (search at the right, the gridjs table, summary and pager). |
 | `/ledger-ui-date-picker` | `date_picker_panel`, `date_picker_calendar`, `date_picker` | Date picker: one date, several dates or a range, with limits, disabled days, a custom text format and presets. |
 | `/ledger-ui-datetime-picker` | `datetime_picker_panel`, `datetime_picker`, `date_time_picker` | A date and a time chosen in one panel: a calendar with a list of times beside it or, for a range, two months side by side with a start and an end time. |
 | `/ledger-ui-day-label` | `day_label` | Day label: the small line that splits a list by day ("Hoje", "Amanhã", "17 set"). |
@@ -532,6 +532,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-tag` | `tag`, `tag_group` | Tags: clickable badges that represent an attribute, a filter or an action. |
 | `/ledger-ui-tags-input` | `tags_input` | A tag input: what is typed becomes a tag on Enter, Tab or a comma (pasting a comma separated list creates several); tags are removed with Backspace or their remove button. |
 | `/ledger-ui-target-sparkline` | `target_sparkline` | A sparkline with a goal: the line and its soft fill, a dashed line at the `target` with its label, and the points that miss the target drawn as `warn` dots. |
+| `/ledger-ui-task-table` | `task_table` | Task table, `variant="overview"`: one panel per project, its tasks grouped by label, each group with its own pager. |
 | `/ledger-ui-text-editor` | `text_editor`, `text_editor_content`, `rich_text_editor`, `comment_editor` | Rich text editor on a plain `contenteditable` (bold, italic, underline, strike, quote, code, headings, lists, sub/superscript, indent, text direction, size, font, colors, alignment, links and clean), plus its compact `variant="comment"` form for threads. |
 | `/ledger-ui-textarea` | `textarea` | Multi-line text field: `outlined`, `filled` or `plain`, fixed or resizable, with a live character counter, autogrow, `{{token}}` highlighting and optional header/footer bars. |
 | `/ledger-ui-theme-picker` | `theme_picker` | Lets the user choose a named palette: a menu in the top bar or a grid of previews on a settings page. |
@@ -1571,6 +1572,12 @@ A table with a search box, sortable headers, a pagination footer and row selecti
 
 ```heex
 <.data_table_pager page={1} pages={1} />
+```
+
+`<.data_table_presence>` — Presence in a cell: a 2px outline in the colour of the person over the cell, with their name on a tag above its top left corner.
+
+```heex
+<.data_table_presence name="name" />
 ```
 
 `<.table_search>` — The search field of the title bar (a sunken box, 32px).
@@ -3654,6 +3661,16 @@ A sparkline with a goal: the line and its soft fill, a dashed line at the `targe
 
 ```heex
 <.target_sparkline id="id" target={@target} values={@values} />
+```
+
+#### TaskTable
+
+Task table, `variant="overview"`: one panel per project, its tasks grouped by label, each group with its own pager.
+
+`<.task_table>`
+
+```heex
+<.task_table id="id" title="title" />
 ```
 
 #### TickStrip

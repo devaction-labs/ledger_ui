@@ -132,6 +132,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.Tag,
     LedgerUI.Components.TagsInput,
     LedgerUI.Components.TargetSparkline,
+    LedgerUI.Components.TaskTable,
     LedgerUI.Components.TextEditor,
     LedgerUI.Components.Textarea,
     LedgerUI.Components.ThemePicker,

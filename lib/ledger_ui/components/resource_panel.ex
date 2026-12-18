@@ -13,7 +13,7 @@ defmodule LedgerUI.Components.ResourcePanel do
   It draws no parts of its own: it is a thin wrapper that turns its `:item` slots into the `nav` of
   `sidebar/1` with `format="card"` (the item of 30px, the child of 28px, the section label with `...` and `+`, the
   account square `entity_square/1`, the dashed `upgrade_card/1`) and renders it, 250px wide (`width` changes it). The
-  head is the `:header` slot (a `workspace_switcher/1`) or `title` with the `:actions` slot. The rows are one ordered slot,
+  head is the `:header` slot (a `workspace_switcher/1` with `variant="card"`) or `title` with the `:actions` slot. The rows are one ordered slot,
   `:item`, with a `kind`:
 
     * `item` (default): `icon`, or a colored 20px square (`tone`, a tone name, with the `icon` inside it: the root of a tree
@@ -44,7 +44,7 @@ defmodule LedgerUI.Components.ResourcePanel do
   attr :rest, :global
   attr :locale, :string, default: nil, doc: "`\"en\"` or `\"pt_BR\"` (see `LedgerUI.I18n`)."
 
-  slot :header, doc: "Replaces the title (a `workspace_switcher/1`)."
+  slot :header, doc: "Replaces the title (a `workspace_switcher/1` with `variant=\"card\"`)."
   slot :actions, doc: "At the end of the title."
   slot :top, doc: "Under the head: a search field."
   slot :footer, doc: "Pinned to the bottom."

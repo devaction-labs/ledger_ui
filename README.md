@@ -3015,6 +3015,14 @@ The side menu of the shell, in seven formats that read the same data:
 <.sidebar_script />
 ```
 
+`<.upgrade_card>` — The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button.
+
+```heex
+<.upgrade_card title="title">
+  Texto
+</.upgrade_card>
+```
+
 ### Temas e marca
 
 #### GlowText
@@ -3796,26 +3804,6 @@ Resource panel: the card of navigation that sits beside an icon rail (or alone a
 <.resource_panel>
   <:item label="label">Texto</:item>
 </.resource_panel>
-```
-
-`<.upgrade_card>` — The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button.
-
-```heex
-<.upgrade_card title="title">
-  Texto
-</.upgrade_card>
-```
-
-#### ResourceRail
-
-Resource rail: the 44px card of icons of the "rail + panel" sidebar, the `icon_rail` of the Panelo board.
-
-`<.resource_rail>`
-
-```heex
-<.resource_rail>
-  <:item icon="icon" label="label">Texto</:item>
-</.resource_rail>
 ```
 
 #### RingMonth

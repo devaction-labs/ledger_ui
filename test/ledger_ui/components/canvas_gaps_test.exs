@@ -117,10 +117,10 @@ defmodule LedgerUI.Components.CanvasGapsTest do
       refute custom =~ "h-10"
     end
 
-    test "default size is still 40px" do
+    test "default size is 36px" do
       assigns = %{}
       html = r(~H|<.select id="s" name="s" options={["a", "b"]} />|)
-      assert html =~ "h-10"
+      assert html =~ "h-9"
       refute html =~ "h-[38px]"
     end
   end

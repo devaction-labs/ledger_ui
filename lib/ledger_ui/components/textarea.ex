@@ -38,7 +38,7 @@ defmodule LedgerUI.Components.Textarea do
     "lg" => "min-h-[84px] midone:min-h-16"
   }
 
-  @frame "flex min-w-0 flex-col rounded-md border has-disabled:cursor-not-allowed has-disabled:bg-sunken"
+  @frame "flex min-w-0 flex-col border has-disabled:cursor-not-allowed has-disabled:bg-sunken"
 
   @bar "flex items-center gap-1 px-2 py-1.5 text-muted"
 
@@ -46,7 +46,7 @@ defmodule LedgerUI.Components.Textarea do
 
   @counter "text-xs leading-5 text-muted tabular-nums data-[state=over]:font-semibold data-[state=over]:text-neg data-[state=warn]:text-warn"
 
-  defp frame_class(variant, state) do
+  defp frame_class(variant, state, size) do
     bg =
       case variant do
         "filled" -> "bg-sunken"
@@ -67,7 +67,7 @@ defmodule LedgerUI.Components.Textarea do
           "focus-within:shadow-none"
 
         true ->
-          "focus-within:border-focus-ring focus-within:shadow-focus-field"
+          "focus-within:border-focus-ring focus-within:shadow-[0_0_0_3px_var(--lu-focus)]"
       end
 
     # The error look is the `aria-invalid="true"` of the `<textarea>` inside, not a state of this class list.
@@ -75,7 +75,7 @@ defmodule LedgerUI.Components.Textarea do
       if variant == "plain",
         do: "has-aria-invalid:border-neg",
         else:
-          "has-aria-invalid:border-neg has-aria-invalid:focus-within:border-neg has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+          "has-aria-invalid:border-neg has-aria-invalid:focus-within:border-neg has-aria-invalid:focus-within:shadow-[0_0_0_3px_var(--lu-neg-soft)]"
 
     # under `data-palette="midone"`: the template's 3px ring (ink 18%) and `shadow-xs` at rest; the error ring is `neg` at 20%
     midone =
@@ -86,7 +86,15 @@ defmodule LedgerUI.Components.Textarea do
           "midone:has-aria-invalid:focus-within:shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-neg)_20%,transparent)]"
         ]
 
-    [@frame, bg, border, focus, invalid, midone]
+    [
+      @frame,
+      if(size == "lg", do: "rounded-[12px]", else: "rounded-md"),
+      bg,
+      border,
+      focus,
+      invalid,
+      midone
+    ]
   end
 
   @token ~r/\{\{[^{}]*\}\}/
@@ -166,7 +174,7 @@ defmodule LedgerUI.Components.Textarea do
 
     text_class = @text[assigns.size || "md"]
 
-    frame_class = [frame_class(assigns.variant, assigns.state), assigns.frame_class]
+    frame_class = [frame_class(assigns.variant, assigns.state, assigns.size), assigns.frame_class]
 
     ta_class = [
       "m-0 block w-full flex-1 border-0 bg-transparent leading-[21px] outline-0 placeholder:text-muted disabled:cursor-not-allowed disabled:text-muted",
@@ -234,7 +242,7 @@ defmodule LedgerUI.Components.Textarea do
         [
           tid: [:id, :name],
           text: [:value],
-          frame_class: [:variant, :state],
+          frame_class: [:variant, :state, :size],
           ta_class: [:size, :tokens, :autogrow, :resizable],
           ta_attrs: [:rest, :counter],
           hook: [:counter, :loop, :autogrow, :tokens],

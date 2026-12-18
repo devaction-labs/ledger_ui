@@ -72,7 +72,7 @@ defmodule LedgerUI.Components.CalendarTest do
   end
 
   test "week view: timed events sit in their hour, others in the all-day row" do
-    assigns = %{events: @events}
+    assigns = %{events: [%{id: 3, title: "Prazo", date: ~D[2026-10-20]} | @events]}
 
     html =
       rendered_to_string(~H|<.calendar
@@ -85,10 +85,157 @@ defmodule LedgerUI.Components.CalendarTest do
 />|)
 
     assert html =~ "All day"
-    assert html =~ "10:00–11:00"
+    assert html =~ "10 – 11"
     assert html =~ "Mon 19"
     refute html =~ "Sat 24"
-    assert html =~ "08:00"
+    assert html =~ ~r/>\s*8:00\s*</
+  end
+
+  test "week view: 64px hours, pastel tone cards positioned by the minute, today in neg" do
+    assigns = %{
+      events: [
+        %{
+          id: 1,
+          title: "Standup",
+          date: ~D[2026-12-14],
+          start: "08:30",
+          end: "09:30",
+          tone: "blue"
+        },
+        %{id: 2, title: "Inbox zero", date: ~D[2026-12-15], start: "09:00", color: "neutral"},
+        %{id: 3, title: "Café", date: ~D[2026-12-15], start: "11:45", end: "12:30", tone: "red"},
+        %{id: 4, title: "Prazo", date: ~D[2026-12-16]}
+      ]
+    }
+
+    html =
+      rendered_to_string(~H|<.calendar
+  id="c"
+  view="week"
+  date={~D[2026-12-16]}
+  today={~D[2026-12-18]}
+  now="14:12"
+  week_start={1}
+  day_start={8}
+  day_end={16}
+  events={@events}
+  locale="pt_BR"
+/>|)
+
+    assert html =~ "grid-template-columns:52px repeat(7,1fr)"
+    assert html =~ "h-16"
+    assert html =~ ~r/>\s*8h\s*</
+    assert html =~ "8:30 – 9:30"
+    assert html =~ "top:34px;height:60px"
+    assert html =~ "top:2px;height:28px"
+    assert html =~ "top:50px;height:44px"
+    assert html =~ "bg-tone-blue-bg"
+    assert html =~ "bg-tone-gray-bg"
+    assert html =~ "bg-tone-red-bg"
+    assert html =~ "rounded-[7px]"
+    refute html =~ "border-l-[3px]"
+    assert html =~ ~r/text-neg uppercase|uppercase[^"]*text-neg|font-semibold text-neg/
+    assert html =~ "Dez 2026"
+    assert html =~ "/ S51"
+    assert html =~ "Dia todo"
+    assert html =~ ~s(data-part="calendar-now")
+    assert html =~ "top:13px"
+    assert html =~ "bg-neg"
+  end
+
+  test "week view: no all-day row without all-day events; today button and toolbar order" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H|<.calendar
+  id="c"
+  view="week"
+  date={~D[2026-12-16]}
+  today={~D[2026-12-18]}
+  on_navigate="nav"
+  on_view="vw"
+/>|)
+
+    refute html =~ "All day"
+    refute html =~ ~s(data-part="calendar-now")
+    assert html =~ ~s(data-part="calendar-today")
+    assert html =~ ~s(phx-value-date="2026-12-18")
+    assert [d, w, m] = Regex.scan(~r/data-v="(\w+)"/, html) |> Enum.map(&List.last/1)
+    assert {d, w, m} == {"day", "week", "month"}
+  end
+
+  test "variant booking: day header with count, 3px tone border, 8:00 hours" do
+    assigns = %{
+      events: [
+        %{
+          id: 1,
+          title: "08:00–09:00 Elena",
+          subtitle: "Yoga",
+          date: ~D[2026-12-15],
+          start: "08:00",
+          end: "09:00",
+          tone: "green"
+        },
+        %{
+          id: 2,
+          title: "13:00–14:00 Walk…",
+          subtitle: "Yoga · Faltou",
+          date: ~D[2026-12-18],
+          start: "13:00",
+          end: "14:00",
+          tone: "yellow"
+        }
+      ]
+    }
+
+    html =
+      rendered_to_string(~H|<.calendar
+  id="b"
+  view="week"
+  variant="booking"
+  date={~D[2026-12-16]}
+  today={~D[2026-12-18]}
+  week_start={1}
+  show_weekends={false}
+  day_start={8}
+  day_end={15}
+  events={@events}
+  locale="pt_BR"
+/>|)
+
+    assert html =~ "grid-template-columns:52px repeat(5,1fr)"
+    assert html =~ "1 agend."
+    assert html =~ "0 agend."
+    assert html =~ "bg-accent-500"
+    assert html =~ "size-[26px]"
+    assert html =~ ~r/>\s*seg\s*</
+    assert html =~ "border-l-[3px]"
+    assert html =~ "border-l-tone-green-solid"
+    assert html =~ "border-l-tone-yellow-solid"
+    assert html =~ "bg-tone-green-bg"
+    assert html =~ "rounded-[4px_7px_7px_4px]"
+    assert html =~ ~r/>\s*8:00\s*</
+    assert html =~ "08:00–09:00 Elena"
+    assert html =~ "Yoga"
+    assert html =~ "Yoga · Faltou"
+    # the time is the title's: no extra time row
+    refute html =~ ~r/block text-muted">\s*08:00–09:00/
+  end
+
+  test "event slot and on_event on a block" do
+    assigns = %{
+      events: [%{id: 9, title: "A", date: ~D[2026-12-14], start: "09:00", end: "10:00"}]
+    }
+
+    html =
+      rendered_to_string(
+        ~H|<.calendar id="c" view="day" date={~D[2026-12-14]} events={@events} on_event="ev">
+  <:event :let={e}>[{e.title}]</:event>
+</.calendar>|
+      )
+
+    assert html =~ "[A]"
+    assert html =~ ~s(phx-value-event="9")
   end
 
   test "day view has a single column" do
@@ -97,7 +244,7 @@ defmodule LedgerUI.Components.CalendarTest do
     html =
       rendered_to_string(~H|<.calendar id="c" view="day" date={~D[2026-10-19]} locale="pt_BR" />|)
 
-    assert html =~ "grid-template-columns:56px repeat(1,1fr)"
+    assert html =~ "grid-template-columns:52px repeat(1,1fr)"
     assert html =~ "Seg 19"
   end
 

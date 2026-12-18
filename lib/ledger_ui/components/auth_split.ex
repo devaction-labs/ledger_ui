@@ -16,7 +16,9 @@ defmodule LedgerUI.Components.AuthSplit do
       </.auth_split>
 
   The picture is `src` or the `:art` slot; without either and without `:aside`, the form takes the
-  whole card. `variant`: `card` (default, the framed app) or `full` (the whole screen). The
+  whole card. The `:panel` slot puts a flat black panel on the left (the Panelo sign up: the brand, a headline and
+  `<.stepper variant="list">`); then the form half has `padding 60px 80px` and a centered title.
+  `variant`: `card` (default, the framed app) or `full` (the whole screen). The
   `:brand` slot is the content of the 40px brand tile (`brand_href` makes it a link); `oauth_button`
   takes `block` for the full-width provider button of the canvas.
   For the canvas-v2 screen (brand tile, tinted art with floating cards) see `auth_page/1` and
@@ -34,8 +36,8 @@ defmodule LedgerUI.Components.AuthSplit do
 
   @provider_icons %{"google" => "google", "apple" => "apple", "github" => "github"}
 
-  # the card frame of the canvas app; the teal glow follows the accent (a darker step in the dark mode)
-  @card "min-h-[600px] rounded-2xl border border-line shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-700)_25%,transparent)] dark:shadow-[0_30px_80px_-30px_color-mix(in_oklab,var(--lu-accent-300)_25%,transparent)]"
+  # the card frame of the Panelo direction: flat, a 1px ring and no shadow (only floating things have one)
+  @card "min-h-[600px] rounded-xl border border-line-card/70"
 
   attr :title, :string, default: nil, doc: "Plain title; the `:heading` slot replaces it."
   attr :subtitle, :string, default: nil
@@ -63,6 +65,10 @@ defmodule LedgerUI.Components.AuthSplit do
   slot :page_footer, doc: "The bottom of the form half (terms, privacy, help), small muted text."
   slot :inner_block, required: true
   slot :providers
+
+  slot :panel,
+    doc:
+      "A flat black panel on the left half (the same in both themes; no gradient, no texture): the brand, a title and `stepper variant=\"list\"`. Its content is centered; it goes away under 1024px. With it the form half centers its title (20px) and the subtitle."
 
   slot :quote do
     attr :author, :string
@@ -118,6 +124,14 @@ defmodule LedgerUI.Components.AuthSplit do
 
     ~H"""
     <div data-part="auth-split" class={@classes} {@style_attrs} {Map.delete(@rest, :style)}>
+      <div
+        :if={@panel != []}
+        data-part="auth-split-panel"
+        data-theme="light"
+        class="flex flex-1 flex-col items-center justify-center gap-[18px] bg-inverse p-10 text-on-inverse max-lg:hidden!"
+      >
+        {render_slot(@panel)}
+      </div>
       <div data-part="auth-split-form-side" class="flex flex-1 flex-col bg-page">
         <div
           :if={@top != []}
@@ -126,10 +140,16 @@ defmodule LedgerUI.Components.AuthSplit do
         >
           {render_slot(@top)}
         </div>
-        <div class="flex flex-1 items-center justify-center p-8">
+        <div class={[
+          "flex flex-1 items-center justify-center",
+          if(@panel != [], do: "px-20 py-[60px] max-lg:p-8", else: "p-8")
+        ]}>
           <div
             data-part="auth-split-form"
-            class="flex w-(--lu-auth-form-w,360px) flex-col gap-4"
+            class={[
+              "flex w-(--lu-auth-form-w,360px) flex-col",
+              if(@panel != [], do: "gap-3.5", else: "gap-4")
+            ]}
           >
             <a
               :if={@brand != [] and @brand_href}
@@ -142,14 +162,17 @@ defmodule LedgerUI.Components.AuthSplit do
             <span :if={@brand != [] and !@brand_href} data-part="auth-brand" class={@logo_cls}>
               {render_slot(@brand)}
             </span>
-            <div :if={@title || @heading != [] || @subtitle}>
+            <div :if={@title || @heading != [] || @subtitle} class={@panel != [] && "text-center"}>
               <div
                 :if={@title || @heading != []}
                 data-part="auth-split-title"
                 role="heading"
                 aria-level="1"
                 class={[
-                  "text-[26px] font-semibold tracking-[-.02em]",
+                  if(@panel != [],
+                    do: "text-[20px] font-semibold",
+                    else: "text-[26px] font-semibold tracking-[-.02em]"
+                  ),
                   @heading != [] && "leading-[1.15]"
                 ]}
               >
@@ -159,7 +182,11 @@ defmodule LedgerUI.Components.AuthSplit do
                   {@title}
                 <% end %>
               </div>
-              <div :if={@subtitle} data-part="auth-split-subtitle" class="text-muted">
+              <div
+                :if={@subtitle}
+                data-part="auth-split-subtitle"
+                class={["text-muted", @panel != [] && "text-[13px]"]}
+              >
                 {@subtitle}
               </div>
             </div>
@@ -224,7 +251,8 @@ defmodule LedgerUI.Components.AuthSplit do
         <figure
           :for={q <- @quote}
           data-part="auth-split-figure"
-          class="absolute inset-x-0 bottom-0 m-0 bg-[linear-gradient(to_top,rgba(0,0,0,.7),transparent)] px-8 pb-8 pt-12 text-white"
+          data-theme="light"
+          class="absolute inset-x-0 bottom-0 m-0 bg-inverse/65 px-8 pb-8 pt-12 text-on-inverse"
         >
           <div
             :if={q[:rating]}

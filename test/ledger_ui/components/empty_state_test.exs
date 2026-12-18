@@ -17,7 +17,8 @@ defmodule LedgerUI.Components.EmptyStateTest do
 
     assert html =~ ~s(data-part="empty-state")
     assert html =~ ~s(data-part="empty-state-art")
-    assert html =~ "before:border-dashed"
+    assert html =~ "border-dashed"
+    assert html =~ "rounded-[12px] bg-tray"
     assert html =~ ">No orders</b>"
     assert html =~ ~s(data-part="empty-state-text")
     assert html =~ "<button>New</button>"
@@ -136,5 +137,39 @@ defmodule LedgerUI.Components.EmptyStateTest do
     assert html =~ "border-dashed"
     assert html =~ "bg-panel"
     assert html =~ "Write the first"
+  end
+
+  test "canvas is the Panelo block: dashed frame, 40px tray tile, 14px title, 13px reason" do
+    html =
+      LedgerUI.Components.EmptyState.empty_state(%{
+        __changed__: nil,
+        variant: "canvas",
+        title: "Nenhuma tarefa para hoje",
+        kicker: nil,
+        icon: "inbox",
+        tone: "default",
+        color: "neutral",
+        level: nil,
+        loop: false,
+        class: nil,
+        rest: %{},
+        action: [],
+        actions: [],
+        illustration: [],
+        inner_block: [
+          %{
+            __slot__: :inner_block,
+            inner_block: fn _, _ -> "Quando alguém atribuir uma tarefa, ela aparece aqui." end
+          }
+        ]
+      })
+      |> Phoenix.LiveViewTest.rendered_to_string()
+
+    assert html =~ "rounded-lg border border-dashed border-line-strong p-7"
+    assert html =~ "size-10"
+    assert html =~ "rounded-[12px] bg-tray text-muted"
+    assert html =~ "text-[14px] font-medium"
+    assert html =~ "max-w-[320px] text-[13px] text-muted"
+    assert html =~ "Nenhuma tarefa para hoje"
   end
 end

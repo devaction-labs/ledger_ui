@@ -12,13 +12,13 @@ defmodule LedgerUI.Components.ParityAuroraFixesTest do
     refute html =~ "rounded-xl"
   end
 
-  test "painéis de menu (dropdown, select, time_picker): padding de 6px (o .lu-pop do board)" do
+  test "painéis de menu (dropdown, select, time_picker): padding de 4px (o menu Panelo)" do
     assigns = %{}
 
     dd = rendered_to_string(~H|<.dropdown id="d" label="Ações">
   <.dropdown_item>A</.dropdown_item>
 </.dropdown>|)
-    assert dd =~ "shadow-popover p-1.5"
+    assert dd =~ "shadow-popover p-1 "
     refute dd =~ "p-[5px]"
 
     # the panel of the listbox (select, autocomplete...) has 5px since the board "Select · painel"

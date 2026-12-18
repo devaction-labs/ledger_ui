@@ -180,10 +180,10 @@ defmodule LedgerUI.Components.BoardGaps026Test do
         """)
 
       assert html =~ "text-[14px] font-medium"
-      assert html =~ "text-[13px] text-white/70"
+      assert html =~ "text-[13px] text-muted"
 
       assert html =~
-               "ml-2 cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-white no-underline"
+               "ml-2 cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-ink no-underline"
 
       assert html =~ "Ver no Fluxo de caixa"
     end

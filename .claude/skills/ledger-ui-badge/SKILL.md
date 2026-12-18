@@ -44,10 +44,11 @@ and KPI rows use.
 |---|---|---|---|
 | `color` | `:string` | `"neutral"` | `current`, `dark`, `error`, `info`, `light`, `lime`, `mono`, `neutral`, `primary`, `secondary`, `success`, `warning`, `white`, `warn-2`, `ghost` - `warn-2` (yellow) and `ghost` (ink on the panel) are the extra colours of the Midone skin; outside it they are a plain tint. |
 | `variant` | `:string` | `"soft"` | `bordered`, `flat`, `ghost`, `glow`, `outline`, `soft`, `solid` - With `data-palette="midone"`: `solid` = filled, `outline`, `soft` = flat, `ghost` = text; the others keep their look. |
+| `tone` | `:string` | `nil` | `nil`, `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` - One of the eight tones (`blue green yellow orange violet cyan red gray`): wins over `color`, and `variant` picks `soft` (default, bg/border/text of the tone), `outline` or `solid`. The older names (`pos`, `neg`, `warn`, `info`...) are the `color`s. |
 | `size` | `:string` | `"md"` | `lg`, `md`, `sm`, `xl`, `xs` |
-| `shape` | `:string` | `"rounded"` | `pill`, `rounded`, `square` |
+| `shape` | `:string` | `"rounded"` | `pill`, `rounded`, `square` - `rounded` is 8px; `pill` only on request. |
 | `icon` | `:string` | `nil` | An icon name before the content. |
-| `dot` | `:any` | `false` | A dot before the content; `"live"` pulses. |
+| `dot` | `:any` | `false` | A dot before the content; with a `tone` it is the tone's solid colour. `"live"` pulses. |
 | `canvas` | `:boolean` | `false` | The compact canvas badge. |
 | `on_remove` | `:any` | `nil` | An event name or a `JS` command: adds a remove button after the content. |
 | `id` | `:string` | `nil` |  |

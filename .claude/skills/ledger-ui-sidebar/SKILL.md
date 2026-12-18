@@ -1,17 +1,17 @@
 ---
 name: ledger-ui-sidebar
 description: >-
-  Working on the Ledger UI component sidebar (sidebar, sidebar_script, sidebar_collapse) in the ledger_ui repo: The side menu of the shell, in six formats that read the same data:
+  Working on the Ledger UI component sidebar (sidebar, upgrade_card, sidebar_script, sidebar_collapse) in the ledger_ui repo: The side menu of the shell, in seven formats that read the same data:
 disable-model-invocation: true
 ---
 
 # LedgerUI.Components.Sidebar
 
-Components: `<.sidebar>`, `<.sidebar_script>`, `<.sidebar_collapse>`. Source: `lib/ledger_ui/components/sidebar.ex`.
+Components: `<.sidebar>`, `<.upgrade_card>`, `<.sidebar_script>`, `<.sidebar_collapse>`. Source: `lib/ledger_ui/components/sidebar.ex`.
 
 ## How it works
 
-The side menu of the shell, in six formats that read the same data:
+The side menu of the shell, in seven formats that read the same data:
 
 - Source: `lib/ledger_ui/components/sidebar.ex`
 - Hooks: `LedgerUI.RailPreview`, `LedgerUI.Sidebar`
@@ -25,7 +25,7 @@ The side menu of the shell, in six formats that read the same data:
 
 ## Use
 
-The side menu of the shell, in six formats that read the same data:
+The side menu of the shell, in seven formats that read the same data:
 
   * `sections` (default): the brand with a company switcher, groups with an uppercase mono
     label, "settings and help" at the foot and the plan card.
@@ -38,6 +38,8 @@ The side menu of the shell, in six formats that read the same data:
     the user at the foot, both able to open a menu.
   * `aurora`: the collapsible navigation of the Aurora look (see "The aurora format").
   * `midone`: the side menu of the Midone template, on the frame (see "The midone format").
+  * `card`: the Panelo sidebar, a card of radius 18 for the `:sidebar` slot of `shell layout="aurora"`
+    (see "The card format").
 
         <.sidebar format="rail" nav={MyAppWeb.Nav.items(assigns)} current={@current_path}
           brand={%{name: "Ledger", logo: "S"}} user={%{name: "Marina Costa", email: "marina@ledger.com"}} />
@@ -155,6 +157,55 @@ hook never touches `<html>`: several menus can share a page (the showcase does),
 its own button, `rail_toggle/1` or, for Ctrl/Cmd + `shortcut`, the one that holds the focus (or the
 first of them when none does).
 
+## The card format
+
+The sidebar of the Panelo board: a 240px card (`rounded-xl`, `line-strong` border, `bg-panel`, no shadow) that fills the
+column of `shell layout="aurora"`. Never collapsed (the shortcut and the saved choice do not apply).
+
+    <.shell layout="aurora">
+      <:rail>...</:rail>
+      <:sidebar>
+        <.sidebar id="nav" format="card" current={@current_path}
+          brand={%{name: "DevAction CRM", mark: true}}
+          search={%{label: "Comando", kbd: "/", click: JS.exec("data-show", to: "#palette")}}
+          plan={%{name: "Plano Pro", text: "62% do limite", value: 62}}
+          nav={[
+            %{label: "Visão geral", icon: "home", navigate: ~p"/"},
+            %{label: "Notificações", icon: "bell", navigate: ~p"/avisos", count: 3},
+            %{group: "Workspace", actions: [
+              %{icon: "more-h", label: "Mais opções", click: "workspace_menu"},
+              %{icon: "plus", label: "Adicionar", click: "workspace_add"}
+            ], items: [
+              %{label: "Analytics", icon: "chart", navigate: ~p"/analytics", children: [
+                %{label: "Vendas", navigate: ~p"/analytics/vendas"}]}
+            ]},
+            %{group: "Contas", items: [
+              %{label: "Signetum", icon: "building", color: "blue", navigate: ~p"/contas/signetum",
+                children: [%{label: "Onboarding", meta: "R$ 24 mil", navigate: ~p"/contas/signetum/onboarding"}]}
+            ]}
+          ]} />
+      </:sidebar>
+    </.shell>
+
+  * Item: 30px, radius 8, 13.5px / 500 in ink at 75% with a 16px `muted` icon; the active one is ink at 5% and `ink`.
+    `count` is the 11.5px `muted/70` text at the end; `caret` or `children` draw the chevron.
+  * Sub item (`children`): 28px, indented 34px, 400, ink at 60%; `meta` is the dotted subtle amount at its end.
+  * Section label (a `group`): 11px / 500, uppercase, `.06em`, `muted/80`, with a chevron that opens and closes the
+    group (`collapsible: false` takes it out). `actions` is a list of `%{icon:, label:}` plus `click` (`%JS{}` or an
+    event name) or `navigate` / `patch` / `href`: icon buttons (`more-h`, `plus`) at the end of the label.
+  * Account item: `color` (`blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray`) draws a 20px square (`entity_square/1`) of
+    the tone with the icon inside, in place of the plain icon.
+  * Brand: the `workspace_switcher/1` with `variant="card"` (22px logo, 14.5px name, `chevron-down`). `brand: %{click: "event"}`
+    makes it the button of the workspaces menu; `brand: %{collapse: %{click: "event", label: "..."}}` draws the collapse
+    button (ghost, 32px, `sidebar` icon) beside it; the `:brand_mark` slot replaces the whole mark.
+  * Always open: `keep_open: true` on a group or an item keeps it open (it is open by default) when another group holds
+    the active item, which closes the others; the chevron still closes it by hand.
+  * Item `actions` (`%{icon:, label:, click:}`, as in a group) are the `+` beside the chevron, outside the link; `click`
+    on an item is a `phx-click` on its link. `:separator` in `nav` is a hairline edge to edge. `upgrade_card/1` (the
+    `:sidebar_footer` slot) is the same dashed card as `plan`, with a button.
+  * Foot: `search` is the "Comando /" button (`label`, `kbd`, `click` or `navigate`) under the brand; `plan` is
+    `%{name:, text:, value:}`, drawn as "Plano Pro · 62% do limite" over a 4px bar (`value` 0..100).
+
 ## The midone format
 
 The menu of the Midone template (`<.shell layout="midone">`). It sits on the frame, `bg-shell` with the text in `on-shell`
@@ -238,7 +289,7 @@ Below 768px the menu is a top bar with a hamburger.
 | `active_link` | `:boolean` | `false` | Marks the active item on the client (`LedgerUI.ActiveLink`) from the `match_path` of each item (or `<:item match_path>`), so the menu is not sent again when the route changes. Not for the `rail` format; the items of a `footer` group are left out. |
 | `persist_groups` | `:boolean` | `false` |  |
 | `collapsed` | `:boolean` | `false` | The initial state, for a browser with no saved choice. With `persist`, what the person chose (collapsed or expanded) wins on the next visit; a change of this value by the server still wins. |
-| `search` | `:map` | `nil` | `format="aurora"`: the search button under the brand, `%{label:, kbd:, click:, navigate:}` (`click` a `%JS{}` or an event name). None without it. |
+| `search` | `:map` | `nil` | `format="aurora"` and `"card"`: the search button under the brand, `%{label:, kbd:, icon:, click:, navigate:}` (`click` a `%JS{}` or an event name; with `format="card"` the `icon` is `command`, the ⌘ of the canvas). None without it. |
 | `peek` | `:boolean` | `false` | `format="aurora"`: collapsed, a pointer resting on the menu for `peek_delay` ms opens the full menu over the page (it does not push it) and it closes when the pointer leaves. |
 | `peek_delay` | `:integer` | `300` | `format="aurora"` with `peek`: the milliseconds the pointer must rest. |
 | `collapsed_width` | `:integer` | `nil` | The width of the collapsed menu in px (default 60; `format="aurora"`: 64, the Aurora board "Sidebar recolhível"). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS. With `aurora` the cards stay 56px wide and the side padding grows with the width (64 gives 4px), so the icons stay centred. |
@@ -268,6 +319,24 @@ Slots:
 - `<:mobile_drawer>` - Content of the menu body shown only below 768px.
 - `<:sidebar_footer>` - At the end of the foot of the menu.
 - `<:view>` - attrs: `icon`, `name`, `navigate`, `patch`, `href`, `count`, `label`, `match_path`, `hotkey` - A saved view: an item of the group `views_label` after the `<:item>`s.
+
+## `<.upgrade_card>`
+
+The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button. It is the card of
+`plan` (`format="card"`) with an action: put it in the `:sidebar_footer` slot.
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `title` (required) | `:string` |  |  |
+| `action` | `:string` | `nil` | The label of the button (`on_action`). |
+| `on_action` | `:any` | `nil` |  |
+| `class` | `:any` | `nil` |  |
+
+Any other HTML/phx attribute goes to the root element.
+
+Slots:
+
+- `<:inner_block>` (required)
 
 ## `<.sidebar_script>`
 
@@ -320,6 +389,7 @@ Any other HTML/phx attribute goes to the root element.
 - Source: `lib/ledger_ui/components/sidebar.ex`
 - Tests:
   - `test/ledger_ui/components/canvas_gaps_test.exs`
+  - `test/ledger_ui/components/sidebar_card_test.exs`
   - `test/ledger_ui/components/sidebar_test.exs`
   - `test/ledger_ui/js_hidden_attr_test.exs`
 - Hook files:

@@ -196,7 +196,8 @@ Duas chaves independentes no `<html>`: o **modo** e a **paleta**.
 ```
 
 * `data-theme="light|dark"` troca o modo (todo componente tem `dark:`); `<.theme_switch>` alterna e guarda a escolha.
-* `data-palette="crepusculo"` é a paleta pronta (índigo, Inter Tight nos títulos, céu rosado); sem o atributo vale o Ledger.
+* `data-palette="panelo"` é a paleta padrão desde a Fase 9 (neutro quase preto, um acento azul, superfícies chapadas, raios 6/8/10/14/18); sem o atributo vale o Panelo.
+  `ledger` (Aurora, o padrão até a Fase 9), `classic`, `crepusculo` (índigo, Inter Tight nos títulos, céu rosado) e `midone` continuam por `data-palette`.
   `<.theme_picker>` escolhe a paleta. Qualquer modo combina com qualquer paleta.
 * `<.theme_script />` no `<head>` do layout raiz aplica o modo e a paleta guardados antes da primeira pintura (sem flash).
 * O tema declara `color-scheme` (`light` em `:root` e `[data-theme="light"]`, `dark` em `[data-theme="dark"]`): barras de rolagem,
@@ -311,7 +312,7 @@ Vale para todo componente que lê um `field` (`input`, `textarea`, `number_input
 
 ## Ícones
 
-`<.icon>` desenha no servidor os 142 ícones do dicionário embutido (`LedgerUI.Components.Icon.names/0`).
+`<.icon>` desenha no servidor os 143 ícones do dicionário embutido (`LedgerUI.Components.Icon.names/0`).
 Qualquer outro ícone do [Hugeicons Stroke Rounded](https://hugeicons.com/icons/stroke-rounded) (set gratuito, MIT)
 vem para a sua app com `mix ledger_ui.icons`, sem dependência extra:
 
@@ -407,13 +408,17 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | Skill | Componentes | Para quê (da documentação, em inglês) |
 |---|---|---|
 | `/ledger-ui-accordion` | `accordion`, `accordion_item` | A list of sections that open under their titles (`<.accordion>` with `<.accordion_item>`). |
+| `/ledger-ui-activity-feed` | `activity_feed`, `activity_item` | Activity feed: who did what, when, with the quote or the tags that go with it. |
 | `/ledger-ui-ai` | `ai_insights`, `ai_promo`, `ai_insights_button`, `ai_greeting`, `ai_tool_trace`, `ai_message`, `ai_proposal`, `ai_composer`, `prompt_suggestions`, `conversation_list`, `ai_chat` | The assistant ("Assistente (IA)"): the conversation, its messages, the proposals the user approves, the queries the assistant shows it made, the field to ask, the list of conversations and the starting suggestions. |
+| `/ledger-ui-ai-card` | `ai_card` | AI card: a short answer of the assistant about a record (a summary of the company, the next step of a deal), with the actions that go with it. |
 | `/ledger-ui-alert` | `alert` | Persistent inline notice with colour, variant, shape, accent stripe, actions and a close button. |
 | `/ledger-ui-aura` | `aura` | Ring of light that runs along the border of any element while something works in the background. |
 | `/ledger-ui-auth-split` | `auth_split`, `auth_page`, `auth_art`, `oauth_button`, `auth_sent`, `auth_alert`, `auth_submit` | The sign in and sign up screen in two halves, as the canvas draws it: on the left a centered column (the brand mark, the title and subtitle, the `:providers` buttons and the divider, the form and a line under it) and, on the right, either a picture filling its half with a testimonial over its lower part or the `:aside` panel (tray background, content centered: a badge, a headline, a KPI card). |
 | `/ledger-ui-autocomplete` | `autocomplete` | A text input with a list of suggestions under it. |
-| `/ledger-ui-avatar` | `avatar`, `avatar_group` | Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups. |
+| `/ledger-ui-avatar` | `avatar`, `avatar_group` | Avatars: an image or initials in a rounded square, a circle, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups. |
 | `/ledger-ui-badge` | `badge`, `count`, `delta` | Badges: `color` x `variant` x `size` x `shape`, with a dot, an icon or a remove button. |
+| `/ledger-ui-banner` | `banner` | Banner: a notice card at the top of a page that announces something new and offers one action. |
+| `/ledger-ui-brand-swatches` | `brand_swatches` | Brand swatches: the color picker of an appearance page, a row of round swatches and a field for a custom hex. |
 | `/ledger-ui-breadcrumb` | `breadcrumb` | The trail of pages above the current one; the last `:item` is the current page. |
 | `/ledger-ui-breakdown-list` | `breakdown_list` | The breakdown of a total by origin: a list of rows, each with an icon in a soft frame of its series colour, the label, its share and a detail, the value and the change with an arrow, then a row with the total. |
 | `/ledger-ui-bulk-bar` | `bulk_bar` | The bar of bulk actions for a table with selection: how many are selected, optional fields, buttons for the actions and a close that clears the selection. |
@@ -431,15 +436,20 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-collapse` | `collapse`, `collapse_text` | A section that opens and closes under its trigger (`<.collapse>`) and a text clamped to a few lines with a "show more" link (`<.collapse_text>`). |
 | `/ledger-ui-color-picker` | `color_picker` | A color picker that outputs hex text: a saturation/brightness area to drag, a hue slider, an optional opacity slider, a hex field and a row of preset swatches. |
 | `/ledger-ui-command-palette` | `command_palette`, `command_palette_dialog`, `command_pill` | A dialog opened with Ctrl K (or `LedgerUI.open/1`) where the person types, narrows the results by scope and jumps to a page or runs an action from the keyboard (`<.command_palette>`). |
+| `/ledger-ui-composer` | `composer` | Composer: the one-line field that starts a post in a feed, with the avatar of who writes. |
 | `/ledger-ui-connection-banner` | `connection_banner` | The notice of a lost connection. |
 | `/ledger-ui-container` | `container_fixed`, `container_fluid`, `container` | Page containers: `container_fixed/1` centers its content up to the `xl` breakpoint (1280px), `container_fluid/1` fills the width. |
 | `/ledger-ui-context-menu` | `context_menu` | A menu that opens under the pointer on a right click. |
+| `/ledger-ui-contribution-chart` | `contribution_chart` | Contribution chart: the year of activity as a grid of weeks (7 rows, one column per week, filled column by column), with the summary figures above and the scale under it. |
 | `/ledger-ui-count-up` | `count_up` | A figure that counts up to its value when the card around it enters (see `enter` of `kpi_card` and `breakdown_list`). |
 | `/ledger-ui-countdown-bar` | `countdown_bar` | A thin bar that shows how much is left of a span of time or a stock: the fraction `value` (0 to 1) of the track is filled, like the 70% of "next delivery in 20h". |
+| `/ledger-ui-counter` | `counter` | Counter: the small box that shows how many items a title, a group or a menu entry holds. |
 | `/ledger-ui-cover` | `cover`, `cover_card` | The canvas cover: a wide band in the accent gradient (or a quiet surface) that heads a profile or a page, with a title on it, or a record's avatar overlapping its lower edge. |
-| `/ledger-ui-data-table` | `data_table`, `data_table_pager`, `table_search`, `table_toolbar` | A table with a search box, sortable headers, a pagination footer and row selection, in the two looks of Ledger UI: `advanced` (title bar, the table as a card, summary and pager underneath) and `grid` (search at the right, the gridjs table, summary and pager). |
+| `/ledger-ui-data-list` | `data_list`, `list_row` | Data list: rows of 40px with a divider, the list of tasks, deals and contacts of the Panelo screens. |
+| `/ledger-ui-data-table` | `data_table`, `data_table_presence`, `data_table_pager`, `table_search`, `table_toolbar` | A table with a search box, sortable headers, a pagination footer and row selection, in the two looks of Ledger UI: `advanced` (title bar, the table as a card, summary and pager underneath) and `grid` (search at the right, the gridjs table, summary and pager). |
 | `/ledger-ui-date-picker` | `date_picker_panel`, `date_picker_calendar`, `date_picker` | Date picker: one date, several dates or a range, with limits, disabled days, a custom text format and presets. |
 | `/ledger-ui-datetime-picker` | `datetime_picker_panel`, `datetime_picker`, `date_time_picker` | A date and a time chosen in one panel: a calendar with a list of times beside it or, for a range, two months side by side with a start and an end time. |
+| `/ledger-ui-day-label` | `day_label` | Day label: the small line that splits a list by day ("Hoje", "Amanhã", "17 set"). |
 | `/ledger-ui-description-list` | `description_list` | Label and value pairs in a grid, as the canvas description list: the label small and faint, the value in the ink colour. |
 | `/ledger-ui-divider` | `divider` | A 1px separator in the `line` colour, horizontal or vertical, with optional centred or left-aligned text. |
 | `/ledger-ui-donut-list` | `donut_list`, `donut_alert` | A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot, the label, the amount and the percentage (the "orders by status" block of a dashboard). |
@@ -447,14 +457,17 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-dropdown` | `dropdown`, `dropdown_item`, `dropdown_separator`, `menu_panel`, `dropdown_label`, `dropdown_header`, `dropdown_search`, `dropdown_checkbox`, `dropdown_radio`, `dropdown_submenu`, `dropdown_footer`, `action_button` | Dropdown menu: a button (or any trigger) that opens a floating menu of links and actions. |
 | `/ledger-ui-email` | `email_layout`, `email_p`, `email_code`, `email_facts`, `email_steps` | Ledger UI's transactional e-mail: one layout for the e-mails a system sends (a sign-in code, a reset link, an order update): the logo, a card with an icon badge, an eyebrow, a title, text, a block of code, facts or steps, a main button with its address spelled out, a note and a footer. |
 | `/ledger-ui-empty-state` | `empty_state`, `empty_state_card`, `inline_empty` | Empty state: what the area is, why it is empty and the one next step. |
+| `/ledger-ui-entity-square` | `entity_square` | Entity square: the 20px square that stands for a company, an account or a space. |
 | `/ledger-ui-error-page` | `error_page`, `error_state`, `error_links` | The canvas's error screens (styled only with Tailwind utilities): the whole page an `ErrorHTML` renders (`error_page/1`), the error inside the app (`error_state/1`) and the list of links under the actions (`error_links/1`). |
 | `/ledger-ui-fab` | `fab`, `fab_dial` | Floating action buttons: `fab/1`, one button (the canvas's solid ink button, or the retracting pill) and `fab_dial/1`, a speed-dial that opens a column of actions. |
+| `/ledger-ui-filter-chips` | `filter_chips` | Filter chips: the row of small toggles that narrows a list or a table (a label, an owner, a status). |
 | `/ledger-ui-filter-menu` | `filter_menu` | A filter button that opens a menu of filters: one row per group that opens a second panel to its side with the group's options as checkboxes (or radios), plus flat sections (a sort order) in the same menu. |
 | `/ledger-ui-flow` | `flow`, `flow_section`, `flow_chips`, `flow_chip`, `flow_panel_head`, `flow_panel_tabs`, `flow_panel_body`, `flow_panel_foot`, `flow_inspector` | Workflow editor: steps on a dotted board joined by connections that carry the condition of each branch, a toolbar at the bottom and the configuration panel of a step on the right. |
 | `/ledger-ui-folder-tabs` | `folder_tabs` | Folder tabs (Aurora): every tab is an SVG shaped like a folder tab (rounded top, the right side sloping down in a curve), overlapping the next one. |
 | `/ledger-ui-form` | `label`, `error`, `help_text`, `field` | The pieces Ledger UI's forms are made of: a caption (`label/1`), a help line (`help_text/1`), an error line (`error/1`) and the `field/1` wrapper that puts them around any control. |
 | `/ledger-ui-form-section` | `form_section` | A group of fields under a small title, laid out in a grid. |
 | `/ledger-ui-glow-text` | `glow_text` | Text with a living gradient: the colors drift across the letters. |
+| `/ledger-ui-group-chip` | `group_chip` | Group chip: the label that opens a group of rows of a list (a status, a stage, a week). |
 | `/ledger-ui-hero-card` | `hero_card`, `hero_summit` | The hero card: the welcome or the insight at the top of a page. |
 | `/ledger-ui-hotkey` | `hotkey` | `hotkey/1`: a global keyboard shortcut that pushes an event to the LiveView or runs a `%JS{}`. |
 | `/ledger-ui-icon` | `icon` | Server-side SVG icons (Hugeicons Stroke Rounded), no JavaScript needed. |
@@ -463,62 +476,78 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-input` | `input` | Single-line text field styled only with Tailwind utilities: `outlined`, `filled` or `plain`, `rounded` or `pill`, three sizes, icon, prefix and suffix, states, masks. |
 | `/ledger-ui-input-group` | `input_group`, `input_group_addon` | Joins inputs, addons, selects and buttons into one row with shared borders. |
 | `/ledger-ui-kanban` | `kanban`, `kanban_column`, `kanban_card`, `kanban_lost` | Kanban board: a row of tinted columns holding cards that are dragged between them. |
-| `/ledger-ui-kpi-card` | `kpi_card` | Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer. |
+| `/ledger-ui-kpi-card` | `kpi_card` | Indicator card. |
 | `/ledger-ui-kpi-strip` | `kpi_strip` | A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard). |
 | `/ledger-ui-kpi-tabs` | `kpi_tabs` | Each key figure is a tab: pick one and the chart beside it changes to that series (the "sales report" block of a dashboard). |
 | `/ledger-ui-landing-nav` | `landing_nav`, `landing_login`, `landing_cta`, `landing_mega`, `landing_product`, `landing_feature`, `landing_mega_side`, `landing_announcement` | The marketing-site top bar: the logo on the left, the links in the center (one may open a mega menu), Entrar and the primary button on the right. |
+| `/ledger-ui-live-badge` | `live_badge` | Live badge: the small red tag with a pulsing dot that says a page or a block is live. |
 | `/ledger-ui-logo` | `logo` | The Ledger UI mark. |
 | `/ledger-ui-mask` | `mask` | Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2` and `heart`. |
 | `/ledger-ui-menu-list` | `menu_list`, `menu_item`, `menu_row`, `menu` | Menu lists: a vertical list of links with one active entry, plus `menu_item` and `menu_row`. |
 | `/ledger-ui-mini-card` | `mini_card` | The canvas's mini card: a small card for a shortcut (an icon box over a bold label) or for a short figure (a faint label over a mono value). |
 | `/ledger-ui-modal` | `modal` | Modal dialog for short tasks and confirmations (`<.modal>`). |
 | `/ledger-ui-navbar` | `navbar`, `navbar_brand`, `navbar_crumbs`, `navbar_workspace`, `navbar_chip`, `navbar_slash`, `navbar_links`, `navbar_tabs`, `navbar_title`, `navbar_search`, `navbar_cluster`, `navbar_bell`, `navbar_icon`, `navbar_fullscreen`, `navbar_lang`, `impersonation_banner`, `navbar_sep`, `navbar_env`, `navbar_sync`, `navbar_avatars`, `navbar_user`, `navbar_menu_head`, `navbar_menu_status`, `navbar_menu_row`, `navbar_menu_item` | The app top bar: a container (`navbar/1`) and small pieces to put in it. |
+| `/ledger-ui-next-up` | `next_up` | Next up: the card that lists what comes next on the calendar of a person. |
+| `/ledger-ui-note-card` | `note_card` | Note card: one entry of the list of notes (title, date, excerpt, tags and numbers). |
+| `/ledger-ui-note-document` | `note_document` | Note document: the open note of a split view: title, a grid of facts, the text and a checklist. |
 | `/ledger-ui-notification-center` | `notification_center` | A bell with a count when something is unread and, under it, a panel with the notifications (`<.notification_center>`). |
 | `/ledger-ui-number-input` | `number_input`, `number_stepper` | A numeric field for money and quantities that shows the number the way the person's locale writes it (`1.234,56` in pt-BR, `1,234.56` in en) and submits the plain machine value (`1234.56`). |
 | `/ledger-ui-otp-input` | `otp_input` | A one-time code made of single-character boxes. |
 | `/ledger-ui-page-trail` | `page_trail` | `page_trail/1`: the screen tabs of the navbar. |
 | `/ledger-ui-pagination` | `pagination` | Pagination: the canvas pager (`shape` `canvas`, `rounded` or `pill`) or the classic bar of buttons (`shape="classic"`), in three sizes. |
 | `/ledger-ui-palette` | `palette` | Swatches of the kit palette: the accent scale, warm-neutral base, status signals and chart series. |
+| `/ledger-ui-panel-card` | `panel_column`, `panel_card`, `panel_field` | Panel card: the card of a column of the record page of a contact ("Informações de contato", "Sobre", "Empresa"), a title and the pairs of label and value, that the person can put in another order. |
 | `/ledger-ui-password-input` | `password_input` | A password field with the eye button that shows what was typed. |
 | `/ledger-ui-persist` | `persist` | `persist/1`: keeps a piece of LiveView state in the browser and gives it back when it mounts. |
 | `/ledger-ui-phone-input` | `phone_input` | A phone number field with a country picker: a button at the left with the ISO code and the calling code (`BR +55`), and the number input. |
+| `/ledger-ui-pie-chart` | `pie_chart` | Pie chart: slices with rounded corners and a 4px gap, in the single hue of the `ink` (the slices go from solid to a light grey), with a legend that lifts the slice on hover. |
 | `/ledger-ui-pill-select` | `pill_select` | A quick filter of chips where the chosen ones take the accent: one choice by default, several with `multiple`. |
 | `/ledger-ui-pillbox` | `pillbox` | Multiple (or single) choice drawn as pills inside the field, with a searchable list under it. |
 | `/ledger-ui-pixel-card` | `pixel_card` | The pixel card: a card to choose from (a model, a module, an integration) that, on hover or keyboard focus, lights up a matrix of pixels in its top right corner, in the card's colour. |
+| `/ledger-ui-pixel-chart` | `pixel_chart` | Pixel chart: a mosaic of square cells where each column is a stack of two or three series, drawn on the server as plain HTML (no JavaScript, no SVG). |
 | `/ledger-ui-placement-stage` | `placement_stage` | An image (a rendered PDF page, a photo) with a dashed box on it that the user positions by clicking or dragging, and resizes from a corner handle. |
 | `/ledger-ui-popover` | `popover` | A card with an arrow next to its trigger (`<.popover>`), for more than a tooltip holds. |
-| `/ledger-ui-progress` | `progress`, `progress_stack`, `progress_bar`, `progress_ring` | Progress bar (`progress/1`) and the stacked bar of parts of a total (`progress_stack/1`). |
+| `/ledger-ui-profile-card` | `profile_card` | Profile card: who or what a record is, in one row: a mark, the name and a line under it (the company of the block "Ficha do contato", an account, a team). |
+| `/ledger-ui-progress` | `progress`, `progress_stack`, `stacked_bar`, `progress_row`, `progress_bar`, `progress_ring` | Progress bar (`progress/1`), the stacked bar of parts of a total (`progress_stack/1`, also `stacked_bar/1`), the labelled row of the Panelo dashboards (`progress_row/1`) and the ring (`progress_ring/1`). |
 | `/ledger-ui-prose` | `prose` | Typography for rendered text you do not control the markup of: a Markdown body, a task description, an article. |
 | `/ledger-ui-radio` | `radio_group`, `radio_choice`, `radio` | Single choice among visible options: `radio_group/1`, in six forms. |
 | `/ledger-ui-rail` | `rail`, `rail_user_menu` | `rail/1`: the floating navigation rail of the Aurora look, with a preview card on each item, and `rail_user_menu/1`, the account menu for its bottom group. |
 | `/ledger-ui-range` | `range`, `range_slider` | Range slider: a rounded track with a round thumb, one value or a range of two. |
 | `/ledger-ui-rank-list` | `rank_list` | A ranking of items with a thumb: name, `value · units` and the change in percent with a trend arrow, under a header (title, subtitle and an action such as "See all") and over a footer ("8 of 12 categories"). |
 | `/ledger-ui-rating` | `rating`, `rating_distribution` | A star rating: read-only, with a fractional value and the count of reviews, or interactive, as a group of native radios; and `rating_distribution/1`, the summary with the average and a bar per grade. |
+| `/ledger-ui-record-page` | `record_page`, `record_timeline`, `record_group`, `record_event`, `record_card`, `record_toggle`, `record_label`, `record_fields`, `record_field`, `record_activity` | Record page: the sheet of one company or one contact, with its header, a timeline grouped by day or period and the panel of details (the blocks "Ficha da empresa" and "Ficha do contato" of the Panelo direction). |
+| `/ledger-ui-resource-panel` | `resource_panel` | Resource panel: the card of navigation that sits beside an icon rail (or alone as a sidebar), made of items, children, section labels and a tree of spaces. |
 | `/ledger-ui-ring-month` | `ring_month` | The month as a ring: one spoke per day (day 1 at the top, clockwise), the outer ring with the share of each series and a hollow circle where the pace says the total should be. |
 | `/ledger-ui-scroll-area` | `scroll_area` | A box that scrolls with a thin scrollbar (6px, transparent track). |
 | `/ledger-ui-scroll-target` | `scroll_target` | `scroll_target/1`: scrolls smoothly to a block when the server changes `target`. |
 | `/ledger-ui-scrollspy` | `scrollspy` | A list of links to the sections of the page that marks the section in view. |
+| `/ledger-ui-section-header` | `section_header` | Section header: the title of a block of a page, with its counter, a line of facts and an action. |
 | `/ledger-ui-segment-bar` | `segment_bar` | A thin bar split into segments, each as wide as its share of the total and tinted by its tone: how many items of a KPI are out of stock, on order... |
 | `/ledger-ui-segmented` | `segmented` | A segmented control: a row of toggle buttons where exactly one is chosen. |
 | `/ledger-ui-select` | `select`, `listbox` | Select: the styled native `<select>` (`native`) and a searchable listbox driven by the `LedgerUI.Select` hook (`priv/static/ledger_ui/hooks/select.js`). |
+| `/ledger-ui-settings-form` | `settings_form` | Settings form: a settings page in one card, as rows of a label on the left and its control on the right. |
 | `/ledger-ui-shell` | `shell`, `shell_main`, `main_sidebar`, `main_sidebar_link`, `sidebar_profile`, `sidebar_panel`, `sidebar_nav`, `sidebar_nav_link`, `sidebar_nav_count`, `sidebar_nav_heading`, `sidebar_nav_group`, `sidebar_nav_divider`, `sidebar_panel_min`, `sidebar_min_group`, `sidebar_min_link`, `sidebar_min_divider`, `sideblock`, `header`, `sidebar_toggle`, `horizontal_nav_menu`, `horizontal_nav_link`, `horizontal_nav_divider`, `right_sidebar`, `right_sidebar_toggle`, `framed_sidebar`, `tab_bar`, `rail_toggle`, `rail_link`, `rail_heading`, `rail_module`, `rail_workspace`, `rail_user`, `page_header`, `monochrome_toggle`, `icon_rail`, `sub_nav` | The one frame of the app: the side menu, the top bar, the page and the parts that lie over them. |
-| `/ledger-ui-sidebar` | `sidebar`, `sidebar_script`, `sidebar_collapse` | The side menu of the shell, in six formats that read the same data: |
+| `/ledger-ui-sidebar` | `sidebar`, `upgrade_card`, `sidebar_script`, `sidebar_collapse` | The side menu of the shell, in seven formats that read the same data: |
 | `/ledger-ui-signature-pad` | `signature_pad` | A signature field: sign with a finger, a pen or the mouse (pointer events), or type a name that is set in a handwriting font. |
 | `/ledger-ui-skeleton` | `skeleton`, `skeleton_group` | Loading placeholder that mirrors the final layout. |
 | `/ledger-ui-sparkline` | `sparkline` | The canvas's sparkline: a line with a soft fill under it, drawn on the server from a list of numbers (the highest at the top), so it renders without JavaScript. |
 | `/ledger-ui-spinner` | `spinner` | Short loading indicator: five designs, five sizes and the system colours. |
+| `/ledger-ui-split-view` | `split_view` | Split view: a list on the left, a divider and the open document on the right (the Notas screen). |
 | `/ledger-ui-stat` | `stat_item`, `stat_group` | Short figures side by side: the label over the number, a divider between them, inside a card, a sunken strip or a bare row. |
+| `/ledger-ui-status-dot` | `status_dot` | Status dot: the 16px circle that tells where a task is. |
 | `/ledger-ui-step-group` | `step_group`, `step_group_line` | A framed card for processes in steps (a build, a deploy, issuing an invoice, an import). |
 | `/ledger-ui-steps` | `steps`, `stepper` | Steps: numbered or plain points joined by a line (`steps/1`) and the progress stepper of a wizard (`stepper/1`). |
 | `/ledger-ui-sticky` | `sticky` | A block that sticks to the top of the page and takes classes while the page is scrolled: a header that gets an edge, a bar that gets a shadow. |
 | `/ledger-ui-switch` | `switch` | A switch: a checkbox drawn as a track and thumb, for an effect that is immediate. |
 | `/ledger-ui-table` | `table`, `table_head`, `table_body`, `table_row`, `table_cell`, `table_foot`, `table_empty`, `table_checkbox`, `table_expand_toggle`, `table_detail_row`, `table_skeleton` | Ledger UI's tables: basic, bordered, hoverable, zebra, the grid and the lean `data` looks, with `:col` slots the way Phoenix's generated `CoreComponents.table/1` takes them. |
-| `/ledger-ui-tabs` | `tabs` | Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical. |
+| `/ledger-ui-tabs` | `tabs` | Tabs: `line` (also called `underline`), `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical. |
 | `/ledger-ui-tag` | `tag`, `tag_group` | Tags: clickable badges that represent an attribute, a filter or an action. |
 | `/ledger-ui-tags-input` | `tags_input` | A tag input: what is typed becomes a tag on Enter, Tab or a comma (pasting a comma separated list creates several); tags are removed with Backspace or their remove button. |
 | `/ledger-ui-target-sparkline` | `target_sparkline` | A sparkline with a goal: the line and its soft fill, a dashed line at the `target` with its label, and the points that miss the target drawn as `warn` dots. |
+| `/ledger-ui-task-table` | `task_table` | Task table, `variant="overview"`: one panel per project, its tasks grouped by label, each group with its own pager. |
 | `/ledger-ui-text-editor` | `text_editor`, `text_editor_content`, `rich_text_editor`, `comment_editor` | Rich text editor on a plain `contenteditable` (bold, italic, underline, strike, quote, code, headings, lists, sub/superscript, indent, text direction, size, font, colors, alignment, links and clean), plus its compact `variant="comment"` form for threads. |
 | `/ledger-ui-textarea` | `textarea` | Multi-line text field: `outlined`, `filled` or `plain`, fixed or resizable, with a live character counter, autogrow, `{{token}}` highlighting and optional header/footer bars. |
+| `/ledger-ui-theme-cards` | `theme_cards` | Theme cards: the "Interface theme" of an appearance page, 190px cards with a thumbnail of the app and the name under it. |
 | `/ledger-ui-theme-picker` | `theme_picker` | Lets the user choose a named palette: a menu in the top bar or a grid of previews on a settings page. |
 | `/ledger-ui-theme-switch` | `theme_switch`, `theme_script`, `theme_toggle` | The light / dark / system choice. |
 | `/ledger-ui-tick-strip` | `tick_strip` | One thin stroke per item, coloured by its status: the mini chart of a `kpi_card` that shows how many items are fine (`pos`), low (`warn`) or out (`neg`). |
@@ -526,6 +555,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-timeline` | `timeline`, `timeline_item`, `timeline_event`, `timeline_day` | Events down a line, each marked by a filled, outlined, icon or avatar point. |
 | `/ledger-ui-timer` | `timer` | A timer that ticks in the browser: a ring with the time in the middle (a shift, a countdown, any stretch of time) and a small pill of it for a top bar. |
 | `/ledger-ui-toast` | `toaster`, `toast_card`, `status_toast`, `toast_loop` | Notifications: the toaster, toasts pushed by the server, and the cards drawn in the page. |
+| `/ledger-ui-todo-list` | `todo_list` | To-do list: tasks in colored groups that fold, each with a checkbox and a "+ To do" row. |
 | `/ledger-ui-tool` | `tool`, `tool_approval` | A tool call an agent makes (running a command, reading a file), from input to output, as a line of a `LedgerUI.Components.Trace.trace/1`: a plain line while it runs, a step that opens on its output once it has one, red when it fails. |
 | `/ledger-ui-tooltip` | `tooltip`, `tip`, `tip_host`, `tooltip_tip` | A short hint around a trigger (`<.tooltip>`). |
 | `/ledger-ui-trace` | `trace`, `trace_line`, `trace_step` | What an agent did, one line per step: an icon, a title that truncates, an optional description (a count, a duration, a diff) and a status. |
@@ -533,6 +563,8 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-typography` | `heading`, `text`, `text_link`, `inline_code`, `kbd`, `typography` | Ledger UI's type scale: headings, running text, text links, inline code and keyboard keys. |
 | `/ledger-ui-upload` | `upload_drop`, `upload_zone`, `upload_file`, `upload_thumbs`, `upload_button`, `upload` | File uploads built on LiveView uploads: the drop panel with each file's progress, errors and cancel button (shown on finished entries too, so a sent file can be removed before submitting), and the styled "Choose File" button. |
 | `/ledger-ui-view-switcher` | `view_switcher` | The views of a collection (List, Board, Table...) as a segmented control, with an optional "+ View" menu to add one and a menu of saved views. |
+| `/ledger-ui-waitlist` | `waitlist` | Waitlist: the side panel of the booking calendar, with counted tabs and one card per person. |
+| `/ledger-ui-workspace-switcher` | `workspace_switcher` | Workspace switcher: the head of a sidebar card, the black logo of the workspace, its name, the up-down chevron and the avatar of the person. |
 <!-- skills:end -->
 
 ## Componentes
@@ -555,16 +587,26 @@ A 1px separator in the `line` colour, horizontal or vertical, with optional cent
 <.divider label="ou continue com" />
 ```
 
+#### Icon
+
+Server-side SVG icons (Hugeicons Stroke Rounded), no JavaScript needed.
+
+`<.icon>`
+
+```heex
+<.icon name="home" size="xl" />
+```
+
 ### Ações
 
 #### Button
 
-Buttons, styled only with Tailwind utilities: `button/1` (which also covers the icon-only, top bar (`appearance="topbar"`) and round "go" (`appearance="go"`) buttons), `button_group/1` and `insight_button/1`.
+Buttons, styled only with Tailwind utilities: `button/1` (which also covers the icon-only, top bar (`appearance="topbar"`) and round "go"…
 
 `<.button>`
 
 ```heex
-<.button color="neutral" variant="outline" size="sm">Info</.button>
+<.button canvas appearance="default" icon="huge-filter" />
 ```
 
 `<.button_group>` — Joins buttons side by side into one segmented control (corners only at the ends).
@@ -599,16 +641,6 @@ Floating action buttons: `fab/1`, one button (the canvas's solid ink button, or 
 <.fab_dial label="label" id="fab_dial-1" variant="pill">
   <:action label="label">Texto</:action>
 </.fab_dial>
-```
-
-#### Icon
-
-Server-side SVG icons (Hugeicons Stroke Rounded), no JavaScript needed.
-
-`<.icon>`
-
-```heex
-<.icon />
 ```
 
 ### Formulários — texto
@@ -1089,7 +1121,7 @@ File uploads built on LiveView uploads: the drop panel with each file's progress
 
 #### Avatar
 
-Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups.
+Avatars: an image or initials in a rounded square, a circle, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups.
 
 `<.avatar>`
 
@@ -1100,9 +1132,7 @@ Avatars: an image or initials in a circle, a square, a squircle or any mask shap
 `<.avatar_group>`
 
 ```heex
-<.avatar_group>
-  Texto
-</.avatar_group>
+<.avatar_group />
 ```
 
 #### Badge
@@ -1133,7 +1163,7 @@ Badges: `color` x `variant` x `size` x `shape`, with a dot, an icon or a remove 
 
 #### Card
 
-The card of the system, styled only with Tailwind utilities: a tray (`bg-tray`, radius 20, 6px border) whose upper-case title hugs a panel (`bg-panel`,…
+The card of the system, styled only with Tailwind utilities: one single surface (`bg-panel`, `rounded-[18px]`, 1px `border-line`, `shadow-xs`), no tray…
 
 `<.card>`
 
@@ -1320,19 +1350,6 @@ The pixel card: a card to choose from (a model, a module, an integration) that, 
 <.pixel_card title="title" />
 ```
 
-#### Prose
-
-Typography for rendered text you do not control the markup of (a Markdown body, a task description, an article): the wrapper styles `h1`-`h4`, `p`, lists, `blockquote`, `code`, `pre`, `table`, `hr`, `a` and `img` with theme tokens. `size` is `base` or `lg`.
-
-`<.prose>`
-
-```heex
-<.prose>
-  <h2>Título</h2>
-  <p>Texto com <a href="#">link</a> e <code>código</code>.</p>
-</.prose>
-```
-
 #### StepGroup
 
 A framed card for processes in steps (a build, a deploy, issuing an invoice, an import).
@@ -1445,7 +1462,7 @@ Charts drawn by the package itself, as SVG (axis labels, grid lines, legend, too
 
 ```heex
 <.bar_list>
-  <:item label="Texto" value="42" amount={42} />
+  <:item label="label" value="value" amount={@amount}>Texto</:item>
 </.bar_list>
 ```
 
@@ -1470,7 +1487,7 @@ Charts drawn by the package itself, as SVG (axis labels, grid lines, legend, too
 `<.heatmap>`
 
 ```heex
-<.heatmap label="label" levels={@levels} />
+<.heatmap label="label" />
 ```
 
 `<.line_chart>`
@@ -1485,28 +1502,9 @@ Charts drawn by the package itself, as SVG (axis labels, grid lines, legend, too
 <.waterfall_chart />
 ```
 
-`<.ring_month>` — O mês em anel: um raio por dia (dia 1 no topo, sentido horário), anel externo com a parte de cada série e círculo do ritmo. O centro é o tooltip (dia ou série sob o mouse ou o foco).
-
-```heex
-<.ring_month
-  id="receb"
-  days={30}
-  today={24}
-  month={~D[2026-11-01]}
-  series={[%{id: :direta, label: "Venda direta", color: "c1", pending: 3_500}]}
-  days_data={[%{direta: 10_000}, %{direta: 8_400}]}
-  last_month={[19_000, 15_100]}
-  target={400_000}
-  pace={313_300}
-  format={&LedgerUI.Components.Chart.format_brl_compact/1}
->
-  <:center label="Recebimentos" value="R$ 303,6 mil" sub="76% de R$ 400 mil" />
-</.ring_month>
-```
-
 #### KpiCard
 
-Indicator card: a big tabular figure, its unit in `subtle` and a coloured delta in the footer.
+Indicator card.
 
 `<.kpi_card>`
 
@@ -1514,71 +1512,6 @@ Indicator card: a big tabular figure, its unit in `subtle` and a coloured delta 
 <.kpi_card color="neutral">
   …
 </.kpi_card>
-```
-
-#### KpiStrip
-
-A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard).
-
-`<.kpi_strip>`
-
-```heex
-<.kpi_strip items={[
-  %{icon: "wallet", label: "Item sales", value: "$724,091", delta: "12.4%", note: "vs last month"},
-  %{icon: "clock", label: "Pending", value: "1,304", delta: "-4.1%", icon_tone: "pending"}
-]} />
-```
-
-#### KpiTabs
-
-Each key figure is a tab: pick one and the chart beside it changes to that series (the "sales report" block of a dashboard).
-
-`<.kpi_tabs>`
-
-```heex
-<.kpi_tabs
-  id="sales"
-  active="revenue"
-  on_change="set_metric"
-  tabs={[
-    %{name: "revenue", label: "Revenue", value: "$396,000", delta: "32.9%"},
-    %{name: "orders", label: "Orders", value: "4,812", delta: "18.2%"}
-  ]}
->
-  <p>Chart</p>
-</.kpi_tabs>
-```
-
-#### DonutList
-
-A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot, the label, the amount and the percentage (the "orders by status" block of a dashboard).
-
-`<.donut_list>`
-
-```heex
-<.donut_list
-  id="orders-status"
-  total="1,304"
-  total_label="Total orders"
-  unit="orders"
-  items={[
-    %{label: "Paid", value: 812, pct: 62, tone: "success"},
-    %{label: "Waiting", value: 364, pct: 28, tone: "pending"},
-    %{label: "Refunded", value: 128, pct: 10, tone: "danger"}
-  ]}
->
-  <:footer>
-    <.donut_alert href="/orders" action="Review">
-      <span class="font-medium">12</span> waiting over 2 days
-    </.donut_alert>
-  </:footer>
-</.donut_list>
-```
-
-`<.donut_alert>` — The alert row under a `donut_list` (a link with an action).
-
-```heex
-<.donut_alert href="/orders" action="Review">12 waiting over 2 days</.donut_alert>
 ```
 
 #### Sparkline
@@ -1589,78 +1522,6 @@ The canvas's sparkline: a line with a soft fill under it, drawn on the server fr
 
 ```heex
 <.sparkline id="sparkline-1" values={@series} />
-```
-
-#### TickStrip
-
-One thin stroke per item, coloured by its status (`pos`, `warn`, `neg`): the mini chart of a `kpi_card`, drawn on the server.
-
-`<.tick_strip>`
-
-```heex
-<.tick_strip items={@skus} by={&(&1.status)} />
-```
-
-#### TargetSparkline
-
-A sparkline with a goal: a dashed line at the target with its label, and the points that miss it as `warn` dots.
-
-`<.target_sparkline>`
-
-```heex
-<.target_sparkline id="taxa" values={@taxa} target={95.0} target_label="Meta 95,0%" />
-```
-
-#### SegmentBar
-
-A thin bar split into segments as wide as their share, tinted by tone.
-
-`<.segment_bar>`
-
-```heex
-<.segment_bar segments={[%{value: 3, tone: "neg", label: "sem estoque"}, %{value: 3, tone: "warn", label: "em encomenda"}]} />
-```
-
-#### CountUp
-
-A figure that counts up to its value when the card around it enters (see `enter` of `kpi_card` and `breakdown_list`).
-
-`<.count_up>`
-
-```heex
-<.count_up id="id" value={@value} />
-```
-
-#### CountdownBar
-
-A thin bar with the fraction that is left (`0` to `1`) of a span of time or a stock.
-
-`<.countdown_bar>`
-
-```heex
-<.countdown_bar value={0.7} />
-```
-
-#### BreakdownList
-
-The breakdown of a total by origin: icon, label, share and detail, value, change with an arrow, a total row; `ring` links the rows to a `ring_month`.
-
-`<.breakdown_list>`
-
-```heex
-<.breakdown_list rows={@origens} total={@total} label="Origem" delta_label="vs mês passado" />
-```
-
-#### RankList
-
-A ranking with thumbs: name, `value · units` and the change with a trend arrow, under a header and over a footer.
-
-`<.rank_list>`
-
-```heex
-<.rank_list rows={@categorias} title="Principais categorias" footer="8 de 12 categorias">
-  <:action><.button size="sm" variant="outline">Ver todas</.button></:action>
-</.rank_list>
 ```
 
 #### Stat
@@ -1685,19 +1546,9 @@ Short figures side by side: the label over the number, a divider between them, i
 
 ### Tabelas
 
-#### BulkBar
-
-The bar of bulk actions for a table with selection: how many are selected, optional fields, buttons for the actions and a close that clears the selection.
-
-`<.bulk_bar>`
-
-```heex
-<.bulk_bar count={1} id="id" />
-```
-
 #### CardTable
 
-The "card" table: one row per record in a rounded tray (styled with utilities only), with an optional heading, a footer line and sub-lines.
+The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`; `size="canvas"` is the Aurora metric: radius 20,…
 
 `<.card_table>`
 
@@ -1707,24 +1558,18 @@ The "card" table: one row per record in a rounded tray (styled with utilities on
 </.card_table>
 ```
 
+`<.card_table_columns>` — The "Colunas" menu of a `card_table`: a button that opens a popover with the numbered list of the columns.
+
+```heex
+<.card_table_columns columns={@columns} for="for" id="id" on_change={@on_change} />
+```
+
 `<.ctable_sub>` — A second line inside a `card_table` cell (12px, faint) that leaves by its own `priority`; or, with `when_hidden="p2"`, shows only once the columns of…
 
 ```heex
 <.ctable_sub>
   Texto
 </.ctable_sub>
-```
-
-`<.card_table_columns>` — O menu "Colunas" de um `card_table`: liga/desliga, ordem e prioridade do corte; o app guarda a escolha (`columns_state` do `card_table`).
-
-```heex
-<.card_table_columns
-  id="card_table_columns-1"
-  for="orders"
-  columns={[%{id: "number", label: "Pedido", fixed?: true}, %{id: "client", label: "Cliente"}]}
-  on_change="columns_changed"
-  on_reset="columns_reset"
-/>
 ```
 
 #### DataTable
@@ -1743,6 +1588,12 @@ A table with a search box, sortable headers, a pagination footer and row selecti
 
 ```heex
 <.data_table_pager page={1} pages={1} />
+```
+
+`<.data_table_presence>` — Presence in a cell: a 2px outline in the colour of the person over the cell, with their name on a tag above its top left corner.
+
+```heex
+<.data_table_presence name="name" />
 ```
 
 `<.table_search>` — The search field of the title bar (a sunken box, 32px).
@@ -1853,7 +1704,7 @@ Workflow editor: steps on a dotted board joined by connections that carry the co
 
 ```heex
 <.flow id="id">
-  <:node id="a">Texto</:node>
+  <:node id="id">Texto</:node>
 </.flow>
 ```
 
@@ -1934,9 +1785,7 @@ Kanban board: a row of tinted columns holding cards that are dragged between the
 `<.kanban_card>`
 
 ```heex
-<.kanban_card id="id">
-  Texto
-</.kanban_card>
+<.kanban_card id="id" />
 ```
 
 `<.kanban_column>`
@@ -2079,7 +1928,7 @@ The pieces Ledger UI's forms are made of: a caption (`label/1`), a help line (`h
 
 #### Progress
 
-Progress bar (`progress/1`) and the stacked bar of parts of a total (`progress_stack/1`).
+Progress bar (`progress/1`), the stacked bar of parts of a total (`progress_stack/1`, also `stacked_bar/1`), the labelled row of the Panelo dashboards…
 
 `<.progress>`
 
@@ -2099,10 +1948,24 @@ Progress bar (`progress/1`) and the stacked bar of parts of a total (`progress_s
 <.progress_ring />
 ```
 
+`<.progress_row>` — A row of the Panelo dashboards: name (140px), a 6px bar that takes the rest, a muted note (96px, right) and a value in weight 500 (84px, right).
+
+```heex
+<.progress_row label="label" />
+```
+
 `<.progress_stack>`
 
 ```heex
 <.progress_stack><:segment value={52} color="primary" />…</.progress_stack>
+```
+
+`<.stacked_bar>` — The stacked bar of the Panelo board: 6px, radius 3, the solid tones of the palette with a 2px gap between segments.
+
+```heex
+<.stacked_bar>
+  <:segment value={@value}>Texto</:segment>
+</.stacked_bar>
 ```
 
 #### Skeleton
@@ -2147,12 +2010,11 @@ Notifications: the toaster, toasts pushed by the server, and the cards drawn in 
 <.toast_card kind="neutral" title="Pedido #2488 excluído" />
 ```
 
-`<.toast_loop>`
+`<.toast_loop>` — The loop of the toaster, for docs and design reviews (CSS only, no hook, no behaviour): the toasts of the `:toast` slots enter and pile up (`mode="stack"`)…
 
 ```heex
-<.toast_loop mode="swap" class="w-[380px]">
-  <:toast><.toast_card kind="primary" icon="sparkles" title="Emitindo NF-e…" busy /></:toast>
-  <:toast><.toast_card kind="success" icon="check-circle" title="NF-e autorizada" /></:toast>
+<.toast_loop>
+  <:toast>Texto</:toast>
 </.toast_loop>
 ```
 
@@ -2192,6 +2054,12 @@ A menu that opens under the pointer on a right click.
 #### Dropdown
 
 Dropdown menu: a button (or any trigger) that opens a floating menu of links and actions.
+
+`<.action_button>` — A `button/1`-looking icon button for an item with a single action (`danger` makes it the `error` colour).
+
+```heex
+<.action_button label="label" />
+```
 
 `<.dropdown>`
 
@@ -2267,7 +2135,7 @@ Dropdown menu: a button (or any trigger) that opens a floating menu of links and
 </.dropdown_submenu>
 ```
 
-`<.menu_panel>` — The menu box on its own, always visible and in the flow of the page (no trigger, no top layer, no hook): the same surface as the open menu of `dropdown/1`,…
+`<.menu_panel>` — The menu box on its own, always visible and in the flow of the page (no trigger, no top layer, no hook): the same surface as the open menu of `dropdown/1`…
 
 ```heex
 <.menu_panel>
@@ -2275,10 +2143,21 @@ Dropdown menu: a button (or any trigger) that opens a floating menu of links and
 </.menu_panel>
 ```
 
-`<.action_button>` — A `button/1`-looking icon button for an item with a single action (`danger` makes it the `error` colour).
+#### FolderTabs
+
+Folder tabs (Aurora): every tab is an SVG shaped like a folder tab (rounded top, the right side sloping down in a curve), overlapping the next one.
+
+`<.folder_tabs>`
 
 ```heex
-<.action_button label="label" />
+<.folder_tabs id="ft-sm" size="sm" active="receita" on_change="tab" label="Painel compacto">
+  <:tab id="geral" label="Visão geral" />
+  <:tab id="receita" label="Receita" />
+  <:tab id="clientes" label="Clientes" />
+  <:content>
+    <div class="rounded-b-2xl rounded-tr-2xl border border-line bg-panel p-5 text-sm text-ink-2">Tamanho sm: abas de 220×44.</div>
+  </:content>
+</.folder_tabs>
 ```
 
 #### MenuList
@@ -2356,7 +2235,7 @@ Steps: numbered or plain points joined by a line (`steps/1`) and the progress st
 
 #### Tabs
 
-Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical.
+Tabs: `line` (also called `underline`), `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or…
 
 `<.tabs>`
 
@@ -2366,36 +2245,6 @@ Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic`
   <:tab>Faturas</:tab>
   <:tab>Uso</:tab>
 </.tabs>
-```
-
-`<.rail>`
-
-```heex
-<.rail id="rail" current={@current_path} variant="compact">
-  <:top><.logo /></:top>
-  <:item path="/contatos" icon="users" label="Contatos" count={214}
-         preview_title="Contatos" preview_description="Clientes e pessoas">
-    <div class="h-full rounded-md bg-panel/10"></div>
-  </:item>
-  <:item path="/contratos" icon="shield" label="Contratos" alert={true} />
-  <:bottom>
-    <.rail_user_menu id="rail-user" name="Ana Souza" email="ana@empresa.com"
-      profile_path="/perfil" settings_path="/config" sign_out_path="/sair" />
-  </:bottom>
-</.rail>
-```
-
-`<.rail_user_menu>`: avatar com o menu da conta (perfil, configurações, tema e sair), feito para o slot `:bottom` do rail.
-
-`<.folder_tabs>`
-
-```heex
-<.folder_tabs id="painel" active={@tab} max={3} on_change="tab">
-  <:tab id="geral" label="Visão geral" count={12} icon="map" />
-  <:tab id="faturas" label="Faturas" />
-  <:tab id="uso" label="Uso" />
-  <:content>…</:content>
-</.folder_tabs>
 ```
 
 ### Sobreposições
@@ -2434,10 +2283,10 @@ A dialog opened with Ctrl K (or `LedgerUI.open/1`) where the person types, narro
 <.command_palette_dialog id="command_palette_dialog-1" />
 ```
 
-`<.command_pill>` — The pill of the top bar that opens a command palette (icon, label and the keys), for the `midone` look of the shell.
+`<.command_pill>` — The search pill that opens a `command_palette/1` (the trigger of the Midone template): a round button with the search icon and the shortcut.
 
 ```heex
-<.command_pill for="command-palette" />
+<.command_pill for="for" />
 ```
 
 #### Drawer
@@ -2467,7 +2316,7 @@ Side panel (`<.drawer>`) and its sheet parts (`<.sheet_header>`, `<.sheet_body>`
 </.sheet_body>
 ```
 
-`<.sheet_footer>` — The footer of a sheet: the buttons, aligned to the end on a tinted bar.
+`<.sheet_footer>` — The footer of a sheet: the buttons, aligned to the end on a tinted bar (`tone="body"` drops the tint, `align="between"` puts the first button on the left).
 
 ```heex
 <.sheet_footer>
@@ -2534,6 +2383,22 @@ A tool call an agent makes (running a command, reading a file), from input to ou
 
 A short hint around a trigger (`<.tooltip>`).
 
+`<.tip>` — Light mode (opt-in) of `tooltip/1`: wraps the trigger in a span with `data-lu-tip` (text, plus `data-lu-tip-placement`, `-color`, `-arrow`, `-delay` only…
+
+```heex
+<.tip text="text">
+  Texto
+</.tip>
+```
+
+`<.tip_host>` — The container of the light tooltips (`tip/1`): carries the ONE delegated `LedgerUI.Tip` hook of everything inside it, and the classes the hook gives the…
+
+```heex
+<.tip_host id="id">
+  Texto
+</.tip_host>
+```
+
 `<.tooltip>`
 
 ```heex
@@ -2551,90 +2416,327 @@ A short hint around a trigger (`<.tooltip>`).
 </.tooltip_tip>
 ```
 
-`<.tip_host>` — The container of the light tooltips: one delegated hook for every `<.tip>` inside it (opt-in, for pages with many hints).
-
-```heex
-<.tip_host id="tips">
-  Conteúdo da página
-</.tip_host>
-```
-
-`<.tip>` — Light tooltip (opt-in): only a `data-lu-tip` on the trigger; the hint is created on hover or focus by the enclosing `<.tip_host>`.
-
-```heex
-<.tip text="Arquivar">
-  <.button variant="ghost" aria-label="Arquivar">Arquivar</.button>
-</.tip>
-```
-
 ### Estrutura e shell
+
+#### Container
+
+Page containers: `container_fixed/1` centers its content up to the `xl` breakpoint (1280px), `container_fluid/1` fills the width.
+
+`<.container>` — A centered container with a gutter, sized by `size`.
+
+```heex
+<.container size="lg">…</.container>
+```
+
+`<.container_fixed>` — A centered container, as wide as the `xl` breakpoint at most.
+
+```heex
+<.container_fixed />
+```
+
+`<.container_fluid>` — A container as wide as its parent.
+
+```heex
+<.container_fluid />
+```
+
+#### Hotkey
+
+`hotkey/1`: a global keyboard shortcut that pushes an event to the LiveView or runs a `%JS{}`.
+
+`<.hotkey>`
+
+```heex
+<.hotkey id="save" keys="Mod+s" on_press="save" />
+```
+
+#### LandingNav
+
+The marketing-site top bar: the logo on the left, the links in the center (one may open a mega menu), Entrar and the primary button on the right.
+
+`<.landing_announcement>` — The thin announcement strip above the bar; the close button hides it with `JS.hide`.
+
+```heex
+<.landing_announcement id="id">
+  Texto
+</.landing_announcement>
+```
+
+`<.landing_cta>` — The primary button of the bar.
+
+```heex
+<.landing_cta>
+  Texto
+</.landing_cta>
+```
+
+`<.landing_feature>` — One feature of the mega menu: an icon in a box, the title and a line of description.
+
+```heex
+<.landing_feature title="title" />
+```
+
+`<.landing_login>` — The "Entrar" link of the bar.
+
+```heex
+<.landing_login>
+  Texto
+</.landing_login>
+```
+
+`<.landing_mega>` — The mega menu content (inside a `:link` of `landing_nav/1`): the features and, optionally, a side panel.
+
+```heex
+<.landing_mega>
+  Texto
+</.landing_mega>
+```
+
+`<.landing_mega_side>` — The highlighted panel beside the features: an eyebrow, the title, the text, a thumbnail and a link.
+
+```heex
+<.landing_mega_side title="title" />
+```
+
+`<.landing_nav>`
+
+```heex
+<.landing_nav id="landing_nav-1" variant="tint" />
+```
+
+`<.landing_product>` — A product card of `landing_mega variant="cards"`: logo and name, a large title, a link and a preview.
+
+```heex
+<.landing_product title="title" />
+```
+
+#### Navbar
+
+The app top bar: a container (`navbar/1`) and small pieces to put in it.
+
+`<.impersonation_banner>` — The warning strip of an admin viewing the app as another user.
+
+```heex
+<.impersonation_banner name="name" />
+```
+
+`<.navbar>`
+
+```heex
+<.navbar variant="float" />
+```
+
+`<.navbar_avatars>` — The people on the page, as overlapping avatars; the rest is a `+N` bubble.
+
+```heex
+<.navbar_avatars users={@users} />
+```
+
+`<.navbar_bell>` — The notifications button; `dot` shows the dot of something unread.
+
+```heex
+<.navbar_bell count={12} />
+```
+
+`<.navbar_brand>` — The logo and the name of the app.
+
+```heex
+<.navbar_brand />
+```
+
+`<.navbar_chip>` — A selector in a path of selectors (organization, project).
+
+```heex
+<.navbar_chip label="label" />
+```
+
+`<.navbar_cluster>` — The top-bar actions in one capsule: a single surface (panel, thin border, 12px corners, `shadow-xs`, 4px of padding and 2px between the pieces); the buttons…
+
+```heex
+<.navbar_cluster shape="pill" size="sm">
+  <.navbar_search icon_only phx-click="open_search" />
+  <.navbar_bell count={12} />
+</.navbar_cluster>
+```
+
+`<.navbar_crumbs>` — The path to the page.
+
+```heex
+<.navbar_crumbs items={@items} />
+```
+
+`<.navbar_env>` — The environment pill (`Produção`, `Homologação`); `tone` is `ok` (green) or `warn` (amber).
+
+```heex
+<.navbar_env label="label" />
+```
+
+`<.navbar_fullscreen>` — The fullscreen button of the bar: it dispatches `lu:fullscreen` (the kit's JS toggles the browser fullscreen of the page) and, while the page is fullscreen,…
+
+```heex
+<.navbar_fullscreen />
+```
+
+`<.navbar_icon>` — An icon button of the bar (search on a small screen, help, the menu of the mobile bar).
+
+```heex
+<.navbar_icon label="label" name="name" />
+```
+
+`<.navbar_lang>` — The language switcher: a small segmented group.
+
+```heex
+<.navbar_lang locales={@locales} />
+```
+
+`<.navbar_links>` — The main links, centered.
+
+```heex
+<.navbar_links items={@items} />
+```
+
+`<.navbar_menu_head>` — The head of the user menu: the avatar, the name and the email, and a `:badge` (the role) at the end.
+
+```heex
+<.navbar_menu_head user={@user} />
+```
+
+`<.navbar_menu_item>` — An item of the menu: a link (`navigate`, `href`, `patch`, with `method="delete"` for a sign-out) or, with only `phx-click`, an action.
+
+```heex
+<.navbar_menu_item>
+  Texto
+</.navbar_menu_item>
+```
+
+`<.navbar_menu_row>` — A row of the menu with a label and a control at the end (`theme_switch/1`, `navbar_lang/1`).
+
+```heex
+<.navbar_menu_row label="label">
+  Texto
+</.navbar_menu_row>
+```
+
+`<.navbar_menu_status>` — The status line of the menu: a green dot, the label and an `:action` at the end.
+
+```heex
+<.navbar_menu_status label="label" />
+```
+
+`<.navbar_search>` — The search field of the bar.
+
+```heex
+<.navbar_search placeholder="Search" kbd="⌘ K" />
+```
+
+`<.navbar_sep>` — The thin vertical line between the icons and the user.
+
+```heex
+<.navbar_sep />
+```
+
+`<.navbar_slash>` — The `/` between two selectors.
+
+```heex
+<.navbar_slash />
+```
+
+`<.navbar_sync>` — The save state: a green check and a muted text (`Salvo há 2 min`).
+
+```heex
+<.navbar_sync text="text" />
+```
+
+`<.navbar_tabs>` — The tabs of the page, for the `:tabs` slot of `navbar/1`.
+
+```heex
+<.navbar_tabs items={@items} />
+```
+
+`<.navbar_title>` — The centered title of the mobile bar.
+
+```heex
+<.navbar_title>
+  Texto
+</.navbar_title>
+```
+
+`<.navbar_user>` — The user of the bar: the avatar, with a status ring (`"ring"`) or with the name (`"named"`).
+
+```heex
+<.navbar_user user={@user} />
+```
+
+`<.navbar_workspace>` — The workspace switcher: logo, name, a line under it and a chevron.
+
+```heex
+<.navbar_workspace name="name" />
+```
+
+#### PageTrail
+
+`page_trail/1`: the screen tabs of the navbar.
+
+`<.page_trail>`
+
+```heex
+<.page_trail id="trail" trail={@page_trail} recent={0} />
+```
+
+#### Persist
+
+`persist/1`: keeps a piece of LiveView state in the browser and gives it back when it mounts.
+
+`<.persist>`
+
+```heex
+<.persist id="draft-persist" key="draft" value={@draft} on_restore="restore" />
+```
+
+#### Rail
+
+`rail/1`: the floating navigation rail of the Aurora look, with a preview card on each item, and `rail_user_menu/1`, the account menu for its bottom group.
+
+`<.rail>`
+
+```heex
+<.rail id="rail-states" current="/painel">
+  <:item path="/painel" icon="home" label="Painel" />
+  <:item path="/contatos" icon="users" label="Contatos (com alerta)" alert={true} />
+  <:item path="/relatorios" icon="bar" label="Relatórios (desabilitado)" disabled={true} />
+  <:item path="/caixa" icon="wallet" label="Caixa" />
+</.rail>
+```
+
+`<.rail_user_menu>` — The account menu of the rail: the avatar is the trigger of a 280px popover with the header (avatar, name, e-mail), Profile, Settings, Theme…
+
+```heex
+<.rail_user_menu id="rail-user-menu" name="Ana Souza" email="ana@example.com" profile_path="/perfil" settings_path="/config" sign_out_path="/sair" />
+```
+
+#### ScrollArea
+
+A box that scrolls with a thin scrollbar (6px, transparent track).
+
+`<.scroll_area>`
+
+```heex
+<.scroll_area class="h-64">…</.scroll_area>
+```
+
+#### ScrollTarget
+
+`scroll_target/1`: scrolls smoothly to a block when the server changes `target`.
+
+`<.scroll_target>`
+
+```heex
+<.scroll_target id="detail-st" target={@focus} block="start" scope="#detail-doc" />
+```
 
 #### Shell
 
-The one frame of the app: the side menu (data mode: `nav`, drawn by `sidebar/1`; or slot mode: your own `<:sidebar>`), the top bar, the page and the parts that lie over them. The building blocks of the slot mode (`main_sidebar/1`, `sidebar_panel/1`, `rail_link/1`, `page_header/1`...) are public components of the same module.
-
-`<.shell>`
-
-```heex
-<.shell nav={[%{label: "Home", navigate: "/"}]} format="rail" full>
-  <:topbar></:topbar>
-  Texto
-</.shell>
-```
-
-```heex
-<.shell id="shell" full on_toggle="sidebar">
-  <:sidebar></:sidebar>
-  <:topbar></:topbar>
-</.shell>
-```
-
-Aurora layout (`layout="aurora"`): rail, panel and an optional aside column on the `bg-app` background. `:rail` is required, `:tabs` is a `folder_tabs/1` without `:content` (the panel is the tabpanel of `tabs_id`), `:aside` is the 440px glass column. Without `:tabs` the panel has the four corners rounded.
-
-```heex
-<.shell layout="aurora" tabs_id="painel" tab={@tab} aside_label="Assistente">
-  <:rail>
-    <.rail id="rail" current={@current_path}>
-      <:item path="/contatos" icon="users" label="Contatos" />
-    </.rail>
-  </:rail>
-  <:tabs>
-    <.folder_tabs id="painel" active={@tab} on_change="tab">
-      <:tab id="geral" label="Visão geral" />
-      <:tab id="receita" label="Receita" />
-    </.folder_tabs>
-  </:tabs>
-  <:aside>Assistente</:aside>
-  Conteúdo do painel
-</.shell>
-```
-
-Floating layout (`layout="floating"`): the icon rail, a sub menu and a floating page on the shell background. `:rail` is required (a `main_sidebar/1`), `:submenu` is the 236px column beside it (a `sub_nav/1`) and `:aside` a column on the right from `lg`.
-
-```heex
-<.shell layout="floating" aside_label="Detalhes">
-  <:rail>
-    <.main_sidebar current={@current_path}>
-      <:item navigate="/inbox" icon="mail" label="Entrada" count={3} count_tone="warn" />
-    </.main_sidebar>
-  </:rail>
-  <:submenu>
-    <.sub_nav title="Entrada">
-      <.sidebar_nav_link navigate="/inbox">Recebidas</.sidebar_nav_link>
-    </.sub_nav>
-  </:submenu>
-  Conteúdo da página
-</.shell>
-```
-
-`<.shell_main>` — The page of a persistent shell: the panel of `layout="aurora"` on the same grid, without the chrome. The shell (`<.shell layout="aurora" sticky>`, only the rail) lives in a sticky LiveView of the root layout and each page renders this. `focus_on_patch` moves the focus to `[data-lu-page-title]` after a navigation; `scroll_memory` keeps the scroll per route in `sessionStorage`.
-
-```heex
-<.shell_main id="page" rail="compact" focus_on_patch scroll_memory>
-  <h1 data-lu-page-title>Contatos</h1>
-  Conteúdo do painel
-</.shell_main>
-```
+The one frame of the app: the side menu, the top bar, the page and the parts that lie over them.
 
 `<.framed_sidebar>` — The menu of the framed shell: the brand, an optional workspace and search, the navigation (`rail_link/1`, `rail_module/1`) and the bottom items.
 
@@ -2757,10 +2859,18 @@ Floating layout (`layout="floating"`): the icon rail, a sub menu and a floating 
 <.right_sidebar_toggle target="target" />
 ```
 
-`<.sidebar_collapse>` — A button with a label that collapses and expands the menu (the `data-lu-sb-toggle` the `LedgerUI.Sidebar` hook listens to).
+`<.shell>`
 
 ```heex
-<.sidebar_collapse />
+<.shell />
+```
+
+`<.shell_main>` — The page of a persistent shell: the panel of `layout="aurora"` without the chrome.
+
+```heex
+<.shell_main>
+  Texto
+</.shell_main>
 ```
 
 `<.sidebar_min_divider>` — The line between the lists of the minimized panel.
@@ -2834,7 +2944,7 @@ Floating layout (`layout="floating"`): the icon rail, a sub menu and a floating 
 `<.sidebar_panel>` — The sidebar panel next to the main sidebar: its title and the scrolling body.
 
 ```heex
-<.sidebar_panel title="title">
+<.sidebar_panel>
   Texto
 </.sidebar_panel>
 ```
@@ -2883,308 +2993,9 @@ Floating layout (`layout="floating"`): the icon rail, a sub menu and a floating 
 </.tab_bar>
 ```
 
-#### Container
-
-Page containers: `container_fixed/1` centers its content up to the `xl` breakpoint (1280px), `container_fluid/1` fills the width.
-
-`<.container>` — A centered container with a gutter, sized by `size`.
-
-```heex
-<.container size="lg">…</.container>
-```
-
-`<.container_fixed>` — A centered container, as wide as the `xl` breakpoint at most.
-
-```heex
-<.container_fixed />
-```
-
-`<.container_fluid>` — A container as wide as its parent.
-
-```heex
-<.container_fluid />
-```
-
-#### Hotkey
-
-`hotkey/1`: a global keyboard shortcut that pushes an event to the LiveView or runs a `%JS{}`.
-
-`<.hotkey>`
-
-```heex
-<.hotkey id="save" keys="Mod+s" on_press="save" />
-```
-
-#### LandingNav
-
-The marketing-site top bar: the logo on the left, the links in the center (one may open a mega menu), Entrar and the primary button on the right.
-
-`<.landing_announcement>` — The thin announcement strip above the bar; the close button hides it with `JS.hide`.
-
-```heex
-<.landing_announcement id="id">
-  Texto
-</.landing_announcement>
-```
-
-`<.landing_cta>` — The primary button of the bar.
-
-```heex
-<.landing_cta>
-  Texto
-</.landing_cta>
-```
-
-`<.landing_feature>` — One feature of the mega menu: an icon in a box, the title and a line of description.
-
-```heex
-<.landing_feature title="title" />
-```
-
-`<.landing_login>` — The "Entrar" link of the bar.
-
-```heex
-<.landing_login>
-  Texto
-</.landing_login>
-```
-
-`<.landing_mega>` — The mega menu content (inside a `:link` of `landing_nav/1`): the features and, optionally, a side panel.
-
-```heex
-<.landing_mega>
-  Texto
-</.landing_mega>
-```
-
-`<.landing_mega_side>` — The highlighted panel beside the features: an eyebrow, the title, the text, a thumbnail and a link.
-
-```heex
-<.landing_mega_side title="title" />
-```
-
-`<.landing_nav>`
-
-```heex
-<.landing_nav id="landing_nav-1" variant="tint" />
-```
-
-`<.landing_product>` — A product card of `landing_mega variant="cards"`: logo and name, a large title, a link and a preview.
-
-```heex
-<.landing_product title="title" />
-```
-
-#### Navbar
-
-The app top bar: a container (`navbar/1`) and small pieces to put in it.
-
-`<.impersonation_banner>` — The warning strip of an admin viewing the app as another user.
-
-```heex
-<.impersonation_banner name="name" />
-```
-
-`<.navbar>`
-
-```heex
-<.navbar variant="float" />
-```
-
-`<.navbar_avatars>` — The people on the page, as overlapping avatars; the rest is a `+N` bubble.
-
-```heex
-<.navbar_avatars users={@users} />
-```
-
-`<.navbar_fullscreen>` — The fullscreen button of the cluster; `aria-pressed` follows the state.
-
-```heex
-<.navbar_cluster>
-  <.navbar_search />
-  <.navbar_fullscreen />
-  <.navbar_bell count={3} />
-</.navbar_cluster>
-```
-
-`<.navbar_bell>` — The notifications button; `dot` shows the dot of something unread.
-
-```heex
-<.navbar_bell />
-```
-
-`<.navbar_brand>` — The logo and the name of the app.
-
-```heex
-<.navbar_brand />
-```
-
-`<.navbar_chip>` — A selector in a path of selectors (organization, project).
-
-```heex
-<.navbar_chip label="label" />
-```
-
-`<.navbar_cluster>` — The top-bar actions in one capsule: a single surface with a thin border; the buttons inside have no border of their own (the cluster takes it off, so the…
-
-```heex
-<.navbar_cluster shape="pill" size="sm">
-  <.navbar_search icon_only phx-click="open_search" />
-  <.navbar_bell count={12} />
-</.navbar_cluster>
-```
-
-`<.navbar_crumbs>` — The path to the page.
-
-```heex
-<.navbar_crumbs items={@items} />
-```
-
-`<.navbar_env>` — The environment pill (`Produção`, `Homologação`); `tone` is `ok` (green) or `warn` (amber).
-
-```heex
-<.navbar_env label="label" />
-```
-
-`<.navbar_icon>` — An icon button of the bar (search on a small screen, help, the menu of the mobile bar).
-
-```heex
-<.navbar_icon label="label" name="name" />
-```
-
-`<.navbar_lang>` — The language switcher: a small segmented group.
-
-```heex
-<.navbar_lang locales={@locales} />
-```
-
-`<.navbar_links>` — The main links, centered.
-
-```heex
-<.navbar_links items={@items} />
-```
-
-`<.navbar_menu_head>` — The head of the user menu: the avatar, the name and the email, and a `:badge` (the role) at the end.
-
-```heex
-<.navbar_menu_head user={@user} />
-```
-
-`<.navbar_menu_item>` — An item of the menu: a link (`navigate`, `href`, `patch`, with `method="delete"` for a sign-out) or, with only `phx-click`, an action.
-
-```heex
-<.navbar_menu_item>
-  Texto
-</.navbar_menu_item>
-```
-
-`<.navbar_menu_row>` — A row of the menu with a label and a control at the end (`theme_switch/1`, `navbar_lang/1`).
-
-```heex
-<.navbar_menu_row label="label">
-  Texto
-</.navbar_menu_row>
-```
-
-`<.navbar_menu_status>` — The status line of the menu: a green dot, the label and an `:action` at the end.
-
-```heex
-<.navbar_menu_status label="label" />
-```
-
-`<.navbar_search>` — The search field of the bar.
-
-```heex
-<.navbar_search />
-```
-
-`<.navbar_sep>` — The thin vertical line between the icons and the user.
-
-```heex
-<.navbar_sep />
-```
-
-`<.navbar_slash>` — The `/` between two selectors.
-
-```heex
-<.navbar_slash />
-```
-
-`<.navbar_sync>` — The save state: a green check and a muted text (`Salvo há 2 min`).
-
-```heex
-<.navbar_sync text="text" />
-```
-
-`<.navbar_tabs>` — The tabs of the page, for the `:tabs` slot of `navbar/1`.
-
-```heex
-<.navbar_tabs items={@items} />
-```
-
-`<.navbar_title>` — The centered title of the mobile bar.
-
-```heex
-<.navbar_title>
-  Texto
-</.navbar_title>
-```
-
-`<.navbar_user>` — The user of the bar: the avatar, with a status ring (`"ring"`) or with the name (`"named"`).
-
-```heex
-<.navbar_user user={@user} />
-```
-
-`<.navbar_workspace>` — The workspace switcher: logo, name, a line under it and a chevron.
-
-```heex
-<.navbar_workspace name="name" />
-```
-
-#### PageTrail
-
-`page_trail/1`: the screen tabs of the navbar.
-
-`<.page_trail>`
-
-```heex
-<.page_trail id="trail" trail={@page_trail} recent={0} />
-```
-
-#### Persist
-
-`persist/1`: keeps a piece of LiveView state in the browser and gives it back when it mounts.
-
-`<.persist>`
-
-```heex
-<.persist id="draft-persist" key="draft" value={@draft} on_restore="restore" />
-```
-
-#### ScrollArea
-
-A box that scrolls with a thin scrollbar (6px, transparent track).
-
-`<.scroll_area>`
-
-```heex
-<.scroll_area class="h-64">…</.scroll_area>
-```
-
-#### ScrollTarget
-
-`scroll_target/1`: scrolls smoothly to a block when the server changes `target`.
-
-`<.scroll_target>`
-
-```heex
-<.scroll_target id="detail-st" target={@focus} block="start" scope="#detail-doc" />
-```
-
 #### Sidebar
 
-The side menu of the shell, in five formats that read the same data:
+The side menu of the shell, in seven formats that read the same data:
 
 `<.sidebar>`
 
@@ -3192,54 +3003,24 @@ The side menu of the shell, in five formats that read the same data:
 <.sidebar variant="inset" />
 ```
 
-`format="aurora"` is the collapsible navigation of the Aurora look: 248px with the brand, a search button, group titles that open and close, counts and children under a guide line, and a 64px rail of icons when collapsed (a preview card beside an item, a floating submenu beside a parent). The button, Ctrl/Cmd + B and `peek` (a pointer resting on the rail opens the full menu over the page) switch it on the client, and the choice is kept in the browser. Put `<.sidebar_script />` in the `<head>` to apply it before the first paint, and the menu in the `:rail` slot of `<.shell layout="aurora">`.
+`<.sidebar_collapse>` — A button with a label that collapses and expands the menu (the `data-lu-sb-toggle` the `LedgerUI.Sidebar` hook listens to).
 
 ```heex
-<.sidebar
-  id="app-nav"
-  format="aurora"
-  current="/contacts"
-  peek
-  persist_groups
-  brand={%{name: "Orbit Cloud", subtitle: "Finance workspace", logo: "O"}}
-  search={%{label: "Search", kbd: "⌘ K", click: "open-palette"}}
-  user={%{name: "Alex Nogueira"}}
-  nav={[
-    %{
-      group: "Main",
-      items: [
-        %{label: "Overview", icon: "home", navigate: "/"},
-        %{
-          label: "Contacts",
-          icon: "users",
-          navigate: "/contacts",
-          count: 214,
-          preview: %{title: "Contacts", description: "Clients and people"}
-        }
-      ]
-    },
-    %{
-      group: "Sales",
-      collapsible: true,
-      items: [
-        %{
-          label: "Orders",
-          icon: "box",
-          children: [
-            %{label: "Proposals", navigate: "/proposals"},
-            %{label: "Contracts", navigate: "/contracts"}
-          ]
-        }
-      ]
-    }
-  ]}
-/>
+<.sidebar_collapse />
 ```
 
-`<.sidebar_script>`
+`<.sidebar_script>` — The inline script that applies the saved choice of `format="aurora"` before the first paint, in both directions (the same `localStorage["ledger-rail"]` the…
 
 ```heex
 <.sidebar_script />
+```
+
+`<.upgrade_card>` — The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button.
+
+```heex
+<.upgrade_card title="title">
+  Texto
+</.upgrade_card>
 ```
 
 ### Temas e marca
@@ -3261,7 +3042,7 @@ The Ledger UI mark.
 `<.logo>`
 
 ```heex
-<.logo name="Ledgerly" context="Orbit Cloud · Finance" />
+<.logo size={28} name="Ledger" />
 ```
 
 #### ThemePicker
@@ -3404,6 +3185,38 @@ What an agent did, one line per step: an icon, a title that truncates, an option
 
 ### Outros
 
+#### ActivityFeed
+
+Activity feed: who did what, when, with the quote or the tags that go with it.
+
+`<.activity_feed>`
+
+```heex
+<.activity_feed>
+  Texto
+</.activity_feed>
+```
+
+`<.activity_item>`
+
+```heex
+<.activity_item>
+  Texto
+</.activity_item>
+```
+
+#### AiCard
+
+AI card: a short answer of the assistant about a record (a summary of the company, the next step of a deal), with the actions that go with it.
+
+`<.ai_card>`
+
+```heex
+<.ai_card>
+  Texto
+</.ai_card>
+```
+
 #### AuthSplit
 
 The sign in and sign up screen in two halves, as the canvas draws it: on the left a centered column (the brand mark, the title and subtitle, the…
@@ -3472,6 +3285,48 @@ A text input with a list of suggestions under it.
 <.autocomplete />
 ```
 
+#### Banner
+
+Banner: a notice card at the top of a page that announces something new and offers one action.
+
+`<.banner>`
+
+```heex
+<.banner>
+  Texto
+</.banner>
+```
+
+#### BrandSwatches
+
+Brand swatches: the color picker of an appearance page, a row of round swatches and a field for a custom hex.
+
+`<.brand_swatches>`
+
+```heex
+<.brand_swatches colors={@colors} name="name" />
+```
+
+#### BreakdownList
+
+The breakdown of a total by origin: a list of rows, each with an icon in a soft frame of its series colour, the label, its share and a detail, the value and…
+
+`<.breakdown_list>`
+
+```heex
+<.breakdown_list rows={@rows} />
+```
+
+#### BulkBar
+
+The bar of bulk actions for a table with selection: how many are selected, optional fields, buttons for the actions and a close that clears the selection.
+
+`<.bulk_bar>`
+
+```heex
+<.bulk_bar count={1} id="id" />
+```
+
 #### Clipboard
 
 Copy to clipboard: `clipboard/1`, a button that copies a text, and `clipboard_input/1`, a field with a copy button joined to it.
@@ -3507,6 +3362,102 @@ A section that opens and closes under its trigger (`<.collapse>`) and a text cla
 <.collapse_text id="id">
   Texto
 </.collapse_text>
+```
+
+#### Composer
+
+Composer: the one-line field that starts a post in a feed, with the avatar of who writes.
+
+`<.composer>`
+
+```heex
+<.composer />
+```
+
+#### ContributionChart
+
+Contribution chart: the year of activity as a grid of weeks (7 rows, one column per week, filled column by column), with the summary figures above and the…
+
+`<.contribution_chart>`
+
+```heex
+<.contribution_chart label="label" levels={@levels} />
+```
+
+#### CountUp
+
+A figure that counts up to its value when the card around it enters (see `enter` of `kpi_card` and `breakdown_list`).
+
+`<.count_up>`
+
+```heex
+<.count_up id="id" value={@value} />
+```
+
+#### CountdownBar
+
+A thin bar that shows how much is left of a span of time or a stock: the fraction `value` (0 to 1) of the track is filled, like the 70% of "next delivery in…
+
+`<.countdown_bar>`
+
+```heex
+<.countdown_bar value={@value} />
+```
+
+#### Counter
+
+Counter: the small box that shows how many items a title, a group or a menu entry holds.
+
+`<.counter>`
+
+```heex
+<.counter />
+```
+
+#### DataList
+
+Data list: rows of 40px with a divider, the list of tasks, deals and contacts of the Panelo screens.
+
+`<.data_list>`
+
+```heex
+<.data_list>
+  Texto
+</.data_list>
+```
+
+`<.list_row>`
+
+```heex
+<.list_row />
+```
+
+#### DayLabel
+
+Day label: the small line that splits a list by day ("Hoje", "Amanhã", "17 set").
+
+`<.day_label>`
+
+```heex
+<.day_label />
+```
+
+#### DonutList
+
+A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot, the label, the amount and the percentage (the "orders by…
+
+`<.donut_alert>` — The alert row of the Midone "orders by status" block: an icon, the text and a trailing action, tinted by `tone` (`pending` or `danger`).
+
+```heex
+<.donut_alert>
+  Texto
+</.donut_alert>
+```
+
+`<.donut_list>`
+
+```heex
+<.donut_list items={@items} />
 ```
 
 #### Email
@@ -3547,6 +3498,70 @@ Ledger UI's transactional e-mail: one layout for the e-mails a system sends (a s
 <.email_steps steps={@steps} />
 ```
 
+#### EntitySquare
+
+Entity square: the 20px square that stands for a company, an account or a space.
+
+`<.entity_square>`
+
+```heex
+<.entity_square />
+```
+
+#### FilterChips
+
+Filter chips: the row of small toggles that narrows a list or a table (a label, an owner, a status).
+
+`<.filter_chips>`
+
+```heex
+<.filter_chips>
+  <:chip>Texto</:chip>
+</.filter_chips>
+```
+
+#### GroupChip
+
+Group chip: the label that opens a group of rows of a list (a status, a stage, a week).
+
+`<.group_chip>`
+
+```heex
+<.group_chip>
+  Texto
+</.group_chip>
+```
+
+#### KpiStrip
+
+A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard).
+
+`<.kpi_strip>`
+
+```heex
+<.kpi_strip items={@items} />
+```
+
+#### KpiTabs
+
+Each key figure is a tab: pick one and the chart beside it changes to that series (the "sales report" block of a dashboard).
+
+`<.kpi_tabs>`
+
+```heex
+<.kpi_tabs id="id" tabs={@tabs} />
+```
+
+#### LiveBadge
+
+Live badge: the small red tag with a pulsing dot that says a page or a block is live.
+
+`<.live_badge>`
+
+```heex
+<.live_badge />
+```
+
 #### Mask
 
 Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2` and `heart`.
@@ -3555,6 +3570,36 @@ Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `
 
 ```heex
 <.mask />
+```
+
+#### NextUp
+
+Next up: the card that lists what comes next on the calendar of a person.
+
+`<.next_up>`
+
+```heex
+<.next_up items={@items} />
+```
+
+#### NoteCard
+
+Note card: one entry of the list of notes (title, date, excerpt, tags and numbers).
+
+`<.note_card>`
+
+```heex
+<.note_card title="title" />
+```
+
+#### NoteDocument
+
+Note document: the open note of a split view: title, a grid of facts, the text and a checklist.
+
+`<.note_document>`
+
+```heex
+<.note_document title="title" />
 ```
 
 #### Palette
@@ -3567,6 +3612,34 @@ Swatches of the kit palette: the accent scale, warm-neutral base, status signals
 <.palette />
 ```
 
+#### PanelCard
+
+Panel card: the card of a column of the record page of a contact ("Informações de contato", "Sobre", "Empresa"), a title and the pairs of label and value,…
+
+`<.panel_card>`
+
+```heex
+<.panel_card>
+  Texto
+</.panel_card>
+```
+
+`<.panel_column>`
+
+```heex
+<.panel_column id="id">
+  Texto
+</.panel_column>
+```
+
+`<.panel_field>`
+
+```heex
+<.panel_field label="label">
+  Texto
+</.panel_field>
+```
+
 #### PhoneInput
 
 A phone number field with a country picker: a button at the left with the ISO code and the calling code (`BR +55`), and the number input.
@@ -3577,6 +3650,16 @@ A phone number field with a country picker: a button at the left with the ISO co
 <.phone_input />
 ```
 
+#### PieChart
+
+Pie chart: slices with rounded corners and a 4px gap, in the single hue of the `ink` (the slices go from solid to a light grey), with a legend that lifts…
+
+`<.pie_chart>`
+
+```heex
+<.pie_chart label="label" slices={@slices} />
+```
+
 #### PillSelect
 
 A quick filter of chips where the chosen ones take the accent: one choice by default, several with `multiple`.
@@ -3585,6 +3668,207 @@ A quick filter of chips where the chosen ones take the accent: one choice by def
 
 ```heex
 <.pill_select options={@options} />
+```
+
+#### PixelChart
+
+Pixel chart: a mosaic of square cells where each column is a stack of two or three series, drawn on the server as plain HTML (no JavaScript, no SVG).
+
+`<.pixel_chart>`
+
+```heex
+<.pixel_chart id="id" label="label" series={@series} />
+```
+
+#### ProfileCard
+
+Profile card: who or what a record is, in one row: a mark, the name and a line under it (the company of the block "Ficha do contato", an account, a team).
+
+`<.profile_card>`
+
+```heex
+<.profile_card name="name" />
+```
+
+#### Prose
+
+Typography for rendered text you do not control the markup of: a Markdown body, a task description, an article.
+
+`<.prose>` — The wrapper that styles the HTML inside it (see the module).
+
+```heex
+<.prose>
+  Texto
+</.prose>
+```
+
+#### RankList
+
+A ranking of items with a thumb: name, `value · units` and the change in percent with a trend arrow, under a header (title, subtitle and an action such as…
+
+`<.rank_list>`
+
+```heex
+<.rank_list rows={@rows} />
+```
+
+#### RecordPage
+
+Record page: the sheet of one company or one contact, with its header, a timeline grouped by day or period and the panel of details (the blocks "Ficha da…
+
+`<.record_activity>`
+
+```heex
+<.record_activity icon="icon" title="title" />
+```
+
+`<.record_card>`
+
+```heex
+<.record_card>
+  Texto
+</.record_card>
+```
+
+`<.record_event>`
+
+```heex
+<.record_event>
+  Texto
+</.record_event>
+```
+
+`<.record_field>`
+
+```heex
+<.record_field label="label">
+  Texto
+</.record_field>
+```
+
+`<.record_fields>`
+
+```heex
+<.record_fields>
+  Texto
+</.record_fields>
+```
+
+`<.record_group>`
+
+```heex
+<.record_group label="label">
+  Texto
+</.record_group>
+```
+
+`<.record_label>`
+
+```heex
+<.record_label>
+  Texto
+</.record_label>
+```
+
+`<.record_page>`
+
+```heex
+<.record_page title="title">
+  Texto
+</.record_page>
+```
+
+`<.record_timeline>`
+
+```heex
+<.record_timeline>
+  Texto
+</.record_timeline>
+```
+
+`<.record_toggle>`
+
+```heex
+<.record_toggle>
+  Texto
+</.record_toggle>
+```
+
+#### ResourcePanel
+
+Resource panel: the card of navigation that sits beside an icon rail (or alone as a sidebar), made of items, children, section labels and a tree of spaces.
+
+`<.resource_panel>`
+
+```heex
+<.resource_panel>
+  <:item label="label">Texto</:item>
+</.resource_panel>
+```
+
+#### RingMonth
+
+The month as a ring: one spoke per day (day 1 at the top, clockwise), the outer ring with the share of each series and a hollow circle where the pace says…
+
+`<.ring_month>`
+
+```heex
+<.ring_month id="id" />
+```
+
+#### SectionHeader
+
+Section header: the title of a block of a page, with its counter, a line of facts and an action.
+
+`<.section_header>`
+
+```heex
+<.section_header title="title" />
+```
+
+#### SegmentBar
+
+A thin bar split into segments, each as wide as its share of the total and tinted by its tone: how many items of a KPI are out of stock, on order...
+
+`<.segment_bar>`
+
+```heex
+<.segment_bar segments={@segments} />
+```
+
+#### SettingsForm
+
+Settings form: a settings page in one card, as rows of a label on the left and its control on the right.
+
+`<.settings_form>`
+
+```heex
+<.settings_form>
+  <:row label="label">Texto</:row>
+</.settings_form>
+```
+
+#### SplitView
+
+Split view: a list on the left, a divider and the open document on the right (the Notas screen).
+
+`<.split_view>`
+
+```heex
+<.split_view>
+  <:list>Texto</:list>
+  Texto
+</.split_view>
+```
+
+#### StatusDot
+
+Status dot: the 16px circle that tells where a task is.
+
+`<.status_dot>`
+
+```heex
+<.status_dot />
 ```
 
 #### Sticky
@@ -3609,6 +3893,58 @@ A tag input: what is typed becomes a tag on Enter, Tab or a comma (pasting a com
 <.tags_input />
 ```
 
+#### TargetSparkline
+
+A sparkline with a goal: the line and its soft fill, a dashed line at the `target` with its label, and the points that miss the target drawn as `warn` dots.
+
+`<.target_sparkline>`
+
+```heex
+<.target_sparkline id="id" target={@target} values={@values} />
+```
+
+#### TaskTable
+
+Task table, `variant="overview"`: one panel per project, its tasks grouped by label, each group with its own pager.
+
+`<.task_table>`
+
+```heex
+<.task_table id="id" title="title" />
+```
+
+#### ThemeCards
+
+Theme cards: the "Interface theme" of an appearance page, 190px cards with a thumbnail of the app and the name under it.
+
+`<.theme_cards>`
+
+```heex
+<.theme_cards name="name">
+  <:option value="value" label="label">Texto</:option>
+</.theme_cards>
+```
+
+#### TickStrip
+
+One thin stroke per item, coloured by its status: the mini chart of a `kpi_card` that shows how many items are fine (`pos`), low (`warn`) or out (`neg`).
+
+`<.tick_strip>`
+
+```heex
+<.tick_strip items={@items} />
+```
+
+#### TodoList
+
+To-do list: tasks in colored groups that fold, each with a checkbox and a "+ To do" row.
+
+`<.todo_list>`
+
+```heex
+<.todo_list groups={@groups} id="id" />
+```
+
 #### ViewSwitcher
 
 The views of a collection (List, Board, Table...) as a segmented control, with an optional "+ View" menu to add one and a menu of saved views.
@@ -3617,6 +3953,26 @@ The views of a collection (List, Board, Table...) as a segmented control, with a
 
 ```heex
 <.view_switcher id="id" />
+```
+
+#### Waitlist
+
+Waitlist: the side panel of the booking calendar, with counted tabs and one card per person.
+
+`<.waitlist>`
+
+```heex
+<.waitlist id="id" />
+```
+
+#### WorkspaceSwitcher
+
+Workspace switcher: the head of a sidebar card, the black logo of the workspace, its name, the up-down chevron and the avatar of the person.
+
+`<.workspace_switcher>`
+
+```heex
+<.workspace_switcher name="name" />
 ```
 
 <!-- components:end -->

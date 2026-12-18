@@ -13,7 +13,7 @@ defmodule LedgerUI.Components.TableMidoneTest do
     assigns = %{rows: @rows}
 
     html =
-      html_of(~H|<.table id="t" rows={@rows}>
+      html_of(~H|<.table id="t" rows={@rows} variant={nil}>
   <:col :let={r} label="N">{r.n}</:col>
 </.table>|)
 

@@ -97,6 +97,78 @@ defmodule LedgerUI.Components.ChartTest do
              "role=\"img\""
   end
 
+  describe "heatmap variant grid (hour x day)" do
+    @rows [[49, 70, 15, 0], [52, 19, 73, 100]]
+
+    test "cells 18px with a 4px corner, accent mixed into the empty colour, labels at the sides" do
+      assigns = %{rows: @rows}
+
+      html =
+        rendered_to_string(~H"""
+        <.heatmap
+          variant="grid"
+          label="Pedidos por hora"
+          rows={@rows}
+          row_labels={~w(19h 18h)}
+          col_labels={~w(seg ter qua qui)}
+        />
+        """)
+
+      assert length(Regex.scan(~r/data-part="heatmap-cell"/, html)) == 8
+      assert html =~ "h-[18px] rounded-[4px]"
+      assert html =~ "repeat(4,minmax(0,1fr))"
+      assert html =~ "gap-[3px]"
+      assert html =~ "background:color-mix(in oklab,var(--lu-accent-500) 49%,var(--lu-line))"
+      assert html =~ "background:color-mix(in oklab,var(--lu-accent-500) 0%,var(--lu-line))"
+      assert html =~ ">19h<"
+      assert html =~ ">seg<"
+      assert html =~ ~s(aria-label="Pedidos por hora")
+      assert html =~ "text-[11px] text-muted"
+    end
+
+    test "the forecast columns are grey, not accent" do
+      assigns = %{rows: @rows}
+
+      html =
+        rendered_to_string(
+          ~H|<.heatmap variant="grid" label="x" rows={@rows} forecast_from={2} />|
+        )
+
+      assert length(Regex.scan(~r/data-forecast/, html)) == 4
+      assert html =~ "color-mix(in oklab,var(--lu-chart-ghost) 73%,var(--lu-line))"
+      refute html =~ "var(--lu-accent-500) 73%"
+    end
+
+    test "no data and out-of-range values are the empty cell; titles per cell; the scale" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.heatmap
+          variant="grid"
+          label="x"
+          rows={[[nil, 250, -4]]}
+          titles={~w(a b c)}
+          less="Menos"
+          more="Mais"
+        />
+        """)
+
+      assert html =~ "var(--lu-accent-500) 0%,var(--lu-line))"
+      assert html =~ "var(--lu-accent-500) 100%,var(--lu-line))"
+      assert html =~ ~s(title="b")
+      assert html =~ "Menos"
+      assert length(Regex.scan(~r/data-part="heatmap-swatch"/, html)) == 5
+    end
+
+    test "the dots variant is the default and does not change" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.heatmap levels={[0, 4]} label="x" />|)
+      assert html =~ ~s(data-part="heatmap-grid")
+      refute html =~ ~s(data-variant="grid")
+    end
+  end
+
   describe "bar_chart y axis" do
     alias LedgerUI.Components.Chart
 
@@ -611,7 +683,7 @@ defmodule LedgerUI.Components.ChartTest do
       assert pt =~ "Faixa de incerteza"
     end
 
-    test "area map: flat fill in the series colour with its own opacity; area: true keeps the gradient" do
+    test "area map: flat fill in the series colour with its own opacity; area: true is a flat 12%" do
       assigns = %{}
 
       flat =
@@ -631,8 +703,9 @@ defmodule LedgerUI.Components.ChartTest do
   series={[%{values: [1, 2], area: true, color: "var(--chart-2)"}]}
 />|)
 
-      assert grad =~ "url(#a-fill)"
-      refute grad =~ "fill-opacity"
+      assert grad =~ ~r/data-part="line-chart-area"[^>]*fill="var\(--lu-chart-2\)"/
+      assert grad =~ ~s(fill-opacity="0.12")
+      refute grad =~ "url(#a-fill)"
     end
 
     test "dash_style report: 2px, 5 5, legend dash and hover dot in the series colour" do
@@ -1003,6 +1076,236 @@ defmodule LedgerUI.Components.ChartTest do
 />|)
 
       assert html =~ "columnWidth"
+    end
+  end
+
+  describe "Panelo area chart" do
+    @series [
+      %{name: "Este mês", values: [3, 5, 4, 8], area: true},
+      %{name: "Mês passado", values: [2, 4, 6, 5], dashed: true, dash_style: "ghost"}
+    ]
+
+    test "current series: area at 12%, ghost series dashed 5 5 in chart-ghost, dotted grid, 12px axes" do
+      assigns = %{series: @series}
+
+      html =
+        rendered_to_string(~H|<.line_chart id="pa" labels={~w(1 2 3 4)} series={@series} />|)
+
+      assert html =~ ~s(fill-opacity="0.12")
+      assert html =~ "[stroke-dasharray:5_5]"
+      assert html =~ "[stroke-width:1.5]"
+      assert html =~ "stroke:var(--lu-chart-ghost)"
+      assert html =~ "stroke-chart-grid [stroke-width:1] [stroke-dasharray:3_4]"
+      assert html =~ "font-sans text-xs tabular-nums fill-muted"
+      assert html =~ "[stroke-width:2]"
+    end
+
+    test "the ghost series ends in a hollow point; the current one in the solid point" do
+      assigns = %{series: @series}
+
+      html =
+        rendered_to_string(~H|<.line_chart id="pa" labels={~w(1 2 3 4)} series={@series} />|)
+
+      ends = Regex.scan(~r/<circle[^>]*data-part="line-chart-endpoint"[^>]*>/, html)
+      assert length(ends) == 2
+      [solid, hollow] = Enum.map(ends, &hd/1)
+      assert solid =~ "fill-accent-500"
+      assert solid =~ ~s(r="4")
+      assert hollow =~ "fill-panel"
+      assert hollow =~ "stroke-chart-ghost"
+      assert hollow =~ ~s(r="3.5")
+      assert hollow =~ "data-ghost"
+      assert html =~ "&quot;ghost&quot;:[false,true]"
+    end
+
+    test "a dashed series that is not ghost still has no end point" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart
+          id="pd"
+          labels={~w(1 2)}
+          series={[%{name: "a", values: [1, 2]}, %{name: "b", values: [1, 2], dashed: true}]}
+        />
+        """)
+
+      assert length(Regex.scan(~r/data-part="line-chart-endpoint"/, html)) == 1
+    end
+
+    test "the SVG takes the keyboard and the tooltip is a live region" do
+      assigns = %{series: @series}
+
+      html =
+        rendered_to_string(~H|<.line_chart id="pk" labels={~w(1 2 3 4)} series={@series} />|)
+
+      assert html =~ ~r/<svg[^>]*data-part="line-chart-svg"[^>]*tabindex="0"/ or
+               html =~ ~r/<svg[^>]*tabindex="0"[^>]*data-part="line-chart-svg"/
+
+      assert html =~ "focus-visible:ring-focus-ring"
+      assert html =~ ~r/data-part="line-chart-tip"[^>]*aria-live="polite"/
+    end
+  end
+
+  describe "line_chart fluid width, title and X labels" do
+    @labels ~w(19 22 25 28 1 4 7 10 13 16 Hoje)
+
+    test "without width the chart is fluid from the first paint" do
+      assigns = %{labels: @labels}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart
+          id="lf"
+          labels={@labels}
+          height={200}
+          series={[%{name: "a", values: Enum.to_list(1..11)}]}
+        />
+        """)
+
+      assert html =~ ~s(preserveAspectRatio="none")
+      assert html =~ "height:200px"
+      assert html =~ "data-lu-fluid"
+      assert html =~ "non-scaling-stroke"
+    end
+
+    test "with a width the SVG keeps the old geometry" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart id="lw" width={500} labels={~w(a b)} series={[%{name: "a", values: [1, 2]}]} />
+        """)
+
+      refute html =~ "preserveAspectRatio"
+      refute html =~ "data-lu-fluid"
+      assert html =~ ~s(viewBox="0 0 500 250")
+    end
+
+    test "the last X label does not touch the one before it" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart
+          id="lx"
+          width={300}
+          label_every={3}
+          labels={~w(jan fev mar abr mai jun jul ago set out nov)}
+          series={[%{name: "a", values: Enum.to_list(1..11)}]}
+        />
+        """)
+
+      drawn =
+        Regex.scan(~r/data-i="(\d+)"/, html)
+        |> Enum.map(&(&1 |> List.last() |> String.to_integer()))
+
+      assert 10 in drawn
+      refute 9 in drawn
+      assert 6 in drawn
+    end
+
+    test "title and legend_position" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart
+          id="lt"
+          title="Receita"
+          legend_position="start"
+          labels={~w(a b)}
+          series={[%{name: "Este mês", values: [1, 2]}, %{name: "Antes", values: [1, 2]}]}
+        />
+        """)
+
+      assert html =~ ~s(data-part="line-chart-heading")
+      assert html =~ "Receita"
+      assert html =~ "Este mês"
+      refute html =~ "min-w-0 flex-1"
+    end
+
+    test "legend: :never hides the legend even with a title" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart
+          id="ln"
+          title="Receita"
+          legend={:never}
+          labels={~w(a b)}
+          series={[%{name: "a", values: [1, 2]}, %{name: "b", values: [1, 2]}]}
+        />
+        """)
+
+      refute html =~ "line-chart-legend"
+    end
+  end
+
+  describe "bar_chart stacked, hatched and today" do
+    test "series stack in columns; only the highlighted column wears the tones" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.bar_chart
+          labels={~w(jan fev)}
+          highlight={1}
+          legend
+          series={[
+            %{name: "Poupança", values: [10, 20], tone: "accent"},
+            %{name: "Mercadorias", values: [5, 0], tone: "violet"}
+          ]}
+        />
+        """)
+
+      assert length(Regex.scan(~r/data-part="bar-chart-segment"/, html)) == 3
+      assert html =~ "bg-tone-violet-solid"
+      assert html =~ "bg-line-strong"
+      assert html =~ "flex:20 1 0%"
+      # the column totals set the heights: 15 and 20 of 100
+      assert html =~ "height:15%"
+      assert html =~ "data-part=\"bar-chart-legend-item\""
+      assert html =~ "Mercadorias"
+    end
+
+    test "hatched, soft and today on a plain column" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.bar_chart values={[50, 60, 70]} highlight={nil} today={1} tones={["soft", nil, "hatched"]} />
+        """)
+
+      assert html =~ "bg-accent-500/55"
+      assert html =~ "repeating-linear-gradient"
+      assert html =~ "data-today"
+      assert length(Regex.scan(~r/data-today/, html)) == 1
+      assert html =~ "outline-ink"
+    end
+
+    test "soft corners, gap and labels in the grid of the bars" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.bar_chart values={[50, 60, 70]} labels={~w(a b c)} shape="soft" gap="2" labels_under />
+        """)
+
+      assert html =~ "rounded-[4px_4px_0_0]"
+      assert html =~ ~r/items-end gap-2"/
+      refute html =~ "gap-2.5"
+      assert html =~ "grid-template-columns:repeat(3,minmax(0,1fr))"
+      refute html =~ "justify-between"
+    end
+
+    test "the defaults keep the old strip" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.bar_chart values={[50, 60]} labels={~w(a b)} />|)
+      assert html =~ "gap-2.5"
+      assert html =~ "justify-between"
+      assert html =~ "rounded-[6px_6px_3px_3px]"
     end
   end
 end

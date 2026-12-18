@@ -40,7 +40,9 @@ it) and, on the right, either a picture filling its half with a testimonial over
     </.auth_split>
 
 The picture is `src` or the `:art` slot; without either and without `:aside`, the form takes the
-whole card. `variant`: `card` (default, the framed app) or `full` (the whole screen). The
+whole card. The `:panel` slot puts a flat black panel on the left (the Panelo sign up: the brand, a headline and
+`<.stepper variant="list">`); then the form half has `padding 60px 80px` and a centered title.
+`variant`: `card` (default, the framed app) or `full` (the whole screen). The
 `:brand` slot is the content of the 40px brand tile (`brand_href` makes it a link); `oauth_button`
 takes `block` for the full-width provider button of the canvas.
 For the canvas-v2 screen (brand tile, tinted art with floating cards) see `auth_page/1` and
@@ -74,6 +76,7 @@ Slots:
 - `<:heading>` - The title with markup (highlight, `<br>`); replaces `title`.
 - `<:inner_block>` (required)
 - `<:page_footer>` - The bottom of the form half (terms, privacy, help), small muted text.
+- `<:panel>` - A flat black panel on the left half (the same in both themes; no gradient, no texture): the brand, a title and `stepper variant="list"`. Its content is centered; it goes away under 1024px. With it the form half centers its title (20px) and the subtitle.
 - `<:providers>`
 - `<:quote>` - attrs: `author`, `role`, `rating`
 - `<:top>` - A strip over the form half (brand on the left, a link on the right).

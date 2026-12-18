@@ -10,7 +10,7 @@
 const part = (root, name) => root.querySelector(`[data-part="line-chart-${name}"]`)
 const parts = (root, name) => root.querySelectorAll(`[data-part="line-chart-${name}"]`)
 
-const MIN_LABEL_GAP = 30 // px between two X labels before every other one is hidden
+const MIN_LABEL_GAP = 8 // px of air between two X labels before the earlier one is hidden
 
 const f = (v) => String(Math.round(v * 100) / 100)
 
@@ -18,6 +18,9 @@ export default {
   mounted() {
     this.onMove = (e) => this.move(e)
     this.onLeave = () => this.leave()
+    this.onKey = (e) => this.key(e)
+    this.onFocus = () => this.focused()
+    this.onBlur = () => this.leave()
     this.width = 0
     this.ro = new ResizeObserver(() => this.schedule())
     this.ro.observe(this.el)
@@ -39,6 +42,11 @@ export default {
     if (!this.data || !this.hit) return
     this.hit.addEventListener("mousemove", this.onMove)
     this.hit.addEventListener("mouseleave", this.onLeave)
+    if (this.svg) {
+      this.svg.addEventListener("keydown", this.onKey)
+      this.svg.addEventListener("focus", this.onFocus)
+      this.svg.addEventListener("blur", this.onBlur)
+    }
     this.pinned = this.data.pin != null
     this.width = 0 // a patch put the server geometry back: lay out again
     this.layout()
@@ -48,6 +56,11 @@ export default {
     if (this.hit) {
       this.hit.removeEventListener("mousemove", this.onMove)
       this.hit.removeEventListener("mouseleave", this.onLeave)
+    }
+    if (this.svg) {
+      this.svg.removeEventListener("keydown", this.onKey)
+      this.svg.removeEventListener("focus", this.onFocus)
+      this.svg.removeEventListener("blur", this.onBlur)
     }
   },
 
@@ -89,14 +102,19 @@ export default {
       if (l) { l.setAttribute("x", pl - 8); l.setAttribute("y", f(yy + 4)) }
     })
 
-    // X labels: drop every other one while they would touch, keeping the last (the pinned one).
-    const step = n > 1 ? iw / (n - 1) : iw
-    const skip = Math.max(1, Math.ceil(MIN_LABEL_GAP / step))
-    parts(svg, "x-label").forEach((t) => {
-      const i = +t.dataset.i
-      t.setAttribute("x", f(xs[i]))
-      t.style.display = (n - 1 - i) % skip === 0 ? "" : "none"
-    })
+    // X labels: from the last to the first, one that would touch the one kept after it is not drawn
+    // (measured text widths, `MIN_LABEL_GAP` px of air). The last label always stays.
+    const xl = [...parts(svg, "x-label")]
+    xl.forEach((t) => { t.setAttribute("x", f(xs[+t.dataset.i])); t.style.display = "" })
+    let edge = Infinity
+    for (let k = xl.length - 1; k >= 0; k--) {
+      const t = xl[k], cx = xs[+t.dataset.i]
+      const half = this.textWidth(t) / 2
+      if (cx + half + MIN_LABEL_GAP > edge) { t.style.display = "none"; continue }
+      edge = cx - half
+    }
+    // the container is measured: the texts and end points of a fluid chart can show now
+    this.el.removeAttribute("data-lu-fluid")
 
     const lines = parts(svg, "line")
     const areas = parts(svg, "area")
@@ -110,7 +128,7 @@ export default {
       if (d.area[s] && areas[ai]) {
         areas[ai++].setAttribute("d", runs.map((r, k) => `${ds[k]} L${f(r.at(-1)[0])} ${pt + ih} L${f(r[0][0])} ${pt + ih}Z`).join(" "))
       }
-      if (!d.dashed[s] && ends[ei]) {
+      if ((!d.dashed[s] || (d.ghost && d.ghost[s])) && ends[ei]) {
         const last = runs.length ? runs.at(-1).at(-1) : null
         if (last) { ends[ei].setAttribute("cx", f(last[0])); ends[ei].setAttribute("cy", f(last[1])); ends[ei].style.display = "" }
         else ends[ei].style.display = "none"
@@ -161,6 +179,14 @@ export default {
     if (this.pinned) this.show(d.pin, true)
   },
 
+  textWidth(t) {
+    try {
+      const w = t.getComputedTextLength()
+      if (w > 0) return w
+    } catch (_) { /* no layout (tests) */ }
+    return (t.textContent || "").trim().length * 6.4
+  },
+
   // Runs of consecutive points ([x, y] pairs): a null y is a hole between two runs.
   runs(xs, ys) {
     const out = []
@@ -191,6 +217,27 @@ export default {
     const n = xs.length
     const i = Math.max(0, Math.min(n - 1, Math.round((x - d.pl) / this.geo.iw * (n - 1))))
     this.show(i)
+  },
+
+  // Keyboard: the arrows walk the points, Home/End jump to the ends, Escape lets go.
+  focused() {
+    if (!this.geo) return
+    this.show(this.shown != null ? this.shown : this.pinned ? this.data.pin : this.geo.xs.length - 1, true)
+  },
+
+  key(e) {
+    if (!this.geo) return
+    const n = this.geo.xs.length
+    const at = this.shown != null ? this.shown : this.pinned ? this.data.pin : n - 1
+    let i
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") i = Math.min(n - 1, at + 1)
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") i = Math.max(0, at - 1)
+    else if (e.key === "Home") i = 0
+    else if (e.key === "End") i = n - 1
+    else if (e.key === "Escape") { e.preventDefault(); this.leave(); return }
+    else return
+    e.preventDefault()
+    this.show(i, true)
   },
 
   show(i, force) {

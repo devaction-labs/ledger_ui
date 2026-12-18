@@ -228,7 +228,8 @@ defmodule LedgerUI.VitrineApiTest do
 
       assert html =~ ~s(data-part="main-sidebar")
       assert html =~ ~s(aria-label="Cases")
-      assert html =~ "bg-selected text-ink"
+      assert html =~ "bg-ink/8"
+      assert html =~ "midone:bg-selected"
     end
 
     test "sub_nav has groups that open and close" do
@@ -360,7 +361,7 @@ defmodule LedgerUI.VitrineApiTest do
         end)
 
       assert html =~ ~r/data-part="status-toast-msg"[^>]*>Importing<\/span>/
-      assert html =~ "text-[color-mix(in_oklab,white_80%,var(--stp))]"
+      assert html =~ "text-[color-mix(in_oklab,var(--lu-ink)_80%,var(--stp))]"
       assert html =~ ">Cancel</button>"
       assert html =~ "lu-st-fill"
 
@@ -370,8 +371,8 @@ defmodule LedgerUI.VitrineApiTest do
           ~H|<.status_toast status="ok" title="Done" action="Open" />|
         end)
 
-      assert done =~ "bg-[color-mix(in_oklab,var(--lu-pos)_70%,white)]"
-      assert done =~ "bg-[color-mix(in_oklab,white_12%,var(--stp))]"
+      assert done =~ "bg-pos shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-pos)_22%,transparent)]"
+      assert done =~ "bg-[color-mix(in_oklab,var(--lu-ink)_12%,var(--stp))]"
 
       # the inner block and the slot still work
       html =
@@ -614,8 +615,8 @@ defmodule LedgerUI.VitrineApiTest do
         end)
 
       assert html =~ "[--c:var(--lu-neg)]"
-      assert html =~ "h-[26px] text-xs gap-1 w-[26px] px-0 rounded-[10px]"
-      assert html =~ "text-(--c-ink) border-[color-mix(in_oklab,var(--c)_55%,transparent)]"
+      assert html =~ "h-7 text-[13px] gap-1.5 w-7 px-0 rounded-sm"
+      assert html =~ "border-line-strong bg-panel text-(--c-ink)"
       assert html =~ ~s(aria-label="Delete")
 
       assert html(fn assigns ->

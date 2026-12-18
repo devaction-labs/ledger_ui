@@ -75,7 +75,7 @@ form's `phx-change` runs. `on_change` is an event name (pushed with
 | `size` | `:string` | `"md"` | `sm`, `md`, `lg` |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` |
 | `full` | `:boolean` | `false` |  |
-| `radius` | `:string` | `"default"` | `default`, `tight` - `tight`: 7px corners on the segments (default 8px for `sm`, 9px for `md`). |
+| `radius` | `:string` | `"default"` | `default`, `tight` - `tight`: 7px corners on the segments (default 8px). |
 | `pad` | `:string` | `"default"` | `default`, `roomy` - `roomy`: 10px side padding on the `sm` segments (default 9px). |
 | `surface` | `:string` | `"tray"` | `tray`, `sunken` - The track's background: `tray` (default) or `sunken` (the canvas control). |
 | `nowrap` | `:boolean` | `false` | `whitespace-nowrap` on the segments: a label never wraps in a narrow container. |

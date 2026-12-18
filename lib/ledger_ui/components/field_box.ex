@@ -30,18 +30,18 @@ defmodule LedgerUI.Components.FieldBox do
 
   # height, horizontal padding, radius
   @sizes %{
-    "sm" => {"h-9", "px-2.5", "rounded-md"},
+    "sm" => {"h-8", "px-2.5", "rounded-[9px]"},
     "compact" => {"h-[38px]", "px-3", "rounded-md"},
-    "md" => {"h-10", "px-3", "rounded-md"},
-    "lg" => {"h-11", "px-3", "rounded-[14px]"},
-    "canvas" => {"h-9", "px-3", "rounded-[9px]"}
+    "md" => {"h-9", "px-3", "rounded-md"},
+    "lg" => {"h-10", "px-3", "rounded-[12px]"},
+    "canvas" => {"h-9", "px-3", "rounded-md"}
   }
 
   @min_heights %{
-    "sm" => "min-h-9",
+    "sm" => "min-h-8",
     "compact" => "min-h-[38px]",
-    "md" => "min-h-10",
-    "lg" => "min-h-11",
+    "md" => "min-h-9",
+    "lg" => "min-h-10",
     "canvas" => "min-h-9"
   }
 
@@ -151,23 +151,23 @@ defmodule LedgerUI.Components.FieldBox do
   defp invalid(:self, "outlined", nil),
     do: [
       "aria-invalid:border-neg aria-invalid:focus-within:border-neg aria-invalid:not-focus-within:hover:border-neg",
-      "aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+      "aria-invalid:focus-within:shadow-[0_0_0_3px_var(--lu-neg-soft)]"
     ]
 
   defp invalid(:self, _, _),
-    do: "aria-invalid:border-neg aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+    do: "aria-invalid:border-neg aria-invalid:focus-within:shadow-[0_0_0_3px_var(--lu-neg-soft)]"
 
   defp invalid(:within, "plain", _), do: "has-aria-invalid:border-neg"
 
   defp invalid(:within, "outlined", nil),
     do: [
       "has-aria-invalid:border-neg has-aria-invalid:focus-within:border-neg has-aria-invalid:not-focus-within:hover:border-neg",
-      "has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+      "has-aria-invalid:focus-within:shadow-[0_0_0_3px_var(--lu-neg-soft)]"
     ]
 
   defp invalid(:within, _, _),
     do:
-      "has-aria-invalid:border-neg has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+      "has-aria-invalid:border-neg has-aria-invalid:focus-within:shadow-[0_0_0_3px_var(--lu-neg-soft)]"
 
   @doc """
   The chip drawn inside a field, concentric to it: `rounded-sm` (8px) in a `rounded` field
@@ -217,8 +217,8 @@ defmodule LedgerUI.Components.FieldBox do
   defp focus(variant, state) do
     ring =
       if state == "error",
-        do: "focus-within:shadow-[0_0_0_4px_var(--lu-neg)]",
-        else: "focus-within:shadow-focus-field"
+        do: "focus-within:shadow-[0_0_0_3px_var(--lu-neg-soft)]",
+        else: "focus-within:shadow-[0_0_0_3px_var(--lu-focus)]"
 
     [ring, (variant == "outlined" and state == nil) && "focus-within:border-focus-ring"]
   end

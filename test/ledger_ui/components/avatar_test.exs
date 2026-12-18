@@ -8,7 +8,7 @@ defmodule LedgerUI.Components.AvatarTest do
     assigns = %{}
     html = rendered_to_string(~H|<.avatar name="ana souza" size="md" />|)
     assert html =~ "AS"
-    assert html =~ "--s:36px"
+    assert html =~ "--s:28px"
     assert rendered_to_string(~H|<.avatar initials="jd" size="40" />|) =~ "--s:40px"
   end
 
@@ -203,7 +203,7 @@ defmodule LedgerUI.Components.AvatarTest do
     test "the muted face (none, or neutral soft) is the tray square with a hairline ring" do
       assigns = %{}
       html = rendered_to_string(~H|<.avatar name="Rina Putri" color="none" />|)
-      soft = rendered_to_string(~H|<.avatar name="Rina Putri" variant="soft" />|)
+      soft = rendered_to_string(~H|<.avatar name="Rina Putri" color="neutral" variant="soft" />|)
       assert soft =~ "midone:bg-tray"
       default = rendered_to_string(~H|<.avatar name="Rina Putri" />|)
       refute default =~ "midone:"

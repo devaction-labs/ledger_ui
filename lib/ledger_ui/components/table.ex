@@ -264,7 +264,7 @@ defmodule LedgerUI.Components.Table do
   alias LedgerUI.Components.Checkbox
   alias LedgerUI.Components.Table.Layout
 
-  @variants ~w(basic bordered hoverable zebra grid data data-grid flat inset boxed)
+  @variants ~w(plain basic bordered hoverable zebra grid data data-grid flat inset boxed)
   @aligns %{"left" => nil, "center" => "c", "right" => "num"}
   @roles ~w(head status title value meta)
 
@@ -295,7 +295,12 @@ defmodule LedgerUI.Components.Table do
   # `variant="boxed"` (Midone boxed table): every body row is a card, a gap of 10px between them.
   @boxed_rows "border-spacing-y-2.5! [--tbb:0_none] [&_th]:border-b-0 [&_tbody_td]:relative [&_tbody_td]:border-y [&_tbody_td]:border-line [&_tbody_td]:bg-panel [&_tbody_td]:bg-[linear-gradient(var(--z,var(--h,var(--s,transparent))),var(--z,var(--h,var(--s,transparent))))] [&_tbody_td:first-child]:rounded-s-lg [&_tbody_td:first-child]:border-s [&_tbody_td:last-child]:rounded-e-lg [&_tbody_td:last-child]:border-e"
 
+  # `plain` (Panelo): header 12.5px / 500 muted over a `line-strong` rule, cells 13.5px over a `line-strong` 60%
+  # rule, 10px of side padding (the first column flush left), no zebra, no vertical borders, no card around
+  @plain "[:where(&)]:[--tpx:10px] [:where(&)]:[--th-py:8px] [:where(&)]:[--td-py:9px] [:where(&)]:[--td-fs:13.5px] [--thb:var(--lu-line-strong)] [--tbb:1px_solid_color-mix(in_oklab,var(--lu-line-strong)_60%,transparent)] [&>thead>tr>th:first-child]:pl-0 [&>tbody>tr>td:first-child]:pl-0"
+
   @variant_classes %{
+    "plain" => @plain,
     "basic" => nil,
     "hoverable" => nil,
     "bordered" => "overflow-hidden rounded-[18px] border border-line",
@@ -321,7 +326,7 @@ defmodule LedgerUI.Components.Table do
   # target is the cell as with `on_sort` (the cell is `relative` or `sticky`); the focus ring is
   # drawn inside the cell, over that cover.
   @sort_link "text-inherit no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:shadow-focus-inset"
-  @th "py-[var(--th-py,12px)] border-b border-line text-[length:var(--th-fs,12.5px)] leading-4 font-medium text-muted [font-family:var(--tff)] whitespace-nowrap [border-right:var(--tbr,0_none)] last:[border-right:var(--tbr-last,0_none)]"
+  @th "py-[var(--th-py,12px)] border-b [border-color:var(--thb,var(--lu-line))] text-[length:var(--th-fs,12.5px)] leading-4 font-medium text-muted [font-family:var(--tff)] whitespace-nowrap [border-right:var(--tbr,0_none)] last:[border-right:var(--tbr-last,0_none)]"
   @td "py-[var(--td-py,12px)] [border-bottom:var(--tbb,1px_solid_var(--lu-line))] [tr:last-child>&]:[border-bottom:0_none] [border-right:var(--tbr,0_none)] last:[border-right:var(--tbr-last,0_none)] [:where(&)]:text-[length:var(--td-fs)] [:where(&)]:text-[color:var(--td-c,var(--lu-ink-2))] [:where(&)]:[font-family:var(--tff)] bg-[var(--z,var(--h,var(--s,transparent)))]"
   # -- the cells of the rows mode -------------------------------------------------------------------
   # The classes every body cell (`@td` + `@px`) and header cell (`@th` + `@px`) of the rows mode share
@@ -344,7 +349,7 @@ defmodule LedgerUI.Components.Table do
                   "[:where(&>thead>tr>th)]:py-[var(--th-py,12px)]",
                   "[:where(&>thead>tr>th)]:px-[var(--tpx,14px)]",
                   "[:where(&>thead>tr>th)]:border-b",
-                  "[:where(&>thead>tr>th)]:border-line",
+                  "[:where(&>thead>tr>th)]:[border-color:var(--thb,var(--lu-line))]",
                   "[:where(&>thead>tr>th)]:text-[length:var(--th-fs,12.5px)]",
                   "[:where(&>thead>tr>th)]:leading-4",
                   "[:where(&>thead>tr>th)]:font-medium",
@@ -391,7 +396,7 @@ defmodule LedgerUI.Components.Table do
   defp num_th(c), do: num_td(c) && @th_aligns["right"]
 
   # a row: selected tint (--s), the detail row, the row that opens a panel
-  @row_sel "[--s:color-mix(in_oklab,var(--lu-accent-soft)_70%,var(--lu-bg-panel))]"
+  @row_sel "[--s:var(--lu-accent-50)]"
   @row_sub "[--s:var(--lu-bg-tray)] [--td-fs:12.5px] [--td-c:var(--lu-muted)] [&>td:first-child]:pl-11"
   @row_panel "data-[ct-row]:cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring data-[open]:[--h:var(--lu-bg-hover)]"
 
@@ -431,10 +436,10 @@ defmodule LedgerUI.Components.Table do
     doc: "Function giving the selection key of a row (default: DOM id)."
 
   attr :variant, :string,
-    default: nil,
+    default: "plain",
     values: [nil | @variants],
     doc:
-      "`nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. `inset`: row lines and hover fill 1rem short of the panel edges (Midone INSET_ROWS). `boxed`: every row is a card (no outer border on the wrapper)."
+      "`plain` (default) is the Panelo table: header 12.5px / 500 muted over a `line-strong` rule, cells 13.5px over a `line-strong` 60% rule, no zebra, no vertical borders, no card around it. `nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. `inset`: row lines and hover fill 1rem short of the panel edges (Midone INSET_ROWS). `boxed`: every row is a card (no outer border on the wrapper)."
 
   attr :rounded, :string, default: nil, values: [nil, "row", "top", "none"]
   attr :sort_by, :string, default: nil
@@ -513,6 +518,15 @@ defmodule LedgerUI.Components.Table do
     default: nil,
     doc:
       "One `<tbody>` per row, holding its `<tr>`, panel and detail rows, so a stream moves them together. `nil` turns it on for a stream with `:expand` or a details panel."
+
+  attr :grip, :boolean,
+    default: false,
+    doc:
+      "A drag handle (six dots, `data-lu-grip`) at the left of the checkbox of each row, visible on hover and on a selected row; `LedgerUI.DataTableReorder` starts the drag from it. Needs `on_select` (the box column)."
+
+  attr :grip_label, :string,
+    default: nil,
+    doc: "The `title` of the drag handle. `nil` leaves it without."
 
   attr :select_attrs, :any,
     default: nil,
@@ -597,6 +611,11 @@ defmodule LedgerUI.Components.Table do
         "A numeric column: `true` aligns the header and cells to the right with tabular figures, in the sans font, `ink-2`; `\"strong\"` is ink, weight 500."
 
     attr :sort_key, :string
+
+    attr :icon, :string,
+      doc:
+        "The type icon of the column (a kit icon name), drawn before the label in the header, in `subtle`."
+
     attr :priority, :integer
     attr :style, :string, doc: "Inline style of the cell (`<td>`)."
     attr :role, :string, values: ~w(head status title value meta)
@@ -862,14 +881,14 @@ defmodule LedgerUI.Components.Table do
                     patch: @sort_patch.(c.sort_key, next_dir(c.sort_key, @sort_by, @sort_dir))
                   )}
                 >
-                  {c.label}<.icon
+                  <.head_label icon={c.icon} label={c.label} /><.icon
                     name={sort_icon(c.sort_key, @sort_by, @sort_dir)}
                     size="sm"
                     class={sort_icon_class(c.sort_key, @sort_by)}
                   />
                 </a>
               <% else %>
-                {c.label}
+                <.head_label icon={c.icon} label={c.label} />
                 <%= if c.sort_key do %>
                   <.icon
                     name={sort_icon(c.sort_key, @sort_by, @sort_dir)}
@@ -1144,15 +1163,43 @@ defmodule LedgerUI.Components.Table do
     """
   end
 
+  # the drag handle: six dots at the left of the box column, visible on the hovered or selected row
+  defp grip_class,
+    do:
+      "absolute top-1/2 left-1.5 h-3.5 w-[9px] -translate-y-1/2 cursor-grab opacity-0 bg-[radial-gradient(circle,var(--lu-subtle)_1.1px,transparent_1.7px)] [background-size:4.5px_4.7px] [tr:hover_&]:opacity-100 [tr[aria-selected=true]_&]:opacity-100"
+
+  # the label of a header: with `icon`, the type icon before the text
+  attr :icon, :string, default: nil
+  attr :label, :any, default: nil
+
+  defp head_label(%{icon: nil} = assigns), do: ~H"{@label}"
+
+  defp head_label(assigns) do
+    ~H"""
+    <span data-part="table-head-label" class="inline-flex items-center gap-1.5"><.icon
+      name={@icon}
+      size="sm"
+      class="text-subtle"
+    />{@label}</span>
+    """
+  end
+
   # The cells of a row (the content of its `<tr>`).
   defp trow_cells(assigns) do
     ~H"""
     <td
       :if={@ctx.select?}
       data-part="table-cell"
-      class={@ctx.td.cb}
+      class={[@ctx.td.cb, @ctx.grip && "relative"]}
       {ra(@ctx.card?, "cell")}
     >
+      <span
+        :if={@ctx.grip}
+        data-part="table-grip"
+        data-lu-grip
+        title={@ctx.grip_label}
+        class={grip_class()}
+      ></span>
       <%!-- two calls: a call with `{...}` is not change-tracked, so only the one that needs it has it --%>
       <%= if @ctx.on_select do %>
         <%= if @ctx.select_attrs do %>
@@ -1429,6 +1476,8 @@ defmodule LedgerUI.Components.Table do
       select_label: a.select_label,
       row_label: a.row_label,
       select_attrs: a.select_attrs,
+      grip: a.grip,
+      grip_label: a.grip_label,
       row_attrs: a.row_attrs,
       row_class: a.row_class,
       row_click: a.row_click,
@@ -1862,6 +1911,7 @@ defmodule LedgerUI.Components.Table do
 
     %{
       label: c[:label],
+      icon: c[:icon],
       sort_key: sort_key,
       priority: c[:priority] && c.priority > 0 && c.priority,
       th_class: [
@@ -2027,7 +2077,7 @@ defmodule LedgerUI.Components.Table do
       class: table_class(a),
       wrap_class: [
         wrap_overflow(a, stream?),
-        unless(Map.get(a, :bleed) or a.variant == "boxed",
+        unless(Map.get(a, :bleed) or a.variant in ["boxed", "plain"],
           do: "rounded-[18px] border border-line bg-panel midone:rounded-lg"
         ),
         container? && "@container",
@@ -2596,7 +2646,7 @@ defmodule LedgerUI.Components.Table do
       id={@id}
       data-part="table-checkbox-input"
       type="checkbox"
-      class="m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:shadow-focus-control focus-visible:outline-none size-[18px] rounded-[5px] cursor-pointer border-[color-mix(in_oklab,var(--lu-line-strong),var(--lu-muted)_30%)] bg-panel hover:border-muted midone:size-4 midone:checked:after:h-[6.5px] midone:checked:after:w-2.5 midone:border midone:not-focus-visible:shadow-xs midone:focus-visible:shadow-[0_0_0_3px_var(--lu-focus-ring)] midone:border-line-strong midone:hover:border-line-strong checked:border-(--c) checked:bg-(--c) checked:after:content-[''] checked:after:border-2 checked:after:border-t-0 checked:after:border-r-0 checked:after:border-(--c-on) checked:after:[transform:rotate(-45deg)_translate(1px,-1px)] checked:after:h-[7px] checked:after:w-[11px] indeterminate:relative indeterminate:border-(--c) indeterminate:bg-(--c) indeterminate:after:absolute indeterminate:after:top-1/2 indeterminate:after:left-1/2 indeterminate:after:h-0.5 indeterminate:after:w-2 indeterminate:after:-translate-1/2 indeterminate:after:rounded-[1px] indeterminate:after:bg-(--c-on) indeterminate:after:content-[''] aria-[checked=mixed]:relative aria-[checked=mixed]:border-(--c) aria-[checked=mixed]:bg-(--c) aria-[checked=mixed]:after:absolute aria-[checked=mixed]:after:top-1/2 aria-[checked=mixed]:after:left-1/2 aria-[checked=mixed]:after:h-0.5 aria-[checked=mixed]:after:w-2 aria-[checked=mixed]:after:-translate-1/2 aria-[checked=mixed]:after:rounded-[1px] aria-[checked=mixed]:after:bg-(--c-on) aria-[checked=mixed]:after:content-['']"
+      class="m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:shadow-focus-control focus-visible:outline-none size-4 rounded-[4px] cursor-pointer border-subtle bg-panel hover:border-muted midone:size-4 midone:checked:after:h-[6.5px] midone:checked:after:w-2.5 midone:border midone:not-focus-visible:shadow-xs midone:focus-visible:shadow-[0_0_0_3px_var(--lu-focus-ring)] midone:border-line-strong midone:hover:border-line-strong checked:border-(--c) checked:bg-(--c) checked:after:content-[''] checked:after:border-2 checked:after:border-t-0 checked:after:border-r-0 checked:after:border-(--c-on) checked:after:[transform:rotate(-45deg)_translate(1px,-1px)] checked:after:h-[6.5px] checked:after:w-2.5 indeterminate:relative indeterminate:border-(--c) indeterminate:bg-(--c) indeterminate:after:absolute indeterminate:after:top-1/2 indeterminate:after:left-1/2 indeterminate:after:h-0.5 indeterminate:after:w-2 indeterminate:after:-translate-1/2 indeterminate:after:rounded-[1px] indeterminate:after:bg-(--c-on) indeterminate:after:content-[''] aria-[checked=mixed]:relative aria-[checked=mixed]:border-(--c) aria-[checked=mixed]:bg-(--c) aria-[checked=mixed]:after:absolute aria-[checked=mixed]:after:top-1/2 aria-[checked=mixed]:after:left-1/2 aria-[checked=mixed]:after:h-0.5 aria-[checked=mixed]:after:w-2 aria-[checked=mixed]:after:-translate-1/2 aria-[checked=mixed]:after:rounded-[1px] aria-[checked=mixed]:after:bg-(--c-on) aria-[checked=mixed]:after:content-['']"
       aria-label={@label}
       checked={@checked}
       data-ind={@ind}

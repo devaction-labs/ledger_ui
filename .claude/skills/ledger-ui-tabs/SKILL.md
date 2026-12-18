@@ -1,7 +1,7 @@
 ---
 name: ledger-ui-tabs
 description: >-
-  Working on the Ledger UI component tabs (tabs) in the ledger_ui repo: Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical.
+  Working on the Ledger UI component tabs (tabs) in the ledger_ui repo: Tabs: `line` (also called `underline`), `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical.
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,7 @@ Components: `<.tabs>`. Source: `lib/ledger_ui/components/tabs.ex`.
 
 ## How it works
 
-Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical. Styled only with Tailwind utilities; the selected tab carries `data-state="on"` (and `aria-selected`) and the utilities read it (`data-[state=on]:text-ink`...).
+Tabs: `line` (also called `underline`), `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs with count badges, horizontal or vertical. Styled only with Tailwind utilities; the selected tab carries `data-state="on"` (and `aria-selected`) and the utilities read it (`data-[state=on]:text-ink`...).
 
 - Source: `lib/ledger_ui/components/tabs.ex`
 - Hooks: `LedgerUI.Tabs`
@@ -24,7 +24,7 @@ Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic`
 
 ## Use
 
-Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs
+Tabs: `line` (also called `underline`), `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs
 with count badges, horizontal or vertical. Styled only with Tailwind utilities; the selected tab
 carries `data-state="on"` (and `aria-selected`) and the utilities read it (`data-[state=on]:text-ink`...).
 
@@ -41,6 +41,16 @@ round trip. A choice made in the browser survives patches; when the server chang
 `selected` the server wins. `on_change` (an event name or a `%JS{}`) is pushed with
 `%{"id" => id, "value" => name, "tab" => name}`, and every selection dispatches a
 bubbling `ledger:change` event with `detail: {id, value, tab}`.
+
+`variant="underline"` (the same as `line`, the Panelo tabs) is 40px tall with a 2px `ink` underline under the
+chosen tab, 15px icons and 18px between tabs; the slot `:trailing` puts something at the end of the row (a
+date range, the actions), outside the tab order:
+
+    <.tabs id="sales" variant="underline" selected="sales">
+      <:tab name="sales"><.icon name="chart-line-data-01" /> Vendas</:tab>
+      <:tab name="activity"><.icon name="activity-01" /> Atividade</:tab>
+      <:trailing>17 ago – 15 set</:trailing>
+    </.tabs>
 
 Tabs with `patch`, `navigate` or `href` are links (`aria-current="page"` when selected).
 
@@ -68,7 +78,7 @@ Additive tab attrs: `role` (pass `nil` to drop it) and `count_tone` (`acc`, `neg
 |---|---|---|---|
 | `id` (required) | `:string` |  |  |
 | `selected` | `:string` | `nil` |  |
-| `variant` | `:string` | `"line"` | `line`, `boxed`, `pill`, `text`, `segmented`, `nav`, `classic` |
+| `variant` | `:string` | `"line"` | `line`, `underline`, `boxed`, `pill`, `text`, `segmented`, `nav`, `classic` |
 | `size` | `:string` | `"md"` | `xs`, `sm`, `md` |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` - Corner shape of the `pill` variant tabs; `pill` is fully round, `rounded` (default) is 8px. |
 | `density` | `:string` | `"default"` | `default`, `compact` - `compact`: the `line`, `text` and `classic` tabs are 36px high (`h-9`) with 13px text and 16px between tabs. |
@@ -97,6 +107,7 @@ Slots:
 
 - `<:panel>` - attrs: `name` (required), `class`
 - `<:tab>` (required) - attrs: `name`, `active`, `disabled`, `count`, `overdue`, `count_tone`, `patch`, `navigate`, `href`, `replace`, `soon`, `role`, `aria-selected`, `title`, `id`, `class`, `phx-click`, `phx-target`, `phx-value-id`, `phx-value-name`
+- `<:trailing>` - Something at the end of the tab row (a date range, the actions); not a tab. Horizontal tabs.
 
 ## Implement / change
 

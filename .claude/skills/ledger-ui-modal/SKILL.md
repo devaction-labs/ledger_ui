@@ -41,7 +41,7 @@ or `<:actions>`; `show` is `open` under the name of Phoenix's generated `modal`.
 
 Canvas options (all opt-in, the default is unchanged): `radius="xl"` (20px corners), `avatar="AS"`
 (initials in a 40px square before the title, as an alternative to `icon`), `footer_align="between"`
-(first child of the footer on the left) and `footer_tone="body"` (no `bg-tray` band).
+(first child of the footer on the left) and `footer_tone="body"` (no `bg-tray` band, the default).
 
 It opens and closes in the browser (`LedgerUI.open/close/toggle("export")`, no round trip),
 from the server (`LedgerUI.open(socket, "export")`) or from the `open` assign. The
@@ -59,7 +59,7 @@ The `open` class and `data-state` are sticky (LiveView 1.2 `this.js()` commands,
 
 `size` picks a fixed width (`xs` 320 px ... `xl` 960 px, `full`). Two ways to take another:
 
-`size="auto"`: the card is as wide as its content (`w-max`), at least the `sm` width (440 px) and
+`size="auto"`: the card is as wide as its content (`w-max`), at least the `sm` width (460 px) and
 at most the screen minus the backdrop's margin; it scrolls horizontally only when the content
 does not fit the screen. The height is the same as always (`max-h`, the body scrolls vertically).
 
@@ -113,11 +113,11 @@ is a `<form>` (so its controls validate and submit); `phx-target` goes to the fo
 | `icon` | `:string` | `nil` | An icon tile before the title (needs `title`). |
 | `icon_tone` | `:string` | `"neutral"` | `accent`, `error`, `info`, `lime`, `neutral`, `success`, `violet`, `warning` |
 | `icon_style` | `:string` | `"circle"` | `circle`, `tile` - `tile`: the icon in a 40px box with 12px corners and an 18px icon (default: a 36px circle). |
-| `surface` | `:string` | `"nest"` | `nest`, `panel`, `tray` - The card's background: `nest` (default, the nesting surface), `panel` (the flat white card of the canvas boards, with its soft shadow) or `tray`. |
+| `surface` | `:string` | `"panel"` | `panel`, `nest`, `tray` - The card's background: `panel` (default: the white card of the Panelo board, with a border and `shadow-popover`), `nest` (the nesting surface) or `tray`. |
 | `radius` | `:string` | `"default"` | `default`, `lg`, `xl` - `lg`: 18px corners on the card; `xl`: 20px, the canvas' `--radius-xl` (default 16px; not with `size="full"`). |
 | `avatar` | `:string` | `nil` | Initials in a 40px square with 10px corners before the title, as an alternative to `icon` (`icon` wins when both are given). |
 | `footer_align` | `:string` | `"end"` | `end`, `between` - `between`: the first child of the footer goes to the left, the others to the right. Default `end`. |
-| `footer_tone` | `:string` | `"tray"` | `tray`, `body` - `body`: the footer without the `bg-tray` band. Default `tray`. |
+| `footer_tone` | `:string` | `"body"` | `body`, `tray` - `body` (default): the buttons at the right on the card itself. `tray`: the footer on a `bg-tray` band with a top rule. |
 | `close_size` | `:string` | `"md"` | `md`, `lg` - `lg`: the × button with 9px corners and an 18px icon (default: `rounded-md` and a 16px icon). |
 | `card_style` | `:string` | `nil` | Inline style of the card (overrides the `size` width; merged with the `width` variable). |
 | `inline` | `:boolean` | `false` | Static preview: in the page flow, always open, no hook. |

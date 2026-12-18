@@ -50,7 +50,11 @@ defmodule LedgerUI.Components.Button do
   # `highlight` (Aurora yellow, one per screen) lives here: the shared palette of `LedgerUI.Color` has no such colour.
   @highlight_vars "[--c:var(--lu-highlight)] [--c-on:var(--lu-highlight-ink)] [--c-soft:color-mix(in_oklab,var(--lu-highlight)_22%,transparent)] [--c-ink:var(--lu-highlight-ink)]"
 
-  @colors LedgerUI.Color.names() ++ ["highlight" | LedgerUI.Midone.extra_colors()]
+  # The names of the Panelo direction: `accent` is `primary` (the blue accent) and `danger` is `error`.
+  @color_aliases %{"accent" => "primary", "danger" => "error"}
+
+  @colors LedgerUI.Color.names() ++
+            ["highlight", "accent", "danger" | LedgerUI.Midone.extra_colors()]
 
   # Midone skin (`data-palette="midone"`): the 7 colours x 4 looks of the template's button, see
   # `LedgerUI.Midone`. The template's sizes sm/md/lg/xl only change the font (height and padding match the kit's).
@@ -77,8 +81,7 @@ defmodule LedgerUI.Components.Button do
     "solid" => "border-transparent bg-(--c) text-(--c-on) not-disabled:hover:brightness-108",
     "glow" =>
       "border-transparent bg-(--c) text-(--c-on) shadow-[0_6px_18px_-4px_color-mix(in_oklab,var(--c)_60%,transparent)]",
-    "outline" =>
-      "bg-transparent text-(--c-ink) border-[color-mix(in_oklab,var(--c)_55%,transparent)] hover:bg-(--c-soft)",
+    "outline" => "border-line-strong bg-panel text-(--c-ink) hover:bg-hover",
     "soft" =>
       "border-transparent bg-(--c-soft) text-(--c-ink) hover:bg-[color-mix(in_oklab,var(--c)_18%,var(--lu-bg-panel))]",
     "bordered" =>
@@ -100,21 +103,34 @@ defmodule LedgerUI.Components.Button do
   @neutral_variants %{
     "solid" => "border-transparent bg-inverse text-on-inverse not-disabled:hover:brightness-108",
     "outline" => "border-line-strong bg-panel text-ink hover:bg-hover",
-    "soft" => "border-transparent bg-tray text-ink hover:bg-sunken"
+    "soft" => "border-transparent bg-tray text-ink hover:bg-sunken",
+    "ghost" => "border-transparent bg-transparent text-ink-2 hover:bg-hover hover:text-ink",
+    "link" =>
+      "border-transparent bg-transparent text-muted shadow-none underline-offset-2 hover:text-ink hover:underline"
   }
 
-  # height, padding, width of the square button, font and gap, radius (sm r10, md r12, lg r14, xl r16)
+  # the icon-only ghost button rests in `text-muted` (the icon buttons of a toolbar)
+  @neutral_icon_ghost "border-transparent bg-transparent text-muted hover:bg-hover hover:text-ink"
+
+  # the icon-only outline button (the Panelo icon button): panel with a `line-strong` 70% border
+  @neutral_icon_outline "border-line-card/70 bg-panel text-ink hover:bg-hover"
+
+  # `mono` is the black/white button of the Panelo direction: the same look as `neutral`
+  @mono_colors ["neutral", "mono"]
+
+  # height, padding, width of the square button, font and gap, radius: the Panelo scale (xs 28 r8,
+  # sm 32 r8, md 36 r10, lg 40 r10; 13px/500, lg 14px; the board draws the lg button with r10)
   @sizes %{
-    "xs" => {"h-[26px]", "px-2", "w-[26px]", "text-xs gap-1", "rounded-[10px]"},
-    "sm" => {"h-8", "px-2.5", "w-8", "text-[13px] gap-1.5", "rounded-[10px]"},
-    "md" => {"h-9", "px-3.5", "w-9", "text-sm gap-2", "rounded-md"},
-    "lg" => {"h-10", "px-[18px]", "w-10", "text-[15px] gap-2", "rounded-[14px]"},
+    "xs" => {"h-7", "px-2.5", "w-7", "text-[13px] gap-1.5", "rounded-sm"},
+    "sm" => {"h-8", "px-3", "w-8", "text-[13px] gap-1.5", "rounded-sm"},
+    "md" => {"h-9", "px-3.5", "w-9", "text-[13px] gap-1.5", "rounded-md"},
+    "lg" => {"h-10", "px-4", "w-10", "text-sm gap-1.5", "rounded-md"},
     "xl" => {"h-12", "px-[22px]", "w-12", "text-base gap-2", "rounded-lg"}
   }
 
   @base "relative inline-flex items-center justify-center border font-medium leading-none whitespace-nowrap no-underline " <>
           "transition-[background,box-shadow,transform,filter] duration-150 not-disabled:active:translate-y-[.5px] " <>
-          "focus-visible:outline-none focus-visible:shadow-focus-control [&_svg]:size-4"
+          "focus-visible:outline-none focus-visible:shadow-focus-control [&_svg]:size-[15px]"
 
   @spinner_tone %{"solid" => "text-(--c-on)", "glow" => "text-(--c-on)", "dim" => "text-(--c-on)"}
 
@@ -174,16 +190,17 @@ defmodule LedgerUI.Components.Button do
   # The class list of a button.
   def classes(color, variant, size, shape, opts \\ []) do
     {h, px, w, text, r} = @sizes[size]
+    color = @color_aliases[color] || color
+    neutral? = color in @mono_colors
 
     [
       base(variant, opts[:weight]),
       color_vars(color),
-      (color == "neutral" and @neutral_variants[variant]) || @variants[variant],
-      variant == "link" &&
-        if(color == "neutral", do: "text-accent-content", else: "text-(--c-ink)"),
+      neutral_look(neutral?, variant, shape) || @variants[variant],
+      variant == "link" && !neutral? && "text-(--c-ink)",
       h,
       text,
-      if(shape == "square", do: [w, "px-0"], else: if(variant == "link", do: "px-1", else: px)),
+      if(shape == "square", do: [w, "px-0"], else: if(variant == "link", do: "px-2", else: px)),
       if(shape == "pill", do: "rounded-full", else: r),
       midone(color, variant, size, shape),
       if(opts[:loading],
@@ -194,11 +211,18 @@ defmodule LedgerUI.Components.Button do
     ]
   end
 
+  defp neutral_look(false, _variant, _shape), do: nil
+  defp neutral_look(true, "ghost", "square"), do: @neutral_icon_ghost
+  defp neutral_look(true, "outline", "square"), do: @neutral_icon_outline
+  defp neutral_look(true, variant, _shape), do: @neutral_variants[variant]
+
   attr :color, :string,
     default: "neutral",
     values: @colors,
     doc:
-      "`current` takes the parent's text colour. `neutral` + `solid` is the inverse (plum) button. " <>
+      "`current` takes the parent's text colour. `neutral` + `solid` is the inverse (black/white) button; " <>
+        "`mono` is the same look, the main action of the Panelo direction. `accent` is `primary` (blue, " <>
+        "for the \"selection\" action of a screen) and `danger` is `error`. " <>
         "`highlight` is the Aurora yellow (`bg-highlight`, `text-highlight-ink`): use one per screen."
 
   attr :variant, :string,
@@ -240,7 +264,7 @@ defmodule LedgerUI.Components.Button do
     values: ~w(default primary accent soft ghost link danger-soft topbar go),
     doc:
       "Look of the `canvas` button: `default` (panel with a border), `primary` (the inverse, black button), " <>
-        "`accent` (the Aurora yellow, `highlight`: one per screen), `soft`, `ghost` (no box), `link` (accent text, no box, underlined on hover), `danger-soft`, `topbar` (the 40x40 top bar button) or `go` " <>
+        "`accent` (the Aurora yellow, `highlight`: one per screen), `soft`, `ghost` (no box), `link` (accent text, no box, underlined on hover), `danger-soft`, `topbar` (the 36x36 top bar button) or `go` " <>
         "(the 30px round accent arrow). `topbar` and `go` have a fixed size: `size` is ignored."
 
   attr :part, :string,
@@ -263,6 +287,16 @@ defmodule LedgerUI.Components.Button do
         "without `phx-disable-with`. `false` opts out. Links and buttons without events are unchanged."
 
   attr :pip, :boolean, default: false, doc: "The notification dot on the corner."
+
+  attr :dot, :boolean,
+    default: false,
+    doc:
+      "Same as `pip`: the red (`neg`) dot on the corner of an icon button, with a 2px ring in the background colour."
+
+  attr :kbd, :string,
+    default: nil,
+    doc: ~s|A shortcut drawn inside the button, after the label (`kbd="K"`), as a small key.|
+
   attr :loading_label, :string, default: nil, doc: "Read by screen readers for the spinner."
   attr :class, :any, default: nil
 
@@ -285,6 +319,8 @@ defmodule LedgerUI.Components.Button do
 
     assigns =
       assigns
+      |> assign(:pip?, assigns.pip or assigns.dot)
+      |> assign(:kbd_cls, kbd_class(assigns.variant))
       |> assign(:icon_only?, icon_only?)
       |> assign(:icon_size, if(assigns.canvas and assigns.appearance == "go", do: "md"))
       |> assign(:cls, button_classes(assigns, shape, icon_only?))
@@ -304,12 +340,14 @@ defmodule LedgerUI.Components.Button do
     assigns =
       settle(assigns, changed0,
         icon_only?: [:icon],
+        pip?: [:pip, :dot],
         icon_size: [:canvas, :appearance],
         cls: [
           :canvas,
           :appearance,
           :size,
           :pip,
+          :dot,
           :color,
           :variant,
           :weight,
@@ -317,6 +355,7 @@ defmodule LedgerUI.Components.Button do
           :icon_only?,
           :loading
         ],
+        kbd_cls: [:variant],
         link?: [:rest],
         link_rest: [:rest],
         auto_cls: [],
@@ -341,7 +380,9 @@ defmodule LedgerUI.Components.Button do
       loading_label={@loading_label}
       auto?={@auto?}
       spinner_tone={@spinner_tone}
-      pip={@pip}
+      pip={@pip?}
+      kbd={@kbd}
+      kbd_cls={@kbd_cls}
       canvas={@canvas}
       appearance={@appearance}
     /></a>
@@ -362,7 +403,9 @@ defmodule LedgerUI.Components.Button do
       loading_label={@loading_label}
       auto?={@auto?}
       spinner_tone={@spinner_tone}
-      pip={@pip}
+      pip={@pip?}
+      kbd={@kbd}
+      kbd_cls={@kbd_cls}
       canvas={@canvas}
       appearance={@appearance}
     /></button>
@@ -381,11 +424,19 @@ defmodule LedgerUI.Components.Button do
   defp button_classes(%{canvas: true} = a, _shape, icon_only?),
     do: [
       canvas_classes(a.size, a.appearance, icon_only?, a.shape == "aurora"),
-      a.pip && a.appearance != "topbar" && "relative"
+      (a.pip or a.dot) && a.appearance != "topbar" && "relative"
     ]
 
   defp button_classes(a, shape, _icon_only?),
     do: classes(a.color, a.variant, a.size, shape, loading: a.loading, weight: a.weight)
+
+  # the shortcut key: on a filled button it is a translucent chip of the text colour, elsewhere a sunken one
+  @kbd "ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] px-[5px] text-[11px] font-medium"
+  @kbd_filled @kbd <> " bg-[color-mix(in_oklab,var(--c-on)_15%,transparent)] text-(--c-on)"
+  @kbd_plain @kbd <> " bg-sunken text-muted"
+
+  defp kbd_class(variant) when variant in ["solid", "glow", "dim"], do: @kbd_filled
+  defp kbd_class(_variant), do: @kbd_plain
 
   # no whitespace around the content: a flex container would see it as an item and add a gap
   defp button_content(assigns) do
@@ -393,7 +444,7 @@ defmodule LedgerUI.Components.Button do
     <.icon :if={is_binary(@icon)} name={@icon} size={@icon_size} />{render_slot(@inner_block)}<.icon
       :if={@trailing_icon}
       name={@trailing_icon}
-    /><span
+    /><kbd :if={@kbd} data-part="button-kbd" class={@kbd_cls}>{@kbd}</kbd><span
       :if={@loading}
       data-part="button-spinner"
       role="status"
@@ -416,8 +467,8 @@ defmodule LedgerUI.Components.Button do
       :if={@pip}
       data-part="button-pip"
       class={[
-        "absolute size-[7px] rounded-full bg-neg shadow-[0_0_0_2px_var(--lu-bg-panel)]",
-        if(@canvas and @appearance == "topbar", do: "top-2 right-[9px]", else: "top-1.5 right-[7px]")
+        "absolute size-1.5 rounded-full bg-neg shadow-[0_0_0_2px_var(--lu-bg-panel)]",
+        "top-[7px] right-[7px]"
       ]}
     ></span>
     """
@@ -445,7 +496,7 @@ defmodule LedgerUI.Components.Button do
   # fixed geometry: `size` does not apply
   @fixed_looks %{
     "topbar" =>
-      "relative grid size-10 cursor-pointer place-items-center rounded-lg border border-line bg-panel text-ink-2 hover:bg-hover",
+      "relative grid size-9 cursor-pointer place-items-center rounded-md border border-line-card/70 bg-panel text-ink hover:bg-hover",
     "go" =>
       "inline-grid size-[30px] cursor-pointer place-items-center rounded-full border-0 bg-accent-500 text-white " <>
         "shadow-[0_4px_10px_color-mix(in_oklab,var(--lu-accent-500)_45%,transparent),inset_0_1px_0_rgba(255,255,255,.3)]"

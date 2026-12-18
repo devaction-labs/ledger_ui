@@ -54,7 +54,7 @@ defmodule LedgerUI.Components.SelectTest do
         />
         """)
 
-      assert html =~ "h-9"
+      assert html =~ "h-8"
       assert html =~ "bg-sunken"
       assert html =~ "rounded-full"
       assert html =~ ~s(name="f[plan]")
@@ -180,7 +180,7 @@ defmodule LedgerUI.Components.SelectTest do
       assert html =~ "data-lu-clear"
       assert html =~ ~s(data-lu-overflow="wrap")
       assert html =~ ~s(data-lu-max="3")
-      assert html =~ "min-h-10"
+      assert html =~ "min-h-9"
       assert html =~ "flex-wrap"
     end
 
@@ -258,7 +258,7 @@ defmodule LedgerUI.Components.SelectTest do
     end
 
     test "count has the height of an input and wrap grows" do
-      for {size, h} <- [{"sm", "h-9"}, {"md", "h-10"}, {"lg", "h-11"}] do
+      for {size, h} <- [{"sm", "h-8"}, {"md", "h-9"}, {"lg", "h-10"}] do
         assigns = %{size: size}
 
         count =
@@ -277,7 +277,7 @@ defmodule LedgerUI.Components.SelectTest do
           ~H|<.select name="s" options={~w(a)} multiple overflow="wrap" value={["a"]} />|
         )
 
-      assert wrap =~ "min-h-10 py-[5px]"
+      assert wrap =~ "min-h-9 py-[5px]"
     end
 
     test "the root keeps the default width and accepts w-full" do
@@ -334,7 +334,7 @@ defmodule LedgerUI.Components.SelectTest do
         ~H|<.select name="m" options={~w(a b)} multiple size="lg" value={["a"]} />|
       )
 
-    assert lg =~ "rounded-[9px]"
+    assert lg =~ "rounded-[12px]"
 
     pill =
       rendered_to_string(
@@ -347,7 +347,7 @@ defmodule LedgerUI.Components.SelectTest do
   end
 
   describe "size canvas" do
-    test "native: 36px, 9px corners and the canvas label; md unchanged" do
+    test "native: 36px, 10px corners and the canvas label; md unchanged" do
       assigns = %{}
 
       html =
@@ -356,11 +356,11 @@ defmodule LedgerUI.Components.SelectTest do
         )
 
       assert html =~ "h-9"
-      assert html =~ "rounded-[9px]"
+      assert html =~ "rounded-md"
       assert html =~ "text-[12.5px] font-medium text-ink-2"
 
       md = rendered_to_string(~H|<.select native id="s" name="s" label="Pais" options={["a"]} />|)
-      assert md =~ "h-10"
+      assert md =~ "h-9"
       refute md =~ "rounded-[9px]"
       assert md =~ "text-[13px] font-medium text-ink"
     end
@@ -374,7 +374,7 @@ defmodule LedgerUI.Components.SelectTest do
         )
 
       assert html =~ "h-9"
-      assert html =~ "rounded-[9px]"
+      assert html =~ "rounded-md"
     end
   end
 
@@ -387,7 +387,7 @@ defmodule LedgerUI.Components.SelectTest do
       panel = panel_tag(rendered_to_string(~H|<.select id="s" options={~w(a b)} />|))
 
       for c <-
-            ~w(p-[5px] rounded-md max-h-[282px] overflow-auto bg-panel dark:bg-popover shadow-md dark:shadow-lg) do
+            ~w(p-[5px] rounded-[12px] max-h-[282px] overflow-auto bg-panel dark:bg-popover shadow-md dark:shadow-lg) do
         assert panel =~ c, c
       end
 

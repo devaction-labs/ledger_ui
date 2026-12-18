@@ -14,7 +14,7 @@ defmodule LedgerUI.Components.EmptyState do
 
   Variants:
 
-    * `canvas` (default) - icon tile with two dashed frames, title, reason, actions;
+    * `canvas` (default) - the Panelo block: a dashed frame (14px corners), a 40px icon tile on `bg-tray`, a 14px title, a 13px muted reason and the action (an `outline` `sm` button);
     * `card` - centered block for a whole area, icon with pulsing rings (`tone` default,
       `gradient` or `positive`) and an optional `kicker`;
     * `inline` - compact dashed notice for lists and results (`color` neutral/success/error);
@@ -40,10 +40,8 @@ defmodule LedgerUI.Components.EmptyState do
           "before:pointer-events-none before:absolute before:-inset-2.5 before:rounded-xl before:border before:border-dashed before:border-line-strong before:content-[''] before:animate-[mo-ring_3s_ease-out_infinite] " <>
           "after:pointer-events-none after:absolute after:-inset-2.5 after:rounded-xl after:border after:border-dashed after:border-line-strong after:content-[''] after:animate-[mo-ring_3s_ease-out_1.5s_infinite]"
 
-  # the tile of the `canvas` variant has two dashed frames around it
-  @art "relative mb-2 grid size-14 place-items-center rounded-xl border border-line bg-sunken text-ink " <>
-         "before:absolute before:-inset-2 before:rounded-2xl before:border before:border-dashed before:border-line-strong before:content-[''] " <>
-         "after:absolute after:-inset-[18px] after:rounded-[30px] after:border after:border-dashed after:border-line-strong after:opacity-55 after:content-['']"
+  # the icon of the `canvas` variant: a 40px tile with 12px corners on `bg-tray`
+  @art "grid size-10 place-items-center rounded-[12px] bg-tray text-muted [&_svg]:size-[18px]"
 
   # the loop of the canvas: the whole notice fades in and out (`mo-stg`)
   @loop "animate-[mo-stg_6s_cubic-bezier(.2,.8,.2,1)_infinite] motion-reduce:animate-none"
@@ -93,7 +91,7 @@ defmodule LedgerUI.Components.EmptyState do
       |> assign(
         :classes,
         cx([
-          "flex flex-col items-center gap-1.5 px-6 py-8 text-center",
+          "flex flex-col items-center gap-2 rounded-lg border border-dashed border-line-strong p-7 text-center",
           # the positive tone paints the muted ink (the tile and the reason) green
           assigns.tone == "positive" && "[--lu-muted:var(--lu-pos)]"
         ])
@@ -106,11 +104,11 @@ defmodule LedgerUI.Components.EmptyState do
       <span :if={@icon || @illustration != []} data-part="empty-state-art" class={@art}>
         {if @illustration == [], do: icon_for(@icon, "lg"), else: render_slot(@illustration)}
       </span>
-      <b data-part="empty-state-title" class="text-[16px] font-semibold">{@title}</b>
+      <b data-part="empty-state-title" class="text-[14px] font-medium">{@title}</b>
       <p
         :if={!blank?(@inner_block)}
         data-part="empty-state-text"
-        class="m-0 mb-2.5 max-w-[340px] text-muted"
+        class="m-0 max-w-[320px] text-[13px] text-muted"
       >
         {render_slot(@inner_block)}
       </p>

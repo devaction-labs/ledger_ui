@@ -61,7 +61,7 @@ defmodule LedgerUI.Components.ShellMainTest do
 
       assert root =~ ~s(id="page")
       assert root =~ ~s(data-layout="aurora")
-      for c <- ~w(grid min-h-dvh gap-4 bg-app p-3 md:p-5 max-md:pb-24), do: assert(root =~ c)
+      for c <- ~w(grid min-h-dvh gap-2.5 bg-app p-2.5 max-md:pb-24), do: assert(root =~ c)
 
       assert html =~
                ~s(<div data-part="shell-rail-space" aria-hidden="true" class="max-md:hidden">)
@@ -78,27 +78,27 @@ defmodule LedgerUI.Components.ShellMainTest do
       assert length(Regex.scan(~r/<main[\s>]/, html)) == 1
     end
 
-    test "the panel is the one of the aurora shell (r24, border, shadow)" do
+    test "the panel is the one of the aurora shell (r14, border, no shadow)" do
       panel = panel(render(%{main_class: "p-0"}))
 
-      for c <- ~w(rounded-2xl bg-panel border-line shadow-xs p-0), do: assert(panel =~ c)
+      for c <- ~w(rounded-lg bg-page border-line-card p-0), do: assert(panel =~ c)
       refute panel =~ "role="
     end
 
-    test "rail=expanded leaves 232px, and 64px while the rail is collapsed" do
+    test "rail=expanded leaves 232px, and 48px while the rail is collapsed" do
       root = root(render())
 
       assert root =~ ~s(data-rail="expanded")
       assert root =~ "md:grid-cols-[var(--lu-rail-w,232px)_minmax(0,1fr)]"
-      assert root =~ "in-data-[collapsed]:[--lu-rail-w:var(--lu-rail-collapsed-w,64px)]"
-      refute root =~ " [--lu-rail-w:64px]"
+      assert root =~ "in-data-[collapsed]:[--lu-rail-w:var(--lu-rail-collapsed-w,48px)]"
+      refute root =~ " [--lu-rail-w:48px]"
     end
 
-    test "rail=compact leaves 64px always" do
+    test "rail=compact leaves 48px always" do
       root = root(render(%{rail: "compact"}))
 
       assert root =~ ~s(data-rail="compact")
-      assert root =~ " [--lu-rail-w:64px]"
+      assert root =~ " [--lu-rail-w:48px]"
       refute root =~ "in-data-[collapsed]"
     end
 
@@ -158,7 +158,7 @@ defmodule LedgerUI.Components.ShellMainTest do
       assert :binary.match(html, "shell-tabs") < :binary.match(html, "shell-panel")
     end
 
-    test "the aside is the 440px glass column and the topbar goes above the main" do
+    test "the aside is the 440px card column and the topbar goes above the main" do
       html = render(%{with_aside: true, with_top: true})
 
       assert root(html) =~ "lg:grid-cols-[var(--lu-rail-w,232px)_minmax(0,1fr)_440px]"
@@ -204,7 +204,7 @@ defmodule LedgerUI.Components.ShellMainTest do
       assert root =~ "data-sticky"
 
       for c <-
-            ~w|max-md:contents md:fixed md:top-5 md:bottom-5 md:left-5 md:w-[var(--lu-rail-w,auto)]|,
+            ~w|max-md:contents md:fixed md:top-2.5 md:bottom-2.5 md:left-2.5 md:w-[var(--lu-rail-w,auto)]|,
           do: assert(root =~ c)
 
       refute root =~ "grid"
@@ -228,7 +228,7 @@ defmodule LedgerUI.Components.ShellMainTest do
   end
 
   describe "--lu-rail-w of the aurora shell" do
-    test "follows the rail it holds: 64px compact, 232px expanded, 64px collapsed; the cases exclude each other" do
+    test "follows the rail it holds: 48px compact, 232px expanded, 48px collapsed; the cases exclude each other" do
       assigns = %{}
 
       for html <- [
@@ -245,13 +245,13 @@ defmodule LedgerUI.Components.ShellMainTest do
         root = tag(html, ~r/<div[^>]*data-part="shell"[^>]*>/) |> String.replace("&gt;", ">")
         rail = ">[data-part=shell-rail]_[data-part=rail]"
 
-        assert root =~ "has-[#{rail}[data-variant=compact]]:[--lu-rail-w:64px]"
+        assert root =~ "has-[#{rail}[data-variant=compact]]:[--lu-rail-w:48px]"
 
         assert root =~
                  "not-in-data-[collapsed]:has-[#{rail}[data-variant=expanded]]:[--lu-rail-w:232px]"
 
         assert root =~
-                 "in-data-[collapsed]:has-[#{rail}[data-variant=expanded]]:[--lu-rail-w:var(--lu-rail-collapsed-w,64px)]"
+                 "in-data-[collapsed]:has-[#{rail}[data-variant=expanded]]:[--lu-rail-w:var(--lu-rail-collapsed-w,48px)]"
       end
     end
 
@@ -316,9 +316,9 @@ defmodule LedgerUI.Components.ShellMainTest do
 
     # the markup of 0.28.0, captured before `panel_padded` and `:tabs_end` existed
     @ref_main ~s(<main id="page-main" data-part="shell-main" class="flex min-h-0 min-w-0 flex-1 flex-col -m-[3px] p-[3px] [contain:layout_paint]">)
-    @ref_panel ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6 border border-line">)
+    @ref_panel ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 border border-line-card/70">)
     @ref_tabs ~s(<div data-part="shell-tabs" class="relative min-w-0 max-md:overflow-x-auto">)
-    @ref_panel_tabs ~s(<div id="painel-panel" data-part="shell-panel" role="tabpanel" aria-labelledby="painel-tab-geral" class="min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6 rounded-tl-none">)
+    @ref_panel_tabs ~s(<div id="painel-panel" data-part="shell-panel" role="tabpanel" aria-labelledby="painel-tab-geral" class="min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 rounded-tl-none">)
 
     test "without them the markup is the one of 0.28.0, byte for byte" do
       assert main_to_panel(render()) == @ref_main <> "\n      \n      " <> @ref_panel
@@ -333,14 +333,14 @@ defmodule LedgerUI.Components.ShellMainTest do
       refute html =~ "shell-tabs-end"
     end
 
-    test "panel_padded={false} takes p-4 md:p-6 out of the panel and nothing else" do
+    test "panel_padded={false} takes the padding out of the panel and nothing else" do
       on = render2()
       off = render2(%{padded: false})
 
       assert panel(off) ==
-               ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-2xl bg-panel shadow-xs border border-line">)
+               ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page border border-line-card/70">)
 
-      assert String.replace(on, "bg-panel p-4 shadow-xs md:p-6", "bg-panel shadow-xs") == off
+      assert String.replace(on, "bg-page px-4 py-5 md:px-6 md:py-7", "bg-page") == off
       # the 3px of `contain` on the <main> are not the padding of the panel
       assert main(off) =~ "p-[3px]"
     end
@@ -356,7 +356,7 @@ defmodule LedgerUI.Components.ShellMainTest do
         })
 
       assert panel(html) =~
-               ~s(class="min-w-0 flex-1 rounded-2xl bg-panel shadow-xs rounded-tl-none outline-none overflow-hidden")
+               ~s(class="min-w-0 flex-1 rounded-lg bg-page rounded-tl-none outline-none overflow-hidden")
     end
 
     test ":tabs_end: the same row as in the aurora shell (tabs, then the tools)" do

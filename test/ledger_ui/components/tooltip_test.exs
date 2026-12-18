@@ -26,13 +26,14 @@ defmodule LedgerUI.Components.TooltipTest do
     rendered_to_string(~H|<.tooltip id="t" text="x" color={@color}>b</.tooltip>|)
   end
 
-  test "neutral and dark tooltips use the tip token, r10, no loose hex" do
+  test "neutral and dark tooltips use the tip token, r8, no loose hex" do
     for color <- ~w(neutral dark) do
       html =
         tooltip_for(color)
 
       assert html =~ "bg-tip text-white"
-      assert html =~ "rounded-[10px]"
+      assert html =~ "rounded-sm"
+      refute html =~ "backdrop-blur"
       refute html =~ ~r/#[0-9a-fA-F]{3,8}/
     end
   end
@@ -115,5 +116,18 @@ defmodule LedgerUI.Components.TooltipTest do
 </.tip_host>| end)
       assert html =~ "midone:bg-popover"
     end
+  end
+
+  test "the Panelo tip is 26px high (12.5px text, 5px padding), 8px corners, no blur" do
+    html =
+      html(fn assigns ->
+        ~H|<.tooltip id="t" text="Notificações"><button>N</button></.tooltip>|
+      end)
+
+    assert html =~ "rounded-sm"
+    assert html =~ "px-2 py-[5px]"
+    assert html =~ "text-[12.5px]/4"
+    assert html =~ "bg-tip"
+    refute html =~ "blur"
   end
 end

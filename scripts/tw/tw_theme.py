@@ -39,7 +39,10 @@ TOK = {t["name"]: t["value"] for t in T["color"]["tokens"]}
 STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]
 NEUTRAL = ["bg-page", "bg-shell", "bg-tray", "bg-panel", "bg-nest", "bg-raised", "bg-sunken", "bg-hover", "bg-selected", "line", "line-raised", "line-strong",
            "ink", "ink-2", "muted", "subtle", "inverse", "on-inverse", "chart-grid", "chart-ghost"]
-ACC = {th: TOK["teal-600"][th] for th in ("light", "dark")}
+# Panelo (padrão da Fase 9): o accent de entrada É o degrau 500 (accent-500 = --color-accent = #4062e0 / #7498ff: seleção, foco, progresso);
+# as paletas anteriores (ledger, classic, crepusculo, midone) seguem com o 600 como entrada, cada uma com seus literais.
+ACC_STEP = 500
+ACC = {th: TOK[f"teal-{ACC_STEP}"][th] for th in ("light", "dark")}
 # accent-content (accent-ink: text/icon in the brand colour) is its own input: light is slightly darker than the accent (#0a7a69 vs #0b8572)
 INK = {th: re.sub(r"\{([^}]+)\}", lambda m: TOK[m.group(1)][th], TOK["accent-ink"][th]) for th in ("light", "dark")}
 INPUT = {"light": {"accent": ACC["light"], "accent-content": INK["light"], "accent-foreground": TOK["on-accent"]["light"]},
@@ -59,7 +62,7 @@ for _n in NEUTRAL:
         _v = GRAY_SRC.get(_n, TOK[_n])[_th]
         if _v.startswith("#"):
             _L, _C, _H = oklch(_v)
-            if _C > .0015: _acc[gstep(_L)].append((_C, _H))
+            if _C > .0002: _acc[gstep(_L)].append((_C, _H))
 _all = [x for v in _acc.values() for x in v]
 def _avg(v): v = v or _all; return sum(c for c, _ in v) / len(v), sum(h for _, h in v) / len(v)
 GRAY = {GSTEPS[i]: (ZINC_L[i],) + _avg(_acc[i]) for i in range(len(GSTEPS))}
@@ -84,7 +87,7 @@ def derived(th):
     La, Ca, Ha = oklch(ACC[th])
     out = []
     for st in STEPS:
-        if st == 600: out.append("--lu-accent-600:var(--color-accent);"); continue
+        if st == ACC_STEP: out.append(f"--lu-accent-{st}:var(--color-accent);"); continue
         L, C, H = oklch(TOK[f"teal-{st}"][th]); d = (H - Ha + 180) % 360 - 180   # L, croma (c * k) e matiz (h + d) relativos ao accent
         out.append(f"--lu-accent-{st}:oklch(from var(--color-accent) {f(L)} calc(c * {f(C / Ca)}) calc(h {'+' if d >= 0 else '-'} {f(abs(d))}));")
     out += ["--lu-accent:var(--lu-accent-500);", "--lu-accent-ink:var(--color-accent-content);", "--lu-accent-soft:var(--lu-accent-50);",
@@ -99,7 +102,7 @@ def derived(th):
         v = TOK[n][th]
         if not v.startswith("#"): continue
         L, C, H = oklch(v); st = GSTEPS[gstep(L)]
-        if C < .0015: out.append(f"--lu-{n}:oklch(from var(--color-gray-{st}) {f(L)} 0 h);"); continue
+        if C < .0002: out.append(f"--lu-{n}:oklch(from var(--color-gray-{st}) {f(L)} 0 h);"); continue
         # L exato; croma e matiz do neutro relativos ao degrau (c * k, h + d): reproduz o hex e ainda recolore se o app trocar a escala
         _, Cb, Hb = GRAY[st]; d = (H - Hb + 180) % 360 - 180
         out.append(f"--lu-{n}:oklch(from var(--color-gray-{st}) {f(L)} calc(c * {f(C / Cb)}) calc(h {'+' if d >= 0 else '-'} {f(abs(d))}));")

@@ -23,8 +23,8 @@ defmodule LedgerUI.Components.BadgeTest do
   test "defaults" do
     assigns = %{}
     html = rendered_to_string(~H|<.badge>x</.badge>|)
-    assert html =~ "bg-(--c-soft) text-(--c-ink)"
-    assert html =~ "h-[22px] px-2 text-xs rounded-sm"
+    assert html =~ "bg-ink/[5.5%] text-ink/85"
+    assert html =~ "h-6 px-1.5 text-[12.5px] rounded-sm"
     assert html =~ ~s(data-part="badge")
     refute html =~ ~r/(^|[\s"])lu-/
   end
@@ -100,7 +100,7 @@ defmodule LedgerUI.Components.BadgeTest do
     test "the default markup keeps its classes and the other variants have no midone look" do
       assigns = %{}
       html = rendered_to_string(~H|<.badge>Default</.badge>|)
-      assert html =~ "h-[22px] px-2 text-xs"
+      assert html =~ "h-6 px-1.5 text-[12.5px]"
       glow = rendered_to_string(~H|<.badge variant="glow">x</.badge>|)
       refute glow =~ "midone:shadow-raised"
     end

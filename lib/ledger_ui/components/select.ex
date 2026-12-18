@@ -283,7 +283,7 @@ defmodule LedgerUI.Components.Select.Options do
     end
   end
 
-  @panel "rounded-md border border-line bg-panel shadow-md dark:bg-popover dark:shadow-lg midone:rounded-lg midone:bg-popover midone:shadow-popover"
+  @panel "rounded-[12px] border border-line bg-panel shadow-md dark:bg-popover dark:shadow-lg midone:rounded-lg midone:bg-popover midone:shadow-popover"
   @item "flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-sm border-0 bg-transparent px-2.5 text-left text-sm text-ink-2 not-aria-selected:not-aria-disabled:hover:bg-hover/60 hover:text-ink data-hl:bg-hover data-hl:text-ink data-hl:shadow-focus-inset data-active:bg-hover data-active:shadow-focus-inset aria-selected:bg-hover aria-selected:font-medium aria-selected:text-ink aria-disabled:cursor-not-allowed aria-disabled:opacity-50 midone:rounded-sm"
   # The rows of a hook-driven listbox (`select`, `pillbox`) take @item from the panel: one rule per panel
   # instead of ~300 characters of class on every row. The tokens are spelled out because Tailwind reads
@@ -676,8 +676,9 @@ defmodule LedgerUI.Components.Select do
   alias LedgerUI.Components.Select.Options
 
   defp box_radius(_size, "pill"), do: "rounded-full"
-  defp box_radius("lg", _shape), do: "rounded-[14px] midone:rounded-md"
-  defp box_radius("canvas", _shape), do: "rounded-[9px] midone:rounded-md"
+  defp box_radius("sm", _shape), do: "rounded-[9px]"
+  defp box_radius("lg", _shape), do: "rounded-[12px] midone:rounded-md"
+  defp box_radius("canvas", _shape), do: "rounded-md"
   defp box_radius(_size, _shape), do: "rounded-md"
 
   attr :id, :string, default: nil
@@ -700,7 +701,7 @@ defmodule LedgerUI.Components.Select do
     default: "md",
     values: ~w(sm compact md lg canvas),
     doc:
-      "Box height: `sm` 36px, `compact` 38px (the portal filters), `md` 40px, `lg` 44px, `canvas` 36px with 9px corners and the canvas' label (12.5px, 500, `ink-2`)."
+      "Box height: `sm` 32px with 9px corners (the filter trigger), `compact` 38px (the portal filters), `md` 36px (default), `lg` 40px with 12px corners, `canvas` 36px and the canvas' label (12.5px, 500, `ink-2`)."
 
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
   attr :inline, :boolean, default: false
@@ -791,24 +792,24 @@ defmodule LedgerUI.Components.Select do
   # `wrap` grows with the chips (min height, vertical padding); `count` is one line, so its
   # height is fixed and equals the one of an input of the same size.
   @pbox_sizes %{
-    "sm" => "min-h-9 py-[5px]",
+    "sm" => "min-h-8 py-[3px]",
     "compact" => "min-h-[38px] py-[5px]",
-    "md" => "min-h-10 py-[5px]",
-    "lg" => "min-h-11 py-[5px]",
+    "md" => "min-h-9 py-[5px]",
+    "lg" => "min-h-10 py-[5px]",
     "canvas" => "min-h-9 py-[5px]"
   }
   @wrap_sizes %{
-    "sm" => "h-auto! min-h-9 py-[5px]",
+    "sm" => "h-auto! min-h-8 py-[3px]",
     "compact" => "h-auto! min-h-[38px] py-[5px]",
-    "md" => "h-auto! min-h-10 py-[5px]",
-    "lg" => "h-auto! min-h-11 py-[5px]",
+    "md" => "h-auto! min-h-9 py-[5px]",
+    "lg" => "h-auto! min-h-10 py-[5px]",
     "canvas" => "h-auto! min-h-9 py-[5px]"
   }
   @pbox_fixed %{
-    "sm" => "h-9 py-0",
+    "sm" => "h-8 py-0",
     "compact" => "h-[38px] py-0",
-    "md" => "h-10 py-0",
-    "lg" => "h-11 py-0",
+    "md" => "h-9 py-0",
+    "lg" => "h-10 py-0",
     "canvas" => "h-9 py-0"
   }
 
@@ -1052,7 +1053,7 @@ defmodule LedgerUI.Components.Select do
         if chips? do
           [
             [
-              "flex items-center gap-1.5 border border-line-strong bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-focus-ring focus-within:shadow-focus-field midone:not-focus-within:shadow-xs midone:focus-within:shadow-[0_0_0_3px_var(--lu-focus-ring)]",
+              "flex items-center gap-1.5 border border-line-strong bg-panel transition-[border-color,box-shadow] duration-150 focus-within:border-focus-ring focus-within:shadow-[0_0_0_3px_var(--lu-focus)] midone:not-focus-within:shadow-xs midone:focus-within:shadow-[0_0_0_3px_var(--lu-focus-ring)]",
               box_radius(assigns.size, assigns.shape),
               if(assigns.shape == "pill", do: "px-2.5", else: "px-2")
             ],

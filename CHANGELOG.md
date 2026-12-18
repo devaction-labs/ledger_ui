@@ -3,6 +3,7 @@
 ## Não lançado
 
 - **page_trail `show_zero`:** com `variant="menu"`, `show_zero={true}` desenha o contador do botão com `0` (na mesma caixa e nas mesmas classes do contador normal) quando nada está fixado. O padrão (`false`) não muda: sem fixadas o contador some. (#229)
+- **pagination `arrow_text`:** `arrow_text={true}` escreve "Anterior" e "Próxima" ao lado das setas no próprio markup (`<span data-part="pagination-arrow-text">`), com as setas nos lados das páginas (como `arrows_at="sides"`); vale para `canvas`, `rounded`, `pill` e `classic`, não para `compact`. `prev_label`/`next_label` passam a ser esse texto (chaves novas `pagination.arrow_prev` e `pagination.arrow_next`, en e pt_BR) e o nome acessível é o texto visível: a seta não leva `aria-label`. Sem o attr o HTML é o mesmo. O resumo à esquerda ("1–9 de 1.284 empenhos") já existia no `shape="rounded"` com `total_entries`, `page_size` e `summary_label`: sem attr novo, só documentado. (#231)
 
 ## 0.36.1 — 2026-12-18
 

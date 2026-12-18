@@ -378,4 +378,110 @@ defmodule LedgerUI.Components.PaginationTest do
       refute html =~ "size-form"
     end
   end
+
+  describe "arrow_text" do
+    test "default HTML is the same as before (no text, aria-labels on the icon arrows)" do
+      assigns = %{}
+      html = norm(~H|<.pagination page={2} total_pages={5} patch={&"/x?p=#{&1}"} />|)
+      refute html =~ "pagination-arrow-text"
+      assert html =~ ~s(aria-label="Previous page")
+      assert html =~ ~s(aria-label="Next page")
+    end
+
+    test "writes Previous/Next in the markup, arrows at the sides, name = visible text" do
+      assigns = %{}
+      html = norm(~H|<.pagination page={2} total_pages={5} arrow_text patch={&"/x?p=#{&1}"} />|)
+
+      assert html =~ ~r/<span data-part="pagination-arrow-text">Previous<\/span>/
+      assert html =~ ~r/<span data-part="pagination-arrow-text">Next<\/span>/
+      refute html =~ ~s(aria-label="Previous page")
+      refute html =~ ~s(aria-label="Next page")
+      # previous first, next last
+      first = :binary.match(html, "Previous") |> elem(0)
+      page1 = :binary.match(html, ~s(aria-label="Page 1")) |> elem(0)
+      next = :binary.match(html, "Next") |> elem(0)
+      last_page = :binary.match(html, ~s(aria-label="Page 5")) |> elem(0)
+      assert first < page1 and last_page < next
+      refute html =~ ~r/[\s"]lu-/
+    end
+
+    test "prev_label and next_label are the visible text; pt_BR default is Anterior/Próxima" do
+      assigns = %{}
+
+      html =
+        norm(~H|<.pagination
+  page={2}
+  total_pages={5}
+  arrow_text
+  prev_label="Voltar"
+  next_label="Avançar"
+  on_change="go"
+/>|)
+
+      assert html =~ ">Voltar</span>" and html =~ ">Avançar</span>"
+      refute html =~ "aria-label=\"Voltar\""
+
+      pt =
+        norm(
+          ~H|<.pagination page={2} total_pages={5} arrow_text locale="pt_BR" on_change="go" />|
+        )
+
+      assert pt =~ ">Anterior</span>" and pt =~ ">Próxima</span>"
+    end
+
+    test "disabled arrows keep the text and are marked" do
+      assigns = %{}
+      html = norm(~H|<.pagination page={1} total_pages={3} arrow_text on_change="go" />|)
+      assert tag(html, "pagination-arrow") =~ ~s(aria-disabled="true")
+      assert html =~ ">Previous</span>"
+      # the enabled next arrow is a button without aria-label
+      next_btn = tag(html, "pagination-button", 3)
+      assert next_btn =~ ~s(phx-value-page="2")
+      refute next_btn =~ "aria-label"
+    end
+
+    test "classic shape: text in the button, no aria-label" do
+      assigns = %{}
+
+      html =
+        norm(
+          ~H|<.pagination page={2} total_pages={4} shape="classic" arrow_text on_change="go" />|
+        )
+
+      assert html =~ ">Previous</span>" and html =~ ">Next</span>"
+      refute html =~ ~s(aria-label="Previous page")
+    end
+
+    test "compact ignores it" do
+      assigns = %{}
+
+      html =
+        norm(
+          ~H|<.pagination page={2} total_pages={4} shape="compact" arrow_text on_change="go" />|
+        )
+
+      refute html =~ "pagination-arrow-text"
+      assert html =~ ~s(aria-label="Previous page")
+    end
+
+    test "the left summary of the footer: 1–9 de 1.284 empenhos" do
+      assigns = %{}
+
+      html =
+        norm(~H|<.pagination
+  shape="rounded"
+  arrow_text
+  locale="pt_BR"
+  page={1}
+  page_size={9}
+  total_entries={1284}
+  summary_label="empenhos"
+  on_change="go"
+/>|)
+
+      assert html =~ "1–9 de 1.284 empenhos"
+      assert html =~ ~s(role="status")
+      assert html =~ ">Próxima</span>"
+    end
+  end
 end

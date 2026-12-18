@@ -20,7 +20,7 @@ defmodule LedgerUI.Components.FormsLoopTest do
     html = rendered_to_string(~H|<.switch loop color="primary" />|)
     assert html =~ "animate-[lu-swtrack_3.6s_ease-in-out_infinite]"
     assert html =~ "after:animate-[lu-swthumb_3.6s_cubic-bezier(.3,.7,.4,1)_infinite]"
-    assert html =~ "[--tw:36px]"
+    assert html =~ "[--tw:32px]"
     html = rendered_to_string(~H|<.switch loop variant="outline" />|)
     assert html =~ "lu-swtrack-o"
   end

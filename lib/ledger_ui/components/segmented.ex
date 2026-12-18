@@ -43,7 +43,7 @@ defmodule LedgerUI.Components.Segmented do
   @track "gap-0.5 bg-tray p-[3px] midone:border midone:border-line midone:bg-transparent"
   @track_sunken "gap-0.5 bg-sunken p-[3px] midone:border midone:border-line"
 
-  @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-medium text-muted transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)] aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-[var(--lu-shadow-xs),0_0_0_1px_var(--lu-line)] not-disabled:cursor-pointer"
+  @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-medium text-muted transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-xs aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-xs not-disabled:cursor-pointer"
 
   @count "inline-grid h-5 min-w-5 place-items-center rounded-full bg-line-strong px-1 text-[11.5px] leading-none text-ink-2 tabular-nums"
 
@@ -78,10 +78,10 @@ defmodule LedgerUI.Components.Segmented do
         ],
         else: [
           if(icons?,
-            do: "size-7 justify-center p-0 text-[13.5px]",
-            else: "h-7 px-3 text-[13.5px]"
+            do: "size-7 justify-center p-0 text-[13px]",
+            else: "h-7 px-2.5 text-[13px]"
           ),
-          !pill? && if(tight?, do: "rounded-[7px]", else: "rounded-[9px] midone:rounded-sm")
+          !pill? && if(tight?, do: "rounded-[7px]", else: "rounded-sm")
         ]
       ),
       pill? && "rounded-full",
@@ -117,7 +117,7 @@ defmodule LedgerUI.Components.Segmented do
   attr :radius, :string,
     default: "default",
     values: ~w(default tight),
-    doc: "`tight`: 7px corners on the segments (default 8px for `sm`, 9px for `md`)."
+    doc: "`tight`: 7px corners on the segments (default 8px)."
 
   attr :pad, :string,
     default: "default",

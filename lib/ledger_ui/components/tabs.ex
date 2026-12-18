@@ -1,6 +1,6 @@
 defmodule LedgerUI.Components.Tabs do
   @moduledoc """
-  Tabs: `line`, `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs
+  Tabs: `line` (also called `underline`), `boxed`, `pill`, `text`, `segmented` and `nav`, plus the `classic` underline tabs
   with count badges, horizontal or vertical. Styled only with Tailwind utilities; the selected tab
   carries `data-state="on"` (and `aria-selected`) and the utilities read it (`data-[state=on]:text-ink`...).
 
@@ -17,6 +17,16 @@ defmodule LedgerUI.Components.Tabs do
   `selected` the server wins. `on_change` (an event name or a `%JS{}`) is pushed with
   `%{"id" => id, "value" => name, "tab" => name}`, and every selection dispatches a
   bubbling `ledger:change` event with `detail: {id, value, tab}`.
+
+  `variant="underline"` (the same as `line`, the Panelo tabs) is 40px tall with a 2px `ink` underline under the
+  chosen tab, 15px icons and 18px between tabs; the slot `:trailing` puts something at the end of the row (a
+  date range, the actions), outside the tab order:
+
+      <.tabs id="sales" variant="underline" selected="sales">
+        <:tab name="sales"><.icon name="chart-line-data-01" /> Vendas</:tab>
+        <:tab name="activity"><.icon name="activity-01" /> Atividade</:tab>
+        <:trailing>17 ago – 15 set</:trailing>
+      </.tabs>
 
   Tabs with `patch`, `navigate` or `href` are links (`aria-current="page"` when selected).
 
@@ -41,7 +51,7 @@ defmodule LedgerUI.Components.Tabs do
   use LedgerUI.Component
   import LedgerUI.Components.Badge, only: [badge: 1]
 
-  @variants ~w(line boxed pill text segmented nav classic)
+  @variants ~w(line underline boxed pill text segmented nav classic)
   @sizes ~w(xs sm md)
 
   @loop_panels "relative mt-4 h-[92px] overflow-hidden"
@@ -49,7 +59,7 @@ defmodule LedgerUI.Components.Tabs do
 
   # the list: layout and frame per variant (horizontal / vertical)
   @lists %{
-    "line" => {"gap-[22px] border-b border-line", "border-l border-line"},
+    "line" => {"gap-[18px] border-b border-line", "border-l border-line"},
     "boxed" =>
       {"inline-flex gap-0.5 rounded-md bg-tray p-[3px] midone:border midone:border-line midone:bg-transparent",
        "inline-flex rounded-md bg-tray p-[3px] border-l border-line midone:border midone:bg-transparent"},
@@ -175,6 +185,10 @@ defmodule LedgerUI.Components.Tabs do
     attr :class, :any
   end
 
+  slot :trailing,
+    doc:
+      "Something at the end of the tab row (a date range, the actions); not a tab. Horizontal tabs."
+
   slot :tab, required: true do
     attr :name, :string,
       doc: "Names the tab for `selected` and its panel (the position when missing)."
@@ -221,6 +235,10 @@ defmodule LedgerUI.Components.Tabs do
         Enum.find_value(tabs, &(&1[:active] && &1.name)) || tabs |> List.first() |> Map.get(:name)
 
     classic? = assigns.variant == "classic"
+
+    # `underline` is the `line` variant under the name of the Panelo direction
+    assigns =
+      if assigns.variant == "underline", do: Map.put(assigns, :variant, "line"), else: assigns
 
     assigns =
       assigns
@@ -293,6 +311,7 @@ defmodule LedgerUI.Components.Tabs do
         soon_label={@soon_label}
         count_size={@count_size}
         count_opts={@count_opts}
+        trailing={@trailing}
       />
       <.indicator :if={@loop} style={@ind_style} />
     </div>
@@ -312,6 +331,7 @@ defmodule LedgerUI.Components.Tabs do
           soon_label={@soon_label}
           count_size={@count_size}
           count_opts={@count_opts}
+          trailing={@trailing}
         />
         <.indicator :if={@loop} style={@ind_style} />
       </div>
@@ -382,6 +402,7 @@ defmodule LedgerUI.Components.Tabs do
   attr :soon_label, :string, required: true
   attr :count_size, :string, required: true
   attr :count_opts, :map, required: true
+  attr :trailing, :list, default: []
 
   defp tab_list_items(assigns) do
     ~H"""
@@ -422,6 +443,14 @@ defmodule LedgerUI.Components.Tabs do
         />
       </button>
     <% end %>
+    <div
+      :if={@trailing != []}
+      data-part="tabs-trailing"
+      role="presentation"
+      class="ml-auto flex items-center gap-2 self-center text-[13px] font-normal text-muted"
+    >
+      {render_slot(@trailing)}
+    </div>
     """
   end
 
@@ -518,7 +547,7 @@ defmodule LedgerUI.Components.Tabs do
   # one tab: font, dimensions per variant and size, the selected look
   defp tab_classes(a) do
     base =
-      "relative inline-flex cursor-pointer items-center gap-[7px] border-0 bg-transparent font-medium text-muted"
+      "relative inline-flex cursor-pointer items-center gap-[7px] border-0 bg-transparent font-medium text-muted [&_svg]:size-[15px]"
 
     # a link tab shows a focus ring on a rounded radius
     link_focus =

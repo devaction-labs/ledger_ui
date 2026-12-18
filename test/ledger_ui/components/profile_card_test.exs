@@ -61,4 +61,28 @@ defmodule LedgerUI.Components.ProfileCardTest do
     assert html =~ "Fala com os clientes Enterprise."
     refute html =~ "profile-card-mark"
   end
+
+  test "align center is the centred sheet with badge, actions row, corner and a free area" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.profile_card align="center" name="Elias Brandt" subtitle="@elias" avatar_name="Elias Brandt">
+        <:corner>EDIT</:corner>
+        <:badge>ONLINE</:badge>
+        <:actions>MSG</:actions>
+        <div>MINI</div>
+      </.profile_card>
+      """)
+
+    assert html =~ ~s(data-align="center")
+    assert html =~ "items-center"
+    assert html =~ "rounded-lg border border-line-strong bg-panel p-4 pt-10"
+    assert html =~ "text-[17px] leading-6 font-semibold"
+    assert html =~ "profile-card-corner"
+    assert html =~ "ONLINE"
+    assert html =~ "profile-card-actions"
+    assert html =~ "MINI"
+    refute html =~ "<p"
+  end
 end

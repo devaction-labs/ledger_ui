@@ -10,7 +10,7 @@
 const part = (root, name) => root.querySelector(`[data-part="line-chart-${name}"]`)
 const parts = (root, name) => root.querySelectorAll(`[data-part="line-chart-${name}"]`)
 
-const MIN_LABEL_GAP = 30 // px between two X labels before every other one is hidden
+const MIN_LABEL_GAP = 8 // px of air between two X labels before the earlier one is hidden
 
 const f = (v) => String(Math.round(v * 100) / 100)
 
@@ -102,14 +102,19 @@ export default {
       if (l) { l.setAttribute("x", pl - 8); l.setAttribute("y", f(yy + 4)) }
     })
 
-    // X labels: drop every other one while they would touch, keeping the last (the pinned one).
-    const step = n > 1 ? iw / (n - 1) : iw
-    const skip = Math.max(1, Math.ceil(MIN_LABEL_GAP / step))
-    parts(svg, "x-label").forEach((t) => {
-      const i = +t.dataset.i
-      t.setAttribute("x", f(xs[i]))
-      t.style.display = (n - 1 - i) % skip === 0 ? "" : "none"
-    })
+    // X labels: from the last to the first, one that would touch the one kept after it is not drawn
+    // (measured text widths, `MIN_LABEL_GAP` px of air). The last label always stays.
+    const xl = [...parts(svg, "x-label")]
+    xl.forEach((t) => { t.setAttribute("x", f(xs[+t.dataset.i])); t.style.display = "" })
+    let edge = Infinity
+    for (let k = xl.length - 1; k >= 0; k--) {
+      const t = xl[k], cx = xs[+t.dataset.i]
+      const half = this.textWidth(t) / 2
+      if (cx + half + MIN_LABEL_GAP > edge) { t.style.display = "none"; continue }
+      edge = cx - half
+    }
+    // the container is measured: the texts and end points of a fluid chart can show now
+    this.el.removeAttribute("data-lu-fluid")
 
     const lines = parts(svg, "line")
     const areas = parts(svg, "area")
@@ -172,6 +177,14 @@ export default {
     guide.setAttribute("y1", pt); guide.setAttribute("y2", pt + ih)
 
     if (this.pinned) this.show(d.pin, true)
+  },
+
+  textWidth(t) {
+    try {
+      const w = t.getComputedTextLength()
+      if (w > 0) return w
+    } catch (_) { /* no layout (tests) */ }
+    return (t.textContent || "").trim().length * 6.4
   },
 
   // Runs of consecutive points ([x, y] pairs): a null y is a hole between two runs.

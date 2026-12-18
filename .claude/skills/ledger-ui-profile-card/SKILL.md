@@ -39,6 +39,18 @@ the `:mark` slot. The name is 13.5px weight 500 in `text-ink` and `subtitle` 12.
 `bordered` makes it a card of its own (14px corner, `line-strong` border, 12px of padding) and
 `:actions` goes at the end of the row. The inner block, when there is one, is a paragraph under the row.
 
+`align="center"` is the profile sheet of the block "Minha semana": a card (16px of padding, 40px at
+the top) with the 32px avatar, the name (17/600) and the subtitle centred, then `:badge` (a tag after
+the subtitle), `:actions` as a row of buttons under it and the inner block as a free area (mini cards,
+a progress) at the full width; `:corner` is pinned to the top right (an edit button).
+
+    <.profile_card align="center" name="Elias Brandt" subtitle="@elias · Engenheiro de design" avatar_name="Elias Brandt">
+      <:corner><.button variant="ghost" size="sm" icon="edit" aria-label="Editar" /></:corner>
+      <:badge><.tag as="span" tone="green">Online</.tag></:badge>
+      <:actions><.button variant="outline" size="sm">Mensagem</.button></:actions>
+      <div class="grid grid-cols-2 gap-2">...</div>
+    </.profile_card>
+
 ## `<.profile_card>`
 
 | Attr | Type | Default | Values / notes |
@@ -49,6 +61,7 @@ the `:mark` slot. The name is 13.5px weight 500 in `text-ink` and `subtitle` 12.
 | `avatar_name` | `:string` | `nil` |  |
 | `avatar_src` | `:string` | `nil` |  |
 | `bordered` | `:boolean` | `false` |  |
+| `align` | `:string` | `"start"` | `start`, `center` - `start`: one row. `center`: the profile sheet (centred, always a card; `:actions` under the text, the inner block a free area). |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.
@@ -56,7 +69,9 @@ Any other HTML/phx attribute goes to the root element.
 Slots:
 
 - `<:actions>` - At the end of the row.
-- `<:inner_block>` - A paragraph under the row.
+- `<:badge>` - `align="center"`: after the subtitle (a status tag).
+- `<:corner>` - `align="center"`: pinned to the top right.
+- `<:inner_block>` - A paragraph under the row (`align="center"`: a free area at the full width).
 - `<:mark>` - Replaces the mark.
 
 ## Implement / change

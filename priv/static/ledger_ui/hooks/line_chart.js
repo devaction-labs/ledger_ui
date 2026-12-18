@@ -18,6 +18,9 @@ export default {
   mounted() {
     this.onMove = (e) => this.move(e)
     this.onLeave = () => this.leave()
+    this.onKey = (e) => this.key(e)
+    this.onFocus = () => this.focused()
+    this.onBlur = () => this.leave()
     this.width = 0
     this.ro = new ResizeObserver(() => this.schedule())
     this.ro.observe(this.el)
@@ -39,6 +42,11 @@ export default {
     if (!this.data || !this.hit) return
     this.hit.addEventListener("mousemove", this.onMove)
     this.hit.addEventListener("mouseleave", this.onLeave)
+    if (this.svg) {
+      this.svg.addEventListener("keydown", this.onKey)
+      this.svg.addEventListener("focus", this.onFocus)
+      this.svg.addEventListener("blur", this.onBlur)
+    }
     this.pinned = this.data.pin != null
     this.width = 0 // a patch put the server geometry back: lay out again
     this.layout()
@@ -48,6 +56,11 @@ export default {
     if (this.hit) {
       this.hit.removeEventListener("mousemove", this.onMove)
       this.hit.removeEventListener("mouseleave", this.onLeave)
+    }
+    if (this.svg) {
+      this.svg.removeEventListener("keydown", this.onKey)
+      this.svg.removeEventListener("focus", this.onFocus)
+      this.svg.removeEventListener("blur", this.onBlur)
     }
   },
 
@@ -110,7 +123,7 @@ export default {
       if (d.area[s] && areas[ai]) {
         areas[ai++].setAttribute("d", runs.map((r, k) => `${ds[k]} L${f(r.at(-1)[0])} ${pt + ih} L${f(r[0][0])} ${pt + ih}Z`).join(" "))
       }
-      if (!d.dashed[s] && ends[ei]) {
+      if ((!d.dashed[s] || (d.ghost && d.ghost[s])) && ends[ei]) {
         const last = runs.length ? runs.at(-1).at(-1) : null
         if (last) { ends[ei].setAttribute("cx", f(last[0])); ends[ei].setAttribute("cy", f(last[1])); ends[ei].style.display = "" }
         else ends[ei].style.display = "none"
@@ -191,6 +204,27 @@ export default {
     const n = xs.length
     const i = Math.max(0, Math.min(n - 1, Math.round((x - d.pl) / this.geo.iw * (n - 1))))
     this.show(i)
+  },
+
+  // Keyboard: the arrows walk the points, Home/End jump to the ends, Escape lets go.
+  focused() {
+    if (!this.geo) return
+    this.show(this.shown != null ? this.shown : this.pinned ? this.data.pin : this.geo.xs.length - 1, true)
+  },
+
+  key(e) {
+    if (!this.geo) return
+    const n = this.geo.xs.length
+    const at = this.shown != null ? this.shown : this.pinned ? this.data.pin : n - 1
+    let i
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") i = Math.min(n - 1, at + 1)
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") i = Math.max(0, at - 1)
+    else if (e.key === "Home") i = 0
+    else if (e.key === "End") i = n - 1
+    else if (e.key === "Escape") { e.preventDefault(); this.leave(); return }
+    else return
+    e.preventDefault()
+    this.show(i, true)
   },
 
   show(i, force) {

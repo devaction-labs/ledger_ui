@@ -38,7 +38,9 @@ hook only adds the hover guide and tooltip:
     The server draws the SVG at `width`; the hook then measures the container (`ResizeObserver`)
     and lays the same geometry out at the real width, so axis text and strokes stay at their CSS
     size on any screen. The lines draw in once on mount (no loop; not with
-    `prefers-reduced-motion`).
+    `prefers-reduced-motion`). A series with `dash_style: "ghost"` is the dashed comparison one (hollow
+    end point). The SVG takes the keyboard: `ArrowLeft`/`ArrowRight` move the guide point by point,
+    `Home`/`End` jump to the ends and `Escape` hides it.
   * `donut_chart/1` (hook `LedgerUI.DonutChart`): the ring and its plan rows.
   * `waterfall_chart/1`: floating steps and totals.
   * `bar_chart/1`: the column strip (`lu-bars`).
@@ -57,7 +59,7 @@ render only the chart (and, for `line_chart/1`, its head and legend).
 |---|---|---|---|
 | `id` (required) | `:string` |  |  |
 | `labels` | `:list` | `[]` | X axis labels, one per point. |
-| `series` | `:list` | `[]` | `[%{name: .., values: [..], area: bool \| %{opacity: n}, dashed: bool, dash_style: "default" \| "report", color: css, band: %{lower: [..], upper: [..]}, band_opacity: n, band_label: text}]`. A `nil` in `values` is a point without data: the line breaks there (no 0 is drawn), the area does not fill it and the default tooltip shows an em dash. `area: true` is a flat fill of the series colour at 12%; `area: %{opacity: .16}` sets the opacity. `dash_style: "ghost"` is the past series of the Panelo chart: dashed `5 5` at 1.5px in `chart-ghost` (the colour when none is given), no end point. `dash_style: "report"` draws a dashed series at 2px with a `5 5` dash and its legend dash and hover dot in the series colour. `band` is an uncertainty band (same length as `values`, `nil` outside it) drawn behind the lines, with a legend item `band_label` (default: the translated "Uncertainty band"). Without series only the empty container is rendered. |
+| `series` | `:list` | `[]` | `[%{name: .., values: [..], area: bool \| %{opacity: n}, dashed: bool, dash_style: "default" \| "report", color: css, band: %{lower: [..], upper: [..]}, band_opacity: n, band_label: text}]`. A `nil` in `values` is a point without data: the line breaks there (no 0 is drawn), the area does not fill it and the default tooltip shows an em dash. `area: true` is a flat fill of the series colour at 12%; `area: %{opacity: .16}` sets the opacity. `dash_style: "ghost"` is the comparison series of the Panelo chart: dashed `5 5` at 1.5px in `chart-ghost` (the colour when none is given), with a hollow end point (the current series has the solid one), a dashed legend swatch and a `ghost` dot in the tooltip. `dash_style: "report"` draws a dashed series at 2px with a `5 5` dash and its legend dash and hover dot in the series colour. `band` is an uncertainty band (same length as `values`, `nil` outside it) drawn behind the lines, with a legend item `band_label` (default: the translated "Uncertainty band"). Without series only the empty container is rendered. |
 | `min` | `:any` | `nil` | Lowest value of the axis (default: lowest of the data). |
 | `max` | `:any` | `nil` |  |
 | `ticks` | `:integer` | `4` | Gaps of the Y axis (`ticks + 1` grid lines). |
@@ -183,12 +185,17 @@ Slots:
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `levels` (required) | `:list` |  | One level per cell, 0 to 4, row by row. |
+| `variant` | `:string` | `"dots"` | `dots`, `grid` - `dots`: the round map of `levels` (activity). `grid`: the hour x day map of the Panelo analytics: 18px cells with a 4px corner, row labels on the right, column labels below, the scale in `accent-500` and a forecast in grey. |
+| `levels` | `:list` | `[]` | `dots`: one level per cell, 0 to 4, row by row. |
+| `rows` | `:list` | `[]` | `grid`: one list per row, top to bottom, with one number per column, `0..100` (the share of the accent mixed into the empty colour) or `nil` (no data: the empty cell). |
+| `row_labels` | `:list` | `[]` | `grid`: the label at the right of each row (`19h`). |
+| `col_labels` | `:list` | `[]` | `grid`: the label under each column (`seg 2`). |
+| `forecast_from` | `:integer` | `nil` | `grid`: index of the first forecast column; from there the cells are grey (`chart-ghost` over the empty colour) instead of the accent. |
 | `columns` | `:integer` | `20` |  |
 | `size` | `:integer` | `12` | The cell size in pixels. |
 | `shape` | `:string` | `"round"` | `round`, `square` |
 | `label` (required) | `:string` |  | What the map shows, for assistive technology. |
-| `titles` | `:list` | `nil` | A `title` per cell. |
+| `titles` | `:list` | `nil` | A `title` per cell (row by row). |
 | `less` | `:string` | `nil` | Text before the scale; no scale without it. |
 | `more` | `:string` | `nil` |  |
 | `class` | `:any` | `nil` |  |
@@ -277,7 +284,7 @@ Accessibility: the SVG becomes focusable (`tabindex="0"`); once focused, the arr
 between categories, `Home`/`End` jump to the first/last one and `Escape` hides the tooltip. The
 box is a polite live region (`role="status"`), and the SVG carries a `<desc>` with every value, so
 the data is available to assistive technology without hovering. (`line_chart/1`, which is
-server-rendered, has hover only.)
+server-rendered, has the same keys, point by point, and a tooltip that is a polite live region.)
 
 ## Few X labels and missing points
 

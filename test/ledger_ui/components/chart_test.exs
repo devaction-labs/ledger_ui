@@ -97,6 +97,78 @@ defmodule LedgerUI.Components.ChartTest do
              "role=\"img\""
   end
 
+  describe "heatmap variant grid (hour x day)" do
+    @rows [[49, 70, 15, 0], [52, 19, 73, 100]]
+
+    test "cells 18px with a 4px corner, accent mixed into the empty colour, labels at the sides" do
+      assigns = %{rows: @rows}
+
+      html =
+        rendered_to_string(~H"""
+        <.heatmap
+          variant="grid"
+          label="Pedidos por hora"
+          rows={@rows}
+          row_labels={~w(19h 18h)}
+          col_labels={~w(seg ter qua qui)}
+        />
+        """)
+
+      assert length(Regex.scan(~r/data-part="heatmap-cell"/, html)) == 8
+      assert html =~ "h-[18px] rounded-[4px]"
+      assert html =~ "repeat(4,minmax(0,1fr))"
+      assert html =~ "gap-[3px]"
+      assert html =~ "background:color-mix(in oklab,var(--lu-accent-500) 49%,var(--lu-line))"
+      assert html =~ "background:color-mix(in oklab,var(--lu-accent-500) 0%,var(--lu-line))"
+      assert html =~ ">19h<"
+      assert html =~ ">seg<"
+      assert html =~ ~s(aria-label="Pedidos por hora")
+      assert html =~ "text-[11px] text-muted"
+    end
+
+    test "the forecast columns are grey, not accent" do
+      assigns = %{rows: @rows}
+
+      html =
+        rendered_to_string(
+          ~H|<.heatmap variant="grid" label="x" rows={@rows} forecast_from={2} />|
+        )
+
+      assert length(Regex.scan(~r/data-forecast/, html)) == 4
+      assert html =~ "color-mix(in oklab,var(--lu-chart-ghost) 73%,var(--lu-line))"
+      refute html =~ "var(--lu-accent-500) 73%"
+    end
+
+    test "no data and out-of-range values are the empty cell; titles per cell; the scale" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.heatmap
+          variant="grid"
+          label="x"
+          rows={[[nil, 250, -4]]}
+          titles={~w(a b c)}
+          less="Menos"
+          more="Mais"
+        />
+        """)
+
+      assert html =~ "var(--lu-accent-500) 0%,var(--lu-line))"
+      assert html =~ "var(--lu-accent-500) 100%,var(--lu-line))"
+      assert html =~ ~s(title="b")
+      assert html =~ "Menos"
+      assert length(Regex.scan(~r/data-part="heatmap-swatch"/, html)) == 5
+    end
+
+    test "the dots variant is the default and does not change" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.heatmap levels={[0, 4]} label="x" />|)
+      assert html =~ ~s(data-part="heatmap-grid")
+      refute html =~ ~s(data-variant="grid")
+    end
+  end
+
   describe "bar_chart y axis" do
     alias LedgerUI.Components.Chart
 
@@ -1028,13 +1100,50 @@ defmodule LedgerUI.Components.ChartTest do
       assert html =~ "[stroke-width:2]"
     end
 
-    test "the ghost series has no end point" do
+    test "the ghost series ends in a hollow point; the current one in the solid point" do
       assigns = %{series: @series}
 
       html =
         rendered_to_string(~H|<.line_chart id="pa" labels={~w(1 2 3 4)} series={@series} />|)
 
+      ends = Regex.scan(~r/<circle[^>]*data-part="line-chart-endpoint"[^>]*>/, html)
+      assert length(ends) == 2
+      [solid, hollow] = Enum.map(ends, &hd/1)
+      assert solid =~ "fill-accent-500"
+      assert solid =~ ~s(r="4")
+      assert hollow =~ "fill-panel"
+      assert hollow =~ "stroke-chart-ghost"
+      assert hollow =~ ~s(r="3.5")
+      assert hollow =~ "data-ghost"
+      assert html =~ "&quot;ghost&quot;:[false,true]"
+    end
+
+    test "a dashed series that is not ghost still has no end point" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart
+          id="pd"
+          labels={~w(1 2)}
+          series={[%{name: "a", values: [1, 2]}, %{name: "b", values: [1, 2], dashed: true}]}
+        />
+        """)
+
       assert length(Regex.scan(~r/data-part="line-chart-endpoint"/, html)) == 1
+    end
+
+    test "the SVG takes the keyboard and the tooltip is a live region" do
+      assigns = %{series: @series}
+
+      html =
+        rendered_to_string(~H|<.line_chart id="pk" labels={~w(1 2 3 4)} series={@series} />|)
+
+      assert html =~ ~r/<svg[^>]*data-part="line-chart-svg"[^>]*tabindex="0"/ or
+               html =~ ~r/<svg[^>]*tabindex="0"[^>]*data-part="line-chart-svg"/
+
+      assert html =~ "focus-visible:ring-focus-ring"
+      assert html =~ ~r/data-part="line-chart-tip"[^>]*aria-live="polite"/
     end
   end
 end

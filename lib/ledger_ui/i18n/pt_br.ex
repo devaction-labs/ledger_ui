@@ -100,6 +100,8 @@ defmodule LedgerUI.I18n.PtBR do
     "chart.band" => "Faixa de incerteza",
     "chart.projection" => "Projeção",
     "chart.total" => "TOTAL",
+    "contribution_chart.less" => "Menos",
+    "contribution_chart.more" => "Mais",
     "ring_month.label" => "Mês por dia",
     "ring_month.day" => "Dia",
     "ring_month.day_n" => "Dia %{day}",

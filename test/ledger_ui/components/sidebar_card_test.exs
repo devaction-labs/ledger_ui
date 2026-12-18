@@ -308,8 +308,9 @@ defmodule LedgerUI.Components.SidebarCardTest do
   test "an item with click and no destination is a button, not a link" do
     html = render_card(%{nav: [%{label: "A", click: "go_a"}]})
 
-    assert html =~
-             ~r/<button type="button"[^>]*phx-click="go_a"[^>]*data-part="sidebar-item-link"/s
+    [tag] = Regex.run(~r/<button [^>]*data-part="sidebar-item-link"[^>]*>/, html)
+    assert tag =~ ~s(type="button")
+    assert tag =~ ~s(phx-click="go_a")
 
     refute html =~ ~r/<a [^>]*data-part="sidebar-item-link"/
   end

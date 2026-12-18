@@ -410,6 +410,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-accordion` | `accordion`, `accordion_item` | A list of sections that open under their titles (`<.accordion>` with `<.accordion_item>`). |
 | `/ledger-ui-activity-feed` | `activity_feed`, `activity_item` | Activity feed: who did what, when, with the quote or the tags that go with it. |
 | `/ledger-ui-ai` | `ai_insights`, `ai_promo`, `ai_insights_button`, `ai_greeting`, `ai_tool_trace`, `ai_message`, `ai_proposal`, `ai_composer`, `prompt_suggestions`, `conversation_list`, `ai_chat` | The assistant ("Assistente (IA)"): the conversation, its messages, the proposals the user approves, the queries the assistant shows it made, the field to ask, the list of conversations and the starting suggestions. |
+| `/ledger-ui-ai-card` | `ai_card` | AI card: a short answer of the assistant about a record (a summary of the company, the next step of a deal), with the actions that go with it. |
 | `/ledger-ui-alert` | `alert` | Persistent inline notice with colour, variant, shape, accent stripe, actions and a close button. |
 | `/ledger-ui-aura` | `aura` | Ring of light that runs along the border of any element while something works in the background. |
 | `/ledger-ui-auth-split` | `auth_split`, `auth_page`, `auth_art`, `oauth_button`, `auth_sent`, `auth_alert`, `auth_submit` | The sign in and sign up screen in two halves, as the canvas draws it: on the left a centered column (the brand mark, the title and subtitle, the `:providers` buttons and the divider, the form and a line under it) and, on the right, either a picture filling its half with a testimonial over its lower part or the `:aside` panel (tray background, content centered: a badge, a headline, a KPI card). |
@@ -493,6 +494,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-page-trail` | `page_trail` | `page_trail/1`: the screen tabs of the navbar. |
 | `/ledger-ui-pagination` | `pagination` | Pagination: the canvas pager (`shape` `canvas`, `rounded` or `pill`) or the classic bar of buttons (`shape="classic"`), in three sizes. |
 | `/ledger-ui-palette` | `palette` | Swatches of the kit palette: the accent scale, warm-neutral base, status signals and chart series. |
+| `/ledger-ui-panel-card` | `panel_column`, `panel_card`, `panel_field` | Panel card: the card of a column of the record page of a contact ("Informações de contato", "Sobre", "Empresa"), a title and the pairs of label and value, that the person can put in another order. |
 | `/ledger-ui-password-input` | `password_input` | A password field with the eye button that shows what was typed. |
 | `/ledger-ui-persist` | `persist` | `persist/1`: keeps a piece of LiveView state in the browser and gives it back when it mounts. |
 | `/ledger-ui-phone-input` | `phone_input` | A phone number field with a country picker: a button at the left with the ISO code and the calling code (`BR +55`), and the number input. |
@@ -501,6 +503,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-pixel-card` | `pixel_card` | The pixel card: a card to choose from (a model, a module, an integration) that, on hover or keyboard focus, lights up a matrix of pixels in its top right corner, in the card's colour. |
 | `/ledger-ui-placement-stage` | `placement_stage` | An image (a rendered PDF page, a photo) with a dashed box on it that the user positions by clicking or dragging, and resizes from a corner handle. |
 | `/ledger-ui-popover` | `popover` | A card with an arrow next to its trigger (`<.popover>`), for more than a tooltip holds. |
+| `/ledger-ui-profile-card` | `profile_card` | Profile card: who or what a record is, in one row: a mark, the name and a line under it (the company of the block "Ficha do contato", an account, a team). |
 | `/ledger-ui-progress` | `progress`, `progress_stack`, `stacked_bar`, `progress_row`, `progress_bar`, `progress_ring` | Progress bar (`progress/1`), the stacked bar of parts of a total (`progress_stack/1`, also `stacked_bar/1`), the labelled row of the Panelo dashboards (`progress_row/1`) and the ring (`progress_ring/1`). |
 | `/ledger-ui-prose` | `prose` | Typography for rendered text you do not control the markup of: a Markdown body, a task description, an article. |
 | `/ledger-ui-radio` | `radio_group`, `radio_choice`, `radio` | Single choice among visible options: `radio_group/1`, in six forms. |
@@ -508,6 +511,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-range` | `range`, `range_slider` | Range slider: a rounded track with a round thumb, one value or a range of two. |
 | `/ledger-ui-rank-list` | `rank_list` | A ranking of items with a thumb: name, `value · units` and the change in percent with a trend arrow, under a header (title, subtitle and an action such as "See all") and over a footer ("8 of 12 categories"). |
 | `/ledger-ui-rating` | `rating`, `rating_distribution` | A star rating: read-only, with a fractional value and the count of reviews, or interactive, as a group of native radios; and `rating_distribution/1`, the summary with the average and a bar per grade. |
+| `/ledger-ui-record-page` | `record_page`, `record_timeline`, `record_group`, `record_event`, `record_card`, `record_toggle`, `record_label`, `record_fields`, `record_field`, `record_activity` | Record page: the sheet of one company or one contact, with its header, a timeline grouped by day or period and the panel of details (the blocks "Ficha da empresa" and "Ficha do contato" of the Panelo direction). |
 | `/ledger-ui-ring-month` | `ring_month` | The month as a ring: one spoke per day (day 1 at the top, clockwise), the outer ring with the share of each series and a hollow circle where the pace says the total should be. |
 | `/ledger-ui-scroll-area` | `scroll_area` | A box that scrolls with a thin scrollbar (6px, transparent track). |
 | `/ledger-ui-scroll-target` | `scroll_target` | `scroll_target/1`: scrolls smoothly to a block when the server changes `target`. |
@@ -3185,6 +3189,18 @@ Activity feed: who did what, when, with the quote or the tags that go with it.
 </.activity_item>
 ```
 
+#### AiCard
+
+AI card: a short answer of the assistant about a record (a summary of the company, the next step of a deal), with the actions that go with it.
+
+`<.ai_card>`
+
+```heex
+<.ai_card>
+  Texto
+</.ai_card>
+```
+
 #### AuthSplit
 
 The sign in and sign up screen in two halves, as the canvas draws it: on the left a centered column (the brand mark, the title and subtitle, the…
@@ -3560,6 +3576,34 @@ Swatches of the kit palette: the accent scale, warm-neutral base, status signals
 <.palette />
 ```
 
+#### PanelCard
+
+Panel card: the card of a column of the record page of a contact ("Informações de contato", "Sobre", "Empresa"), a title and the pairs of label and value,…
+
+`<.panel_card>`
+
+```heex
+<.panel_card>
+  Texto
+</.panel_card>
+```
+
+`<.panel_column>`
+
+```heex
+<.panel_column id="id">
+  Texto
+</.panel_column>
+```
+
+`<.panel_field>`
+
+```heex
+<.panel_field label="label">
+  Texto
+</.panel_field>
+```
+
 #### PhoneInput
 
 A phone number field with a country picker: a button at the left with the ISO code and the calling code (`BR +55`), and the number input.
@@ -3578,6 +3622,16 @@ A quick filter of chips where the chosen ones take the accent: one choice by def
 
 ```heex
 <.pill_select options={@options} />
+```
+
+#### ProfileCard
+
+Profile card: who or what a record is, in one row: a mark, the name and a line under it (the company of the block "Ficha do contato", an account, a team).
+
+`<.profile_card>`
+
+```heex
+<.profile_card name="name" />
 ```
 
 #### Prose
@@ -3600,6 +3654,88 @@ A ranking of items with a thumb: name, `value · units` and the change in percen
 
 ```heex
 <.rank_list rows={@rows} />
+```
+
+#### RecordPage
+
+Record page: the sheet of one company or one contact, with its header, a timeline grouped by day or period and the panel of details (the blocks "Ficha da…
+
+`<.record_activity>`
+
+```heex
+<.record_activity icon="icon" title="title" />
+```
+
+`<.record_card>`
+
+```heex
+<.record_card>
+  Texto
+</.record_card>
+```
+
+`<.record_event>`
+
+```heex
+<.record_event>
+  Texto
+</.record_event>
+```
+
+`<.record_field>`
+
+```heex
+<.record_field label="label">
+  Texto
+</.record_field>
+```
+
+`<.record_fields>`
+
+```heex
+<.record_fields>
+  Texto
+</.record_fields>
+```
+
+`<.record_group>`
+
+```heex
+<.record_group label="label">
+  Texto
+</.record_group>
+```
+
+`<.record_label>`
+
+```heex
+<.record_label>
+  Texto
+</.record_label>
+```
+
+`<.record_page>`
+
+```heex
+<.record_page title="title">
+  Texto
+</.record_page>
+```
+
+`<.record_timeline>`
+
+```heex
+<.record_timeline>
+  Texto
+</.record_timeline>
+```
+
+`<.record_toggle>`
+
+```heex
+<.record_toggle>
+  Texto
+</.record_toggle>
 ```
 
 #### RingMonth

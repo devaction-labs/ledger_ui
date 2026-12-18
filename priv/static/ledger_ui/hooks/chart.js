@@ -31,7 +31,8 @@ const FORMATTERS = {
   dollars: (v) => `$${v}`,
   number_br: (v) => group(v),
   brl: (v) => "R$ " + String(v).replace(".", ","),
-  thousands_br: (v) => (big(v) ? `${dec(v / 1000)} mil` : dec(v)), // 12000 -> "12 mil", 1500 -> "1,5 mil"
+  // 12000 -> "12 mil", 1500 -> "1,5 mil", 2600000 -> "2,6 mi", 40000000 -> "40 mi" (`brl_compact` with the R$)
+  thousands_br: (v) => (Math.abs(v) >= 1e6 ? `${dec(v / 1e6)} mi` : big(v) ? `${dec(v / 1000)} mil` : dec(v)),
   k: (v) => (big(v) ? `${dec(v / 1000)}k` : dec(v)), // 12000 -> "12k", 1500 -> "1,5k"
   brl_thousands: (v) => (big(v) ? `R$ ${dec(v / 1000)} mil` : `R$ ${dec(v)}`), // 12000 -> "R$ 12 mil"
   // 850000 -> "R$ 850 mil", 2600000 -> "R$ 2,6 mi", 1200000000 -> "R$ 1,2 bi"

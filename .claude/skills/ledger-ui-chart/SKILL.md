@@ -313,7 +313,10 @@ Formatters are named, since the options travel as JSON; give them with `formatte
 | `brl_compact` | `R$ 12 mil` | `R$ 1,5 mil` | `R$ 1,2 mil` |
 | `brl_full` | `R$ 12.000,00` | `R$ 1.500,00` | `R$ 1.234,56` |
 
-`brl_compact` also writes `R$ 2,6 mi` (millions) and `R$ 1,2 bi` (billions).
+`thousands_br` is the pt-BR compact number without prefix: above 1 million it writes `mi`
+(`2600000` -> `2,6 mi`, `40000000` -> `40 mi`), between 1 thousand and 1 million `mil`, below that the
+number as is. `brl_compact` is the same with `R$` in front, and also writes `R$ 1,2 bi` (billions).
+`brl_thousands` always counts in thousands (`40000000` -> `R$ 40000 mil`): for large values use `brl_compact`.
 
 plus the older `thousands` (`12k`, no rounding), `thousands_round`, `dollars`, `number_br`
 (`12.000`), `brl` (`R$ 1234,5`: only swaps the decimal point; use `brl_full` for money),

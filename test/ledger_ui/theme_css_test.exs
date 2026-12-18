@@ -4,11 +4,16 @@ defmodule LedgerUI.ThemeCssTest do
 
   @css File.read!(Path.expand("../../assets/css/ledger_ui.css", __DIR__))
 
-  test "--lu-focus: Aurora (default) is a translucent ring; classic and crepusculo keep the opaque accent (#116)" do
+  test "--lu-focus: Panelo (default) and ledger (Aurora) are translucent rings; classic and crepusculo keep the opaque accent (#116)" do
     values = Regex.scan(~r/--lu-focus:([^;]+);/, @css) |> Enum.map(&List.last/1)
 
-    assert length(values) == 8
+    assert length(values) == 10
+    assert "rgba(64,98,224,.18)" in values and "rgba(116,152,255,.22)" in values
     assert "rgba(59,52,64,.16)" in values and "rgba(242,239,244,.18)" in values
+
+    for set <- [:ledger_light, :ledger_dark] do
+      refute Map.fetch!(decls(Map.fetch!(rules(), set)), "focus") =~ "var("
+    end
 
     for set <- [:classic_light, :classic_dark, :crepusculo_light, :crepusculo_dark] do
       assert Map.fetch!(decls(Map.fetch!(rules(), set)), "focus") == "var(--lu-accent-600)"
@@ -91,6 +96,10 @@ defmodule LedgerUI.ThemeCssTest do
       dark: find.(~s([data-theme="dark"]{--lu-bg-page)),
       light_derived: find.(~s(:root, [data-theme="light"]{color-scheme:light;)),
       dark_derived: find.(~s([data-theme="dark"]{color-scheme:dark;)),
+      ledger_light: find.(~s([data-palette="ledger"], [data-theme="light"][data-palette)),
+      ledger_dark: find.(~s([data-theme="dark"][data-palette="ledger"])),
+      ledger_light_inputs: find.(~s([data-palette="ledger"], [data-theme=light][data-palette)),
+      ledger_dark_inputs: find.(~s([data-theme=dark][data-palette="ledger"])),
       crepusculo_light: find.(~s([data-palette="crepusculo"], [data-theme="light"][data-palette)),
       crepusculo_dark: find.(~s([data-theme="dark"][data-palette="crepusculo"])),
       classic_light: find.(~s([data-palette="classic"], [data-theme="light"][data-palette)),
@@ -125,7 +134,7 @@ defmodule LedgerUI.ThemeCssTest do
     for [_, k, v] <- Regex.scan(~r/--color-([a-z0-9-]+):\s*([^;]+);/, body), into: %{}, do: {k, v}
   end
 
-  # a token of a set (:default | :classic | :crepusculo) and theme, as {r, g, b} 0..255 (hex or oklch relative to the inputs)
+  # a token of a set (:default (Panelo) | :ledger (Aurora) | :classic | :crepusculo) and theme, as {r, g, b} 0..255 (hex or oklch relative to the inputs)
   defp resolve(set, th, name) do
     r = rules()
 
@@ -139,6 +148,14 @@ defmodule LedgerUI.ThemeCssTest do
 
         {:crepusculo, t} ->
           {Map.merge(resolve_base(t), decls(r[:"crepusculo_#{t}"])), inputs(t)}
+
+        {:ledger, t} ->
+          i =
+            for {k, v} <- decls(r[:"ledger_#{t}_inputs"]),
+                into: %{},
+                do: {String.replace_prefix(k, "color-", ""), v}
+
+          {Map.merge(resolve_base(t), decls(r[:"ledger_#{t}"])), Map.merge(inputs(t), i)}
 
         {:classic, t} ->
           i =
@@ -343,13 +360,14 @@ defmodule LedgerUI.ThemeCssTest do
 
   test "Aurora: every color token of the spec resolves to its exact hex, light and dark" do
     for {name, {light, dark}} <- @aurora, {th, "#" <> hex} <- [light: light, dark: dark] do
-      assert resolve(:default, th, name) == hex_rgb(hex), "#{th} #{name} should be ##{hex}"
+      assert resolve(:ledger, th, name) == hex_rgb(hex), "#{th} #{name} should be ##{hex}"
     end
   end
 
-  test "Aurora: translucent tokens, app background, shadows and radii of the spec" do
-    light = decls(rules().light)
-    dark = decls(rules().dark)
+  test "Aurora (data-palette=\"ledger\"): translucent tokens, app background, shadows and radii of the spec" do
+    # the palette only overrides what differs from the default (Panelo): the rest comes from the base rule
+    light = Map.merge(decls(rules().light), decls(rules().ledger_light))
+    dark = Map.merge(decls(rules().dark), decls(rules().ledger_dark))
 
     assert {light["bg-overlay"], dark["bg-overlay"]} == {"rgba(42,37,48,.32)", "rgba(0,0,0,.6)"}
     assert {light["focus"], dark["focus"]} == {"rgba(59,52,64,.16)", "rgba(242,239,244,.18)"}
@@ -379,8 +397,14 @@ defmodule LedgerUI.ThemeCssTest do
     assert dark["shadow-lg"] == "0 0 0 1px rgba(255,255,255,.05),0 28px 70px rgba(0,0,0,.6)"
     assert dark["shadow-popover"] == dark["shadow-md"] and dark["shadow-btn"] == "0 0 #0000"
 
-    for {k, v} <- [xs: 6, sm: 8, md: 12, lg: 16, xl: 20, "2xl": 24] do
-      # the utility reads the variable (the midone palette overrides radius-sm/md/lg); the value stays in :root
+    # Aurora keeps its radii (12/16/20) under the palette; the default (Panelo) is 6/8/10/14/18 in :root
+    assert {light["radius-md"], light["radius-lg"], light["radius-xl"]} ==
+             {"12px", "16px", "20px"}
+
+    assert {dark["radius-md"], dark["radius-lg"], dark["radius-xl"]} == {"12px", "16px", "20px"}
+
+    for {k, v} <- [xs: 6, sm: 8, md: 10, lg: 14, xl: 18, "2xl": 24] do
+      # the utility reads the variable (palettes override it); the default value stays in :root
       assert @css =~ "--radius-#{k}: var(--lu-radius-#{k});"
       assert @css =~ "--lu-radius-#{k}:#{v}px;"
     end
@@ -438,24 +462,40 @@ defmodule LedgerUI.ThemeCssTest do
 
   test "Aurora: muted (text and placeholder) reaches 4.5:1 on page, panel, tray, sunken and shell" do
     for th <- [:light, :dark],
-        r <- measured(:default, th, "muted", ~w(bg-page bg-panel bg-tray bg-sunken bg-shell)) do
+        r <- measured(:ledger, th, "muted", ~w(bg-page bg-panel bg-tray bg-sunken bg-shell)) do
       assert r >= 4.5, "#{th} muted: #{Float.round(r, 2)}"
     end
 
     # and the placeholder is exactly that token: same resolved colour
-    assert resolve(:default, :light, "muted") == hex_rgb("716c76")
-    assert resolve(:default, :dark, "muted") == hex_rgb("928c96")
+    assert resolve(:ledger, :light, "muted") == hex_rgb("716c76")
+    assert resolve(:ledger, :dark, "muted") == hex_rgb("928c96")
   end
 
   test "Aurora: subtle is for what is not text: 3:1 on page, panel, tray and sunken" do
     for th <- [:light, :dark],
-        r <- measured(:default, th, "subtle", ~w(bg-page bg-panel bg-tray bg-sunken)) do
+        r <- measured(:ledger, th, "subtle", ~w(bg-page bg-panel bg-tray bg-sunken)) do
       assert r >= 3.0, "#{th} subtle: #{Float.round(r, 2)}"
     end
   end
 
+  # Panelo (the default): muted is text (4.5:1 on the panel and the page, where the text sits); subtle is an icon/placeholder hint (3:1
+  # on every surface). The board's muted (#737373) is 4.35:1 on the tray (#f5f5f5) and the shell (#f1f2f3): kept as in the board.
+  test "Panelo (default): muted 4.5:1 on page and panel; subtle 3:1 on page, panel, tray and sunken" do
+    for th <- [:light, :dark] do
+      for bg <- ~w(bg-page bg-panel) do
+        m = ratio(token(:default, th, "muted"), token(:default, th, bg))
+        assert m >= 4.5, "#{th} muted on #{bg}: #{Float.round(m, 2)}"
+      end
+
+      for bg <- ~w(bg-page bg-panel bg-tray bg-sunken) do
+        s = ratio(token(:default, th, "subtle"), token(:default, th, bg))
+        assert s >= 3.0, "#{th} subtle on #{bg}: #{Float.round(s, 2)}"
+      end
+    end
+  end
+
   test "focus-ring: 3:1 on panel and on bg-app (shell and the stops of the light gradient), in the three palettes" do
-    for set <- [:default, :classic, :crepusculo], th <- [:light, :dark] do
+    for set <- [:default, :ledger, :classic, :crepusculo], th <- [:light, :dark] do
       for r <- measured(set, th, "focus-ring", ~w(bg-panel bg-shell bg-page)) do
         assert r >= 3.0, "#{set} #{th} focus-ring: #{Float.round(r, 2)}"
       end
@@ -464,13 +504,13 @@ defmodule LedgerUI.ThemeCssTest do
     for stop <- @app_stops do
       {r, g, b} = hex_rgb(stop)
 
-      assert ratio(token(:default, :light, "focus-ring"), [r / 255, g / 255, b / 255]) >= 3.0,
+      assert ratio(token(:ledger, :light, "focus-ring"), [r / 255, g / 255, b / 255]) >= 3.0,
              stop
     end
   end
 
   test "neg-count and on-neg-count (bell and alert counters) reach 4.5:1 in the three palettes" do
-    for set <- [:default, :classic, :crepusculo], th <- [:light, :dark] do
+    for set <- [:default, :ledger, :classic, :crepusculo], th <- [:light, :dark] do
       r = ratio(token(set, th, "on-neg-count"), token(set, th, "neg-count"))
       assert r >= 4.5, "#{set} #{th} on-neg-count on neg-count: #{Float.round(r, 2)}"
     end
@@ -610,7 +650,11 @@ defmodule LedgerUI.ThemeCssTest do
       assert @css =~ "--#{r}: var(--lu-#{r});"
     end
 
-    assert @css =~ "--lu-radius-sm:8px;--lu-radius-md:12px;--lu-radius-lg:16px;"
+    # the default (Panelo) radii stay in :root; midone has no xl of its own: it keeps Aurora's 20px
+    assert @css =~
+             "--lu-radius-xs:6px;--lu-radius-sm:8px;--lu-radius-md:10px;--lu-radius-lg:14px;--lu-radius-xl:18px;"
+
+    assert l["radius-xl"] == "20px" and d["radius-xl"] == "20px"
   end
 
   test "data-accent: midnight, sky, cyan, indigo and graphite only change the accent under midone" do

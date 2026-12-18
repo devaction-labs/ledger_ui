@@ -1,5 +1,14 @@
 # Changelog
 
+## Não lançado
+
+- **Panelo vira a paleta padrão (Fase 9, tokens):** sem `data-palette` (e em `:root`) valem os tokens do board "Direção Panelo": neutro quase preto, um acento azul (`accent-500` `#4062e0` claro / `#7498ff` escuro, também `focus-ring`), superfícies chapadas com borda de 1px, `bg-app` sem `radial-gradient` (`bg-shell`), `glass`/`glass-line`/`tip-glass` apontando para superfícies chapadas, `tip` preto, sombra só em `shadow-popover` e `shadow-xs`. **Muda o visual de todos os boards**; tudo o que já usa os tokens muda junto. `--color-accent` (entrada do tema) passa a ser o degrau 500 (antes o 600) no padrão; as demais paletas seguem com o 600.
+  - Paletas: nova `panelo` (o padrão, selecionável também por `data-palette="panelo"`); o padrão anterior (Aurora) ganha o nome `ledger` com todos os seus valores; `classic`, `crepusculo` e `midone` continuam exatamente como eram (inclusive a escala `--color-gray-*` e os raios). `theme_picker/1` lista `panelo` primeiro. Como voltar ao visual anterior: `<html data-palette="ledger">`. Ver "Panelo vira o padrão (Fase 9)" no `MIGRATION.md`.
+  - Tons novos, globais (valem em todas as paletas): `--lu-tone-{blue,green,yellow,orange,violet,cyan,red,gray}-{bg,bd,fg,solid}` e os utilitários `bg-tone-*-bg`, `border-tone-*-bd`, `text-tone-*-fg`, `bg-tone-*-solid`, `text-tone-*-solid`. No escuro, `bg` é o `solid` a 14% e `bd` a 28% (`color-mix` em oklab); `fg` é claro.
+  - Raios do padrão: `--lu-radius-xs` 6, `sm` 8, `md` 10, `lg` 14, `xl` 18 (`2xl` 24 não muda). As outras paletas mantêm 6/8/12/16/20 (`midone` 6/7/10/15/20).
+  - Contraste: `subtle` do Panelo é `#8a8a8a` claro (o board tem `#a3a3a3`, 2,5:1 sobre o painel) para chegar a 3:1; `muted` `#737373` é 4,74:1 sobre o painel e a página e 4,35:1 sobre `bg-tray` e `bg-shell`, como no board.
+  - Gerador: `scripts/tw/tw_theme.py` (`ACC_STEP = 500`; limiar de croma dos neutros 0,0002 para reproduzir o hex exato) e `tokens.json` (paleta `panelo` sem overrides; `ledger`, `classic`, `crepusculo` e `midone` com os valores anteriores). Testes: `test/ledger_ui/panelo_tokens_test.exs` (novo); `theme_css_test.exs` e `theme_picker_test.exs` ajustados (os testes da Aurora passam a medir `data-palette="ledger"`).
+
 ## 0.35.2 — 2026-12-17
 
 - **rail / sidebar (aurora e midone): a prévia dos itens do rail fica na top layer:** o cartão de prévia (`rail/1` e `sidebar` com menu recolhido) nascia dentro da coluna do menu e o `<main>`, depois no DOM e com `contain: layout paint` e sombra, o cobria. Agora o cartão leva `popover="manual"` e o hook `rail_preview.js` o abre com `showPopover()` (reaproveita `lib/toplayer.js`, como `float`, `tip`, `select` e `dropdown`), acima de qualquer contexto de empilhamento e de `overflow`. O tooltip `tip` do rail do `shell layout="floating"` já usava a top layer (`tip.js`) e não mudou.

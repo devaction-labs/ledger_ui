@@ -196,7 +196,8 @@ Duas chaves independentes no `<html>`: o **modo** e a **paleta**.
 ```
 
 * `data-theme="light|dark"` troca o modo (todo componente tem `dark:`); `<.theme_switch>` alterna e guarda a escolha.
-* `data-palette="crepusculo"` é a paleta pronta (índigo, Inter Tight nos títulos, céu rosado); sem o atributo vale o Ledger.
+* `data-palette="panelo"` é a paleta padrão desde a Fase 9 (neutro quase preto, um acento azul, superfícies chapadas, raios 6/8/10/14/18); sem o atributo vale o Panelo.
+  `ledger` (Aurora, o padrão até a Fase 9), `classic`, `crepusculo` (índigo, Inter Tight nos títulos, céu rosado) e `midone` continuam por `data-palette`.
   `<.theme_picker>` escolhe a paleta. Qualquer modo combina com qualquer paleta.
 * `<.theme_script />` no `<head>` do layout raiz aplica o modo e a paleta guardados antes da primeira pintura (sem flash).
 * O tema declara `color-scheme` (`light` em `:root` e `[data-theme="light"]`, `dark` em `[data-theme="dark"]`): barras de rolagem,

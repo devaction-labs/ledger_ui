@@ -38,9 +38,10 @@ picker through the `ledger:palette` window event. `on_change` also pushes `%{"th
 the LiveView. Put `<.theme_script theme="..." />` in the root layout so the stored palette is on
 before the first paint.
 
-`assets/css/ledger_ui.css` ships three palettes, `ledger` (default, Aurora), `classic` (the palette from before Aurora: warm neutrals, teal, black primary button; `<html data-palette="classic">`) and `crepusculo` (`<html data-palette="crepusculo">`:
-indigo brand, Inter Tight headings, its own hero and auth art); `themes/0` lists them first-class next to
-the sample previews. Pass `themes={~w(ledger classic crepusculo)}` for the real ones.
+`assets/css/ledger_ui.css` ships `panelo` (the default since Phase 9: near-black neutrals, one blue accent, flat surfaces; `<html data-palette="panelo">`
+or no attribute), `ledger` (Aurora, the default until Phase 9: plum neutrals, mint brand; `<html data-palette="ledger">`), `classic` (the palette from before Aurora: warm neutrals, teal, black primary button; `<html data-palette="classic">`),
+`crepusculo` (`<html data-palette="crepusculo">`: indigo brand, Inter Tight headings, its own hero and auth art) and `midone`;
+`themes/0` lists them first-class next to the sample previews. Pass `themes={~w(panelo ledger classic crepusculo)}` for the real ones.
 
 `themes` takes ids of the built-in list (`themes/0`) or maps `%{id, label}` (optionally `bg`,
 `accent`, `ink` for the preview).

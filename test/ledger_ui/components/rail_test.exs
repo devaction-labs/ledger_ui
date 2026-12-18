@@ -51,7 +51,7 @@ defmodule LedgerUI.Components.RailTest do
     assert html =~ ~s(data-variant="compact")
     assert html =~ ~s(data-shape="rounded")
     assert html =~ ~s(data-lu-delay="80")
-    assert html =~ "w-16"
+    assert html =~ "w-12"
     assert html =~ ~s(data-group="top")
     assert html =~ ~s(data-group="nav")
     assert html =~ ~s(data-group="bottom")
@@ -59,10 +59,12 @@ defmodule LedgerUI.Components.RailTest do
     assert html =~ ~s(id="foot")
     assert html =~ ~s(href="/contatos")
     assert html =~ ~s(data-phx-link="redirect")
-    assert html =~ "rounded-[18px]"
-    assert html =~ "backdrop-blur-[14px]"
-    assert html =~ "size-10"
-    assert html =~ "rounded-md"
+    # the Panelo rail: flat groups, 36px buttons of radius 9, no glass
+    assert html =~ "size-9"
+    assert html =~ "rounded-[9px]"
+    refute html =~ "backdrop-blur"
+    refute html =~ "bg-glass"
+    refute html =~ "border-glass-line"
     refute html =~ "rounded-full border"
   end
 
@@ -75,10 +77,10 @@ defmodule LedgerUI.Components.RailTest do
   end
 
   describe "expanded collapses on the client (data-collapsed on an ancestor)" do
-    test "the rail goes to 64px and fills the rail column of the aurora shell" do
+    test "the rail goes to 48px and fills the rail column of the aurora shell" do
       [nav] = Regex.run(~r/<nav[^>]*>/, basic(variant: "expanded"))
 
-      assert nav =~ "md:in-data-[collapsed]:w-16"
+      assert nav =~ "md:in-data-[collapsed]:w-12"
       assert nav =~ "md:in-[[data-part=shell-rail]]:w-full"
       assert nav =~ "md:transition-[width]"
       assert nav =~ "md:ease-[cubic-bezier(.2,.8,.2,1)]"
@@ -131,7 +133,7 @@ defmodule LedgerUI.Components.RailTest do
              ~r/aria-current="page"[^>]*href="\/contatos"|href="\/contatos"[^>]*aria-current="page"/
 
     assert length(Regex.scan(~r/aria-current="page"/, html)) == 1
-    assert html =~ "bg-panel text-ink"
+    assert html =~ "bg-selected text-ink"
 
     assert basic(current: "/contatos/3?tab=a") =~ ~r/aria-current="page"/
     refute basic(current: "/contatos-2") =~ "aria-current"
@@ -157,8 +159,8 @@ defmodule LedgerUI.Components.RailTest do
   test "alert draws the dot with a ring and a text for screen readers" do
     html = basic()
     assert html =~ ~s(data-part="rail-alert")
-    assert html =~ "size-[7px]"
-    assert html =~ "bg-neg ring-2 ring-panel"
+    assert html =~ "size-1.5"
+    assert html =~ "bg-neg"
     assert html =~ "Needs attention"
     assert length(Regex.scan(~r/data-part="rail-alert"/, html)) == 1
   end
@@ -184,8 +186,8 @@ defmodule LedgerUI.Components.RailTest do
     assert html =~ ~r/<div[^>]*id="rail-pv-0"[^>]*popover="manual"/
     assert html =~ "w-[220px]"
     refute html =~ "w-[236px]"
-    assert html =~ "bg-tip-glass"
-    assert html =~ "backdrop-blur-[18px]"
+    assert html =~ "bg-tip "
+    refute html =~ "bg-tip-glass"
     assert html =~ "hidden"
     assert html =~ ~r/<i id="art">art<\/i>/
     assert html =~ ~r/text-\[15px\][^>]*>Contatos<\/b>/
@@ -253,12 +255,20 @@ defmodule LedgerUI.Components.RailTest do
     assert html =~ "Requer atenção"
   end
 
-  # -- snapshots of 0.28.0 (rendered at the commit before #171, #172 and #175) ------------------------
+  # -- snapshots of the Panelo rail (no `group`: no divider, no extra markup) ----------------------------
+  # Regenerate with `LU_REGEN_FIXTURES=1 mix test test/ledger_ui/components/rail_test.exs`.
 
   @fixtures Path.expand("../../fixtures", __DIR__)
 
   defp fixture(name) do
     @fixtures |> Path.join(name) |> File.read!() |> LedgerUI.HTMLNormalizer.normalize()
+  end
+
+  defp regen(html, name) do
+    if System.get_env("LU_REGEN_FIXTURES") == "1",
+      do: File.write!(Path.join(@fixtures, name), html)
+
+    html
   end
 
   defp snapshot_rail(variant, shape) do
@@ -293,45 +303,23 @@ defmodule LedgerUI.Components.RailTest do
     end)
   end
 
-  # The classes #175 added, taken back out: what is left must be the HTML of 0.28.0.
-  defp without_scroll_classes(html) do
-    html
-    |> String.replace(
-      ~r/ min-h-0 overscroll-contain [^"]*? max-md:backdrop-blur-none/,
-      " max-md:contents"
-    )
-    |> String.replace(
-      "backdrop-blur-[14px] flex-none max-md:contents",
-      "backdrop-blur-[14px] max-md:contents"
-    )
-    |> String.replace("flex min-h-0 flex-col max-md:contents", "flex flex-col max-md:contents")
-    |> String.replace("items-center md:gap-3.5", "items-center")
-    |> String.replace("items-stretch md:gap-3 ", "items-stretch ")
-    |> String.replace(" max-md:mx-auto", "")
-    # the top-layer preview card (popover, 220px, 80ms) taken back to the one of 0.28.0
-    |> String.replace(~s(data-lu-delay="80"), ~s(data-lu-delay="150"))
-    |> String.replace(~s( popover="manual"), "")
-    |> String.replace(
-      "fixed inset-auto z-50 m-0 hidden w-[220px] flex-col gap-2.5 overflow-visible rounded-[18px] border-0 bg-tip-glass",
-      "fixed top-0 left-0 z-50 hidden w-[236px] flex-col gap-2.5 rounded-[18px] bg-tip-glass"
-    )
-  end
-
-  describe "without `group`, the markup is the one of 0.28.0" do
-    test "compact / rounded: only the scroll classes of #175 differ" do
+  describe "without `group`, the markup is the snapshot" do
+    test "compact / rounded" do
       html = snapshot_rail("compact", "rounded")
       refute html =~ "rail-divider"
 
-      assert html |> without_scroll_classes() |> LedgerUI.HTMLNormalizer.normalize() ==
-               fixture("rail_compact_0_28.html")
+      assert html |> LedgerUI.HTMLNormalizer.normalize() |> regen("rail_compact_panelo.html") ==
+               fixture("rail_compact_panelo.html")
     end
 
-    test "expanded / pill: only the scroll classes of #175 differ" do
+    test "expanded / pill" do
       html = snapshot_rail("expanded", "pill")
       refute html =~ "rail-divider"
 
-      assert html |> without_scroll_classes() |> LedgerUI.HTMLNormalizer.normalize() ==
-               fixture("rail_expanded_pill_0_28.html")
+      assert html
+             |> LedgerUI.HTMLNormalizer.normalize()
+             |> regen("rail_expanded_pill_panelo.html") ==
+               fixture("rail_expanded_pill_panelo.html")
     end
   end
 
@@ -483,8 +471,8 @@ defmodule LedgerUI.Components.RailTest do
         refute group =~ "overflow"
       end
 
-      assert tag(html, ~r/<nav[^>]*>/) =~ "md:gap-3.5"
-      assert tag(many("expanded"), ~r/<nav[^>]*>/) =~ "md:gap-3 "
+      assert tag(html, ~r/<nav[^>]*>/) =~ "md:gap-1"
+      assert tag(many("expanded"), ~r/<nav[^>]*>/) =~ "md:gap-1 "
     end
 
     test "below md the navigation group is the scrolling part of the bar, :bottom stays at its end" do
@@ -497,9 +485,8 @@ defmodule LedgerUI.Components.RailTest do
       assert nav =~ "max-md:min-w-0"
       assert nav =~ "max-md:flex-1"
 
-      # the bar has the glass; the group inside it has none (and no `contents`, which cannot scroll)
+      # the bar has the background; the group inside it has none (and no `contents`, which cannot scroll)
       assert nav =~ "max-md:bg-transparent"
-      assert nav =~ "max-md:backdrop-blur-none"
       refute nav =~ "max-md:contents"
       assert tag(html, ~r/<div[^>]*data-group="bottom"[^>]*>/) =~ "max-md:contents"
       # spread when they fit, start-aligned (reachable) when they overflow
@@ -580,16 +567,18 @@ defmodule LedgerUI.Components.RailTest do
 
     defp no_csrf(html), do: String.replace(html, ~r/data-csrf="[^"]*"/, ~s(data-csrf="T"))
 
-    test "without :item and :footer the HTML is the one of 0.28.0" do
-      # the `midone:` utilities (the popover card skin) are inert outside data-palette="midone": the 0.28.0
-      # markup is compared without them.
+    test "without :item and :footer the HTML is the snapshot" do
+      # the `midone:` utilities (the popover card skin) are inert outside data-palette="midone": the snapshot
+      # is compared without them.
       html =
         menu()
         |> no_csrf()
         |> LedgerUI.HTMLNormalizer.normalize()
         |> String.replace(~r/ midone:[^ "]+/, "")
 
-      assert html == "rail_user_menu_0_28.html" |> fixture() |> no_csrf()
+      assert regen(html, "rail_user_menu_panelo.html") ==
+               "rail_user_menu_panelo.html" |> fixture() |> no_csrf()
+
       refute html =~ "rail-user-footer"
     end
 

@@ -25,27 +25,27 @@ defmodule LedgerUI.Components.Rail do
 
   ## Look
 
-  Three floating groups (top, navigation, bottom) of glass (`bg-glass` + blur), 1px light border,
-  radius 18, padding 6. `variant="compact"` is 64px wide (icons); `"expanded"` is 232px with the label
-  and the `count`. An item is 40x40, radius 12, icon 20px; the active one is the panel surface with a
-  line ring; `alert` draws a 7px red dot with a ring; `disabled` is dimmed (`opacity-35`), not
-  navigable and `aria-disabled`. `shape="pill"` makes the items fully round and the groups a capsule (radius 27, half the width of a compact
-  group; fixed, so an expanded group is a stadium and not an ellipse).
+  The Panelo rail: three flat groups (top, navigation, bottom), no card, no border, 4px between the
+  buttons. `variant="compact"` is 48px wide (icons); `"expanded"` is 232px with the label
+  and the `count`. An item is 36x36, radius 9, icon 18px `ink-2`; the active one is `bg-selected` and
+  `ink`; `alert` draws a 6px red dot at the corner. The logo of the `:top` slot is a 36px square of radius 9,
+  `bg-inverse text-on-inverse` (black on the light theme), with 10px under it; `disabled` is dimmed (`opacity-35`), not
+  navigable and `aria-disabled`. `shape="pill"` makes the items fully round (the groups draw no card, so only the items change).
 
   ## Collapsing `expanded` on the client
 
   `variant="expanded"` reads `data-collapsed` of an ancestor (`<html>` by convention, the attribute
   `sidebar_script/1` and the `LedgerUI.Sidebar` hook also use): with it, on `md` and up, the rail is
-  64px, the icons sit where `compact` has them, and the labels and counts leave with `opacity` and
+  48px, the icons sit where `compact` has them, and the labels and counts leave with `opacity` and
   `clip-path` (120ms; they are not removed, so the accessible names stay). No hook and no round trip:
 
       <.button phx-click={JS.toggle_attribute({"data-collapsed", ""}, to: "html")}>Collapse</.button>
 
   Inside `shell layout="aurora"` the rail fills its column and the shell animates the column
   (`grid-template-columns`, 200ms), so the page is not laid out by a `width` animation. `compact`
-  ignores `data-collapsed`. What you put in `:top` and `:bottom` must fit in 64px by itself.
+  ignores `data-collapsed`. What you put in `:top` and `:bottom` must fit in 48px by itself.
 
-  Below `md` the rail becomes a floating bottom bar (glass, radius 20, 64px high): the `:top` group
+  Below `md` the rail becomes a floating bottom bar (`bg-panel` with a `line-strong` border, radius 20, 64px high): the `:top` group
   and the labels go away, the previews are off.
 
   ## Groups of items
@@ -66,7 +66,7 @@ defmodule LedgerUI.Components.Rail do
   When the items do not fit, the navigation group scrolls and `:top` and `:bottom` stay whole and
   visible: vertically in the rail (give the rail a height, as `shell layout="aurora"` does),
   horizontally in the bottom bar below `md`, where `:bottom` stays at the end of the bar. The
-  scrollbar is hidden (a compact item is 40px wide); wheel, touch and the keyboard focus scroll it.
+  scrollbar is hidden (a compact item is 36px wide); wheel, touch and the keyboard focus scroll it.
   The `LedgerUI.RailPreview` hook scrolls that group (never the page) to bring the active item into view on mount and when the active item changes.
 
   ## Active item
@@ -112,56 +112,56 @@ defmodule LedgerUI.Components.Rail do
   alias LedgerUI.Components.Popover
   alias LedgerUI.Components.ThemeSwitch
 
-  @root "relative flex h-full flex-col justify-between max-md:fixed max-md:inset-x-3.5 max-md:bottom-3.5 max-md:z-40 max-md:h-16 max-md:w-auto max-md:flex-row max-md:items-center max-md:justify-around max-md:rounded-xl max-md:border max-md:border-glass-line max-md:bg-glass max-md:px-2 max-md:shadow-xs max-md:backdrop-blur-[14px]"
-  # `expanded` collapses on the client (`data-collapsed` on an ancestor, `<html>` by convention): 232px -> 64px.
+  @root "relative flex h-full flex-col justify-between max-md:fixed max-md:inset-x-3.5 max-md:bottom-3.5 max-md:z-40 max-md:h-16 max-md:w-auto max-md:flex-row max-md:items-center max-md:justify-around max-md:rounded-xl max-md:border max-md:border-line-strong max-md:bg-panel max-md:px-2"
+  # `expanded` collapses on the client (`data-collapsed` on an ancestor, `<html>` by convention): 232px -> 48px.
   # Inside the rail column of `shell layout="aurora"` it fills the column, whose width the shell
   # animates with `grid-template-columns`; alone, it animates its own width.
   # (The classes are written out in full: Tailwind reads them from this file.)
   @width %{
-    "compact" => "w-16 items-center md:gap-3.5",
+    "compact" => "w-12 items-center md:gap-1",
     "expanded" =>
-      "w-[232px] items-stretch md:gap-3 md:in-data-[collapsed]:w-16 md:in-[[data-part=shell-rail]]:w-full md:transition-[width] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+      "w-[232px] items-stretch md:gap-1 md:in-data-[collapsed]:w-12 md:in-[[data-part=shell-rail]]:w-full md:transition-[width] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
   }
-  @group_base "flex flex-col gap-1 border border-glass-line bg-glass p-1.5 shadow-xs backdrop-blur-[14px]"
+  @group_base "flex flex-col gap-1 p-0"
   # `:top` and `:bottom` never shrink; below `md` their children sit straight in the bar.
   @group @group_base <> " flex-none max-md:contents"
   # The navigation group is the one that scrolls when the items do not fit (#175): vertically in the
   # rail (it shrinks, `:top` and `:bottom` stay whole), horizontally in the bottom bar below `md`,
-  # where it loses its own glass (the bar has it) and takes the room `:bottom` leaves. No scrollbar:
+  # where it has no background of its own (the bar has it) and takes the room `:bottom` leaves. No scrollbar:
   # a classic one would take 8 of the 40px of a compact item. No smooth scrolling, so nothing to
   # turn off with reduced motion. The previews are `fixed` siblings of the groups, not clipped.
   # (No `max-md:contents` here: it would fight `max-md:flex` in the same variant.)
   @group_nav @group_base <>
-               " min-h-0 overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-y-auto max-md:h-full max-md:min-w-0 max-md:flex-1 max-md:flex-row max-md:items-center max-md:overflow-x-auto max-md:overflow-y-hidden max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-1 max-md:py-0 max-md:shadow-none max-md:backdrop-blur-none"
+               " min-h-0 overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-y-auto max-md:h-full max-md:min-w-0 max-md:flex-1 max-md:flex-row max-md:items-center max-md:overflow-x-auto max-md:overflow-y-hidden max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-1 max-md:py-0"
   # 27px = half the width of a compact group (a capsule); a fixed radius keeps the expanded one a stadium, not an ellipse
-  @group_shape %{"rounded" => "rounded-[18px]", "pill" => "rounded-[27px]"}
+  @group_shape %{"rounded" => "rounded-xl", "pill" => "rounded-[27px]"}
   @stack "flex min-h-0 flex-col max-md:contents"
-  @stack_gap %{"compact" => "items-center gap-3.5", "expanded" => "gap-3"}
+  @stack_gap %{"compact" => "items-center gap-1", "expanded" => "gap-1"}
 
   # `max-md:mx-auto`: the auto margins spread the items along the bottom bar (as `justify-around` did)
   # and are 0 when the items overflow, so the first one stays reachable by scrolling.
-  @item "relative flex-none no-underline outline-none [&_svg]:size-5 focus-visible:shadow-focus-control max-md:mx-auto max-md:size-11 max-md:justify-center max-md:px-0"
+  @item "relative flex-none no-underline outline-none [&_svg]:size-[18px] focus-visible:shadow-focus-control max-md:mx-auto max-md:size-11 max-md:justify-center max-md:px-0"
   @item_variant %{
-    "compact" => "grid size-10 place-items-center transition-colors",
-    # collapsed: 15px of padding puts the 20px icon where `compact` has it (the centre of the 64px rail)
+    "compact" => "grid size-9 place-items-center transition-colors",
+    # collapsed: 15px of padding puts the 18px icon where `compact` has it (the centre of the 48px rail)
     "expanded" =>
-      "flex h-10 w-full items-center gap-3 px-2.5 text-[14px] font-medium md:in-data-[collapsed]:overflow-hidden md:in-data-[collapsed]:px-[15px] transition-[padding,background-color,color] duration-200 motion-reduce:transition-none"
+      "flex h-9 w-full items-center gap-3 px-[9px] text-[13.5px] font-medium md:in-data-[collapsed]:overflow-hidden md:in-data-[collapsed]:px-[15px] transition-[padding,background-color,color] duration-200 motion-reduce:transition-none"
   }
   # The label and the count of `expanded` leave with opacity and a clip (never `display: none` or a
   # width): nothing is laid out again and the name stays there for screen readers.
   # (`inset(0)` open: the two ends of the clip interpolate.)
   @label_out "md:transition-[opacity,clip-path] md:duration-[120ms] md:[clip-path:inset(0)] md:in-data-[collapsed]:opacity-0 md:in-data-[collapsed]:[clip-path:inset(0_100%_0_0)] motion-reduce:transition-none"
-  @item_shape %{"rounded" => "rounded-md", "pill" => "rounded-full"}
-  @item_on "cursor-pointer bg-panel text-ink shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-xs)]"
+  @item_shape %{"rounded" => "rounded-[9px]", "pill" => "rounded-full"}
+  @item_on "cursor-pointer bg-selected text-ink"
   @item_off "cursor-pointer text-ink-2 hover:bg-hover hover:text-ink"
   @item_disabled "cursor-not-allowed text-ink-2 opacity-35"
 
   # Between two blocks of items (`group` of the `:item`): a hairline across the group, upright in the bottom bar.
-  @divider "mx-2 my-1 h-px flex-none bg-line-strong max-md:mx-1 max-md:my-0 max-md:h-5 max-md:w-px"
+  @divider "mx-3 my-1.5 h-px flex-none bg-line-strong max-md:mx-1 max-md:my-0 max-md:h-5 max-md:w-px"
 
-  @dot "size-[7px] flex-none rounded-full bg-neg ring-2 ring-panel"
+  @dot "size-1.5 flex-none rounded-full bg-neg"
 
-  @preview "pointer-events-none fixed inset-auto z-50 m-0 hidden w-[220px] flex-col gap-2.5 overflow-visible rounded-[18px] border-0 bg-tip-glass p-2.5 text-white shadow-popover backdrop-blur-[18px] before:absolute before:top-(--ay) before:-left-1.5 before:size-3 before:rotate-45 before:rounded-[3px] before:bg-inherit before:content-[''] data-[side=left]:before:right-[-6px] data-[side=left]:before:left-auto md:data-[open]:flex"
+  @preview "pointer-events-none fixed inset-auto z-50 m-0 hidden w-[220px] flex-col gap-2.5 overflow-visible rounded-[18px] border-0 bg-tip p-2.5 text-white shadow-popover before:absolute before:top-(--ay) before:-left-1.5 before:size-3 before:rotate-45 before:rounded-[3px] before:bg-inherit before:content-[''] data-[side=left]:before:right-[-6px] data-[side=left]:before:left-auto md:data-[open]:flex"
 
   attr :id, :string,
     required: true,
@@ -174,12 +174,12 @@ defmodule LedgerUI.Components.Rail do
   attr :variant, :string,
     default: "compact",
     values: ~w(compact expanded),
-    doc: "`compact`: 64px, icons only. `expanded`: 232px with the label and the count."
+    doc: "`compact`: 48px, icons only. `expanded`: 232px with the label and the count."
 
   attr :shape, :string,
     default: "rounded",
     values: ~w(rounded pill),
-    doc: "`rounded`: radius 18 groups and 12 items. `pill`: fully round."
+    doc: "`rounded`: radius 9 items (the Panelo board). `pill`: fully round."
 
   attr :preview_delay, :integer,
     default: 80,
@@ -266,7 +266,7 @@ defmodule LedgerUI.Components.Rail do
           :if={@top != []}
           data-part="rail-group"
           data-group="top"
-          class={[@group_class, "max-md:hidden"]}
+          class={[@group_class, "mb-1.5 max-md:hidden"]}
         >
           {render_slot(@top)}
         </div>
@@ -607,7 +607,7 @@ defmodule LedgerUI.Components.Rail do
           type="button"
           aria-label={@label}
           data-part="rail-user-trigger"
-          class="grid size-10 cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 outline-none focus-visible:shadow-focus-control"
+          class="grid size-9 cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent p-0 outline-none focus-visible:shadow-focus-control"
           {aria}
         >
           <Avatar.avatar name={@name} src={@src} size={36} shape="rounded" />

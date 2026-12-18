@@ -1871,12 +1871,13 @@ defmodule LedgerUI.Perf.ContentBTest do
       <.page_header
         variant="page"
         title="T"
+        padded
         density={@density}
         clock={@clock}
         bell={@bell}
         on_bell={@on_bell}
       />
-      <.page_header title="T" density={@density} />
+      <.page_header title="T" padded density={@density} />
       <.header id="hd" search={@search} right_sidebar={@rs} />
     </div>
     """

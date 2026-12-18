@@ -124,6 +124,17 @@ Como adicionar sem conflito:
 * **Keyframe novo** ou token novo: vem do bundle/tokens da referência; peça regeneração do CSS (`tw_theme.py`), nunca edite à mão.
 * Cor semântica nova: entrada em `LedgerUI.Color` (compartilhado).
 
+## Panelo: shell, sidebar, rail, navbar e page_header (Fase 9)
+
+Mudanças de visual padrão (de propósito) e o que fazer no app:
+
+- `page_header` não tem mais padding próprio: dentro do painel de `shell layout="aurora"` (que já tem 24px) o título alinha com o conteúdo. Fora dele (layouts `sidebar`, `framed`...), passe `padded` para voltar ao `px-7 pb-[18px] pt-[26px]`; o título é 22px/600 (era 34px) e `title_size="display"` segue em 30px.
+- `navbar`: o padrão (`default`) é a linha de 56px sem fundo nem linha nem `sticky`. Quem quer a barra de antes (64px, linha embaixo, sticky) usa `variant="bar"`.
+- `rail`: grupos sem cartão (nada de `bg-glass`, borda e blur), botões de 36px raio 9; coluna de 48px no `shell layout="aurora"` (era 64px). Quem sobrepunha `--lu-rail-w` ou `--lu-rail-collapsed-w` com 64px deve rever o valor.
+- `shell layout="aurora"`: painel de raio 18 com borda `line-strong` e sem sombra, gap e margem de 10px; `:aside` é card (não mais vidro). Novo slot `:sidebar` (`sidebar format="card"`).
+- `sidebar format="card"` é novo; os outros formatos não mudam.
+- Tokens que os componentes usam e o grupo de tokens cria: `bg-selected`, `bg-sunken`, `bg-tray`, `border-line-strong`, `bg-inverse`/`text-on-inverse`, `bg-tone-{tom}-solid`, `rounded-xl` (18), `rounded-sm` (8), `rounded-xs` (6).
+
 ## Paleta `midone` e tokens novos (Fase 7A, "Direção Midone")
 
 `data-palette="midone"` no `<html>` liga a pele do template Midone (claro e escuro) sobre os tokens do kit; é só CSS, o servidor não sabe a paleta.

@@ -239,6 +239,7 @@ defmodule LedgerUI.I18n.PtBR do
     "sidebar.collapse" => "Recolher",
     "sidebar.views" => "Visões",
     "sidebar.try" => "Experimente",
+    "sidebar.command" => "Comando",
     "labels.signature" => %{
       signature_draw: "Desenhar",
       signature_type: "Digitar",

@@ -1189,7 +1189,7 @@ defmodule LedgerUI.Components.Sidebar do
           aria-label={@label}
           phx-hook="LedgerUI.RailPreview"
           data-lu-when="collapsed"
-          data-lu-delay="150"
+          data-lu-delay="80"
           class="flex min-h-0 flex-col in-data-[collapsed]:not-in-data-[expanded]:mt-10"
         >
           <div
@@ -1489,6 +1489,7 @@ defmodule LedgerUI.Components.Sidebar do
     ~H"""
     <div
       id={@id}
+      popover="manual"
       role="tooltip"
       data-part="rail-preview"
       data-lu-rail-preview
@@ -1730,7 +1731,7 @@ defmodule LedgerUI.Components.Sidebar do
         aria-label={@label}
         phx-hook="LedgerUI.RailPreview"
         data-lu-when="collapsed"
-        data-lu-delay="150"
+        data-lu-delay="80"
         class="-me-px flex min-h-0 flex-1 flex-col"
       >
         <div

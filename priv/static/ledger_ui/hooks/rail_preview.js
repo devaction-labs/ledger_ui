@@ -1,12 +1,14 @@
 // LedgerUI.RailPreview: the preview cards of `rail/1`.
 // Every item (`[data-rail-item]`) points at its card with `aria-describedby`; the cards are in the DOM, hidden.
 // This hook only shows and places them:
-//   * opens after `data-lu-delay` ms (default 150) of hover or focus on an item;
+//   * opens after `data-lu-delay` ms (default 80) of hover (the pointer still) or focus on an item, never on touch;
 //   * with a card already open, the next item swaps it at once and without the enter animation;
-//   * closes when the pointer or the focus leaves the rail, and on Esc;
+//   * closes when the pointer leaves the item, when the focus leaves the rail, on a click and on Esc;
 //   * with `data-lu-when="collapsed"` it only works while the menu is collapsed (the aurora sidebar), and closes on `ledger:preview-off`;
-//   * the card sits beside the item (right, or left when there is no room), inside the viewport, and its
-//     arrow points at the icon (`--ay`).
+//   * the card (`popover="manual"`) goes in the browser's top layer, so no stacking context nor `overflow`
+//     of the page covers it. It sits 8px beside the rail (right, or left when there is no room), aligned to
+//     the item and inside the viewport, and its arrow points at the icon (`--ay`). Without the Popover API
+//     the card keeps its `fixed` CSS placement.
 // Nothing listens on `document` or `window` while no card is open: the Esc listener is added on open and
 // removed on close. Cards are off below `md` (CSS) and with reduced motion they do not animate.
 //
@@ -23,8 +25,9 @@
 // layout read, at most one write, instant (no smooth scroll); nothing happens when the group does not
 // overflow, when the item is already visible, or when the active item is the same as the last time.
 import {reduced} from "../lib/motion.js"
+import {topShow, topHide} from "../lib/toplayer.js"
 
-const GAP = 12
+const GAP = 8
 const MARGIN = 8
 const ARROW = 6 // half the 12px arrow
 const PREFETCH_MS = 80
@@ -40,18 +43,30 @@ export default {
     this.target = null
     this.pf = null // {to, link, timer}: the destination under the pointer or the focus
     this.onKey = (e) => { if (e.key === "Escape") this.close() }
+    this.touch = false // the last pointer was a finger: no preview (a tap navigates)
+    this.onPointer = (e) => { this.touch = e.pointerType === "touch" }
+    this.onKeyEl = () => { this.touch = false }
     this.onOver = (e) => {
       this.warm(e.target)
+      if (this.touch) return
       const item = this.item(e.target)
       if (item) this.want(item)
     }
+    // the pointer moving over an item whose card is not open yet: the 80ms count from the last movement
+    this.onMove = (e) => {
+      if (this.touch || !this.timer) return
+      const item = this.item(e.target)
+      if (item && item === this.target) this.want(item, true)
+    }
     this.onOut = (e) => {
       this.cool(e.relatedTarget)
-      // the pointer left an item for a gap: no preview is due any more (an open card stays until the rail is left)
-      if (this.item(e.target) && !this.item(e.relatedTarget)) this.cancel()
+      // the pointer left an item for a gap or the outside: the card goes (the next item swaps it, see `want`)
+      if (this.item(e.target) && !this.item(e.relatedTarget)) this.close()
     }
+    this.onClick = () => this.close()
     this.onFocusIn = (e) => {
       this.warm(e.target)
+      if (this.touch) return
       const item = this.item(e.target)
       if (item) this.want(item)
     }
@@ -63,7 +78,12 @@ export default {
     // `data-lu-when="collapsed"` (the aurora sidebar): the cards are for the collapsed menu only (`data-collapsed` on it or on <html>)
     this.when = this.el.getAttribute("data-lu-when")
     this.enabled = () => this.when !== "collapsed" || !!this.el.closest("[data-collapsed]")
+    this.el.addEventListener("pointerover", this.onPointer)
+    this.el.addEventListener("pointerdown", this.onPointer)
+    this.el.addEventListener("keydown", this.onKeyEl)
     this.el.addEventListener("mouseover", this.onOver)
+    this.el.addEventListener("mousemove", this.onMove)
+    this.el.addEventListener("click", this.onClick)
     this.el.addEventListener("mouseout", this.onOut)
     this.el.addEventListener("focusin", this.onFocusIn)
     this.el.addEventListener("focusout", this.onFocusOut)
@@ -87,6 +107,7 @@ export default {
     if (!this.cur) return
     if (!this.cur.item.isConnected || !this.cur.card.isConnected) return this.close()
     this.cur.card.setAttribute("data-open", "")
+    topShow(this.cur.card)
     this.place(this.cur.item, this.cur.card)
   },
 
@@ -96,7 +117,12 @@ export default {
     this.active = null
     this.cool()
     this.close()
+    this.el.removeEventListener("pointerover", this.onPointer)
+    this.el.removeEventListener("pointerdown", this.onPointer)
+    this.el.removeEventListener("keydown", this.onKeyEl)
     this.el.removeEventListener("mouseover", this.onOver)
+    this.el.removeEventListener("mousemove", this.onMove)
+    this.el.removeEventListener("click", this.onClick)
     this.el.removeEventListener("mouseout", this.onOut)
     this.el.removeEventListener("focusin", this.onFocusIn)
     this.el.removeEventListener("focusout", this.onFocusOut)
@@ -188,7 +214,7 @@ export default {
 
   delay() {
     const n = parseInt(this.el.getAttribute("data-lu-delay"), 10)
-    return Number.isFinite(n) && n >= 0 ? n : 150
+    return Number.isFinite(n) && n >= 0 ? n : 80
   },
 
   cancel() {
@@ -197,9 +223,10 @@ export default {
     this.target = null
   },
 
-  want(item) {
+  want(item, restart) {
     if (!this.enabled()) return
     if (this.cur && this.cur.item === item) return this.cancel()
+    if (restart) this.cancel()
     this.cancel()
     // a card is open: swap without waiting and without animating
     if (this.cur) return this.show(item, false)
@@ -218,6 +245,7 @@ export default {
     if (this.cur) this.hide()
     if (!card) return this.close()
     card.setAttribute("data-open", "")
+    topShow(card)
     this.cur = {item, card}
     this.place(item, card)
     if (first) document.addEventListener("keydown", this.onKey)
@@ -232,6 +260,7 @@ export default {
 
   hide() {
     if (!this.cur) return
+    topHide(this.cur.card)
     this.cur.card.removeAttribute("data-open")
     this.cur.card.removeAttribute("data-side")
     this.cur = null
@@ -245,18 +274,20 @@ export default {
 
   place(item, card) {
     const r = item.getBoundingClientRect()
+    const rail = this.el.getBoundingClientRect()
     const vw = document.documentElement.clientWidth || window.innerWidth
     const vh = document.documentElement.clientHeight || window.innerHeight
-    const w = card.offsetWidth || 236
+    const w = card.offsetWidth || 220
     const h = card.offsetHeight || 0
-    const left = r.right + GAP + w + MARGIN <= vw || r.left - GAP - w < MARGIN
-    const x = left ? r.right + GAP : r.left - GAP - w
+    const left = rail.right + GAP + w + MARGIN <= vw || rail.left - GAP - w < MARGIN
+    const x = left ? rail.right + GAP : rail.left - GAP - w
     const cy = r.top + r.height / 2
-    let y = cy - (26 + ARROW)
+    let y = r.top
     y = Math.max(MARGIN, Math.min(y, vh - h - MARGIN))
     const ay = Math.max(10, Math.min(cy - y - ARROW, Math.max(10, h - 22)))
     if (left) card.removeAttribute("data-side")
     else card.setAttribute("data-side", "left")
+    card.style.position = "fixed"
     card.style.left = `${Math.round(x)}px`
     card.style.top = `${Math.round(y)}px`
     card.style.setProperty("--ay", `${Math.round(ay)}px`)

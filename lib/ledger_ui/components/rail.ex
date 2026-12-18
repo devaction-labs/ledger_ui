@@ -78,11 +78,13 @@ defmodule LedgerUI.Components.Rail do
 
   ## Preview
 
-  Every preview is in the DOM, hidden, and the item points at it with `aria-describedby`. The hook
-  `LedgerUI.RailPreview` (`priv/static/ledger_ui/hooks/rail_preview.js`) only shows and positions it:
-  it opens after `preview_delay` ms (150) of hover or keyboard focus, moves to the next item
-  without delay and without animating again, closes when the pointer leaves the rail, when the focus
-  leaves it and on Esc. It keeps no listener on `document` or `window` while closed. With reduced
+  Every preview is in the DOM, hidden (`popover="manual"`, 220px wide), and the item points at it with
+  `aria-describedby`. The hook `LedgerUI.RailPreview` (`priv/static/ledger_ui/hooks/rail_preview.js`)
+  only shows and positions it: it puts the card in the browser's top layer (above every stacking
+  context and `overflow`, so the page content never covers it) at the right edge of the rail plus 8px,
+  aligned to the item and kept inside the viewport. It opens after `preview_delay` ms (80) of hover
+  (never on touch) or keyboard focus, moves to the next item without delay and without animating
+  again, closes when the pointer leaves the item, when the focus leaves the rail, on a click and on Esc. It keeps no listener on `document` or `window` while closed. With reduced
   motion there is no animation.
 
   ## Prefetch
@@ -159,7 +161,7 @@ defmodule LedgerUI.Components.Rail do
 
   @dot "size-[7px] flex-none rounded-full bg-neg ring-2 ring-panel"
 
-  @preview "pointer-events-none fixed top-0 left-0 z-50 hidden w-[236px] flex-col gap-2.5 rounded-[18px] bg-tip-glass p-2.5 text-white shadow-popover backdrop-blur-[18px] before:absolute before:top-(--ay) before:-left-1.5 before:size-3 before:rotate-45 before:rounded-[3px] before:bg-inherit before:content-[''] data-[side=left]:before:right-[-6px] data-[side=left]:before:left-auto md:data-[open]:flex"
+  @preview "pointer-events-none fixed inset-auto z-50 m-0 hidden w-[220px] flex-col gap-2.5 overflow-visible rounded-[18px] border-0 bg-tip-glass p-2.5 text-white shadow-popover backdrop-blur-[18px] before:absolute before:top-(--ay) before:-left-1.5 before:size-3 before:rotate-45 before:rounded-[3px] before:bg-inherit before:content-[''] data-[side=left]:before:right-[-6px] data-[side=left]:before:left-auto md:data-[open]:flex"
 
   attr :id, :string,
     required: true,
@@ -180,7 +182,7 @@ defmodule LedgerUI.Components.Rail do
     doc: "`rounded`: radius 18 groups and 12 items. `pill`: fully round."
 
   attr :preview_delay, :integer,
-    default: 150,
+    default: 80,
     doc: "Milliseconds of hover or focus before a preview opens."
 
   attr :prefetch, :boolean,
@@ -472,6 +474,7 @@ defmodule LedgerUI.Components.Rail do
     ~H"""
     <div
       id={@id}
+      popover="manual"
       role="tooltip"
       data-part="rail-preview"
       data-lu-rail-preview

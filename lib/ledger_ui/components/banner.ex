@@ -8,10 +8,10 @@ defmodule LedgerUI.Components.Banner do
         <:action><.button size="sm">Perguntar</.button></:action>
       </.banner>
 
-  A card with a 14px corner, a `border-line-strong` border and 8px of padding: the "Novo" chip (`badge`,
-  accent tone, with the `icon`), the text (`text-muted`, a `<b>` is `text-ink` weight 500), an optional
-  `:example` in a neutral chip (`bg-tray`, `text-ink`), the `:action` slot (a small button) on the right
-  and the close button. `badge={nil}` hides the chip, `icon={nil}` the icon.
+  A 48px card with a 14px corner, a `border-line-strong/70` border and 8px of padding: the "Novo" chip (24px,
+  radius 8, 11.5px / 500, the violet tone, with the `icon`), the text (`text-muted`, a `<b>` is `text-ink` weight 500), an optional
+  `:example` in a neutral chip (24px, radius 8, ink at 5%, 12.5px), the `:action` slot (a `button size="sm"`, 32px, with a `kbd` of 18x18 and radius 5 if it has a shortcut) on the right
+  and the ghost close button. `badge={nil}` hides the chip, `icon={nil}` the icon.
 
   `dismissible` draws the close button: it runs `on_dismiss` (an event name or a `JS` command) or, with
   only an `id`, hides the banner in the browser (`JS.hide`). Saving that the person closed it is the
@@ -46,7 +46,7 @@ defmodule LedgerUI.Components.Banner do
       data-part="banner"
       role="note"
       class={[
-        "flex items-center gap-2.5 rounded-lg border border-line-strong bg-panel py-2 pr-2 pl-2.5 text-[13.5px] text-muted [&_b]:font-medium [&_b]:text-ink",
+        "flex min-h-12 items-center gap-2.5 rounded-lg border border-line-strong/70 bg-panel p-2 text-[13.5px] text-muted [&_b]:font-medium [&_b]:text-ink",
         @class
       ]}
       {@rest}
@@ -54,7 +54,7 @@ defmodule LedgerUI.Components.Banner do
       <span
         :if={@badge}
         data-part="banner-badge"
-        class="inline-flex h-6 flex-none items-center gap-1 rounded-[7px] bg-accent-soft px-2 text-[12.5px] leading-none font-medium text-accent-content [&_svg]:size-3"
+        class="inline-flex h-6 flex-none items-center gap-1 rounded-sm bg-tone-violet-bg px-1.5 text-[11.5px] leading-none font-medium text-tone-violet-fg [&_svg]:size-3"
       >
         <.icon :if={@icon} name={@icon} />{@badge}
       </span>
@@ -62,7 +62,7 @@ defmodule LedgerUI.Components.Banner do
       <span
         :for={e <- @example}
         data-part="banner-example"
-        class="inline-flex h-6 items-center rounded-[7px] bg-tray px-2 text-[12.5px] text-ink"
+        class="inline-flex h-6 items-center rounded-sm bg-ink/5 px-2 text-[12.5px] text-ink"
       >{render_slot(e)}</span>
       <span class="min-w-0 flex-1"></span>
       <span :if={@action != []} data-part="banner-action" class="inline-flex items-center gap-2">

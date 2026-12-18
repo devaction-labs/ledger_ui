@@ -5,10 +5,10 @@ defmodule LedgerUI.Components.DayLabelTest do
 
   import Phoenix.LiveViewTest, only: [rendered_to_string: 1]
 
-  test "the text goes in the block; 13px muted" do
+  test "the text goes in the block; 12.5px muted" do
     assigns = %{}
     html = rendered_to_string(~H|<.day_label>17 set</.day_label>|)
-    assert html =~ ~r/<p[^>]*text-\[13px\][^>]*text-muted[^>]*>\s*17 set\s*<\/p>/
+    assert html =~ ~r/<p[^>]*text-\[12.5px\][^>]*text-muted[^>]*>\s*17 set\s*<\/p>/
     assert html =~ "pt-3.5 pb-1"
   end
 

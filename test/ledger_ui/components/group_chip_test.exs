@@ -20,7 +20,8 @@ defmodule LedgerUI.Components.GroupChipTest do
           "h-8",
           "rounded-[9px]",
           "[&amp;_svg]:size-[15px]",
-          "bg-tone-blue-bg text-tone-blue-fg",
+          "bg-tone-blue-solid/25 text-tone-blue-fg",
+          "pr-3.5 pl-2",
           "text-sm"
         ],
         do: assert(html =~ c)
@@ -38,10 +39,10 @@ defmodule LedgerUI.Components.GroupChipTest do
     for t <- ~w(blue green yellow orange violet cyan red gray) do
       assigns = %{t: t}
       html = rendered_to_string(~H|<.group_chip tone={@t}>x</.group_chip>|)
-      assert html =~ "bg-tone-#{t}-bg text-tone-#{t}-fg"
+      assert html =~ "bg-tone-#{t}-solid/25 text-tone-#{t}-fg"
     end
 
-    assert rendered_to_string(~H|<.group_chip>x</.group_chip>|) =~ "bg-tone-gray-bg"
+    assert rendered_to_string(~H|<.group_chip>x</.group_chip>|) =~ "bg-tone-gray-solid/25"
   end
 
   test "without icon, count, action; spaced={false} drops the margin" do

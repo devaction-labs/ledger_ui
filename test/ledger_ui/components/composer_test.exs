@@ -16,7 +16,7 @@ defmodule LedgerUI.Components.ComposerTest do
     for c <- [
           "<form",
           "h-11",
-          "rounded-xl",
+          "rounded-[12px]",
           "border-line-strong",
           "focus-within:border-focus-ring",
           ~s(phx-submit="post")

@@ -27,9 +27,9 @@ defmodule LedgerUI.Components.Rail do
 
   The Panelo rail: three flat groups (top, navigation, bottom), no card, no border, 4px between the
   buttons. `variant="compact"` is 48px wide (icons); `"expanded"` is 232px with the label
-  and the `count`. An item is 36x36, radius 9, icon 18px `ink-2`; the active one is `bg-selected` and
-  `ink`; `alert` draws a 6px red dot at the corner. The logo of the `:top` slot is a 36px square of radius 9,
-  `bg-inverse text-on-inverse` (black on the light theme), with 10px under it; `disabled` is dimmed (`opacity-35`), not
+  and the `count`. An item is 36x36, radius 9, icon 18px `ink-2`; the active one is ink at 8% (`bg-ink/8`) and
+  `ink`; `alert` draws a 6px red dot at the corner. The logo of the `:top` slot is a 22px black square of radius 7 (`bg-inverse text-on-inverse`,
+  black on the light theme) centred in a 36px button, with 10px under it; `disabled` is dimmed (`opacity-35`), not
   navigable and `aria-disabled`. `shape="pill"` makes the items fully round (the groups draw no card, so only the items change).
 
   ## Collapsing `expanded` on the client
@@ -152,7 +152,7 @@ defmodule LedgerUI.Components.Rail do
   # (`inset(0)` open: the two ends of the clip interpolate.)
   @label_out "md:transition-[opacity,clip-path] md:duration-[120ms] md:[clip-path:inset(0)] md:in-data-[collapsed]:opacity-0 md:in-data-[collapsed]:[clip-path:inset(0_100%_0_0)] motion-reduce:transition-none"
   @item_shape %{"rounded" => "rounded-[9px]", "pill" => "rounded-full"}
-  @item_on "cursor-pointer bg-selected text-ink"
+  @item_on "cursor-pointer bg-ink/8 text-ink"
   @item_off "cursor-pointer text-ink-2 hover:bg-hover hover:text-ink"
   @item_disabled "cursor-not-allowed text-ink-2 opacity-35"
 

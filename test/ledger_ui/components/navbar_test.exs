@@ -13,10 +13,10 @@ defmodule LedgerUI.Components.NavbarTest do
     refute html =~ "h-16"
   end
 
-  test "default is the Panelo row: 56px, no background, no line, not sticky" do
+  test "default is the Panelo row: 72px, no background, no line, not sticky" do
     assigns = %{}
     html = rendered_to_string(~H|<.navbar>x</.navbar>|)
-    assert html =~ "h-14"
+    assert html =~ "h-18"
     assert html =~ "bg-transparent"
     assert html =~ "px-[18px]"
     assert html =~ "gap-3"

@@ -20,10 +20,10 @@ defmodule LedgerUI.Components.Navbar do
         </:end>
       </.navbar>
 
-  `variant`: `"default"` (the Panelo row: 56px, no background and no line, 18px at the sides, for the
+  `variant`: `"default"` (the Panelo row: 72px, no background and no line, 18px at the sides, for the
   top of the column of `shell layout="aurora"`: crumbs, an `avatar_group/1`, the bell with its dot and
   the "Novo" button), `"bar"` (the older bar: 64px, a line under it, sticky), `"float"` (a detached raised bar), `"clear"`
-  (transparent, over a hero), `"dense"` (48px) or `"mobile"` (56px). `size="sm"` is 52px. Slots:
+  (transparent, 72px, 18px at the sides, over a hero), `"dense"` (48px) or `"mobile"` (56px). `size="sm"` is 52px. Slots:
   `inner_block` (the left side), `:center`, `:end` (the right side) and `:tabs`, which makes the bar
   two rows (the tabs row under the content).
 
@@ -70,13 +70,14 @@ defmodule LedgerUI.Components.Navbar do
         a.size == "sm" -> "h-[52px]"
         v == "dense" -> "h-12"
         v == "bar" -> "h-16"
-        true -> "h-14"
+        v == "float" -> "h-14"
+        true -> "h-18"
       end
 
     pad =
       cond do
         v == "mobile" -> "px-3"
-        v in ["bar", "float", "dense", "clear"] -> "pl-6 pr-5"
+        v in ["bar", "float", "dense"] -> "pl-6 pr-5"
         true -> "px-[18px]"
       end
 
@@ -115,7 +116,7 @@ defmodule LedgerUI.Components.Navbar do
     default: "default",
     values: ~w(default canvas bar float clear dense mobile),
     doc:
-      "`default` is the Panelo row (56px, no background, no line); `canvas` is the same as `default`; `bar` is the older 64px sticky bar with a line under it."
+      "`default` is the Panelo row (72px, 18px at the sides, no background, no line); `canvas` is the same as `default`; `bar` is the older 64px sticky bar with a line under it."
 
   attr :size, :string, default: "md", values: ~w(md sm)
   attr :id, :string, default: nil
@@ -146,7 +147,7 @@ defmodule LedgerUI.Components.Navbar do
       {render_slot(@end_slot)}
     </header>
     <header :if={@tabs != []} id={@id} data-part="navbar" class={@classes} {@rest}>
-      <div data-part="navbar-row" class="flex h-14 items-center gap-2.5">
+      <div data-part="navbar-row" class="flex h-18 items-center gap-2.5">
         {render_slot(@inner_block)}
         {render_slot(@center)}
         {render_slot(@end_slot)}
@@ -204,7 +205,7 @@ defmodule LedgerUI.Components.Navbar do
     default: "canvas",
     values: ~w(canvas plain),
     doc:
-      "`plain` is the bare trail of the Panelo row (13.5px `muted`, the current one `ink` 500, `/` in `subtle`, no chips). Under `data-palette=\"midone\"` a chevron separates the items in both variants."
+      "`plain` is the bare trail of the Panelo row (13px `muted`, the current one `ink` 500, `/` in `subtle`, no chips). Under `data-palette=\"midone\"` a chevron separates the items in both variants."
 
   attr :icon, :string, default: nil, doc: "An icon before the trail (`grid`)."
 
@@ -267,7 +268,7 @@ defmodule LedgerUI.Components.Navbar do
         ],
         root_cls: [
           "flex items-center text-muted group-data-[part=navbar]/navbar:flex-1",
-          if(canvas?, do: "gap-1 text-[13.5px]", else: "gap-2 text-[13.5px]")
+          if(canvas?, do: "gap-1 text-[13px]", else: "gap-2 text-[13px]")
         ]
       )
 
@@ -867,7 +868,7 @@ defmodule LedgerUI.Components.Navbar do
         cx([
           "relative inline-grid size-9 place-items-center",
           bell_radius(@radius),
-          "border border-line-strong bg-panel",
+          "border border-line-strong/70 bg-panel",
           @class
         ])
       }

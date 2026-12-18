@@ -15,6 +15,7 @@ defmodule LedgerUI.I18n.En do
     "day_label.today" => "Today",
     "day_label.yesterday" => "Yesterday",
     "day_label.tomorrow" => "Tomorrow",
+    "filter_chips.label" => "Filters",
     "banner.new" => "New",
     "composer.placeholder" => "Post an update…",
     "composer.label" => "Write an update",

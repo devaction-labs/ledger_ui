@@ -20,7 +20,7 @@ defmodule LedgerUI.Components.ActivityFeedTest do
     assert html =~ ~r/<ul[^>]*aria-label="Atividade recente"/
     assert html =~ ~r/<li[^>]*gap-2.5 py-2.5 border-b border-line/
     assert html =~ "[&_b]:font-medium [&_b]:text-ink"
-    assert html =~ "text-[13px] leading-[18px] text-muted"
+    assert html =~ "text-[12.5px] leading-[18px] text-muted"
     assert html =~ "<b>Fernando Pinto</b>"
     assert html =~ "· 12 min"
   end
@@ -38,7 +38,7 @@ defmodule LedgerUI.Components.ActivityFeedTest do
       """)
 
     assert html =~
-             ~r/activity-item-quote[^>]*rounded-md border border-line bg-tray[^>]*>\s*Podemos fechar juntos\?/
+             ~r/activity-item-quote[^>]*rounded-md bg-tray\/60[^>]*inset-ring-line-strong\/50[^>]*>\s*Podemos fechar juntos\?/
 
     assert html =~ ~r/activity-item-tags[^>]*flex-wrap[^>]*>\s*TAGS/
     refute html =~ "· "

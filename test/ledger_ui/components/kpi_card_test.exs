@@ -561,7 +561,7 @@ defmodule LedgerUI.Components.KpiCardTest do
       assert html =~ ~s(data-size="panelo")
       assert html =~ "rounded-[14px] border p-4"
       assert html =~ "gap-3"
-      assert html =~ "border-line-strong bg-panel"
+      assert html =~ "border-line-strong/70 bg-panel"
       refute html =~ "shadow-xs"
       refute html =~ "rounded-[18px]"
     end
@@ -588,7 +588,7 @@ defmodule LedgerUI.Components.KpiCardTest do
       assert html =~ "text-[26px] leading-8"
       assert html =~ "font-semibold"
       assert html =~ "tabular-nums"
-      assert html =~ "text-[12.5px] font-medium tabular-nums text-neg"
+      assert html =~ "text-[12.5px] font-medium tabular-nums text-tone-red-fg"
       assert html =~ ~r/data-part="kpi-compare">vs. mês passado</
     end
 
@@ -600,7 +600,7 @@ defmodule LedgerUI.Components.KpiCardTest do
           ~H|<.kpi_card label="A" value="1" delta="+8,2%" compare="vs set" note="vs. mês passado" />|
         )
 
-      assert html =~ "text-pos"
+      assert html =~ "text-tone-green-fg"
       assert html =~ "vs. mês passado"
       refute html =~ "vs set"
     end

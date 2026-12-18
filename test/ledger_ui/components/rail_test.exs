@@ -133,7 +133,7 @@ defmodule LedgerUI.Components.RailTest do
              ~r/aria-current="page"[^>]*href="\/contatos"|href="\/contatos"[^>]*aria-current="page"/
 
     assert length(Regex.scan(~r/aria-current="page"/, html)) == 1
-    assert html =~ "bg-selected text-ink"
+    assert html =~ "bg-ink/8 text-ink"
 
     assert basic(current: "/contatos/3?tab=a") =~ ~r/aria-current="page"/
     refute basic(current: "/contatos-2") =~ "aria-current"

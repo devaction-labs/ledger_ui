@@ -10,7 +10,7 @@ defmodule LedgerUI.Components.SectionHeader do
 
   A row of at least 40px: the title (14/20, weight 500), a `counter/1` (`count`), the `:meta` slot in
   13px `text-muted` where every `<b>` is a number in `text-ink` (weight 400), and the action on the right
-  in 13px `text-muted` with an arrow: a link when `href`, `navigate` or `patch` is given, a button when
+  (32px, 8px of padding, radius 8, 13px `text-muted` with a 14px arrow): a link when `href`, `navigate` or `patch` is given, a button when
   only `on_action` is. The `:actions` slot replaces that link with anything (a `button`, a menu).
   `level` is the heading level (`h2` by default).
   """
@@ -62,13 +62,13 @@ defmodule LedgerUI.Components.SectionHeader do
             href={@href}
             navigate={@navigate}
             patch={@patch}
-            class="inline-flex items-center gap-1 rounded-xs outline-none hover:text-ink focus-visible:shadow-focus-control"
+            class="inline-flex h-8 items-center gap-1 rounded-sm px-2 outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-control [&_svg]:size-3.5"
           >{@action_label}<.icon name="arrow-right" size="sm" /></.link>
           <button
             :if={!(@href || @navigate || @patch)}
             type="button"
             phx-click={@on_action}
-            class="inline-flex cursor-pointer items-center gap-1 rounded-xs border-0 bg-transparent p-0 text-[13px] text-muted outline-none hover:text-ink focus-visible:shadow-focus-control"
+            class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border-0 bg-transparent px-2 text-[13px] text-muted outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-control [&_svg]:size-3.5"
           >{@action_label}<.icon name="arrow-right" size="sm" /></button>
         <% end %>
       </span>

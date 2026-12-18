@@ -45,13 +45,13 @@ Data list: rows of 40px with a divider, the list of tasks, deals and contacts of
     </.list_row>
 
 `data_list/1` is the `<ul>`; `list_row/1` is a `<li>` at least 40px high, `gap-2.5`, with a
-`border-line` divider (`divider={false}` drops it, `indent` moves the row 28px in: a sub-task).
+`border-line-strong/60` divider (`divider={false}` drops it, `indent` moves the row 28px in: a sub-task).
 The slots are drawn in this order whatever the order in the template: `:status` (a `status_dot/1`
 or a checkbox), `:identity` (an avatar, an ID, a time), `:title` (grows and truncates; `sub` is the
 muted complement, a `<b>` inside it is weight 500), `:tags`, `:numbers`, `:owner`. Inside
 `:identity` a `<time>` is a 108px muted column and a `<code>` is the mono ID (12px muted); inside
-`:numbers` a `<code>` is the ID, a `<time>` or `<small>` a muted date and a `<b>` the amount (14px,
-weight 600, `text-ink`). Group the rows with `group_chip/1` and `day_label/1`, one `data_list`
+`:numbers` a `<code>` is the ID, a `<time>` or `<small>` a muted date (12.5px) and a `<b>` the amount (14px,
+weight 400, `text-ink`). Group the rows with `group_chip/1` and `day_label/1`, one `data_list`
 per group.
 
 It accepts `phx-update="stream"`: `<.data_list id="tasks" phx-update="stream">` with the rows

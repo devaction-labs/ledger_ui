@@ -162,13 +162,13 @@ defmodule LedgerUI.Components.Sidebar do
         </:sidebar>
       </.shell>
 
-    * Item: 30px, radius 8, 13.5px / 500 `ink-2` with a 16px `muted` icon; the active one is `bg-selected` and `ink`.
-      `count` is the 12.5px `muted` text at the end; `caret` or `children` draw the chevron.
-    * Sub item (`children`): 28px, indented 34px, 400 and `muted`; `meta` is the dotted subtle amount at its end.
-    * Section label (a `group`): 11px, uppercase, `.06em`, `muted`, with a chevron that opens and closes the
+    * Item: 30px, radius 8, 13.5px / 500 in ink at 75% with a 16px `muted` icon; the active one is ink at 5% and `ink`.
+      `count` is the 11.5px `muted/70` text at the end; `caret` or `children` draw the chevron.
+    * Sub item (`children`): 28px, indented 34px, 400, ink at 60%; `meta` is the dotted subtle amount at its end.
+    * Section label (a `group`): 11px / 500, uppercase, `.06em`, `muted/80`, with a chevron that opens and closes the
       group (`collapsible: false` takes it out). `actions` is a list of `%{icon:, label:}` plus `click` (`%JS{}` or an
       event name) or `navigate` / `patch` / `href`: icon buttons (`more-h`, `plus`) at the end of the label.
-    * Account item: `color` (`blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray`) draws an 18px square of
+    * Account item: `color` (`blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray`) draws a 20px square (`entity_square/1`) of
       the tone with the icon inside, in place of the plain icon.
     * Foot: `search` is the "Comando /" button (`label`, `kbd`, `click` or `navigate`) under the brand; `plan` is
       `%{name:, text:, value:}`, drawn as "Plano Pro · 62% do limite" over a 4px bar (`value` 0..100).
@@ -239,6 +239,7 @@ defmodule LedgerUI.Components.Sidebar do
   @ledger_ui_event_guard true
 
   alias LedgerUI.Components.Dropdown
+  alias LedgerUI.Components.EntitySquare
   import LedgerUI.Components.Avatar, only: [avatar: 1]
   import LedgerUI.Components.Badge, only: [badge: 1]
   import LedgerUI.Components.Button, only: [button: 1]
@@ -763,7 +764,7 @@ defmodule LedgerUI.Components.Sidebar do
   # the Panelo card: 240px by the column that holds it, radius 18, `line-strong` border, `bg-panel`, no shadow
   defp root_classes("card", _variant, class) do
     cx([
-      "group/side flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong bg-panel text-ink",
+      "group/side flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong/70 bg-panel text-ink",
       class
     ])
   end
@@ -898,7 +899,7 @@ defmodule LedgerUI.Components.Sidebar do
       type="button"
       data-part="sidebar-card-command"
       phx-click={@search_click}
-      class="mx-3 mb-2.5 flex h-8 flex-none cursor-pointer items-center gap-2 rounded-[9px] border border-line bg-tray px-2.5 text-left text-[13.5px] text-muted outline-none focus-visible:shadow-focus-control"
+      class="mx-3 mb-2.5 flex h-8 flex-none cursor-pointer items-center gap-2 rounded-[9px] border border-line-strong/70 bg-ink/3 px-2.5 text-left text-[13.5px] text-muted/80 outline-none focus-visible:shadow-focus-control"
     >
       <.icon name="search" size="sm" />
       <span class="min-w-0 flex-1 truncate">{@search[:label] || I18n.t("sidebar.command", @locale)}</span>
@@ -945,9 +946,9 @@ defmodule LedgerUI.Components.Sidebar do
     ~H"""
     <div
       data-part="sidebar-card-plan"
-      class="flex flex-col gap-1.5 rounded-[10px] border border-line px-3 py-2.5 text-[12.5px] text-ink-2"
+      class="flex flex-col gap-1.5 rounded-[10px] border border-dashed border-line-strong p-2.5 text-[12.5px] text-muted"
     >
-      <span data-part="sidebar-plan-name">{[@plan[:name], @plan[:text]]
+      <span data-part="sidebar-plan-name" class="font-medium text-ink">{[@plan[:name], @plan[:text]]
       |> Enum.reject(&is_nil/1)
       |> Enum.join(" · ")}</span>
       <span
@@ -2684,7 +2685,7 @@ defmodule LedgerUI.Components.Sidebar do
     ~H"""
     <div
       data-part="sidebar-section-label"
-      class="mt-2 flex h-7 items-center gap-1.5 px-2 text-[11px] font-medium tracking-[.06em] text-muted uppercase"
+      class="mt-2 flex h-7 items-center gap-1.5 px-2 text-[11px] font-medium tracking-[.06em] text-muted/80 uppercase"
     >
       <div
         data-part="sidebar-group-heading"
@@ -2977,14 +2978,17 @@ defmodule LedgerUI.Components.Sidebar do
       )
 
     ~H"""
-    <span
-      :if={@tone?}
+    <EntitySquare.entity_square
+      :if={@tone? and @tone_class != nil}
       data-part="sidebar-item-square"
-      class={[
-        "inline-grid size-[18px] flex-none place-items-center rounded-[5px] text-white [&>svg]:size-[11px]! [&>svg]:text-white!",
-        @tone_class
-      ]}
-      {if @tone_class == nil, do: [style: chip_style(@item[:color])], else: []}
+      tone={to_string(@item[:color])}
+      icon={@item[:icon] && sb_icon(@item[:icon])}
+    />
+    <span
+      :if={@tone? and @tone_class == nil}
+      data-part="sidebar-item-square"
+      class="inline-grid size-5 flex-none place-items-center rounded-[5px] text-white [&>svg]:size-[11px]! [&>svg]:text-white!"
+      style={chip_style(@item[:color])}
     ><.icon :if={@item[:icon]} name={sb_icon(@item[:icon])} /></span>
     <span
       :if={@chip? and @item[:icon]}
@@ -2999,7 +3003,7 @@ defmodule LedgerUI.Components.Sidebar do
     <span
       :if={@item[:count] != nil and @item[:count_style] != "dot"}
       data-part="sidebar-item-count"
-      class={nav_r_classes(@item[:alert])}
+      class={if @format == "card", do: card_count_class(), else: nav_r_classes(@item[:alert])}
     >{@item[:count]}</span>
     <span
       :if={@item[:count] != nil and @item[:count_style] == "dot"}
@@ -3601,6 +3605,10 @@ defmodule LedgerUI.Components.Sidebar do
     "red" => "bg-tone-red-solid",
     "gray" => "bg-tone-gray-solid"
   }
+
+  defp card_count_class,
+    do:
+      "ml-auto inline-flex items-center gap-1.5 text-[11.5px] font-normal tabular-nums text-muted/70"
 
   defp tone_bg(nil), do: nil
   defp tone_bg(c), do: Map.get(@tone_bgs, to_string(c))

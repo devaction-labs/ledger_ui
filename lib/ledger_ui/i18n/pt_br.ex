@@ -15,6 +15,7 @@ defmodule LedgerUI.I18n.PtBR do
     "day_label.today" => "Hoje",
     "day_label.yesterday" => "Ontem",
     "day_label.tomorrow" => "Amanhã",
+    "filter_chips.label" => "Filtros",
     "banner.new" => "Novo",
     "composer.placeholder" => "Publicar uma atualização…",
     "composer.label" => "Escrever uma atualização",

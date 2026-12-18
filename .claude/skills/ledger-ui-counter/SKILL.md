@@ -29,7 +29,7 @@ Counter: the small box that shows how many items a title, a group or a menu entr
     <.counter>{length(@tasks)}</.counter>
     <.counter value={248} />
 
-A 24px box (it grows with the number), 8px corner, `bg-sunken` face, 12.5px `text-muted`, tabular
+A 24px box (it grows with the number), 8px corner, ink at 6% (`bg-ink/6`), 12.5px `text-muted`, tabular
 figures. It is the counter of `section_header/1`, `group_chip/1` and the sidebar of the Panelo
 direction. The text is the `value` attr or the inner block (the block wins). It is a plain
 `<span>`: an app that needs to announce a change wraps it in its own `aria-live` region.

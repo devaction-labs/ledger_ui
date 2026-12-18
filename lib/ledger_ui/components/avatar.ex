@@ -12,9 +12,11 @@ defmodule LedgerUI.Components.Avatar do
         <.avatar :for={user <- @users} name={user.name} color="auto" size="sm" ring />
       </.avatar_group>
 
-  `size` takes the names (`3xs` 16px, `2xs` 20px, `xs` 24px, `xs-plus` 26px, `sm` 30px,
-  `md` 36px, `lg` 44px, `xl` 56px, `2xl` 72px, `sm-plus` 32px) or any number of pixels
-  (`"40"`). The legacy palette of the canvas is available with `color` `t1`..`t5`
+  Without `color` or `tone` the avatar is the Panelo one: round, the initials in 600 on a pastel
+  tone picked by the name (the same name, the same tone); `tone` (`blue green yellow orange violet
+  cyan red gray`) chooses it. `size` takes the names (`3xs` 16px, `2xs` 20px, `xs` 24px, `xs-plus`
+  26px, `sm` 22px, `md` 28px (default), `lg` 32px, `xl` 56px, `2xl` 72px) or any number of pixels
+  (`"44"`). A `color` (`neutral`, `primary`...) keeps the filled look. The legacy palette of the canvas is available with `color` `t1`..`t5`
   (pastel tones), and `color="none"` leaves only the base face. `variant="mono"` is the dense
   table avatar: initials in the mono font on a ring. Styled only with Tailwind utilities.
   """
@@ -27,15 +29,16 @@ defmodule LedgerUI.Components.Avatar do
     "2xs" => 20,
     "xs" => 24,
     "xs-plus" => 26,
-    "sm" => 30,
+    "sm" => 22,
     "sm-plus" => 32,
-    "md" => 36,
-    "lg" => 44,
+    "md" => 28,
+    "lg" => 32,
     "xl" => 56,
     "2xl" => 72
   }
 
   @colors ~w(neutral primary secondary info success warning error)
+  @tones LedgerUI.Tones.names()
   @legacy ~w(t1 t2 t3 t4 t5 none)
   @shapes ~w(circle square rounded squircle reuleaux-triangle diamond hexagon hexagon-2 octagon star star-2 heart)
   @gradients ~w(sky-blue amber-orange pink-rose purple-orange green-fuchsia purple-indigo fuchsia-pink)
@@ -147,6 +150,7 @@ defmodule LedgerUI.Components.Avatar do
 
   # How the avatars of a group overlap (`--s` is each avatar's own size).
   @overlaps %{
+    "5" => "[&>[data-part=avatar]]:-ml-[5px] [&>[data-part=avatar]:first-child]:ml-0",
     "2" =>
       "[&>[data-part=avatar]]:ml-[calc(var(--s)*-.28)] [&>[data-part=avatar]:first-child]:ml-0",
     "auto" =>
@@ -159,6 +163,10 @@ defmodule LedgerUI.Components.Avatar do
 
   # A group's avatars get a panel-coloured gap, unless they have a shadow of their own (a ring).
   @group_gap "[&>[data-part=avatar]:not([data-lu-shadow])]:shadow-[0_0_0_2px_var(--lu-bg-panel)]"
+
+  # the `+N` face: as tall as the avatars, wider with the digits, in the violet tone
+  @more_face "relative inline-grid h-(--s) min-w-(--s) flex-none place-items-center rounded-full px-2 text-xs font-medium " <>
+               "bg-tone-violet-bg text-tone-violet-fg"
 
   @spread "[&>[data-part=avatar]]:transition-[margin-left] [&>[data-part=avatar]]:duration-200 [&>[data-part=avatar]]:ease-[ease] motion-reduce:[&>[data-part=avatar]]:transition-none hover:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus-within:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus-visible:rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
 
@@ -193,7 +201,7 @@ defmodule LedgerUI.Components.Avatar do
     values: [nil, "company", "customer", "supplier", "assistant", "invite"]
 
   attr :size, :any,
-    default: "sm",
+    default: "md",
     doc:
       "A size name or a number of pixels (`40`, `\"40\"`). Free-form: the names are a convenience, any pixel count works."
 
@@ -201,9 +209,17 @@ defmodule LedgerUI.Components.Avatar do
   attr :tint, :string, default: nil, doc: "CSS color for the initials' background (white text)."
   attr :background, :string, default: nil, doc: "Any CSS `background` for the face (white text)."
 
+  attr :tone, :string,
+    default: nil,
+    values: [nil | @tones],
+    doc:
+      "A pastel tone for the face (`bg-tone-*-bg` with `text-tone-*-fg`). Without `tone` and `color` it is picked from the name."
+
   attr :color, :string,
-    default: "neutral",
-    values: ["auto" | @colors] ++ @legacy
+    default: nil,
+    values: [nil, "auto" | @colors] ++ @legacy,
+    doc:
+      "A filled colour (`neutral` is the black face). `nil` (default): the pastel `tone`, or one picked from the name."
 
   attr :variant, :string, default: "solid", values: ~w(solid soft bordered skeleton mono)
 
@@ -282,7 +298,18 @@ defmodule LedgerUI.Components.Avatar do
 
     # A new name, picture or slot must not send the classes again. What `mode/1` and the shadow
     # read (the look of the face):
-    look = [:variant, :gradient, :kind, :color, :shape, :name, :initials, :background, :tint]
+    look = [
+      :variant,
+      :gradient,
+      :kind,
+      :color,
+      :tone,
+      :shape,
+      :name,
+      :initials,
+      :background,
+      :tint
+    ]
 
     assigns =
       settle(assigns, changed0,
@@ -351,6 +378,10 @@ defmodule LedgerUI.Components.Avatar do
   # The wrapper is then the one named `role="img"` (the picture is decorative: one name, not two).
   defp fallback?(a), do: a.inner_block != [] or text(a) != nil
 
+  defp split_people(nil, _max), do: {[], []}
+  defp split_people(people, nil), do: {people, []}
+  defp split_people(people, max), do: Enum.split(people, max)
+
   defp assign_dot(assigns, nil), do: assign(assigns, dot_attrs: nil)
   defp assign_dot(assigns, class), do: assign(assigns, dot_attrs: %{class: class})
 
@@ -372,12 +403,19 @@ defmodule LedgerUI.Components.Avatar do
     do: {cx([@legacy_tones[c] || @plain, legacy_shape(a)]), nil, custom_bg(a)}
 
   defp mode(a) do
-    color = if a.color == "auto", do: auto_color(a.name || a.initials), else: a.color
+    color = if a.color == "auto", do: auto_color(a.name || a.initials), else: a.color || "neutral"
 
-    if a.background || a.tint do
-      {cx([@plain, shape(a)]), nil, custom_bg(a)}
-    else
-      {cx([Color.vars(color), @variants[a.variant] || @variants["solid"], shape(a)]), nil, nil}
+    cond do
+      a.background || a.tint ->
+        {cx([@plain, shape(a)]), nil, custom_bg(a)}
+
+      # the Panelo face: a pastel tone, by the `tone` or by the name
+      a.tone || (is_nil(a.color) and a.variant in ["solid", "soft"]) ->
+        tone = a.tone || LedgerUI.Tones.auto(a.name || a.initials)
+        {cx([LedgerUI.Tones.face(tone), shape(a)]), nil, nil}
+
+      true ->
+        {cx([Color.vars(color), @variants[a.variant] || @variants["solid"], shape(a)]), nil, nil}
     end
   end
 
@@ -450,7 +488,24 @@ defmodule LedgerUI.Components.Avatar do
   end
 
   attr :pulse, :boolean, default: false
-  attr :overlap, :string, default: "2", values: ~w(2 3 7 auto)
+
+  attr :overlap, :string,
+    default: "5",
+    values: ~w(5 2 3 7 auto),
+    doc:
+      "How much the avatars overlap: `5` (default) is 5px; `2` and `auto` are 28% of the size, `3` and `7` add a px gap."
+
+  attr :people, :list,
+    default: nil,
+    doc:
+      "The people as maps (`%{name: \"Ana Nogueira\", src: nil, tone: \"blue\"}`; `:initials` also works): " <>
+        "the group draws one avatar per person, the first `max` of them. Use the slot for anything else."
+
+  attr :max, :integer,
+    default: nil,
+    doc:
+      "With `people`: shows this many avatars and the rest as `+N` (violet). With `id` the `+N` opens the list of the others."
+
   attr :more, :integer, default: nil, doc: ~s(Draws a "+N" avatar at the end.)
 
   attr :hidden, :list,
@@ -460,7 +515,7 @@ defmodule LedgerUI.Components.Avatar do
   attr :id, :string, default: nil
 
   attr :size, :any,
-    default: "xs",
+    default: "md",
     doc: "An avatar size name or a number of pixels (free-form, like `avatar` `size`)."
 
   attr :spread, :boolean, default: false
@@ -468,11 +523,12 @@ defmodule LedgerUI.Components.Avatar do
   attr :label, :string, default: nil
   attr :class, :any, default: nil
   attr :rest, :global
-  slot :inner_block, required: true
+  slot :inner_block
 
   def avatar_group(assigns) do
     changed0 = assigns.__changed__
-    hidden = assigns.hidden
+    {shown, others} = split_people(assigns.people, assigns.max)
+    hidden = assigns.hidden || (others != [] && others) || nil
     more = if hidden, do: length(hidden), else: assigns.more
 
     assigns =
@@ -489,18 +545,18 @@ defmodule LedgerUI.Components.Avatar do
         ])
       )
       |> assign(:more, more)
+      |> assign(:hidden, hidden)
+      |> assign(:shown, shown)
       |> assign(:more_label, more && "+#{more}")
       |> assign(:more_style, "--s:#{size_px(assigns.size)}px")
       |> assign(
         :more_class,
         cx([
-          @face,
-          @text,
-          "rounded-full bg-selected text-ink-2",
+          @more_face,
           "shadow-[0_0_0_2px_var(--lu-bg-panel)]"
         ])
       )
-      |> assign(:more_face, cx([@face, @text, "rounded-full bg-selected text-ink-2"]))
+      |> assign(:more_face, @more_face)
       |> assign(:pop_id, assigns.id && "#{assigns.id}-more")
       |> assign(:role, assigns.label && "group")
 
@@ -508,7 +564,9 @@ defmodule LedgerUI.Components.Avatar do
     assigns =
       settle(assigns, changed0,
         classes: [:overlap, :spread, :pulse, :class],
-        more: [:hidden],
+        more: [:hidden, :people, :max],
+        hidden: [:hidden, :people, :max],
+        shown: [:people, :max],
         more_label: [:more],
         more_style: [:size],
         more_class: [],
@@ -527,7 +585,14 @@ defmodule LedgerUI.Components.Avatar do
       tabindex={@spread && "0"}
       {@rest}
     >
-      {render_slot(@inner_block)}
+      <.avatar
+        :for={p <- @shown}
+        name={p[:name]}
+        initials={p[:initials]}
+        src={p[:src]}
+        tone={p[:tone]}
+        size={@size}
+      />{render_slot(@inner_block)}
       <%= if @more && @hidden && @pop_id do %>
         <span
           id={@pop_id <> "-wrap"}

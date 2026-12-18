@@ -128,7 +128,7 @@ defmodule LedgerUI.Components.NumberInput do
     |> String.reverse()
   end
 
-  @heights %{"sm" => "h-9", "md" => "h-10", "lg" => "h-11"}
+  @heights %{"sm" => "h-8", "md" => "h-9", "lg" => "h-10"}
   @radii %{"sm" => "rounded-md", "md" => "rounded-md", "lg" => "rounded-[14px]"}
 
   @button "grid shrink-0 cursor-pointer place-items-center text-ink-2 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40"

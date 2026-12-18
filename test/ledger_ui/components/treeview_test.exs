@@ -52,7 +52,7 @@ defmodule LedgerUI.Components.TreeviewTest do
     assert html =~ ~s(data-ind="1")
   end
 
-  test "the checkbox keeps its 18px box and gets a 24px hit area (before:)" do
+  test "the checkbox keeps its 16px box and gets a 24px hit area (before:)" do
     assigns = %{}
 
     html =
@@ -61,7 +61,7 @@ defmodule LedgerUI.Components.TreeviewTest do
       )
 
     [input] = Regex.run(~r/<input[^>]*data-part="tree-check-input"[^>]*>/, html)
-    assert input =~ "size-[18px]"
+    assert input =~ "size-4"
     assert input =~ "before:-inset-[4px]"
     assert input =~ "before:absolute"
   end

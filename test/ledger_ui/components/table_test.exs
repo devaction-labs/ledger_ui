@@ -426,7 +426,10 @@ defmodule LedgerUI.Components.TableTest do
 
       assert html =~ "[--thb:var(--lu-line-strong)]"
       assert html =~ "[:where(&amp;)]:[--td-fs:13.5px]"
-      assert html =~ "[:where(&amp;&gt;thead&gt;tr&gt;th)]:[border-color:var(--thb,var(--lu-line))]"
+
+      assert html =~
+               "[:where(&amp;&gt;thead&gt;tr&gt;th)]:[border-color:var(--thb,var(--lu-line))]"
+
       assert html =~ "[&amp;&gt;thead&gt;tr&gt;th:first-child]:pl-0"
       refute html =~ "rounded-[18px]"
       refute html =~ "nth-child(even)"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.1 — 2026-12-18
+
+- **filter_menu `show_count`:** com `show_count={false}` o gatilho não desenha o contador de valores aplicados, nem quando há filtro aplicado (para o chip de filtro com rótulo próprio). O padrão (`true`) não muda e os contadores de cada grupo no painel continuam. O hook passa a procurar só o contador do gatilho (`[data-part=filter-count][data-lu-count]`), sem confundir com o `data-lu-count` das opções. (#228)
+
 ## 0.36.0 — 2026-12-18
 
 - **Panelo · o site vale (rodada 4):** onde o pedido e o site do Panelo divergiam, o kit segue o site (detalhes e tabela no MIGRATION.md): main com raio 14 e fundo `bg-page` (`#f9fafb` no claro, `#101113` no escuro), janela escura `#151618`, token novo `line-card` para o anel dos cards (`border-border/70` do site: a 70% compõe `#1d1e20` / `#222325` / `#232425` no escuro); o `shell layout="aurora"` com `:sidebar` desenha um card só de 272px (rail de 52 + painel de 220); item inativo do sidebar com peso 400 (ativo e contas 500) e cabeçalho de 52px com divisória; `sparkline variant="bars"` com barras de 2,5px, vão 3 e 32px; `group_chip` com texto `ink` e ícone de 18px; `navbar_bell dot` passa a ser `neg` por padrão. Testes ajustados: `shell_aurora_test`, `shell_main_test`, `sparkline_test`, `group_chip_test`, `navbar_test`, `panelo_tokens_test` (tokens novos) e os que fixavam `line-strong/70`.

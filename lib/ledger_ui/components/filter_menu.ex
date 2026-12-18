@@ -112,6 +112,12 @@ defmodule LedgerUI.Components.FilterMenu do
   attr :color, :string, default: "neutral", values: @colors
   attr :size, :string, default: "md", values: ~w(xs sm md lg xl)
   attr :dashed, :boolean, default: false
+
+  attr :show_count, :boolean,
+    default: true,
+    doc:
+      "Show the count of applied values in the trigger. `false` never draws it (for a filter chip with its own label); the per-group counts in the open panel stay."
+
   attr :placement, :string, default: "bottom-start", values: Map.keys(@placements)
   attr :open, :boolean, default: false
 
@@ -242,6 +248,7 @@ defmodule LedgerUI.Components.FilterMenu do
           {@trigger_label}
         <% end %>
         <span
+          :if={@show_count}
           data-part="filter-count"
           class={[@badge_class, "-ml-1 h-[22px] min-w-[22px] bg-sunken text-ink"]}
           data-lu-count

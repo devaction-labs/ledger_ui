@@ -1,5 +1,10 @@
 # Changelog
 
+## Não lançado
+
+- **pagination `arrow_icon` e `arrow_frame`:** `arrow_icon="arrow"` desenha as setas como ← → (ícones `arrow-left`/`arrow-right`) em vez de ‹ › (padrão `"chevron"`), e `arrow_frame={false}` tira a caixa (a borda) das setas do paginador `canvas`/`rounded`/`pill`, mantendo o tamanho, a área de clique e o foco (padrão `true`). Valem juntos e com `arrow_text` e `arrows_at="sides"`; `arrow_frame` não muda o `classic` (já sem caixa) nem o `compact`. Sem os attrs o HTML é o mesmo. (#234)
+- **chart `thousands_br` com milhões:** `format_thousands_br/1` e o formatador `thousands_br` do hook `LedgerUI.Chart` escrevem `mi` acima de 1 milhão (`40000000` -> `40 mi`, `2600000` -> `2,6 mi`); entre 1 mil e 1 milhão continua `mil` e abaixo o número como está. É a variante sem prefixo do `brl_compact` (que leva `R$`); servidor e cliente dão o mesmo texto e a tabela de formatos da doc foi atualizada. `brl_thousands` segue contando só em milhares. (#236)
+
 ## 0.36.2 — 2026-12-18
 
 - **page_trail `show_zero`:** com `variant="menu"`, `show_zero={true}` desenha o contador do botão com `0` (na mesma caixa e nas mesmas classes do contador normal) quando nada está fixado. O padrão (`false`) não muda: sem fixadas o contador some. (#229)

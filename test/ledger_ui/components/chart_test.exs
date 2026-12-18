@@ -348,6 +348,17 @@ defmodule LedgerUI.Components.ChartTest do
       assert format_thousands_br(0) == "0"
     end
 
+    test "thousands_br above a million writes mi, like the hook" do
+      assert format_thousands_br(40_000_000) == "40 mi"
+      assert format_thousands_br(2_600_000) == "2,6 mi"
+      assert format_thousands_br(1_000_000) == "1 mi"
+      assert format_thousands_br(999_000) == "999 mil"
+      assert format_thousands_br(-40_000_000) == "-40 mi"
+
+      assert format_thousands_br(2_600_000) ==
+               String.replace_prefix(format_brl_compact(2_600_000), "R$ ", "")
+    end
+
     test "k" do
       assert format_k(12_000) == "12k"
       assert format_k(1_500) == "1,5k"

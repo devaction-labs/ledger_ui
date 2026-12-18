@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.35.2 — 2026-12-17
+
+- **rail / sidebar (aurora e midone): a prévia dos itens do rail fica na top layer:** o cartão de prévia (`rail/1` e `sidebar` com menu recolhido) nascia dentro da coluna do menu e o `<main>`, depois no DOM e com `contain: layout paint` e sombra, o cobria. Agora o cartão leva `popover="manual"` e o hook `rail_preview.js` o abre com `showPopover()` (reaproveita `lib/toplayer.js`, como `float`, `tip`, `select` e `dropdown`), acima de qualquer contexto de empilhamento e de `overflow`. O tooltip `tip` do rail do `shell layout="floating"` já usava a top layer (`tip.js`) e não mudou.
+  - Posição: `left` = borda direita do trilho + 8px, `top` alinhado ao item e preso ao viewport (inverte para a esquerda do trilho quando não cabe à direita).
+  - Abre após 80ms (`preview_delay` passa de 150 para 80; `data-lu-delay` do menu idem) com o mouse parado no item (cada movimento reinicia a contagem) ou com o foco; nunca em toque (`pointerType === "touch"`). Fecha ao sair do item, ao clicar, com Esc e ao sair do foco.
+  - Cartão com 220px de largura (era 236px) e fundo `bg-tip-glass` com blur, sem regras de tema. HTML sem prévia inalterado, exceto `data-lu-delay="80"` no hook.
+
 ## 0.35.1 — 2026-12-17
 
 - **select:** o `tone` das opções agora aceita os nomes do kit e os usuais, como atom ou string, sem diferenciar maiúsculas: `neg` (`danger`, `error`, `negative`, `err`), `pos` (`success`, `positive`, `ok`), `warn` (`warning`, `pending`), `accent` (`info`, `primary`, `brand`, `acc`) e `neutral` (`muted`, `gray`, `default`), além de `#hex`; antes um nome fora de `neutral|pos|warn|neg|accent` (ex. `:danger`, `:error`) não desenhava ponto nenhum. A normalização reaproveita `LedgerUI.Helpers.tone_short/1`. Novo `Select.Options.tone_name/1`; um nome desconhecido continua sem ponto.

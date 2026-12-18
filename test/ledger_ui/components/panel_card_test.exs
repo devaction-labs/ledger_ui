@@ -38,7 +38,10 @@ defmodule LedgerUI.Components.PanelCardTest do
     assert html =~ ~s(id="about")
     assert html =~ ~s(data-id="about")
     assert html =~ ~s(data-part="panel-card-handle")
-    assert html =~ ~s(aria-label="Arraste para reordenar")
+    assert html =~ ~s|aria-label="Arraste para reordenar (ou use as setas)"|
+    assert html =~ ~s(role="button")
+    assert html =~ ~s(tabindex="0")
+    assert html =~ "aria-keyshortcuts"
     assert html =~ "cursor-grab"
     assert html =~ ~s(data-icon="grip")
   end
@@ -69,6 +72,26 @@ defmodule LedgerUI.Components.PanelCardTest do
     assert html =~ ~s(data-lu-local="true")
     refute html =~ "data-disabled"
     assert html =~ "data-[over]:outline-dashed"
+  end
+
+  test "the column has a live region and the text it says after a keyboard move" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.panel_column id="left" locale="pt_BR">
+        <.panel_card id="a" handle>a</.panel_card>
+      </.panel_column>
+      """)
+
+    assert html =~ ~s(data-lu-moved="Movido para a posição %{n} de %{total}")
+    assert html =~ ~r/id="left-live"[^>]*aria-live="polite"|aria-live="polite"[^>]*id="left-live"/
+    assert html =~ ~s(phx-update="ignore")
+
+    en = rendered_to_string(~H|<.panel_column id="l">
+  <.panel_card id="a">a</.panel_card>
+</.panel_column>|)
+    assert en =~ "Moved to position %{n} of %{total}"
   end
 
   test "a disabled column does not drag and has no group or event" do

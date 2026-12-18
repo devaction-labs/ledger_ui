@@ -208,6 +208,8 @@ focusable (they carry `phx-click` only).
 | `class` | `:any` | `nil` |  |
 | `wrapper_class` | `:any` | `nil` |  |
 | `select_attrs` | `:any` | `nil` |  |
+| `grip` | `:boolean` | `false` |  |
+| `grip_label` | `:string` | `nil` |  |
 | `body_class` | `:any` | `nil` |  |
 | `row_groups` | `:boolean` | `nil` | One `<tbody>` per row, so the `:expand` rows of a stream move with their row; on by itself for a stream with `:expand`. See `Table`. |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |

@@ -223,5 +223,34 @@ defmodule LedgerUI.Components.CommandPaletteTest do
       refute html =~ "w-[560px]"
       refute html =~ "h-12"
     end
+
+    test "field: flat 40px field, 100% wide, that sends the typed text to on_search" do
+      html = html(fn assigns -> ~H|<.command_palette
+  id="p"
+  variant="field"
+  placeholder="Filtrar tarefas…"
+  on_search="filter"
+  debounce={150}
+  query="ana"
+/>| end)
+
+      assert html =~ ~s(data-part="palette-field")
+      assert html =~ "h-10"
+      assert html =~ "w-full"
+      assert html =~ "rounded-[12px]"
+      assert html =~ ~s(phx-keyup="filter")
+      assert html =~ ~s(phx-debounce="150")
+      assert html =~ ~s(name="query")
+      assert html =~ ~s(value="ana")
+      assert html =~ "Filtrar tarefas…"
+      refute html =~ "palette-list"
+      refute html =~ "shadow-popover"
+    end
+
+    test "field without on_search has no keyup binding" do
+      html = html(fn assigns -> ~H|<.command_palette id="p" variant="field" />| end)
+      refute html =~ "phx-keyup"
+      refute html =~ "phx-debounce"
+    end
   end
 end

@@ -128,9 +128,9 @@ defmodule LedgerUI.Components.CommandPalette do
 
   attr :variant, :string,
     default: "palette",
-    values: ~w(palette filter canvas classic spotlight trigger),
+    values: ~w(palette filter field canvas classic spotlight trigger),
     doc:
-      "`palette` (the default; `canvas` is its old name): the 560px card with 14px corners, a 48px search row with a divider, 11px uppercase group titles, 32px rows with the active one on `bg-hover` and the `↵`/`Esc` keys. `filter`: the 40px filter field with the AI icon (`sparkles`) that narrows a list (\"Search or filter contacts…\"), a 360px card with 12px corners. `trigger`: only the command button of the sidebar (32px, 9px corners, `ink` 3% fill, `line-strong` 70% ring, 13.5px `muted` 80% label, 12px `subtle` shortcut): a `<button>` with the `search` icon, `label` and `kbd`; open the palette with `phx-click={LedgerUI.open(\"palette\")}`. `spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer."
+      "`palette` (the default; `canvas` is its old name): the 560px card with 14px corners, a 48px search row with a divider, 11px uppercase group titles, 32px rows with the active one on `bg-hover` and the `↵`/`Esc` keys. `filter`: the 40px filter field with the AI icon (`sparkles`) that narrows a list (\"Search or filter contacts…\"), a 360px card with 12px corners. `field`: only the filter field, flat, 40px, 100% wide, 12px corners, `line-strong` border, `sparkles` icon and a real `<input name=\"query\">` (no card, list or keys): the same field as `.inp.lg` of the Panelo screens; it filters your list on the server with `on_search` (a `phx-keyup` event whose `\"value\"` is the text, `debounce` ms, plus `target`) and shows `query`; other attributes (`phx-change` inside your own form, `name`, `autocomplete`) go to the input. `trigger`: only the command button of the sidebar (32px, 9px corners, `ink` 3% fill, `line-strong` 70% ring, 13.5px `muted` 80% label, 12px `subtle` shortcut): a `<button>` with the `search` icon, `label` and `kbd`; open the palette with `phx-click={LedgerUI.open(\"palette\")}`. `spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer."
 
   attr :hints, :boolean, default: true
   attr :highlight, :string, default: "always", values: ~w(always typed)
@@ -189,6 +189,36 @@ defmodule LedgerUI.Components.CommandPalette do
 
   @trigger "flex h-8 w-full cursor-pointer items-center gap-2 rounded-[9px] border border-line-strong/70 bg-ink/3 px-2.5 text-left text-[13.5px] text-muted/80 " <>
              "outline-none transition-colors duration-150 hover:bg-ink/5 focus-visible:shadow-focus-control [&_svg]:size-3.5"
+
+  @field "flex h-10 w-full items-center gap-2 rounded-[12px] border border-line-strong bg-panel px-3 text-[13.5px] text-muted " <>
+           "focus-within:border-focus-ring focus-within:shadow-focus-control [&_svg]:size-3.5 [&_svg]:flex-none"
+
+  def command_palette(%{variant: "field"} = assigns) do
+    assigns =
+      assigns
+      |> I18n.texts(label: "cmd.label", placeholder: "cmd.placeholder")
+      |> assign(:field_class, @field)
+
+    ~H"""
+    <div id={@id} data-part="palette-field" class={[@field_class, @class]}>
+      <.icon name="sparkles" />
+      <input
+        type="search"
+        name="query"
+        data-part="palette-input"
+        aria-label={@label}
+        placeholder={@placeholder}
+        value={@query}
+        autocomplete="off"
+        phx-keyup={@on_search}
+        phx-debounce={@on_search && @debounce}
+        phx-target={@target}
+        class="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13.5px] text-ink outline-0 placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+        {@rest}
+      />
+    </div>
+    """
+  end
 
   def command_palette(%{variant: "trigger"} = assigns) do
     assigns = assigns |> I18n.texts(label: "cmd.trigger") |> assign(:trigger_class, @trigger)
@@ -1024,7 +1054,7 @@ defmodule LedgerUI.Components.CommandPalette do
 
   attr :variant, :string,
     default: "palette",
-    values: ["palette", "filter", "canvas", "classic", "spotlight"]
+    values: ["palette", "filter", "field", "canvas", "classic", "spotlight"]
 
   attr :hints, :boolean, default: true
   attr :highlight, :string, default: "always", values: ["always", "typed"]

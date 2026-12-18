@@ -296,6 +296,8 @@ defmodule LedgerUI.Components.DataTable do
   attr :class, :any, default: nil
   attr :wrapper_class, :any, default: nil
   attr :select_attrs, :any, default: nil
+  attr :grip, :boolean, default: false
+  attr :grip_label, :string, default: nil
   attr :body_class, :any, default: nil
 
   attr :row_groups, :boolean,
@@ -396,11 +398,9 @@ defmodule LedgerUI.Components.DataTable do
       |> assign(:search?, search?)
       |> assign(:views?, views?)
       |> assign(:bar?, bar?)
-      |> assign(:cols, head_icons(assigns.col))
       |> assign(:root_class, [@tray, root_class(assigns), assigns.class])
       |> assign(:reorder_hook, assigns.reorder and assigns.on_reorder != nil)
       |> assign(:row_attrs_fn, row_attrs_fn(assigns))
-      |> assign(:select_attrs_fn, select_attrs_fn(assigns))
       |> assign(:grid?, assigns.variant == "grid")
       |> assign(:toggle, toggle)
       |> assign(:summary_text, summary_text(assigns, first, last, total))
@@ -424,11 +424,9 @@ defmodule LedgerUI.Components.DataTable do
         search?: [:on_search, :search_placeholder],
         views?: [:views],
         bar?: [:title, :search?, :views?, :filters, :actions],
-        cols: [:col],
         root_class: [:class, :dividers, :presence, :reorder],
         reorder_hook: [:reorder, :on_reorder],
         row_attrs_fn: [:reorder, :row_attrs, :row_key, :row_id, :row_item],
-        select_attrs_fn: [:reorder, :select_attrs, :reorder_label],
         grid?: [:variant],
         toggle: [:id],
         pager_shape: [:pager],
@@ -590,14 +588,16 @@ defmodule LedgerUI.Components.DataTable do
           peek_label={@peek_label}
           target={@target}
           wrapper_class={@wrapper_class}
-          select_attrs={@select_attrs_fn}
+          select_attrs={@select_attrs}
+          grip={@reorder}
+          grip_label={@reorder_label}
           row_groups={@row_groups}
           body_class={@body_class}
           loading={@loading}
           loading_rows={@loading_rows}
           variant={@variant}
           row_variant={@row_variant}
-          col={@cols}
+          col={@col}
           action={@action}
           empty={@empty}
           expand={@expand}
@@ -753,6 +753,8 @@ defmodule LedgerUI.Components.DataTable do
       target: a.target,
       wrapper_class: a.wrapper_class,
       select_attrs: a.select_attrs,
+      grip: a.grip,
+      grip_label: a.grip_label,
       body_class: a.body_class,
       row_groups: a.row_groups,
       col: a.col,
@@ -809,30 +811,6 @@ defmodule LedgerUI.Components.DataTable do
 
   # -- records table: header icons, rules, drag handle ------------------------------------------
 
-  # `Table.table/1` draws a header as the `label` of its column, in `{}`: a label that is
-  # `{:safe, iodata}` keeps its markup, so the type icon of a column (`icon`) goes there. Columns
-  # without an icon are not touched; a table without any icon keeps the very list it was given.
-  defp head_icons(cols) do
-    if Enum.any?(cols, & &1[:icon]), do: Enum.map(cols, &head_icon/1), else: cols
-  end
-
-  defp head_icon(%{icon: icon} = col) when is_binary(icon) do
-    html = Phoenix.HTML.Safe.to_iodata(head_label(%{icon: icon, label: col[:label]}))
-    Map.put(col, :label, {:safe, html})
-  end
-
-  defp head_icon(col), do: col
-
-  defp head_label(assigns) do
-    ~H"""
-    <span data-part="data-table-type" class="inline-flex items-center gap-1.5"><.icon
-      name={@icon}
-      size="sm"
-      class="text-subtle"
-    />{@label}</span>
-    """
-  end
-
   # the look of the records table, as selectors on the card (the table is inside it)
   @dividers "[&_table]:[--tbr:1px_solid_var(--lu-line)] [&_table]:[--tpx:12px] [&_th]:h-10 [&_td]:h-10 [&_table>tbody>tr>td:first-child]:pl-3 [&_table>thead>tr>th:first-child]:pl-3"
   @reorder_pad "[&_table>tbody>tr>td:first-child]:pl-7 [&_table>thead>tr>th:first-child]:pl-7"
@@ -860,23 +838,6 @@ defmodule LedgerUI.Components.DataTable do
   end
 
   defp row_attrs_fn(a), do: a.row_attrs
-
-  # The handle is the `::before` of the checkbox label: six dots at its left, shown when the row is
-  # hovered or selected. A press on it (the label, not the box) starts the drag.
-  @grip "relative before:absolute before:top-1/2 before:-left-[22px] before:h-3.5 before:w-[9px] before:-translate-y-1/2 before:cursor-grab before:opacity-0 before:content-[''] before:bg-[radial-gradient(circle,var(--lu-subtle)_1.1px,transparent_1.7px)] before:[background-size:4.5px_4.7px] [tr:hover_&]:before:opacity-100 [tr[aria-selected=true]_&]:before:opacity-100"
-
-  defp select_attrs_fn(%{reorder: true} = a) do
-    fn item ->
-      base = if a.select_attrs, do: Map.new(a.select_attrs.(item) || %{}), else: %{}
-
-      base
-      |> Map.put(:class, cx([@grip, base[:class]]))
-      |> Map.put(:"data-lu-grip", "")
-      |> Map.put(:title, a.reorder_label)
-    end
-  end
-
-  defp select_attrs_fn(a), do: a.select_attrs
 
   defp tool_label("filter", filter, _locale), do: filter
   defp tool_label("order", _filter, locale), do: I18n.t("data_table.tool_order", locale)

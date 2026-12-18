@@ -47,8 +47,10 @@ cards are its items (`data-id` is the card `id`), the grips are the `data-handle
 `event` with `%{"id" => card_id, "from" => column_id, "to" => column_id, "index" => n}` to `target`, and
 the render of the server is the new order. With `local` the column also moves the card by itself
 (a demo, or a column the server does not render again). Columns with the same `group` exchange cards.
-Escape cancels a drag. The hook works with a pointer or a finger: for the keyboard keep the
-order editable somewhere else (a menu, the settings).
+Escape cancels a drag. It also works with the keyboard: the grip is focusable (`role="button"`), and
+with it focused ↑/↓ move the card one place in its column and ←/→ to the neighbour column of the
+same `group`, pushing the same event; the column has an `aria-live` region that says the new position
+(`moved_label`) and the focus stays on the grip. With `local` the hook also moves the card.
 
 ## `<.panel_column>`
 
@@ -60,6 +62,8 @@ order editable somewhere else (a menu, the settings).
 | `target` | `:any` | `nil` |  |
 | `disabled` | `:boolean` | `false` | Nothing is dragged. |
 | `local` | `:boolean` | `false` | The column moves the dropped card itself, besides pushing `event`. |
+| `moved_label` | `:string` | `nil` | What the live region says after a card moves with the keyboard (`%{n}` and `%{total}`). Default from `LedgerUI.I18n`. |
+| `locale` | `:string` | `nil` | `"en"` or `"pt_BR"` (see `LedgerUI.I18n`). |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.

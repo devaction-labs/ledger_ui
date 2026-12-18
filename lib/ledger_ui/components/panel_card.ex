@@ -23,8 +23,10 @@ defmodule LedgerUI.Components.PanelCard do
   `event` with `%{"id" => card_id, "from" => column_id, "to" => column_id, "index" => n}` to `target`, and
   the render of the server is the new order. With `local` the column also moves the card by itself
   (a demo, or a column the server does not render again). Columns with the same `group` exchange cards.
-  Escape cancels a drag. The hook works with a pointer or a finger: for the keyboard keep the
-  order editable somewhere else (a menu, the settings).
+  Escape cancels a drag. It also works with the keyboard: the grip is focusable (`role="button"`), and
+  with it focused ↑/↓ move the card one place in its column and ←/→ to the neighbour column of the
+  same `group`, pushing the same event; the column has an `aria-live` region that says the new position
+  (`moved_label`) and the focus stays on the grip. With `local` the hook also moves the card.
   """
   use LedgerUI.Component
 
@@ -42,11 +44,19 @@ defmodule LedgerUI.Components.PanelCard do
     default: false,
     doc: "The column moves the dropped card itself, besides pushing `event`."
 
+  attr :moved_label, :string,
+    default: nil,
+    doc:
+      "What the live region says after a card moves with the keyboard (`%{n}` and `%{total}`). Default from `LedgerUI.I18n`."
+
+  attr :locale, :string, default: nil, doc: "`\"en\"` or `\"pt_BR\"` (see `LedgerUI.I18n`)."
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true, doc: "`panel_card/1`s with an `id`."
 
   def panel_column(assigns) do
+    assigns = LedgerUI.I18n.texts(assigns, moved_label: "panel_card.moved")
+
     ~H"""
     <div
       id={@id}
@@ -57,6 +67,7 @@ defmodule LedgerUI.Components.PanelCard do
       data-handle="[data-part=panel-card-handle]"
       data-disabled={@disabled && "true"}
       data-lu-local={@local && "true"}
+      data-lu-moved={@moved_label}
       phx-hook="LedgerUI.Sortable"
       phx-target={@target}
       class={[
@@ -66,6 +77,15 @@ defmodule LedgerUI.Components.PanelCard do
       {@rest}
     >
       {render_slot(@inner_block)}
+      <div
+        id={@id <> "-live"}
+        data-part="panel-column-live"
+        class="sr-only"
+        role="status"
+        aria-live="polite"
+        phx-update="ignore"
+      >
+      </div>
     </div>
     """
   end
@@ -102,9 +122,11 @@ defmodule LedgerUI.Components.PanelCard do
         <span
           :if={@handle}
           data-part="panel-card-handle"
-          role="img"
+          role="button"
+          tabindex="0"
           aria-label={@handle_label}
-          class="inline-grid flex-none cursor-grab touch-none place-items-center text-subtle active:cursor-grabbing"
+          aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
+          class="inline-grid flex-none cursor-grab touch-none place-items-center rounded-xs text-subtle outline-none focus-visible:shadow-focus-control active:cursor-grabbing"
         >
           <.icon name="grip" size="sm" />
         </span>

@@ -297,3 +297,59 @@ test("a list can dress its drop slot: data-lu-drop-label is the text, data-lu-dr
   t.up(50, 300)
   t.hook.destroyed()
 })
+
+// -- keyboard (a focused handle moves its item) ---------------------------------------------------------
+
+const key = (target, k, props = {}) => {
+  const ev = new window.KeyboardEvent("keydown", {key: k, bubbles: true, cancelable: true, ...props})
+  target.dispatchEvent(ev)
+  return ev
+}
+const live = '<div aria-live="polite" id="live"></div>'
+
+test("keyboard: ArrowDown/ArrowUp on the handle push {id, from, to, index} and say the position", {skip}, () => {
+  const t = mount({board: 'data-handle=".grip"', todo: 'data-lu-moved="Position %{n} of %{total}"'})
+  const todo = document.querySelector("[data-list=todo]")
+  todo.insertAdjacentHTML("beforeend", live)
+  const grip = t.$("a1").querySelector(".grip")
+  const ev = key(grip, "ArrowDown")
+  assert.ok(ev.defaultPrevented)
+  assert.deepEqual(t.pushed, [["moved", {id: "a1", from: "todo", to: "todo", index: 1}]])
+  assert.equal(t.$("live").textContent, "Position 2 of 3")
+  // not local: the server renders the order, the DOM is untouched
+  assert.deepEqual(t.order("todo"), ["a1", "a2", "a3"])
+  t.hook.destroyed()
+})
+
+test("keyboard: stays inside the list (no event past the ends) and ignores keys off the handle", {skip}, () => {
+  const t = mount({board: 'data-handle=".grip"'})
+  key(t.$("a1").querySelector(".grip"), "ArrowUp")
+  assert.deepEqual(t.pushed, [])
+  key(t.$("a2"), "ArrowDown")
+  assert.deepEqual(t.pushed, [])
+  key(t.$("a1").querySelector(".grip"), "ArrowDown", {shiftKey: true})
+  assert.deepEqual(t.pushed, [])
+  t.hook.destroyed()
+})
+
+test("keyboard with data-lu-local: moves the item; ArrowRight takes it to the next list of the group", {skip}, () => {
+  const t = mount({board: 'data-handle=".grip" data-lu-local="true"'})
+  key(t.$("a1").querySelector(".grip"), "ArrowDown")
+  assert.deepEqual(t.order("todo"), ["a2", "a1", "a3"])
+  key(t.$("a1").querySelector(".grip"), "ArrowRight")
+  assert.deepEqual(t.order("done"), ["b1", "a1"])
+  assert.equal(t.pushed.at(-1)[1].to, "done")
+  assert.equal(t.pushed.at(-1)[1].from, "todo")
+  t.hook.destroyed()
+})
+
+test("keyboard: a disabled list and a list without handle do not move", {skip}, () => {
+  const a = mount({board: 'data-handle=".grip" data-disabled="true"'})
+  key(a.$("a1").querySelector(".grip"), "ArrowDown")
+  assert.deepEqual(a.pushed, [])
+  a.hook.destroyed()
+  const b = mount()
+  key(b.$("a1").querySelector(".grip"), "ArrowDown")
+  assert.deepEqual(b.pushed, [])
+  b.hook.destroyed()
+})

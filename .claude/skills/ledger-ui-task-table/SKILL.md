@@ -83,7 +83,7 @@ count of subtasks, the label (`# DISCOVERY`, an outlined 11px chip), the date an
 assignee (14px, the `solid` of its tone, named by `assignee.name`). Every part but the title is optional.
 With `on_row` the row is a button that sends `%{"id" => id}`.
 
-The priority flag is the `bookmark` icon until the dictionary has a flag. Texts (`hide`, `sort`,
+The priority flag is the `flag` icon. Texts (`hide`, `sort`,
 `more`, the pager) come from `LedgerUI.I18n` and can be replaced with the `*_label` attrs.
 
 ## `<.task_table>`

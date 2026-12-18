@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.36.1 — 2026-12-18
 
 - **filter_menu `show_count`:** com `show_count={false}` o gatilho não desenha o contador de valores aplicados, nem quando há filtro aplicado (para o chip de filtro com rótulo próprio). O padrão (`true`) não muda e os contadores de cada grupo no painel continuam. O hook passa a procurar só o contador do gatilho (`[data-part=filter-count][data-lu-count]`), sem confundir com o `data-lu-count` das opções. (#228)
 

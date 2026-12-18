@@ -258,5 +258,24 @@ defmodule LedgerUI.Components.PaneloParityTest do
       refute out =~ "command-trigger-kbd"
       assert out =~ "Comando"
     end
+
+    test "icon defaults to search and can be changed" do
+      default =
+        html(fn ->
+          assigns = %{}
+          ~H|<.command_palette id="cmd" variant="trigger" />|
+        end)
+
+      assert default =~ ~s(data-icon="search")
+
+      custom =
+        html(fn ->
+          assigns = %{}
+          ~H|<.command_palette id="cmd" variant="trigger" icon="command" />|
+        end)
+
+      assert custom =~ ~s(data-icon="command")
+      refute custom =~ ~s(data-icon="search")
+    end
   end
 end

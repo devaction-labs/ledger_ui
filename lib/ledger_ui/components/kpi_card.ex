@@ -1,7 +1,6 @@
 defmodule LedgerUI.Components.KpiCard do
   @moduledoc """
-  Indicator card. The default look is Panelo (`size="panelo"`): `rounded-[14px]`, 1px `line-strong/70`
-  border, no shadow, 16px of padding and 12px between its rows; the label is 13px `muted` with a bare
+  Indicator card. The default look is Panelo (`size="panelo"`): `rounded-[14px]`, 1px `line-strong/70` ring (a ring, not a border: the card measures 126px), no shadow, 16px of padding and 12px between its rows; the label is 13px `muted` with a bare
   16px icon in ink at 60% (no circle), the figure 26/32 weight 600 (tabular), the delta 12.5px / 500 in `tone-green-fg` or `tone-red-fg`
   followed by a muted `note`. `spark` draws the 4px bar sparkline (`line-strong`, the last bar in `ink`)
   at the right of the figure and the `:ring` slot takes a 28px `progress_ring`.
@@ -110,16 +109,16 @@ defmodule LedgerUI.Components.KpiCard do
 
   @tones_ui ~w(default highlight dark positive)
   @card_base "flex min-w-0 flex-col overflow-hidden rounded-[18px] border"
-  @card_panelo "flex min-h-[124px] min-w-0 flex-col gap-3 overflow-hidden rounded-[14px] border p-4"
+  @card_panelo "flex min-h-[124px] min-w-0 flex-col gap-3 overflow-hidden rounded-[14px] ring-1 p-4"
   @card_tone_panelo %{
-    "default" => "border-line-strong/70 bg-panel",
-    "highlight" => "border-transparent bg-highlight text-highlight-ink",
-    "dark" => "border-transparent bg-inverse text-on-inverse",
-    "positive" => "border-transparent bg-pos-soft text-ink"
+    "default" => "ring-line-strong/70 bg-panel",
+    "highlight" => "ring-transparent bg-highlight text-highlight-ink",
+    "dark" => "ring-transparent bg-inverse text-on-inverse",
+    "positive" => "ring-transparent bg-pos-soft text-ink"
   }
   @body_panelo "relative flex min-w-0 flex-1 flex-col gap-3 overflow-hidden"
-  @footer_panelo "flex flex-wrap items-center gap-1 text-[12.5px]"
-  @label_panelo "flex items-center gap-2 text-[13px] leading-5"
+  @footer_panelo "flex flex-wrap items-center gap-1 text-[12.5px] leading-[1.5]"
+  @label_panelo "flex items-center gap-2 text-[13px] leading-[1.5]"
   @icon_panelo "inline-flex flex-none text-ink/60 [&_svg]:size-4"
   @value_panelo "flex items-start gap-0.5 font-sans font-semibold tracking-[-.025em] tabular-nums " <>
                   "animate-[mo-kpi_7s_cubic-bezier(.2,.8,.2,1)] motion-reduce:animate-none"

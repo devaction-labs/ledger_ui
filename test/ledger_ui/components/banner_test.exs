@@ -20,7 +20,7 @@ defmodule LedgerUI.Components.BannerTest do
 
     for c <- [
           "rounded-lg",
-          "border-line-strong/70",
+          "ring-line-strong/70",
           "bg-panel",
           "min-h-12",
           "p-2",

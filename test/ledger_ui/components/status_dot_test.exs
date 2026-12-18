@@ -19,10 +19,10 @@ defmodule LedgerUI.Components.StatusDotTest do
       assert html =~ ~s(role="img")
     end
 
-    assert dot("todo") =~ "border-[1.5px] border-subtle"
+    assert dot("todo") =~ "shadow-[inset_0_0_0_1.5px_var(--lu-subtle)]"
     assert dot("progress") =~ "bg-tone-yellow-solid"
     assert dot("progress") =~ "after:h-[1.5px]"
-    assert dot("review") =~ "border-accent-500"
+    assert dot("review") =~ "shadow-[inset_0_0_0_1.5px_var(--lu-accent-500)]"
     assert dot("review") =~ "after:bg-accent-500"
     assert dot("done") =~ "bg-tone-green-solid"
     assert dot("done") =~ ~s(data-icon="check")

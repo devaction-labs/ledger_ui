@@ -94,6 +94,12 @@ defmodule LedgerUI.Components.Tag do
     doc:
       "A 6px dot before the label (a category tag); in the `tone`'s solid colour, or the text colour without a tone."
 
+  attr :dot_tone, :string,
+    default: nil,
+    values: [nil | LedgerUI.Tones.names()],
+    doc:
+      "With `dot`: the tone of the dot alone, the tag staying neutral (the category tag of the Panelo lists: ink 5.5% fill, ink 85% text, a coloured dot). `tone` colours the whole tag and its dot; `dot_tone` wins for the dot."
+
   attr :dashed, :boolean, default: false, doc: "Canvas tag: dashed border."
   attr :label, :string, default: nil, doc: "Canvas tag: a muted label before the value."
   attr :value, :string, default: nil, doc: "Canvas tag: the value (ink, 500) after the label."
@@ -210,7 +216,7 @@ defmodule LedgerUI.Components.Tag do
         phx-no-format
         count={@count}
         dot={@dot}
-        tone={@tone_name}
+        tone={@dot_tone || @tone_name}
         removable={@removable}
         on_remove={@on_remove}
         remove_label={@remove_label}
@@ -227,7 +233,7 @@ defmodule LedgerUI.Components.Tag do
         phx-no-format
         count={@count}
         dot={@dot}
-        tone={@tone_name}
+        tone={@dot_tone || @tone_name}
         removable={@removable}
         on_remove={@on_remove}
         remove_label={@remove_label}
@@ -245,7 +251,7 @@ defmodule LedgerUI.Components.Tag do
         phx-no-format
         count={@count}
         dot={@dot}
-        tone={@tone_name}
+        tone={@dot_tone || @tone_name}
         removable={@removable}
         on_remove={@on_remove}
         remove_label={@remove_label}

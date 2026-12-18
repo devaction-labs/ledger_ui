@@ -289,7 +289,7 @@ Below 768px the menu is a top bar with a hamburger.
 | `active_link` | `:boolean` | `false` | Marks the active item on the client (`LedgerUI.ActiveLink`) from the `match_path` of each item (or `<:item match_path>`), so the menu is not sent again when the route changes. Not for the `rail` format; the items of a `footer` group are left out. |
 | `persist_groups` | `:boolean` | `false` |  |
 | `collapsed` | `:boolean` | `false` | The initial state, for a browser with no saved choice. With `persist`, what the person chose (collapsed or expanded) wins on the next visit; a change of this value by the server still wins. |
-| `search` | `:map` | `nil` | `format="aurora"` and `"card"`: the search button under the brand, `%{label:, kbd:, click:, navigate:}` (`click` a `%JS{}` or an event name). None without it. |
+| `search` | `:map` | `nil` | `format="aurora"` and `"card"`: the search button under the brand, `%{label:, kbd:, icon:, click:, navigate:}` (`click` a `%JS{}` or an event name; with `format="card"` the `icon` is `command`, the ⌘ of the canvas). None without it. |
 | `peek` | `:boolean` | `false` | `format="aurora"`: collapsed, a pointer resting on the menu for `peek_delay` ms opens the full menu over the page (it does not push it) and it closes when the pointer leaves. |
 | `peek_delay` | `:integer` | `300` | `format="aurora"` with `peek`: the milliseconds the pointer must rest. |
 | `collapsed_width` | `:integer` | `nil` | The width of the collapsed menu in px (default 60; `format="aurora"`: 64, the Aurora board "Sidebar recolhível"). Sets `--lu-rail-collapsed` on the menu; the variable can also be set in CSS. With `aurora` the cards stay 56px wide and the side padding grows with the width (64 gives 4px), so the icons stay centred. |

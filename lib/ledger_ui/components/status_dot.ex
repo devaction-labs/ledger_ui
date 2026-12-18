@@ -7,7 +7,7 @@ defmodule LedgerUI.Components.StatusDot do
       <.status_dot status="review" />
       <.status_dot status="done" />
 
-  `todo` is an empty ring, `progress` a yellow disc with a dash, `review` a blue ring with a core and
+  `todo` is an empty ring (1.5px, drawn as an inset shadow: a border of 1.5px is rounded to 1px by the browser), `progress` a yellow disc with a dash, `review` a blue ring with a core and
   `done` a green disc with a check (the tones `yellow` and `green`, the accent for review). It is an
   image with an accessible name (`aria-label`: "To do", "In progress", "In review", "Done", from
   `LedgerUI.I18n`; `label` replaces it). In a `list_row/1` it goes in the `:status` slot; to make it
@@ -20,11 +20,11 @@ defmodule LedgerUI.Components.StatusDot do
   @base "inline-grid size-4 flex-none place-items-center rounded-full"
 
   @styles %{
-    "todo" => "border-[1.5px] border-subtle",
+    "todo" => "shadow-[inset_0_0_0_1.5px_var(--lu-subtle)]",
     "progress" =>
       "bg-tone-yellow-solid after:h-[1.5px] after:w-1.5 after:bg-white after:content-['']",
     "review" =>
-      "border-[1.5px] border-accent-500 after:size-[7px] after:rounded-full after:bg-accent-500 after:content-['']",
+      "shadow-[inset_0_0_0_1.5px_var(--lu-accent-500)] after:size-[7px] after:rounded-full after:bg-accent-500 after:content-['']",
     "done" => "bg-tone-green-solid text-white [&_svg]:size-2.5"
   }
 

@@ -31,7 +31,7 @@ Status dot: the 16px circle that tells where a task is.
     <.status_dot status="review" />
     <.status_dot status="done" />
 
-`todo` is an empty ring, `progress` a yellow disc with a dash, `review` a blue ring with a core and
+`todo` is an empty ring (1.5px, drawn as an inset shadow: a border of 1.5px is rounded to 1px by the browser), `progress` a yellow disc with a dash, `review` a blue ring with a core and
 `done` a green disc with a check (the tones `yellow` and `green`, the accent for review). It is an
 image with an accessible name (`aria-label`: "To do", "In progress", "In review", "Done", from
 `LedgerUI.I18n`; `label` replaces it). In a `list_row/1` it goes in the `:status` slot; to make it

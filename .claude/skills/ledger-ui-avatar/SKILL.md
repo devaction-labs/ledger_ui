@@ -39,7 +39,7 @@ status dot, a gradient ring, and stacked in groups.
 Without `color` or `tone` the avatar is the Panelo one: a rounded square (radius 25%: 7px at 28px), initials 9px/600, the initials in 600 on a pastel
 tone picked by the name (the same name, the same tone); `tone` (`blue green yellow orange violet
 cyan red gray`) chooses it. `size` takes the names (`3xs` 16px, `2xs` 20px, `xs` 24px, `xs-plus`
-26px, `sm` 22px, `md` 28px (default), `lg` 32px, `xl` 56px, `2xl` 72px) or any number of pixels
+26px, `sm` 20px, `md` 28px (default), `lg` 32px, `xl` 56px, `2xl` 72px) or any number of pixels
 (`"44"`). A `color` (`neutral`, `primary`...) keeps the filled look. The legacy palette of the canvas is available with `color` `t1`..`t5`
 (pastel tones), and `color="none"` leaves only the base face. `variant="mono"` is the dense
 table avatar: initials in the mono font on a ring. Styled only with Tailwind utilities.

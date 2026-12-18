@@ -18,14 +18,14 @@ defmodule LedgerUI.Components.EntitySquare do
   @base "inline-grid size-5 flex-none place-items-center rounded-[5px] text-[10px] leading-none font-semibold [&_svg]:size-[11px]"
 
   @tone_classes %{
-    "blue" => "bg-tone-blue-solid text-white",
-    "green" => "bg-tone-green-solid text-white",
-    "yellow" => "bg-tone-yellow-solid text-white",
-    "orange" => "bg-tone-orange-solid text-white",
-    "violet" => "bg-tone-violet-solid text-white",
-    "cyan" => "bg-tone-cyan-solid text-white",
-    "red" => "bg-tone-red-solid text-white",
-    "gray" => "bg-tone-gray-solid text-white"
+    "blue" => "bg-tone-blue-solid text-white [&_svg]:size-[11px]! [&_svg]:text-white!",
+    "green" => "bg-tone-green-solid text-white [&_svg]:size-[11px]! [&_svg]:text-white!",
+    "yellow" => "bg-tone-yellow-solid text-white [&_svg]:size-[11px]! [&_svg]:text-white!",
+    "orange" => "bg-tone-orange-solid text-white [&_svg]:size-[11px]! [&_svg]:text-white!",
+    "violet" => "bg-tone-violet-solid text-white [&_svg]:size-[11px]! [&_svg]:text-white!",
+    "cyan" => "bg-tone-cyan-solid text-white [&_svg]:size-[11px]! [&_svg]:text-white!",
+    "red" => "bg-tone-red-solid text-white [&_svg]:size-[11px]! [&_svg]:text-white!",
+    "gray" => "bg-tone-gray-solid text-white [&_svg]:size-[11px]! [&_svg]:text-white!"
   }
 
   attr :tone, :string, default: nil, values: [nil | @tones], doc: "`nil`: the neutral square."

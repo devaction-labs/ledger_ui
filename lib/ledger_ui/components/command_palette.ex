@@ -179,6 +179,11 @@ defmodule LedgerUI.Components.CommandPalette do
     doc:
       "`variant=\"trigger\"`: the shortcut drawn at the end of the button (12px, `subtle`); `false` hides it."
 
+  attr :icon, :string,
+    default: "search",
+    doc:
+      "`variant=\"trigger\"`: the icon at the start of the button (`search`; the `command` icon for a \"⌘\" shortcut, as in the Panelo sidebar)."
+
   slot :footer
   slot :item_icon
 
@@ -232,7 +237,7 @@ defmodule LedgerUI.Components.CommandPalette do
       aria-keyshortcuts={is_binary(@kbd) && @kbd}
       class={[@trigger_class, @class]}
       {@rest}
-    ><.icon name="search" size="sm" /><span class="min-w-0 flex-1 truncate">{@label}</span><span
+    ><.icon name={@icon} size="sm" /><span class="min-w-0 flex-1 truncate">{@label}</span><span
       :if={@kbd}
       data-part="command-trigger-kbd"
       class="text-[12px] text-subtle"
@@ -1097,6 +1102,10 @@ defmodule LedgerUI.Components.CommandPalette do
   attr :kbd, :any,
     default: "/",
     doc: "See `command_palette/1`: the shortcut of `variant=\"trigger\"`."
+
+  attr :icon, :string,
+    default: "search",
+    doc: "See `command_palette/1`: the icon of `variant=\"trigger\"`."
 
   slot :footer
   slot :item_icon

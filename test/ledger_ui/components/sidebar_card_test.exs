@@ -304,9 +304,23 @@ defmodule LedgerUI.Components.SidebarCardTest do
     assert html =~ ~r/data-part="sidebar-entries-separator"[^>]*-mx-3[^>]*h-px[^>]*bg-line/
   end
 
-  test "an item with click is a phx-click link" do
+  test "an item with click and no destination is a button, not a link" do
     html = render_card(%{nav: [%{label: "A", click: "go_a"}]})
-    assert html =~ ~r/<a[^>]*data-part="sidebar-item-link"[^>]*phx-click="go_a"/
+
+    assert html =~
+             ~r/<button type="button"[^>]*phx-click="go_a"[^>]*data-part="sidebar-item-link"/s
+
+    refute html =~ ~r/<a [^>]*data-part="sidebar-item-link"/
+  end
+
+  test "an item with a destination stays a link, even with click" do
+    html = render_card(%{nav: [%{label: "A", navigate: "/a", click: "go_a"}]})
+    assert html =~ ~r/<a [^>]*data-part="sidebar-item-link"/
+  end
+
+  test "the command button of the card carries the command icon (the cmd of the canvas)" do
+    html = render_card(%{search: %{label: "Comando", kbd: "/", click: "open"}})
+    assert html =~ ~r/data-part="command-trigger".*?data-icon="command"/s
   end
 
   test "upgrade_card and the plan card share the dashed card" do

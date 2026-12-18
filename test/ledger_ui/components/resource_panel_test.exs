@@ -40,7 +40,7 @@ defmodule LedgerUI.Components.ResourcePanelTest do
     assert html =~ ~r/<button[^>]*phx-click="s"/
     assert html =~ ~s(data-part="entity-square")
     assert html =~ "bg-tone-blue-solid"
-    assert html =~ ~r/<a [^>]*phx-click="open"/
+    assert html =~ ~r/<button [^>]*phx-click="open"/
     assert html =~ ">/</span>"
     assert html =~ "border-dashed"
     assert html =~ "Experimente a IA"

@@ -65,6 +65,7 @@ icon) cover the applied-filter tags of a report; it never wraps its line. Styled
 | `size` | `:string` | `"md"` | `sm`, `md` - Canvas tag: `sm` is 24px. |
 | `tone` | `:string` | `"neutral"` | `neutral`, `acc`, `accent`, `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` - One of the eight tones (`blue green yellow orange violet cyan red gray`) colours the tag (it wins over `color`). Canvas tag: `neutral` and `acc` (accent text) only. |
 | `dot` | `:boolean` | `false` | A 6px dot before the label (a category tag); in the `tone`'s solid colour, or the text colour without a tone. |
+| `dot_tone` | `:string` | `nil` | `nil`, `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` - With `dot`: the tone of the dot alone, the tag staying neutral (the category tag of the Panelo lists: ink 5.5% fill, ink 85% text, a coloured dot). `tone` colours the whole tag and its dot; `dot_tone` wins for the dot. |
 | `dashed` | `:boolean` | `false` | Canvas tag: dashed border. |
 | `label` | `:string` | `nil` | Canvas tag: a muted label before the value. |
 | `value` | `:string` | `nil` | Canvas tag: the value (ink, 500) after the label. |

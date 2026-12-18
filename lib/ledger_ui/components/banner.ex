@@ -8,7 +8,7 @@ defmodule LedgerUI.Components.Banner do
         <:action><.button size="sm">Perguntar</.button></:action>
       </.banner>
 
-  A 48px card with a 14px corner, a `border-line-strong/70` border and 8px of padding: the "Novo" chip (24px,
+  A 48px card with a 14px corner, a `line-strong/70` ring (no border, so the card stays 48px) and 8px of padding: the "Novo" chip (24px,
   radius 8, 11.5px / 500, the violet tone, with the `icon`), the text (`text-muted`, a `<b>` is `text-ink` weight 500), an optional
   `:example` in a neutral chip (24px, radius 8, ink at 5%, 12.5px), the `:action` slot (a `button size="sm"`, 32px, with a `kbd` of 18x18 and radius 5 if it has a shortcut) on the right
   and the ghost close button. `badge={nil}` hides the chip, `icon={nil}` the icon.
@@ -46,7 +46,7 @@ defmodule LedgerUI.Components.Banner do
       data-part="banner"
       role="note"
       class={[
-        "flex min-h-12 items-center gap-2.5 rounded-lg border border-line-strong/70 bg-panel p-2 text-[13.5px] text-muted [&_b]:font-medium [&_b]:text-ink",
+        "flex min-h-12 items-center gap-2.5 rounded-lg ring-1 ring-line-strong/70 bg-panel p-2 text-[13.5px] text-muted [&_b]:font-medium [&_b]:text-ink",
         @class
       ]}
       {@rest}
@@ -54,7 +54,7 @@ defmodule LedgerUI.Components.Banner do
       <span
         :if={@badge}
         data-part="banner-badge"
-        class="inline-flex h-6 flex-none items-center gap-1 rounded-sm bg-tone-violet-bg px-1.5 text-[11.5px] leading-none font-medium text-tone-violet-fg [&_svg]:size-3"
+        class="inline-flex h-6 flex-none items-center gap-1 rounded-sm bg-tone-violet-bg px-1.5 text-[11.5px] leading-none font-medium text-tone-violet-fg [&_svg]:size-3.5"
       >
         <.icon :if={@icon} name={@icon} />{@badge}
       </span>

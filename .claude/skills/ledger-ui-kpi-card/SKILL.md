@@ -11,7 +11,7 @@ Components: `<.kpi_card>`. Source: `lib/ledger_ui/components/kpi_card.ex`.
 
 ## How it works
 
-Indicator card. The default look is Panelo (`size="panelo"`): `rounded-[14px]`, 1px `line-strong/70` border, no shadow, 16px of padding and 12px between its rows; the label is 13px `muted` with a bare 16px icon in ink at 60% (no circle), the figure 26/32 weight 600 (tabular), the delta 12.5px / 500 in `tone-green-fg` or `tone-red-fg` followed by a muted `note`. `spark` draws the 4px bar sparkline (`line-strong`, the last bar in `ink`) at the right of the figure and the `:ring` slot takes a 28px `progress_ring`.
+Indicator card. The default look is Panelo (`size="panelo"`): `rounded-[14px]`, 1px `line-strong/70` ring (a ring, not a border: the card measures 126px), no shadow, 16px of padding and 12px between its rows; the label is 13px `muted` with a bare 16px icon in ink at 60% (no circle), the figure 26/32 weight 600 (tabular), the delta 12.5px / 500 in `tone-green-fg` or `tone-red-fg` followed by a muted `note`. `spark` draws the 4px bar sparkline (`line-strong`, the last bar in `ink`) at the right of the figure and the `:ring` slot takes a 28px `progress_ring`.
 
 - Source: `lib/ledger_ui/components/kpi_card.ex`
 - Hooks: none (JS commands only).
@@ -24,8 +24,7 @@ Indicator card. The default look is Panelo (`size="panelo"`): `rounded-[14px]`, 
 
 ## Use
 
-Indicator card. The default look is Panelo (`size="panelo"`): `rounded-[14px]`, 1px `line-strong/70`
-border, no shadow, 16px of padding and 12px between its rows; the label is 13px `muted` with a bare
+Indicator card. The default look is Panelo (`size="panelo"`): `rounded-[14px]`, 1px `line-strong/70` ring (a ring, not a border: the card measures 126px), no shadow, 16px of padding and 12px between its rows; the label is 13px `muted` with a bare
 16px icon in ink at 60% (no circle), the figure 26/32 weight 600 (tabular), the delta 12.5px / 500 in `tone-green-fg` or `tone-red-fg`
 followed by a muted `note`. `spark` draws the 4px bar sparkline (`line-strong`, the last bar in `ink`)
 at the right of the figure and the `:ring` slot takes a 28px `progress_ring`.

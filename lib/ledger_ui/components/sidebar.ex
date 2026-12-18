@@ -376,7 +376,7 @@ defmodule LedgerUI.Components.Sidebar do
   attr :search, :map,
     default: nil,
     doc:
-      "`format=\"aurora\"` and `\"card\"`: the search button under the brand, `%{label:, kbd:, click:, navigate:}` (`click` a `%JS{}` or an event name). None without it."
+      "`format=\"aurora\"` and `\"card\"`: the search button under the brand, `%{label:, kbd:, icon:, click:, navigate:}` (`click` a `%JS{}` or an event name; with `format=\"card\"` the `icon` is `command`, the ⌘ of the canvas). None without it."
 
   attr :peek, :boolean,
     default: false,
@@ -915,6 +915,7 @@ defmodule LedgerUI.Components.Sidebar do
       <CommandPalette.command_palette
         id={"#{@id}-command"}
         variant="trigger"
+        icon={@search[:icon] || "command"}
         label={@search[:label] || I18n.t("sidebar.command", @locale)}
         kbd={if @search[:kbd] == false, do: false, else: @search[:kbd] || "/"}
         phx-click={@search_click}
@@ -2981,7 +2982,7 @@ defmodule LedgerUI.Components.Sidebar do
           {k[:label]}<span
             :if={@format == "card" and k[:meta]}
             data-part="sidebar-item-meta"
-            class="ml-auto text-[11.5px] text-subtle underline decoration-dotted underline-offset-[3px]"
+            class="ml-auto text-[11.5px] text-muted/70 underline decoration-dotted underline-offset-[3px]"
           >{k[:meta]}</span>
         </a>
       <% else %>
@@ -3022,12 +3023,17 @@ defmodule LedgerUI.Components.Sidebar do
   attr :caret?, :boolean, default: false
   attr :class, :any, default: nil
 
-  # The `<a>` of an item (the actions of the item, when it has them, sit beside it, never inside).
+  # The `<a>` of an item (the actions of the item, when it has them, sit beside it, never inside). An item with a
+  # `click` and no destination is a `<button type="button">`: it goes nowhere, so it is not a link.
   defp sb_item_link(assigns) do
+    assigns =
+      assign(assigns, :button?, is_nil(assigns.dest) and assigns.item[:click] not in [nil, false])
+
     ~H"""
-    <a
+    <.dynamic_tag
+      tag_name={if @button?, do: "button", else: "a"}
       data-part="sidebar-item-link"
-      {anchor(@dest)}
+      {if @button?, do: [type: "button"], else: anchor(@dest)}
       data-lu-sb-item
       data-lu-match={@item[:match_path]}
       data-lu-hotkey={@item[:hotkey]}
@@ -3055,7 +3061,7 @@ defmodule LedgerUI.Components.Sidebar do
         data-part="nav-caret"
         class={nav_caret_classes()}
       />
-    </a>
+    </.dynamic_tag>
     """
   end
 

@@ -301,7 +301,7 @@ defmodule LedgerUI.Components.Navbar do
           name="chevron-right"
           size="sm"
           data-part="navbar-crumbs-chevron"
-          class="hidden text-muted midone:block"
+          class="[display:none] text-muted midone:inline"
         />
         <.dropdown :if={more?(item)} id={@more_id} placement="bottom-start">
           <:toggle :let={t}>

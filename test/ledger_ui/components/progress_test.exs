@@ -150,9 +150,10 @@ defmodule LedgerUI.Components.ProgressTest do
         """)
 
       assert html =~ "h-1.5 gap-0.5 overflow-hidden rounded-[3px]"
+      assert html =~ "rounded-[3px]"
       assert html =~ "bg-tone-blue-solid"
       assert html =~ "bg-tone-yellow-solid"
-      assert html =~ "bg-line-strong"
+      assert html =~ "bg-ink/20"
       assert html =~ "bg-tone-green-solid"
       assert html =~ "width:34%"
       assert html =~ ~s(aria-label="Pipeline")

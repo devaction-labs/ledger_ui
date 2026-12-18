@@ -251,7 +251,7 @@ defmodule LedgerUI.Components.Progress do
     "5" => "bg-chart-5"
   }
 
-  # the solid tones of the Panelo palette (`bg-tone-<t>-solid`); `neutral` is the `line-strong` gap filler
+  # the solid tones of the Panelo palette (`bg-tone-<t>-solid`); `neutral` is the `ink` at 20% filler
   @tone_bg %{
     "blue" => "bg-tone-blue-solid",
     "green" => "bg-tone-green-solid",
@@ -261,7 +261,7 @@ defmodule LedgerUI.Components.Progress do
     "cyan" => "bg-tone-cyan-solid",
     "red" => "bg-tone-red-solid",
     "gray" => "bg-tone-gray-solid",
-    "neutral" => "bg-line-strong"
+    "neutral" => "bg-ink/20"
   }
   @tones ~w(blue green yellow orange violet cyan red gray neutral)
 
@@ -275,7 +275,7 @@ defmodule LedgerUI.Components.Progress do
 
     attr :tone, :string,
       values: @tones,
-      doc: "The solid tone of the segment (`blue`..`gray`, or `neutral` for `line-strong`)."
+      doc: "The solid tone of the segment (`blue`..`gray`, or `neutral` for `ink` at 20%)."
 
     attr :color, :string, doc: "`c1`..`c5` or `1`..`5` (the chart colours); `tone` wins."
     attr :label, :string
@@ -311,7 +311,7 @@ defmodule LedgerUI.Components.Progress do
       <i
         :for={seg <- @segments}
         data-part="progress-segment"
-        class={["block h-full", seg.class]}
+        class={["block h-full rounded-[3px]", seg.class]}
         title={seg.title}
         style={seg.style}
       ></i>

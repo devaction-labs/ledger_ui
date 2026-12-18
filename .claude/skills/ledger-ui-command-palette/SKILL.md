@@ -113,6 +113,7 @@ usual). The default is `false` and renders exactly the same HTML as before.
 | `defer_items` | `:boolean` | `false` | Opt-in: do not render the rows on the server (each one weighs ~2.8 KB of HTML in every mount, open or not); the hook builds them in the browser, the first time the palette opens, from a compact JSON and one `<template>` per distinct icon. Opening stays instant, the local filter, the keyboard and the highlight work as before. The `item_icon` slot is not available then (with the slot the rows are rendered by the server as usual); `inline` and `bare` ignore it. Default `false`: the HTML is unchanged. |
 | `portal` | `:any` | `false` | Opt-in: `true` teleports the palette to `body` (`<.portal>`), a string is the CSS selector of the target. Use it when the palette sits inside an ancestor with `transform`, `filter` or `contain` (that makes `fixed` relative to it). Needs `[data-phx-teleported-src]{display:contents}` in the CSS. Ignored by `inline` and `bare`. Default `false`: the HTML is unchanged. |
 | `kbd` | `:any` | `"/"` | `variant="trigger"`: the shortcut drawn at the end of the button (12px, `subtle`); `false` hides it. |
+| `icon` | `:string` | `"search"` | `variant="trigger"`: the icon at the start of the button (`search`; the `command` icon for a "⌘" shortcut, as in the Panelo sidebar). |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 
 Any other HTML/phx attribute goes to the root element.
@@ -162,6 +163,7 @@ Same as `command_palette/1` (same attributes and slots), under the name the desi
 | `defer_items` | `:boolean` | `false` | See `command_palette/1`: the rows are built by the hook, not rendered by the server. |
 | `portal` | `:any` | `false` | Opt-in: `true` teleports the palette to `body` (`<.portal>`), a string is the CSS selector of the target. Use it when the palette sits inside an ancestor with `transform`, `filter` or `contain` (that makes `fixed` relative to it). Needs `[data-phx-teleported-src]{display:contents}` in the CSS. Ignored by `inline` and `bare`. Default `false`: the HTML is unchanged. |
 | `kbd` | `:any` | `"/"` | See `command_palette/1`: the shortcut of `variant="trigger"`. |
+| `icon` | `:string` | `"search"` | See `command_palette/1`: the icon of `variant="trigger"`. |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 
 Any other HTML/phx attribute goes to the root element.

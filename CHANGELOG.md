@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+- **Panelo · integração da rodada 3 e prova de paridade:**
+  - **command_palette `variant="trigger"`:** attr `icon` (padrão `search`); o `sidebar format="card"` passa `command` (o ⌘ do canvas) e `search: %{icon:}` troca.
+  - **sidebar:** o item com `click` e sem destino (`navigate`/`patch`/`href`) vira `<button type="button">` em vez de `<a href="#">`; o `meta` do subitem é `muted/70`; o quadrado de conta (`entity_square` com `tone`) força o ícone branco e 11px mesmo dentro do item.
+  - **Medidas da prova:** `kpi_card` e `banner` usam anel (`ring-1`) em vez de borda, então medem 126px e 48px; `kpi_card` com `leading-[1.5]` no rótulo e no rodapé; `avatar` `size="sm"` passa de 22 para 20px (raio 5); `progress_stack`/`stacked_bar` com segmentos de raio 3 e o segmento `neutral` em `ink` a 20%; `status_dot` `todo`/`review` desenham o anel de 1,5px com sombra interna (uma borda de 1,5px vira 1px no navegador); botão de ícone da barra (`tbtn`) com ícone de 16px e ponto a 8px; o chip do `banner` com ícone de 14px.
+  - **tag `dot_tone`:** o ponto na cor de um tom com a tag neutra (a tag de categoria das listas do Panelo); `tone` continua colorindo a tag inteira.
+  - **navbar_crumbs:** o chevron escondido fora do `midone` aparecia ao lado da barra (`inline` do ícone vencia o `hidden`); agora é `[display:none] midone:inline`.
+  - **Testes ajustados:** `banner_test` e `kpi_card_test` (ring no lugar de border), `panelo_controls_test` (avatar sm 20px), `status_dot_test` (sombra interna), `progress_test` (`bg-ink/20`, `rounded-[3px]`) e `sidebar_card_test` (button).
+
 - **Acerto final · controles e tabelas (rodada 3):**
   - **command_palette `variant="field"`:** só o campo, plano, 40px, 100% da largura, raio 12 e borda `line-strong` (o `.inp.lg` das telas Tarefas Lista e Contatos), com o ícone `sparkles` e um `<input name="query">` de verdade: `on_search` manda um `phx-keyup` com o texto em `"value"` (`debounce` ms, `target`), `query` preenche o campo e o resto (`phx-change` num formulário seu, `name`) vai ao input. Sem cartão, lista nem teclas. O `filter` (cartão de 360px) segue igual.
   - **table `icon` na coluna e `grip`:** `<:col icon="building">` desenha o ícone de tipo antes do rótulo do cabeçalho (`data-part="table-head-label"`, `text-subtle`), também com `sort_key`/`sort_patch`; `grip` + `grip_label` desenham a alça de arrasto (seis pontos, `data-part="table-grip"` `data-lu-grip`) ao lado do checkbox, visível ao passar o mouse e na linha selecionada. `data_table` passa a usar os dois (saem o label `{:safe, ...}` do cabeçalho e o `::before` do label do checkbox); `data_table_reorder.js` (só o comentário) já achava a alça por `[data-lu-grip]`. Teste que fixava o HTML antigo: `data_table_test` (`data-part="data-table-type"` virou `table-head-label`; `before:cursor-grab` virou `cursor-grab` no elemento da alça) e o de `tools`, que dependia da ordem dos atributos.

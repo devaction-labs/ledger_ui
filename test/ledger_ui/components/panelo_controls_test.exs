@@ -120,11 +120,11 @@ defmodule LedgerUI.Components.PaneloControlsTest do
       assert html =~ ~r/>\s*AN\s*</
     end
 
-    test "tone chooses the face; sm 22, lg 32" do
+    test "tone chooses the face; sm 20, lg 32" do
       assigns = %{}
       html = rendered_to_string(~H|<.avatar name="Bruno Reis" tone="orange" size="sm" />|)
       assert html =~ "bg-tone-orange-bg text-tone-orange-fg"
-      assert html =~ "--s:22px"
+      assert html =~ "--s:20px"
       assert rendered_to_string(~H|<.avatar name="Bruno Reis" size="lg" />|) =~ "--s:32px"
     end
 

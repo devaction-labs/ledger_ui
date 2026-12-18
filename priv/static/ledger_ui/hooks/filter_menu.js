@@ -94,7 +94,7 @@ export default {
 
   refresh() {
     // trigger count = applied filters
-    const c = this.el.querySelector("[data-lu-count]")
+    const c = this.el.querySelector("[data-part=filter-count][data-lu-count]")
     if (c) {
       const n = this.appliedCount()
       c.textContent = n

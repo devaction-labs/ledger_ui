@@ -519,6 +519,15 @@ defmodule LedgerUI.Components.Table do
     doc:
       "One `<tbody>` per row, holding its `<tr>`, panel and detail rows, so a stream moves them together. `nil` turns it on for a stream with `:expand` or a details panel."
 
+  attr :grip, :boolean,
+    default: false,
+    doc:
+      "A drag handle (six dots, `data-lu-grip`) at the left of the checkbox of each row, visible on hover and on a selected row; `LedgerUI.DataTableReorder` starts the drag from it. Needs `on_select` (the box column)."
+
+  attr :grip_label, :string,
+    default: nil,
+    doc: "The `title` of the drag handle. `nil` leaves it without."
+
   attr :select_attrs, :any,
     default: nil,
     doc:
@@ -602,6 +611,11 @@ defmodule LedgerUI.Components.Table do
         "A numeric column: `true` aligns the header and cells to the right with tabular figures, in the sans font, `ink-2`; `\"strong\"` is ink, weight 500."
 
     attr :sort_key, :string
+
+    attr :icon, :string,
+      doc:
+        "The type icon of the column (a kit icon name), drawn before the label in the header, in `subtle`."
+
     attr :priority, :integer
     attr :style, :string, doc: "Inline style of the cell (`<td>`)."
     attr :role, :string, values: ~w(head status title value meta)
@@ -867,14 +881,14 @@ defmodule LedgerUI.Components.Table do
                     patch: @sort_patch.(c.sort_key, next_dir(c.sort_key, @sort_by, @sort_dir))
                   )}
                 >
-                  {c.label}<.icon
+                  <.head_label icon={c.icon} label={c.label} /><.icon
                     name={sort_icon(c.sort_key, @sort_by, @sort_dir)}
                     size="sm"
                     class={sort_icon_class(c.sort_key, @sort_by)}
                   />
                 </a>
               <% else %>
-                {c.label}
+                <.head_label icon={c.icon} label={c.label} />
                 <%= if c.sort_key do %>
                   <.icon
                     name={sort_icon(c.sort_key, @sort_by, @sort_dir)}
@@ -1149,15 +1163,43 @@ defmodule LedgerUI.Components.Table do
     """
   end
 
+  # the drag handle: six dots at the left of the box column, visible on the hovered or selected row
+  defp grip_class,
+    do:
+      "absolute top-1/2 left-1.5 h-3.5 w-[9px] -translate-y-1/2 cursor-grab opacity-0 bg-[radial-gradient(circle,var(--lu-subtle)_1.1px,transparent_1.7px)] [background-size:4.5px_4.7px] [tr:hover_&]:opacity-100 [tr[aria-selected=true]_&]:opacity-100"
+
+  # the label of a header: with `icon`, the type icon before the text
+  attr :icon, :string, default: nil
+  attr :label, :any, default: nil
+
+  defp head_label(%{icon: nil} = assigns), do: ~H"{@label}"
+
+  defp head_label(assigns) do
+    ~H"""
+    <span data-part="table-head-label" class="inline-flex items-center gap-1.5"><.icon
+      name={@icon}
+      size="sm"
+      class="text-subtle"
+    />{@label}</span>
+    """
+  end
+
   # The cells of a row (the content of its `<tr>`).
   defp trow_cells(assigns) do
     ~H"""
     <td
       :if={@ctx.select?}
       data-part="table-cell"
-      class={@ctx.td.cb}
+      class={[@ctx.td.cb, @ctx.grip && "relative"]}
       {ra(@ctx.card?, "cell")}
     >
+      <span
+        :if={@ctx.grip}
+        data-part="table-grip"
+        data-lu-grip
+        title={@ctx.grip_label}
+        class={grip_class()}
+      ></span>
       <%!-- two calls: a call with `{...}` is not change-tracked, so only the one that needs it has it --%>
       <%= if @ctx.on_select do %>
         <%= if @ctx.select_attrs do %>
@@ -1434,6 +1476,8 @@ defmodule LedgerUI.Components.Table do
       select_label: a.select_label,
       row_label: a.row_label,
       select_attrs: a.select_attrs,
+      grip: a.grip,
+      grip_label: a.grip_label,
       row_attrs: a.row_attrs,
       row_class: a.row_class,
       row_click: a.row_click,
@@ -1867,6 +1911,7 @@ defmodule LedgerUI.Components.Table do
 
     %{
       label: c[:label],
+      icon: c[:icon],
       sort_key: sort_key,
       priority: c[:priority] && c.priority > 0 && c.priority,
       th_class: [

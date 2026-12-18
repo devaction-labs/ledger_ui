@@ -2,9 +2,8 @@
 // the new order: nothing is moved in the browser; a drop pushes `{id, before, index}` to `data-event`
 // (`data-target` when there is one).
 //
-// The handle is the label of the row's checkbox (`[data-lu-grip]`; its dots are the label's `::before`, outside
-// the box of the checkbox, so a press that lands on the label itself and not on the input is a press on the
-// handle). Rows are the `<tr>` of the body that have `data-id`. While dragging, the row is `data-dragging`
+// The handle is the dotted element at the left of the checkbox (`[data-lu-grip]`, `table-grip` of `Table`, outside
+// the box of the checkbox: a press on it, and not on the input, starts the drag). Rows are the `<tr>` of the body that have `data-id`. While dragging, the row is `data-dragging`
 // (dimmed by its own utilities) and the row under the pointer carries `data-drop="before"` or `"after"` (a
 // line over or under it, also styled by utilities). Escape cancels. A press that does not move 4px is a
 // click: it toggles the checkbox as it always did; one that moved does not.

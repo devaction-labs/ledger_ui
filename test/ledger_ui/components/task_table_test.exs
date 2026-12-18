@@ -102,6 +102,8 @@ defmodule LedgerUI.Components.TaskTableTest do
     assert html =~ "rounded-md border border-line bg-panel"
     assert html =~ ~s(data-status="progress")
     assert html =~ ~s(data-part="task-priority")
+    assert html =~ ~r/data-part="task-priority".*data-icon="flag"/s
+    refute html =~ "bookmark"
     assert html =~ "text-tone-blue-solid"
     assert html =~ "Test the team permissions"
     assert html =~ ~s(title="12 subtasks")

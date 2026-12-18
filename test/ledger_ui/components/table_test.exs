@@ -35,6 +35,46 @@ defmodule LedgerUI.Components.TableTest do
     assert html =~ "data-ind=\"1\""
   end
 
+  test "col icon draws the type icon before the header label, with and without sort" do
+    assigns = %{rows: [%{id: 1, n: "a", m: "b"}]}
+
+    html =
+      rendered_to_string(~H|<.table id="t" rows={@rows} on_sort="sort" row_key={& &1.id}>
+  <:col :let={r} label="Name" icon="user" sort_key="n">{r.n}</:col>
+  <:col :let={r} label="Mail">{r.m}</:col>
+</.table>|)
+
+    assert html =~ ~r/data-part="table-head-label"[^>]*><svg[^>]*data-icon="user"[^>]*>.*Name/s
+    assert length(Regex.scan(~r/table-head-label/, html)) == 1
+  end
+
+  test "grip draws a handle with data-lu-grip beside the checkbox of each row" do
+    assigns = %{rows: [%{id: 1, n: "a"}, %{id: 2, n: "b"}]}
+
+    html =
+      rendered_to_string(~H|<.table
+  id="t"
+  rows={@rows}
+  on_select="sel"
+  grip
+  grip_label="Drag"
+  row_key={& &1.id}
+>
+  <:col :let={r} label="N">{r.n}</:col>
+</.table>|)
+
+    assert length(Regex.scan(~r/data-part="table-grip"/, html)) == 2
+    assert html =~ ~s(title="Drag")
+    assert html =~ "data-lu-grip"
+
+    plain =
+      rendered_to_string(~H|<.table id="t" rows={@rows} on_select="sel" row_key={& &1.id}>
+  <:col :let={r} label="N">{r.n}</:col>
+</.table>|)
+
+    refute plain =~ "table-grip"
+  end
+
   test "priority columns add a scoped container query" do
     assigns = %{rows: [%{n: 1}]}
 

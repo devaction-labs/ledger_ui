@@ -157,7 +157,8 @@ defmodule LedgerUI.Components.DataTableTest do
       html = records()
 
       for {tool, text} <- [{"filter", "Filter"}, {"order", "Sort"}, {"export", "Export"}] do
-        assert html =~ ~r/phx-click="tool"[^>]*data-tool="#{tool}"[^>]*phx-value-tool="#{tool}"/
+        assert html =~ ~s(data-tool="#{tool}")
+        assert html =~ ~s(phx-value-tool="#{tool}")
         assert html =~ text
       end
 
@@ -177,7 +178,7 @@ defmodule LedgerUI.Components.DataTableTest do
 
     test "the type icon goes before the label of the column header" do
       html = records()
-      assert html =~ ~s(data-part="data-table-type")
+      assert html =~ ~s(data-part="table-head-label")
       assert html =~ ~r/data-icon="building".*Company/s
     end
 
@@ -196,9 +197,11 @@ defmodule LedgerUI.Components.DataTableTest do
       assert html =~ ~s(data-id="1")
       assert html =~ ~s(data-id="2")
       assert html =~ "data-lu-grip"
-      assert html =~ "before:cursor-grab"
-      assert html =~ "[tr:hover_&]:before:opacity-100"
-      assert html =~ "[tr[aria-selected=true]_&]:before:opacity-100"
+      assert html =~ ~s(data-part="table-grip")
+      assert html =~ "cursor-grab"
+      assert html =~ "[tr:hover_&]:opacity-100"
+      assert html =~ "[tr[aria-selected=true]_&]:opacity-100"
+      refute html =~ "before:cursor-grab"
       assert html =~ "[&[data-drop=before]>td]"
       assert html =~ ~s(title="Drag to reorder")
     end

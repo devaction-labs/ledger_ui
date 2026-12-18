@@ -59,7 +59,7 @@ defmodule LedgerUI.Components.TaskTable do
   assignee (14px, the `solid` of its tone, named by `assignee.name`). Every part but the title is optional.
   With `on_row` the row is a button that sends `%{"id" => id}`.
 
-  The priority flag is the `bookmark` icon until the dictionary has a flag. Texts (`hide`, `sort`,
+  The priority flag is the `flag` icon. Texts (`hide`, `sort`,
   `more`, the pager) come from `LedgerUI.I18n` and can be replaced with the `*_label` attrs.
   """
   use LedgerUI.Component
@@ -397,7 +397,7 @@ defmodule LedgerUI.Components.TaskTable do
         aria-label={@priority[:label]}
         class={["inline-flex flex-none [&_svg]:size-3.5", mark(@priority[:tone] || "gray")]}
       >
-        <.icon name="bookmark" size="sm" />
+        <.icon name="flag" size="sm" />
       </span>
       <span class="min-w-0 truncate">{@row.title}</span>
       <span

@@ -170,6 +170,14 @@ defmodule LedgerUI.Components.Sidebar do
       event name) or `navigate` / `patch` / `href`: icon buttons (`more-h`, `plus`) at the end of the label.
     * Account item: `color` (`blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray`) draws a 20px square (`entity_square/1`) of
       the tone with the icon inside, in place of the plain icon.
+    * Brand: the `workspace_switcher/1` with `variant="card"` (22px logo, 14.5px name, `chevron-down`). `brand: %{click: "event"}`
+      makes it the button of the workspaces menu; `brand: %{collapse: %{click: "event", label: "..."}}` draws the collapse
+      button (ghost, 32px, `sidebar` icon) beside it; the `:brand_mark` slot replaces the whole mark.
+    * Always open: `keep_open: true` on a group or an item keeps it open (it is open by default) when another group holds
+      the active item, which closes the others; the chevron still closes it by hand.
+    * Item `actions` (`%{icon:, label:, click:}`, as in a group) are the `+` beside the chevron, outside the link; `click`
+      on an item is a `phx-click` on its link. `:separator` in `nav` is a hairline edge to edge. `upgrade_card/1` (the
+      `:sidebar_footer` slot) is the same dashed card as `plan`, with a button.
     * Foot: `search` is the "Comando /" button (`label`, `kbd`, `click` or `navigate`) under the brand; `plan` is
       `%{name:, text:, value:}`, drawn as "Plano Pro · 62% do limite" over a 4px bar (`value` 0..100).
 
@@ -891,17 +899,17 @@ defmodule LedgerUI.Components.Sidebar do
           </:logo>
         </WorkspaceSwitcher.workspace_switcher>
       <% end %>
-      <.button
-        :if={@brand_map[:collapse]}
-        data-part="sidebar-card-collapse"
-        variant="ghost"
-        size="sm"
-        icon="sidebar"
-        aria-label={@brand_map[:collapse][:label] || I18n.t("sidebar.collapse", @locale)}
-        title={@brand_map[:collapse][:label] || I18n.t("sidebar.collapse", @locale)}
-        phx-click={@brand_map[:collapse][:click]}
-        class="flex-none text-muted"
-      />
+      <span :if={@brand_map[:collapse]} data-part="sidebar-card-collapse" class="flex-none">
+        <.button
+          variant="ghost"
+          size="sm"
+          icon="sidebar"
+          aria-label={@brand_map[:collapse][:label] || I18n.t("sidebar.collapse", @locale)}
+          title={@brand_map[:collapse][:label] || I18n.t("sidebar.collapse", @locale)}
+          phx-click={@brand_map[:collapse][:click]}
+          class="text-muted"
+        />
+      </span>
     </div>
     <div :if={@search} data-part="sidebar-card-command" class="mx-3 mb-2.5 flex-none">
       <CommandPalette.command_palette

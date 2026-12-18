@@ -208,7 +208,7 @@ defmodule LedgerUI.Components.SidebarCardTest do
       rendered_to_string(~H|<.sidebar id="nav" format="card" nav={[]} brand={@brand} />|)
 
     assert html =~ ~r/<button[^>]*data-part="workspace-switcher"[^>]*phx-click="workspaces"/
-    assert html =~ ~r/<button[^>]*data-part="sidebar-card-collapse"[^>]*phx-click="fold"/
+    assert html =~ ~r/data-part="sidebar-card-collapse"[^>]*>\s*<button[^>]*phx-click="fold"/
     assert html =~ ~s(data-icon="sidebar")
     assert html =~ ~s(aria-label="Collapse")
   end

@@ -26,6 +26,7 @@ import HookCollapse from "./ledger_ui/hooks/collapse.js"
 import HookColorPicker from "./ledger_ui/hooks/color_picker.js"
 import HookContextMenu from "./ledger_ui/hooks/context_menu.js"
 import HookCountUp from "./ledger_ui/hooks/count_up.js"
+import HookDataTableReorder from "./ledger_ui/hooks/data_table_reorder.js"
 import HookDatePicker from "./ledger_ui/hooks/date_picker.js"
 import HookDatetimePicker from "./ledger_ui/hooks/datetime_picker.js"
 import HookDonutChart from "./ledger_ui/hooks/donut_chart.js"
@@ -107,6 +108,7 @@ export const Hooks = {
   "LedgerUI.ColorPicker": HookColorPicker,
   "LedgerUI.ContextMenu": HookContextMenu,
   "LedgerUI.CountUp": HookCountUp,
+  "LedgerUI.DataTableReorder": HookDataTableReorder,
   "LedgerUI.DatePicker": HookDatePicker,
   "LedgerUI.DatetimePicker": HookDatetimePicker,
   "LedgerUI.DonutChart": HookDonutChart,

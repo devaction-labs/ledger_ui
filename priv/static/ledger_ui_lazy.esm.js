@@ -57,6 +57,7 @@ export const Hooks = {
   "LedgerUI.ColorPicker": lazyHook(() => import("./ledger_ui/hooks/color_picker.js")),
   "LedgerUI.ContextMenu": lazyHook(() => import("./ledger_ui/hooks/context_menu.js")),
   "LedgerUI.CountUp": HookCountUp,
+  "LedgerUI.DataTableReorder": lazyHook(() => import("./ledger_ui/hooks/data_table_reorder.js")),
   "LedgerUI.DatePicker": lazyHook(() => import("./ledger_ui/hooks/date_picker.js")),
   "LedgerUI.DatetimePicker": lazyHook(() => import("./ledger_ui/hooks/datetime_picker.js")),
   "LedgerUI.DonutChart": lazyHook(() => import("./ledger_ui/hooks/donut_chart.js")),

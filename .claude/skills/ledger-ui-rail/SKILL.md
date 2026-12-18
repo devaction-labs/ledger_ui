@@ -102,11 +102,13 @@ or is a prefix of it on a segment boundary (`/contatos` is active on `/contatos/
 
 ## Preview
 
-Every preview is in the DOM, hidden, and the item points at it with `aria-describedby`. The hook
-`LedgerUI.RailPreview` (`priv/static/ledger_ui/hooks/rail_preview.js`) only shows and positions it:
-it opens after `preview_delay` ms (150) of hover or keyboard focus, moves to the next item
-without delay and without animating again, closes when the pointer leaves the rail, when the focus
-leaves it and on Esc. It keeps no listener on `document` or `window` while closed. With reduced
+Every preview is in the DOM, hidden (`popover="manual"`, 220px wide), and the item points at it with
+`aria-describedby`. The hook `LedgerUI.RailPreview` (`priv/static/ledger_ui/hooks/rail_preview.js`)
+only shows and positions it: it puts the card in the browser's top layer (above every stacking
+context and `overflow`, so the page content never covers it) at the right edge of the rail plus 8px,
+aligned to the item and kept inside the viewport. It opens after `preview_delay` ms (80) of hover
+(never on touch) or keyboard focus, moves to the next item without delay and without animating
+again, closes when the pointer leaves the item, when the focus leaves the rail, on a click and on Esc. It keeps no listener on `document` or `window` while closed. With reduced
 motion there is no animation.
 
 ## Prefetch
@@ -136,7 +138,7 @@ Styled only with Tailwind utilities; elements carry `data-part` (`rail`, `rail-g
 | `current` | `:string` | `nil` | Path of the current page; picks the active item (see "Active item"). |
 | `variant` | `:string` | `"compact"` | `compact`, `expanded` - `compact`: 64px, icons only. `expanded`: 232px with the label and the count. |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` - `rounded`: radius 18 groups and 12 items. `pill`: fully round. |
-| `preview_delay` | `:integer` | `150` | Milliseconds of hover or focus before a preview opens. |
+| `preview_delay` | `:integer` | `80` | Milliseconds of hover or focus before a preview opens. |
 | `prefetch` | `:boolean` | `false` | Pushes `"lu:prefetch"` (`%{"to" => path}`) after 80 ms of hover or focus on an item; the LiveView must handle it (see "Prefetch"). |
 | `label` | `:string` | `nil` | `aria-label` of the `nav` (default: "Main navigation"). |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |

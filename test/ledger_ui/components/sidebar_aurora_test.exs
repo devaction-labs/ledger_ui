@@ -470,8 +470,11 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
     test "the preview card is the one of the rail (bg-tip-glass), outside the glass cards" do
       doc = doc(render_aurora())
 
-      assert LazyHTML.attribute(LazyHTML.query(doc, "[data-lu-rail-preview]"), "class") |> hd() =~
-               "bg-tip-glass"
+      card = LazyHTML.query(doc, "[data-lu-rail-preview]")
+      assert LazyHTML.attribute(card, "class") |> hd() =~ "bg-tip-glass"
+      assert LazyHTML.attribute(card, "class") |> hd() =~ "w-[220px]"
+      # top layer: above the main column's stacking context
+      assert LazyHTML.attribute(card, "popover") == ["manual"]
 
       # the nav hosts the RailPreview hook that only works collapsed; the cards are its children
       nav = LazyHTML.query(doc, ~s(nav[phx-hook="LedgerUI.RailPreview"]))

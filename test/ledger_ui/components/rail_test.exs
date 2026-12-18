@@ -50,7 +50,7 @@ defmodule LedgerUI.Components.RailTest do
     assert html =~ ~s(phx-hook="LedgerUI.RailPreview")
     assert html =~ ~s(data-variant="compact")
     assert html =~ ~s(data-shape="rounded")
-    assert html =~ ~s(data-lu-delay="150")
+    assert html =~ ~s(data-lu-delay="80")
     assert html =~ "w-16"
     assert html =~ ~s(data-group="top")
     assert html =~ ~s(data-group="nav")
@@ -180,7 +180,10 @@ defmodule LedgerUI.Components.RailTest do
     refute html =~ "rail-pv-1"
     assert html =~ ~s(role="tooltip")
     assert html =~ ~s(data-part="rail-preview")
-    assert html =~ "w-[236px]"
+    # top layer: above every stacking context (the main column) and overflow
+    assert html =~ ~r/<div[^>]*id="rail-pv-0"[^>]*popover="manual"/
+    assert html =~ "w-[220px]"
+    refute html =~ "w-[236px]"
     assert html =~ "bg-tip-glass"
     assert html =~ "backdrop-blur-[18px]"
     assert html =~ "hidden"
@@ -191,6 +194,22 @@ defmodule LedgerUI.Components.RailTest do
     # a preview outside the groups: backdrop-filter would capture its `fixed`
     [_, after_nav] = String.split(html, ~s(data-group="bottom"), parts: 2)
     assert after_nav =~ "rail-pv-0"
+  end
+
+  test "without any preview there is no popover in the HTML" do
+    html =
+      html(fn _ ->
+        assigns = %{}
+
+        ~H"""
+        <.rail id="rail">
+          <:item path="/a" icon="users" label="A" />
+        </.rail>
+        """
+      end)
+
+    refute html =~ "popover"
+    refute html =~ ~s(role="tooltip")
   end
 
   test "mobile: bottom bar classes and no top group" do
@@ -289,6 +308,13 @@ defmodule LedgerUI.Components.RailTest do
     |> String.replace("items-center md:gap-3.5", "items-center")
     |> String.replace("items-stretch md:gap-3 ", "items-stretch ")
     |> String.replace(" max-md:mx-auto", "")
+    # the top-layer preview card (popover, 220px, 80ms) taken back to the one of 0.28.0
+    |> String.replace(~s(data-lu-delay="80"), ~s(data-lu-delay="150"))
+    |> String.replace(~s( popover="manual"), "")
+    |> String.replace(
+      "fixed inset-auto z-50 m-0 hidden w-[220px] flex-col gap-2.5 overflow-visible rounded-[18px] border-0 bg-tip-glass",
+      "fixed top-0 left-0 z-50 hidden w-[236px] flex-col gap-2.5 rounded-[18px] bg-tip-glass"
+    )
   end
 
   describe "without `group`, the markup is the one of 0.28.0" do

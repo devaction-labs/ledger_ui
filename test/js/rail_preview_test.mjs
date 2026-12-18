@@ -156,34 +156,130 @@ test("no listener on document at rest; only while a card is open", {skip}, () =>
   assert.equal(live("keydown"), 0)
 })
 
-test("the card is placed beside the item inside the viewport", {skip}, () => {
-  const {h} = mount()
+const rect = (left, right, top, bottom) => ({left, right, top, bottom, width: right - left, height: bottom - top})
+const fakeCard = (id, w = 220, h = 170) => {
+  const card = document.getElementById(id)
+  Object.defineProperty(card, "offsetWidth", {value: w})
+  Object.defineProperty(card, "offsetHeight", {value: h})
+  card.setAttribute("popover", "manual")
+  card.shown = 0
+  card.hid = 0
+  card.showPopover = () => { card.shown++; card.isOpen = true }
+  card.hidePopover = () => { card.hid++; card.isOpen = false }
+  card.matches = (sel) => (sel === ":popover-open" ? !!card.isOpen : Element.prototype.matches.call(card, sel))
+  return card
+}
+
+test("the card is placed 8px from the right edge of the rail, aligned to the item", {skip}, () => {
+  const {h, el} = mount()
+  el.getBoundingClientRect = () => rect(0, 64, 0, 600)
   const a = document.getElementById("a")
-  a.getBoundingClientRect = () => ({left: 12, right: 52, top: 100, bottom: 140, width: 40, height: 40})
-  const card = document.getElementById("pv-a")
-  Object.defineProperty(card, "offsetWidth", {value: 236})
-  Object.defineProperty(card, "offsetHeight", {value: 170})
+  a.getBoundingClientRect = () => rect(12, 52, 100, 140)
+  const card = fakeCard("pv-a")
   over(a)
   flush()
-  assert.equal(card.style.left, "64px")
-  assert.ok(parseInt(card.style.top, 10) >= 8)
+  assert.equal(card.style.left, "72px")
+  assert.equal(card.style.top, "100px")
+  assert.equal(card.style.position, "fixed")
   assert.match(card.style.getPropertyValue("--ay"), /px$/)
   assert.equal(card.hasAttribute("data-side"), false)
   h.destroyed()
 })
 
-test("no room on the right: the card flips to the left", {skip}, () => {
+test("the card goes in the top layer on open and out of it on close", {skip}, () => {
   const {h} = mount()
+  const card = fakeCard("pv-a")
+  over(document.getElementById("a"))
+  flush()
+  assert.equal(card.shown, 1)
+  assert.equal(card.isOpen, true)
+  h.close()
+  assert.equal(card.hid, 1)
+  assert.equal(card.isOpen, false)
+  h.destroyed()
+})
+
+test("the top is clamped to the viewport", {skip}, () => {
+  const {h, el} = mount()
+  el.getBoundingClientRect = () => rect(0, 64, 0, 4000)
+  const vh = document.documentElement.clientHeight || w.innerHeight
   const a = document.getElementById("a")
+  a.getBoundingClientRect = () => rect(12, 52, vh - 20, vh + 20)
+  const card = fakeCard("pv-a")
+  over(a)
+  flush()
+  assert.equal(card.style.top, `${vh - 170 - 8}px`)
+  a.getBoundingClientRect = () => rect(12, 52, -30, 10)
+  h.updated()
+  assert.equal(card.style.top, "8px")
+  h.destroyed()
+})
+
+test("no room on the right: the card flips to the left of the rail", {skip}, () => {
+  const {h, el} = mount()
   const vw = document.documentElement.clientWidth || w.innerWidth
-  a.getBoundingClientRect = () => ({left: vw - 52, right: vw - 12, top: 100, bottom: 140, width: 40, height: 40})
-  const card = document.getElementById("pv-a")
-  Object.defineProperty(card, "offsetWidth", {value: 236})
-  Object.defineProperty(card, "offsetHeight", {value: 170})
+  el.getBoundingClientRect = () => rect(vw - 64, vw, 0, 600)
+  const a = document.getElementById("a")
+  a.getBoundingClientRect = () => rect(vw - 52, vw - 12, 100, 140)
+  const card = fakeCard("pv-a")
   over(a)
   flush()
   assert.equal(card.getAttribute("data-side"), "left")
-  assert.equal(card.style.left, `${vw - 52 - 12 - 236}px`)
+  assert.equal(card.style.left, `${vw - 64 - 8 - 220}px`)
+  h.destroyed()
+})
+
+test("the default delay is 80ms and the 80ms count from the last movement of the pointer", {skip}, () => {
+  const {h, el} = mount()
+  el.removeAttribute("data-lu-delay")
+  const a = document.getElementById("a")
+  over(a)
+  assert.equal(pending()[0].ms, 80)
+  const first = pending()[0]
+  a.dispatchEvent(new w.MouseEvent("mousemove", {bubbles: true}))
+  assert.equal(first.live, false)
+  assert.equal(pending().length, 1)
+  flush()
+  assert.equal(open("pv-a"), true)
+  h.destroyed()
+})
+
+test("a touch never opens it (hover or focus after a tap)", {skip}, () => {
+  const {h} = mount()
+  const a = document.getElementById("a")
+  a.dispatchEvent(new w.Event("pointerover", {bubbles: true}))
+  a.dispatchEvent(Object.assign(new w.Event("pointerdown", {bubbles: true}), {pointerType: "touch"}))
+  over(a)
+  a.dispatchEvent(new w.FocusEvent("focusin", {bubbles: true}))
+  assert.equal(pending().length, 0)
+  flush()
+  assert.equal(open("pv-a"), false)
+  // a mouse afterwards works again
+  a.dispatchEvent(Object.assign(new w.Event("pointerover", {bubbles: true}), {pointerType: "mouse"}))
+  over(a)
+  flush()
+  assert.equal(open("pv-a"), true)
+  h.destroyed()
+})
+
+test("a click closes it", {skip}, () => {
+  const {h} = mount()
+  const a = document.getElementById("a")
+  over(a)
+  flush()
+  a.dispatchEvent(new w.MouseEvent("click", {bubbles: true}))
+  assert.equal(open("pv-a"), false)
+  assert.equal(live("keydown"), 0)
+  h.destroyed()
+})
+
+test("leaving the item for a gap closes the open card", {skip}, () => {
+  const {h} = mount()
+  const a = document.getElementById("a")
+  over(a)
+  flush()
+  out(a, document.body)
+  assert.equal(open("pv-a"), false)
   h.destroyed()
 })
 

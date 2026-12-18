@@ -177,4 +177,80 @@ defmodule LedgerUI.Components.CommandPaletteTest do
       assert html =~ ~s(aria-label="Buscar")
     end
   end
+
+  describe "Panelo variants" do
+    test "palette (default): 560px, 14px corners, 48px search row, 11px uppercase groups, 32px rows, key in subtle" do
+      html =
+        html(
+          fn assigns -> ~H|<.command_palette id="p" bare items={@items} />| end
+          |> then(fn f -> fn a -> f.(Map.put(a, :items, @items)) end end)
+        )
+
+      assert html =~ "w-[560px]"
+      assert html =~ "rounded-lg"
+      assert html =~ "h-12"
+      assert html =~ "border-b border-line"
+      assert html =~ "text-[11px] tracking-[.06em] text-muted uppercase"
+      assert html =~ "h-8"
+      assert html =~ "data-[lu-hl]:bg-hover"
+      assert html =~ "text-subtle"
+      assert html =~ "bg-tray"
+      assert html =~ ">Esc</kbd>"
+    end
+
+    test "canvas is the old name of palette" do
+      a = html(fn assigns -> ~H|<.command_palette id="p" bare items={[]} variant="canvas" />| end)
+
+      b =
+        html(fn assigns -> ~H|<.command_palette id="p" bare items={[]} variant="palette" />| end)
+
+      assert a == b
+    end
+
+    test "filter: 40px field with the AI icon, 360px card with 12px corners" do
+      html = html(fn assigns -> ~H|<.command_palette
+  id="p"
+  bare
+  items={[]}
+  variant="filter"
+  placeholder="Buscar ou filtrar contatos…"
+/>| end)
+
+      assert html =~ "w-[360px]"
+      assert html =~ "rounded-[12px]"
+      assert html =~ "h-10"
+      assert html =~ "Buscar ou filtrar contatos…"
+      refute html =~ "w-[560px]"
+      refute html =~ "h-12"
+    end
+
+    test "field: flat 40px field, 100% wide, that sends the typed text to on_search" do
+      html = html(fn assigns -> ~H|<.command_palette
+  id="p"
+  variant="field"
+  placeholder="Filtrar tarefas…"
+  on_search="filter"
+  debounce={150}
+  query="ana"
+/>| end)
+
+      assert html =~ ~s(data-part="palette-field")
+      assert html =~ "h-10"
+      assert html =~ "w-full"
+      assert html =~ "rounded-[12px]"
+      assert html =~ ~s(phx-keyup="filter")
+      assert html =~ ~s(phx-debounce="150")
+      assert html =~ ~s(name="query")
+      assert html =~ ~s(value="ana")
+      assert html =~ "Filtrar tarefas…"
+      refute html =~ "palette-list"
+      refute html =~ "shadow-popover"
+    end
+
+    test "field without on_search has no keyup binding" do
+      html = html(fn assigns -> ~H|<.command_palette id="p" variant="field" />| end)
+      refute html =~ "phx-keyup"
+      refute html =~ "phx-debounce"
+    end
+  end
 end

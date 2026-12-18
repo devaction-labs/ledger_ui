@@ -24,7 +24,8 @@ defmodule LedgerUI.Components.Tag do
 
   alias LedgerUI.Color
 
-  @base "inline-flex h-[26px] items-center gap-1.5 border border-solid px-[9px] text-[12.5px] font-medium"
+  # Panelo: 24px, px 6, gap 6, 12.5px/400 (the radius 8 is `rounded-sm`)
+  @base "inline-flex h-6 items-center gap-1.5 border border-solid px-1.5 text-[12.5px] font-normal whitespace-nowrap"
   @shape %{"rounded" => "rounded-sm", "pill" => "rounded-full", "square" => "rounded-[3px]"}
 
   @variants %{
@@ -34,6 +35,12 @@ defmodule LedgerUI.Components.Tag do
       "border-[color-mix(in_oklab,var(--c)_35%,transparent)] bg-(--c-soft) text-(--c-ink)",
     "outline" => "border-[color-mix(in_oklab,var(--c)_55%,transparent)] text-(--c-ink)",
     "flat" => "border-transparent bg-sunken text-(--c-ink)"
+  }
+
+  # The neutral tag: ink at 5.5% with the text at 85% (`outline`: the `line-strong` border).
+  @neutral %{
+    "soft" => "border-transparent bg-ink/[5.5%] text-ink/85",
+    "outline" => "border-line-strong bg-transparent text-ink/85"
   }
 
   # The canvas tag, and the tag the person presses (`aria-pressed`).
@@ -53,7 +60,14 @@ defmodule LedgerUI.Components.Tag do
     default: "neutral",
     values: ~w(neutral primary secondary info success warning error light)
 
-  attr :variant, :string, default: "solid", values: ~w(solid soft bordered outline flat)
+  attr :variant, :string,
+    default: "soft",
+    values: ~w(solid soft bordered outline flat),
+    doc:
+      "`soft` (default), `outline` or `solid`; with a `tone` of the eight the look is the tone's " <>
+        "(`soft`: bg/border/text, `outline`: border and text on the panel, `solid`: the solid colour). " <>
+        "`bordered` and `flat` keep the `color` look."
+
   attr :tint, :string, default: nil, doc: "A CSS colour of its own; overrides `color`."
   attr :active, :boolean, default: false, doc: "Selected state of a filter chip."
   attr :count, :integer, default: nil, doc: "A small pill with this number after the label."
@@ -70,8 +84,21 @@ defmodule LedgerUI.Components.Tag do
 
   attr :tone, :string,
     default: "neutral",
-    values: LedgerUI.Helpers.tone_values(~w(neutral acc)),
-    doc: "Canvas tag: `acc` is accent text."
+    values: LedgerUI.Helpers.tone_values(~w(neutral acc)) ++ LedgerUI.Tones.names(),
+    doc:
+      "One of the eight tones (`blue green yellow orange violet cyan red gray`) colours the tag " <>
+        "(it wins over `color`). Canvas tag: `neutral` and `acc` (accent text) only."
+
+  attr :dot, :boolean,
+    default: false,
+    doc:
+      "A 6px dot before the label (a category tag); in the `tone`'s solid colour, or the text colour without a tone."
+
+  attr :dot_tone, :string,
+    default: nil,
+    values: [nil | LedgerUI.Tones.names()],
+    doc:
+      "With `dot`: the tone of the dot alone, the tag staying neutral (the category tag of the Panelo lists: ink 5.5% fill, ink 85% text, a coloured dot). `tone` colours the whole tag and its dot; `dot_tone` wins for the dot."
 
   attr :dashed, :boolean, default: false, doc: "Canvas tag: dashed border."
   attr :label, :string, default: nil, doc: "Canvas tag: a muted label before the value."
@@ -138,6 +165,7 @@ defmodule LedgerUI.Components.Tag do
   def tag(assigns) do
     changed0 = assigns.__changed__
     assigns = I18n.texts(assigns, remove_label: {:pt, "common.remove"})
+    tone = if LedgerUI.Tones.tone?(assigns.tone), do: assigns.tone
     # `value` is the canvas tag's value; on any other tag it is still the HTML attribute
     assigns =
       if assigns.value,
@@ -150,13 +178,15 @@ defmodule LedgerUI.Components.Tag do
         :classes,
         cx([
           @base,
-          !assigns.tint && Color.vars(assigns.color),
-          !assigns.tint && @variants[assigns.variant],
+          !assigns.tint && !tone && Color.vars(assigns.color),
+          !assigns.tint && !tone && variant_look(assigns.color, assigns.variant),
+          !assigns.tint && tone && tone_look(assigns.variant, tone),
           assigns.tint && "border-transparent",
           @shape[assigns.shape],
           assigns.class
         ])
       )
+      |> assign(:tone_name, tone)
       |> assign(:attrs, tag_attrs(assigns))
       |> assign(:link?, link?(assigns.rest))
       |> assign(:span?, assigns.as == "span" or assigns.static)
@@ -173,7 +203,8 @@ defmodule LedgerUI.Components.Tag do
       settle(assigns, changed0,
         link_attrs: [:rest, :tint],
         rest: [:rest, :value],
-        classes: [:tint, :color, :variant, :shape, :class],
+        classes: [:tint, :color, :variant, :shape, :class, :tone],
+        tone_name: [:tone],
         attrs: [:rest, :tint],
         link?: [:rest],
         span?: [:as, :static]
@@ -184,6 +215,8 @@ defmodule LedgerUI.Components.Tag do
       <.tag_body
         phx-no-format
         count={@count}
+        dot={@dot}
+        tone={@dot_tone || @tone_name}
         removable={@removable}
         on_remove={@on_remove}
         remove_label={@remove_label}
@@ -199,6 +232,8 @@ defmodule LedgerUI.Components.Tag do
       <.tag_body
         phx-no-format
         count={@count}
+        dot={@dot}
+        tone={@dot_tone || @tone_name}
         removable={@removable}
         on_remove={@on_remove}
         remove_label={@remove_label}
@@ -215,6 +250,8 @@ defmodule LedgerUI.Components.Tag do
       <.tag_body
         phx-no-format
         count={@count}
+        dot={@dot}
+        tone={@dot_tone || @tone_name}
         removable={@removable}
         on_remove={@on_remove}
         remove_label={@remove_label}
@@ -222,6 +259,16 @@ defmodule LedgerUI.Components.Tag do
     </button>
     """
   end
+
+  defp variant_look("neutral", variant) when is_map_key(@neutral, variant), do: @neutral[variant]
+  defp variant_look(_color, variant), do: @variants[variant]
+
+  defp tone_look("solid", tone), do: LedgerUI.Tones.solid(tone)
+  defp tone_look("outline", tone), do: LedgerUI.Tones.outline(tone)
+  defp tone_look(_variant, tone), do: LedgerUI.Tones.soft(tone)
+
+  defp dot_color(nil), do: "bg-current"
+  defp dot_color(tone), do: LedgerUI.Tones.dot(tone)
 
   defp link?(rest), do: Enum.any?([:href, :navigate, :patch], &Map.has_key?(rest, &1))
 
@@ -242,7 +289,9 @@ defmodule LedgerUI.Components.Tag do
     assigns = settle(assigns, changed0, count_class: [])
 
     ~H"""
-    {render_slot(@inner_block)}<span :if={@count} data-part="tag-count" class={@count_class}>{@count}</span><span
+    <i :if={@dot} data-part="tag-dot" class={["size-1.5 flex-none rounded-full", dot_color(@tone)]}></i>{render_slot(
+      @inner_block
+    )}<span :if={@count} data-part="tag-count" class={@count_class}>{@count}</span><span
       :if={@removable and !@on_remove}
       data-part="tag-remove"
       class="inline-grid opacity-60"

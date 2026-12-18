@@ -128,7 +128,7 @@ defmodule LedgerUI.Components.NumberInput do
     |> String.reverse()
   end
 
-  @heights %{"sm" => "h-9", "md" => "h-10", "lg" => "h-11"}
+  @heights %{"sm" => "h-8", "md" => "h-9", "lg" => "h-10"}
   @radii %{"sm" => "rounded-md", "md" => "rounded-md", "lg" => "rounded-[14px]"}
 
   @button "grid shrink-0 cursor-pointer place-items-center text-ink-2 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40"
@@ -144,7 +144,7 @@ defmodule LedgerUI.Components.NumberInput do
       if(round?,
         do: "gap-1.5 border-0",
         else:
-          "overflow-hidden border focus-within:border-focus-ring focus-within:shadow-focus-field"
+          "overflow-hidden border focus-within:border-focus-ring focus-within:shadow-[0_0_0_3px_var(--lu-focus)]"
       ),
       if(a.variant == "filled", do: "border-transparent", else: "border-line-strong"),
       cond do

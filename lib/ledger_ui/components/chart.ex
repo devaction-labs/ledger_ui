@@ -12,7 +12,9 @@ defmodule LedgerUI.Components.Chart do
       The server draws the SVG at `width`; the hook then measures the container (`ResizeObserver`)
       and lays the same geometry out at the real width, so axis text and strokes stay at their CSS
       size on any screen. The lines draw in once on mount (no loop; not with
-      `prefers-reduced-motion`).
+      `prefers-reduced-motion`). A series with `dash_style: "ghost"` is the dashed comparison one (hollow
+      end point). The SVG takes the keyboard: `ArrowLeft`/`ArrowRight` move the guide point by point,
+      `Home`/`End` jump to the ends and `Escape` hides it.
     * `donut_chart/1` (hook `LedgerUI.DonutChart`): the ring and its plan rows.
     * `waterfall_chart/1`: floating steps and totals.
     * `bar_chart/1`: the column strip (`lu-bars`).
@@ -42,14 +44,23 @@ defmodule LedgerUI.Components.Chart do
 
   # --- utilities shared by the SVG charts
   @svg "block h-auto w-full overflow-visible"
-  @grid "stroke-chart-grid [stroke-width:1]"
-  @axis_text "font-sans text-[11.5px] tabular-nums"
+  # the SVG of `line_chart/1` takes the keyboard (arrows between the points): a ring only for the keyboard
+  @svg_focus "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+  @default_width 640
+  # fluid line chart: the SVG is stretched, the strokes keep their CSS width
+  @ns "[vector-effect:non-scaling-stroke]"
+  @grid "stroke-chart-grid [stroke-width:1] [stroke-dasharray:3_4]"
+  # fluid chart (no `width`): the texts and end points wait for the hook to measure the container
+  @pending "group-data-[lu-fluid]/line:opacity-0"
+  @axis_text "font-sans text-xs tabular-nums"
   @axis @axis_text <> " fill-muted"
   @axis_on "data-[state=on]:fill-ink data-[state=on]:font-semibold"
   @axis_strong @axis_text <> " fill-ink font-semibold"
-  @line "fill-none [stroke-width:2.2] [stroke-linecap:round]"
+  @line "fill-none [stroke-width:2] [stroke-linecap:round]"
   @line_dashed "fill-none [stroke-width:1.5] [stroke-linecap:round] [stroke-dasharray:4_4]"
   @line_report "fill-none [stroke-width:2] [stroke-linecap:round] [stroke-dasharray:5_5]"
+  # the past series of the Panelo area chart: 1.5px, `5 5`, in `chart-ghost`
+  @line_ghost "fill-none [stroke-width:1.5] [stroke-linecap:round] [stroke-dasharray:5_5]"
   # the entrance plays once: the line is wiped in from the left (a clip, so dashed series keep their dash),
   # the area fades, the end point pops
   @wipe "[clip-path:inset(-6px_-6px_-6px_0)] transition-[clip-path] duration-[1200ms] ease-[cubic-bezier(.4,0,.2,1)] " <>
@@ -189,7 +200,7 @@ defmodule LedgerUI.Components.Chart do
   attr :series, :list,
     default: [],
     doc:
-      "`[%{name: .., values: [..], area: bool | %{opacity: n}, dashed: bool, dash_style: \"default\" | \"report\", color: css, band: %{lower: [..], upper: [..]}, band_opacity: n, band_label: text}]`. A `nil` in `values` is a point without data: the line breaks there (no 0 is drawn), the area does not fill it and the default tooltip shows an em dash. `area: true` is the accent gradient; `area: %{opacity: .16}` is a flat fill in the series colour. `dash_style: \"report\"` draws a dashed series at 2px with a `5 5` dash and its legend dash and hover dot in the series colour. `band` is an uncertainty band (same length as `values`, `nil` outside it) drawn behind the lines, with a legend item `band_label` (default: the translated \"Uncertainty band\"). Without series only the empty container is rendered."
+      "`[%{name: .., values: [..], area: bool | %{opacity: n}, dashed: bool, dash_style: \"default\" | \"report\", color: css, band: %{lower: [..], upper: [..]}, band_opacity: n, band_label: text}]`. A `nil` in `values` is a point without data: the line breaks there (no 0 is drawn), the area does not fill it and the default tooltip shows an em dash. `area: true` is a flat fill of the series colour at 12%; `area: %{opacity: .16}` sets the opacity. `dash_style: \"ghost\"` is the comparison series of the Panelo chart: dashed `5 5` at 1.5px in `chart-ghost` (the colour when none is given), with a hollow end point (the current series has the solid one), a dashed legend swatch and a `ghost` dot in the tooltip. `dash_style: \"report\"` draws a dashed series at 2px with a `5 5` dash and its legend dash and hover dot in the series colour. `band` is an uncertainty band (same length as `values`, `nil` outside it) drawn behind the lines, with a legend item `band_label` (default: the translated \"Uncertainty band\"). Without series only the empty container is rendered."
 
   attr :min, :any, default: nil, doc: "Lowest value of the axis (default: lowest of the data)."
   attr :max, :any, default: nil
@@ -212,15 +223,21 @@ defmodule LedgerUI.Components.Chart do
       "Vertical bands over the plot, on the X axis: `[%{from: 3, to: 5, tone: \"neg\"}]`. `from` / `to` are point indexes (inclusive; `from == to` is a band one slot wide); `tone` is `neg`, `warn`, `pos` or `info` (default); `opacity` defaults to `.15`. Drawn behind the lines, as `data-part=\"line-chart-range\"` (not to be confused with the uncertainty `band` of a series)."
 
   attr :width, :integer,
-    default: 640,
+    default: nil,
     doc:
-      "Width of the server-rendered SVG (first paint). In the browser the hook re-lays the chart to the measured width of its container, so text and strokes keep their CSS size."
+      "Fixed width of the server-rendered SVG, in px. Default (`nil`): fluid, the chart takes the width of its container from the first paint (the SVG is stretched, its height is `height`, strokes keep their CSS width, and the texts and end points show once the hook has measured the container, so nothing jumps). In the browser the hook re-lays the chart to the measured width of its container, so text and strokes keep their CSS size."
 
   attr :height, :integer,
     default: 250,
     doc: "Height of the chart in CSS pixels (the same on the server and after the hook measured)."
 
   attr :label, :string, default: nil, doc: "`aria-label` of the SVG."
+
+  attr :title, :string,
+    default: nil,
+    doc:
+      "Heading of the chart, in the row above it; the legend sits at its right (`legend_position=\"end\"`) or right after it (`\"start\"`)."
+
   attr :head, :string, default: nil, doc: "Big figure above the chart (`+$70,320`)."
 
   attr :head_size, :string,
@@ -238,6 +255,12 @@ defmodule LedgerUI.Components.Chart do
     default: :auto,
     doc:
       "`:auto` (default; also `true`): legend only with more than one series, with a band legend item or with `legend_note`. `:always`: legend even with a single series. `:never` (or `false`): no legend. The strings `\"auto\"`, `\"always\"` and `\"never\"` are accepted."
+
+  attr :legend_position, :string,
+    default: "end",
+    values: ~w(end start),
+    doc:
+      "Where the legend goes in the row of `title` / `head`: `end` (default) at the right edge, `start` right after the title."
 
   attr :legend_note, :string,
     default: nil,
@@ -282,22 +305,36 @@ defmodule LedgerUI.Components.Chart do
       |> assign(:geo, line_geo(assigns))
       |> assign(:c, %{
         svg: @svg,
-        grid: @grid,
+        grid: [@grid, @ns],
         axis: @axis,
         axis_on: @axis_on,
-        line: @line,
-        line_dashed: @line_dashed,
-        line_report: @line_report,
+        line: [@line, @ns],
+        line_dashed: [@line_dashed, @ns],
+        line_report: [@line_report, @ns],
+        line_ghost: [@line_ghost, @ns],
         wipe: @wipe,
         fade: @fade,
         pop: @pop,
         tip: @tip,
         tip_cls: @tip_cls,
+        focus: @svg_focus,
+        pending: @pending,
         accent: @accent
       })
       |> assign(:head_class, @head_class[assigns.head_size])
-      |> assign(:show_head, !!(assigns.head || assigns.sub || assigns.sub_content != []))
+      |> assign(
+        :show_head,
+        !!(assigns.title || assigns.head || assigns.sub || assigns.sub_content != [])
+      )
       |> then(&assign(&1, :show_legend, show_legend?(&1)))
+      # the legend items sit in the head row whenever there is one, unless `legend: :never`
+      |> then(
+        &assign(
+          &1,
+          :legend_on,
+          &1.show_legend || (&1.show_head && legend_mode(&1.legend) != :never)
+        )
+      )
 
     # The geometry (`geo`: the SVG, the data and the config of the hook) comes from the data only: a
     # new `label` or `head` does not send it again. The classes are not sent again either.
@@ -324,8 +361,9 @@ defmodule LedgerUI.Components.Chart do
         ],
         c: [],
         head_class: [:head_size],
-        show_head: [:head, :sub, :sub_content],
-        show_legend: [:geo, :legend, :legend_note, :series]
+        show_head: [:title, :head, :sub, :sub_content],
+        show_legend: [:geo, :legend, :legend_note, :series],
+        legend_on: [:geo, :legend, :legend_note, :series, :title, :head, :sub, :sub_content]
       )
 
     ~H"""
@@ -334,7 +372,16 @@ defmodule LedgerUI.Components.Chart do
       data-part="line-chart-head"
       class="flex flex-wrap items-start gap-2.5"
     >
-      <div data-part="line-chart-title" class="mb-2 flex items-baseline gap-2.5">
+      <b
+        :if={@title}
+        data-part="line-chart-heading"
+        class="mb-2 text-sm leading-5 font-medium text-ink"
+      >{@title}</b>
+      <div
+        :if={@head || @sub || @sub_content != [] || !@title}
+        data-part="line-chart-title"
+        class="mb-2 flex items-baseline gap-2.5"
+      >
         <b
           data-part="line-chart-figure"
           data-head=""
@@ -347,8 +394,9 @@ defmodule LedgerUI.Components.Chart do
           <span data-part="line-chart-delta" class={["font-semibold", delta_color(@sub_delta_tone)]}>{@sub_delta}</span>
         <% end %></span>
       </div>
-      <span class="min-w-0 flex-1"></span>
+      <span :if={@legend_position != "start"} class="min-w-0 flex-1"></span>
       <span
+        :if={@legend_on}
         data-part="line-chart-legend"
         class="inline-flex items-center gap-4 text-[13px] text-ink-2"
         data-legend=""
@@ -382,9 +430,10 @@ defmodule LedgerUI.Components.Chart do
     <div
       id={@id}
       data-chart=""
-      class={cx([@geo.svg && "relative", @class])}
+      class={cx([@geo.svg && "group/line relative", @class])}
       phx-hook={@geo.svg && "LedgerUI.LineChart"}
       data-part="line-chart"
+      data-lu-fluid={@geo.fluid && ""}
       data-lu-chart-data={@geo.json}
       data-lu-config={@geo.config}
       {@rest}
@@ -392,27 +441,30 @@ defmodule LedgerUI.Components.Chart do
       <svg
         :if={@geo.svg}
         data-part="line-chart-svg"
-        class={[@c.svg, "max-h-[260px]"]}
+        class={[@c.svg, "max-h-[260px]", @c.focus]}
         viewBox={@geo.viewbox}
+        preserveAspectRatio={@geo.fluid && "none"}
+        style={@geo.fluid && "height:#{@geo.h}px;max-height:none"}
         role="img"
+        tabindex="0"
         aria-label={@label}
       >
-        <defs>
-          <linearGradient id={@id <> "-fill"} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color={@c.accent} stop-opacity=".18" />
-            <stop offset="1" stop-color={@c.accent} stop-opacity="0" />
-          </linearGradient>
-        </defs>
         <%= for g <- @geo.grid do %>
           <line data-part="line-chart-gridline" class={@c.grid} x1={g.x1} x2={g.x2} y1={g.y} y2={g.y} />
-          <text data-part="line-chart-axis" class={@c.axis} x={g.tx} y={g.ty} text-anchor="end">
+          <text
+            data-part="line-chart-axis"
+            class={[@c.axis, @c.pending]}
+            x={g.tx}
+            y={g.ty}
+            text-anchor="end"
+          >
             {g.label}
           </text>
         <% end %>
         <text
           :for={l <- @geo.xlabels}
           data-part="line-chart-x-label"
-          class={[@c.axis, @c.axis_on]}
+          class={[@c.axis, @c.axis_on, @c.pending]}
           data-state={l.on && "on"}
           data-i={l.i}
           x={l.x}
@@ -455,7 +507,7 @@ defmodule LedgerUI.Components.Chart do
           <text
             data-part="line-chart-split-label"
             data-side="before"
-            class="fill-muted font-sans text-[11px]"
+            class={["fill-muted font-sans text-[11px]", @c.pending]}
             x={@geo.split.xb}
             y={@geo.split.y}
             text-anchor="end"
@@ -465,7 +517,7 @@ defmodule LedgerUI.Components.Chart do
           <text
             data-part="line-chart-split-label"
             data-side="after"
-            class="fill-ink-2 font-sans text-[11px] font-medium"
+            class={["fill-ink-2 font-sans text-[11px] font-medium", @c.pending]}
             x={@geo.split.xa}
             y={@geo.split.y}
           >
@@ -478,7 +530,7 @@ defmodule LedgerUI.Components.Chart do
             data-part="line-chart-area"
             class={@c.fade}
             d={s.area}
-            fill={s.area_fill || "url(##{@id}-fill)"}
+            fill={s.area_fill}
             fill-opacity={s.area_opacity}
           />
           <path
@@ -486,6 +538,7 @@ defmodule LedgerUI.Components.Chart do
             class={[
               cond do
                 s.report -> @c.line_report
+                s.ghost -> @c.line_ghost
                 s.dashed -> @c.line_dashed
                 true -> @c.line
               end,
@@ -495,13 +548,21 @@ defmodule LedgerUI.Components.Chart do
             style={"stroke:" <> s.color}
           />
           <circle
-            :if={!s.dashed}
+            :if={!s.dashed || s.ghost}
             data-part="line-chart-endpoint"
+            data-ghost={s.ghost && ""}
             style={is_nil(s.ex) && "display:none"}
-            class={["fill-accent-500 stroke-panel [stroke-width:2.5]", @c.pop]}
+            class={[
+              if(s.ghost,
+                do: "fill-panel stroke-chart-ghost [stroke-width:1.5]",
+                else: "fill-accent-500 stroke-panel [stroke-width:2.5]"
+              ),
+              @c.pop,
+              @c.pending
+            ]}
             cx={s.ex}
             cy={s.ey}
-            r="4"
+            r={if s.ghost, do: "3.5", else: "4"}
           />
         <% end %>
         <g data-part="line-chart-hover" {st(@geo.hover_style)}>
@@ -540,7 +601,14 @@ defmodule LedgerUI.Components.Chart do
           fill="transparent"
         />
       </svg>
-      <div :if={@geo.svg} data-part="line-chart-tip" class={@c.tip} {st(@geo.tip_style)}>
+      <div
+        :if={@geo.svg}
+        data-part="line-chart-tip"
+        class={@c.tip}
+        role="status"
+        aria-live="polite"
+        {st(@geo.tip_style)}
+      >
         <%= if @geo.pin do %>
           <b data-part="line-chart-tip-title" class={@c.tip_cls["title"]}>{@geo.pin.title}</b>
           <div
@@ -594,6 +662,8 @@ defmodule LedgerUI.Components.Chart do
       hover_style: nil,
       tip_style: nil,
       config: nil,
+      fluid: false,
+      h: a.height,
       pt: a.height,
       pb: 0,
       pl: 0,
@@ -604,7 +674,7 @@ defmodule LedgerUI.Components.Chart do
   end
 
   defp line_geo(a) do
-    {w, h, pr, pt, pb} = {a.width, a.height, 14, 12, 26}
+    {w, h, pr, pt, pb} = {a.width || @default_width, a.height, 14, 12, 26}
     n = length(a.labels)
 
     # a `nil` value is a point without data: it breaks the line and takes no part in the axis range
@@ -643,9 +713,13 @@ defmodule LedgerUI.Components.Chart do
       end
 
     xlabels =
-      for {l, i} <- Enum.with_index(a.labels), rem(i, a.label_every) == 0 or i == n - 1 do
+      a.labels
+      |> Enum.with_index()
+      |> Enum.filter(fn {_, i} -> rem(i, a.label_every) == 0 or i == n - 1 end)
+      |> prune_xlabels(x)
+      |> Enum.map(fn {l, i} ->
         %{i: i, x: num(x.(i) * 1.0), y: h - 6, text: l, on: a.pin == i}
-      end
+      end)
 
     lines =
       Enum.map(a.series, fn s ->
@@ -680,9 +754,15 @@ defmodule LedgerUI.Components.Chart do
           area: area,
           dashed: !!s[:dashed],
           report: !!s[:dashed] && s[:dash_style] == "report",
+          ghost: !!s[:dashed] && s[:dash_style] == "ghost",
           area_fill: area_fill,
           area_opacity: area_opacity,
-          color: tok(s[:color]) || @accent,
+          color:
+            tok(s[:color]) ||
+              if(s[:dashed] && s[:dash_style] == "ghost",
+                do: "var(--lu-chart-ghost)",
+                else: @accent
+              ),
           ex: last && num(elem(last, 0) * 1.0),
           ey: last && num(elem(last, 1) * 1.0)
         }
@@ -746,6 +826,7 @@ defmodule LedgerUI.Components.Chart do
             Enum.map(s.values, &(&1 && Float.round(y.(&1) * 1.0, 2)))
           end),
         dashed: Enum.map(a.series, &(!!&1[:dashed])),
+        ghost: Enum.map(a.series, &(!!&1[:dashed] && &1[:dash_style] == "ghost")),
         tips: tips
       }
       |> put_band_json(a.series, bands)
@@ -787,6 +868,8 @@ defmodule LedgerUI.Components.Chart do
 
     %{
       svg: true,
+      fluid: is_nil(a.width),
+      h: h,
       viewbox: "0 0 #{w} #{h}",
       grid: grid,
       xlabels: xlabels,
@@ -842,6 +925,25 @@ defmodule LedgerUI.Components.Chart do
     end
   end
 
+  # X labels from the last to the first: one that would touch the one kept after it is not drawn
+  # (about 6.4px a character plus 8px of air; the hook redoes this with the measured text widths).
+  defp prune_xlabels(labels, x) do
+    labels
+    |> Enum.reverse()
+    |> Enum.reduce([], fn {l, i} = item, kept ->
+      half = String.length(to_string(l)) * 3.2
+
+      case kept do
+        [] ->
+          [{item, x.(i), half}]
+
+        [{_, kx, khalf} | _] ->
+          if kx - x.(i) >= khalf + half + 8, do: [{item, x.(i), half} | kept], else: kept
+      end
+    end)
+    |> Enum.map(&elem(&1, 0))
+  end
+
   defp band_limits(%{} = band), do: List.wrap(band[:lower]) ++ List.wrap(band[:upper])
   defp band_limits(_), do: []
 
@@ -851,7 +953,8 @@ defmodule LedgerUI.Components.Chart do
     max(46, ceil(chars * 6.6) + 10)
   end
 
-  # `area: true` is the accent gradient (as always); `area: %{opacity: n}` a flat fill in the series colour
+  # `area: true` is a flat fill of the series colour at 12% (Panelo); `area: %{opacity: n}` sets the opacity
+  defp area_paint(true, color), do: {color, 0.12}
   defp area_paint(%{} = area, color), do: {color, area[:opacity] || 0.16}
   defp area_paint(_, _color), do: {nil, nil}
 
@@ -1389,7 +1492,7 @@ defmodule LedgerUI.Components.Chart do
       |> assign(:wf, waterfall_geo(assigns))
       |> assign(
         svg: @svg,
-        grid: @grid,
+        grid: [@grid, @ns],
         axis: @axis,
         axis_strong: @axis_strong,
         bar: if(assigns.loop, do: @wf_bar_loop, else: @wf_bar)
@@ -1549,9 +1652,28 @@ defmodule LedgerUI.Components.Chart do
     default: [],
     doc:
       "A tone per bar, parallel to the data (`nil` or a missing entry: the default colour): `\"warn\"` (amber), " <>
-        "`\"muted\"` (sunken with a border), `\"pos\"`, `\"neg\"` or `\"accent\"`. With `data` maps the same goes in a " <>
+        "`\"muted\"` (sunken with a border), `\"pos\"`, `\"neg\"`, `\"accent\"`, `\"soft\"` (accent at 55%) or " <>
+        "`\"hatched\"` (diagonal stripes, for what is still open) or a tone colour (`\"blue\"`...). With `data` maps the same goes in a " <>
         "`tone:` key of each item (`%{label: \"Jan\", value: 3, tone: \"warn\"}`); `tones` wins when both are given. " <>
         "A tone beats `highlight` on that bar; the other bars still follow `highlight`."
+
+  attr :series, :list,
+    default: [],
+    doc:
+      "Stacked columns: `[%{name: \"Mercadorias\", values: [..], tone: \"yellow\"}]`, the first series at the bottom of each column. " <>
+        "`values` and `data` are then ignored: a column is as tall as the sum of its series (`max` still sets the full height). " <>
+        "`tone` is any of `tones` plus `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` (default `accent`). " <>
+        "A zero or `nil` takes no space. Only the `highlight` column is drawn in the tones; the others in `line-strong` " <>
+        "(`highlight: nil` colours them all). `titles` and `value_labels` are of the whole column."
+
+  attr :legend, :boolean,
+    default: false,
+    doc: "Legend of the `series` under the bars (a swatch in the tone of each one and its name)."
+
+  attr :today, :any,
+    default: nil,
+    doc:
+      "Index of the column (or its label) outlined as \"today\" (2px of `ink`, 2px apart; `data-today`)."
 
   attr :value_labels, :boolean,
     default: false,
@@ -1559,7 +1681,21 @@ defmodule LedgerUI.Components.Chart do
       "Writes the value above each bar (`data-part=\"bar-chart-value\"`), formatted by `y_format` " <>
         "(default: the number, with a decimal comma)."
 
-  attr :shape, :string, default: "round", values: ~w(round square)
+  attr :shape, :string,
+    default: "round",
+    values: ~w(round square soft),
+    doc:
+      "Corners of a bar: `round` (6 at the top, 3 at the base), `square` (2) or `soft` (4 at the top, none at the base)."
+
+  attr :gap, :string,
+    default: "2.5",
+    values: ~w(1 1.5 2 2.5 3 4),
+    doc: "Space between the bars, in Tailwind steps (`2.5` is 10px, `2` is 8px)."
+
+  attr :labels_under, :boolean,
+    default: false,
+    doc:
+      "Puts each label in a column of the same grid as the bars (centred under its bar) instead of spreading them with `justify-between`."
 
   attr :loop, :boolean,
     default: false,
@@ -1592,6 +1728,15 @@ defmodule LedgerUI.Components.Chart do
   attr :class, :any, default: nil
   attr :rest, :global
 
+  @bar_gaps %{
+    "1" => "gap-1",
+    "1.5" => "gap-1.5",
+    "2" => "gap-2",
+    "2.5" => "gap-2.5",
+    "3" => "gap-3",
+    "4" => "gap-4"
+  }
+
   # a column grows from its base, once (the delay staggers them)
   @bar "relative min-w-0 flex-1 origin-bottom transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] " <>
          "starting:scale-y-0 motion-reduce:transition-none"
@@ -1600,6 +1745,12 @@ defmodule LedgerUI.Components.Chart do
     changed0 = assigns.__changed__
     {values, labels} = bar_data(assigns)
     item_tones = bar_item_tones(assigns)
+    columns = bar_columns(assigns.series)
+
+    values =
+      if columns == [],
+        do: values,
+        else: Enum.map(columns, &Enum.sum(Enum.map(&1, fn {_, _, v} -> v end)))
 
     ticks =
       cond do
@@ -1624,12 +1775,20 @@ defmodule LedgerUI.Components.Chart do
       |> Enum.filter(& &1)
       |> Enum.join(";")
 
+    today =
+      case assigns.today do
+        label when is_binary(label) -> Enum.find_index(assigns.labels, &(to_string(&1) == label))
+        other -> other
+      end
+
     bars =
       assigns.values
       |> Enum.with_index()
       |> Enum.map(fn {v, i} ->
         %{
           on: i == hi,
+          today: i == today,
+          segments: bar_segments(Enum.at(columns, i, []), i == hi or hi == nil, assigns.shape),
           tone: bar_tone(Enum.at(assigns.tones, i) || Enum.at(item_tones, i)),
           tone_name: bar_tone_name(Enum.at(assigns.tones, i) || Enum.at(item_tones, i)),
           value: if(assigns.value_labels, do: tick_label(v, assigns.y_format)),
@@ -1649,9 +1808,31 @@ defmodule LedgerUI.Components.Chart do
       |> assign(:grid, if(assigns.y_grid, do: ticks != [], else: false))
       |> assign(:strip_style, if(style != "", do: style))
       |> assign(:bar, @bar)
+      |> assign(:gap_class, Map.fetch!(@bar_gaps, assigns.gap))
+      |> assign(
+        :labels_class,
+        if(assigns.labels_under,
+          do: ["grid text-center", Map.fetch!(@bar_gaps, assigns.gap)],
+          else: [
+            "flex flex-wrap items-center justify-between",
+            Map.fetch!(@bar_gaps, assigns.gap)
+          ]
+        )
+      )
+      |> assign(
+        :labels_style,
+        if(assigns.labels_under,
+          do: "grid-template-columns:repeat(#{length(assigns.labels)},minmax(0,1fr))"
+        )
+      )
+      |> assign(:legend_items, if(assigns.legend, do: bar_legend(assigns.series), else: []))
       |> assign(
         :radius,
-        if(assigns.shape == "square", do: "rounded-[2px]", else: "rounded-[6px_6px_3px_3px]")
+        case assigns.shape do
+          "square" -> "rounded-[2px]"
+          "soft" -> "rounded-[4px_4px_0_0]"
+          _ -> "rounded-[6px_6px_3px_3px]"
+        end
       )
 
     # `bars` and `ticks` are data: they are sent every time.
@@ -1660,6 +1841,10 @@ defmodule LedgerUI.Components.Chart do
         grid: [:y_grid, :y_ticks, :y_axis],
         strip_style: [:height, :width],
         bar: [],
+        legend_items: [:series, :legend],
+        gap_class: [:gap],
+        labels_class: [:labels_under, :gap],
+        labels_style: [:labels_under, :labels],
         radius: [:shape]
       )
 
@@ -1687,7 +1872,7 @@ defmodule LedgerUI.Components.Chart do
             style={"bottom:#{t.at}%"}
           >
           </div>
-          <div class="relative flex h-full items-end gap-2.5" data-part="bar-chart">
+          <div class={["relative flex h-full items-end", @gap_class]} data-part="bar-chart">
             <.bar_chart_bar :for={b <- @bars} b={b} bar={@bar} radius={@radius} loop={@loop} />
           </div>
         </div>
@@ -1695,14 +1880,16 @@ defmodule LedgerUI.Components.Chart do
       <div
         :if={@labels != []}
         data-part="bar-chart-labels"
-        class="mt-2 ml-12 flex flex-wrap items-center justify-between gap-2.5 text-xs leading-4 text-muted"
+        class={["mt-2 ml-12 text-xs leading-4 text-muted", @labels_class]}
+        style={@labels_style}
       >
         <span :for={l <- @labels} data-part="bar-chart-label">{l}</span>
       </div>
+      <.bar_chart_legend items={@legend_items} />
     </div>
     <div
       :if={@ticks == []}
-      class={cx(["flex h-[140px] items-end gap-2.5", @class])}
+      class={cx(["flex h-[140px] items-end", @gap_class, @class])}
       {st(@strip_style)}
       data-part="bar-chart"
       {@rest}
@@ -1712,9 +1899,31 @@ defmodule LedgerUI.Components.Chart do
     <div
       :if={@labels != [] and @ticks == []}
       data-part="bar-chart-labels"
-      class="mt-2 flex flex-wrap items-center justify-between gap-2.5 text-xs leading-4 text-muted"
+      class={["mt-2 text-xs leading-4 text-muted", @labels_class]}
+      style={@labels_style}
     >
       <span :for={l <- @labels} data-part="bar-chart-label">{l}</span>
+    </div>
+    <.bar_chart_legend :if={@ticks == []} items={@legend_items} />
+    """
+  end
+
+  attr :items, :list, required: true
+
+  defp bar_chart_legend(assigns) do
+    ~H"""
+    <div
+      :if={@items != []}
+      data-part="bar-chart-legend"
+      class="mt-3 flex flex-wrap items-center gap-3.5 text-[13px] text-muted"
+    >
+      <span
+        :for={i <- @items}
+        data-part="bar-chart-legend-item"
+        class="inline-flex items-center gap-1.5"
+      >
+        <i data-part="bar-chart-legend-swatch" class={["inline-block size-2 rounded-[2px]", i.class]}></i>{i.name}
+      </span>
     </div>
     """
   end
@@ -1730,14 +1939,23 @@ defmodule LedgerUI.Components.Chart do
       data-part="bar-chart-bar"
       class={[
         @bar,
-        @radius,
-        @b.tone || if(@b.on, do: "bg-accent-500", else: "bg-chart-5"),
+        @b.segments == [] && @radius,
+        @b.segments == [] && (@b.tone || if(@b.on, do: "bg-accent-500", else: "bg-chart-5")),
+        @b.segments != [] && "flex flex-col-reverse justify-end gap-[3px]",
+        @b.today && "outline-2 outline-offset-2 outline-ink",
         @loop && "origin-bottom animate-[mo-bar_6s_cubic-bezier(.2,.8,.2,1)_infinite]"
       ]}
       data-tone={@b.tone_name}
+      data-today={@b.today && ""}
       style={@b.style}
       title={@b.title}
     >
+      <i
+        :for={g <- @b.segments}
+        data-part="bar-chart-segment"
+        class={["block min-h-px", g.radius, g.class]}
+        style={g.style}
+      ></i>
       <span
         :if={@b.value}
         data-part="bar-chart-value"
@@ -1776,6 +1994,17 @@ defmodule LedgerUI.Components.Chart do
   defp tick_label(v, "brl_full"), do: format_brl_full(v)
 
   @bar_tones %{
+    "soft" => "bg-accent-500/55",
+    "hatched" =>
+      "bg-[repeating-linear-gradient(45deg,var(--lu-line-strong)_0_3px,transparent_3px_7px)]",
+    "blue" => "bg-tone-blue-solid",
+    "green" => "bg-tone-green-solid",
+    "yellow" => "bg-tone-yellow-solid",
+    "orange" => "bg-tone-orange-solid",
+    "violet" => "bg-tone-violet-solid",
+    "cyan" => "bg-tone-cyan-solid",
+    "red" => "bg-tone-red-solid",
+    "gray" => "bg-tone-gray-solid",
     "warn" => "bg-warn",
     "muted" => "bg-sunken border border-line",
     "pos" => "bg-pos",
@@ -1788,6 +2017,60 @@ defmodule LedgerUI.Components.Chart do
   defp bar_tone(tone), do: Map.get(@bar_tones, to_string(tone))
 
   defp bar_tone_name(tone), do: if(bar_tone(tone), do: to_string(tone))
+
+  # `series` as columns: for each index the `{name, tone, value}` of the series with something in it
+  defp bar_columns([]), do: []
+
+  defp bar_columns(series) do
+    n = series |> Enum.map(&length(&1.values)) |> Enum.max(fn -> 0 end)
+
+    for i <- 0..(n - 1)//1 do
+      for s <- series, v = Enum.at(s.values, i), is_number(v) and v > 0 do
+        {s[:name], s[:tone] || "accent", v}
+      end
+    end
+  end
+
+  # the segments of a column (first at the bottom): heights are their share of the column, the first
+  # and the last take the round corners; a column out of focus is all `line-strong`
+  defp bar_segments([], _, _), do: []
+
+  defp bar_segments(col, on, shape) do
+    last = length(col) - 1
+    round? = shape == "round"
+
+    col
+    |> Enum.with_index()
+    |> Enum.map(fn {{_, tone, v}, k} ->
+      %{
+        style: "flex:#{num(v)} 1 0%",
+        class:
+          if(on,
+            do: Map.get(@bar_tones, to_string(tone), "bg-accent-500"),
+            else: "bg-line-strong"
+          ),
+        radius:
+          cond do
+            shape == "soft" and k == last -> "rounded-[4px_4px_0_0]"
+            shape == "soft" -> "rounded-none"
+            !round? -> "rounded-[2px]"
+            last == 0 -> "rounded-[6px_6px_3px_3px]"
+            k == 0 -> "rounded-[2px_2px_6px_6px]"
+            k == last -> "rounded-[6px_6px_2px_2px]"
+            true -> "rounded-[2px]"
+          end
+      }
+    end)
+  end
+
+  defp bar_legend(series) do
+    for s <- series, s[:name] do
+      %{
+        name: s.name,
+        class: Map.get(@bar_tones, to_string(s[:tone] || "accent"), "bg-accent-500")
+      }
+    end
+  end
 
   defp bar_item_tones(%{data: [_ | _] = data}) do
     Enum.map(data, fn
@@ -1969,14 +2252,36 @@ defmodule LedgerUI.Components.Chart do
     """
   end
 
-  # -- dot heatmap ------------------------------------------------------------------------------
+  # -- heatmap (dots, or the hour x day grid) ---------------------------------------------------
 
-  attr :levels, :list, required: true, doc: "One level per cell, 0 to 4, row by row."
+  attr :variant, :string,
+    default: "dots",
+    values: ~w(dots grid),
+    doc:
+      "`dots`: the round map of `levels` (activity). `grid`: the hour x day map of the Panelo analytics: 18px cells with a 4px corner, row labels on the right, column labels below, the scale in `accent-500` and a forecast in grey."
+
+  attr :levels, :list,
+    default: [],
+    doc: "`dots`: one level per cell, 0 to 4, row by row."
+
+  attr :rows, :list,
+    default: [],
+    doc:
+      "`grid`: one list per row, top to bottom, with one number per column, `0..100` (the share of the accent mixed into the empty colour) or `nil` (no data: the empty cell)."
+
+  attr :row_labels, :list, default: [], doc: "`grid`: the label at the right of each row (`19h`)."
+  attr :col_labels, :list, default: [], doc: "`grid`: the label under each column (`seg 2`)."
+
+  attr :forecast_from, :integer,
+    default: nil,
+    doc:
+      "`grid`: index of the first forecast column; from there the cells are grey (`chart-ghost` over the empty colour) instead of the accent."
+
   attr :columns, :integer, default: 20
   attr :size, :integer, default: 12, doc: "The cell size in pixels."
   attr :shape, :string, default: "round", values: ~w(round square)
   attr :label, :string, required: true, doc: "What the map shows, for assistive technology."
-  attr :titles, :list, default: nil, doc: "A `title` per cell."
+  attr :titles, :list, default: nil, doc: "A `title` per cell (row by row)."
   attr :less, :string, default: nil, doc: "Text before the scale; no scale without it."
   attr :more, :string, default: nil
   attr :class, :any, default: nil
@@ -1989,6 +2294,70 @@ defmodule LedgerUI.Components.Chart do
     3 => "var(--heat3, color-mix(in oklab, var(--lu-accent-500) 75%, var(--lu-bg-sunken)))",
     4 => "var(--heat4, var(--lu-accent-500))"
   }
+
+  def heatmap(%{variant: "grid"} = assigns) do
+    changed0 = assigns.__changed__
+    assigns = assign(assigns, :hm, grid_cells(assigns))
+    assigns = settle(assigns, changed0, hm: [:rows, :forecast_from, :titles])
+
+    ~H"""
+    <div class={["flex flex-col gap-2", @class]} data-part="heatmap" data-variant="grid" {@rest}>
+      <div class="grid grid-cols-[minmax(0,1fr)_40px] gap-x-2">
+        <div
+          data-part="heatmap-grid"
+          role="img"
+          aria-label={@label}
+          class="grid gap-[3px]"
+          style={"grid-template-columns:repeat(#{@hm.cols},minmax(0,1fr))"}
+        >
+          <i
+            :for={c <- @hm.cells}
+            data-part="heatmap-cell"
+            data-forecast={c.forecast && ""}
+            title={c.title}
+            class="block h-[18px] rounded-[4px]"
+            style={c.style}
+          ></i>
+        </div>
+        <div
+          data-part="heatmap-rows"
+          aria-hidden="true"
+          class="grid auto-rows-[18px] gap-[3px] text-[11px] text-muted"
+        >
+          <span :for={l <- @row_labels} class="flex items-center leading-none">{l}</span>
+        </div>
+      </div>
+      <div
+        :if={@col_labels != []}
+        data-part="heatmap-cols"
+        aria-hidden="true"
+        class="grid grid-cols-[minmax(0,1fr)_40px] gap-x-2 text-[11px] text-muted"
+      >
+        <div
+          class="grid text-center"
+          style={"grid-template-columns:repeat(#{@hm.cols},minmax(0,1fr))"}
+        >
+          <span :for={l <- @col_labels} class="truncate">{l}</span>
+        </div>
+      </div>
+      <div
+        :if={@less}
+        data-part="heatmap-scale"
+        class="flex flex-wrap items-center gap-1 text-xs leading-4 text-muted"
+        aria-hidden="true"
+      >
+        <span data-part="heatmap-less">{@less}</span>
+        <i
+          :for={p <- [0, 25, 50, 75, 100]}
+          data-part="heatmap-swatch"
+          class="block size-2.5 rounded-[3px]"
+          style={heat_mix(p, false)}
+        ></i>
+        <span data-part="heatmap-more">{@more}</span>
+      </div>
+    </div>
+    """
+  end
 
   def heatmap(assigns) do
     changed0 = assigns.__changed__
@@ -2043,6 +2412,37 @@ defmodule LedgerUI.Components.Chart do
       </div>
     </div>
     """
+  end
+
+  defp grid_cells(a) do
+    cols = a.rows |> Enum.map(&length/1) |> Enum.max(fn -> 0 end)
+    titles = a.titles || []
+
+    cells =
+      a.rows
+      |> Enum.with_index()
+      |> Enum.flat_map(fn {row, r} ->
+        row
+        |> Enum.with_index()
+        |> Enum.map(fn {v, c} ->
+          forecast = a.forecast_from != nil and c >= a.forecast_from
+
+          %{
+            style: heat_mix(v, forecast),
+            forecast: forecast,
+            title: Enum.at(titles, r * cols + c)
+          }
+        end)
+      end)
+
+    %{cols: max(cols, 1), cells: cells}
+  end
+
+  # the empty colour with `p`% of the accent (or of the grey of the forecast) mixed in
+  defp heat_mix(v, forecast) do
+    p = if is_number(v), do: v |> max(0) |> min(100) |> round(), else: 0
+    base = if forecast, do: "var(--lu-chart-ghost)", else: "var(--lu-accent-500)"
+    "background:color-mix(in oklab,#{base} #{p}%,var(--lu-line))"
   end
 
   # -- generic chart (hook) ---------------------------------------------------------------------
@@ -2128,7 +2528,7 @@ defmodule LedgerUI.Components.Chart do
   between categories, `Home`/`End` jump to the first/last one and `Escape` hides the tooltip. The
   box is a polite live region (`role="status"`), and the SVG carries a `<desc>` with every value, so
   the data is available to assistive technology without hovering. (`line_chart/1`, which is
-  server-rendered, has hover only.)
+  server-rendered, has the same keys, point by point, and a tooltip that is a polite live region.)
 
   ## Few X labels and missing points
 

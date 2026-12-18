@@ -292,7 +292,7 @@ Without either the markup does not change.
 | `row_attrs` | `:any` | `nil` | Function of the row returning a map of extra `<tr>` attributes. |
 | `row_item` | `:any` | `&Function.identity/1` | Maps each row before the slots get it. |
 | `row_key` | `:any` | `nil` | Function giving the selection key of a row (default: DOM id). |
-| `variant` | `:string` | `nil` | `nil`, `basic`, `bordered`, `hoverable`, `zebra`, `grid`, `data`, `data-grid`, `flat`, `inset`, `boxed` - `nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. `inset`: row lines and hover fill 1rem short of the panel edges (Midone INSET_ROWS). `boxed`: every row is a card (no outer border on the wrapper). |
+| `variant` | `:string` | `"plain"` | `nil`, `plain`, `basic`, `bordered`, `hoverable`, `zebra`, `grid`, `data`, `data-grid`, `flat`, `inset`, `boxed` - `plain` (default) is the Panelo table: header 12.5px / 500 muted over a `line-strong` rule, cells 13.5px over a `line-strong` 60% rule, no zebra, no vertical borders, no card around it. `nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. `inset`: row lines and hover fill 1rem short of the panel edges (Midone INSET_ROWS). `boxed`: every row is a card (no outer border on the wrapper). |
 | `rounded` | `:string` | `nil` | `nil`, `row`, `top`, `none` |
 | `sort_by` | `:string` | `nil` |  |
 | `sort_dir` | `:string` | `"asc"` | `asc`, `desc` |
@@ -319,6 +319,8 @@ Without either the markup does not change.
 | `copy_toast` | `:boolean` | `false` | A toast (`ledger:toast`, the contract of `clipboard`) after a `copy` column copies. A column's own `copy_toast` wins. |
 | `copy_toast_message` | `:string` | `nil` | The toast text; `%s` is the copied value, shown in bold. Default: `"%s · <copied_label>"`. |
 | `row_groups` | `:boolean` | `nil` | One `<tbody>` per row, holding its `<tr>`, panel and detail rows, so a stream moves them together. `nil` turns it on for a stream with `:expand` or a details panel. |
+| `grip` | `:boolean` | `false` | A drag handle (six dots, `data-lu-grip`) at the left of the checkbox of each row, visible on hover and on a selected row; `LedgerUI.DataTableReorder` starts the drag from it. Needs `on_select` (the box column). |
+| `grip_label` | `:string` | `nil` | The `title` of the drag handle. `nil` leaves it without. |
 | `select_attrs` | `:any` | `nil` | Function of the row returning extra attributes (`class`, `style`) of its checkbox label. |
 | `expand_open` | `:any` | `nil` | Function of the row: with `:expand`, shows its detail row always open (no toggle column), for rows it returns true for. |
 | `breakpoints` | `:list` | `[720, 560, 420]` | Widths (px) under which priority 1, 2, 3... leave; each is one of `Table.Layout.hide_widths/0`. |
@@ -347,7 +349,7 @@ Any other HTML/phx attribute goes to the root element.
 Slots:
 
 - `<:action>` - attrs: `priority`, `card` - Cells appended to every row, after the columns.
-- `<:col>` - attrs: `label`, `class`, `head_class`, `dim`, `align`, `num`, `sort_key`, `priority`, `style`, `role`, `width`, `truncate`, `grow`, `wrap`, `min`, `card`, `copy`, `copy_label`, `copied_label`, `copy_show`, `copy_tip`, `copy_toast`, `copy_toast_message` - A column; receives the row (after `row_item`).
+- `<:col>` - attrs: `label`, `class`, `head_class`, `dim`, `align`, `num`, `sort_key`, `icon`, `priority`, `style`, `role`, `width`, `truncate`, `grow`, `wrap`, `min`, `card`, `copy`, `copy_label`, `copied_label`, `copy_show`, `copy_tip`, `copy_toast`, `copy_toast_message` - A column; receives the row (after `row_item`).
 - `<:detail>` - attrs: `label` - A `label: value` line of the details panel; receives the row.
 - `<:edit>` - Inline form in place of the cells of a row for which `row_editing` is true.
 - `<:empty>` - Shown in a full-width row when there are no rows.
@@ -511,7 +513,7 @@ Slots:
 | `rows` | `:integer` | `5` |  |
 | `columns` | `:list` | `[]` | Header labels; one column each. |
 | `cols` | `:integer` | `4` | How many columns when `columns` is empty. |
-| `variant` | `:string` | `nil` | `nil`, `basic`, `bordered`, `hoverable`, `zebra`, `grid`, `data`, `data-grid`, `flat`, `inset`, `boxed` |
+| `variant` | `:string` | `nil` | `nil`, `plain`, `basic`, `bordered`, `hoverable`, `zebra`, `grid`, `data`, `data-grid`, `flat`, `inset`, `boxed` |
 | `rounded` | `:string` | `nil` | `nil`, `row`, `top`, `none` |
 | `compact` | `:boolean` | `false` |  |
 | `headless` | `:boolean` | `false` |  |

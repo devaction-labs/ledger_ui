@@ -173,18 +173,20 @@ Options of the floating layout (all keep the markup as it was when they are not 
 
 ## Aurora layout: `layout="aurora"`
 
-The Aurora page already floats (20px of space, a card of radius 24). `full float` on this layout only
+The Aurora page already floats (10px of space, a card of radius 18). `full float` on this layout only
 takes the frame off below `md` (no padding on the root, no radius, border or shadow on the panel;
 the rail stays as the bottom bar). The `:aside` slot is a grid column from `lg`, so an open
 assistant narrows the page by itself, with no selector of the app.
 
-The Aurora arrangement of the app: a grid `rail | main | aside` on the `bg-app` background of the
-whole page (`min-h-dvh`), gap 16 and padding 20. It is not a second component: it is one more
-`layout` of `shell/1`, with its own slots (`:rail`, `:tabs`, `:aside`, `:topbar`) and none of the
-`:sidebar` machinery (`nav`, `format`, the `LedgerUI.Shell` hook and the open state do not apply).
+The Aurora arrangement of the app, as the Panelo board draws it: a grid `rail | sidebar | main | aside`
+on the flat `bg-app` background of the whole page (`min-h-dvh`), gap 10 and padding 10. The rail is
+48px, the sidebar a card of 240px (radius 18, `line-strong` border) and the main a card of radius 18, with no shadow. It is not a second component: it is one more
+`layout` of `shell/1`, with its own slots (`:rail`, `:sidebar`, `:tabs`, `:aside`, `:topbar`) and none of the
+`:sidebar` machinery of the other layouts (`nav`, `format`, the `LedgerUI.Shell` hook and the open state do not apply).
 
     <.shell layout="aurora" tabs_id="painel" tab={@tab} aside_label="Assistant">
       <:rail><.rail id="rail" current={@current_path}>...</.rail></:rail>
+      <:sidebar><.sidebar id="nav" format="card" nav={@nav} current={@current_path} /></:sidebar>
       <:tabs>
         <.folder_tabs id="painel" active={@tab} on_change="tab">
           <:tab id="geral" label="Overview" />
@@ -195,13 +197,17 @@ whole page (`min-h-dvh`), gap 16 and padding 20. It is not a second component: i
       ...the content of the panel...
     </.shell>
 
-  * `:rail` (required): the `rail/1`. Its column hugs the rail (64px compact, 232px expanded) and
+  * `:rail` (required): the `rail/1`. Its column hugs the rail (48px compact, 232px expanded) and
     sticks to the viewport on `md` and up; below `md` the rail is the floating bottom bar and the
     page leaves 96px under the content for it.
-  * `inner_block`: the content of the main panel (`bg-panel`, radius 24, a `line` border,
-    `shadow-xs`), inside the `<main>`. The panel has `p-4 md:p-6`; `panel_padded={false}` takes
+  * `inner_block`: the content of the main panel (`bg-panel`, radius 18, a `line-strong` border,
+    no shadow), inside the `<main>`. The panel has `p-4 md:p-6`; `panel_padded={false}` takes
     it out, for a page that draws its own padding (a class in `main_class` cannot: `md:p-6` wins
     in the generated CSS).
+  * `:sidebar` (optional): the card column of 240px between the rail and the main
+    (`sidebar format="card"`; it sticks to the viewport with the rail, from `md`; below `md` it is
+    not drawn and the bottom bar of the rail is the navigation). Without it the grid is the same as before.
+    A sticky shell (`sticky`) does not draw it yet.
   * `:tabs` (optional): a `folder_tabs/1` **without** its `:content`, drawn at the top of the panel.
     The shell is the panel: with tabs it loses the top-left corner and the border (the active tab,
     also `bg-panel`, merges with it, as the panel of `folder_tabs/1` does itself). The panel is
@@ -215,16 +221,15 @@ whole page (`min-h-dvh`), gap 16 and padding 20. It is not a second component: i
     tools are a row of their own above the tabs, right-aligned and wrapping, so a 360px screen
     is never wider than its content (one tool wider than the screen is the app's to shorten).
   * `:aside` (optional, in this layout it is a column and not a layer over the shell): the
-    assistant or the detail, a `<aside>` of 440px on `lg` and up (glass: `bg-glass` and
-    blur, radius 24). Below `lg` it goes under the main panel (it is not hidden: it can be what
+    assistant or the detail, a `<aside>` of 440px on `lg` and up (`bg-panel`, `line-strong` border, radius 18). Below `lg` it goes under the main panel (it is not hidden: it can be what
     the page is for). `aside_label` is its accessible name.
   * `:topbar` (optional): a row above the tabs, in the column of the main panel (the capsule
     `navbar/1`). The Aurora board has none; it is there for the apps that need it.
 
 The one navigation landmark is the one of `rail/1`; the shell adds none.
 
-The rail column is the variable `--lu-rail-w`: 64px with a `compact` rail, 232px with an
-`expanded` one and 64px (`--lu-rail-collapsed-w`) while that one is collapsed (`data-collapsed`
+The rail column is the variable `--lu-rail-w`: 48px with a `compact` rail, 232px with an
+`expanded` one and 48px (`--lu-rail-collapsed-w`) while that one is collapsed (`data-collapsed`
 on `<html>`, see `LedgerUI.Components.Rail`). The grid animates the change
 (`grid-template-columns`, 200ms `cubic-bezier(.2,.8,.2,1)`; none with reduced motion). With
 something else in `:rail` the column is `auto`, or the `--lu-rail-w` an ancestor sets.
@@ -429,14 +434,14 @@ Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
-- `<:aside>` - Rendered after the page, over the whole shell: a drawer, a modal, a right sidebar (with `aside_mode="push"`, a column from `lg` that narrows the page). With `layout="aurora"`: the right column (440px, glass) with the assistant or the detail.
+- `<:aside>` - Rendered after the page, over the whole shell: a drawer, a modal, a right sidebar (with `aside_mode="push"`, a column from `lg` that narrows the page). With `layout="aurora"`: the right column (440px, a card) with the assistant or the detail.
 - `<:banner>` - A strip above the `:topbar`, in the column of the page (an `impersonation_banner/1`, a `connection_banner/1`). Empty, nothing is rendered.
 - `<:brand_mark>`
 - `<:inner_block>`
 - `<:mobile_drawer>`
 - `<:overlay>` - `layout="floating"`: content over the shell, out of the flow (a wrapper with `contents`, so it has no box): a floating button of an assistant, a toast area. The app positions it (`fixed`, `absolute`). Without the slot nothing is rendered.
-- `<:rail>` - `layout="aurora"` (required there): the `rail/1`. `layout="floating"` (required there): the 64px icon rail (`main_sidebar/1`).
-- `<:sidebar>` - Slot mode: your own menu (the main sidebar and its panel, the sideblock...). With it `nav` and `format` are ignored.
+- `<:rail>` - `layout="aurora"` (required there): the `rail/1` (48px, flat). `layout="floating"` (required there): the 64px icon rail (`main_sidebar/1`).
+- `<:sidebar>` - Slot mode: your own menu (the main sidebar and its panel, the sideblock...). With it `nav` and `format` are ignored. With `layout="aurora"`: the card column of 240px beside the rail, a `sidebar format="card"` (from `md`; below it the rail bar is the navigation).
 - `<:sidebar_footer>`
 - `<:status>` - `layout="floating"`: a footer of the page, inside `shell-main`: sticky at the bottom (`sticky bottom-0 mt-auto`) so it stays in view when the page scrolls (see `height`). A status bar, shortcuts. Without the slot nothing is rendered.
 - `<:submenu>` - `layout="floating"`: the 236px column beside the rail (a `sub_nav/1` or a `sidebar_panel/1`, with the user at the foot). Empty, no column.
@@ -496,7 +501,7 @@ Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
-- `<:aside>` - The right column (440px, glass) from `lg`; below it, under the panel.
+- `<:aside>` - The right column (440px, a card) from `lg`; below it, under the panel.
 - `<:banner>` - A strip above the `:topbar` (an `impersonation_banner/1`).
 - `<:inner_block>` (required)
 - `<:tabs>` - A `folder_tabs/1` without `:content`, at the top of the panel.
@@ -1054,9 +1059,11 @@ shell's title block: a top row (the `:leading` slot, the crumbs, the clock and t
 | `variant` | `:string` | `"inline"` | `inline`, `page` |
 | `eyebrow` | `:string` | `nil` | A small mono caption above the title (e.g. `SISTEMAS · NXP`), with an optional state dot. |
 | `eyebrow_dot` | `:string` | `nil` | `nil`, `neutral`, `success`, `warning`, `error`, `info`, `accent` - Colour of the dot before the `eyebrow`; `nil` draws no dot. |
-| `title_size` | `:string` | `"default"` | `default`, `display` - `default` is the 34px title; `display` is the 30px display title (`text-[30px] leading-9`). |
+| `title_size` | `:string` | `"default"` | `default`, `display` - `default` is the 22px / 600 title of the Panelo board (`-0.025em`); `display` is the 30px display title (`text-[30px] leading-9`). |
+| `count` | `:any` | `nil` | A number (or a short text) beside the title, 22px regular `muted` (`Tarefas 12`). Only with the heading (`show_heading`). |
+| `padded` | `:boolean` | `false` | The header draws its own side padding (`px-7`, and `density` sets the top one). The default is `false`: the header sits in the panel of `shell layout="aurora"`, which already has the padding of the Panelo board. |
 | `show_heading` | `:boolean` | `true` | `false` does not render the `h1` (the title, the `:heading` slot and the inline badge); the crumbs, description and actions stay. |
-| `density` | `:string` | `"default"` | `default`, `compact` - The top padding: `default` is 26px (`pt-[26px]`), `compact` is 24px (`pt-6`). |
+| `density` | `:string` | `"default"` | `default`, `compact` - With `padded`, the top padding: `default` is 26px (`pt-[26px]`), `compact` is 24px (`pt-6`). |
 | `description` | `:string` | `nil` |  |
 | `back` | `:string` | `nil` |  |
 | `back_label` | `:string` | `nil` |  |

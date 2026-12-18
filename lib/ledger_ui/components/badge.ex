@@ -33,7 +33,7 @@ defmodule LedgerUI.Components.Badge do
   @sizes %{
     "xs" => "h-4 px-[5px] text-[10.5px]",
     "sm" => "h-[19px] px-1.5 text-[11px]",
-    "md" => "h-[22px] px-2 text-xs",
+    "md" => "h-6 px-1.5 text-[12.5px]",
     "lg" => "h-[26px] px-2.5 text-[13px]",
     "xl" => "h-[30px] px-3 text-sm"
   }
@@ -42,7 +42,9 @@ defmodule LedgerUI.Components.Badge do
 
   # The icon is 13px. The original `lu-bd` has no icon rule (only the canvas `lu-badge` does): the
   # 13px of the design is kept for both, and the parity case `badge-icon` adds that rule to the original.
-  @base "inline-flex items-center gap-[5px] font-medium leading-none whitespace-nowrap [&_svg]:size-[13px]"
+  @base "inline-flex items-center gap-1.5 leading-none whitespace-nowrap [&_svg]:size-[13px]"
+  # the compact canvas badge keeps its 5px gap and its 500 weight
+  @canvas_base "inline-flex items-center gap-[5px] font-medium leading-none whitespace-nowrap [&_svg]:size-[13px]"
 
   # --- the compact canvas badge: tone (a `color`) x look (`soft`, `solid`, `outline`)
   @canvas_tones %{
@@ -93,10 +95,28 @@ defmodule LedgerUI.Components.Badge do
     doc:
       "With `data-palette=\"midone\"`: `solid` = filled, `outline`, `soft` = flat, `ghost` = text; the others keep their look."
 
+  attr :tone, :string,
+    default: nil,
+    values: [nil | LedgerUI.Tones.names()],
+    doc:
+      "One of the eight tones (`blue green yellow orange violet cyan red gray`): wins over `color`, " <>
+        "and `variant` picks `soft` (default, bg/border/text of the tone), `outline` or `solid`. " <>
+        "The older names (`pos`, `neg`, `warn`, `info`...) are the `color`s."
+
   attr :size, :string, default: "md", values: Map.keys(@sizes)
-  attr :shape, :string, default: "rounded", values: Map.keys(@shapes)
+
+  attr :shape, :string,
+    default: "rounded",
+    values: Map.keys(@shapes),
+    doc: "`rounded` is 8px; `pill` only on request."
+
   attr :icon, :string, default: nil, doc: "An icon name before the content."
-  attr :dot, :any, default: false, doc: ~s(A dot before the content; `"live"` pulses.)
+
+  attr :dot, :any,
+    default: false,
+    doc:
+      ~S|A dot before the content; with a `tone` it is the tone's solid colour. `"live"` pulses.|
+
   attr :canvas, :boolean, default: false, doc: "The compact canvas badge."
 
   attr :on_remove, :any,
@@ -120,12 +140,13 @@ defmodule LedgerUI.Components.Badge do
     assigns = I18n.texts(assigns, remove_label: "common.remove")
 
     assigns = assign(assigns, :cls, classes(assigns))
-    assigns = settle(assigns, changed0, cls: [:canvas, :color, :variant, :size, :shape])
+    assigns = settle(assigns, changed0, cls: [:canvas, :color, :variant, :size, :shape, :tone])
 
     ~H"""
     <span id={@id} data-part="badge" class={[@cls, @class]} {@rest}><.dot
       :if={@dot}
       live={@dot == "live"}
+      tone={@tone}
     /><.icon :if={@icon} name={@icon} />{render_slot(@inner_block)}<.remove_button
       :if={@on_remove}
       on_remove={@on_remove}
@@ -140,11 +161,15 @@ defmodule LedgerUI.Components.Badge do
     a = %{a | color: LedgerUI.Color.resolve(a.color)}
 
     [
-      @base,
-      "rounded-sm tabular-nums",
+      @canvas_base,
+      "rounded-xs tabular-nums",
       @canvas_sizes[a.size] || @canvas_sizes["md"] || "h-[22px] px-2 text-xs",
       canvas_look(a.variant, a.color)
     ]
+  end
+
+  defp classes(%{tone: tone} = a) when is_binary(tone) do
+    [@base, "border font-normal", @sizes[a.size], @shapes[a.shape], tone_look(a.variant, tone)]
   end
 
   defp classes(a) do
@@ -152,9 +177,9 @@ defmodule LedgerUI.Components.Badge do
 
     [
       @base,
-      "border",
+      "border font-normal",
       LedgerUI.Midone.color_vars(a.color),
-      @variants[a.variant],
+      variant_look(a.color, a.variant),
       @sizes[a.size],
       @shapes[a.shape],
       look &&
@@ -166,6 +191,15 @@ defmodule LedgerUI.Components.Badge do
       look && a.size == "md" && "midone:h-5"
     ]
   end
+
+  # The neutral badge (Panelo): ink at 5.5% with the text at 85%; `outline` has the `line-strong` border.
+  defp variant_look("neutral", "soft"), do: "border-transparent bg-ink/[5.5%] text-ink/85"
+  defp variant_look("neutral", "outline"), do: "border-line-strong bg-transparent text-ink/85"
+  defp variant_look(_color, variant), do: @variants[variant]
+
+  defp tone_look("solid", tone), do: LedgerUI.Tones.solid(tone)
+  defp tone_look("outline", tone), do: LedgerUI.Tones.outline(tone)
+  defp tone_look(_variant, tone), do: LedgerUI.Tones.soft(tone)
 
   defp canvas_look("solid", _), do: "bg-inverse text-on-inverse"
 
@@ -179,6 +213,7 @@ defmodule LedgerUI.Components.Badge do
   defp canvas_look(_, color), do: @canvas_tones[color] || @canvas_tones["neutral"]
 
   attr :live, :boolean, default: false
+  attr :tone, :string, default: nil
 
   defp dot(assigns) do
     ~H"""
@@ -186,8 +221,9 @@ defmodule LedgerUI.Components.Badge do
       data-part="badge-dot"
       class={
         [
-          "inline-block size-[7px] flex-none rounded-full",
-          !@live && "bg-current",
+          "inline-block size-1.5 flex-none rounded-full",
+          !@live && !@tone && "bg-current",
+          !@live && @tone && LedgerUI.Tones.dot(@tone),
           # the ring is static, only the dot blinks (opacity): the design's `mo-blink 1.4s`
           @live &&
             "bg-accent-500 shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-accent-500)_22%,transparent)] animate-[mo-blink_1.4s_ease-in-out_infinite]"

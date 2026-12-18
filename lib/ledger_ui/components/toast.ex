@@ -25,7 +25,7 @@ defmodule LedgerUI.Components.Toast do
 
   Options: `id` (the same id updates a toast in place), `title` (`**object**` is drawn in bold in the
   status pill), `description`, `kind` (the format, `:status` or `:card`, or the colour kind `neutral info
-  success warning error loading`), `status` (`run queue ok err`, the compact dark pill; `:queue` is the
+  success warning error loading`), `status` (`run queue ok err`, the compact white pill; `:queue` is the
   dashed ring of a task waiting), `color`, `position`, `duration` (ms; `0` or `:infinity` keeps it until
   closed), `close`, `timer`, `template` (id of a `<template>` whose first element is shown), `actions`
   (`[label:, event:, value:, target:, href:, navigate:, patch:, js:, dismiss:, variant:, color:]`), `aura` (`true :dual :glow`,
@@ -34,14 +34,14 @@ defmodule LedgerUI.Components.Toast do
 
   ## Two formats
 
-    * **status**: the dark pill (bottom centre by default). The icon fills with `progress`, or is the
+    * **status**: the white pill (bottom centre by default). The icon fills with `progress`, or is the
       dashed ring with `status: :queue`; it carries at most one action and the progress in %. It goes
       away in 5 s, 8 s with an action, and stays while it works (`kind: :loading`, `status: :run`,
       `progress` under 100).
     * **card**: description, any number of actions, progress and `steps`. It stays while it has actions;
       with `persist_errors` an error or a warning card stays until closed.
 
-  `look: "board"` (also `status_toast look="board"`) draws the notice of the app boards instead of the pill: a dark
+  `look: "board"` (also `status_toast look="board"`) draws the notice of the app boards instead of the pill: a white
   rounded card with an `icon` (`sparkles`, `check-circle`... in the colour of the status; the dot when there is
   none), the `title`, the `description` as a dimmed second line and the action as a bold link:
 
@@ -150,10 +150,11 @@ defmodule LedgerUI.Components.Toast do
   @stack_top "[&:not(:hover)>:nth-child(2)]:-mt-[42px] [&:not(:hover)>:nth-child(3)]:-mt-[42px]"
 
   # the card
-  @card "relative flex min-h-14 w-full items-start gap-3 overflow-hidden rounded-md border p-3 text-sm leading-5 shadow-lg " <>
+  @card "relative flex min-h-14 w-full items-start gap-3 overflow-hidden rounded-[12px] border py-3 ps-[27px] pe-3.5 text-sm leading-5 shadow-popover " <>
           "midone:rounded-lg midone:py-4 midone:ps-7 " <>
+          "before:absolute before:inset-y-3 before:left-3.5 before:w-[3px] before:rounded-[2px] before:bg-(--c) before:content-[''] " <>
           "midone:before:absolute midone:before:inset-y-4 midone:before:left-3 midone:before:w-[3px] midone:before:rounded-full midone:before:bg-(--c) midone:before:content-['']"
-  @card_light "border-line bg-panel text-ink midone:bg-popover"
+  @card_light "border-line-strong bg-panel text-ink midone:bg-popover"
   @card_dark "border-[rgba(255,255,255,.08)] bg-tip text-white"
   @card_fail "border-[color-mix(in_oklab,var(--lu-neg)_30%,transparent)] bg-neg-soft"
   @tile "relative grid size-[30px] flex-none place-items-center rounded-md"
@@ -194,51 +195,50 @@ defmodule LedgerUI.Components.Toast do
   @more_light "text-ink-2"
   @more_dark "text-white/75"
   @more_chevron "size-3 flex-none transition-transform duration-180 in-data-[expanded]:rotate-180 motion-reduce:transition-none"
-  @more_status "flex-none cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-medium whitespace-nowrap text-[color-mix(in_oklab,white_95%,var(--stp))] opacity-70 hover:opacity-100 [&[hidden]]:hidden"
+  @more_status "flex-none cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-medium whitespace-nowrap text-[color-mix(in_oklab,var(--lu-ink)_95%,var(--stp))] opacity-70 hover:opacity-100 [&[hidden]]:hidden"
   @actions_hide "[[data-clamped]:not([data-expanded])_&]:hidden"
   @actions "flex flex-none items-start gap-3 " <> @actions_hide
 
-  # the status toast: compact and dark in both themes. The surface (`--stp`) is the kit's `tip` token; every shade is white mixed over it: no loose colour.
-  @stoast "box-border inline-flex min-h-11 w-(--lu-toast-w) max-w-full [--stp:var(--lu-tip)] items-center gap-3 rounded-md bg-tip py-2.5 pr-2.5 pl-3.5 text-sm leading-5 midone:rounded-lg midone:shadow-lg " <>
-            "text-[color-mix(in_oklab,white_62%,var(--stp))] " <>
-            "shadow-[0_0_0_1px_color-mix(in_oklab,white_10%,var(--stp)),0_12px_28px_-6px_rgb(0_0_0_/_.35),0_2px_6px_rgb(0_0_0_/_.18)] " <>
-            "[&_b]:font-[550] [&_b]:text-[color-mix(in_oklab,white_95%,var(--stp))]"
-  @msg "min-w-0 flex-1 text-[color-mix(in_oklab,white_62%,var(--stp))]"
-  @act "box-border inline-flex h-8 flex-none cursor-pointer items-center rounded-md border-0 px-3.5 text-sm leading-5 font-medium text-[color-mix(in_oklab,white_95%,var(--stp))] " <>
-         "bg-[color-mix(in_oklab,white_12%,var(--stp))] " <>
-         "shadow-[inset_0_0_0_1px_color-mix(in_oklab,white_18%,var(--stp))] " <>
-         "hover:bg-[color-mix(in_oklab,white_18%,var(--stp))]"
+  # the status toast: compact, white with a border (`bg-panel`). The surface (`--stp`) is the kit's `bg-panel` token; every shade is `ink` mixed over it: no loose colour.
+  @stoast "box-border inline-flex min-h-11 w-(--lu-toast-w) max-w-full [--stp:var(--lu-bg-panel)] items-center gap-3 rounded-[12px] border border-line-strong bg-panel py-2.5 pr-2.5 pl-3.5 text-sm leading-5 shadow-popover midone:rounded-lg " <>
+            "text-[color-mix(in_oklab,var(--lu-ink)_62%,var(--stp))] " <>
+            "[&_b]:font-[550] [&_b]:text-ink"
+  @msg "min-w-0 flex-1 text-[color-mix(in_oklab,var(--lu-ink)_62%,var(--stp))]"
+  @act "box-border inline-flex h-8 flex-none cursor-pointer items-center rounded-md border-0 px-3.5 text-sm leading-5 font-medium text-[color-mix(in_oklab,var(--lu-ink)_95%,var(--stp))] " <>
+         "bg-[color-mix(in_oklab,var(--lu-ink)_12%,var(--stp))] " <>
+         "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--lu-ink)_18%,var(--stp))] " <>
+         "hover:bg-[color-mix(in_oklab,var(--lu-ink)_18%,var(--stp))]"
   @act_ghost "box-border inline-flex h-8 flex-none cursor-pointer items-center rounded-md border-0 bg-transparent px-2 text-sm leading-5 font-medium shadow-none " <>
-               "text-[color-mix(in_oklab,white_80%,var(--stp))] " <>
-               "hover:bg-[color-mix(in_oklab,white_10%,var(--stp))]"
-  @st_pct "flex-none font-mono text-xs font-medium tabular-nums text-[color-mix(in_oklab,white_62%,var(--stp))]"
+               "text-[color-mix(in_oklab,var(--lu-ink)_80%,var(--stp))] " <>
+               "hover:bg-[color-mix(in_oklab,var(--lu-ink)_10%,var(--stp))]"
+  @st_pct "flex-none font-mono text-xs font-medium tabular-nums text-[color-mix(in_oklab,var(--lu-ink)_62%,var(--stp))]"
   @dot "m-1 size-2.5 flex-none rounded-full"
-  @dot_ok "bg-[color-mix(in_oklab,var(--lu-pos)_70%,white)] shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-pos)_22%,transparent)]"
-  @dot_warn "bg-[color-mix(in_oklab,var(--lu-warn)_70%,white)] shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-warn)_22%,transparent)]"
-  @dot_err "bg-[color-mix(in_oklab,var(--lu-neg)_70%,white)] shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-neg)_22%,transparent)]"
+  @dot_ok "bg-pos shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-pos)_22%,transparent)]"
+  @dot_warn "bg-warn shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-warn)_22%,transparent)]"
+  @dot_err "bg-neg shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-neg)_22%,transparent)]"
 
   # the lead of a running status toast: a ring with liquid waves that fill it (`--lu-stp` is the level).
   # The level moves the waves with `translate` (no layout; #131), not `top`: a percentage of `translate-y` is of the
   # element's own height (240% of the 12px disc = 28.8px), so `stp / 2.4` moves it by `stp` of the disc, as `top` did.
   @st "relative box-border size-[18px] flex-none rounded-full shadow-[inset_0_0_0_1.5px_var(--stc)] " <>
-        "[--stc:color-mix(in_oklab,white_55%,var(--stp))] " <>
-        "[--stw:color-mix(in_oklab,white_45%,var(--stp))] " <>
+        "[--stc:color-mix(in_oklab,var(--lu-ink)_55%,var(--stp))] " <>
+        "[--stw:color-mix(in_oklab,var(--lu-ink)_45%,var(--stp))] " <>
         "transition-[--lu-stp] duration-500 motion-reduce:transition-none"
   @st_auto "animate-[lu-st-fill_3.2s_ease-in-out_infinite] motion-reduce:animate-[lu-st-fill_6s_ease-in-out_infinite]"
-  @st_queue "relative box-border size-[18px] flex-none rounded-full border-[1.5px] border-dashed border-[color-mix(in_oklab,white_45%,var(--stp))]"
-  @st_liquid "absolute inset-[3px] overflow-hidden rounded-full bg-[color-mix(in_oklab,white_5%,transparent)] " <>
+  @st_queue "relative box-border size-[18px] flex-none rounded-full border-[1.5px] border-dashed border-[color-mix(in_oklab,var(--lu-ink)_45%,var(--stp))]"
+  @st_liquid "absolute inset-[3px] overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--lu-ink)_5%,transparent)] " <>
                "before:absolute before:top-full before:translate-y-[calc(var(--lu-stp,0%)_/_-2.4)] before:left-1/2 before:-ml-[120%] before:aspect-square before:w-[240%] before:rounded-[42%] before:bg-(--stw) before:content-[''] before:animate-[lu-st-wave_1.6s_linear_infinite] motion-reduce:before:animate-[lu-st-wave_4s_linear_infinite] " <>
                "after:absolute after:top-full after:translate-y-[calc(var(--lu-stp,0%)_/_-2.4)] after:left-1/2 after:-ml-[120%] after:-mt-[1.5px] after:aspect-square after:w-[240%] after:rounded-[38%] after:bg-[color-mix(in_srgb,var(--stw)_55%,transparent)] after:content-[''] after:animate-[lu-st-wave_2.3s_linear_infinite_reverse] motion-reduce:after:animate-[lu-st-wave_4s_linear_infinite_reverse]"
 
-  # `look: "board"`: the notice of the app boards: a dark rounded card with a coloured icon (or the dot), the title,
-  # a dimmed second line and the action as a bold link (the toast is dark in both themes, so the icon colours are fixed)
-  @board "flex w-max max-w-[440px] items-center gap-3 rounded-md bg-tip px-4 py-3 text-white shadow-[0_16px_40px_rgba(0,0,0,.28)]"
+  # `look: "board"`: the notice of the app boards: a white rounded card with a coloured icon (or the dot), the title,
+  # a dimmed second line and the action as a bold link (white with a border, the icon colours are the `pos`/`neg`/`warn` tokens)
+  @board "flex w-max max-w-[440px] items-center gap-3 rounded-[12px] border border-line-strong bg-panel px-4 py-3 text-ink shadow-popover"
   @board_text "flex min-w-0 flex-col gap-0.5"
   @board_title "text-[14px] font-medium"
-  @board_desc "text-[13px] text-white/70"
-  @board_act "ml-2 cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-white no-underline"
+  @board_desc "text-[13px] text-muted"
+  @board_act "ml-2 cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-ink no-underline"
   @board_icon "size-[18px] flex-none"
-  @board_tone %{"ok" => "text-[#5fe3b8]", "err" => "text-[#ff8fae]", "warn" => "text-[#f4cd5e]"}
+  @board_tone %{"ok" => "text-pos", "err" => "text-neg", "warn" => "text-warn"}
 
   @kind_colors ~w(neutral primary secondary info success warning error)
   @action_colors ~w(neutral primary error)
@@ -1185,7 +1185,7 @@ defmodule LedgerUI.Components.Toast do
     default: "default",
     values: ~w(default board),
     doc:
-      "`board`: the dark card of the app boards (icon or dot, title, dimmed `description`, the action as a bold link)."
+      "`board`: the white card of the app boards (icon or dot, title, dimmed `description`, the action as a bold link)."
 
   attr :icon, :string, default: nil, doc: "The icon of the `board` look (the dot when `nil`)."
   attr :description, :string, default: nil, doc: "The dimmed second line of the `board` look."

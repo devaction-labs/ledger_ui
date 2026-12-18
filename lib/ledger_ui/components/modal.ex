@@ -196,7 +196,7 @@ defmodule LedgerUI.Components.Modal do
 
   Canvas options (all opt-in, the default is unchanged): `radius="xl"` (20px corners), `avatar="AS"`
   (initials in a 40px square before the title, as an alternative to `icon`), `footer_align="between"`
-  (first child of the footer on the left) and `footer_tone="body"` (no `bg-tray` band).
+  (first child of the footer on the left) and `footer_tone="body"` (no `bg-tray` band, the default).
 
   It opens and closes in the browser (`LedgerUI.open/close/toggle("export")`, no round trip),
   from the server (`LedgerUI.open(socket, "export")`) or from the `open` assign. The
@@ -214,7 +214,7 @@ defmodule LedgerUI.Components.Modal do
 
   `size` picks a fixed width (`xs` 320 px ... `xl` 960 px, `full`). Two ways to take another:
 
-  `size="auto"`: the card is as wide as its content (`w-max`), at least the `sm` width (440 px) and
+  `size="auto"`: the card is as wide as its content (`w-max`), at least the `sm` width (460 px) and
   at most the screen minus the backdrop's margin; it scrolls horizontally only when the content
   does not fit the screen. The height is the same as always (`max-h`, the body scrolls vertically).
 
@@ -244,7 +244,7 @@ defmodule LedgerUI.Components.Modal do
   # width of the card (px) and the placement of the dialog in its backdrop
   @sizes %{
     "xs" => "w-[320px] rounded-lg",
-    "sm" => "w-[440px] rounded-lg",
+    "sm" => "w-[460px] rounded-lg",
     "md" => "w-[560px] rounded-lg",
     "lg" => "w-[720px] rounded-lg",
     "xl" => "w-[960px] rounded-lg",
@@ -276,13 +276,13 @@ defmodule LedgerUI.Components.Modal do
   # the card, as the canvas draws it over its backdrop: centred by `transform` (the hook animates the
   # separate `translate` / `scale` properties, so they compose with it). With only the corner ×
   # (no header) it stays a flex item of the backdrop instead, which centres it.
-  @card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest midone:overflow-visible midone:bg-popover " <>
-          "shadow-lg"
+  @card "absolute left-1/2 z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line-strong bg-nest midone:overflow-visible midone:bg-popover " <>
+          "shadow-popover"
 
   # `size="auto"` / `width`: the same card with `max-w-[calc(100%-56px)]` (the backdrop's `p-7` margin,
   # as the absolute card's `100%` is the whole backdrop)
   @card_fit String.replace(@card, "max-w-full", "max-w-[calc(100%-56px)]")
-  @auto "w-max min-w-[min(440px,100%)] rounded-lg"
+  @auto "w-max min-w-[min(460px,100%)] rounded-lg"
   @fixed "w-(--lu-panel-w) rounded-lg"
 
   # where the absolute card sits: centred, or against the top / bottom edge with the 12px margin of the
@@ -299,15 +299,15 @@ defmodule LedgerUI.Components.Modal do
     "bottom" => "bottom-3 [transform:translate(-50%,0)_var(--lu-m,)]",
     "bottom-right" => "right-3 bottom-3 [transform:none_var(--lu-m,)]"
   }
-  @card_corner "relative z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line bg-nest midone:overflow-visible midone:bg-popover " <>
-                 "shadow-lg"
+  @card_corner "relative z-[41] flex max-h-[calc(100%-64px)] max-w-full flex-col overflow-hidden border border-line-strong bg-nest midone:overflow-visible midone:bg-popover " <>
+                 "shadow-popover"
 
   @header "flex items-start gap-3 px-5 pt-5 pb-1.5 midone:px-6 midone:pt-6"
-  @title "m-0 text-[18px]/[26px] font-semibold tracking-[-.01em] midone:text-base/6 midone:font-medium midone:tracking-normal"
-  @desc "mt-1 mb-0 text-[14px] text-muted"
+  @title "m-0 text-[16px]/6 font-semibold midone:text-base/6 midone:font-medium"
+  @desc "mt-1 mb-0 text-[13.5px]/5 text-muted"
   @body "flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-5 py-3.5 midone:px-6"
   @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5 midone:border-t-0 midone:bg-transparent midone:px-6 midone:pt-2 midone:pb-7"
-  @footer_body "flex justify-end gap-2 border-t border-line px-5 py-3.5 midone:border-t-0 midone:px-6 midone:pt-2 midone:pb-7"
+  @footer_body "flex justify-end gap-2 px-5 pt-2 pb-5 midone:border-t-0 midone:bg-transparent midone:px-6 midone:pt-2 midone:pb-7"
   @footer_between "[&>:first-child]:mr-auto"
   @avatar_class "rounded-[10px]! flex-none"
   @x "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
@@ -413,10 +413,10 @@ defmodule LedgerUI.Components.Modal do
       "`tile`: the icon in a 40px box with 12px corners and an 18px icon (default: a 36px circle)."
 
   attr :surface, :string,
-    default: "nest",
-    values: ~w(nest panel tray),
+    default: "panel",
+    values: ~w(panel nest tray),
     doc:
-      "The card's background: `nest` (default, the nesting surface), `panel` (the flat white card of the canvas boards, with its soft shadow) or `tray`."
+      "The card's background: `panel` (default: the white card of the Panelo board, with a border and `shadow-popover`), `nest` (the nesting surface) or `tray`."
 
   attr :radius, :string,
     default: "default",
@@ -436,9 +436,10 @@ defmodule LedgerUI.Components.Modal do
       "`between`: the first child of the footer goes to the left, the others to the right. Default `end`."
 
   attr :footer_tone, :string,
-    default: "tray",
-    values: ~w(tray body),
-    doc: "`body`: the footer without the `bg-tray` band. Default `tray`."
+    default: "body",
+    values: ~w(body tray),
+    doc:
+      "`body` (default): the buttons at the right on the card itself. `tray`: the footer on a `bg-tray` band with a top rule."
 
   attr :close_size, :string,
     default: "md",
@@ -944,11 +945,13 @@ defmodule LedgerUI.Components.Modal do
 
   @flat_shadow "shadow-[0_30px_80px_rgba(0,0,0,.24),0_2px_8px_rgba(0,0,0,.08)]"
 
-  defp surface(cls, "panel"),
-    do: cls |> String.replace("bg-nest", "bg-panel") |> String.replace("shadow-lg", @flat_shadow)
+  defp surface(cls, "panel"), do: String.replace(cls, "bg-nest", "bg-panel")
 
   defp surface(cls, "tray"),
-    do: cls |> String.replace("bg-nest", "bg-tray") |> String.replace("shadow-lg", @flat_shadow)
+    do:
+      cls
+      |> String.replace("bg-nest", "bg-tray")
+      |> String.replace("shadow-popover", @flat_shadow)
 
   defp surface(cls, _), do: cls
 
@@ -984,7 +987,7 @@ defmodule LedgerUI.Components.Modal do
         String.replace(@page_card_fit, "w-[620px]", "w-(--lu-panel-w)")
 
       a.size == "auto" ->
-        String.replace(@page_card_fit, "w-[620px]", "w-max min-w-[min(440px,100%)]")
+        String.replace(@page_card_fit, "w-[620px]", "w-max min-w-[min(460px,100%)]")
 
       true ->
         @page_card

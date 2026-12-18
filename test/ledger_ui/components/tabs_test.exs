@@ -205,8 +205,8 @@ defmodule LedgerUI.Components.TabsTest do
 </.tabs>|)
 
     assert with_rule =~ "border-b border-line"
-    refute without =~ ~s(gap-[22px] border-b)
-    assert without =~ "gap-[22px]"
+    refute without =~ ~s(gap-[18px] border-b)
+    assert without =~ "gap-[18px]"
   end
 
   describe "density, count_style and count_shape" do
@@ -221,10 +221,10 @@ defmodule LedgerUI.Components.TabsTest do
       """)
     end
 
-    test "defaults keep the 40px line tabs, 22px gap and the pill count" do
+    test "defaults keep the 40px line tabs, 18px gap and the pill count" do
       html = tabs_html(%{})
       assert html =~ "h-10"
-      assert html =~ "gap-[22px]"
+      assert html =~ "gap-[18px]"
       assert html =~ "rounded-full"
       refute html =~ "h-9"
       refute html =~ "gap-4"

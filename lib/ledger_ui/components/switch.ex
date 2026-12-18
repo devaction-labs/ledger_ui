@@ -30,8 +30,8 @@ defmodule LedgerUI.Components.Switch do
 
   # track width, height and radius of each size; the thumb is sized from them
   @sizes %{
-    "sm" => "[--tw:30px] [--th:18px] text-[13px]",
-    "md" => "[--tw:36px] [--th:22px] text-sm",
+    "sm" => "[--tw:28px] [--th:16px] text-[13px]",
+    "md" => "[--tw:32px] [--th:18px] text-[13.5px]",
     "slim" => "[--tw:36px] [--th:20px] text-sm",
     "lg" => "[--tw:46px] [--th:28px] text-[15px]"
   }
@@ -43,8 +43,8 @@ defmodule LedgerUI.Components.Switch do
     "lg" => "midone:[--tw:48px] midone:[--th:24px]"
   }
   @radius %{
-    "sm" => "[--r:6px]",
-    "md" => "[--r:7px]",
+    "sm" => "[--r:8px]",
+    "md" => "[--r:9px]",
     "slim" => "[--r:999px]",
     "lg" => "[--r:9px]"
   }
@@ -113,7 +113,7 @@ defmodule LedgerUI.Components.Switch do
         else: solid(a.name, a.knob)
       ),
       radius,
-      @inset[a.thumb_inset || if(a.size == "slim", do: 2, else: 3)],
+      @inset[a.thumb_inset || if(a.size in ["slim", "md", "sm"], do: 2, else: 3)],
       midone_track(a),
       a.loop && if(a.variant == "outline", do: @loop_outline, else: @loop)
     ]
@@ -136,7 +136,7 @@ defmodule LedgerUI.Components.Switch do
     default: "md",
     values: ~w(sm md slim lg),
     doc:
-      "Track size: `sm` 30x18, `md` 36x22, `slim` 36x20 (round, 2px inset: the 16px knob of the canvas) and `lg` 46x28."
+      "Track size: `sm` 28x16, `md` 32x18 (default), `slim` 36x20 (round, 2px inset: the 16px knob of the canvas) and `lg` 46x28."
 
   attr :knob, :string,
     default: "white",

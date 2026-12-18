@@ -1,6 +1,6 @@
 defmodule LedgerUI.Components.Sidebar do
   @moduledoc """
-  The side menu of the shell, in six formats that read the same data:
+  The side menu of the shell, in seven formats that read the same data:
 
     * `sections` (default): the brand with a company switcher, groups with an uppercase mono
       label, "settings and help" at the foot and the plan card.
@@ -13,6 +13,8 @@ defmodule LedgerUI.Components.Sidebar do
       the user at the foot, both able to open a menu.
     * `aurora`: the collapsible navigation of the Aurora look (see "The aurora format").
     * `midone`: the side menu of the Midone template, on the frame (see "The midone format").
+    * `card`: the Panelo sidebar, a card of radius 18 for the `:sidebar` slot of `shell layout="aurora"`
+      (see "The card format").
 
           <.sidebar format="rail" nav={MyAppWeb.Nav.items(assigns)} current={@current_path}
             brand={%{name: "Ledger", logo: "S"}} user={%{name: "Marina Costa", email: "marina@ledger.com"}} />
@@ -130,6 +132,55 @@ defmodule LedgerUI.Components.Sidebar do
   its own button, `rail_toggle/1` or, for Ctrl/Cmd + `shortcut`, the one that holds the focus (or the
   first of them when none does).
 
+  ## The card format
+
+  The sidebar of the Panelo board: a 240px card (`rounded-xl`, `line-strong` border, `bg-panel`, no shadow) that fills the
+  column of `shell layout="aurora"`. Never collapsed (the shortcut and the saved choice do not apply).
+
+      <.shell layout="aurora">
+        <:rail>...</:rail>
+        <:sidebar>
+          <.sidebar id="nav" format="card" current={@current_path}
+            brand={%{name: "DevAction CRM", mark: true}}
+            search={%{label: "Comando", kbd: "/", click: JS.exec("data-show", to: "#palette")}}
+            plan={%{name: "Plano Pro", text: "62% do limite", value: 62}}
+            nav={[
+              %{label: "Visão geral", icon: "home", navigate: ~p"/"},
+              %{label: "Notificações", icon: "bell", navigate: ~p"/avisos", count: 3},
+              %{group: "Workspace", actions: [
+                %{icon: "more-h", label: "Mais opções", click: "workspace_menu"},
+                %{icon: "plus", label: "Adicionar", click: "workspace_add"}
+              ], items: [
+                %{label: "Analytics", icon: "chart", navigate: ~p"/analytics", children: [
+                  %{label: "Vendas", navigate: ~p"/analytics/vendas"}]}
+              ]},
+              %{group: "Contas", items: [
+                %{label: "Signetum", icon: "building", color: "blue", navigate: ~p"/contas/signetum",
+                  children: [%{label: "Onboarding", meta: "R$ 24 mil", navigate: ~p"/contas/signetum/onboarding"}]}
+              ]}
+            ]} />
+        </:sidebar>
+      </.shell>
+
+    * Item: 30px, radius 8, 13.5px / 500 in ink at 75% with a 16px `muted` icon; the active one is ink at 5% and `ink`.
+      `count` is the 11.5px `muted/70` text at the end; `caret` or `children` draw the chevron.
+    * Sub item (`children`): 28px, indented 34px, 400, ink at 60%; `meta` is the dotted subtle amount at its end.
+    * Section label (a `group`): 11px / 500, uppercase, `.06em`, `muted/80`, with a chevron that opens and closes the
+      group (`collapsible: false` takes it out). `actions` is a list of `%{icon:, label:}` plus `click` (`%JS{}` or an
+      event name) or `navigate` / `patch` / `href`: icon buttons (`more-h`, `plus`) at the end of the label.
+    * Account item: `color` (`blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray`) draws a 20px square (`entity_square/1`) of
+      the tone with the icon inside, in place of the plain icon.
+    * Brand: the `workspace_switcher/1` with `variant="card"` (22px logo, 14.5px name, `chevron-down`). `brand: %{click: "event"}`
+      makes it the button of the workspaces menu; `brand: %{collapse: %{click: "event", label: "..."}}` draws the collapse
+      button (ghost, 32px, `sidebar` icon) beside it; the `:brand_mark` slot replaces the whole mark.
+    * Always open: `keep_open: true` on a group or an item keeps it open (it is open by default) when another group holds
+      the active item, which closes the others; the chevron still closes it by hand.
+    * Item `actions` (`%{icon:, label:, click:}`, as in a group) are the `+` beside the chevron, outside the link; `click`
+      on an item is a `phx-click` on its link. `:separator` in `nav` is a hairline edge to edge. `upgrade_card/1` (the
+      `:sidebar_footer` slot) is the same dashed card as `plan`, with a button.
+    * Foot: `search` is the "Comando /" button (`label`, `kbd`, `click` or `navigate`) under the brand; `plan` is
+      `%{name:, text:, value:}`, drawn as "Plano Pro · 62% do limite" over a 4px bar (`value` 0..100).
+
   ## The midone format
 
   The menu of the Midone template (`<.shell layout="midone">`). It sits on the frame, `bg-shell` with the text in `on-shell`
@@ -195,7 +246,10 @@ defmodule LedgerUI.Components.Sidebar do
   # #119: `on_collapse` is read by the `LedgerUI.Sidebar` hook as an event name (a `%JS{}` raises).
   @ledger_ui_event_guard true
 
+  alias LedgerUI.Components.CommandPalette
   alias LedgerUI.Components.Dropdown
+  alias LedgerUI.Components.WorkspaceSwitcher
+  alias LedgerUI.Components.EntitySquare
   import LedgerUI.Components.Avatar, only: [avatar: 1]
   import LedgerUI.Components.Badge, only: [badge: 1]
   import LedgerUI.Components.Button, only: [button: 1]
@@ -322,7 +376,7 @@ defmodule LedgerUI.Components.Sidebar do
   attr :search, :map,
     default: nil,
     doc:
-      "`format=\"aurora\"`: the search button under the brand, `%{label:, kbd:, click:, navigate:}` (`click` a `%JS{}` or an event name). None without it."
+      "`format=\"aurora\"` and `\"card\"`: the search button under the brand, `%{label:, kbd:, icon:, click:, navigate:}` (`click` a `%JS{}` or an event name; with `format=\"card\"` the `icon` is `command`, the ⌘ of the canvas). None without it."
 
   attr :peek, :boolean,
     default: false,
@@ -469,6 +523,9 @@ defmodule LedgerUI.Components.Sidebar do
               ~s|format="#{format}"; the menu is marked by the server (`current`)|
     end
 
+    # the card is a fixed 240px column: it neither collapses nor remembers a collapse
+    assigns = if format == "card", do: assign(assigns, :collapsed, false), else: assigns
+
     assigns =
       assigns
       |> assign(:fmt, format)
@@ -485,9 +542,12 @@ defmodule LedgerUI.Components.Sidebar do
           ])
         )
       )
-      |> assign(:burger_class, burger_class())
-      |> assign(:persist_attr, if(assigns.persist, do: "true", else: "false"))
-      |> assign(:shortcut_attr, assigns.shortcut)
+      |> assign(:burger_class, if(format == "card", do: "hidden", else: burger_class()))
+      |> assign(
+        :persist_attr,
+        if(assigns.persist and format != "card", do: "true", else: "false")
+      )
+      |> assign(:shortcut_attr, if(format == "card", do: nil, else: assigns.shortcut))
       |> assign(
         :style_attrs,
         style_attrs(
@@ -515,9 +575,9 @@ defmodule LedgerUI.Components.Sidebar do
               :brand_radius,
               :collapsed_style
             ],
-            burger_class: [],
-            persist_attr: [:persist],
-            shortcut_attr: [:shortcut],
+            burger_class: [:fmt],
+            persist_attr: [:persist, :fmt],
+            shortcut_attr: [:shortcut, :fmt],
             style_attrs: [:collapsed_width, :collapsed_style, :rest],
             peek_delay_attr: [:peek, :peek_delay]
           ]
@@ -635,6 +695,7 @@ defmodule LedgerUI.Components.Sidebar do
       "nested" -> sb_nested(assigns)
       "aurora" -> sb_aurora(assigns)
       "midone" -> sb_midone(assigns)
+      "card" -> sb_card(assigns)
       _ -> sb_sections(assigns)
     end
   end
@@ -710,6 +771,14 @@ defmodule LedgerUI.Components.Sidebar do
     ])
   end
 
+  # the Panelo card: 240px by the column that holds it, radius 18, `line-strong` border, `bg-panel`, no shadow
+  defp root_classes("card", _variant, class) do
+    cx([
+      "group/side flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border border-line-card/70 bg-panel text-ink",
+      class
+    ])
+  end
+
   defp root_classes("midone", _variant, class) do
     cx([
       @root,
@@ -778,6 +847,167 @@ defmodule LedgerUI.Components.Sidebar do
     <.sb_version :if={@footer_mode == "version" and @version_map} version={@version_map} />
     {render_slot(@sidebar_footer)}
     <.drawer drawer={@mobile_drawer} />
+    """
+  end
+
+  ## The card format
+
+  # `format="card"`, the Panelo board: the brand row, the command button, the sections, then the plan
+  # and the footer, all in the card the root draws (`root_classes("card", ...)`).
+  defp sb_card(assigns) do
+    changed0 = assigns.__changed__
+
+    assigns =
+      assign(assigns,
+        search_click: au_search_click(assigns.search),
+        plan_on: assigns.plan != nil and assigns.footer_mode in ["plan", "user"]
+      )
+
+    assigns =
+      settle(assigns, changed0,
+        search_click: [:search],
+        plan_on: [:plan, :footer_mode]
+      )
+
+    ~H"""
+    <div
+      :if={@brand_map != %{} or @brand_mark != []}
+      data-part="sidebar-card-head"
+      class="flex h-[52px] flex-none items-center gap-2 border-b border-line-card/70 pe-2 ps-3"
+    >
+      <%= if @brand_mark != [] do %>
+        {render_slot(@brand_mark)}
+      <% else %>
+        <WorkspaceSwitcher.workspace_switcher
+          variant="card"
+          name={@brand_map[:name]}
+          chevron={if @brand_map[:switch] == false, do: nil, else: "chevron-down"}
+          label={@brand_map[:label]}
+          phx-click={@brand_map[:click]}
+        >
+          <:logo>
+            <img
+              :if={@brand_map[:src]}
+              src={@brand_map[:src]}
+              alt=""
+              class="absolute inset-0 size-full object-cover"
+            />
+            <.icon :if={!@brand_map[:src] and @brand_map[:mark]} name="sparkles" size="sm" />
+            <%= if !@brand_map[:src] and !@brand_map[:mark] do %>
+              <span class="text-[11px]">{@brand_map[:logo] || first_letter(@brand_map[:name])}</span>
+            <% end %>
+          </:logo>
+        </WorkspaceSwitcher.workspace_switcher>
+      <% end %>
+      <span :if={@brand_map[:collapse]} data-part="sidebar-card-collapse" class="flex-none">
+        <.button
+          variant="ghost"
+          size="sm"
+          icon="sidebar"
+          aria-label={@brand_map[:collapse][:label] || I18n.t("sidebar.collapse", @locale)}
+          title={@brand_map[:collapse][:label] || I18n.t("sidebar.collapse", @locale)}
+          phx-click={@brand_map[:collapse][:click]}
+          class="text-muted"
+        />
+      </span>
+    </div>
+    <div :if={@search} data-part="sidebar-card-command" class="mx-3 mt-3 mb-2.5 flex-none">
+      <CommandPalette.command_palette
+        id={"#{@id}-command"}
+        variant="trigger"
+        icon={@search[:icon] || "command"}
+        label={@search[:label] || I18n.t("sidebar.command", @locale)}
+        kbd={if @search[:kbd] == false, do: false, else: @search[:kbd] || "/"}
+        phx-click={@search_click}
+      />
+    </div>
+    <nav
+      data-part="sidebar-card-nav"
+      aria-label={@label}
+      class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-2"
+    >
+      <.sb_entries
+        entries={@entries}
+        format="card"
+        id={@id}
+        nav_class={@nav_class}
+        flat={@flat}
+        active_link={false}
+      />
+    </nav>
+    <div
+      :if={@foot?}
+      data-part="sidebar-card-foot"
+      class="mt-auto flex flex-none flex-col gap-1 px-3 pt-2.5 pb-3"
+    >
+      <.sb_card_plan :if={@plan_on} plan={@plan} />
+      <div
+        :if={foot_groups(@entries) != []}
+        data-part="sidebar-sections-footer"
+        class="flex flex-col gap-0.5"
+      >
+        <.sb_item :for={item <- foot_items(@entries)} item={item} format="card" id={@id} />
+      </div>
+      <.sb_user :if={@footer_mode == "user" and @user} user={@user} />
+      <.sb_version :if={@footer_mode == "version" and @version_map} version={@version_map} />
+      {render_slot(@sidebar_footer)}
+    </div>
+    """
+  end
+
+  attr :plan, :map, required: true
+
+  # "Plano Pro · 62% do limite" over a 4px bar: `plan` is `%{name:, text:, value:}`.
+  defp sb_card_plan(assigns) do
+    ~H"""
+    <div
+      data-part="sidebar-card-plan"
+      class={dashed_card()}
+    >
+      <span data-part="sidebar-plan-name" class="font-medium text-ink">{[@plan[:name], @plan[:text]]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.join(" · ")}</span>
+      <span
+        :if={@plan[:value]}
+        data-part="sidebar-plan-progress"
+        role="progressbar"
+        aria-label={@plan[:name]}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={@plan[:value]}
+        class="block h-1 overflow-hidden rounded-xs bg-sunken"
+      >
+        <span
+          data-part="sidebar-plan-bar"
+          class="block h-full rounded-xs bg-accent-500"
+          style={"width:#{@plan[:value]}%"}
+        ></span>
+      </span>
+    </div>
+    """
+  end
+
+  @dashed_card "flex flex-col gap-1.5 rounded-md border border-dashed border-line-strong p-2.5 text-[12.5px] text-muted"
+  defp dashed_card, do: @dashed_card
+
+  attr :title, :string, required: true
+  attr :action, :string, default: nil, doc: "The label of the button (`on_action`)."
+  attr :on_action, :any, default: nil
+  attr :class, :any, default: nil
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  @doc """
+  The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button. It is the card of
+  `plan` (`format="card"`) with an action: put it in the `:sidebar_footer` slot.
+  """
+  def upgrade_card(assigns) do
+    ~H"""
+    <div data-part="upgrade-card" class={[dashed_card(), @class]} {@rest}>
+      <b class="flex items-center gap-1.5 font-medium text-ink"><.icon name="sparkles" size="sm" />{@title}</b>
+      <span>{render_slot(@inner_block)}</span>
+      <.button :if={@action} color="accent" size="xs" phx-click={@on_action} class="w-fit">{@action}</.button>
+    </div>
     """
   end
 
@@ -2465,7 +2695,7 @@ defmodule LedgerUI.Components.Sidebar do
       <div
         :if={match?({:sep, _}, run)}
         data-part="sidebar-entries-separator"
-        class={nav_sep_classes()}
+        class={if @format == "card", do: "-mx-3 my-2 h-px bg-line", else: nav_sep_classes()}
       >
       </div>
       <.sb_item :if={match?({:loose, _}, run)} item={elem(run, 1)} format={@format} id={@id} />
@@ -2479,6 +2709,56 @@ defmodule LedgerUI.Components.Sidebar do
   attr :id, :string, required: true
 
   defp sb_group(%{group: %{footer: true}} = assigns), do: ~H""
+
+  defp sb_group(%{format: "card"} = assigns) do
+    g = assigns.group
+    collapsible = collapsible?(g, "card")
+
+    assigns =
+      assign(assigns,
+        collapsible: collapsible,
+        open: !collapsible or group_open?(g),
+        key: g.group,
+        actions: g[:actions] || []
+      )
+
+    ~H"""
+    <div
+      data-part="sidebar-section-label"
+      class="mt-2 flex h-7 items-center gap-1.5 px-2 text-[11px] font-medium tracking-[.06em] text-muted/80 uppercase"
+    >
+      <div
+        data-part="sidebar-group-heading"
+        class={[
+          "group/exp flex min-w-0 flex-1 items-center gap-1.5",
+          @collapsible && "cursor-pointer"
+        ]}
+        data-lu-sb-group={@collapsible && @key}
+        aria-expanded={@collapsible && to_string(@open)}
+        aria-controls={@collapsible && gid(@id, @key)}
+      >
+        <.icon
+          :if={@collapsible}
+          name="chevron-down"
+          class="size-3 flex-none transition-transform duration-150 group-aria-[expanded=false]/exp:-rotate-90"
+        />
+        <span class="truncate">{@group.group}</span>
+      </div>
+      <span
+        :if={@actions != []}
+        data-part="sidebar-section-actions"
+        class="ml-auto flex flex-none items-center gap-1 text-subtle"
+      >
+        <.sb_card_action :for={a <- @actions} action={a} />
+      </span>
+    </div>
+    <div id={gid(@id, @key)} hidden={!@open}>
+      <div data-part="sidebar-group-items" class="flex flex-col gap-0.5">
+        <.sb_item :for={i <- @group.items} item={i} format={@format} id={@id} />
+      </div>
+    </div>
+    """
+  end
 
   defp sb_group(assigns) do
     g = assigns.group
@@ -2540,6 +2820,41 @@ defmodule LedgerUI.Components.Sidebar do
     """
   end
 
+  attr :action, :map, required: true
+
+  # An action of a section label (`···`, `+`): `%{icon:, label:}` and a `click` (`%JS{}` or an event name) or a destination.
+  defp sb_card_action(assigns) do
+    assigns = assign(assigns, :dest, dest(assigns.action))
+
+    ~H"""
+    <a
+      :if={@dest}
+      data-part="sidebar-section-action"
+      {anchor(@dest)}
+      aria-label={@action[:label]}
+      title={@action[:label]}
+      class={card_action_class()}
+    >
+      <.icon name={sb_icon(@action[:icon] || "plus")} size="sm" />
+    </a>
+    <button
+      :if={!@dest}
+      type="button"
+      data-part="sidebar-section-action"
+      aria-label={@action[:label]}
+      title={@action[:label]}
+      phx-click={@action[:click]}
+      class={card_action_class()}
+    >
+      <.icon name={sb_icon(@action[:icon] || "plus")} size="sm" />
+    </button>
+    """
+  end
+
+  defp card_action_class,
+    do:
+      "inline-grid size-5 cursor-pointer place-items-center rounded-xs border-0 bg-transparent p-0 text-subtle outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-control"
+
   attr :items, :list, required: true
   attr :id, :string, required: true
 
@@ -2567,7 +2882,7 @@ defmodule LedgerUI.Components.Sidebar do
     <span
       data-part="sidebar-item-disabled"
       data-lu-sb-item
-      class={nav_item_classes(disabled: true)}
+      class={nav_item_classes(disabled: true, card: @format == "card")}
       aria-disabled="true"
       title={@title}
     >
@@ -2580,7 +2895,7 @@ defmodule LedgerUI.Components.Sidebar do
     changed0 = assigns.__changed__
     item = assigns.item
     kids = item[:children] || []
-    tree? = assigns.format == "tree"
+    tree? = assigns.format in ["tree", "card"]
     parent? = kids != []
     key = item[:label] || item[:icon]
     collapsible = parent? and tree? and item[:collapsible] != false
@@ -2594,12 +2909,18 @@ defmodule LedgerUI.Components.Sidebar do
         collapsible: collapsible,
         open: open,
         key: key,
-        dest: dest(item)
+        dest: dest(item),
+        actions: if(assigns.format == "card", do: item[:actions] || [], else: [])
       )
+
+    assigns =
+      assign(assigns, :caret?, (parent? and tree?) or item[:caret] not in [nil, false])
 
     assigns =
       settle(assigns, changed0,
         kids: [:item],
+        actions: [:item, :format],
+        caret?: [:item, :kids, :format],
         parent?: [:kids],
         tree?: [:format],
         collapsible: [:item, :parent?, :tree?],
@@ -2609,36 +2930,48 @@ defmodule LedgerUI.Components.Sidebar do
       )
 
     ~H"""
-    <a
-      data-part="sidebar-item-link"
-      {anchor(@dest)}
-      data-lu-sb-item
-      data-lu-match={@item[:match_path]}
-      data-lu-hotkey={@item[:hotkey]}
-      class={cx(["group/exp", nav_item_classes(on: @item[:active]), @item[:class]])}
-      aria-current={@item[:active] && "page"}
-      aria-expanded={@collapsible && to_string(@open)}
-      aria-controls={@collapsible && kids_id(@id, @key)}
-      data-lu-sb-parent={@collapsible && @key}
-      data-lu-sb-dest={@collapsible && @dest && "1"}
-      {style_attr(@item[:style])}
-    >
-      <.sb_item_inner item={@item} format={@format} />
-      <.icon
-        :if={(@parent? and @tree?) or @item[:caret]}
-        name={caret_icon(@item[:caret])}
-        size="sm"
-        data-part="nav-caret"
-        class={nav_caret_classes()}
+    <div :if={@actions != []} data-part="sidebar-item-row" class="relative">
+      <.sb_item_link
+        item={@item}
+        format={@format}
+        id={@id}
+        dest={@dest}
+        collapsible={@collapsible}
+        open={@open}
+        key={@key}
+        kids={@kids}
+        caret?={@caret?}
+        class={if @caret?, do: "pr-14", else: "pr-8"}
       />
-    </a>
+      <span
+        data-part="sidebar-item-actions"
+        class={[
+          "absolute inset-y-0 flex items-center gap-1.5 text-subtle",
+          if(@caret?, do: "right-7", else: "right-2")
+        ]}
+      >
+        <.sb_card_action :for={a <- @actions} action={a} />
+      </span>
+    </div>
+    <.sb_item_link
+      :if={@actions == []}
+      item={@item}
+      format={@format}
+      id={@id}
+      dest={@dest}
+      collapsible={@collapsible}
+      open={@open}
+      key={@key}
+      kids={@kids}
+      caret?={@caret?}
+    />
     <%= if @parent? do %>
       <%= if @tree? do %>
         <a
           :for={{k, n} <- Enum.with_index(@kids)}
           data-part="sidebar-item-child-link"
           {anchor(dest(k))}
-          class={nav_item_classes(sub: true, on: k[:active])}
+          class={nav_item_classes(sub: true, on: k[:active], card: @format == "card")}
           aria-current={k[:active] && "page"}
           data-lu-match={k[:match_path]}
           data-lu-hotkey={k[:hotkey]}
@@ -2646,7 +2979,11 @@ defmodule LedgerUI.Components.Sidebar do
           hidden={@collapsible && !@open}
           data-lu-sb-child={@collapsible && @key}
         >
-          {k[:label]}
+          {k[:label]}<span
+            :if={@format == "card" and k[:meta]}
+            data-part="sidebar-item-meta"
+            class="ml-auto text-[11.5px] text-muted/70 underline decoration-dotted underline-offset-[3px]"
+          >{k[:meta]}</span>
         </a>
       <% else %>
         <div
@@ -2677,29 +3014,105 @@ defmodule LedgerUI.Components.Sidebar do
 
   attr :item, :map, required: true
   attr :format, :string, required: true
+  attr :id, :string, required: true
+  attr :dest, :any, default: nil
+  attr :collapsible, :boolean, default: false
+  attr :open, :boolean, default: false
+  attr :key, :any, default: nil
+  attr :kids, :list, default: []
+  attr :caret?, :boolean, default: false
+  attr :class, :any, default: nil
+
+  # The `<a>` of an item (the actions of the item, when it has them, sit beside it, never inside). An item with a
+  # `click` and no destination is a `<button type="button">`: it goes nowhere, so it is not a link.
+  defp sb_item_link(assigns) do
+    assigns =
+      assign(assigns, :button?, is_nil(assigns.dest) and assigns.item[:click] not in [nil, false])
+
+    ~H"""
+    <.dynamic_tag
+      tag_name={if @button?, do: "button", else: "a"}
+      data-part="sidebar-item-link"
+      {if @button?, do: [type: "button"], else: anchor(@dest)}
+      data-lu-sb-item
+      data-lu-match={@item[:match_path]}
+      data-lu-hotkey={@item[:hotkey]}
+      phx-click={@item[:click]}
+      class={
+        cx([
+          "group/exp",
+          nav_item_classes(
+            on: @item[:active],
+            card: @format == "card",
+            account: @item[:color] != nil
+          ),
+          @item[:class],
+          @class
+        ])
+      }
+      aria-current={@item[:active] && "page"}
+      aria-expanded={@collapsible && to_string(@open)}
+      aria-controls={@collapsible && kids_ids(@id, @key, length(@kids))}
+      data-lu-sb-parent={@collapsible && @key}
+      data-lu-sb-dest={@collapsible && @dest && "1"}
+      {style_attr(@item[:style])}
+    >
+      <.sb_item_inner item={@item} format={@format} />
+      <.icon
+        :if={@caret?}
+        name={caret_icon(@item[:caret])}
+        size="sm"
+        data-part="nav-caret"
+        class={nav_caret_classes()}
+      />
+    </.dynamic_tag>
+    """
+  end
+
+  attr :item, :map, required: true
+  attr :format, :string, required: true
 
   defp sb_item_inner(assigns) do
     changed0 = assigns.__changed__
     item = assigns.item
     chip? = assigns.format == "tree" and item[:color] != nil
-    assigns = assign(assigns, chip?: chip?)
-    assigns = settle(assigns, changed0, chip?: [:item, :format])
+    tone = assigns.format == "card" and item[:color] != nil
+    assigns = assign(assigns, chip?: chip?, tone?: tone, tone_class: tone_bg(item[:color]))
+
+    assigns =
+      settle(assigns, changed0,
+        chip?: [:item, :format],
+        tone?: [:item, :format],
+        tone_class: [:item]
+      )
 
     ~H"""
+    <EntitySquare.entity_square
+      :if={@tone? and @tone_class != nil}
+      data-part="sidebar-item-square"
+      tone={to_string(@item[:color])}
+      icon={@item[:icon] && sb_icon(@item[:icon])}
+    />
+    <span
+      :if={@tone? and @tone_class == nil}
+      data-part="sidebar-item-square"
+      class="inline-grid size-5 flex-none place-items-center rounded-[5px] text-white [&>svg]:size-[11px]! [&>svg]:text-white!"
+      style={chip_style(@item[:color])}
+    ><.icon :if={@item[:icon]} name={sb_icon(@item[:icon])} /></span>
     <span
       :if={@chip? and @item[:icon]}
       data-part="sidebar-item-chip"
       class="inline-grid size-[22px] flex-none place-items-center rounded-sm text-white"
       {style_attr(chip_style(@item[:color]))}
     ><.icon name={sb_icon(@item[:icon])} /></span>
-    <%= if !@chip? and @item[:icon] do %>
+    <%= if !@chip? and !@tone? and @item[:icon] do %>
       <.icon name={sb_icon(@item[:icon])} />
     <% end %>
     {if @item[:content], do: LedgerUI.Helpers.render_slot_full(@item[:content]), else: @item[:label]}
     <span
       :if={@item[:count] != nil and @item[:count_style] != "dot"}
       data-part="sidebar-item-count"
-      class={nav_r_classes(@item[:alert])}
+      class={if @format == "card", do: card_count_class(), else: nav_r_classes(@item[:alert])}
     >{@item[:count]}</span>
     <span
       :if={@item[:count] != nil and @item[:count_style] == "dot"}
@@ -3108,7 +3521,7 @@ defmodule LedgerUI.Components.Sidebar do
   end
 
   defp close_group(g) do
-    g = Map.put(g, :open, g.active == true)
+    g = Map.put(g, :open, g.active == true or g[:keep_open] == true)
     Map.put(g, :items, close_groups(g.items))
   end
 
@@ -3134,7 +3547,9 @@ defmodule LedgerUI.Components.Sidebar do
     end)
   end
 
-  defp close_parent(%{children: [_ | _]} = i), do: Map.put(i, :open, i.active or i.child_active)
+  defp close_parent(%{children: [_ | _]} = i),
+    do: Map.put(i, :open, i.active or i.child_active or i[:keep_open] == true)
+
   defp close_parent(i), do: i
 
   defp active_any?(%{items: items}), do: Enum.any?(items, &active_any?/1)
@@ -3236,26 +3651,32 @@ defmodule LedgerUI.Components.Sidebar do
   end
 
   defp collapsible?(g, "tree"), do: g[:collapsible] != false
+  defp collapsible?(g, "card"), do: g[:collapsible] != false
   defp collapsible?(g, "rail"), do: g[:collapsible] != false and (g[:items] || []) != []
   defp collapsible?(g, "nested"), do: g[:collapsible] == true
   defp collapsible?(g, _), do: g[:collapsible] == true
 
   defp group_open?(g) do
     case g[:open] do
-      nil -> g[:active] == true
+      nil -> g[:active] == true or g[:keep_open] == true
       v -> v
     end
   end
 
   defp item_open?(item) do
     case item[:open] do
-      nil -> item[:active] == true or item[:child_active] == true
+      nil -> item[:active] == true or item[:child_active] == true or item[:keep_open] == true
       v -> v
     end
   end
 
   defp gid(id, key), do: "#{id}-g-#{slug(key)}"
   defp kids_id(id, key), do: "#{id}-k-#{slug(key)}"
+
+  # the ids of the child links of a collapsible group (`aria-controls` takes the list of them)
+  defp kids_ids(id, key, count),
+    do: Enum.map_join(0..(count - 1)//1, " ", &"#{kids_id(id, key)}-#{&1}")
+
   defp slug(nil), do: "x"
 
   defp slug(s),
@@ -3288,6 +3709,25 @@ defmodule LedgerUI.Components.Sidebar do
   defp chip_color(c), do: Map.get(@colors, to_string(c), to_string(c))
 
   defp chip_style(color), do: "background:#{chip_color(color)}"
+
+  # The squares of an account item (`format="card"`): the tone of the board, `blue` ... `gray`.
+  @tone_bgs %{
+    "blue" => "bg-tone-blue-solid",
+    "green" => "bg-tone-green-solid",
+    "yellow" => "bg-tone-yellow-solid",
+    "orange" => "bg-tone-orange-solid",
+    "violet" => "bg-tone-violet-solid",
+    "cyan" => "bg-tone-cyan-solid",
+    "red" => "bg-tone-red-solid",
+    "gray" => "bg-tone-gray-solid"
+  }
+
+  defp card_count_class,
+    do:
+      "ml-auto inline-flex items-center gap-1.5 text-[11.5px] font-normal tabular-nums text-muted/70"
+
+  defp tone_bg(nil), do: nil
+  defp tone_bg(c), do: Map.get(@tone_bgs, to_string(c))
   defp color_dot(color), do: "background:#{chip_color(color)}"
 
   defp first_letter(nil), do: ""

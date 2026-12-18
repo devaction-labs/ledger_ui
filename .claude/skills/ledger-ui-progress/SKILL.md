@@ -1,17 +1,17 @@
 ---
 name: ledger-ui-progress
 description: >-
-  Working on the Ledger UI component progress (progress, progress_stack, progress_bar, progress_ring) in the ledger_ui repo: Progress bar (`progress/1`) and the stacked bar of parts of a total (`progress_stack/1`).
+  Working on the Ledger UI component progress (progress, progress_stack, stacked_bar, progress_row, progress_bar, progress_ring) in the ledger_ui repo: Progress bar (`progress/1`), the stacked bar of parts of a total (`progress_stack/1`, also `stacked_bar/1`), the labelled row of the Panelo dashboards (`progress_row/1`) and the ring (`progress_ring/1`).
 disable-model-invocation: true
 ---
 
 # LedgerUI.Components.Progress
 
-Components: `<.progress>`, `<.progress_stack>`, `<.progress_bar>`, `<.progress_ring>`. Source: `lib/ledger_ui/components/progress.ex`.
+Components: `<.progress>`, `<.progress_stack>`, `<.stacked_bar>`, `<.progress_row>`, `<.progress_bar>`, `<.progress_ring>`. Source: `lib/ledger_ui/components/progress.ex`.
 
 ## How it works
 
-Progress bar (`progress/1`) and the stacked bar of parts of a total (`progress_stack/1`). Styled only with Tailwind utilities (the colour enters as `--c`/`--c-on`, see `LedgerUI.Color`).
+Progress bar (`progress/1`), the stacked bar of parts of a total (`progress_stack/1`, also `stacked_bar/1`), the labelled row of the Panelo dashboards (`progress_row/1`) and the ring (`progress_ring/1`). Styled only with Tailwind utilities (the colour enters as `--c`/`--c-on`, see `LedgerUI.Color`).
 
 - Source: `lib/ledger_ui/components/progress.ex`
 - Hooks: none (JS commands only).
@@ -24,7 +24,9 @@ Progress bar (`progress/1`) and the stacked bar of parts of a total (`progress_s
 
 ## Use
 
-Progress bar (`progress/1`) and the stacked bar of parts of a total (`progress_stack/1`). Styled
+Progress bar (`progress/1`), the stacked bar of parts of a total (`progress_stack/1`, also
+`stacked_bar/1`), the labelled row of the Panelo dashboards (`progress_row/1`) and the ring
+(`progress_ring/1`). Styled
 only with Tailwind utilities (the colour enters as `--c`/`--c-on`, see `LedgerUI.Color`).
 
     <.progress value={64} color="primary" />
@@ -35,8 +37,11 @@ only with Tailwind utilities (the colour enters as `--c`/`--c-on`, see `LedgerUI
       <:segment value={33} label="Online" />
     </.progress_stack>
     <.progress_ring value={64} />
+    <.progress_ring size="xs" segments={[%{value: 40, tone: "blue"}, %{value: 35, tone: "yellow"}]} />
+    <.progress_row label="Lead" value={100} note="248 negócios" amount="R$ 694.400" />
 
-`variant` and `size` default to the solid, 8px bar. `label` is the accessible name
+`variant` and `size` default to the Panelo bar: 6px, radius 3, a `bg-sunken` track and an
+`accent-500` fill (`color` left out; a `color` brings the earlier tinted track, and `size="md"` the 8px bar). `label` is the accessible name
 (`role="progressbar"`, with `aria-valuenow`); with `size="xl"` it is drawn inside the bar
 instead. `active` runs stripes over the bar, `indeterminate` slides it, with `shine` it is a
 light that passes; `loop` fills the bar and empties it again (`mo-fillw`, CSS only).
@@ -47,9 +52,9 @@ light that passes; `loop` fills the bar and empties it again (`mo-fillw`, CSS on
 |---|---|---|---|
 | `value` | `:any` | `0` | A number between 0 and `max`. |
 | `max` | `:any` | `100` |  |
-| `color` | `:string` | `"neutral"` | `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`, `white` |
+| `color` | `:string` | `nil` | `nil`, `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`, `white` - `nil` (default): the accent fill on a `bg-sunken` track (Panelo). |
 | `variant` | `:string` | `nil` | `nil`, `solid`, `soft`, `gradient` |
-| `size` | `:string` | `nil` | `nil`, `sm`, `md`, `lg`, `xl` |
+| `size` | `:string` | `nil` | `nil`, `sm`, `md`, `lg`, `xl` - `nil` is the 6px bar; `sm` 4px, `md` 8px, `lg` 12px, `xl` 18px. |
 | `height` | `:string` | `nil` | `nil`, ``, `1`, `1.5`, `2`, `3`, `4` |
 | `active` | `:boolean` | `false` |  |
 | `indeterminate` | `:boolean` | `false` |  |
@@ -73,7 +78,55 @@ Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
-- `<:segment>` (required) - attrs: `value` (required), `color`, `label`
+- `<:segment>` (required) - attrs: `value` (required), `tone`, `color`, `label`
+
+## `<.stacked_bar>`
+
+The stacked bar of the Panelo board: 6px, radius 3, the solid tones of the palette with a 2px gap
+between segments. Same attributes and slots as `progress_stack/1` (this is that component under
+the name of the board).
+
+    <.stacked_bar label="Pipeline por etapa">
+      <:segment value={34} tone="blue" label="Lead" />
+      <:segment value={26} tone="yellow" label="Proposta" />
+      <:segment value={22} tone="neutral" label="Negociação" />
+      <:segment value={18} tone="green" label="Fechado" />
+    </.stacked_bar>
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `max` | `:any` | `100` |  |
+| `label` | `:string` | `nil` |  |
+| `class` | `:any` | `nil` |  |
+
+Any other HTML/phx attribute goes to the root element.
+
+Slots:
+
+- `<:segment>` (required) - attrs: `value` (required), `tone`, `color`, `label`
+
+## `<.progress_row>`
+
+A row of the Panelo dashboards: name (140px), a 6px bar that takes the rest, a muted note
+(96px, right) and a value in weight 500 (84px, right).
+
+    <.progress_row label="Lead" value={100} note="248 negócios" amount="R$ 694.400" />
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `label` (required) | `:string` |  | The name at the left (`Lead`). |
+| `value` | `:any` | `0` | Fill of the bar, `0..max`. Ignored when the row has an inner block (a `stacked_bar`). |
+| `max` | `:any` | `100` |  |
+| `note` | `:string` | `nil` | Muted figure at the right of the bar (`248 negócios`). |
+| `amount` | `:string` | `nil` | The value in weight 500, at the far right (`R$ 694.400`). |
+| `color` | `:string` | `nil` | `nil`, `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`, `white` |
+| `class` | `:any` | `nil` |  |
+
+Any other HTML/phx attribute goes to the root element.
+
+Slots:
+
+- `<:inner_block>` - Replaces the bar (a `<.stacked_bar>`).
 
 ## `<.progress_bar>`
 
@@ -83,7 +136,7 @@ Same as `progress/1` (same attributes and slots), under the name the design vitr
 |---|---|---|---|
 | `value` | `:any` | `0` | A number between 0 and `max`. |
 | `max` | `:any` | `100` |  |
-| `color` | `:string` | `"neutral"` | `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`, `white` |
+| `color` | `:string` | `nil` | `nil`, `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`, `white` |
 | `variant` | `:string` | `nil` | `nil`, `solid`, `soft`, `gradient` |
 | `size` | `:string` | `nil` | `nil`, `sm`, `md`, `lg`, `xl` |
 | `height` | `:string` | `nil` | `nil`, ``, `1`, `1.5`, `2`, `3`, `4` |
@@ -108,7 +161,8 @@ Circular progress: a conic arc around a hole with the value in the centre.
 |---|---|---|---|
 | `value` | `:any` | `0` | A number between 0 and `max`. |
 | `max` | `:any` | `100` |  |
-| `size` | `:string` | `"md"` | `sm`, `md`, `lg` - Ring diameter: 40, 56 or 72px. |
+| `size` | `:string` | `"md"` | `xs`, `sm`, `md`, `lg` - Ring diameter: 28 (`xs`, the ring of the `kpi_card`), 40, 56 or 72px. |
+| `segments` | `:list` | `nil` | `[%{value: n, tone: "blue"}]`: one arc per entry, one after the other, in the solid tone (`blue`..`gray`, or `accent`, the default), on a `bg-sunken` track; `value` counts against `max`. Draws the SVG ring of the Panelo board (stroke 4, no label); `size="xs"` without `segments` draws `value` the same way. |
 | `color` | `:string` | `nil` | `nil`, `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`, `white` - Colour of the arc; `nil` is the accent. |
 | `label` | `:string` | `nil` | Text in the centre. Defaults to the percentage; `""` leaves the centre empty. |
 | `class` | `:any` | `nil` |  |

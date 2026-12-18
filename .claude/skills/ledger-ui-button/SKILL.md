@@ -73,7 +73,7 @@ class list are resolved by the stylesheet, never by their order, so `class` is f
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `color` | `:string` | `"neutral"` | `current`, `dark`, `error`, `info`, `light`, `lime`, `mono`, `neutral`, `primary`, `secondary`, `success`, `warning`, `white`, `highlight`, `warn-2`, `ghost` - `current` takes the parent's text colour. `neutral` + `solid` is the inverse (plum) button. `highlight` is the Aurora yellow (`bg-highlight`, `text-highlight-ink`): use one per screen. |
+| `color` | `:string` | `"neutral"` | `current`, `dark`, `error`, `info`, `light`, `lime`, `mono`, `neutral`, `primary`, `secondary`, `success`, `warning`, `white`, `highlight`, `accent`, `danger`, `warn-2`, `ghost` - `current` takes the parent's text colour. `neutral` + `solid` is the inverse (black/white) button; `mono` is the same look, the main action of the Panelo direction. `accent` is `primary` (blue, for the "selection" action of a screen) and `danger` is `error`. `highlight` is the Aurora yellow (`bg-highlight`, `text-highlight-ink`): use one per screen. |
 | `variant` | `:string` | `"solid"` | `bordered`, `dim`, `flat`, `ghost`, `glass`, `glow`, `link`, `outline`, `soft`, `solid`, `tint` - `tint` is the soft outline: a 30% `--c` border over a 40% `--c-soft` fill, `--c-ink` text, semibold (with `color="primary"`: `border-accent-500/30 bg-accent-soft/40 text-accent-content`). |
 | `weight` | `:string` | `"medium"` | `medium`, `semibold` - Font weight of the label; `semibold` also on the `link` variant. `variant="tint"` is always semibold. |
 | `size` | `:string` | `"md"` | `lg`, `md`, `sm`, `xl`, `xs` |
@@ -81,13 +81,15 @@ class list are resolved by the stylesheet, never by their order, so `class` is f
 | `icon` | `:any` | `nil` | An icon name (`"huge-plus"`, `"plus"`): that icon before the label; without content the button is icon-only. `true`: a square button holding only the slot (pass `aria-label`). |
 | `trailing_icon` | `:string` | `nil` | An icon name after the label. |
 | `canvas` | `:boolean` | `false` | The compact toolbar button of the canvas: `size` (`sm`/`lg`) and `appearance` apply, and so does `shape="aurora"`; `color`, `variant` and the other shapes do not. |
-| `appearance` | `:string` | `"default"` | `default`, `primary`, `accent`, `soft`, `ghost`, `link`, `danger-soft`, `topbar`, `go` - Look of the `canvas` button: `default` (panel with a border), `primary` (the inverse, black button), `accent` (the Aurora yellow, `highlight`: one per screen), `soft`, `ghost` (no box), `link` (accent text, no box, underlined on hover), `danger-soft`, `topbar` (the 40x40 top bar button) or `go` (the 30px round accent arrow). `topbar` and `go` have a fixed size: `size` is ignored. |
+| `appearance` | `:string` | `"default"` | `default`, `primary`, `accent`, `soft`, `ghost`, `link`, `danger-soft`, `topbar`, `go` - Look of the `canvas` button: `default` (panel with a border), `primary` (the inverse, black button), `accent` (the Aurora yellow, `highlight`: one per screen), `soft`, `ghost` (no box), `link` (accent text, no box, underlined on hover), `danger-soft`, `topbar` (the 36x36 top bar button) or `go` (the 30px round accent arrow). `topbar` and `go` have a fixed size: `size` is ignored. |
 | `part` | `:string` | `"button"` | The `data-part` of the element (`"icon-button"` for the canvas icon buttons). |
 | `type` | `:string` | `"button"` | `button`, `submit`, `reset` |
 | `disabled` | `:boolean` | `false` |  |
 | `loading` | `:boolean` | `false` | Disables the button (no clicks), marks it `aria-busy`, shows a spinner (announced: not `inert`). |
 | `auto_loading` | `:boolean` | `true` | A button that fires `phx-click` (or is `type="submit"`) shows a spinner, hides the label and ignores clicks while LiveView waits for the server (`phx-click-loading` / `phx-submit-loading`), without `phx-disable-with`. `false` opts out. Links and buttons without events are unchanged. |
 | `pip` | `:boolean` | `false` | The notification dot on the corner. |
+| `dot` | `:boolean` | `false` | Same as `pip`: the red (`neg`) dot on the corner of an icon button, with a 2px ring in the background colour. |
+| `kbd` | `:string` | `nil` | A shortcut drawn inside the button, after the label (`kbd="K"`), as a small key. |
 | `loading_label` | `:string` | `nil` | Read by screen readers for the spinner. |
 | `class` | `:any` | `nil` |  |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |

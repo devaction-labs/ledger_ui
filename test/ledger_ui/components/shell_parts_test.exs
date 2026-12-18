@@ -13,7 +13,9 @@ defmodule LedgerUI.Components.ShellPartsTest do
 </.main_sidebar>|)
 
     assert html =~ ~s(data-part="main-sidebar-logo")
-    assert html =~ "bg-selected text-ink"
+    assert html =~ "bg-ink/8"
+    assert html =~ "[[data-palette=ledger]_&amp;]:bg-selected"
+    assert html =~ "text-ink"
     assert html =~ ~s(aria-current="page")
     assert html =~ ~s(aria-label="B")
   end
@@ -45,7 +47,7 @@ defmodule LedgerUI.Components.ShellPartsTest do
 </.page_header>|)
     assert html =~ ~s(data-part="page-header")
     assert html =~ ~r/<h1 [^>]*>\s*Avatar\s*<\/h1>/
-    assert html =~ "ml-auto flex flex-wrap gap-2"
+    assert html =~ "ml-auto flex flex-wrap items-center gap-2"
     assert html =~ ~s(aria-current="page")
   end
 
@@ -217,17 +219,46 @@ defmodule LedgerUI.Components.ShellPartsTest do
     assert html =~ ~r/data-part="sideblock-logo" class="relative /
   end
 
-  test "page_header default keeps the h1 and the 26px top padding" do
+  test "page_header default has no padding of its own (the panel of the aurora shell has it); padded draws the 26px one" do
     assigns = %{}
 
     inline = rendered_to_string(~H|<.page_header title="T" />|)
-    assert inline =~ "px-7 pb-[18px] pt-[26px]"
+    refute inline =~ "px-7"
     assert inline =~ "<h1"
-    refute inline =~ "pt-6"
+    assert inline =~ "justify-between"
 
     page = rendered_to_string(~H|<.page_header variant="page" title="T" />|)
-    assert page =~ "px-7 pb-0 pt-[26px]"
+    refute page =~ "px-7"
     assert page =~ "<h1"
+
+    inline = rendered_to_string(~H|<.page_header title="T" padded />|)
+    assert inline =~ "px-7 pb-[18px] pt-[26px]"
+    refute inline =~ "pt-6"
+
+    page = rendered_to_string(~H|<.page_header variant="page" title="T" padded />|)
+    assert page =~ "px-7 pb-[18px] pt-[26px]"
+  end
+
+  test "page_header count sits beside the title, 22px regular muted; nothing without it" do
+    assigns = %{}
+
+    html = rendered_to_string(~H|<.page_header title="Tarefas" count={12} />|)
+    assert html =~ ~r/<h1[^>]*>\s*Tarefas<span data-part="page-header-count"[^>]*>12<\/span>/
+    assert html =~ "text-[22px] leading-7 font-normal tracking-normal text-muted"
+
+    html =
+      rendered_to_string(~H|<.page_header variant="page" title="Tarefas" count="12 abertas" />|)
+
+    assert html =~ "12 abertas"
+
+    refute rendered_to_string(~H|<.page_header title="Tarefas" />|) =~ "page-header-count"
+  end
+
+  test "page_header title is 22/600 -0.025em and the subtitle 15px ink 70%" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.page_header title="Contatos" description="162 pessoas" />|)
+    assert html =~ "text-[22px] font-semibold leading-7 tracking-[-.025em]"
+    assert html =~ "mt-1.5 text-[15px] leading-6 text-ink/70"
   end
 
   test "page_header show_heading={false} drops the h1" do
@@ -243,15 +274,17 @@ defmodule LedgerUI.Components.ShellPartsTest do
     refute page =~ "<h1"
   end
 
-  test "page_header density compact uses pt-6 in both variants" do
+  test "page_header density compact (with padded) uses pt-6 in both variants" do
     assigns = %{}
 
-    inline = rendered_to_string(~H|<.page_header title="T" density="compact" />|)
+    inline = rendered_to_string(~H|<.page_header title="T" padded density="compact" />|)
     assert inline =~ "px-7 pb-[18px] pt-6"
     refute inline =~ "pt-[26px]"
 
-    page = rendered_to_string(~H|<.page_header variant="page" title="T" density="compact" />|)
-    assert page =~ "px-7 pb-0 pt-6"
+    page =
+      rendered_to_string(~H|<.page_header variant="page" title="T" padded density="compact" />|)
+
+    assert page =~ "px-7 pb-[18px] pt-6"
     refute page =~ "pt-[26px]"
   end
 
@@ -351,14 +384,14 @@ defmodule LedgerUI.Components.ShellPartsTest do
     assert html =~ "font-mono"
     assert html =~ "bg-pos"
     assert html =~ "text-[30px]"
-    refute html =~ "text-[34px]"
+    refute html =~ "text-[22px]"
   end
 
-  test "page_header defaults: no eyebrow, 34px title" do
+  test "page_header defaults: no eyebrow, 22px title" do
     assigns = %{}
     html = rendered_to_string(~H|<.page_header title="T" />|)
     refute html =~ "page-header-eyebrow"
-    assert html =~ "text-[34px]"
+    assert html =~ "text-[22px]"
   end
 
   test "page_header variant page also draws the eyebrow without a dot" do

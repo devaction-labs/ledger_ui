@@ -16,6 +16,16 @@ defmodule LedgerUI.Components.ThemePickerTest do
     assert html =~ ~s(data-lu-theme="noite")
   end
 
+  test "the built-in list starts with panelo, the default palette (Phase 9), then ledger (Aurora)" do
+    assert [%{id: "panelo", accent: "#4062e0"}, %{id: "ledger"} | _] =
+             LedgerUI.Components.ThemePicker.themes()
+
+    assigns = %{}
+    html = rendered_to_string(~H|<.theme_picker id="p" variant="grid" />|)
+    assert html =~ ~s(data-lu-theme="panelo")
+    assert html =~ "Panelo"
+  end
+
   test "the built-in list has the crepusculo palette" do
     assigns = %{}
 

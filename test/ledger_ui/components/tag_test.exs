@@ -33,6 +33,20 @@ defmodule LedgerUI.Components.TagTest do
     refute html =~ "[--c:"
   end
 
+  test "dot_tone colours the dot and keeps the tag neutral" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H|<.tag as="span" dot dot_tone="blue">Pipeline</.tag>|)
+
+    assert html =~ ~r/data-part="tag-dot"[^>]*bg-tone-blue-solid/
+    assert html =~ "bg-ink/[5.5%]"
+    refute html =~ "bg-tone-blue-bg"
+
+    toned = rendered_to_string(~H|<.tag as="span" tone="blue" dot>Pipeline</.tag>|)
+    assert toned =~ "bg-tone-blue-bg"
+  end
+
   test "count and removable" do
     assigns = %{}
     html = rendered_to_string(~H|<.tag count={3} removable>x</.tag>|)

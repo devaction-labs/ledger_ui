@@ -9,7 +9,7 @@ defmodule LedgerUI.Components.ButtonTest do
     html = rendered_to_string(~H|<.button>Save</.button>|)
     assert html =~ "[--c:var(--lu-ink)]"
     assert html =~ "bg-inverse text-on-inverse"
-    assert html =~ "h-9 text-sm gap-2 px-3.5 rounded-md"
+    assert html =~ "h-9 text-[13px] gap-1.5 px-3.5 rounded-md"
     assert html =~ ~s(type="button")
     assert html =~ ~s(data-part="button")
     refute html =~ "style="
@@ -26,7 +26,7 @@ defmodule LedgerUI.Components.ButtonTest do
 
     assert html =~ "[--c:var(--color-accent)]"
     assert html =~ "bg-(--c-soft) text-(--c-ink)"
-    assert html =~ "h-10 text-[15px] gap-2 px-[18px] rounded-full"
+    assert html =~ "h-10 text-sm gap-1.5 px-4 rounded-full"
     refute html =~ "rounded-lg"
     assert html =~ ~r/ x"/
   end
@@ -116,8 +116,15 @@ defmodule LedgerUI.Components.ButtonTest do
     assert outline =~ "border-line-strong bg-panel"
     soft = rendered_to_string(~H|<.button variant="soft">A</.button>|)
     assert soft =~ "bg-tray"
-    assert rendered_to_string(~H|<.button size="sm">A</.button>|) =~ "rounded-[10px]"
-    assert rendered_to_string(~H|<.button size="lg">A</.button>|) =~ "rounded-[14px]"
+
+    assert rendered_to_string(~H|<.button size="sm">A</.button>|) =~
+             "h-8 text-[13px] gap-1.5 px-3 rounded-sm"
+
+    assert rendered_to_string(~H|<.button size="xs">A</.button>|) =~
+             "h-7 text-[13px] gap-1.5 px-2.5 rounded-sm"
+
+    assert rendered_to_string(~H|<.button size="lg">A</.button>|) =~
+             "h-10 text-sm gap-1.5 px-4 rounded-md"
   end
 
   test "link when href, navigate or patch" do
@@ -128,7 +135,7 @@ defmodule LedgerUI.Components.ButtonTest do
 
     assert html =~ "<a "
     assert html =~ ~s(href="/a")
-    assert html =~ "bg-transparent text-(--c-ink)"
+    assert html =~ "border-line-strong bg-panel text-(--c-ink)"
     refute html =~ "<button"
   end
 
@@ -204,7 +211,7 @@ defmodule LedgerUI.Components.ButtonTest do
         ~H|<.button canvas icon="bell" aria-label="a" appearance="topbar" pip />|
       )
 
-    assert html =~ "size-10"
+    assert html =~ "size-9"
     assert html =~ "button-pip"
 
     html =
@@ -262,12 +269,12 @@ defmodule LedgerUI.Components.ButtonTest do
   end
 
   describe "link look (#69)" do
-    test "kit variant: accent text, no box, underline on hover, compact padding, focus ring" do
+    test "kit variant: muted text, no box, underline on hover, compact padding, focus ring" do
       assigns = %{}
       html = rendered_to_string(~H|<.button variant="link" size="sm">Clear all</.button>|)
 
       for c <-
-            ~w(text-accent-content bg-transparent border-transparent hover:underline px-1 shadow-none) do
+            ~w(text-muted bg-transparent border-transparent hover:underline px-2 shadow-none) do
         assert html =~ c
       end
 
@@ -282,12 +289,12 @@ defmodule LedgerUI.Components.ButtonTest do
       for size <- ~w(xs sm md) do
         assigns = %{size: size}
         html = rendered_to_string(~H|<.button variant="link" size={@size}>x</.button>|)
-        assert html =~ "px-1"
+        assert html =~ "px-2"
       end
 
       html = rendered_to_string(~H|<.button variant="link" color="error">x</.button>|)
       assert html =~ "text-(--c-ink)"
-      refute html =~ "text-accent-content"
+      refute html =~ "text-muted"
     end
 
     test "canvas appearance link" do
@@ -311,7 +318,7 @@ defmodule LedgerUI.Components.ButtonTest do
             {"accent", "bg-highlight"},
             {"soft", "bg-sunken"},
             {"danger-soft", "bg-neg-soft"},
-            {"topbar", "size-10"},
+            {"topbar", "size-9"},
             {"go", "size-[30px]"}
           ] do
         assigns = %{look: look}
@@ -338,7 +345,7 @@ defmodule LedgerUI.Components.ButtonTest do
       assigns = %{}
 
       html = rendered_to_string(~H|<.button canvas appearance="topbar" size="lg" icon="bell" />|)
-      assert html =~ "size-10"
+      assert html =~ "size-9"
       refute html =~ "h-10"
 
       html = rendered_to_string(~H|<.button canvas appearance="go" icon="arrow-right" />|)
@@ -352,10 +359,10 @@ defmodule LedgerUI.Components.ButtonTest do
       assigns = %{}
 
       html = rendered_to_string(~H|<.button canvas appearance="topbar" icon="bell" pip />|)
-      assert html =~ "top-2 right-[9px]"
+      assert html =~ "top-[7px] right-[7px]"
 
       html = rendered_to_string(~H|<.button canvas appearance="ghost" icon="bell" pip />|)
-      assert html =~ "top-1.5 right-[7px]"
+      assert html =~ "top-[7px] right-[7px]"
       assert html =~ "relative"
     end
 
@@ -375,7 +382,7 @@ defmodule LedgerUI.Components.ButtonTest do
 
       assert html =~ ~s(data-part="icon-button")
       assert html =~ "button-pip"
-      assert html =~ "top-2 right-[9px]"
+      assert html =~ "top-[7px] right-[7px]"
     end
   end
 
@@ -499,7 +506,64 @@ defmodule LedgerUI.Components.ButtonTest do
 
       default = rendered_to_string(~H|<.button>Save</.button>|)
       assert default =~ "bg-inverse text-on-inverse"
-      assert default =~ "h-9 text-sm gap-2 px-3.5 rounded-md"
+      assert default =~ "h-9 text-[13px] gap-1.5 px-3.5 rounded-md"
+    end
+  end
+
+  describe "Panelo direction" do
+    test "mono is the inverse button, outline has no shadow, ghost icon button rests in muted" do
+      assigns = %{}
+      mono = rendered_to_string(~H|<.button color="mono">Novo</.button>|)
+      assert mono =~ "bg-inverse text-on-inverse"
+
+      outline = rendered_to_string(~H|<.button color="mono" variant="outline">Filtrar</.button>|)
+      assert outline =~ "border-line-strong bg-panel text-ink"
+      refute outline =~ ~r/[\s"]shadow-/
+
+      ghost =
+        rendered_to_string(~H|<.button variant="ghost" icon="huge-plus" aria-label="Mais" />|)
+
+      assert ghost =~ "text-muted"
+      assert ghost =~ "w-9 px-0"
+    end
+
+    test "accent and danger are the blue and the red button" do
+      assigns = %{}
+      accent = rendered_to_string(~H|<.button color="accent">Perguntar</.button>|)
+      assert accent =~ "[--c:var(--color-accent)]"
+      danger = rendered_to_string(~H|<.button color="danger">Excluir</.button>|)
+      assert danger =~ "[--c:var(--lu-neg)]"
+
+      outline =
+        rendered_to_string(~H|<.button color="danger" variant="outline">Excluir</.button>|)
+
+      assert outline =~ "border-line-strong bg-panel text-(--c-ink)"
+    end
+
+    test "kbd draws the shortcut inside the button" do
+      assigns = %{}
+      solid = rendered_to_string(~H|<.button kbd="K">Perguntar</.button>|)
+      assert solid =~ ~s(<kbd data-part="button-kbd")
+      assert solid =~ "text-(--c-on)"
+      assert solid =~ ">K</kbd>"
+
+      outline = rendered_to_string(~H|<.button variant="outline" kbd="K">Perguntar</.button>|)
+      assert outline =~ "bg-sunken text-muted"
+      refute rendered_to_string(~H|<.button>Perguntar</.button>|) =~ "<kbd"
+    end
+
+    test "dot is the red dot with a 2px ring on an icon button" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.button variant="outline" icon="bell" dot aria-label="Avisos" />|)
+
+      assert html =~ ~s(data-part="button-pip")
+      assert html =~ "size-1.5 rounded-full bg-neg shadow-[0_0_0_2px_var(--lu-bg-panel)]"
+
+      sm = rendered_to_string(~H|<.button size="sm" icon="bell" aria-label="Avisos" />|)
+      assert sm =~ "w-8 px-0"
+      assert sm =~ "rounded-sm"
     end
   end
 end

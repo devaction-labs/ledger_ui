@@ -37,6 +37,9 @@ export default {
     this.drag = null
     this.onDown = (e) => this.down(e)
     this.el.addEventListener("pointerdown", this.onDown)
+    // The keyboard: a focused handle (`data-handle`) moves its item with the arrows (see `key`).
+    this.onHandleKey = (e) => this.key(e)
+    this.el.addEventListener("keydown", this.onHandleKey)
     this.onKey = (e) => { if (e.key === "Escape" && this.drag) this.finish(false) }
     this.onMove = (e) => this.move(e)
     this.onUp = (e) => this.up(e)
@@ -45,6 +48,7 @@ export default {
 
   destroyed() {
     this.el.removeEventListener("pointerdown", this.onDown)
+    this.el.removeEventListener("keydown", this.onHandleKey)
     this.teardown()
   },
 
@@ -132,6 +136,70 @@ export default {
     const d = this.drag
     if (!d || e.pointerId !== d.pointer) return
     this.finish(d.active && e.type !== "pointercancel")
+  },
+
+  // -- keyboard ---------------------------------------------------------------------------
+
+  // A handle that has the focus (it needs `data-handle` on the list and a focusable handle, e.g. `tabindex="0"`)
+  // moves its item with the arrows: up/down (left/right on `data-axis="x"`) one place in its list, the
+  // other pair to the neighbour list of the same group. It pushes the same event as a drop
+  // (`{id, from, to, index}`); `data-lu-local` also moves the item. The result is said in the list's
+  // `aria-live` region from `data-lu-moved` ("%{n}" and "%{total}"). The focus goes back to the handle.
+  key(e) {
+    if (this.drag || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    const arrows = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]
+    if (!arrows.includes(e.key)) return
+    const item = e.target.closest && e.target.closest(ITEM_SELECTOR)
+    if (!item || !this.el.contains(item)) return
+    const list = item.parentElement && item.parentElement.closest(LIST_SELECTOR)
+    if (!list || this.disabled(list)) return
+    const handle = this.config(list, "handle")
+    if (!handle || !e.target.closest(handle)) return
+    const horizontal = this.config(list, "axis") === "x"
+    const along = horizontal ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"]
+    const step = e.key === along[0] ? -1 : e.key === along[1] ? 1 : 0
+    e.preventDefault()
+    const id = itemId(item)
+    const from = listId(list)
+    const items = this.itemsOf(list)
+    const at = items.indexOf(item)
+    let dest = list
+    let index = at
+    if (step) {
+      index = at + step
+      if (index < 0 || index >= items.length) return
+    } else {
+      const lists = this.targets(this.groupOf(list))
+      const next = lists[lists.indexOf(list) + (e.key === "ArrowLeft" ? -1 : 1)]
+      if (!next || !this.el.contains(next)) return
+      dest = next
+      index = Math.min(at, this.itemsOf(next).length)
+    }
+    const total = (dest === list ? items.length : this.itemsOf(dest).length + 1)
+    if (flag(this.config(list, "luLocal"))) {
+      const others = this.itemsOf(dest).filter((i) => i !== item)
+      const ref = others[index] || null
+      if (ref) dest.insertBefore(item, ref)
+      else if (others.length) dest.insertBefore(item, others[others.length - 1].nextSibling)
+      else dest.appendChild(item)
+      item.querySelector(handle) && item.querySelector(handle).focus()
+    }
+    this.announce(dest, index + 1, total)
+    const d = {list, id}
+    this.push(d, {id, from, to: listId(dest), index})
+    // the render of the server may have replaced the item: the focus goes back to its handle
+    setTimeout(() => {
+      const again = this.itemsOf(dest).find((i) => itemId(i) === id)
+      const h = again && again.querySelector(handle)
+      if (h && document.activeElement !== h) h.focus()
+    }, 60)
+  },
+
+  announce(list, n, total) {
+    const region = list.querySelector("[aria-live]")
+    const text = list.dataset.luMoved
+    if (!region || !text) return
+    region.textContent = text.replace("%{n}", n).replace("%{total}", total)
   },
 
   // -- dragging ---------------------------------------------------------------------------

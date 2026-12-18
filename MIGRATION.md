@@ -124,6 +124,18 @@ Como adicionar sem conflito:
 * **Keyframe novo** ou token novo: vem do bundle/tokens da referência; peça regeneração do CSS (`tw_theme.py`), nunca edite à mão.
 * Cor semântica nova: entrada em `LedgerUI.Color` (compartilhado).
 
+## Panelo: shell, sidebar, rail, navbar e page_header (Fase 9)
+
+Mudanças de visual padrão (de propósito) e o que fazer no app:
+
+- `page_header` não tem mais padding próprio: dentro do painel de `shell layout="aurora"` (que já tem 24px) o título alinha com o conteúdo. Fora dele (layouts `sidebar`, `framed`...), passe `padded` para voltar ao `px-7 pb-[18px] pt-[26px]`; o título é 22px/600 (era 34px) e `title_size="display"` segue em 30px.
+- `navbar`: o padrão (`default`) é a linha de 72px (rodada 2; era 56) sem fundo nem linha nem `sticky`. Quem quer a barra de antes (64px, linha embaixo, sticky) usa `variant="bar"`.
+- `rail`: grupos sem cartão (nada de `bg-glass`, borda e blur), botões de 36px raio 9; coluna de 48px no `shell layout="aurora"` (era 64px). Quem sobrepunha `--lu-rail-w` ou `--lu-rail-collapsed-w` com 64px deve rever o valor.
+- `shell layout="aurora"`: painel de raio 18 com borda `line-strong` e sem sombra, gap e margem de 10px; `:aside` é card (não mais vidro). Novo slot `:sidebar` (`sidebar format="card"`).
+- `sidebar format="card"` é novo; os outros formatos não mudam.
+- Rodada 2 (paridade): item ligado do rail e do `sidebar format="card"` é ink a 5%/8% (`bg-ink/5`, `bg-ink/8`), não mais `bg-selected`; anéis do shell, do banner e do `kpi_card` são `line-strong/70`; `counter` é ink a 6%; o `group_chip` usa `tone-*-solid` a 25%; o quadrado de conta da sidebar é 20px (`entity_square/1`, novo) e `filter_chips/1` é novo. Quem fixava essas classes em testes precisa atualizá-las.
+- Tokens que os componentes usam e o grupo de tokens cria: `bg-selected`, `bg-sunken`, `bg-tray`, `border-line-strong`, `bg-inverse`/`text-on-inverse`, `bg-tone-{tom}-solid`, `rounded-xl` (18), `rounded-sm` (8), `rounded-xs` (6).
+
 ## Paleta `midone` e tokens novos (Fase 7A, "Direção Midone")
 
 `data-palette="midone"` no `<html>` liga a pele do template Midone (claro e escuro) sobre os tokens do kit; é só CSS, o servidor não sabe a paleta.
@@ -225,6 +237,16 @@ Contraste WCAG (escuro padrão; AA texto 4,5:1, não texto 3:1):
 
 `muted` passa AA e `subtle` passa 3:1 sobre page e panel. Sobre `bg-sunken`: muted 4,60 / subtle 3,08; sobre `bg-hover`: muted 4,29 (abaixo de 4,5) / subtle 2,87 (abaixo de 3). No `classic` escuro: muted 7,08 / 6,48 e subtle 4,91 / 4,49 (page / panel; o `subtle` do classic subiu de L .6334 para .67 porque o teste #117 exige 4,5:1 também sobre o sunken, que ficou mais claro). Abas inativas do `folder_tabs` (tokens não alterados): `tab-1` `#1a191c`, `tab-2` `#161517` e `tab-hov` `#232226` ficam a 1,07, 1,11 e 1,04 do panel (leitura pela borda, não pelo fundo); muted sobre elas 5,35 / 5,56 / 4,83, subtle 3,58 / 3,72 / 3,23, ink-2 >= 9,6.
 
+## Controles na "Direção Panelo" (Fase 9, grupo B)
+
+Os padrões visuais dos controles mudaram para o board "Direção Panelo" (página 20 do canvas). O que muda no HTML padrão:
+
+- **Tons:** `LedgerUI.Tones` e os utilitários `bg-tone-{t}-bg`, `border-tone-{t}-bd`, `text-tone-{t}-fg`, `bg-tone-{t}-solid` (criados pelo grupo A no tema). `tag`, `badge` e `avatar` aceitam `tone`; sem os tokens o tom não aparece.
+- **Alturas e raios** (escala `rounded-xs` 6 · `sm` 8 · `md` 10 · `lg` 14): button 28/32/36/40, input e select 32/36/40 (`sm` raio 9, `lg` raio 12), segmented 28, tabs 40. Quem fixava `h-10`/`h-11` num input (`md`/`lg` antigos) agora tem `h-9`/`h-10`.
+- **Foco e erro dos campos:** halo de 3px `--lu-focus` (erro `--lu-neg-soft`) em vez de `shadow-focus-field` e do halo `neg` de 4px.
+- **Avatar:** padrão pastel pelo nome; quem queria o rosto preto passa `color="neutral"`. `size` `sm`/`md`/`lg` = 22/28/32.
+- **Tag:** o padrão é `variant="soft"`; o preto era `variant="solid"` (pedir explicitamente).
+
 ## Select · painel (Fase 8)
 
 O painel do `select` e a lista de opções que `autocomplete`, `pillbox`, `tags_input`, `filter_menu`, `phone_input` e `listbox` dividem (`Options.panel_class/2`, `item_class/0`, `option_class/0`) seguem o board "Select · painel". O que muda no visual padrão, sem mudar nenhum attr:
@@ -246,6 +268,40 @@ O painel do `select` e a lista de opções que `autocomplete`, `pillbox`, `tags_
 | Distância do campo | 6px | 6px |
 
 Quem fixou classes do painel em testes (`p-1.5`, `rounded-lg`, `rounded-md` nas linhas) precisa trocá-las pelas novas. `option_class/0` passou de 22 para 26 utilitários. O attr `search` do `select` agora é `:any` (`"auto"`, `"control"`, `"panel"`, `"none"`, `:auto`, `true`, `false`); o padrão continua sendo a string `"auto"` (busca no campo no `select` simples, no painel no `multiple`). O HTML do `select` ganha `data-lu-empty-q` (texto da linha vazia com busca) quando o app não passa `no_results`.
+
+## Panelo vira o padrão (Fase 9)
+
+**Todos os boards mudam.** Sem `data-palette` (e em `:root`) o kit passa a ser a paleta `panelo` do board "Direção Panelo" (página 20): neutro quase preto, um acento azul, superfícies chapadas com borda de 1px, raios 6/8/10/14/18, tons pastel, Inter e Geist Mono. O padrão anterior (Aurora) ganhou o nome **`ledger`** e continua inteiro; `classic`, `crepusculo` e `midone` não mudaram (nem os raios, nem a escala de cinza, nem a sombra).
+
+**Como voltar ao visual anterior:** `<html data-palette="ledger">` (ou `classic`, `crepusculo`, `midone`). Com `<.theme_script theme="ledger" />` (ou `config :ledger_ui, :theme, "ledger"`) o app inteiro volta sem tocar nos componentes; o `theme_picker` lista `panelo` primeiro.
+
+| Token (`--lu-*`) | Antes (Aurora, hoje `ledger`) claro / escuro | Panelo (padrão) claro / escuro |
+|---|---|---|
+| `bg-shell` · `bg-app` | `#f4f1f5` · gradiente radial / `#0d0c0e` · gradiente | `#f1f2f3` · chapado / `#101113` · chapado |
+| `bg-panel` · `bg-page` | `#ffffff` / `#201f23` · `#171619` | `#ffffff` / `#161718` |
+| `bg-tray` | `#f6f4f7` / `#1c1b1f` | `#f5f5f5` / `#1d1e20` |
+| `bg-selected` · `bg-hover` | `#ece8ee` · `#f3f1f4` / `#323135` · `#2c2b2f` | `#f0f0f1` · `#f4f4f5` / `#262729` · `#1f2022` |
+| `line` · `line-strong` | `#ece9ee` · `#e1dde4` / `#302f34` · `#403e44` | `#ececec` · `#e5e5e5` / `#27282a` · `#313234` |
+| `ink` · `ink-2` · `muted` · `subtle` | `#2a2530` · `#4a4450` · `#716c76` · `#88848c` / `#f2eff4` · `#cdc8d1` · `#928c96` · `#746f79` | `#0a0a0a` · `#3b3b3b` · `#737373` · `#a3a3a3` / `#fafafa` · `#d4d4d4` · `#a1a1a1` · `#6f6f70` |
+| `accent-500` (= `--color-accent`) | `#20b383` (o 600, `#0b8a63`, era a entrada) / `#2fd6a0` | `#4062e0` / `#7498ff` (a entrada é o 500) |
+| `focus-ring` · `focus` | `#716c76` · `rgba(59,52,64,.16)` | `accent-500` · `rgba(64,98,224,.18)` / `rgba(116,152,255,.22)` |
+| `pos` · `neg` · `warn` · `info` | `#0b8a63` · `#b8204e` · `#8a6500` · `#3b6fd8` | `#1d7d3e` · `#c4001a` · `#986600` · `#006eaf` / `#62d286` · `#ff6568` · `#f3b94c` · `#71c1f7` |
+| `chart-1..5` | menta, ink, amarelo, rosa, lavanda | `#3b5bd4` `#00a1a3` `#7e30ab` `#c88600` `#d7314b` / `#6c90ff` `#4fcdce` `#b270df` `#f9b64f` `#fa6773` (`series-1..5` iguais) |
+| `tip` · `tip-glass` · `glass` | `#141215` · `rgba(...,.82)` · `rgba(255,255,255,.5)` | `#0a0a0a` / `#262729` · `tip` · `bg-panel` (sem vidro; os tokens continuam) |
+| `shadow-popover` | `0 1px 2px …,0 12px 32px …` | `0 0 0 1px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.10)`; só ele e `shadow-xs` (`0 1px 2px rgba(0,0,0,.05)`, nenhum no escuro); `shadow-sm`, `shadow-btn`, `shadow-raised` e `shadow-pressed` ficam em `0 0 #0000` |
+| `radius-xs` · `sm` · `md` · `lg` · `xl` | 6 · 8 · 12 · 16 · 20 | 6 · 8 · 10 · 14 · 18 (`2xl` 24 igual) |
+| fontes | Inter · Geist Mono | iguais |
+
+**Tons novos (globais, valem em qualquer paleta):** `--lu-tone-{blue,green,yellow,orange,violet,cyan,red,gray}-{bg,bd,fg,solid}`, expostos como `bg-tone-{t}-bg`, `border-tone-{t}-bd`, `text-tone-{t}-fg`, `bg-tone-{t}-solid` e `text-tone-{t}-solid`. No claro vêm da tabela "Tons" do board; no escuro `bg` é o `solid` a 14% e `bd` a 28% (`color-mix(in oklab, …, transparent)`) e `fg` é a versão clara do tom. A escala `accent-50…900` do Panelo vai de `#e5eeff` (`accent-soft`) a `#183c81` (claro) e de `#1a2238` a `#e1e9ff` (escuro) (hex do board, v2); no escuro `tone-*-bg`/`bd` são `color-mix(in oklab, bg-panel, solid 14%/28%)`.
+
+**Se o seu app fixou algo:** quem sobrescreve `--color-accent` no padrão agora troca o degrau **500** (não o 600); quem fixou `rounded-md` (12px) ou `rounded-lg` (16px) em teste vê 10px e 14px; quem comparava `--lu-bg-app` com o gradiente vê `var(--lu-bg-shell)`. Para manter tudo como estava, use `data-palette="ledger"`.
+
+**Decisão do dono (contraste do `subtle`):** `subtle` é `#a3a3a3` claro e `#6f6f70` escuro, exatamente como no board. No claro isso dá 2,4:1 a 2,5:1 (a regra do kit é 3:1) e foi aceito de propósito: `subtle` só é dica de ícone, contador e placeholder, nunca texto de leitura; o teste de contraste registra a exceção. `muted` segue `#737373` (4,74:1 sobre o painel, 4,35:1 sobre `bg-tray`). **`highlight`** no Panelo aponta para `accent` (`highlight-ink` para `on-accent`); `ledger`, `classic`, `crepusculo` e `midone` mantêm o amarelo `#f7d53f`.
+## Listas e conteúdo Panelo (Fase 9)
+
+Componentes novos: `counter`, `status_dot`, `section_header`, `data_list`/`list_row`, `group_chip`, `day_label`, `banner`, `composer`, `activity_feed`/`activity_item`, `split_view`, `note_card`, `note_document`. Usam só os tokens do contrato da Fase 9 (`bg-tone-{t}-bg|solid`, `text-tone-{t}-fg`, `bg-sunken`, `bg-tray`, `bg-selected`, `border-line`, `border-line-strong`, `rounded-sm|md|lg`); sem token novo.
+
+Kanban: o padrão visual mudou. Coluna sem borda (`bg-tray rounded-lg p-2.5`), cartão sem sombra com `border-line-strong` e raio 12 por padrão. Quem queria o cartão de 8px passa `radius="md"`; quem dependia da sombra ou da borda `line` da coluna acrescenta `class`.
 
 ## Interações a preservar nos lotes seguintes
 
@@ -462,3 +518,40 @@ Lote = quem migra. "API" é o módulo de função da lib (`PARIDADE.md`); vário
 | 8 Shell/app | ThemeSwitch | `theme_switch` | `LedgerUI.Components.ThemeSwitch` (`lib/ledger_ui/components/theme_switch.ex`) |  |
 | 8 Shell/app | Tool | `tool` | `LedgerUI.Components.Tool` (`lib/ledger_ui/components/tool.ex`) |  |
 | 8 Shell/app | Trace | `trace` | `LedgerUI.Components.Trace` (`lib/ledger_ui/components/trace.ex`) |  |
+
+## Panelo: dados e gráficos
+
+A fase Panelo muda o visual padrão destes componentes (veja o board "Direção Panelo"). Quem quer o visual anterior passa o attr abaixo:
+
+| Componente | Novo padrão | Visual anterior |
+|---|---|---|
+| `kpi_card` | `size="panelo"` (raio 14, padding 16, borda `line-strong`, sem sombra, ícone solto, valor 26/32) | `size="default"` (ou `canvas`) |
+| `progress` | barra de 6px, trilha `bg-sunken`, preenchimento `accent-500` | `size="md"` (8px) e `color="neutral"` (trilha tingida) |
+| `progress_stack` | 6px, raio 3, vão de 2px, sem trilha; tons sólidos com `tone` | (sem attr: o formato mudou) |
+| `table` | `variant="plain"` (cabeçalho com divisória `line-strong`, sem cartão em volta) | `variant={nil}` |
+| `line_chart` | `area: true` chapado a 12%, grade pontilhada, eixos 12px, linha 2px; série `dash_style: "ghost"` com ponto final vazio; SVG focável (setas percorrem os pontos) | `area: %{opacity: .18}` (sem gradiente); o ponto vazio e o foco não têm volta |
+
+Tokens usados (criados pelo grupo do tema): `border-line-strong`, `bg-sunken`, `bg-accent-500`, `bg-tone-<t>-solid`, `text-tone-<t>-solid`, `chart-ghost`, `chart-grid`.
+
+## Calendário e agenda na "Direção Panelo" (Fase 9, rodada 2)
+
+`calendar view="week"|"day"` muda de propósito para a grade do board "Bloco Calendário": 64px por hora (era 48), coluna de horas de 52px (era 56) com o rótulo `8h` (pt_BR) ou `8:00` (en) no lugar de `08:00`, evento como cartão de raio 7 com o fundo do tom (`tone`), horário `8:30 – 9:30`, hoje em `neg`, linha "Dia todo" só com evento sem horário, título "Dez 2026 / S51" e abas Dia · Semana · Mês. Quem fixava `grid-template-columns:56px ...` ou `h-12` em teste ou CSS deve usar `52px` e `h-16`. O evento sem `:tone` continua valendo pelo `:color` (azul por padrão). Novos: `variant="booking"` e `now` no `calendar/1`, e os componentes `waitlist/1`, `todo_list/1`, `next_up/1` e `live_badge/1`.
+
+## Panelo: o site vale (Fase 9, prova de paridade)
+
+Onde o pedido e o site do Panelo divergiam, o kit passou a seguir o site (as exceções declaradas ficam: chip de estágio com raio 9 e a escala de 13 a 14px).
+
+| o quê | antes | agora |
+|---|---|---|
+| `bg-page` (o main) | claro `#ffffff`, escuro `#161718` | claro `#f9fafb`, escuro `#101113`; os cards dentro dele seguem em `bg-panel` (`#fff` / `#161718`) |
+| `bg-shell` / `bg-app` (a janela) | escuro `#101113` | escuro `#151618` (claro igual, `#f1f2f3`) |
+| anel dos cards | `border-line-strong/70` | `ring-line-card/70` ou `border-line-card/70`, com o token novo `line-card` (claro `#e5e5e5`, escuro `rgba(255,255,255,.08)`): a 70% compõe `#1d1e20` sobre o main, `#222325` sobre a janela e `#232425` no comando |
+| `shell layout="aurora"` com `:sidebar` | rail de 48 + card de 240, três colunas, cada um com seu card | um card só (`data-part="shell-nav"`, raio 18, anel, `shadow-xs`) com o rail de 52 (`border-e`, ink 2,5%) e o painel de 220 (272 no total); a página é a segunda coluna. Sem `:sidebar` nada muda |
+| main (`shell-panel`) | raio 18, `bg-panel` | raio 14 (`rounded-lg`), `bg-page`; o aside da direita e o card da barra seguem em 18 |
+| item do `sidebar format="card"` | peso 500 | 400; o ativo e os itens de conta (`color`) ficam em 500 |
+| cabeçalho do `sidebar format="card"` | 48px sem divisória | 52px com `border-b` (como o painel do site) |
+| `sparkline variant="bars"` | 28px, barras de 4px, vão 2, `line-strong` | 32px, barras de 2,5px, vão 3, raio 2, `ink` a 15% (a última em `ink`) |
+| `group_chip` | texto `tone-*-fg`, ícone de 15px | texto `ink`, ícone de 18px |
+| `navbar_bell dot` (padrão do tom) | `pos` (verde) | `neg` (vermelho); `tone="pos"` continua valendo |
+
+Quem usava `bg-page` para "o fundo do card" ou `border-line-strong/70` para o anel do card precisa trocar por `bg-panel` e `line-card/70`; as outras paletas (`ledger`, `crepusculo`, `classic`, `midone`) definem os seus `bg-page`/`bg-shell`/`line` e não mudam.

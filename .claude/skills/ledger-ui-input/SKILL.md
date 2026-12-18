@@ -94,7 +94,7 @@ Renders a text-like `<input>`, with its caption, help and errors when given.
 | `value` | `:any` | `nil` |  |
 | `type` | `:string` | `"text"` | `text`, `email`, `password`, `number`, `search`, `tel`, `url`, `date`, `time`, `datetime-local`, `month`, `week`, `color`, `file`, `hidden` |
 | `variant` | `:string` | `"outlined"` | `outlined`, `filled`, `plain` |
-| `size` | `:string` | `"md"` | `canvas`, `compact`, `lg`, `md`, `sm` - `sm` 36px, `md` 40px, `compact` 38px with 13px text, `lg` 44px, `canvas` 36px with 9px corners (the canvas' `.lu-input`; its label is the canvas' too: 12.5px, 500, `ink-2`). |
+| `size` | `:string` | `"md"` | `canvas`, `compact`, `lg`, `md`, `sm` - `sm` 32px (9px corners, the filters), `md` 36px (10px corners, default), `compact` 38px with 13px text, `lg` 40px (12px corners) and `canvas` 36px (the canvas' `.lu-input`; its label is the canvas' too: 12.5px, 500, `ink-2`). Focus: `focus-ring` border and a 3px `focus` halo; error: `neg` border and a 3px `neg-soft` halo. |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` |
 | `align` | `:string` | `"left"` | `left`, `right` |
 | `state` | `:string` | `nil` | `nil`, ``, `success`, `error` |

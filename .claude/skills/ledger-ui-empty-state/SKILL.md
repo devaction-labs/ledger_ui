@@ -38,7 +38,7 @@ utilities.
 
 Variants:
 
-  * `canvas` (default) - icon tile with two dashed frames, title, reason, actions;
+  * `canvas` (default) - the Panelo block: a dashed frame (14px corners), a 40px icon tile on `bg-tray`, a 14px title, a 13px muted reason and the action (an `outline` `sm` button);
   * `card` - centered block for a whole area, icon with pulsing rings (`tone` default,
     `gradient` or `positive`) and an optional `kicker`;
   * `inline` - compact dashed notice for lists and results (`color` neutral/success/error);

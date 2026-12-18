@@ -38,7 +38,9 @@ hook only adds the hover guide and tooltip:
     The server draws the SVG at `width`; the hook then measures the container (`ResizeObserver`)
     and lays the same geometry out at the real width, so axis text and strokes stay at their CSS
     size on any screen. The lines draw in once on mount (no loop; not with
-    `prefers-reduced-motion`).
+    `prefers-reduced-motion`). A series with `dash_style: "ghost"` is the dashed comparison one (hollow
+    end point). The SVG takes the keyboard: `ArrowLeft`/`ArrowRight` move the guide point by point,
+    `Home`/`End` jump to the ends and `Escape` hides it.
   * `donut_chart/1` (hook `LedgerUI.DonutChart`): the ring and its plan rows.
   * `waterfall_chart/1`: floating steps and totals.
   * `bar_chart/1`: the column strip (`lu-bars`).
@@ -57,7 +59,7 @@ render only the chart (and, for `line_chart/1`, its head and legend).
 |---|---|---|---|
 | `id` (required) | `:string` |  |  |
 | `labels` | `:list` | `[]` | X axis labels, one per point. |
-| `series` | `:list` | `[]` | `[%{name: .., values: [..], area: bool \| %{opacity: n}, dashed: bool, dash_style: "default" \| "report", color: css, band: %{lower: [..], upper: [..]}, band_opacity: n, band_label: text}]`. A `nil` in `values` is a point without data: the line breaks there (no 0 is drawn), the area does not fill it and the default tooltip shows an em dash. `area: true` is the accent gradient; `area: %{opacity: .16}` is a flat fill in the series colour. `dash_style: "report"` draws a dashed series at 2px with a `5 5` dash and its legend dash and hover dot in the series colour. `band` is an uncertainty band (same length as `values`, `nil` outside it) drawn behind the lines, with a legend item `band_label` (default: the translated "Uncertainty band"). Without series only the empty container is rendered. |
+| `series` | `:list` | `[]` | `[%{name: .., values: [..], area: bool \| %{opacity: n}, dashed: bool, dash_style: "default" \| "report", color: css, band: %{lower: [..], upper: [..]}, band_opacity: n, band_label: text}]`. A `nil` in `values` is a point without data: the line breaks there (no 0 is drawn), the area does not fill it and the default tooltip shows an em dash. `area: true` is a flat fill of the series colour at 12%; `area: %{opacity: .16}` sets the opacity. `dash_style: "ghost"` is the comparison series of the Panelo chart: dashed `5 5` at 1.5px in `chart-ghost` (the colour when none is given), with a hollow end point (the current series has the solid one), a dashed legend swatch and a `ghost` dot in the tooltip. `dash_style: "report"` draws a dashed series at 2px with a `5 5` dash and its legend dash and hover dot in the series colour. `band` is an uncertainty band (same length as `values`, `nil` outside it) drawn behind the lines, with a legend item `band_label` (default: the translated "Uncertainty band"). Without series only the empty container is rendered. |
 | `min` | `:any` | `nil` | Lowest value of the axis (default: lowest of the data). |
 | `max` | `:any` | `nil` |  |
 | `ticks` | `:integer` | `4` | Gaps of the Y axis (`ticks + 1` grid lines). |
@@ -65,13 +67,15 @@ render only the chart (and, for `line_chart/1`, its head and legend).
 | `axis_width` | `:integer` | `nil` | Left margin of the plot (room for the Y labels), in px. Default: the width of the longest Y label (at least 46). |
 | `split` | `:any` | `nil` | `%{at: index, before: "realizado", after: "projeção"}`: a dashed vertical line between the points `at` and `at + 1`, with a text on each side (default: the translated "actual" / "projection"). |
 | `bands` | `:list` | `[]` | Vertical bands over the plot, on the X axis: `[%{from: 3, to: 5, tone: "neg"}]`. `from` / `to` are point indexes (inclusive; `from == to` is a band one slot wide); `tone` is `neg`, `warn`, `pos` or `info` (default); `opacity` defaults to `.15`. Drawn behind the lines, as `data-part="line-chart-range"` (not to be confused with the uncertainty `band` of a series). |
-| `width` | `:integer` | `640` | Width of the server-rendered SVG (first paint). In the browser the hook re-lays the chart to the measured width of its container, so text and strokes keep their CSS size. |
+| `width` | `:integer` | `nil` | Fixed width of the server-rendered SVG, in px. Default (`nil`): fluid, the chart takes the width of its container from the first paint (the SVG is stretched, its height is `height`, strokes keep their CSS width, and the texts and end points show once the hook has measured the container, so nothing jumps). In the browser the hook re-lays the chart to the measured width of its container, so text and strokes keep their CSS size. |
 | `height` | `:integer` | `250` | Height of the chart in CSS pixels (the same on the server and after the hook measured). |
 | `label` | `:string` | `nil` | `aria-label` of the SVG. |
+| `title` | `:string` | `nil` | Heading of the chart, in the row above it; the legend sits at its right (`legend_position="end"`) or right after it (`"start"`). |
 | `head` | `:string` | `nil` | Big figure above the chart (`+$70,320`). |
 | `head_size` | `:string` | `"lg"` | `lg`, `md` - `lg`: 30px figure; `md`: 24px (the report card). |
 | `sub` | `:string` | `nil` | Muted text after the figure (`since January`). |
 | `legend` | `:any` | `:auto` | `:auto` (default; also `true`): legend only with more than one series, with a band legend item or with `legend_note`. `:always`: legend even with a single series. `:never` (or `false`): no legend. The strings `"auto"`, `"always"` and `"never"` are accepted. |
+| `legend_position` | `:string` | `"end"` | `end`, `start` - Where the legend goes in the row of `title` / `head`: `end` (default) at the right edge, `start` right after the title. |
 | `legend_note` | `:string` | `nil` | Free text in muted after the legend items (same size as the legend), e.g. `"No projection · 7 months of history"`. With `legend: :auto` it makes the legend show; `:never` hides it. |
 | `sub_delta` | `:string` | `nil` | A change after the muted text (`+12,4%`), in bold and colored by `sub_delta_tone`. |
 | `sub_delta_tone` | `:string` | `"pos"` | `pos`, `neg` |
@@ -139,9 +143,14 @@ Any other HTML/phx attribute goes to the root element.
 | `labels` | `:list` | `[]` | Labels in a row under the bars. |
 | `titles` | `:list` | `[]` | `title` (hover text) of each bar. |
 | `highlight` | `:any` | `:last` | Index of the highlighted bar, or its label (`:last`, `nil` for none). |
-| `tones` | `:list` | `[]` | A tone per bar, parallel to the data (`nil` or a missing entry: the default colour): `"warn"` (amber), `"muted"` (sunken with a border), `"pos"`, `"neg"` or `"accent"`. With `data` maps the same goes in a `tone:` key of each item (`%{label: "Jan", value: 3, tone: "warn"}`); `tones` wins when both are given. A tone beats `highlight` on that bar; the other bars still follow `highlight`. |
+| `tones` | `:list` | `[]` | A tone per bar, parallel to the data (`nil` or a missing entry: the default colour): `"warn"` (amber), `"muted"` (sunken with a border), `"pos"`, `"neg"`, `"accent"`, `"soft"` (accent at 55%) or `"hatched"` (diagonal stripes, for what is still open) or a tone colour (`"blue"`...). With `data` maps the same goes in a `tone:` key of each item (`%{label: "Jan", value: 3, tone: "warn"}`); `tones` wins when both are given. A tone beats `highlight` on that bar; the other bars still follow `highlight`. |
+| `series` | `:list` | `[]` | Stacked columns: `[%{name: "Mercadorias", values: [..], tone: "yellow"}]`, the first series at the bottom of each column. `values` and `data` are then ignored: a column is as tall as the sum of its series (`max` still sets the full height). `tone` is any of `tones` plus `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` (default `accent`). A zero or `nil` takes no space. Only the `highlight` column is drawn in the tones; the others in `line-strong` (`highlight: nil` colours them all). `titles` and `value_labels` are of the whole column. |
+| `legend` | `:boolean` | `false` | Legend of the `series` under the bars (a swatch in the tone of each one and its name). |
+| `today` | `:any` | `nil` | Index of the column (or its label) outlined as "today" (2px of `ink`, 2px apart; `data-today`). |
 | `value_labels` | `:boolean` | `false` | Writes the value above each bar (`data-part="bar-chart-value"`), formatted by `y_format` (default: the number, with a decimal comma). |
-| `shape` | `:string` | `"round"` | `round`, `square` |
+| `shape` | `:string` | `"round"` | `round`, `square`, `soft` - Corners of a bar: `round` (6 at the top, 3 at the base), `square` (2) or `soft` (4 at the top, none at the base). |
+| `gap` | `:string` | `"2.5"` | `1`, `1.5`, `2`, `2.5`, `3`, `4` - Space between the bars, in Tailwind steps (`2.5` is 10px, `2` is 8px). |
+| `labels_under` | `:boolean` | `false` | Puts each label in a column of the same grid as the bars (centred under its bar) instead of spreading them with `justify-between`. |
 | `loop` | `:boolean` | `false` | The canvas loop: the bars grow from the baseline in turn (`mo-bar`, 6s, 80ms apart). |
 | `y_axis` | `:boolean` | `false` | Draws value labels to the left, at the bar heights, on "nice" ticks computed from the highest value (or `max`). The top tick is then the full height of the strip. |
 | `y_ticks` | `:list` | `nil` | Explicit tick values (`[0, 1, 2]`); implies `y_axis`. The highest tick is the full height of the strip. |
@@ -183,12 +192,17 @@ Slots:
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `levels` (required) | `:list` |  | One level per cell, 0 to 4, row by row. |
+| `variant` | `:string` | `"dots"` | `dots`, `grid` - `dots`: the round map of `levels` (activity). `grid`: the hour x day map of the Panelo analytics: 18px cells with a 4px corner, row labels on the right, column labels below, the scale in `accent-500` and a forecast in grey. |
+| `levels` | `:list` | `[]` | `dots`: one level per cell, 0 to 4, row by row. |
+| `rows` | `:list` | `[]` | `grid`: one list per row, top to bottom, with one number per column, `0..100` (the share of the accent mixed into the empty colour) or `nil` (no data: the empty cell). |
+| `row_labels` | `:list` | `[]` | `grid`: the label at the right of each row (`19h`). |
+| `col_labels` | `:list` | `[]` | `grid`: the label under each column (`seg 2`). |
+| `forecast_from` | `:integer` | `nil` | `grid`: index of the first forecast column; from there the cells are grey (`chart-ghost` over the empty colour) instead of the accent. |
 | `columns` | `:integer` | `20` |  |
 | `size` | `:integer` | `12` | The cell size in pixels. |
 | `shape` | `:string` | `"round"` | `round`, `square` |
 | `label` (required) | `:string` |  | What the map shows, for assistive technology. |
-| `titles` | `:list` | `nil` | A `title` per cell. |
+| `titles` | `:list` | `nil` | A `title` per cell (row by row). |
 | `less` | `:string` | `nil` | Text before the scale; no scale without it. |
 | `more` | `:string` | `nil` |  |
 | `class` | `:any` | `nil` |  |
@@ -277,7 +291,7 @@ Accessibility: the SVG becomes focusable (`tabindex="0"`); once focused, the arr
 between categories, `Home`/`End` jump to the first/last one and `Escape` hides the tooltip. The
 box is a polite live region (`role="status"`), and the SVG carries a `<desc>` with every value, so
 the data is available to assistive technology without hovering. (`line_chart/1`, which is
-server-rendered, has hover only.)
+server-rendered, has the same keys, point by point, and a tooltip that is a polite live region.)
 
 ## Few X labels and missing points
 

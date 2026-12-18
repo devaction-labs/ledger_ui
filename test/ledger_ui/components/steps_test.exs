@@ -139,4 +139,32 @@ defmodule LedgerUI.Components.StepsTest do
     assert tag(html, "step", 1) =~ "[--c:var(--lu-pos)]"
     assert html =~ ~r/step-label"[^>]*>Cart<\/span>/
   end
+
+  test "stepper variant=list: rows of 38px for a dark panel, the current one light" do
+    assigns = %{}
+
+    html =
+      norm(~H"""
+      <.stepper variant="list" current={1} locale="en">
+        <:step label="Criar sua conta" />
+        <:step label="Configurar o workspace" />
+        <:step label="Completar o perfil" />
+      </.stepper>
+      """)
+
+    assert html =~ ~r/<ol[^>]*data-variant="list"[^>]*w-60[^>]*flex-col[^>]*gap-1.5/
+    assert tag(html, "step", 0) =~ "h-[38px]"
+    assert tag(html, "step", 0) =~ "rounded-[9px]"
+    assert tag(html, "step", 0) =~ "bg-on-inverse/6"
+    assert tag(html, "step", 0) =~ "text-on-inverse/75"
+    assert tag(html, "step", 1) =~ "bg-on-inverse"
+    assert tag(html, "step", 1) =~ "font-medium"
+    assert tag(html, "step", 1) =~ "text-inverse"
+    assert tag(html, "step", 1) =~ ~s(aria-current="step")
+    assert tag(html, "step", 2) =~ "text-on-inverse/55"
+    assert tag(html, "step-marker", 1) =~ "bg-inverse"
+    assert tag(html, "step-marker", 2) =~ "bg-on-inverse/18"
+    assert html =~ ~s(data-icon="check")
+    assert html =~ ~r/step-marker"[^>]*>\s*3\s*</
+  end
 end

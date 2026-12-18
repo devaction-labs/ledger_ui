@@ -79,7 +79,7 @@ Slots:
 | `orientation` | `:string` | `"horizontal"` | `horizontal`, `vertical` |
 | `current` | `:integer` | `nil` |  |
 | `error` | `:boolean` | `false` |  |
-| `variant` | `:string` | `"canvas"` | `canvas`, `classic`, `inline` - `inline`: the wizard bar of the app boards, an `<ol>` of 24px markers (a check on the inverse colour when done, a ringed one when current) and the label beside each, joined by 40px lines. |
+| `variant` | `:string` | `"canvas"` | `canvas`, `classic`, `inline`, `list` - `list`: the steps of a sign up on a dark panel (`auth_split`'s `:panel` slot), an `<ol>` of 38px rows (radius 9) with an 18px round number; the current one is a light row (`bg-on-inverse`, weight 500), the others `on-inverse` at 6% and the done ones show a check. It takes the colours of the inverse scope it is in, so put it in the `:panel` slot or in an element with `data-theme="light"` and `bg-inverse`. `inline`: the wizard bar of the app boards, an `<ol>` of 24px markers (a check on the inverse colour when done, a ringed one when current) and the label beside each, joined by 40px lines. |
 | `state_names` | `:map` | `nil` | State name (`current`, `done`, `error`, `todo`) to the text of the `aria-label`; default: the locale's. |
 | `color` | `:string` | `nil` | `nil`, `neutral`, `primary`, `secondary`, `accent`, `info`, `success`, `warning`, `error` |
 | `size` | `:string` | `nil` | `nil`, `xs`, `sm`, `md`, `lg` |

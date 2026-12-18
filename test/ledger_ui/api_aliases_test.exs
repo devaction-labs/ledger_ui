@@ -51,7 +51,7 @@ defmodule LedgerUI.ApiAliasesTest do
     str = r(~H|<.avatar name="Ana Souza" size="40" />|)
     assert int == str
     assert int =~ "--s:40px"
-    assert r(~H|<.avatar name="Ana Souza" />|) =~ "--s:30px"
+    assert r(~H|<.avatar name="Ana Souza" />|) =~ "--s:28px"
   end
 
   test "avatar color=auto is deterministic by name" do

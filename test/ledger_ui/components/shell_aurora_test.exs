@@ -50,7 +50,8 @@ defmodule LedgerUI.Components.ShellAuroraTest do
     assert html =~ ~s(data-layout="aurora")
     assert html =~ "bg-app"
     assert html =~ "min-h-dvh"
-    assert html =~ "gap-4"
+    assert html =~ "gap-2.5"
+    assert html =~ "p-2.5"
     assert html =~ "md:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)]"
     refute html =~ "lg:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)_440px]"
     assert html =~ ~s(data-part="rail")
@@ -58,14 +59,14 @@ defmodule LedgerUI.Components.ShellAuroraTest do
     assert html =~ "conteudo"
   end
 
-  test "without tabs the panel is r24 on the four corners, with a border" do
+  test "without tabs the panel is r14 on the four corners, with a border and no shadow" do
     html = render()
     [panel] = Regex.run(~r/<div[^>]*data-part="shell-panel"[^>]*>/, html)
 
-    assert panel =~ "rounded-2xl"
-    assert panel =~ "bg-panel"
-    assert panel =~ "border-line"
-    assert panel =~ "shadow-xs"
+    assert panel =~ "rounded-lg"
+    assert panel =~ "bg-page"
+    assert panel =~ "border-line-card"
+    refute panel =~ "shadow"
     refute panel =~ "rounded-tl-none"
     refute panel =~ "role="
     refute html =~ ~s(data-part="shell-tabs")
@@ -86,14 +87,15 @@ defmodule LedgerUI.Components.ShellAuroraTest do
     assert :binary.match(html, "shell-tabs") < :binary.match(html, "shell-panel")
   end
 
-  test "the aside is a 440px glass column from lg; without it the grid has two columns" do
+  test "the aside is a 440px card column from lg; without it the grid has two columns" do
     with = render(%{with_aside: true, aside_label: "Assistente"})
     [aside] = Regex.run(~r/<aside[^>]*>/, with)
 
     assert with =~ "lg:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)_440px]"
-    assert aside =~ "rounded-2xl"
-    assert aside =~ "bg-glass"
-    assert aside =~ "backdrop-blur"
+    assert aside =~ "rounded-xl"
+    assert aside =~ "bg-panel"
+    assert aside =~ "border-line-card"
+    refute aside =~ "backdrop-blur"
     assert aside =~ ~s(aria-label="Assistente")
     assert with =~ "assistente"
 
@@ -200,9 +202,9 @@ defmodule LedgerUI.Components.ShellAuroraTest do
 
   # the markup of 0.28.0, captured before `panel_padded` and `:tabs_end` existed
   @ref_main ~s(<main data-part="shell-main" class="flex min-h-0 min-w-0 flex-1 flex-col">)
-  @ref_panel ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6 border border-line">)
+  @ref_panel ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 border border-line-card/70">)
   @ref_tabs ~s(<div data-part="shell-tabs" class="relative min-w-0 max-md:overflow-x-auto">)
-  @ref_panel_tabs ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-2xl bg-panel p-4 shadow-xs md:p-6 rounded-tl-none">)
+  @ref_panel_tabs ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 rounded-tl-none">)
 
   describe "without panel_padded and :tabs_end the markup is the one of 0.28.0" do
     test "no tabs: main and panel byte for byte" do
@@ -223,11 +225,11 @@ defmodule LedgerUI.Components.ShellAuroraTest do
   end
 
   describe "panel_padded (#173)" do
-    test "false takes p-4 md:p-6 out of the panel and keeps the rest" do
+    test "false takes the padding out of the panel and keeps the rest" do
       panel = panel_tag(render2(%{padded: false}))
 
       assert panel ==
-               ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-2xl bg-panel shadow-xs border border-line">)
+               ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page border border-line-card/70">)
 
       refute panel =~ ~r/(^|[\s"])(md:)?p-\d/
     end
@@ -237,19 +239,19 @@ defmodule LedgerUI.Components.ShellAuroraTest do
         panel_tag(render2(%{padded: false, with_tabs: true, main_class: "overflow-hidden"}))
 
       assert panel =~
-               ~s(class="min-w-0 flex-1 rounded-2xl bg-panel shadow-xs rounded-tl-none overflow-hidden")
+               ~s(class="min-w-0 flex-1 rounded-lg bg-page rounded-tl-none overflow-hidden")
     end
 
     test "only the panel changes" do
       on = render2()
       off = render2(%{padded: false})
 
-      assert String.replace(on, "bg-panel p-4 shadow-xs md:p-6", "bg-panel shadow-xs") == off
+      assert String.replace(on, "bg-page px-4 py-5 md:px-6 md:py-7", "bg-page") == off
     end
 
     test "it is a source of the panel class" do
       json = check(&page2/1, @base2, padded: false)
-      assert json =~ "bg-panel shadow-xs"
+      assert json =~ "bg-page"
 
       each_source(&page2/1, %{@base2 | padded: false}, padded: true, main_class: "x")
     end
@@ -319,6 +321,64 @@ defmodule LedgerUI.Components.ShellAuroraTest do
       each_source(&page2/1, @base2, with_end: true)
       each_source(&page2/1, %{@base2 | with_tabs: true}, with_end: true)
       each_source(&page2/1, full, with_end: false)
+    end
+  end
+
+  describe ":sidebar, the card column" do
+    def with_sidebar(assigns),
+      do: ~H"""
+      <.shell layout="aurora" id="app">
+        <:rail>
+          <.rail id="rail" current="/contatos">
+            <:item path="/contatos" icon="users" label="Contatos" />
+          </.rail>
+        </:rail>
+        <:sidebar>
+          <.sidebar id="nav" format="card" nav={[%{label: "Visão geral", navigate: "/"}]} />
+        </:sidebar>
+        <:aside :if={@aside}>
+          <p>assistente</p>
+        </:aside>
+        <p>conteudo</p>
+      </.shell>
+      """
+
+    test "one card (rail 52 | sidebar 220) | main on a gap of 10" do
+      html = rendered_to_string(with_sidebar(%{aside: false}))
+
+      assert html =~ "md:grid-cols-[auto_minmax(0,1fr)]"
+      refute html =~ "md:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)]"
+      assert html =~ "gap-2.5"
+      assert html =~ ~s(data-part="shell-nav")
+      assert html =~ "md:rounded-[18px]"
+      assert html =~ "md:w-[52px]"
+      assert html =~ "md:w-[220px]"
+      assert html =~ ~s(data-part="shell-sidebar")
+      assert html =~ "max-md:hidden"
+      assert html =~ ~s(data-part="sidebar")
+      # the order of the columns: rail, sidebar, main
+      assert :binary.match(html, "shell-rail") < :binary.match(html, "shell-sidebar")
+      assert :binary.match(html, "shell-sidebar") < :binary.match(html, "shell-column")
+    end
+
+    test "with the aside the grid has four columns and the aside moves one column" do
+      html = rendered_to_string(with_sidebar(%{aside: true}))
+      [aside] = Regex.run(~r/<aside[^>]*data-part="shell-aside"[^>]*>/, html)
+
+      assert html =~ "lg:grid-cols-[auto_minmax(0,1fr)_440px]"
+      assert aside =~ "md:col-start-2 lg:col-start-3"
+    end
+
+    test "without the slot there is no sidebar column" do
+      html = render()
+      refute html =~ "shell-sidebar"
+      refute html =~ "240px"
+    end
+
+    test "the rail is 48px" do
+      html = render()
+      assert html =~ "[--lu-rail-w:48px]"
+      refute html =~ "[--lu-rail-w:64px]"
     end
   end
 end

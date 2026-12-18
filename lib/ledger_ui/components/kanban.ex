@@ -19,8 +19,29 @@ defmodule LedgerUI.Components.Kanban do
   browser: the server's render is the new order. `data-list`/`data-id` are only rendered when
   `list`/`item` are given; the hook falls back to the element ids.
 
+  ## The Panelo card
+
+  The column is a `bg-tray` tray (14px corner, 10px padding, 10px between cards, no border) and the card
+  a `bg-panel` box with a `border-line-strong` border, a 12px corner, no shadow and 12px of padding.
+  `kanban_card/1` can draw the whole card from its own parts: a top row (`:badges` and the `:menu` button
+  at the right), `title`, `description` (two lines), `:meta` lines, `:subtasks`, and a footer with
+  `:avatars` and `:counts`; the inner block still holds anything else. `tone` of `kanban_column/1` puts
+  the 10px square of a tone before the column name.
+
+      <.kanban_column id="col-prosp" list="prosp" label="Prospecção" count={5} tone="blue">
+        <.kanban_card id="card-118" item="118" title="Revisão do pipeline Q4"
+          description="Passar a previsão do Q4 negócio a negócio com os executivos de conta.">
+          <:badges><.tag canvas size="sm">Em revisão</.tag></:badges>
+          <:menu><.icon name="more-h" /></:menu>
+          <:meta><.icon name="calendar" />17 set</:meta>
+          <:avatars><.avatar_group size="22"><.avatar name="Alex Nogueira" size="22" /></.avatar_group></:avatars>
+          <:counts><span><.icon name="message" />1</span></:counts>
+        </.kanban_card>
+      </.kanban_column>
+
   `drop_label` and `drop_tone` of `kanban_column/1` dress the dashed slot that shows where a dragged card lands
-  (`drop_label="Drop in Doing" drop_tone="pos"`); `radius="lg"` of `kanban_card/1` rounds the card to 12px.
+  (`drop_label="Drop in Doing" drop_tone="pos"`); `radius="md"` of `kanban_card/1` rounds the card to 8px
+  instead of the 12px default.
 
   A column with a `limit` turns its pill and bar red (`data-wip="exceeded"`) when `count` goes over
   it. The board is `role="group"` when it has an `aria-label`. `--cols` in `style` sets the grid
@@ -57,6 +78,18 @@ defmodule LedgerUI.Components.Kanban do
   use LedgerUI.Component
 
   @colors ~w(neutral info warning primary accent success)
+  @tones ~w(blue green yellow orange violet cyan red gray)
+
+  @tone_squares %{
+    "blue" => "bg-tone-blue-solid",
+    "green" => "bg-tone-green-solid",
+    "yellow" => "bg-tone-yellow-solid",
+    "orange" => "bg-tone-orange-solid",
+    "violet" => "bg-tone-violet-solid",
+    "cyan" => "bg-tone-cyan-solid",
+    "red" => "bg-tone-red-solid",
+    "gray" => "bg-tone-gray-solid"
+  }
 
   # the colour of the bar at the top of a column (`--kc`)
   @column_colors %{
@@ -68,7 +101,7 @@ defmodule LedgerUI.Components.Kanban do
     "success" => "[--kc:var(--lu-pos)]"
   }
 
-  @column "flex flex-col gap-1.5 rounded-xl border border-line bg-tray p-1.5 data-[disabled=true]:pointer-events-none data-[over]:-outline-offset-2 data-[over]:outline-2 data-[over]:outline-dashed data-[over]:outline-accent-500"
+  @column "flex flex-col gap-2.5 rounded-lg bg-tray p-2.5 data-[disabled=true]:pointer-events-none data-[over]:-outline-offset-2 data-[over]:outline-2 data-[over]:outline-dashed data-[over]:outline-accent-500"
 
   @scroll "max-h-[var(--lu-kanban-col-h,var(--lu-kanban-max-h,calc(100dvh-14rem)))] overflow-y-auto overscroll-contain [scrollbar-width:thin] [scrollbar-color:var(--lu-line-strong)_transparent]"
 
@@ -176,6 +209,13 @@ defmodule LedgerUI.Components.Kanban do
   attr :hint, :string, default: "empty", values: ~w(empty always)
   attr :active, :boolean, default: false
   attr :color, :string, default: nil, values: [nil | @colors]
+
+  attr :tone, :string,
+    default: nil,
+    values: [nil | @tones],
+    doc:
+      "A 10px square of this tone before the label (`tone-*-solid`), as in the Panelo board. Not the bar at the top of the column (`color`)."
+
   attr :limit, :integer, default: nil
   attr :meta, :string, default: nil
   attr :total, :string, default: nil
@@ -299,6 +339,7 @@ defmodule LedgerUI.Components.Kanban do
             icon={@icon}
             actions={@actions}
             label={@label}
+            tone={@tone}
             pill={@pill}
             exceeded?={@exceeded?}
             meta={@meta}
@@ -312,6 +353,7 @@ defmodule LedgerUI.Components.Kanban do
           icon={@icon}
           actions={@actions}
           label={@label}
+          tone={@tone}
           pill={@pill}
           exceeded?={@exceeded?}
           meta={@meta}
@@ -382,12 +424,17 @@ defmodule LedgerUI.Components.Kanban do
     ~H"""
     <div
       data-part="kanban-column-header"
-      class="flex items-center gap-2 px-2 pt-2 pb-1.5 text-[13px] font-medium"
+      class="flex items-center gap-2 px-1.5 py-1 text-sm leading-5 font-medium"
     >
-      {render_slot(@icon)}{@label}<span
+      <i
+        :if={@tone}
+        data-part="kanban-column-tone"
+        aria-hidden="true"
+        class={["inline-block size-2.5 flex-none rounded-[3px]", tone_square(@tone)]}
+      ></i>{render_slot(@icon)}{@label}<span
         :if={@pill != nil}
         data-part="kanban-column-count"
-        class={["tabular-nums", (@exceeded? && "text-neg") || "text-muted"]}
+        class={["font-normal tabular-nums", (@exceeded? && "text-neg") || "text-muted"]}
       >{@pill}</span><span data-part="kanban-column-spacer" class="min-w-0 flex-1"></span>{render_slot(
         @actions
       )}
@@ -395,14 +442,14 @@ defmodule LedgerUI.Components.Kanban do
     <div
       :if={@meta || @total}
       data-part="kanban-column-meta"
-      class="flex flex-wrap items-center justify-between gap-2.5 px-2 text-xs text-muted"
+      class="flex flex-wrap items-center justify-between gap-2.5 px-1.5 text-xs text-muted"
     >
       <span data-part="kanban-column-total">{@meta}</span><b class="font-bold">{@total}</b>
     </div>
     <div
       :if={@progress}
       data-part="kanban-column-progress"
-      class={["mx-2 h-1 w-full overflow-hidden rounded-full bg-sunken", @bar_class]}
+      class={["mx-1.5 h-1 w-full overflow-hidden rounded-full bg-sunken", @bar_class]}
     >
       <i
         data-part="kanban-column-bar"
@@ -413,9 +460,11 @@ defmodule LedgerUI.Components.Kanban do
     """
   end
 
+  defp tone_square(tone), do: @tone_squares[tone]
+
   defp head_class(a) do
     cx([
-      "sticky top-0 z-10 -mx-1.5 -mt-1.5 flex flex-col gap-1.5 rounded-t-xl bg-tray px-1.5 pt-1.5 pb-1",
+      "sticky top-0 z-10 -mx-2.5 -mt-2.5 flex flex-col gap-1.5 rounded-t-lg bg-tray px-2.5 pt-2.5 pb-1",
       a.color && "shadow-[inset_0_3px_0_var(--kc)]"
     ])
   end
@@ -441,16 +490,33 @@ defmodule LedgerUI.Components.Kanban do
   attr :grip, :boolean, default: false
 
   attr :radius, :string,
-    default: "md",
+    default: "lg",
     values: ~w(md lg),
     doc:
-      "`md` is the default 8px corner (`rounded-lg`); `lg` is 12px (`rounded-[12px]`), as in the app's board."
+      "`lg` is the 12px corner of the Panelo board (`rounded-[12px]`), the default; `md` is 8px (`rounded-sm`)."
+
+  attr :title, :string,
+    default: nil,
+    doc: "The title of the card (14/20, weight 500), after the top row."
+
+  attr :description, :string,
+    default: nil,
+    doc: "Under the title, 13px `text-muted`, clamped to two lines."
 
   attr :class, :any, default: nil
   attr :rest, :global
 
   slot :actions
-  slot :inner_block, required: true
+  slot :badges, doc: "The top row: tags or badges (`tag`, `badge`), at the left."
+  slot :menu, doc: "The top row, at the right in `text-muted`: the \"more\" button of the card."
+  slot :meta, doc: "A line of 13px `text-muted` (a date, a place), 14px icons. Repeatable."
+  slot :subtasks, doc: "The line that opens the subtasks (\"Ver 2 subtarefas · 1/2\")."
+
+  slot :avatars,
+    doc: "The footer, at the left: an `avatar_group`. The footer has a `border-line` top."
+
+  slot :counts, doc: "The footer, at the right: counts of comments and attachments."
+  slot :inner_block, doc: "Free content, after the description and before the meta lines."
 
   def kanban_card(assigns) do
     changed0 = assigns.__changed__
@@ -468,7 +534,59 @@ defmodule LedgerUI.Components.Kanban do
 
     ~H"""
     <div id={@id} data-part="kanban-card" class={@classes} {@attrs}>
+      <div
+        :if={@badges != [] or @menu != []}
+        data-part="kanban-card-top"
+        class="flex items-center gap-1.5"
+      >
+        {render_slot(@badges)}
+        <span :if={@menu != []} data-part="kanban-card-menu" class="ml-auto inline-flex text-muted">
+          {render_slot(@menu)}
+        </span>
+      </div>
+      <h4
+        :if={@title}
+        data-part="kanban-card-title"
+        class="m-0 text-sm leading-5 font-medium"
+      >
+        {@title}
+      </h4>
+      <p
+        :if={@description}
+        data-part="kanban-card-description"
+        class="m-0 line-clamp-2 text-[13px] leading-[19px] text-muted"
+      >
+        {@description}
+      </p>
       {render_slot(@inner_block)}
+      <div
+        :for={m <- @meta}
+        data-part="kanban-card-meta"
+        class="flex items-center gap-1.5 text-[13px] leading-5 text-muted [&_svg]:size-3.5"
+      >
+        {render_slot(m)}
+      </div>
+      <div
+        :if={@subtasks != []}
+        data-part="kanban-card-subtasks"
+        class="flex items-center gap-1.5 text-[13px] leading-5 text-muted [&_small]:text-subtle [&_svg]:size-3.5"
+      >
+        {render_slot(@subtasks)}
+      </div>
+      <div
+        :if={@avatars != [] or @counts != []}
+        data-part="kanban-card-footer"
+        class="mt-0.5 flex items-center gap-2 border-t border-line pt-2.5 text-[12.5px] text-muted"
+      >
+        {render_slot(@avatars)}
+        <span
+          :if={@counts != []}
+          data-part="kanban-card-counts"
+          class="ml-auto flex items-center gap-2.5 [&_span]:inline-flex [&_span]:items-center [&_span]:gap-[3px] [&_svg]:size-[13px]"
+        >
+          {render_slot(@counts)}
+        </span>
+      </div>
       <span
         :if={@grip}
         data-part="kanban-card-grip"
@@ -492,10 +610,10 @@ defmodule LedgerUI.Components.Kanban do
 
   defp card_classes(a) do
     cx([
-      "flex cursor-grab flex-col border border-line bg-panel",
-      if(a.radius == "lg", do: "rounded-[12px]", else: "rounded-lg"),
+      "flex cursor-grab flex-col border border-line-strong bg-panel",
+      if(a.radius == "lg", do: "rounded-[12px]", else: "rounded-sm"),
       if(a.dense, do: "gap-2 p-2", else: "gap-2.5 p-3"),
-      if(a.risk, do: "shadow-[0_0_0_2px_var(--lu-warn)]", else: "shadow-xs"),
+      a.risk && "shadow-[0_0_0_2px_var(--lu-warn)]",
       (a.grip or a.actions != []) && "relative",
       "data-[dragging]:opacity-35 data-[dragging]:outline-[1.5px] data-[dragging]:outline-dashed data-[dragging]:outline-line-strong",
       "[&_b]:text-sm [&_b]:leading-[19px] [&_b]:font-medium",
@@ -533,7 +651,7 @@ defmodule LedgerUI.Components.Kanban do
     <aside
       data-part="kanban-lost"
       class={[
-        "flex w-[52px] flex-col items-center gap-2.5 rounded-xl border border-line bg-tray px-1.5 py-3 data-[over]:-outline-offset-2 data-[over]:outline-2 data-[over]:outline-dashed data-[over]:outline-accent-500",
+        "flex w-[52px] flex-col items-center gap-2.5 rounded-lg bg-tray px-1.5 py-3 data-[over]:-outline-offset-2 data-[over]:outline-2 data-[over]:outline-dashed data-[over]:outline-accent-500",
         @class
       ]}
       aria-label={@label}

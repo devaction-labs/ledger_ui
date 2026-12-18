@@ -1,26 +1,26 @@
 ---
 name: ledger-ui-data-table
 description: >-
-  Working on the Ledger UI component data_table (data_table, data_table_pager, table_search, table_toolbar) in the ledger_ui repo: A table with a search box, sortable headers, a pagination footer and row selection, in the two looks of Ledger UI: `advanced` (title bar, the table as a card, summary and pager underneath) and `grid` (search at the right, the gridjs table, summary and pager).
+  Working on the Ledger UI component data_table (data_table, data_table_presence, data_table_pager, table_search, table_toolbar) in the ledger_ui repo: A table with a search box, sortable headers, a pagination footer and row selection, in the two looks of Ledger UI: `advanced` (title bar, the table as a card, summary and pager underneath) and `grid` (search at the right, the gridjs table, summary and pager).
 disable-model-invocation: true
 ---
 
 # LedgerUI.Components.DataTable
 
-Components: `<.data_table>`, `<.data_table_pager>`, `<.table_search>`, `<.table_toolbar>`. Source: `lib/ledger_ui/components/data_table.ex`.
+Components: `<.data_table>`, `<.data_table_presence>`, `<.data_table_pager>`, `<.table_search>`, `<.table_toolbar>`. Source: `lib/ledger_ui/components/data_table.ex`.
 
 ## How it works
 
 A table with a search box, sortable headers, a pagination footer and row selection, in the two looks of Ledger UI: `advanced` (title bar, the table as a card, summary and pager underneath) and `grid` (search at the right, the gridjs table, summary and pager).
 
 - Source: `lib/ledger_ui/components/data_table.ex`
-- Hooks: none (JS commands only).
+- Hooks: `LedgerUI.DataTableReorder`
 
 ## Install
 
 - Theme: `@import "tailwindcss"; @import "../../deps/ledger_ui/assets/css/ledger_ui.css";` in the app CSS.
 - Components: `use LedgerUI` imports them (or `import LedgerUI.Components.DataTable`).
-- Hooks: none, nothing to import in JS.
+- Hook `LedgerUI.DataTableReorder` is in the core bundle: `import {Hooks, DOM} from "ledger_ui/core"` (or `"ledger_ui"`) and spread `Hooks` into the `LiveSocket` `hooks`.
 
 ## Use
 
@@ -84,6 +84,46 @@ bar, toolbar and footer are separated from the table by hairlines and the table 
 (no box of its own; the card's `overflow-hidden` cuts its bottom corners). The title is
 `text-sm font-semibold`, not upper-case.
 
+## Records table (views, tools, selection, presence)
+
+The block "Tabela de registros" of the Panelo canvas is this component with a few attrs; each one
+is off by default and changes nothing when it is not given:
+
+    <.data_table
+      id="deals" rows={@deals} row_id={&"deal-#{&1.id}"} row_key={& &1.id}
+      views={[%{id: "all", label: "All records", icon: "list"}, %{id: "hot", label: "High priority", icon: "star"}]}
+      view={@view} on_view="view" on_view_add="view_add"
+      tools={~w(filter order export)} on_tool="tool"
+      on_search="search" search={@search}
+      dividers reorder on_reorder="reorder" presence
+      selected={@selected} on_select="select" on_select_all="select_all"
+      pager="compact" page={@page} page_size={16} total={@total} on_page="page"
+    >
+      <:header>...</:header>
+      <:col :let={d} label="Company" icon="building" sort_key="company">{d.company}</:col>
+      <:col :let={d} label="Stage" icon="circle" class="relative">
+        {d.stage}<.data_table_presence :if={d.cursor} name={d.cursor.name} tone={d.cursor.tone} />
+      </:col>
+    </.data_table>
+
+  * `views` (`[%{id, label, icon}]`, `icon` optional) are the saved views, in `tabs/1`
+    `variant="underline"` (40px, 2px `ink` underline); `view` is the id of the current one and
+    `on_view` receives `%{"value" => id}`. `on_view_add` adds the "+" tab (it sends the event, it
+    does not select itself). `tools` (`filter`, `order`, `export`, in that order of your choice)
+    are the text buttons at the right of that row; each sends `on_tool` with `%{"tool" => name}`.
+    With `views` the search box moves to that row too.
+  * `:header` is a free area above everything (the title with its icon square, the avatars, the
+    share button). `:col` takes `icon`: the type icon of the column in the header (14px, `subtle`).
+  * `dividers`: thin vertical rules in `line`, 40px rows and 12px of side padding.
+  * `reorder`: every row gets a drag handle (6 dots, at the left of the checkbox, shown on hover and
+    on selected rows) and the `LedgerUI.DataTableReorder` hook. A drop sends `on_reorder` with
+    `%{"id" => row id, "before" => id of the row it lands before, or "" at the end, "index" => n}`;
+    the server's render is the new order. `row_key` is the id.
+  * `presence`: the cells may carry `data_table_presence/1`, the outline in the colour of a person
+    with the name on a tag (the cells become `relative`).
+  * `pager="compact"`: the summary at the left (`2 selected · 16 of 128 records`) and
+    `Previous  1 / 8  Next` at the right.
+
 ## Not implemented
 
 `peek` and `peek_label` are accepted; `peek` draws nothing yet. The pager pages are not
@@ -132,7 +172,19 @@ focusable (they carry `phx-click` only).
 | `borderless` | `:boolean` | `false` |  |
 | `page_sizes` | `:list` | `[]` |  |
 | `on_page_size` | `:any` | `nil` |  |
-| `pager` | `:string` | `"rounded"` | `rounded`, `pill`, `circle`, `canvas`, `pages` - The pager look: `rounded`, `pill`, `circle`, `canvas` (plain) or `pages` (buttons). |
+| `pager` | `:string` | `"rounded"` | `rounded`, `pill`, `circle`, `canvas`, `pages`, `compact` - The pager look: `rounded`, `pill`, `circle`, `canvas` (plain), `pages` (buttons) or `compact` (the summary "16 of 128 records" and `Previous 1 / 8 Next`). |
+| `views` | `:list` | `[]` | Saved views as tabs above the table: `[%{id: "all", label: "All records", icon: "list"}]` (`icon` is optional). |
+| `view` | `:string` | `nil` | The id of the current view. |
+| `on_view` | `:any` | `nil` | Event for a view tab, sent with `%{"value" => id}`. |
+| `on_view_add` | `:any` | `nil` | Adds the "+" tab after the views; it sends this event and does not select itself. |
+| `view_add_label` | `:string` | `nil` |  |
+| `tools` | `:list` | `[]` | The text buttons at the right of the views row: any of `"filter"`, `"order"`, `"export"`, in the order given. |
+| `on_tool` | `:any` | `nil` | Event of a tool, sent with `%{"tool" => name}`. |
+| `dividers` | `:boolean` | `false` | Thin vertical rules in `line`, 40px rows, 12px of side padding (the records table). |
+| `reorder` | `:boolean` | `false` | A drag handle on every row (needs `on_select` for its place at the left of the checkbox) and the `LedgerUI.DataTableReorder` hook. |
+| `on_reorder` | `:any` | `nil` | Sent on a drop with `%{"id" => id, "before" => id or "", "index" => n}`. |
+| `reorder_label` | `:string` | `nil` |  |
+| `presence` | `:boolean` | `false` | The cells are `relative`, for `data_table_presence/1` to outline them. |
 | `pager_siblings` | `:integer` | `1` |  |
 | `pager_arrows` | `:boolean` | `true` |  |
 | `loading` | `:boolean` | `false` |  |
@@ -156,6 +208,8 @@ focusable (they carry `phx-click` only).
 | `class` | `:any` | `nil` |  |
 | `wrapper_class` | `:any` | `nil` |  |
 | `select_attrs` | `:any` | `nil` |  |
+| `grip` | `:boolean` | `false` |  |
+| `grip_label` | `:string` | `nil` |  |
 | `body_class` | `:any` | `nil` |  |
 | `row_groups` | `:boolean` | `nil` | One `<tbody>` per row, so the `:expand` rows of a stream move with their row; on by itself for a stream with `:expand`. See `Table`. |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
@@ -167,14 +221,33 @@ Slots:
 - `<:action>`
 - `<:actions>` - Buttons at the right of the title bar.
 - `<:bulk>` - Rendered under the table (a `bulk_bar`).
-- `<:col>` (required) - attrs: `label`, `class`, `head_class`, `align`, `num`, `sort_key`, `priority`, `style`, `grow`, `wrap`, `min`
+- `<:col>` (required) - attrs: `label`, `class`, `head_class`, `align`, `num`, `sort_key`, `priority`, `style`, `icon`, `grow`, `wrap`, `min`
 - `<:empty>`
 - `<:expand>`
 - `<:filters>` - A filter panel the title bar's filter button opens. Receives the `JS` that toggles it.
 - `<:foot>` - attrs: `class`, `align`, `colspan`, `priority`
+- `<:header>` - A free area above the views and the table (title, avatars, share).
 - `<:summary>` - Replaces the summary text; receives `%{first: n, last: n, total: n}`.
 - `<:title>` - The `advanced` heading.
 - `<:toolbar>` - A row above the table, written by hand.
+
+## `<.data_table_presence>`
+
+Presence in a cell: a 2px outline in the colour of the person over the cell, with their name on a
+tag above its top left corner. Put it inside the cell (`:col`); the cell must be `relative` (give
+`presence` to `data_table/1`, or `class="relative"` to the column).
+
+    <:col :let={d} label="Stage">
+      {d.stage}<.data_table_presence :if={d.cursor} name="Rara" tone="violet" />
+    </:col>
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `name` (required) | `:string` |  | The person, on the tag. |
+| `tone` | `:string` | `"blue"` | `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` - The colour of the person (the `solid` of the tone). |
+| `class` | `:any` | `nil` |  |
+
+Any other HTML/phx attribute goes to the root element.
 
 ## `<.data_table_pager>`
 
@@ -185,7 +258,7 @@ the buttons of `pages`. Pages near the current one, the first and the last, with
 |---|---|---|---|
 | `page` (required) | `:integer` |  |  |
 | `pages` (required) | `:integer` |  | How many pages there are. |
-| `shape` | `:string` | `"rounded"` | `rounded`, `pill`, `circle`, `canvas`, `pages` |
+| `shape` | `:string` | `"rounded"` | `rounded`, `pill`, `circle`, `canvas`, `pages`, `compact` |
 | `on_page` | `:any` | `nil` | Event or `%JS{}` sent with `%{"page" => "3"}`. |
 | `page_path` | `:any` | `nil` | Function of a page number returning a path (patch links). |
 | `target` | `:any` | `nil` |  |
@@ -256,7 +329,8 @@ Slots:
   - `test/ledger_ui/components/data_table_test.exs`
   - `test/ledger_ui/components/table_midone_test.exs`
   - `test/ledger_ui/components/table_row_groups_test.exs`
-- Hook files: none
+- Hook files:
+  - `priv/static/ledger_ui/hooks/data_table_reorder.js`
 - i18n files:
   - `lib/ledger_ui/i18n/en.ex`
   - `lib/ledger_ui/i18n/pt_br.ex`

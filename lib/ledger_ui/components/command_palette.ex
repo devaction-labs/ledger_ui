@@ -61,31 +61,40 @@ defmodule LedgerUI.Components.CommandPalette do
   @scrim_hooked "fixed inset-0 z-[var(--ledger-z-modal,60)] hidden items-start justify-center overflow-hidden rounded-none bg-overlay px-7 pt-[12vh] pb-7 " <>
                   "data-[state=open]:flex data-[state=closing]:pointer-events-none data-[state=closing]:flex [&.open]:flex midone:backdrop-blur-xs"
   @scrim_inline "relative flex items-center justify-center overflow-hidden rounded-lg bg-overlay p-7"
-  @card "w-[560px] max-w-full overflow-hidden border border-line bg-panel shadow-lg midone:bg-popover midone:w-2xl"
-  @input_row "flex h-[52px] items-center gap-2.5 border-b border-line px-4 midone:h-14 midone:gap-3 midone:border-b-0 midone:px-5 midone:text-muted"
-  @input "min-w-0 flex-1 border-0 bg-transparent px-0.5 py-px text-base outline-0 midone:h-full midone:text-sm midone:text-ink"
-  @kbd "inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-sm border border-line-strong bg-panel px-1.5 font-mono text-[11.5px] leading-none text-ink-2 shadow-[inset_0_-1px_0_var(--lu-line)] " <>
-         "midone:h-6 midone:min-w-0 midone:rounded-md midone:border-line midone:font-sans midone:text-xs midone:text-muted midone:shadow-sm"
+  @card "w-[560px] max-w-full overflow-hidden border border-line-strong bg-panel shadow-popover midone:bg-popover midone:w-2xl"
+  @input_row "flex h-12 items-center gap-2.5 border-b border-line px-3.5 text-muted midone:h-14 midone:gap-3 midone:border-b-0 midone:px-5"
+  @input "min-w-0 flex-1 border-0 bg-transparent px-0.5 py-px text-[14px] text-ink outline-0 placeholder:text-muted midone:h-full midone:text-sm"
+  @kbd "inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-xs bg-tray px-1.5 font-sans text-[11.5px] leading-none text-muted"
+  # the key of a row (`↵`): plain text in `subtle`, as the menu shortcuts
+  @row_kbd "font-sans text-[11.5px] leading-none text-subtle"
   @chip "inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-md border border-line-strong bg-panel px-[11px] text-[13px] font-medium text-ink-2 " <>
           "aria-[pressed=false]:hover:bg-hover aria-pressed:border-inverse aria-pressed:bg-inverse aria-pressed:text-on-inverse " <>
           "midone:h-8 midone:gap-2 midone:rounded-full midone:border-line midone:px-3.5 midone:text-sm midone:font-normal midone:text-muted midone:shadow-sm midone:hover:text-ink " <>
           "midone:aria-pressed:border-accent/30 midone:aria-pressed:bg-accent/8 midone:aria-pressed:text-accent"
-  @label "px-2.5 pt-2 pb-1 text-[11.5px] font-medium tracking-[.06em] text-muted uppercase " <>
+  @label "px-2.5 pt-2 pb-1 text-[11px] tracking-[.06em] text-muted uppercase " <>
            "midone:mt-2 midone:border-t midone:border-dashed midone:border-line midone:pt-3 midone:pb-2 midone:text-xs midone:font-normal midone:tracking-wider midone:first:mt-0 midone:first:border-t-0 midone:first:pt-2"
-  @item "flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2.5 text-left text-sm text-ink-2 [&_svg]:size-4 [&_svg]:text-ink " <>
-          "hover:bg-hover hover:text-ink data-[lu-hl]:bg-hover data-[lu-hl]:text-ink focus-visible:shadow-focus-control focus-visible:outline-none " <>
+  @item "flex h-8 w-full cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-2.5 text-left text-[13.5px] text-ink [&_svg]:size-[15px] [&_svg]:text-muted " <>
+          "hover:bg-hover data-[lu-hl]:bg-hover focus-visible:shadow-focus-control focus-visible:outline-none " <>
           "midone:h-auto midone:gap-3 midone:rounded-sm midone:py-2 midone:text-ink midone:[&_svg]:text-muted"
-  @keys "ml-auto flex items-center gap-1 text-[12px] text-muted midone:ps-4 midone:text-xs"
+  @keys "ml-auto flex items-center gap-1 ps-4 text-[11.5px] text-subtle"
   @count "inline-grid h-4 min-w-[18px] place-items-center rounded-[5px] bg-neg-count px-[5px] text-[11px] font-semibold text-on-neg-count tabular-nums"
   @avatar "relative inline-grid size-6 flex-none place-items-center rounded-[30%] text-[calc(24px*.36)] font-semibold tracking-[-.01em] text-ink-2"
   @sub "ml-2 text-xs/4 text-muted"
   @footer "flex gap-3.5 border-t border-line bg-tray px-3.5 py-[9px] text-[12px] text-muted midone:border-dashed midone:bg-transparent midone:px-5"
 
+  # the filter field (`variant="filter"`): 40px, AI icon
+  @filter %{
+    card:
+      "w-[360px] max-w-full overflow-hidden rounded-[12px] border border-line-strong bg-panel shadow-popover",
+    input_row:
+      "flex h-10 items-center gap-2 border-b border-line px-3 text-[13.5px] text-muted [&_svg]:size-[15px]"
+  }
+
   @spotlight %{
     scrim: String.replace(@scrim_hooked, "pt-[12vh]", "pt-[110px]"),
     card: String.replace(@card, "w-[560px]", "w-[640px]"),
     input_row: "flex items-center gap-2.5 border-b border-line px-4 py-3.5",
-    input: String.replace(@input, "text-base", "text-[17px]"),
+    input: String.replace(@input, "text-[14px]", "text-[17px]"),
     label:
       "px-2.5 pt-2 pb-1 font-mono text-[11px] font-medium tracking-[.06em] text-muted uppercase",
     item:
@@ -118,10 +127,10 @@ defmodule LedgerUI.Components.CommandPalette do
   attr :shortcut, :any, default: "Mod+k"
 
   attr :variant, :string,
-    default: "canvas",
-    values: ~w(canvas classic spotlight),
+    default: "palette",
+    values: ~w(palette filter field canvas classic spotlight trigger),
     doc:
-      "`spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer."
+      "`palette` (the default; `canvas` is its old name): the 560px card with 14px corners, a 48px search row with a divider, 11px uppercase group titles, 32px rows with the active one on `bg-hover` and the `↵`/`Esc` keys. `filter`: the 40px filter field with the AI icon (`sparkles`) that narrows a list (\"Search or filter contacts…\"), a 360px card with 12px corners. `field`: only the filter field, flat, 40px, 100% wide, 12px corners, `line-strong` border, `sparkles` icon and a real `<input name=\"query\">` (no card, list or keys): the same field as `.inp.lg` of the Panelo screens; it filters your list on the server with `on_search` (a `phx-keyup` event whose `\"value\"` is the text, `debounce` ms, plus `target`) and shows `query`; other attributes (`phx-change` inside your own form, `name`, `autocomplete`) go to the input. `trigger`: only the command button of the sidebar (32px, 9px corners, `ink` 3% fill, `line-strong` 70% ring, 13.5px `muted` 80% label, 12px `subtle` shortcut): a `<button>` with the `search` icon, `label` and `kbd`; open the palette with `phx-click={LedgerUI.open(\"palette\")}`. `spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer."
 
   attr :hints, :boolean, default: true
   attr :highlight, :string, default: "always", values: ~w(always typed)
@@ -165,6 +174,16 @@ defmodule LedgerUI.Components.CommandPalette do
 
   attr :rest, :global
 
+  attr :kbd, :any,
+    default: "/",
+    doc:
+      "`variant=\"trigger\"`: the shortcut drawn at the end of the button (12px, `subtle`); `false` hides it."
+
+  attr :icon, :string,
+    default: "search",
+    doc:
+      "`variant=\"trigger\"`: the icon at the start of the button (`search`; the `command` icon for a \"⌘\" shortcut, as in the Panelo sidebar)."
+
   slot :footer
   slot :item_icon
 
@@ -172,6 +191,59 @@ defmodule LedgerUI.Components.CommandPalette do
     default: nil,
     doc:
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
+
+  @trigger "flex h-8 w-full cursor-pointer items-center gap-2 rounded-[9px] border border-line-card/70 bg-ink/3 px-2.5 text-left text-[13.5px] text-muted/80 " <>
+             "outline-none transition-colors duration-150 hover:bg-ink/5 focus-visible:shadow-focus-control [&_svg]:size-3.5"
+
+  @field "flex h-10 w-full items-center gap-2 rounded-[12px] border border-line-strong bg-panel px-3 text-[13.5px] text-muted " <>
+           "focus-within:border-focus-ring focus-within:shadow-focus-control [&_svg]:size-3.5 [&_svg]:flex-none"
+
+  def command_palette(%{variant: "field"} = assigns) do
+    assigns =
+      assigns
+      |> I18n.texts(label: "cmd.label", placeholder: "cmd.placeholder")
+      |> assign(:field_class, @field)
+
+    ~H"""
+    <div id={@id} data-part="palette-field" class={[@field_class, @class]}>
+      <.icon name="sparkles" />
+      <input
+        type="search"
+        name="query"
+        data-part="palette-input"
+        aria-label={@label}
+        placeholder={@placeholder}
+        value={@query}
+        autocomplete="off"
+        phx-keyup={@on_search}
+        phx-debounce={@on_search && @debounce}
+        phx-target={@target}
+        class="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13.5px] text-ink outline-0 placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+        {@rest}
+      />
+    </div>
+    """
+  end
+
+  def command_palette(%{variant: "trigger"} = assigns) do
+    assigns = assigns |> I18n.texts(label: "cmd.trigger") |> assign(:trigger_class, @trigger)
+
+    ~H"""
+    <button
+      id={@id}
+      type="button"
+      data-part="command-trigger"
+      aria-haspopup="dialog"
+      aria-keyshortcuts={is_binary(@kbd) && @kbd}
+      class={[@trigger_class, @class]}
+      {@rest}
+    ><.icon name={@icon} size="sm" /><span class="min-w-0 flex-1 truncate">{@label}</span><span
+      :if={@kbd}
+      data-part="command-trigger-kbd"
+      class="text-[12px] text-subtle"
+    >{@kbd}</span></button>
+    """
+  end
 
   def command_palette(%{state: "no_match"} = assigns) do
     changed0 = assigns.__changed__
@@ -491,6 +563,7 @@ defmodule LedgerUI.Components.CommandPalette do
       |> assign(:ft?, footer?(assigns.variant, assigns.hints, assigns.footer))
       |> assign(:both?, assigns.hints and assigns.footer != [])
       |> assign(:esc, esc_text(assigns.variant))
+      |> assign(:search_icon, if(assigns.variant == "filter", do: "sparkles", else: "search"))
       |> assign(:item_class, style(assigns.variant, :item))
       |> assign(:sub_class, style(assigns.variant, :sub))
       |> assign(:static?, static?)
@@ -515,6 +588,7 @@ defmodule LedgerUI.Components.CommandPalette do
         card_class: [:variant, :class],
         list_class: [:variant],
         esc: [:variant],
+        search_icon: [:variant],
         item_class: [:variant],
         sub_class: [:variant],
         list_attrs: [:list_style],
@@ -548,7 +622,7 @@ defmodule LedgerUI.Components.CommandPalette do
       {if @bare, do: @rest, else: %{}}
     >
       <div data-part="palette-search" class={@input_row}>
-        <.icon name="search" />
+        <.icon name={@search_icon} />
         <input
           data-part="palette-input"
           class={@input_class}
@@ -708,7 +782,7 @@ defmodule LedgerUI.Components.CommandPalette do
     assigns =
       assign(assigns,
         avatar_class: @avatar,
-        kbd_class: @kbd,
+        kbd_class: @row_kbd,
         count_class: @count,
         keys_class: @keys
       )
@@ -849,7 +923,7 @@ defmodule LedgerUI.Components.CommandPalette do
         {"data-lu-c-item", style(assigns.variant, :item)},
         {"data-lu-c-label", used.(:g) && style(assigns.variant, :label)},
         {"data-lu-c-avatar", used.(:a) && @avatar},
-        {"data-lu-c-kbd", used.(:k) && @kbd},
+        {"data-lu-c-kbd", used.(:k) && @row_kbd},
         {"data-lu-c-keys", (used.(:k) or used.(:c)) && @keys},
         {"data-lu-c-count", used.(:c) && @count},
         {"data-lu-c-sub",
@@ -896,6 +970,7 @@ defmodule LedgerUI.Components.CommandPalette do
   defp compact(map), do: map |> Enum.reject(fn {_, v} -> v in [nil, false] end) |> Map.new()
 
   defp style("spotlight", key), do: Map.fetch!(@spotlight, key)
+  defp style("filter", :input_row), do: @filter.input_row
   defp style(_variant, :item), do: @item
   defp style(_variant, :sub), do: @sub
   defp style(_variant, :label), do: @label
@@ -903,13 +978,17 @@ defmodule LedgerUI.Components.CommandPalette do
   defp style(_variant, :input), do: @input
 
   defp card_base("spotlight"), do: @spotlight.card
+  defp card_base("filter"), do: @filter.card
   defp card_base(_variant), do: @card
 
+  defp card_radius("palette"), do: "rounded-lg"
   defp card_radius("canvas"), do: "rounded-lg"
+  defp card_radius("filter"), do: "rounded-[12px]"
   defp card_radius("spotlight"), do: "rounded-[20px]"
   defp card_radius(_variant), do: "rounded-2xl"
 
-  defp list_padding("canvas"), do: "p-1 midone:px-3 midone:py-3"
+  defp list_padding("palette"), do: "p-1.5 midone:px-3 midone:py-3"
+  defp list_padding("canvas"), do: "p-1.5 midone:px-3 midone:py-3"
   defp list_padding("spotlight"), do: @spotlight.list
   defp list_padding(_variant), do: "p-1.5"
 
@@ -977,7 +1056,11 @@ defmodule LedgerUI.Components.CommandPalette do
   attr :on_close, :any, default: nil
   attr :target, :any, default: nil
   attr :shortcut, :any, default: "Mod+k"
-  attr :variant, :string, default: "canvas", values: ["canvas", "classic", "spotlight"]
+
+  attr :variant, :string,
+    default: "palette",
+    values: ["palette", "filter", "field", "canvas", "classic", "spotlight"]
+
   attr :hints, :boolean, default: true
   attr :highlight, :string, default: "always", values: ["always", "typed"]
   attr :hint_navigate, :string, default: nil
@@ -1015,6 +1098,15 @@ defmodule LedgerUI.Components.CommandPalette do
         "Needs `[data-phx-teleported-src]{display:contents}` in the CSS. Ignored by `inline` and `bare`. Default `false`: the HTML is unchanged."
 
   attr :rest, :global
+
+  attr :kbd, :any,
+    default: "/",
+    doc: "See `command_palette/1`: the shortcut of `variant=\"trigger\"`."
+
+  attr :icon, :string,
+    default: "search",
+    doc: "See `command_palette/1`: the icon of `variant=\"trigger\"`."
+
   slot :footer
   slot :item_icon
 

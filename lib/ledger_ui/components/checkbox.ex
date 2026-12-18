@@ -35,24 +35,24 @@ defmodule LedgerUI.Components.Checkbox do
   @sizes %{
     "xs" => %{
       box: "size-3.5",
-      r: "rounded-[5px]",
+      r: "rounded-[4px]",
       ring: "checked:border-4",
       tick: "checked:after:h-1.5 checked:after:w-[9px]",
       text: "text-[13px]"
     },
     "sm" => %{
       box: "size-4",
-      r: "rounded-[5px]",
+      r: "rounded-[4px]",
       ring: "checked:border-[5px]",
       tick: "checked:after:h-[6.5px] checked:after:w-2.5",
       text: "text-[13px]"
     },
     "md" => %{
-      box: "size-[18px]",
-      r: "rounded-[5px]",
+      box: "size-4",
+      r: "rounded-[4px]",
       ring: "checked:border-[5px]",
-      tick: "checked:after:h-[7px] checked:after:w-[11px]",
-      text: "text-sm"
+      tick: "checked:after:h-[6.5px] checked:after:w-2.5",
+      text: "text-[13.5px]"
     },
     "lg" => %{
       box: "size-[22px]",
@@ -62,6 +62,9 @@ defmodule LedgerUI.Components.Checkbox do
       text: "text-[15px]"
     }
   }
+
+  # the checked radio: a 1.5px ring in the colour with an 8px dot (61% of the inner box at 16px) one gap away
+  @radio_dot "checked:bg-[radial-gradient(circle_closest-side,var(--c)_0_61%,transparent_66%)]"
 
   @box "m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:shadow-focus-control focus-visible:outline-none"
 
@@ -102,7 +105,7 @@ defmodule LedgerUI.Components.Checkbox do
           "border-line bg-sunken cursor-not-allowed"
 
         true ->
-          "cursor-pointer border-[color-mix(in_oklab,var(--lu-line-strong),var(--lu-muted)_30%)] bg-panel hover:border-muted"
+          "cursor-pointer border-subtle bg-panel hover:border-muted"
       end
 
     [
@@ -112,7 +115,7 @@ defmodule LedgerUI.Components.Checkbox do
       surface,
       midone(radio?, filled, disabled, size || "md"),
       if(radio?,
-        do: ["checked:border-(--c) checked:bg-panel", s.ring],
+        do: ["checked:border-(--c) checked:bg-panel", @radio_dot],
         else: ["checked:border-(--c) checked:bg-(--c)", @tick, s.tick, @dash, loop && @loop]
       )
     ]

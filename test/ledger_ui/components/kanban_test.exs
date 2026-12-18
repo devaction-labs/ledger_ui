@@ -192,7 +192,7 @@ defmodule LedgerUI.Components.KanbanTest do
     refute html =~ "bg-panel rounded-lg"
   end
 
-  test "without drop_label/radius the HTML has no new attributes and the card is rounded-lg" do
+  test "without drop_label/radius the HTML has no new attributes and the card is 12px (radius md is 8px)" do
     assigns = %{}
 
     html =
@@ -203,7 +203,63 @@ defmodule LedgerUI.Components.KanbanTest do
       """)
 
     refute html =~ "data-lu-drop"
-    assert html =~ "rounded-lg"
+    assert html =~ "bg-panel rounded-[12px]"
+    refute html =~ "shadow-xs"
+
+    md = rendered_to_string(~H|<.kanban_card id="k" radius="md">x</.kanban_card>|)
+    assert md =~ "bg-panel rounded-sm"
+  end
+
+  test "the Panelo column is a borderless tray and the card has a strong border" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.kanban_column id="c" label="Prospecção" count={5} tone="blue">
+        <.kanban_card id="k">x</.kanban_card>
+      </.kanban_column>
+      """)
+
+    assert html =~ "rounded-lg bg-tray p-2.5"
+    refute html =~ "border-line bg-tray"
+    assert html =~ "border-line-strong bg-panel"
+    assert html =~ ~s(data-part="kanban-column-tone")
+    assert html =~ "bg-tone-blue-solid"
+    refute rendered_to_string(~H|<.kanban_column id="c" label="x" />|) =~ "kanban-column-tone"
+  end
+
+  test "kanban_card draws the parts: top row, title, description, meta, subtasks, footer" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.kanban_card id="k" title="Revisão do pipeline Q4" description="Passar a previsão do Q4.">
+        <:badges>Em revisão</:badges>
+        <:menu>mais</:menu>
+        <:meta>17 set</:meta>
+        <:meta>Mercado Sertão</:meta>
+        <:subtasks>Ver 2 subtarefas</:subtasks>
+        <:avatars>AN</:avatars>
+        <:counts><span>1</span></:counts>
+      </.kanban_card>
+      """)
+
+    assert html =~ ~s(data-part="kanban-card-top")
+    assert html =~ ~r/kanban-card-menu[^>]*ml-auto[^>]*>\s*mais/
+    assert html =~ ~r/<h4[^>]*font-medium[^>]*>\s*Revisão do pipeline Q4\s*<\/h4>/
+    assert html =~ "line-clamp-2"
+    assert length(Regex.scan(~r/data-part="kanban-card-meta"/, html)) == 2
+    assert html =~ ~s(data-part="kanban-card-subtasks")
+    assert html =~ "border-t border-line pt-2.5"
+    assert html =~ ~s(data-part="kanban-card-counts")
+  end
+
+  test "a card with only the inner block draws none of the new parts" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.kanban_card id="k"><b>x</b></.kanban_card>|)
+
+    for p <- ~w(top title description meta subtasks footer menu counts),
+        do: refute(html =~ ~s(data-part="kanban-card-#{p}"))
   end
 
   describe "scroll and infinite load" do

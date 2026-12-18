@@ -60,6 +60,46 @@ defmodule LedgerUI.Components.DataTable do
   (no box of its own; the card's `overflow-hidden` cuts its bottom corners). The title is
   `text-sm font-semibold`, not upper-case.
 
+  ## Records table (views, tools, selection, presence)
+
+  The block "Tabela de registros" of the Panelo canvas is this component with a few attrs; each one
+  is off by default and changes nothing when it is not given:
+
+      <.data_table
+        id="deals" rows={@deals} row_id={&"deal-\#{&1.id}"} row_key={& &1.id}
+        views={[%{id: "all", label: "All records", icon: "list"}, %{id: "hot", label: "High priority", icon: "star"}]}
+        view={@view} on_view="view" on_view_add="view_add"
+        tools={~w(filter order export)} on_tool="tool"
+        on_search="search" search={@search}
+        dividers reorder on_reorder="reorder" presence
+        selected={@selected} on_select="select" on_select_all="select_all"
+        pager="compact" page={@page} page_size={16} total={@total} on_page="page"
+      >
+        <:header>...</:header>
+        <:col :let={d} label="Company" icon="building" sort_key="company">{d.company}</:col>
+        <:col :let={d} label="Stage" icon="circle" class="relative">
+          {d.stage}<.data_table_presence :if={d.cursor} name={d.cursor.name} tone={d.cursor.tone} />
+        </:col>
+      </.data_table>
+
+    * `views` (`[%{id, label, icon}]`, `icon` optional) are the saved views, in `tabs/1`
+      `variant="underline"` (40px, 2px `ink` underline); `view` is the id of the current one and
+      `on_view` receives `%{"value" => id}`. `on_view_add` adds the "+" tab (it sends the event, it
+      does not select itself). `tools` (`filter`, `order`, `export`, in that order of your choice)
+      are the text buttons at the right of that row; each sends `on_tool` with `%{"tool" => name}`.
+      With `views` the search box moves to that row too.
+    * `:header` is a free area above everything (the title with its icon square, the avatars, the
+      share button). `:col` takes `icon`: the type icon of the column in the header (14px, `subtle`).
+    * `dividers`: thin vertical rules in `line`, 40px rows and 12px of side padding.
+    * `reorder`: every row gets a drag handle (6 dots, at the left of the checkbox, shown on hover and
+      on selected rows) and the `LedgerUI.DataTableReorder` hook. A drop sends `on_reorder` with
+      `%{"id" => row id, "before" => id of the row it lands before, or "" at the end, "index" => n}`;
+      the server's render is the new order. `row_key` is the id.
+    * `presence`: the cells may carry `data_table_presence/1`, the outline in the colour of a person
+      with the name on a tag (the cells become `relative`).
+    * `pager="compact"`: the summary at the left (`2 selected · 16 of 128 records`) and
+      `Previous  1 / 8  Next` at the right.
+
   ## Not implemented
 
   `peek` and `peek_label` are accepted; `peek` draws nothing yet. The pager pages are not
@@ -69,6 +109,7 @@ defmodule LedgerUI.Components.DataTable do
 
   alias LedgerUI.Components.Button
   alias LedgerUI.Components.Table
+  alias LedgerUI.Components.Tabs
   alias LedgerUI.Components.Typography
 
   @tray "flex min-w-0 flex-col overflow-hidden rounded-[18px] border border-line bg-panel shadow-xs"
@@ -178,8 +219,49 @@ defmodule LedgerUI.Components.DataTable do
 
   attr :pager, :string,
     default: "rounded",
-    values: ~w(rounded pill circle canvas pages),
-    doc: "The pager look: `rounded`, `pill`, `circle`, `canvas` (plain) or `pages` (buttons)."
+    values: ~w(rounded pill circle canvas pages compact),
+    doc:
+      "The pager look: `rounded`, `pill`, `circle`, `canvas` (plain), `pages` (buttons) or `compact` (the summary \"16 of 128 records\" and `Previous 1 / 8 Next`)."
+
+  attr :views, :list,
+    default: [],
+    doc:
+      "Saved views as tabs above the table: `[%{id: \"all\", label: \"All records\", icon: \"list\"}]` (`icon` is optional)."
+
+  attr :view, :string, default: nil, doc: "The id of the current view."
+  attr :on_view, :any, default: nil, doc: "Event for a view tab, sent with `%{\"value\" => id}`."
+
+  attr :on_view_add, :any,
+    default: nil,
+    doc: "Adds the \"+\" tab after the views; it sends this event and does not select itself."
+
+  attr :view_add_label, :string, default: nil
+
+  attr :tools, :list,
+    default: [],
+    doc:
+      "The text buttons at the right of the views row: any of `\"filter\"`, `\"order\"`, `\"export\"`, in the order given."
+
+  attr :on_tool, :any, default: nil, doc: "Event of a tool, sent with `%{\"tool\" => name}`."
+
+  attr :dividers, :boolean,
+    default: false,
+    doc: "Thin vertical rules in `line`, 40px rows, 12px of side padding (the records table)."
+
+  attr :reorder, :boolean,
+    default: false,
+    doc:
+      "A drag handle on every row (needs `on_select` for its place at the left of the checkbox) and the `LedgerUI.DataTableReorder` hook."
+
+  attr :on_reorder, :any,
+    default: nil,
+    doc: "Sent on a drop with `%{\"id\" => id, \"before\" => id or \"\", \"index\" => n}`."
+
+  attr :reorder_label, :string, default: nil
+
+  attr :presence, :boolean,
+    default: false,
+    doc: "The cells are `relative`, for `data_table_presence/1` to outline them."
 
   attr :pager_siblings, :integer, default: 1
   attr :pager_arrows, :boolean, default: true
@@ -214,6 +296,8 @@ defmodule LedgerUI.Components.DataTable do
   attr :class, :any, default: nil
   attr :wrapper_class, :any, default: nil
   attr :select_attrs, :any, default: nil
+  attr :grip, :boolean, default: false
+  attr :grip_label, :string, default: nil
   attr :body_class, :any, default: nil
 
   attr :row_groups, :boolean,
@@ -238,6 +322,7 @@ defmodule LedgerUI.Components.DataTable do
     attr :sort_key, :string
     attr :priority, :integer
     attr :style, :string
+    attr :icon, :string, doc: "The type icon of the column, before its label in the header."
     attr :grow, :integer
     attr :wrap, :string, values: ~w(auto never truncate)
     attr :min, :string
@@ -245,6 +330,8 @@ defmodule LedgerUI.Components.DataTable do
 
   slot :empty
   slot :expand
+
+  slot :header, doc: "A free area above the views and the table (title, avatars, share)."
 
   slot :filters,
     doc: "A filter panel the title bar's filter button opens. Receives the `JS` that toggles it."
@@ -278,6 +365,8 @@ defmodule LedgerUI.Components.DataTable do
         next_label: "pagination.next",
         page_label: "pagination.page",
         filter_label: "data_table.filter",
+        view_add_label: "data_table.view_add",
+        reorder_label: "data_table.reorder",
         select_all_label: "table.select_all",
         select_label: "table.select_row"
       )
@@ -291,7 +380,12 @@ defmodule LedgerUI.Components.DataTable do
     last = min(assigns.page * size, total)
     footer? = assigns.footer and (assigns.on_page != nil or assigns.page_path != nil)
     search? = assigns.on_search != nil or assigns.search_placeholder != nil
-    bar? = assigns.title != [] or search? or assigns.filters != [] or assigns.actions != []
+    views? = assigns.views != []
+
+    bar? =
+      assigns.title != [] or (search? and not views?) or assigns.filters != [] or
+        assigns.actions != []
+
     toggle = JS.toggle(to: "#" <> assigns.id <> "-filters")
 
     assigns =
@@ -302,7 +396,11 @@ defmodule LedgerUI.Components.DataTable do
       |> assign(:last, last)
       |> assign(:footer?, footer?)
       |> assign(:search?, search?)
+      |> assign(:views?, views?)
       |> assign(:bar?, bar?)
+      |> assign(:root_class, [@tray, root_class(assigns), assigns.class])
+      |> assign(:reorder_hook, assigns.reorder and assigns.on_reorder != nil)
+      |> assign(:row_attrs_fn, row_attrs_fn(assigns))
       |> assign(:grid?, assigns.variant == "grid")
       |> assign(:toggle, toggle)
       |> assign(:summary_text, summary_text(assigns, first, last, total))
@@ -324,7 +422,11 @@ defmodule LedgerUI.Components.DataTable do
         last: [:total, :rows, :page, :page_size],
         footer?: [:footer, :on_page, :page_path],
         search?: [:on_search, :search_placeholder],
-        bar?: [:title, :search?, :filters, :actions],
+        views?: [:views],
+        bar?: [:title, :search?, :views?, :filters, :actions],
+        root_class: [:class, :dividers, :presence, :reorder],
+        reorder_hook: [:reorder, :on_reorder],
+        row_attrs_fn: [:reorder, :row_attrs, :row_key, :row_id, :row_item],
         grid?: [:variant],
         toggle: [:id],
         pager_shape: [:pager],
@@ -336,7 +438,64 @@ defmodule LedgerUI.Components.DataTable do
       )
 
     ~H"""
-    <div id={@id} class={[@tray, @class]} data-part="data-table" {@rest}>
+    <div
+      id={@id}
+      class={@root_class}
+      data-part="data-table"
+      phx-hook={@reorder_hook && "LedgerUI.DataTableReorder"}
+      data-event={@reorder_hook && @on_reorder}
+      data-target={@reorder_hook && @target}
+      {@rest}
+    >
+      <div :if={@header != []} data-part="data-table-head" class="px-4 pt-4 pb-3">
+        {render_slot(@header)}
+      </div>
+      <div :if={@views?} data-part="data-table-views" class="px-4">
+        <Tabs.tabs
+          id={@id <> "-views"}
+          variant="underline"
+          selected={@view}
+          on_change={@on_view}
+          target={@target}
+        >
+          <:tab :for={v <- @views} name={v.id}>
+            <.icon :if={v[:icon]} name={v.icon} /> {v.label}
+          </:tab>
+          <:tab
+            :if={@on_view_add}
+            name="__add"
+            role={nil}
+            title={@view_add_label}
+            phx-click={@on_view_add}
+            phx-target={@target}
+          >
+            <.icon name="plus" />
+          </:tab>
+          <:trailing>
+            <Button.button
+              :for={tool <- @tools}
+              variant="ghost"
+              size="sm"
+              data-tool={tool}
+              phx-click={@on_tool}
+              phx-value-tool={tool}
+              phx-target={@target}
+            >
+              {tool_label(tool, @filter_label, @locale)}
+            </Button.button>
+            <.table_search
+              :if={@search?}
+              locale={@locale}
+              id={@id}
+              value={@search}
+              on_search={@on_search}
+              target={@target}
+              placeholder={@search_placeholder}
+              width="180px"
+            />
+          </:trailing>
+        </Tabs.tabs>
+      </div>
       <div
         :if={@toolbar != []}
         data-part="data-table-toolbar"
@@ -350,7 +509,7 @@ defmodule LedgerUI.Components.DataTable do
         )}</span>
         <div data-part="data-table-actions" class="ml-auto flex items-center gap-1.5">
           <.table_search
-            :if={@search?}
+            :if={@search? and not @views?}
             locale={@locale}
             id={@id}
             value={@search}
@@ -370,7 +529,7 @@ defmodule LedgerUI.Components.DataTable do
         class={[@line_class, "justify-end border-b border-line px-4 py-2.5"]}
       >
         <.table_search
-          :if={@search?}
+          :if={@search? and not @views?}
           locale={@locale}
           id={@id}
           value={@search}
@@ -401,7 +560,7 @@ defmodule LedgerUI.Components.DataTable do
           row_item={@row_item}
           row_click={@row_click}
           row_class={@row_class}
-          row_attrs={@row_attrs}
+          row_attrs={@row_attrs_fn}
           hoverable={@hoverable}
           sort_by={@sort_by}
           sort_dir={@sort_dir}
@@ -430,6 +589,8 @@ defmodule LedgerUI.Components.DataTable do
           target={@target}
           wrapper_class={@wrapper_class}
           select_attrs={@select_attrs}
+          grip={@reorder}
+          grip_label={@reorder_label}
           row_groups={@row_groups}
           body_class={@body_class}
           loading={@loading}
@@ -592,6 +753,8 @@ defmodule LedgerUI.Components.DataTable do
       target: a.target,
       wrapper_class: a.wrapper_class,
       select_attrs: a.select_attrs,
+      grip: a.grip,
+      grip_label: a.grip_label,
       body_class: a.body_class,
       row_groups: a.row_groups,
       col: a.col,
@@ -618,6 +781,21 @@ defmodule LedgerUI.Components.DataTable do
 
   defp ceil_div(a, b), do: div(a + b - 1, b)
 
+  defp summary_text(%{summary_label: nil, pager: "compact"} = a, first, last, total) do
+    shown = max(last - first + 1, 0)
+
+    case length(a.selected) do
+      0 ->
+        I18n.t("data_table.summary_of", a.locale, shown: shown, total: total)
+
+      1 ->
+        I18n.t("data_table.summary_selected_one", a.locale, shown: shown, total: total)
+
+      n ->
+        I18n.t("data_table.summary_selected", a.locale, selected: n, shown: shown, total: total)
+    end
+  end
+
   defp summary_text(%{summary_label: nil, variant: "grid"} = a, first, last, total),
     do: I18n.t("data_table.summary_grid", a.locale, from: first, to: last, total: total)
 
@@ -631,6 +809,108 @@ defmodule LedgerUI.Components.DataTable do
     |> String.replace("%{total}", to_string(total))
   end
 
+  # -- records table: header icons, rules, drag handle ------------------------------------------
+
+  # the look of the records table, as selectors on the card (the table is inside it)
+  @dividers "[&_table]:[--tbr:1px_solid_var(--lu-line)] [&_table]:[--tpx:12px] [&_th]:h-10 [&_td]:h-10 [&_table>tbody>tr>td:first-child]:pl-3 [&_table>thead>tr>th:first-child]:pl-3"
+  @reorder_pad "[&_table>tbody>tr>td:first-child]:pl-7 [&_table>thead>tr>th:first-child]:pl-7"
+
+  defp root_class(a) do
+    [
+      a.dividers && @dividers,
+      a.reorder && @reorder_pad,
+      a.presence && "[&_tbody_td]:relative"
+    ]
+  end
+
+  # a row that is dragged (`LedgerUI.DataTableReorder`): `data-id`, the drop line and the dimming
+  @row_reorder "data-[dragging]:opacity-50 [&[data-drop=before]>td]:shadow-[inset_0_2px_0_0_var(--lu-accent-500)] [&[data-drop=after]>td]:shadow-[inset_0_-2px_0_0_var(--lu-accent-500)]"
+
+  defp row_attrs_fn(%{reorder: true} = a) do
+    fn item ->
+      base = if a.row_attrs, do: Map.new(a.row_attrs.(item)), else: %{}
+      key = if a.row_key, do: a.row_key.(item), else: is_map(item) && Map.get(item, :id)
+
+      base
+      |> Map.put(:"data-id", key && to_string(key))
+      |> Map.put(:class, cx([@row_reorder, base[:class]]))
+    end
+  end
+
+  defp row_attrs_fn(a), do: a.row_attrs
+
+  defp tool_label("filter", filter, _locale), do: filter
+  defp tool_label("order", _filter, locale), do: I18n.t("data_table.tool_order", locale)
+  defp tool_label("export", _filter, locale), do: I18n.t("data_table.tool_export", locale)
+  defp tool_label(other, _filter, _locale), do: other
+
+  # -- presence ---------------------------------------------------------------------------------
+
+  @presence_outline %{
+    "blue" => "border-tone-blue-solid",
+    "green" => "border-tone-green-solid",
+    "yellow" => "border-tone-yellow-solid",
+    "orange" => "border-tone-orange-solid",
+    "violet" => "border-tone-violet-solid",
+    "cyan" => "border-tone-cyan-solid",
+    "red" => "border-tone-red-solid",
+    "gray" => "border-tone-gray-solid"
+  }
+
+  @presence_tag %{
+    "blue" => "bg-tone-blue-solid",
+    "green" => "bg-tone-green-solid",
+    "yellow" => "bg-tone-yellow-solid",
+    "orange" => "bg-tone-orange-solid",
+    "violet" => "bg-tone-violet-solid",
+    "cyan" => "bg-tone-cyan-solid",
+    "red" => "bg-tone-red-solid",
+    "gray" => "bg-tone-gray-solid"
+  }
+
+  attr :name, :string, required: true, doc: "The person, on the tag."
+
+  attr :tone, :string,
+    default: "blue",
+    values: ~w(blue green yellow orange violet cyan red gray),
+    doc: "The colour of the person (the `solid` of the tone)."
+
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  @doc """
+  Presence in a cell: a 2px outline in the colour of the person over the cell, with their name on a
+  tag above its top left corner. Put it inside the cell (`:col`); the cell must be `relative` (give
+  `presence` to `data_table/1`, or `class="relative"` to the column).
+
+      <:col :let={d} label="Stage">
+        {d.stage}<.data_table_presence :if={d.cursor} name="Rara" tone="violet" />
+      </:col>
+  """
+  def data_table_presence(assigns) do
+    assigns =
+      assigns
+      |> assign(:presence_outline, @presence_outline)
+      |> assign(:presence_tag, @presence_tag)
+
+    ~H"""
+    <span
+      data-part="data-table-presence"
+      class={[
+        "pointer-events-none absolute -inset-px z-10 border-2 border-solid",
+        @presence_outline[@tone],
+        @class
+      ]}
+      {@rest}
+    >
+      <b class={[
+        "absolute -top-[18px] -left-0.5 rounded-[4px] px-[5px] py-px text-[10.5px] leading-[1.4] font-medium whitespace-nowrap text-white",
+        @presence_tag[@tone]
+      ]}>{@name}</b>
+    </span>
+    """
+  end
+
   # -- pager ------------------------------------------------------------------------------------
 
   attr :page, :integer, required: true
@@ -638,7 +918,7 @@ defmodule LedgerUI.Components.DataTable do
 
   attr :shape, :string,
     default: "rounded",
-    values: ~w(rounded pill circle canvas pages)
+    values: ~w(rounded pill circle canvas pages compact)
 
   attr :on_page, :any, default: nil, doc: "Event or `%JS{}` sent with `%{\"page\" => \"3\"}`."
 
@@ -734,6 +1014,53 @@ defmodule LedgerUI.Components.DataTable do
       >
         <.icon name="chevron-right" size="md" />
       </button>
+    </div>
+    """
+  end
+
+  def data_table_pager(%{shape: "compact"} = assigns) do
+    assigns =
+      I18n.texts(assigns,
+        prev_label: "pagination.prev",
+        next_label: "pagination.next"
+      )
+
+    assigns =
+      assign(
+        assigns,
+        :of,
+        I18n.t("data_table.page_of", assigns.locale, page: assigns.page, pages: assigns.pages)
+      )
+
+    ~H"""
+    <div
+      data-part="data-table-pager"
+      class={["flex items-center gap-2 text-[13px] text-muted", @class]}
+      {@rest}
+    >
+      <Button.button
+        variant="outline"
+        size="xs"
+        disabled={@page <= 1}
+        part="data-table-page"
+        phx-click={@page > 1 && @on_page}
+        phx-value-page={@page - 1}
+        phx-target={@target}
+      >
+        {@prev_label}
+      </Button.button>
+      <span data-part="data-table-page-of" class="tabular-nums">{@of}</span>
+      <Button.button
+        variant="outline"
+        size="xs"
+        disabled={@page >= @pages}
+        part="data-table-page"
+        phx-click={@page < @pages && @on_page}
+        phx-value-page={@page + 1}
+        phx-target={@target}
+      >
+        {@next_label}
+      </Button.button>
     </div>
     """
   end

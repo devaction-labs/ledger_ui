@@ -59,7 +59,14 @@ defmodule LedgerUI.Components.TableViewportTest do
 
   defp t(assigns) do
     ~H"""
-    <.table id="t" rows={@rows} on_viewport_top={@top} on_viewport_bottom={@bottom} {@extra}>
+    <.table
+      id="t"
+      rows={@rows}
+      variant={nil}
+      on_viewport_top={@top}
+      on_viewport_bottom={@bottom}
+      {@extra}
+    >
       <:col :let={{_id, r}} label="N">{r.n}</:col>
     </.table>
     """
@@ -207,7 +214,7 @@ defmodule LedgerUI.Components.TableViewportTest do
 
   defp t_list(assigns) do
     ~H"""
-    <.table id="t" rows={@rows} on_viewport_top={@top} on_viewport_bottom={@bottom}>
+    <.table id="t" rows={@rows} variant={nil} on_viewport_top={@top} on_viewport_bottom={@bottom}>
       <:col :let={r} label="N">{if is_map(r), do: r.n}</:col>
     </.table>
     """
@@ -215,7 +222,14 @@ defmodule LedgerUI.Components.TableViewportTest do
 
   defp tc(assigns) do
     ~H"""
-    <.table id="t" rows={@rows} on_viewport_top={@top} on_viewport_bottom={@bottom} {@extra}>
+    <.table
+      id="t"
+      rows={@rows}
+      variant={nil}
+      on_viewport_top={@top}
+      on_viewport_bottom={@bottom}
+      {@extra}
+    >
       <:col :let={{_id, r}} label="N" copy={fn {_id, r} -> r.n end}>{r.n}</:col>
     </.table>
     """

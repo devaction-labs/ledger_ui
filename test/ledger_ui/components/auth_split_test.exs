@@ -211,4 +211,35 @@ defmodule LedgerUI.Components.AuthSplitTest do
       refute html =~ "phx-ignore-missing-id"
     end
   end
+
+  test "panel slot: a flat black panel on the left, no gradient, the form half centered" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.auth_split title="Criar conta" subtitle="Informe seus dados.">
+        <:panel>PAINEL</:panel>
+        form
+      </.auth_split>
+      """)
+
+    assert html =~
+             ~r/auth-split-panel"[^>]*data-theme="light"[^>]*bg-inverse[^>]*text-on-inverse[^>]*max-lg:hidden!/
+
+    assert html =~ "PAINEL"
+    # the panel comes before the form half
+    assert :binary.match(html, "auth-split-panel") < :binary.match(html, "auth-split-form-side")
+    assert html =~ "px-20 py-[60px]"
+    assert html =~ "text-center"
+    assert html =~ "text-[20px]"
+    refute html =~ "gradient"
+  end
+
+  test "no panel: the title keeps its 26px and the card is flat" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.auth_split title="Hi">form</.auth_split>|)
+    refute html =~ "auth-split-panel"
+    assert html =~ "text-[26px]"
+    refute html =~ "shadow-[0_30px_80px"
+  end
 end

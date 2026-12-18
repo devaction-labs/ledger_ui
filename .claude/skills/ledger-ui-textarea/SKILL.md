@@ -90,6 +90,7 @@ Slots:
 - Source: `lib/ledger_ui/components/textarea.ex`
 - Tests:
   - `test/ledger_ui/components/canvas_gaps_test.exs`
+  - `test/ledger_ui/components/panelo_controls_test.exs`
   - `test/ledger_ui/components/textarea_test.exs`
 - Hook files:
   - `priv/static/ledger_ui/hooks/textarea.js`

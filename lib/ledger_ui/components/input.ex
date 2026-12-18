@@ -68,11 +68,11 @@ defmodule LedgerUI.Components.Input do
 
   # height, horizontal padding (right, left), radius
   @sizes %{
-    "sm" => {"h-9", "px-2.5", "pr-2.5", "rounded-md"},
-    "md" => {"h-10", "px-3", "pr-3", "rounded-md"},
+    "sm" => {"h-8", "px-2.5", "pr-2.5", "rounded-[9px]"},
+    "md" => {"h-9", "px-3", "pr-3", "rounded-md"},
     "compact" => {"h-[38px]", "px-3", "pr-3", "rounded-md"},
-    "lg" => {"h-11", "px-3", "pr-3", "rounded-[14px]"},
-    "canvas" => {"h-9", "px-3", "pr-3", "rounded-[9px]"}
+    "lg" => {"h-10", "px-3", "pr-3", "rounded-[12px]"},
+    "canvas" => {"h-9", "px-3", "pr-3", "rounded-md"}
   }
 
   @variants ~w(outlined filled plain)
@@ -145,8 +145,8 @@ defmodule LedgerUI.Components.Input do
   defp focus(variant, state, _ring) do
     ring =
       if state == "error",
-        do: "focus-within:shadow-[0_0_0_4px_var(--lu-neg)]",
-        else: "focus-within:shadow-focus-field"
+        do: "focus-within:shadow-[0_0_0_3px_var(--lu-neg-soft)]",
+        else: "focus-within:shadow-[0_0_0_3px_var(--lu-focus)]"
 
     [ring, (variant == "outlined" and state == nil) && "focus-within:border-focus-ring"]
   end
@@ -165,7 +165,7 @@ defmodule LedgerUI.Components.Input do
     default: "md",
     values: Map.keys(@sizes),
     doc:
-      "`sm` 36px, `md` 40px, `compact` 38px with 13px text, `lg` 44px, `canvas` 36px with 9px corners (the canvas' `.lu-input`; its label is the canvas' too: 12.5px, 500, `ink-2`)."
+      "`sm` 32px (9px corners, the filters), `md` 36px (10px corners, default), `compact` 38px with 13px text, `lg` 40px (12px corners) and `canvas` 36px (the canvas' `.lu-input`; its label is the canvas' too: 12.5px, 500, `ink-2`). Focus: `focus-ring` border and a 3px `focus` halo; error: `neg` border and a 3px `neg-soft` halo."
 
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
   attr :align, :string, default: "left", values: ~w(left right)
@@ -305,7 +305,7 @@ defmodule LedgerUI.Components.Input do
         assigns.class
       ])
       |> assign(:input_class, [
-        "h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 outline-0",
+        "h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 outline-0 placeholder:text-muted",
         if(assigns.size == "compact", do: "text-[13px]", else: "text-sm"),
         assigns.size == "sm" && "midone:text-xs",
         assigns.size == "lg" && "midone:text-base",

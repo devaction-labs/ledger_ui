@@ -13,6 +13,26 @@ defmodule LedgerUI.Components.NavbarTest do
     refute html =~ "h-16"
   end
 
+  test "default is the Panelo row: 72px, no background, no line, not sticky" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.navbar>x</.navbar>|)
+    assert html =~ "h-18"
+    assert html =~ "bg-transparent"
+    assert html =~ "px-[18px]"
+    assert html =~ "gap-3"
+    refute html =~ "border-b"
+    refute html =~ "sticky"
+    refute html =~ "h-16"
+  end
+
+  test "variant bar keeps the older 64px sticky bar with a line under it" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.navbar variant="bar">x</.navbar>|)
+    assert html =~ "h-16"
+    assert html =~ "border-b border-line"
+    assert html =~ "pl-6 pr-5"
+  end
+
   test "tabs make two rows" do
     assigns = %{}
     html = rendered_to_string(~H|<.navbar>
@@ -31,7 +51,7 @@ defmodule LedgerUI.Components.NavbarTest do
       )
 
     assert html =~ ~s(href="/a")
-    assert html =~ ~r{<span [^>]*class="text-line-strong midone:hidden">/</span>}
+    assert html =~ ~r{<span [^>]*class="text-subtle midone:hidden">/</span>}
     assert html =~ ~s(aria-current="page")
     assert html =~ ~s(aria-label="Breadcrumb")
   end
@@ -47,7 +67,7 @@ defmodule LedgerUI.Components.NavbarTest do
 
   test "bell, env, user menu" do
     assigns = %{}
-    assert rendered_to_string(~H|<.navbar_bell dot />|) =~ "after:bg-pos"
+    assert rendered_to_string(~H|<.navbar_bell dot />|) =~ "after:bg-neg"
     assert rendered_to_string(~H|<.navbar_env label="Prod" tone="warn" />|) =~ "bg-warn-soft"
 
     html =
@@ -96,7 +116,7 @@ defmodule LedgerUI.Components.NavbarTest do
 />|)
 
     assert html =~ ~s(data-part="navbar-crumbs")
-    assert html =~ "text-line-strong"
+    assert html =~ "text-subtle"
     refute html =~ "canvas"
     assert html =~ ~s(data-icon="grid")
 
@@ -125,9 +145,10 @@ defmodule LedgerUI.Components.NavbarTest do
 
   test "navbar_bell tone colors the dot and the count" do
     assigns = %{}
-    assert rendered_to_string(~H|<.navbar_bell dot />|) =~ "after:bg-pos"
+    assert rendered_to_string(~H|<.navbar_bell dot />|) =~ "after:bg-neg"
     neg = rendered_to_string(~H|<.navbar_bell dot tone="neg" />|)
     assert neg =~ "after:bg-neg"
+    assert rendered_to_string(~H|<.navbar_bell dot tone="pos" />|) =~ "after:bg-pos"
     assert rendered_to_string(~H|<.navbar_bell count={3} />|) =~ "bg-neg-count text-on-neg-count"
     warn = rendered_to_string(~H|<.navbar_bell dot tone="warn" />|)
     assert warn =~ "after:bg-[#f59e0b]"

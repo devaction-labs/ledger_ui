@@ -58,7 +58,7 @@ HTML attributes go to the `<input>` (or to the button when there is no name).
 | `variant` | `:string` | `"basic"` | `basic`, `outline` |
 | `filled` | `:boolean` | `false` |  |
 | `shape` | `:string` | `"squircle"` | `pill`, `squircle` |
-| `size` | `:string` | `"md"` | `sm`, `md`, `slim`, `lg` - Track size: `sm` 30x18, `md` 36x22, `slim` 36x20 (round, 2px inset: the 16px knob of the canvas) and `lg` 46x28. |
+| `size` | `:string` | `"md"` | `sm`, `md`, `slim`, `lg` - Track size: `sm` 28x16, `md` 32x18 (default), `slim` 36x20 (round, 2px inset: the 16px knob of the canvas) and `lg` 46x28. |
 | `knob` | `:string` | `"white"` | `white`, `panel` - `panel`: the knob takes the panel colour (with a softer shadow), so it shows on the light track of `color="neutral"` in the dark theme. Solid variant only. |
 | `thumb_inset` | `:integer` | `nil` | `nil`, `2`, `3`, `4`, `5`, `6` |
 | `label` | `:string` | `nil` |  |

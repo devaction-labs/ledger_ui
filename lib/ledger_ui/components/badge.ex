@@ -38,7 +38,7 @@ defmodule LedgerUI.Components.Badge do
     "xl" => "h-[30px] px-3 text-sm"
   }
 
-  @shapes %{"rounded" => "rounded-sm", "pill" => "rounded-full", "square" => "rounded-[2px]"}
+  @shapes %{"rounded" => "rounded-xs", "pill" => "rounded-full", "square" => "rounded-[2px]"}
 
   # The icon is 13px. The original `lu-bd` has no icon rule (only the canvas `lu-badge` does): the
   # 13px of the design is kept for both, and the parity case `badge-icon` adds that rule to the original.
@@ -93,10 +93,28 @@ defmodule LedgerUI.Components.Badge do
     doc:
       "With `data-palette=\"midone\"`: `solid` = filled, `outline`, `soft` = flat, `ghost` = text; the others keep their look."
 
+  attr :tone, :string,
+    default: nil,
+    values: [nil | LedgerUI.Tones.names()],
+    doc:
+      "One of the eight tones (`blue green yellow orange violet cyan red gray`): wins over `color`, " <>
+        "and `variant` picks `soft` (default, bg/border/text of the tone), `outline` or `solid`. " <>
+        "The older names (`pos`, `neg`, `warn`, `info`...) are the `color`s."
+
   attr :size, :string, default: "md", values: Map.keys(@sizes)
-  attr :shape, :string, default: "rounded", values: Map.keys(@shapes)
+
+  attr :shape, :string,
+    default: "rounded",
+    values: Map.keys(@shapes),
+    doc: "`rounded` is 6px; `pill` only on request."
+
   attr :icon, :string, default: nil, doc: "An icon name before the content."
-  attr :dot, :any, default: false, doc: ~s(A dot before the content; `"live"` pulses.)
+
+  attr :dot, :any,
+    default: false,
+    doc:
+      ~S|A dot before the content; with a `tone` it is the tone's solid colour. `"live"` pulses.|
+
   attr :canvas, :boolean, default: false, doc: "The compact canvas badge."
 
   attr :on_remove, :any,
@@ -120,12 +138,13 @@ defmodule LedgerUI.Components.Badge do
     assigns = I18n.texts(assigns, remove_label: "common.remove")
 
     assigns = assign(assigns, :cls, classes(assigns))
-    assigns = settle(assigns, changed0, cls: [:canvas, :color, :variant, :size, :shape])
+    assigns = settle(assigns, changed0, cls: [:canvas, :color, :variant, :size, :shape, :tone])
 
     ~H"""
     <span id={@id} data-part="badge" class={[@cls, @class]} {@rest}><.dot
       :if={@dot}
       live={@dot == "live"}
+      tone={@tone}
     /><.icon :if={@icon} name={@icon} />{render_slot(@inner_block)}<.remove_button
       :if={@on_remove}
       on_remove={@on_remove}
@@ -141,10 +160,14 @@ defmodule LedgerUI.Components.Badge do
 
     [
       @base,
-      "rounded-sm tabular-nums",
+      "rounded-xs tabular-nums",
       @canvas_sizes[a.size] || @canvas_sizes["md"] || "h-[22px] px-2 text-xs",
       canvas_look(a.variant, a.color)
     ]
+  end
+
+  defp classes(%{tone: tone} = a) when is_binary(tone) do
+    [@base, "border", @sizes[a.size], @shapes[a.shape], tone_look(a.variant, tone)]
   end
 
   defp classes(a) do
@@ -167,6 +190,10 @@ defmodule LedgerUI.Components.Badge do
     ]
   end
 
+  defp tone_look("solid", tone), do: LedgerUI.Tones.solid(tone)
+  defp tone_look("outline", tone), do: LedgerUI.Tones.outline(tone)
+  defp tone_look(_variant, tone), do: LedgerUI.Tones.soft(tone)
+
   defp canvas_look("solid", _), do: "bg-inverse text-on-inverse"
 
   defp canvas_look("outline", color) do
@@ -179,6 +206,7 @@ defmodule LedgerUI.Components.Badge do
   defp canvas_look(_, color), do: @canvas_tones[color] || @canvas_tones["neutral"]
 
   attr :live, :boolean, default: false
+  attr :tone, :string, default: nil
 
   defp dot(assigns) do
     ~H"""
@@ -186,8 +214,9 @@ defmodule LedgerUI.Components.Badge do
       data-part="badge-dot"
       class={
         [
-          "inline-block size-[7px] flex-none rounded-full",
-          !@live && "bg-current",
+          "inline-block size-1.5 flex-none rounded-full",
+          !@live && !@tone && "bg-current",
+          !@live && @tone && LedgerUI.Tones.dot(@tone),
           # the ring is static, only the dot blinks (opacity): the design's `mo-blink 1.4s`
           @live &&
             "bg-accent-500 shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-accent-500)_22%,transparent)] animate-[mo-blink_1.4s_ease-in-out_infinite]"

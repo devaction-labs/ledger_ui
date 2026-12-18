@@ -57,7 +57,7 @@ defmodule LedgerUI.Components.MidoneSkinTest do
     assert html =~ "midone:border midone:border-line midone:bg-transparent"
     assert html =~ "p-[3px]"
     assert html =~ "aria-pressed:bg-panel"
-    assert html =~ "midone:rounded-sm"
+    assert html =~ "rounded-sm"
   end
 
   test "tabs boxed: bordered list and item radius under midone" do

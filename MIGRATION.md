@@ -225,6 +225,16 @@ Contraste WCAG (escuro padrão; AA texto 4,5:1, não texto 3:1):
 
 `muted` passa AA e `subtle` passa 3:1 sobre page e panel. Sobre `bg-sunken`: muted 4,60 / subtle 3,08; sobre `bg-hover`: muted 4,29 (abaixo de 4,5) / subtle 2,87 (abaixo de 3). No `classic` escuro: muted 7,08 / 6,48 e subtle 4,91 / 4,49 (page / panel; o `subtle` do classic subiu de L .6334 para .67 porque o teste #117 exige 4,5:1 também sobre o sunken, que ficou mais claro). Abas inativas do `folder_tabs` (tokens não alterados): `tab-1` `#1a191c`, `tab-2` `#161517` e `tab-hov` `#232226` ficam a 1,07, 1,11 e 1,04 do panel (leitura pela borda, não pelo fundo); muted sobre elas 5,35 / 5,56 / 4,83, subtle 3,58 / 3,72 / 3,23, ink-2 >= 9,6.
 
+## Controles na "Direção Panelo" (Fase 9, grupo B)
+
+Os padrões visuais dos controles mudaram para o board "Direção Panelo" (página 20 do canvas). O que muda no HTML padrão:
+
+- **Tons:** `LedgerUI.Tones` e os utilitários `bg-tone-{t}-bg`, `border-tone-{t}-bd`, `text-tone-{t}-fg`, `bg-tone-{t}-solid` (criados pelo grupo A no tema). `tag`, `badge` e `avatar` aceitam `tone`; sem os tokens o tom não aparece.
+- **Alturas e raios** (escala `rounded-xs` 6 · `sm` 8 · `md` 10 · `lg` 14): button 28/32/36/40, input e select 32/36/40 (`sm` raio 9, `lg` raio 12), segmented 28, tabs 40. Quem fixava `h-10`/`h-11` num input (`md`/`lg` antigos) agora tem `h-9`/`h-10`.
+- **Foco e erro dos campos:** halo de 3px `--lu-focus` (erro `--lu-neg-soft`) em vez de `shadow-focus-field` e do halo `neg` de 4px.
+- **Avatar:** padrão pastel pelo nome; quem queria o rosto preto passa `color="neutral"`. `size` `sm`/`md`/`lg` = 22/28/32.
+- **Tag:** o padrão é `variant="soft"`; o preto era `variant="solid"` (pedir explicitamente).
+
 ## Select · painel (Fase 8)
 
 O painel do `select` e a lista de opções que `autocomplete`, `pillbox`, `tags_input`, `filter_menu`, `phone_input` e `listbox` dividem (`Options.panel_class/2`, `item_class/0`, `option_class/0`) seguem o board "Select · painel". O que muda no visual padrão, sem mudar nenhum attr:

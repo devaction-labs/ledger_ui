@@ -42,8 +42,8 @@ defmodule LedgerUI.Components.SwitchTest do
     assert html =~ ~s(aria-checked="true")
     refute html =~ "lu-sw"
     html = rendered_to_string(~H|<.switch size="sm" thumb_inset={3} />|)
-    assert html =~ "[--tw:30px] [--th:18px]"
-    assert html =~ "[--r:6px]"
+    assert html =~ "[--tw:28px] [--th:16px]"
+    assert html =~ "[--r:8px]"
     assert html =~ "[--in:3px]"
   end
 

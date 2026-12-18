@@ -8,10 +8,10 @@ defmodule LedgerUI.Components.InputTest do
     assigns = %{}
     html = rendered_to_string(~H|<.input name="q" placeholder="Buscar" />|)
     assert html =~ ~s(<span data-part="input" class="flex min-w-0 items-center gap-2 border)
-    assert html =~ "h-10 rounded-md px-3"
+    assert html =~ "h-9 rounded-md px-3"
     assert html =~ "bg-panel border-line-strong"
     assert html =~ "focus-within:border-focus-ring"
-    assert html =~ "focus-within:shadow-focus-field"
+    assert html =~ "focus-within:shadow-[0_0_0_3px_var(--lu-focus)]"
     assert html =~ ~s(name="q")
     assert html =~ ~s(type="text")
     assert html =~ ~s(placeholder="Buscar")
@@ -26,7 +26,7 @@ defmodule LedgerUI.Components.InputTest do
       <.input variant="filled" size="sm" shape="pill" align="right" state="success" />
       """)
 
-    for c <- ~w(bg-sunken border-pos h-9 rounded-full px-4 text-right tabular-nums),
+    for c <- ~w(bg-sunken border-pos h-8 rounded-full px-4 text-right tabular-nums),
         do: assert(html =~ c)
 
     refute html =~ "px-2.5"
@@ -38,7 +38,7 @@ defmodule LedgerUI.Components.InputTest do
     assert html =~ "has-aria-invalid:border-neg"
     refute html =~ "has-aria-invalid:focus-within:shadow"
     assert html =~ "pr-3 pl-0.5"
-    assert html =~ "h-11 rounded-[14px]"
+    assert html =~ "h-10 rounded-[12px]"
     assert html =~ "cursor-not-allowed"
     assert html =~ "disabled"
     assert html =~ ~s(aria-invalid="true")
@@ -236,7 +236,7 @@ defmodule LedgerUI.Components.InputTest do
       refute compact =~ "text-sm"
 
       default = rendered_to_string(~H|<.input name="q" />|)
-      assert default =~ "h-10"
+      assert default =~ "h-9"
       assert default =~ "text-sm"
       refute default =~ "h-[38px]"
     end
@@ -257,17 +257,17 @@ defmodule LedgerUI.Components.InputTest do
     assert default =~ "ml-auto"
   end
 
-  test "size canvas: 36px, 9px corners, canvas label (12.5px, 500, ink-2); md unchanged" do
+  test "size canvas: 36px, 10px corners, canvas label (12.5px, 500, ink-2); md unchanged" do
     assigns = %{}
     html = rendered_to_string(~H|<.input name="q" label="Nome" size="canvas" />|)
     assert html =~ "h-9"
-    assert html =~ "rounded-[9px]"
+    assert html =~ "rounded-md"
     assert html =~ "border-line-strong"
     refute html =~ ~r/(?<![:\w-])shadow-xs/
     assert html =~ "text-[12.5px] font-medium text-ink-2"
 
     md = rendered_to_string(~H|<.input name="q" label="Nome" />|)
-    assert md =~ "h-10"
+    assert md =~ "h-9"
     assert md =~ "text-[13px] font-medium text-ink"
     refute md =~ "rounded-[9px]"
     refute md =~ "text-ink-2"
@@ -277,6 +277,6 @@ defmodule LedgerUI.Components.InputTest do
     assigns = %{}
     html = rendered_to_string(~H|<.input name="q" label="Nome" label_size="canvas" />|)
     assert html =~ "text-[12.5px] font-medium text-ink-2"
-    assert html =~ "h-10"
+    assert html =~ "h-9"
   end
 end

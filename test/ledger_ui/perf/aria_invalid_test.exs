@@ -114,7 +114,7 @@ defmodule LedgerUI.Perf.AriaInvalidTest do
               ~w(has-aria-invalid:not-focus-within:hover:border-neg),
           do: assert(html =~ c)
 
-      assert html =~ "has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+      assert html =~ "has-aria-invalid:focus-within:shadow-[0_0_0_3px_var(--lu-neg-soft)]"
       # the same classes with and without error: the class list does not read the errors
       clean = html_of(&t_input/1, "123")
       refute clean =~ "aria-invalid=\"true\""
@@ -137,7 +137,7 @@ defmodule LedgerUI.Perf.AriaInvalidTest do
       html = html_of(&t_select/1, "o1", error())
       assert html =~ ~s(aria-invalid="true")
       assert html =~ "aria-invalid:border-neg"
-      assert html =~ "aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+      assert html =~ "aria-invalid:focus-within:shadow-[0_0_0_3px_var(--lu-neg-soft)]"
       refute html =~ " border-neg "
 
       html = html_of(&t_native/1, "o1", error())
@@ -159,7 +159,7 @@ defmodule LedgerUI.Perf.AriaInvalidTest do
       html = html_of(&t_textarea/1, "123", error())
       assert html =~ ~s(aria-invalid="true")
       assert html =~ "has-aria-invalid:border-neg"
-      assert html =~ "has-aria-invalid:focus-within:shadow-[0_0_0_4px_var(--lu-neg)]"
+      assert html =~ "has-aria-invalid:focus-within:shadow-[0_0_0_3px_var(--lu-neg-soft)]"
 
       html = html_of(&t_phone/1, "+5511912345678", error())
       assert html =~ ~s(aria-invalid="true")

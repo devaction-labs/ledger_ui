@@ -73,7 +73,7 @@ class list are resolved by the stylesheet, never by their order, so `class` is f
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `color` | `:string` | `"neutral"` | `current`, `dark`, `error`, `info`, `light`, `lime`, `mono`, `neutral`, `primary`, `secondary`, `success`, `warning`, `white`, `highlight`, `warn-2`, `ghost` - `current` takes the parent's text colour. `neutral` + `solid` is the inverse (plum) button. `highlight` is the Aurora yellow (`bg-highlight`, `text-highlight-ink`): use one per screen. |
+| `color` | `:string` | `"neutral"` | `current`, `dark`, `error`, `info`, `light`, `lime`, `mono`, `neutral`, `primary`, `secondary`, `success`, `warning`, `white`, `highlight`, `accent`, `danger`, `warn-2`, `ghost` - `current` takes the parent's text colour. `neutral` + `solid` is the inverse (black/white) button; `mono` is the same look, the main action of the Panelo direction. `accent` is `primary` (blue, for the "selection" action of a screen) and `danger` is `error`. `highlight` is the Aurora yellow (`bg-highlight`, `text-highlight-ink`): use one per screen. |
 | `variant` | `:string` | `"solid"` | `bordered`, `dim`, `flat`, `ghost`, `glass`, `glow`, `link`, `outline`, `soft`, `solid`, `tint` - `tint` is the soft outline: a 30% `--c` border over a 40% `--c-soft` fill, `--c-ink` text, semibold (with `color="primary"`: `border-accent-500/30 bg-accent-soft/40 text-accent-content`). |
 | `weight` | `:string` | `"medium"` | `medium`, `semibold` - Font weight of the label; `semibold` also on the `link` variant. `variant="tint"` is always semibold. |
 | `size` | `:string` | `"md"` | `lg`, `md`, `sm`, `xl`, `xs` |
@@ -88,6 +88,8 @@ class list are resolved by the stylesheet, never by their order, so `class` is f
 | `loading` | `:boolean` | `false` | Disables the button (no clicks), marks it `aria-busy`, shows a spinner (announced: not `inert`). |
 | `auto_loading` | `:boolean` | `true` | A button that fires `phx-click` (or is `type="submit"`) shows a spinner, hides the label and ignores clicks while LiveView waits for the server (`phx-click-loading` / `phx-submit-loading`), without `phx-disable-with`. `false` opts out. Links and buttons without events are unchanged. |
 | `pip` | `:boolean` | `false` | The notification dot on the corner. |
+| `dot` | `:boolean` | `false` | Same as `pip`: the red (`neg`) dot on the corner of an icon button, with a 2px ring in the background colour. |
+| `kbd` | `:string` | `nil` | A shortcut drawn inside the button, after the label (`kbd="K"`), as a small key. |
 | `loading_label` | `:string` | `nil` | Read by screen readers for the spinner. |
 | `class` | `:any` | `nil` |  |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |

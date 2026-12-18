@@ -24,7 +24,7 @@ defmodule LedgerUI.Components.BadgeTest do
     assigns = %{}
     html = rendered_to_string(~H|<.badge>x</.badge>|)
     assert html =~ "bg-(--c-soft) text-(--c-ink)"
-    assert html =~ "h-[22px] px-2 text-xs rounded-sm"
+    assert html =~ "h-[22px] px-2 text-xs rounded-xs"
     assert html =~ ~s(data-part="badge")
     refute html =~ ~r/(^|[\s"])lu-/
   end

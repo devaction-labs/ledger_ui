@@ -156,7 +156,7 @@ defmodule LedgerUI.Components.BoardGapsTest do
 
       default = rendered_to_string(~H|<.switch label="L" />|)
       assert default =~ "after:bg-white after:shadow-[0_1px_2px_rgba(0,0,0,.25)]"
-      assert default =~ "[--tw:36px] [--th:22px]"
+      assert default =~ "[--tw:32px] [--th:18px]"
     end
   end
 
@@ -242,7 +242,7 @@ defmodule LedgerUI.Components.BoardGapsTest do
 
       refute html =~ "flex-1 truncate"
       assert html =~ "min-w-0 flex-1 text-sm leading-5 text-ink data-ph:text-muted"
-      assert html =~ "h-auto! min-h-10"
+      assert html =~ "h-auto! min-h-9"
     end
   end
 

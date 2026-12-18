@@ -44,14 +44,14 @@ defmodule LedgerUI.FocusRingTest do
     assert html =~ "focus-visible:outline-none"
   end
 
-  test "fields: focus-ring border + 1px ring + halo (shadow-focus-field) on focus-within" do
+  test "fields: focus-ring border + 3px halo (focus) on focus-within" do
     assigns = %{}
 
     html =
       rendered_to_string(~H|<LedgerUI.Components.Input.input name="q" placeholder="Buscar" />|)
 
     assert html =~ "focus-within:border-focus-ring"
-    assert html =~ "focus-within:shadow-focus-field"
+    assert html =~ "focus-within:shadow-[0_0_0_3px_var(--lu-focus)]"
   end
 
   test "the counters use neg-count / on-neg-count (the white on the light pink of the dark theme was 2.1:1)" do

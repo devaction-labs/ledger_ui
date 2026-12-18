@@ -501,3 +501,17 @@ Lote = quem migra. "API" é o módulo de função da lib (`PARIDADE.md`); vário
 | 8 Shell/app | ThemeSwitch | `theme_switch` | `LedgerUI.Components.ThemeSwitch` (`lib/ledger_ui/components/theme_switch.ex`) |  |
 | 8 Shell/app | Tool | `tool` | `LedgerUI.Components.Tool` (`lib/ledger_ui/components/tool.ex`) |  |
 | 8 Shell/app | Trace | `trace` | `LedgerUI.Components.Trace` (`lib/ledger_ui/components/trace.ex`) |  |
+
+## Panelo: dados e gráficos
+
+A fase Panelo muda o visual padrão destes componentes (veja o board "Direção Panelo"). Quem quer o visual anterior passa o attr abaixo:
+
+| Componente | Novo padrão | Visual anterior |
+|---|---|---|
+| `kpi_card` | `size="panelo"` (raio 14, padding 16, borda `line-strong`, sem sombra, ícone solto, valor 26/32) | `size="default"` (ou `canvas`) |
+| `progress` | barra de 6px, trilha `bg-sunken`, preenchimento `accent-500` | `size="md"` (8px) e `color="neutral"` (trilha tingida) |
+| `progress_stack` | 6px, raio 3, vão de 2px, sem trilha; tons sólidos com `tone` | (sem attr: o formato mudou) |
+| `table` | `variant="plain"` (cabeçalho com divisória `line-strong`, sem cartão em volta) | `variant={nil}` |
+| `line_chart` | `area: true` chapado a 12%, grade pontilhada, eixos 12px, linha 2px | `area: %{opacity: .18}` (sem gradiente) |
+
+Tokens usados (criados pelo grupo do tema): `border-line-strong`, `bg-sunken`, `bg-accent-500`, `bg-tone-<t>-solid`, `text-tone-<t>-solid`, `chart-ghost`, `chart-grid`.

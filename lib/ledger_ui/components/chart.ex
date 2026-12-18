@@ -42,14 +42,16 @@ defmodule LedgerUI.Components.Chart do
 
   # --- utilities shared by the SVG charts
   @svg "block h-auto w-full overflow-visible"
-  @grid "stroke-chart-grid [stroke-width:1]"
-  @axis_text "font-sans text-[11.5px] tabular-nums"
+  @grid "stroke-chart-grid [stroke-width:1] [stroke-dasharray:3_4]"
+  @axis_text "font-sans text-xs tabular-nums"
   @axis @axis_text <> " fill-muted"
   @axis_on "data-[state=on]:fill-ink data-[state=on]:font-semibold"
   @axis_strong @axis_text <> " fill-ink font-semibold"
-  @line "fill-none [stroke-width:2.2] [stroke-linecap:round]"
+  @line "fill-none [stroke-width:2] [stroke-linecap:round]"
   @line_dashed "fill-none [stroke-width:1.5] [stroke-linecap:round] [stroke-dasharray:4_4]"
   @line_report "fill-none [stroke-width:2] [stroke-linecap:round] [stroke-dasharray:5_5]"
+  # the past series of the Panelo area chart: 1.5px, `5 5`, in `chart-ghost`
+  @line_ghost "fill-none [stroke-width:1.5] [stroke-linecap:round] [stroke-dasharray:5_5]"
   # the entrance plays once: the line is wiped in from the left (a clip, so dashed series keep their dash),
   # the area fades, the end point pops
   @wipe "[clip-path:inset(-6px_-6px_-6px_0)] transition-[clip-path] duration-[1200ms] ease-[cubic-bezier(.4,0,.2,1)] " <>
@@ -189,7 +191,7 @@ defmodule LedgerUI.Components.Chart do
   attr :series, :list,
     default: [],
     doc:
-      "`[%{name: .., values: [..], area: bool | %{opacity: n}, dashed: bool, dash_style: \"default\" | \"report\", color: css, band: %{lower: [..], upper: [..]}, band_opacity: n, band_label: text}]`. A `nil` in `values` is a point without data: the line breaks there (no 0 is drawn), the area does not fill it and the default tooltip shows an em dash. `area: true` is the accent gradient; `area: %{opacity: .16}` is a flat fill in the series colour. `dash_style: \"report\"` draws a dashed series at 2px with a `5 5` dash and its legend dash and hover dot in the series colour. `band` is an uncertainty band (same length as `values`, `nil` outside it) drawn behind the lines, with a legend item `band_label` (default: the translated \"Uncertainty band\"). Without series only the empty container is rendered."
+      "`[%{name: .., values: [..], area: bool | %{opacity: n}, dashed: bool, dash_style: \"default\" | \"report\", color: css, band: %{lower: [..], upper: [..]}, band_opacity: n, band_label: text}]`. A `nil` in `values` is a point without data: the line breaks there (no 0 is drawn), the area does not fill it and the default tooltip shows an em dash. `area: true` is a flat fill of the series colour at 12%; `area: %{opacity: .16}` sets the opacity. `dash_style: \"ghost\"` is the past series of the Panelo chart: dashed `5 5` at 1.5px in `chart-ghost` (the colour when none is given), no end point. `dash_style: \"report\"` draws a dashed series at 2px with a `5 5` dash and its legend dash and hover dot in the series colour. `band` is an uncertainty band (same length as `values`, `nil` outside it) drawn behind the lines, with a legend item `band_label` (default: the translated \"Uncertainty band\"). Without series only the empty container is rendered."
 
   attr :min, :any, default: nil, doc: "Lowest value of the axis (default: lowest of the data)."
   attr :max, :any, default: nil
@@ -288,6 +290,7 @@ defmodule LedgerUI.Components.Chart do
         line: @line,
         line_dashed: @line_dashed,
         line_report: @line_report,
+        line_ghost: @line_ghost,
         wipe: @wipe,
         fade: @fade,
         pop: @pop,
@@ -397,12 +400,6 @@ defmodule LedgerUI.Components.Chart do
         role="img"
         aria-label={@label}
       >
-        <defs>
-          <linearGradient id={@id <> "-fill"} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color={@c.accent} stop-opacity=".18" />
-            <stop offset="1" stop-color={@c.accent} stop-opacity="0" />
-          </linearGradient>
-        </defs>
         <%= for g <- @geo.grid do %>
           <line data-part="line-chart-gridline" class={@c.grid} x1={g.x1} x2={g.x2} y1={g.y} y2={g.y} />
           <text data-part="line-chart-axis" class={@c.axis} x={g.tx} y={g.ty} text-anchor="end">
@@ -478,7 +475,7 @@ defmodule LedgerUI.Components.Chart do
             data-part="line-chart-area"
             class={@c.fade}
             d={s.area}
-            fill={s.area_fill || "url(##{@id}-fill)"}
+            fill={s.area_fill}
             fill-opacity={s.area_opacity}
           />
           <path
@@ -486,6 +483,7 @@ defmodule LedgerUI.Components.Chart do
             class={[
               cond do
                 s.report -> @c.line_report
+                s.ghost -> @c.line_ghost
                 s.dashed -> @c.line_dashed
                 true -> @c.line
               end,
@@ -680,9 +678,15 @@ defmodule LedgerUI.Components.Chart do
           area: area,
           dashed: !!s[:dashed],
           report: !!s[:dashed] && s[:dash_style] == "report",
+          ghost: !!s[:dashed] && s[:dash_style] == "ghost",
           area_fill: area_fill,
           area_opacity: area_opacity,
-          color: tok(s[:color]) || @accent,
+          color:
+            tok(s[:color]) ||
+              if(s[:dashed] && s[:dash_style] == "ghost",
+                do: "var(--lu-chart-ghost)",
+                else: @accent
+              ),
           ex: last && num(elem(last, 0) * 1.0),
           ey: last && num(elem(last, 1) * 1.0)
         }
@@ -851,7 +855,8 @@ defmodule LedgerUI.Components.Chart do
     max(46, ceil(chars * 6.6) + 10)
   end
 
-  # `area: true` is the accent gradient (as always); `area: %{opacity: n}` a flat fill in the series colour
+  # `area: true` is a flat fill of the series colour at 12% (Panelo); `area: %{opacity: n}` sets the opacity
+  defp area_paint(true, color), do: {color, 0.12}
   defp area_paint(%{} = area, color), do: {color, area[:opacity] || 0.16}
   defp area_paint(_, _color), do: {nil, nil}
 

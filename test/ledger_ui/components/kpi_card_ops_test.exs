@@ -20,6 +20,7 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
       Enum.join(
         [
           r(~H|<.kpi_card
+  size="default"
   label="MRR"
   value="184,320"
   prefix="$"
@@ -31,6 +32,7 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
   on_open="open_report"
 />|),
           r(~H|<.kpi_card
+  size="default"
   label="Churn"
   value="2.1"
   unit="%"
@@ -39,16 +41,23 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
   delta_tone="error"
   id="k1"
 />|),
-          r(~H|<.kpi_card label="A" value="1" />|),
-          r(~H|<.kpi_card label="A" value="1" progress={40} caption="cap" tone="dark" />|),
-          r(~H|<.kpi_card label="A" value="1" loading />|),
-          r(~H|<.kpi_card label="A" value="12" variant="badge" count={12} delta="3%">
+          r(~H|<.kpi_card size="default" label="A" value="1" />|),
+          r(
+            ~H|<.kpi_card size="default" label="A" value="1" progress={40} caption="cap" tone="dark" />|
+          ),
+          r(~H|<.kpi_card size="default" label="A" value="1" loading />|),
+          r(
+            ~H|<.kpi_card size="default" label="A" value="12" variant="badge" count={12} delta="3%">
   <:icon><.icon name="layers" /></:icon>
-</.kpi_card>|),
-          r(~H|<.kpi_card label="A" value="12" variant="badge" layout="inline" delta="3%">
+</.kpi_card>|
+          ),
+          r(
+            ~H|<.kpi_card size="default" label="A" value="12" variant="badge" layout="inline" delta="3%">
   <:icon><.icon name="layers" /></:icon><:label_extra>x</:label_extra>
-</.kpi_card>|),
+</.kpi_card>|
+          ),
           r(~H|<.kpi_card
+  size="default"
   label="A"
   value="12"
   tone="highlight"
@@ -61,6 +70,7 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
   <:icon><.icon name="layers" /></:icon><:label_extra>x</:label_extra><:footer>link</:footer>
 </.kpi_card>|),
           r(~H|<.kpi_card
+  size="default"
   label="A"
   value="12"
   tone="positive"
@@ -81,31 +91,33 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
   test "subtitle sits under the label, in the muted tone of the card" do
     assigns = %{}
 
-    html = r(~H|<.kpi_card label="SKUs em estoque" subtitle="6 zerados" value="23" />|)
+    html =
+      r(~H|<.kpi_card size="default" label="SKUs em estoque" subtitle="6 zerados" value="23" />|)
+
     assert html =~ ~s(data-part="kpi-title" class="text-sm text-ink">SKUs em estoque</span>)
     assert html =~ ~s(data-part="kpi-subtitle")
     assert html =~ "6 zerados"
     assert html =~ "text-muted"
 
-    dark = r(~H|<.kpi_card label="A" subtitle="s" value="1" tone="dark" />|)
+    dark = r(~H|<.kpi_card size="default" label="A" subtitle="s" value="1" tone="dark" />|)
     assert dark =~ "text-on-inverse/60"
 
-    refute r(~H|<.kpi_card label="A" value="1" />|) =~ "kpi-subtitle"
+    refute r(~H|<.kpi_card size="default" label="A" value="1" />|) =~ "kpi-subtitle"
   end
 
   test "suffix follows the figure in a small muted text and the figure sits on the baseline" do
     assigns = %{}
-    html = r(~H|<.kpi_card label="A" value="23" suffix="de 29" />|)
+    html = r(~H|<.kpi_card size="default" label="A" value="23" suffix="de 29" />|)
     assert html =~ ~r/data-part="kpi-suffix"[^>]*text-muted[^>]*>de 29</
     assert html =~ "items-baseline"
-    refute r(~H|<.kpi_card label="A" value="23" />|) =~ "items-baseline"
+    refute r(~H|<.kpi_card size="default" label="A" value="23" />|) =~ "items-baseline"
   end
 
   test "status goes beside the figure" do
     assigns = %{}
 
     html =
-      r(~H|<.kpi_card label="A" value="96,3%">
+      r(~H|<.kpi_card size="default" label="A" value="96,3%">
   <:status>
     <.badge color="success">Na meta</.badge>
   </:status>
@@ -119,7 +131,7 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
 
     html =
       r(~H"""
-      <.kpi_card label="Rupturas" value="6">
+      <.kpi_card size="default" label="Rupturas" value="6">
         <:detail>Pior <b>Apex</b></:detail>
         <:viz><.countdown_bar value={0.7} /></:viz>
       </.kpi_card>
@@ -139,7 +151,7 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
 
     html =
       r(~H"""
-      <.kpi_card label="SKUs" value="23">
+      <.kpi_card size="default" label="SKUs" value="23">
         <:legend tone="pos" label="15 em estoque" />
         <:legend tone="warn" label="8 baixos" shape="dot" />
         <:legend tone="neg" label="6 zerados" />
@@ -163,12 +175,17 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
 
     html =
       r(~H"""
-      <.kpi_card label="SKUs em estoque" subtitle="6 zerados" value="23" suffix="de 29">
+      <.kpi_card size="default" label="SKUs em estoque" subtitle="6 zerados" value="23" suffix="de 29">
         <:icon><.icon name="layers" /></:icon>
         <:viz><.tick_strip items={@skus} by={& &1.status} /></:viz>
         <:legend tone="pos" label="15 em estoque" />
       </.kpi_card>
-      <.kpi_card label="Taxa em estoque" subtitle="40.852 de 42.432 posições" value="96,3%">
+      <.kpi_card
+        size="default"
+        label="Taxa em estoque"
+        subtitle="40.852 de 42.432 posições"
+        value="96,3%"
+      >
         <:status>
           <.badge color="success">Na meta</.badge>
         </:status>
@@ -176,11 +193,12 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
           <.target_sparkline id="t" values={[96, 95, 94]} target={95.0} target_label="Meta 95,0%" />
         </:viz>
       </.kpi_card>
-      <.kpi_card label="Rupturas" subtitle="em 4 fornecedores" value="6">
+      <.kpi_card size="default" label="Rupturas" subtitle="em 4 fornecedores" value="6">
         <:detail>Pior <b>Apex Indústria</b><span class="ml-auto">2 de 6</span></:detail>
         <:viz><.segment_bar segments={[%{value: 3, tone: "neg"}, %{value: 3, tone: "c3"}]} /></:viz>
       </.kpi_card>
       <.kpi_card
+        size="default"
         label="Próxima entrega"
         subtitle="3 nos próximos 3 dias"
         value="em 20h"
@@ -200,7 +218,7 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
 
   defp viz_card(assigns) do
     ~H"""
-    <.kpi_card label="SKUs" subtitle="sub" value={@value} suffix={@suffix}>
+    <.kpi_card size="default" label="SKUs" subtitle="sub" value={@value} suffix={@suffix}>
       <:viz><.segment_bar segments={[%{value: 3, tone: "neg"}, %{value: 3, tone: "warn"}]} /></:viz>
       <:legend tone="pos" label="15 em estoque" />
     </.kpi_card>
@@ -232,7 +250,7 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
 
   defp legend_card(assigns) do
     ~H"""
-    <.kpi_card label="A" value="1" tone={@tone}>
+    <.kpi_card size="default" label="A" value="1" tone={@tone}>
       <:legend tone="pos" label={@l} />
     </.kpi_card>
     """
@@ -243,7 +261,7 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
   end
 
   defp sub_card(assigns) do
-    ~H|<.kpi_card label="A" value="1" subtitle={@s} tone={@tone} />|
+    ~H|<.kpi_card size="default" label="A" value="1" subtitle={@s} tone={@tone} />|
   end
 
   test "subtitle and its tone are tracked" do

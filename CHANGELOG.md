@@ -25,6 +25,14 @@
   - **toast_card / status_toast / `look: "board"`:** branco (`bg-panel`) com borda `line-strong`, raio 12 e `shadow-popover`; o `toast_card` ganha a barra de tom de 3px à esquerda (`before:`, cor do `kind`); a pílula do `status_toast` usa `ink` misturado sobre `bg-panel` no lugar do branco sobre `tip` e o ponto de estado em `bg-pos|warn|neg`. `tone="dark"` do `toast_card` segue opt-in. Largura 380 (`--lu-toast-w`) e `clamp` 2 + "Ver mais" já existiam.
   - **empty_state (`canvas`, padrão):** borda tracejada `line-strong` com raio 14, padding 28, ícone em caixa de 40px raio 12 `bg-tray`, título 14/500, texto 13px `muted` (máx. 320px); a ação é o botão `outline` `sm` que se passa no slot.
   - Testes que fixavam o HTML antigo foram atualizados (`modal`, `drawer`, `dropdown`, `tooltip`, `toast`, `empty_state`, `board_gaps*`, `canvas_gaps`, `vitrine_api`, `parity_aurora_fixes`, orçamentos de bytes em `perf/link` e `perf/content_w1`).
+- **Panelo (dados e gráficos): o visual padrão muda de propósito.** Veja "Panelo: dados e gráficos" no `MIGRATION.md`.
+  - **kpi_card:** novo `size="panelo"`, que passa a ser o padrão (raio 14, padding 16, gap 12, borda `line-strong`, sem sombra; rótulo 13px `muted` com ícone solto de 16px, sem círculo; valor 26/32 600 tabular). `delta` em `pos`/`neg` 12,5/500 e o novo attr `note` (`vs. mês passado`, vence `compare`). `spark` vira as barras de 4px e o novo slot `:ring` recebe o `progress_ring size="xs"`. `size="default"` e `size="canvas"` mantêm o visual anterior (o `variant="badge"` e o `frame="tray"` também).
+  - **sparkline:** `variant="bars"`: barras de 4px em `line-strong`, a última em `ink` (sem SVG).
+  - **progress:** o padrão é a barra de 6px com trilha `bg-sunken` e preenchimento `accent-500` (`color` nil); `size="md"` volta aos 8px, `color` traz a trilha tingida de antes.
+  - **progress_stack / stacked_bar:** a barra empilhada é de 6px, raio 3, vão de 2px e sem trilha; o slot `:segment` ganha `tone` (`blue`..`gray` ou `neutral`, tons sólidos). `stacked_bar/1` é o mesmo componente com o nome do board. Novo `progress_row/1` (nome, barra, nota e valor: `Lead · 248 negócios · R$ 694.400`).
+  - **progress_ring:** `size="xs"` (28px) e `segments` (`[%{value: 40, tone: "blue"}]`): anel SVG com um arco por segmento.
+  - **table:** novo `variant="plain"`, que passa a ser o padrão do `table/1`: cabeçalho 12,5/500 `muted` sobre divisória `line-strong`, células 13,5 com divisória `line`, sem zebra, sem bordas verticais e sem cartão em volta. `variant={nil}` é a tabela de antes.
+  - **line_chart (gráfico de área):** `area: true` é um preenchimento chapado a 12% (antes, gradiente); `dash_style: "ghost"` é a série passada tracejada `5 5` a 1,5px em `chart-ghost`; grade pontilhada (`3 4`), eixos de 12px `muted` e linha de 2px.
 
 ## 0.35.2 — 2026-12-17
 

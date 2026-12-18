@@ -264,7 +264,7 @@ defmodule LedgerUI.Components.Table do
   alias LedgerUI.Components.Checkbox
   alias LedgerUI.Components.Table.Layout
 
-  @variants ~w(basic bordered hoverable zebra grid data data-grid flat inset boxed)
+  @variants ~w(plain basic bordered hoverable zebra grid data data-grid flat inset boxed)
   @aligns %{"left" => nil, "center" => "c", "right" => "num"}
   @roles ~w(head status title value meta)
 
@@ -295,7 +295,12 @@ defmodule LedgerUI.Components.Table do
   # `variant="boxed"` (Midone boxed table): every body row is a card, a gap of 10px between them.
   @boxed_rows "border-spacing-y-2.5! [--tbb:0_none] [&_th]:border-b-0 [&_tbody_td]:relative [&_tbody_td]:border-y [&_tbody_td]:border-line [&_tbody_td]:bg-panel [&_tbody_td]:bg-[linear-gradient(var(--z,var(--h,var(--s,transparent))),var(--z,var(--h,var(--s,transparent))))] [&_tbody_td:first-child]:rounded-s-lg [&_tbody_td:first-child]:border-s [&_tbody_td:last-child]:rounded-e-lg [&_tbody_td:last-child]:border-e"
 
+  # `plain` (Panelo): header 12.5px / 500 muted over a `line-strong` rule, cells 13.5px over a `line`
+  # rule, 10px of side padding (the first column flush left), no zebra, no vertical borders, no card around
+  @plain "[:where(&)]:[--tpx:10px] [:where(&)]:[--th-py:8px] [:where(&)]:[--td-py:9px] [:where(&)]:[--td-fs:13.5px] [--thb:var(--lu-line-strong)] [&>thead>tr>th:first-child]:pl-0 [&>tbody>tr>td:first-child]:pl-0"
+
   @variant_classes %{
+    "plain" => @plain,
     "basic" => nil,
     "hoverable" => nil,
     "bordered" => "overflow-hidden rounded-[18px] border border-line",
@@ -321,7 +326,7 @@ defmodule LedgerUI.Components.Table do
   # target is the cell as with `on_sort` (the cell is `relative` or `sticky`); the focus ring is
   # drawn inside the cell, over that cover.
   @sort_link "text-inherit no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:shadow-focus-inset"
-  @th "py-[var(--th-py,12px)] border-b border-line text-[length:var(--th-fs,12.5px)] leading-4 font-medium text-muted [font-family:var(--tff)] whitespace-nowrap [border-right:var(--tbr,0_none)] last:[border-right:var(--tbr-last,0_none)]"
+  @th "py-[var(--th-py,12px)] border-b [border-color:var(--thb,var(--lu-line))] text-[length:var(--th-fs,12.5px)] leading-4 font-medium text-muted [font-family:var(--tff)] whitespace-nowrap [border-right:var(--tbr,0_none)] last:[border-right:var(--tbr-last,0_none)]"
   @td "py-[var(--td-py,12px)] [border-bottom:var(--tbb,1px_solid_var(--lu-line))] [tr:last-child>&]:[border-bottom:0_none] [border-right:var(--tbr,0_none)] last:[border-right:var(--tbr-last,0_none)] [:where(&)]:text-[length:var(--td-fs)] [:where(&)]:text-[color:var(--td-c,var(--lu-ink-2))] [:where(&)]:[font-family:var(--tff)] bg-[var(--z,var(--h,var(--s,transparent)))]"
   # -- the cells of the rows mode -------------------------------------------------------------------
   # The classes every body cell (`@td` + `@px`) and header cell (`@th` + `@px`) of the rows mode share
@@ -344,7 +349,7 @@ defmodule LedgerUI.Components.Table do
                   "[:where(&>thead>tr>th)]:py-[var(--th-py,12px)]",
                   "[:where(&>thead>tr>th)]:px-[var(--tpx,14px)]",
                   "[:where(&>thead>tr>th)]:border-b",
-                  "[:where(&>thead>tr>th)]:border-line",
+                  "[:where(&>thead>tr>th)]:[border-color:var(--thb,var(--lu-line))]",
                   "[:where(&>thead>tr>th)]:text-[length:var(--th-fs,12.5px)]",
                   "[:where(&>thead>tr>th)]:leading-4",
                   "[:where(&>thead>tr>th)]:font-medium",
@@ -431,10 +436,10 @@ defmodule LedgerUI.Components.Table do
     doc: "Function giving the selection key of a row (default: DOM id)."
 
   attr :variant, :string,
-    default: nil,
+    default: "plain",
     values: [nil | @variants],
     doc:
-      "`nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. `inset`: row lines and hover fill 1rem short of the panel edges (Midone INSET_ROWS). `boxed`: every row is a card (no outer border on the wrapper)."
+      "`plain` (default) is the Panelo table: header 12.5px / 500 muted over a `line-strong` rule, cells 13.5px over a `line` rule, no zebra, no vertical borders, no card around it. `nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. `inset`: row lines and hover fill 1rem short of the panel edges (Midone INSET_ROWS). `boxed`: every row is a card (no outer border on the wrapper)."
 
   attr :rounded, :string, default: nil, values: [nil, "row", "top", "none"]
   attr :sort_by, :string, default: nil
@@ -2027,7 +2032,7 @@ defmodule LedgerUI.Components.Table do
       class: table_class(a),
       wrap_class: [
         wrap_overflow(a, stream?),
-        unless(Map.get(a, :bleed) or a.variant == "boxed",
+        unless(Map.get(a, :bleed) or a.variant in ["boxed", "plain"],
           do: "rounded-[18px] border border-line bg-panel midone:rounded-lg"
         ),
         container? && "@container",

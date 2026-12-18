@@ -611,7 +611,7 @@ defmodule LedgerUI.Components.ChartTest do
       assert pt =~ "Faixa de incerteza"
     end
 
-    test "area map: flat fill in the series colour with its own opacity; area: true keeps the gradient" do
+    test "area map: flat fill in the series colour with its own opacity; area: true is a flat 12%" do
       assigns = %{}
 
       flat =
@@ -631,8 +631,9 @@ defmodule LedgerUI.Components.ChartTest do
   series={[%{values: [1, 2], area: true, color: "var(--chart-2)"}]}
 />|)
 
-      assert grad =~ "url(#a-fill)"
-      refute grad =~ "fill-opacity"
+      assert grad =~ ~r/data-part="line-chart-area"[^>]*fill="var\(--lu-chart-2\)"/
+      assert grad =~ ~s(fill-opacity="0.12")
+      refute grad =~ "url(#a-fill)"
     end
 
     test "dash_style report: 2px, 5 5, legend dash and hover dot in the series colour" do
@@ -1003,6 +1004,37 @@ defmodule LedgerUI.Components.ChartTest do
 />|)
 
       assert html =~ "columnWidth"
+    end
+  end
+
+  describe "Panelo area chart" do
+    @series [
+      %{name: "Este mês", values: [3, 5, 4, 8], area: true},
+      %{name: "Mês passado", values: [2, 4, 6, 5], dashed: true, dash_style: "ghost"}
+    ]
+
+    test "current series: area at 12%, ghost series dashed 5 5 in chart-ghost, dotted grid, 12px axes" do
+      assigns = %{series: @series}
+
+      html =
+        rendered_to_string(~H|<.line_chart id="pa" labels={~w(1 2 3 4)} series={@series} />|)
+
+      assert html =~ ~s(fill-opacity="0.12")
+      assert html =~ "[stroke-dasharray:5_5]"
+      assert html =~ "[stroke-width:1.5]"
+      assert html =~ "stroke:var(--lu-chart-ghost)"
+      assert html =~ "stroke-chart-grid [stroke-width:1] [stroke-dasharray:3_4]"
+      assert html =~ "font-sans text-xs tabular-nums fill-muted"
+      assert html =~ "[stroke-width:2]"
+    end
+
+    test "the ghost series has no end point" do
+      assigns = %{series: @series}
+
+      html =
+        rendered_to_string(~H|<.line_chart id="pa" labels={~w(1 2 3 4)} series={@series} />|)
+
+      assert length(Regex.scan(~r/data-part="line-chart-endpoint"/, html)) == 1
     end
   end
 end

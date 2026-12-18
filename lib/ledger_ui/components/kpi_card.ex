@@ -1,6 +1,24 @@
 defmodule LedgerUI.Components.KpiCard do
   @moduledoc """
-  Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer.
+  Indicator card. The default look is Panelo (`size="panelo"`): `rounded-[14px]`, 1px `line-strong`
+  border, no shadow, 16px of padding and 12px between its rows; the label is 13px `muted` with a bare
+  16px icon (no circle), the figure 26/32 weight 600 (tabular), the delta 12.5px / 500 in `pos` or `neg`
+  followed by a muted `note`. `spark` draws the 4px bar sparkline (`line-strong`, the last bar in `ink`)
+  at the right of the figure and the `:ring` slot takes a 28px `progress_ring`.
+
+      <.kpi_card id="sent" label="E-mails enviados" value="1.251" delta="+8,2%" note="vs. mês passado"
+        spark={[12, 18, 14, 20, 16, 24, 18, 22, 26, 20, 24, 28]}>
+        <:icon><.icon name="mail" /></:icon>
+      </.kpi_card>
+
+      <.kpi_card label="Ticket médio" value="R$ 5.589" delta="−3,1%" trend="down" note="vs. mês passado">
+        <:ring><.progress_ring size="xs" segments={[%{value: 40, tone: "blue"}, %{value: 35, tone: "yellow"}]} /></:ring>
+      </.kpi_card>
+
+  The other sizes keep the earlier looks: `size="default"` and `size="canvas"` (below), and the `badge`
+  variant and `frame="tray"` always use them. The text below describes `size="default"`:
+
+  (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer.
 
       <.kpi_card label="MRR" value="184,320" prefix="$" delta="8.8%" compare="vs $169,460 in Sep"
         live spark={@mrr_series} open_label="Open" on_open="open_report" />
@@ -92,6 +110,21 @@ defmodule LedgerUI.Components.KpiCard do
 
   @tones_ui ~w(default highlight dark positive)
   @card_base "flex min-w-0 flex-col overflow-hidden rounded-[18px] border"
+  @card_panelo "flex min-h-[124px] min-w-0 flex-col gap-3 overflow-hidden rounded-[14px] border p-4"
+  @card_tone_panelo %{
+    "default" => "border-line-strong bg-panel",
+    "highlight" => "border-transparent bg-highlight text-highlight-ink",
+    "dark" => "border-transparent bg-inverse text-on-inverse",
+    "positive" => "border-transparent bg-pos-soft text-ink"
+  }
+  @body_panelo "relative flex min-w-0 flex-1 flex-col gap-3 overflow-hidden"
+  @footer_panelo "flex flex-wrap items-center gap-1 text-[12.5px]"
+  @label_panelo "flex items-center gap-2 text-[13px] leading-5"
+  @icon_panelo "inline-flex flex-none text-muted [&_svg]:size-4"
+  @value_panelo "flex items-start gap-0.5 font-sans font-semibold tracking-[-.025em] tabular-nums " <>
+                  "animate-[mo-kpi_7s_cubic-bezier(.2,.8,.2,1)] motion-reduce:animate-none"
+  @value_size_panelo "text-[26px] leading-8"
+  @affix_panelo "static mt-0.5 align-top text-base leading-5 font-medium tracking-normal"
   @card_tone %{
     "default" => "border-line bg-panel shadow-xs",
     "highlight" => "border-transparent bg-highlight text-highlight-ink shadow-xs",
@@ -217,6 +250,12 @@ defmodule LedgerUI.Components.KpiCard do
 
   attr :delta, :string, default: nil, doc: "The change since the last period, already formatted."
   attr :compare, :string, default: nil, doc: "What the change is measured against (`vs Sep`)."
+
+  attr :note, :string,
+    default: nil,
+    doc:
+      "A muted note after the `delta` (`vs. mês passado`): the Panelo name of `compare` (`note` wins when both are given)."
+
   attr :trend, :string, default: "up", values: ~w(up down flat)
   attr :delta_tone, :string, default: nil, values: @tones
   attr :spark, :list, default: [], doc: "Numbers for the sparkline."
@@ -250,10 +289,10 @@ defmodule LedgerUI.Components.KpiCard do
   attr :layout, :string, default: "inline", values: ~w(stack inline)
 
   attr :size, :string,
-    default: "default",
-    values: ~w(default canvas),
+    default: "panelo",
+    values: ~w(panelo default canvas),
     doc:
-      "`canvas`: the `lu-kpi` metric of the app canvas (body `16px 18px 14px`, `min-h-[118px]`, label 12.5px muted, figure 32/38, footer without a rule). Not with `frame=\"tray\"`."
+      "`panelo` (default): the Panelo card (radius 14, padding 16, `line-strong` border, no shadow, label with a bare icon, figure 26/32, `delta` + `note`, bar sparkline and the `:ring` slot). `default` and `canvas` are the earlier looks (the `badge` variant and `frame=\"tray\"` also use them). `canvas`: the `lu-kpi` metric of the app canvas (body `16px 18px 14px`, `min-h-[118px]`, label 12.5px muted, figure 32/38, footer without a rule). Not with `frame=\"tray\"`."
 
   attr :on_click, :any,
     default: nil,
@@ -316,7 +355,13 @@ defmodule LedgerUI.Components.KpiCard do
     doc:
       "(`:value` would clash with the `value` attr.) In place of the figure (a `<.count_up>`); `prefix`, `unit`, `suffix` and the `:status` stay around it."
 
-  slot :icon, doc: "An icon shown in a tinted chip before the label."
+  slot :icon,
+    doc:
+      "An icon before the label: in a tinted chip, or bare (16px, `muted`) with `size=\"panelo\"`."
+
+  slot :ring,
+    doc:
+      "`size=\"panelo\"`: at the right of the figure, in place of the bar sparkline (a 28px `<.progress_ring size=\"xs\" />`)."
 
   slot :label_extra, doc: "Content at the end of the label row (a small button, a hint)."
 
@@ -356,7 +401,12 @@ defmodule LedgerUI.Components.KpiCard do
 
     assigns =
       assign(assigns,
-        card: if(tray?, do: @card_tray, else: cx([@card_base, @card_tone[assigns.tone]])),
+        card:
+          cond do
+            tray? -> @card_tray
+            assigns.size == "panelo" -> cx([@card_panelo, @card_tone_panelo[assigns.tone]])
+            true -> cx([@card_base, @card_tone[assigns.tone]])
+          end,
         body: if(tray?, do: @body_tray, else: @body),
         skel: @skel
       )
@@ -388,6 +438,7 @@ defmodule LedgerUI.Components.KpiCard do
     icon? = assigns.icon != []
     inline? = icon? and assigns.layout == "inline"
     canvas? = assigns.size == "canvas" and not tray?
+    panelo? = assigns.size == "panelo" and not tray? and not badge?
     clickable? = assigns.on_click != nil
 
     # `:foot` is the whole footer: it takes the place of the footer slot and silences the rest.
@@ -406,11 +457,16 @@ defmodule LedgerUI.Components.KpiCard do
     assigns =
       assigns
       |> assign(:canvas?, canvas?)
+      |> assign(:panelo?, panelo?)
       |> assign(:clickable?, clickable?)
       |> assign(
         :classes,
         cx([
-          if(tray?, do: @card_tray, else: [@card_base, @card_tone[ui]]),
+          cond do
+            tray? -> @card_tray
+            panelo? -> [@card_panelo, @card_tone_panelo[ui]]
+            true -> [@card_base, @card_tone[ui]]
+          end,
           clickable? && @click,
           clickable? && assigns.pressed == true && @pressed,
           assigns.class
@@ -419,11 +475,11 @@ defmodule LedgerUI.Components.KpiCard do
       |> assign(:dtone, dtone)
       |> assign(:badge?, badge?)
       |> assign(:inline?, inline?)
-      |> assign(:body, body_class(tray?, canvas?))
+      |> assign(:body, body_class(tray?, canvas?, panelo?))
       |> assign(
         :footer_class,
         cx([
-          footer_class(assigns.footer_layout, tray?, ui, canvas?),
+          footer_class(assigns.footer_layout, tray?, ui, canvas?, panelo?),
           clickable? && "relative z-10"
         ])
       )
@@ -433,8 +489,12 @@ defmodule LedgerUI.Components.KpiCard do
       |> assign(
         :label_class,
         cx([
-          if(tray?, do: @label_tray, else: @label),
-          @label_tone[ui],
+          cond do
+            tray? -> @label_tray
+            panelo? -> @label_panelo
+            true -> @label
+          end,
+          if(panelo? and ui == "default", do: "text-muted", else: @label_tone[ui]),
           canvas? && ui == "default" && "text-[12.5px]! text-muted!"
         ])
       )
@@ -453,27 +513,48 @@ defmodule LedgerUI.Components.KpiCard do
       |> assign(:arrow_icon, @arrow_icons[assigns.trend])
       |> assign(:arrow_turn, @arrow_turn[assigns.trend])
       |> assign(:badge_color, @badge_colors[dtone])
-      |> assign(:delta_class, delta_class(assigns.trend, dtone, tinted?))
-      |> assign(:chip, @chip)
+      |> assign(:delta_class, delta_class(assigns.trend, dtone, tinted?, panelo?))
+      |> assign(:chip, if(panelo?, do: @icon_panelo, else: @chip))
       |> assign(
         :chip_tone,
-        (not tinted? && @chips[assigns.icon_tone]) || @ring_tone[ui]
+        cond do
+          panelo? -> nil
+          true -> (not tinted? && @chips[assigns.icon_tone]) || @ring_tone[ui]
+        end
       )
       |> assign(
         :v_class,
         cx([
-          if(assigns.suffix != nil or assigns.status != [], do: @value_baseline, else: @value),
-          if(canvas?, do: @value_size_canvas, else: @value_size),
+          cond do
+            panelo? -> @value_panelo
+            assigns.suffix != nil or assigns.status != [] -> @value_baseline
+            true -> @value
+          end,
+          cond do
+            panelo? -> @value_size_panelo
+            canvas? -> @value_size_canvas
+            true -> @value_size
+          end,
           @value_ink[ui]
         ])
       )
       |> assign(:subtitle_class, @subtitle_tone[ui])
       |> assign(:legend_items, legend_items(assigns.legend))
-      |> assign(:affix, cx([if(canvas?, do: @affix_canvas, else: @affix), @affix_tone[ui]]))
+      |> assign(
+        :affix,
+        cx([
+          cond do
+            panelo? -> @affix_panelo
+            canvas? -> @affix_canvas
+            true -> @affix
+          end,
+          @affix_tone[ui]
+        ])
+      )
       |> assign(:click_layer, if(clickable?, do: click_layer(assigns)))
       |> assign(
         :footer?,
-        assigns.delta != nil or assigns.compare != nil or
+        assigns.delta != nil or assigns.compare != nil or assigns.note != nil or
           assigns.open_label != nil or assigns.footer != [] or assigns.legend != []
       )
       |> assign(:spark_id, (assigns.id && assigns.id <> "-spark") || spark_id(assigns))
@@ -489,31 +570,32 @@ defmodule LedgerUI.Components.KpiCard do
     assigns =
       settle(assigns, changed0,
         canvas?: [:size, :frame, :tone],
+        panelo?: [:size, :frame, :tone, :variant],
         clickable?: [:on_click],
         click_layer: [:on_click, :pressed, :label],
-        classes: [:class, :tone, :frame, :on_click, :pressed],
+        classes: [:class, :tone, :frame, :on_click, :pressed, :size, :variant],
         dtone: [:delta_tone, :trend],
         badge?: [:variant],
         inline?: [:icon, :layout],
-        body: [:frame, :tone, :size],
-        footer_class: [:footer_layout, :tone, :frame, :size, :on_click],
+        body: [:frame, :tone, :size, :variant],
+        footer_class: [:footer_layout, :tone, :frame, :size, :on_click, :variant],
         stack?: [:footer_layout],
         tone_class: [:value_tone],
         dot?: [:spark_variant],
-        label_class: [:tone, :frame, :size],
+        label_class: [:tone, :frame, :size, :variant],
         arr_class: [:dtone, :tone],
         glyph: [:trend],
         arrow_icon: [:trend],
         arrow_turn: [:trend],
         badge_color: [:dtone],
-        delta_class: [:trend, :dtone, :tone],
-        chip: [],
-        chip_tone: [:icon_tone, :tone],
-        v_class: [:tone, :suffix, :status, :size, :frame],
+        delta_class: [:trend, :dtone, :tone, :size, :frame, :variant],
+        chip: [:size, :frame, :variant],
+        chip_tone: [:icon_tone, :tone, :size, :frame, :variant],
+        v_class: [:tone, :suffix, :status, :size, :frame, :variant],
         subtitle_class: [:tone],
         legend_items: [:legend],
-        affix: [:tone, :size, :frame],
-        footer?: [:delta, :compare, :open_label, :footer, :legend, :foot, :size, :frame],
+        affix: [:tone, :size, :frame, :variant],
+        footer?: [:delta, :compare, :note, :open_label, :footer, :legend, :foot, :size, :frame],
         spark_id: [:id, :label, :value],
         spark?: [:spark, :progress],
         progress_style: [:progress],
@@ -528,13 +610,13 @@ defmodule LedgerUI.Components.KpiCard do
     <section
       id={@id}
       data-part="kpi-card"
-      data-size={@canvas? && "canvas"}
+      data-size={(@canvas? && "canvas") || (@panelo? && "panelo")}
       class={@classes}
       {@root_rest}
     >
       <div data-part="kpi-body" class={@body}>
         <Sparkline.sparkline
-          :if={@spark?}
+          :if={@spark? and not @panelo?}
           id={@spark_id}
           values={@spark}
           color="primary"
@@ -612,7 +694,11 @@ defmodule LedgerUI.Components.KpiCard do
           data-part="kpi-main"
           class={[
             "relative flex flex-col",
-            if(@gap, do: "gap-2.5", else: "gap-0"),
+            cond do
+              !@gap -> "gap-0"
+              @panelo? -> "gap-3"
+              true -> "gap-2.5"
+            end,
             @viz != [] && "flex-1"
           ]}
         >
@@ -636,6 +722,7 @@ defmodule LedgerUI.Components.KpiCard do
             >{render_slot(@label_extra)}</span>
           </span>
           <.figure
+            :if={not @panelo?}
             affix={@affix}
             arr_class={@arr_class}
             arrow={@arrow}
@@ -655,7 +742,43 @@ defmodule LedgerUI.Components.KpiCard do
             value={@value}
             figure={@figure}
             value_id={@value_id}
-          />
+          /><div
+            :if={@panelo?}
+            data-part="kpi-row"
+            class="flex items-end justify-between gap-3"
+          >
+            <.figure
+              affix={@affix}
+              arr_class={@arr_class}
+              arrow={false}
+              arrow_icon={@arrow_icon}
+              arrow_turn={@arrow_turn}
+              badge?={@badge?}
+              count={@count}
+              count_class={@count_class}
+              delta={@delta}
+              glyph={@glyph}
+              prefix={@prefix}
+              tone_class={@tone_class}
+              unit={@unit}
+              suffix={@suffix}
+              status={@status}
+              v_class={@v_class}
+              value={@value}
+              figure={@figure}
+              value_id={@value_id}
+            />
+            <Sparkline.sparkline
+              :if={@spark? and @ring == []}
+              id={@spark_id}
+              values={@spark}
+              variant="bars"
+              data-spark=""
+            />
+            <span :if={@ring != []} data-part="kpi-ring" class="inline-flex flex-none">{render_slot(
+              @ring
+            )}</span>
+          </div>
           <div
             :if={@progress}
             data-part="kpi-meter"
@@ -688,7 +811,7 @@ defmodule LedgerUI.Components.KpiCard do
         <% else %>
           <span :if={@delta} data-part="kpi-delta" class={@delta_class}>{@delta}</span>
         <% end %>
-        <span :if={@compare} data-part="kpi-compare">{@compare}</span><span
+        <span :if={@note || @compare} data-part="kpi-compare">{@note || @compare}</span><span
           :if={@legend != []}
           data-part="kpi-legend"
           class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs"
@@ -733,16 +856,21 @@ defmodule LedgerUI.Components.KpiCard do
     """
   end
 
-  defp body_class(true, _canvas?), do: @body_tray
-  defp body_class(false, true), do: @body_canvas
-  defp body_class(false, false), do: @body
+  defp body_class(true, _canvas?, _panelo?), do: @body_tray
+  defp body_class(false, _canvas?, true), do: @body_panelo
+  defp body_class(false, true, false), do: @body_canvas
+  defp body_class(false, false, false), do: @body
 
-  defp footer_class(layout, true, _ui, _canvas?),
+  defp footer_class(layout, true, _ui, _canvas?, _panelo?),
     do: if(layout == "stack", do: @footer_tray_stack, else: @footer_tray)
 
-  defp footer_class(_layout, false, ui, true), do: cx([@footer_canvas, @footer_tone_canvas[ui]])
+  defp footer_class(_layout, false, ui, _canvas?, true),
+    do: cx([@footer_panelo, @footer_tone_canvas[ui]])
 
-  defp footer_class(layout, false, ui, false) do
+  defp footer_class(_layout, false, ui, true, false),
+    do: cx([@footer_canvas, @footer_tone_canvas[ui]])
+
+  defp footer_class(layout, false, ui, false, false) do
     cx([
       if(layout == "stack", do: @footer_stack, else: @footer),
       @footer_tone[ui]
@@ -827,6 +955,16 @@ defmodule LedgerUI.Components.KpiCard do
 
   # the colour and the triangle of the delta: good news is green (up) or red (down), bad news up is red
   # on a tinted card the delta takes the card's text colour (the green and red do not hold on it)
+  defp delta_class(_trend, dtone, tinted?, true) do
+    cx([
+      "text-[12.5px] font-medium tabular-nums",
+      !tinted? && dtone == "success" && "text-pos",
+      !tinted? && dtone == "error" && "text-neg"
+    ])
+  end
+
+  defp delta_class(trend, dtone, tinted?, false), do: delta_class(trend, dtone, tinted?)
+
   defp delta_class("flat", _, _), do: cx([@delta, @tri_flat])
   defp delta_class(_, "neutral", _), do: cx([@delta, @tri_flat])
   defp delta_class(_, "success", tinted?), do: cx([@delta, !tinted? && "text-pos", @tri_up])

@@ -35,7 +35,8 @@ defmodule LedgerUI.Components.PageTrail do
       `navbar_cluster/1`) that opens a 330px menu aligned to the end: the action "Pin / Unpin this page ·
       label", the pinned pages with their `⌘1` to `⌘6` shortcut (on hover it becomes the `x` that unpins),
       the recent ones with a pin and "Clear", and the footer "Saved in this browser". The count turns
-      `warn` at `max_pinned` and the pins are disabled. Put it in the `:end` slot of the navbar, BEFORE
+      `warn` at `max_pinned` and the pins are disabled. With no pinned page the count is hidden; `show_zero` draws
+      it with `0` in the same box. Put it in the `:end` slot of the navbar, BEFORE
       `navbar_cluster/1`:
 
           <:end>
@@ -118,6 +119,11 @@ defmodule LedgerUI.Components.PageTrail do
     default: "rounded",
     values: ~w(rounded pill),
     doc: "Only for `variant=\"menu\"`: the corners of the button (`pill`: fully round)."
+
+  attr :show_zero, :boolean,
+    default: false,
+    doc:
+      "Only for `variant=\"menu\"`: draws the count box with `0` when nothing is pinned (default: hidden, as before)."
 
   attr :hotkeys, :boolean,
     default: true,
@@ -297,12 +303,12 @@ defmodule LedgerUI.Components.PageTrail do
             type="button"
             data-part="page-trail-button"
             data-full={@at_limit?}
-            class={[@btn_class, @count == 0 && "pr-3.5"]}
+            class={[@btn_class, !(@count > 0 or @show_zero) && "pr-3.5"]}
             {t}
           >
             {@label}
             <span
-              :if={@count > 0}
+              :if={@count > 0 or @show_zero}
               data-part="page-trail-count"
               class={[
                 @count_class,

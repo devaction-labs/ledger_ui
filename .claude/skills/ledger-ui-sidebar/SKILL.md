@@ -202,7 +202,8 @@ column of `shell layout="aurora"`. Never collapsed (the shortcut and the saved c
     the active item, which closes the others; the chevron still closes it by hand.
   * Item `actions` (`%{icon:, label:, click:}`, as in a group) are the `+` beside the chevron, outside the link; `click`
     on an item is a `phx-click` on its link. `:separator` in `nav` is a hairline edge to edge. `upgrade_card/1` (the
-    `:sidebar_footer` slot) is the same dashed card as `plan`, with a button.
+    `:sidebar_footer` slot) is the same dashed card as `plan`, with a button; with `action_color="mono"` and a `:meta` line it is
+    also the "Assistente" card.
   * Foot: `search` is the "Comando /" button (`label`, `kbd`, `click` or `navigate`) under the brand; `plan` is
     `%{name:, text:, value:}`, drawn as "Plano Pro · 62% do limite" over a 4px bar (`value` 0..100).
 
@@ -322,21 +323,37 @@ Slots:
 
 ## `<.upgrade_card>`
 
-The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button. It is the card of
-`plan` (`format="card"`) with an action: put it in the `:sidebar_footer` slot.
+The dashed card at the foot of a sidebar: a title with an icon, a line of text, an optional line and a small button. It is the card of
+`plan` (`format="card"`) with an action: put it in the `:sidebar_footer` slot. It serves the upgrade ("Experimente a IA", a blue
+button) and the assistant card ("Assistente Nexus": `icon`, the state in the text, the agent in `:meta` and a black
+`action_color="mono"` button that can be `action_disabled` with an `action_title` "Em breve"):
+
+    <.upgrade_card title="Assistente Nexus" icon="sparkles" action="Abrir assistente" action_color="mono" action_block
+      action_disabled action_title="Em breve">
+      Nenhuma sugestão nova hoje
+      <:meta><.avatar size="xs" name="Nexus" /> Agente Nexus</:meta>
+    </.upgrade_card>
+
+With no new attr the HTML is the one of before.
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `title` (required) | `:string` |  |  |
+| `icon` | `:string` | `"sparkles"` | The kit icon before the title. |
 | `action` | `:string` | `nil` | The label of the button (`on_action`). |
 | `on_action` | `:any` | `nil` |  |
+| `action_color` | `:string` | `"accent"` | `accent`, `mono` - `accent`: the small blue button; `mono`: the black/white (inverse) button of the Panelo direction. |
+| `action_disabled` | `:boolean` | `false` | The button is `disabled` (a feature that is not ready: "Em breve"). |
+| `action_title` | `:string` | `nil` | `title` of the button (the reason it is disabled, "Em breve"). |
+| `action_block` | `:boolean` | `false` | The button takes the whole width of the card instead of `w-fit`. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
-- `<:inner_block>` (required)
+- `<:inner_block>` (required) - The text (or the state: "Nenhuma sugestão nova hoje").
+- `<:meta>` - An optional line under the text (the agent: an avatar and "Agente Nexus · online"), in 12px `muted`.
 
 ## `<.sidebar_script>`
 

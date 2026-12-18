@@ -177,7 +177,8 @@ defmodule LedgerUI.Components.Sidebar do
       the active item, which closes the others; the chevron still closes it by hand.
     * Item `actions` (`%{icon:, label:, click:}`, as in a group) are the `+` beside the chevron, outside the link; `click`
       on an item is a `phx-click` on its link. `:separator` in `nav` is a hairline edge to edge. `upgrade_card/1` (the
-      `:sidebar_footer` slot) is the same dashed card as `plan`, with a button.
+      `:sidebar_footer` slot) is the same dashed card as `plan`, with a button; with `action_color="mono"` and a `:meta` line it is
+      also the "Assistente" card.
     * Foot: `search` is the "Comando /" button (`label`, `kbd`, `click` or `navigate`) under the brand; `plan` is
       `%{name:, text:, value:}`, drawn as "Plano Pro · 62% do limite" over a 4px bar (`value` 0..100).
 
@@ -991,22 +992,72 @@ defmodule LedgerUI.Components.Sidebar do
   defp dashed_card, do: @dashed_card
 
   attr :title, :string, required: true
+  attr :icon, :string, default: "sparkles", doc: "The kit icon before the title."
   attr :action, :string, default: nil, doc: "The label of the button (`on_action`)."
   attr :on_action, :any, default: nil
+
+  attr :action_color, :string,
+    default: "accent",
+    values: ~w(accent mono),
+    doc:
+      "`accent`: the small blue button; `mono`: the black/white (inverse) button of the Panelo direction."
+
+  attr :action_disabled, :boolean,
+    default: false,
+    doc: "The button is `disabled` (a feature that is not ready: \"Em breve\")."
+
+  attr :action_title, :string,
+    default: nil,
+    doc: "`title` of the button (the reason it is disabled, \"Em breve\")."
+
+  attr :action_block, :boolean,
+    default: false,
+    doc: "The button takes the whole width of the card instead of `w-fit`."
+
   attr :class, :any, default: nil
   attr :rest, :global
-  slot :inner_block, required: true
+
+  slot :inner_block,
+    required: true,
+    doc: "The text (or the state: \"Nenhuma sugestão nova hoje\")."
+
+  slot :meta,
+    doc:
+      "An optional line under the text (the agent: an avatar and \"Agente Nexus · online\"), in 12px `muted`."
 
   @doc """
-  The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button. It is the card of
-  `plan` (`format="card"`) with an action: put it in the `:sidebar_footer` slot.
+  The dashed card at the foot of a sidebar: a title with an icon, a line of text, an optional line and a small button. It is the card of
+  `plan` (`format="card"`) with an action: put it in the `:sidebar_footer` slot. It serves the upgrade ("Experimente a IA", a blue
+  button) and the assistant card ("Assistente Nexus": `icon`, the state in the text, the agent in `:meta` and a black
+  `action_color="mono"` button that can be `action_disabled` with an `action_title` "Em breve"):
+
+      <.upgrade_card title="Assistente Nexus" icon="sparkles" action="Abrir assistente" action_color="mono" action_block
+        action_disabled action_title="Em breve">
+        Nenhuma sugestão nova hoje
+        <:meta><.avatar size="xs" name="Nexus" /> Agente Nexus</:meta>
+      </.upgrade_card>
+
+  With no new attr the HTML is the one of before.
   """
   def upgrade_card(assigns) do
     ~H"""
     <div data-part="upgrade-card" class={[dashed_card(), @class]} {@rest}>
-      <b class="flex items-center gap-1.5 font-medium text-ink"><.icon name="sparkles" size="sm" />{@title}</b>
+      <b class="flex items-center gap-1.5 font-medium text-ink"><.icon name={@icon} size="sm" />{@title}</b>
       <span>{render_slot(@inner_block)}</span>
-      <.button :if={@action} color="accent" size="xs" phx-click={@on_action} class="w-fit">{@action}</.button>
+      <span
+        :if={@meta != []}
+        data-part="upgrade-card-meta"
+        class="flex items-center gap-1.5 text-[12px] text-muted"
+      >{render_slot(@meta)}</span>
+      <.button
+        :if={@action}
+        color={@action_color}
+        size="xs"
+        disabled={@action_disabled}
+        title={@action_title}
+        phx-click={@on_action}
+        class={if(@action_block, do: "w-full justify-center", else: "w-fit")}
+      >{@action}</.button>
     </div>
     """
   end

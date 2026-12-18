@@ -614,8 +614,8 @@ defmodule LedgerUI.VitrineApiTest do
         end)
 
       assert html =~ "[--c:var(--lu-neg)]"
-      assert html =~ "h-[26px] text-xs gap-1 w-[26px] px-0 rounded-[10px]"
-      assert html =~ "text-(--c-ink) border-[color-mix(in_oklab,var(--c)_55%,transparent)]"
+      assert html =~ "h-7 text-[12.5px] gap-1.5 w-7 px-0 rounded-sm"
+      assert html =~ "border-line-strong bg-panel text-(--c-ink)"
       assert html =~ ~s(aria-label="Delete")
 
       assert html(fn assigns ->

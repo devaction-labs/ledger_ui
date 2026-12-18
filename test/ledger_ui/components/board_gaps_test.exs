@@ -43,12 +43,12 @@ defmodule LedgerUI.Components.BoardGapsTest do
   end
 
   describe "modal" do
-    test "the default card keeps the nest surface" do
+    test "the default card is the white panel surface with the popover shadow" do
       assigns = %{}
       html = rendered_to_string(~H|<.modal id="m" title="T" icon="check">x</.modal>|)
-      assert html =~ ~s(data-surface="nest")
-      assert html =~ "bg-nest"
-      assert html =~ "shadow-lg"
+      refute html =~ ~s(data-surface="nest")
+      assert html =~ "bg-panel"
+      assert html =~ "shadow-popover"
       assert html =~ "rounded-lg"
       refute html =~ "rounded-2xl"
       assert html =~ "size-9 rounded-full"
@@ -77,7 +77,7 @@ defmodule LedgerUI.Components.BoardGapsTest do
       assert html =~ "bg-panel"
       refute html =~ "bg-nest"
       refute html =~ ~s(data-surface)
-      assert html =~ "shadow-[0_30px_80px_rgba(0,0,0,.24),0_2px_8px_rgba(0,0,0,.08)]"
+      assert html =~ "shadow-popover"
       assert html =~ "rounded-[18px]"
       assert html =~ "width:40px;height:40px"
       assert html =~ "rounded-md bg-neg-soft text-neg"
@@ -114,18 +114,18 @@ defmodule LedgerUI.Components.BoardGapsTest do
       assert html =~ "bg-panel"
       refute html =~ "bg-nest"
       refute html =~ ~s(data-surface)
-      assert html =~ "shadow-[0_30px_80px_rgba(0,0,0,.22),0_2px_8px_rgba(0,0,0,.08)]"
+      assert html =~ "shadow-popover"
       assert html =~ "width:40px;height:40px"
       assert html =~ "rounded-[9px]"
     end
 
-    test "the default drawer is unchanged" do
+    test "the default drawer is the white panel surface" do
       assigns = %{}
       html = rendered_to_string(~H|<.drawer id="d" title="T" placement="right">x</.drawer>|)
       assert html =~ ~r/<h3[^>]*data-part="drawer-title"/
-      assert html =~ ~s(data-surface="nest")
-      assert html =~ "bg-nest"
-      assert html =~ "shadow-lg"
+      refute html =~ ~s(data-surface="nest")
+      assert html =~ "bg-panel"
+      assert html =~ "shadow-popover"
       assert html =~ "rounded-md border-0 bg-transparent text-muted"
     end
 
@@ -302,14 +302,14 @@ defmodule LedgerUI.Components.BoardGapsTest do
         """)
 
       assert html =~
-               "rounded-md bg-tip px-4 py-3 text-white shadow-[0_16px_40px_rgba(0,0,0,.28)]"
+               "rounded-[12px] border border-line-strong bg-panel px-4 py-3 text-ink shadow-popover"
 
-      assert html =~ "text-[#5fe3b8]"
+      assert html =~ "text-pos"
       assert html =~ "text-[14px] font-medium"
-      assert html =~ "text-[13px] text-white/70"
+      assert html =~ "text-[13px] text-muted"
 
       assert html =~
-               "ml-2 cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-white no-underline"
+               "ml-2 cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-ink no-underline"
 
       assert html =~ ~s(href="/posts/7")
     end
@@ -324,12 +324,12 @@ defmodule LedgerUI.Components.BoardGapsTest do
           ~H|<.status_toast look="board" icon="x-circle" status="err" title="Failed" />|
         )
 
-      assert err =~ "text-[#ff8fae]"
+      assert err =~ "text-neg"
     end
 
     test "the look reaches the hook and its classes; the default pill is unchanged" do
       assert normalize(look: "board", icon: "sparkles")["look"] == "board"
-      assert hook_classes()["board"] =~ "bg-tip"
+      assert hook_classes()["board"] =~ "bg-panel"
       assert hook_classes()["board_act"] =~ "font-semibold"
 
       assigns = %{}

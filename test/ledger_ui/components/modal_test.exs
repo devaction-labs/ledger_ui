@@ -56,10 +56,22 @@ defmodule LedgerUI.Components.ModalTest do
     assert html =~ ~s(data-lu-open="true")
   end
 
-  test "the card is a nested surface one level below panel (default, corner and page layout)" do
+  test "the card is the white panel by default, with a border and the popover shadow (default and corner)" do
     for html <- [
           html(%{}, fn assigns -> ~H|<.modal id="m" title="T">x</.modal>| end),
-          html(%{}, fn assigns -> ~H|<.modal id="m">x</.modal>| end),
+          html(%{}, fn assigns -> ~H|<.modal id="m">x</.modal>| end)
+        ] do
+      assert html =~ "bg-panel"
+      assert html =~ "border-line-strong"
+      assert html =~ "shadow-popover"
+      refute html =~ "bg-nest"
+      refute html =~ ~s(data-surface="nest")
+    end
+  end
+
+  test "surface nest keeps the nested surface; the page layout is nested too" do
+    for html <- [
+          html(%{}, fn assigns -> ~H|<.modal id="m" title="T" surface="nest">x</.modal>| end),
           html(%{}, fn assigns -> ~H|<.modal id="m" layout="page" open title="T">x</.modal>| end)
         ] do
       assert html =~ "bg-nest"
@@ -98,7 +110,7 @@ defmodule LedgerUI.Components.ModalTest do
   end
 
   test "size sets the card width, with sm between xs and md" do
-    widths = %{"xs" => 320, "sm" => 440, "md" => 560, "lg" => 720, "xl" => 960}
+    widths = %{"xs" => 320, "sm" => 460, "md" => 560, "lg" => 720, "xl" => 960}
 
     for {size, px} <- widths do
       html =
@@ -248,7 +260,7 @@ defmodule LedgerUI.Components.ModalTest do
   describe "size=\"auto\" and width" do
     test "auto: w-max, the sm width as minimum, the screen minus the backdrop padding as maximum" do
       html = html(%{}, fn assigns -> ~H|<.modal id="m" title="T" size="auto">x</.modal>| end)
-      assert html =~ "w-max min-w-[min(440px,100%)]"
+      assert html =~ "w-max min-w-[min(460px,100%)]"
       assert html =~ "max-w-[calc(100%-56px)]"
       refute html =~ "max-w-full"
       refute html =~ "w-[720px]"
@@ -382,7 +394,8 @@ defmodule LedgerUI.Components.ModalTest do
       assert h =~ "rounded-lg"
       refute h =~ "rounded-2xl"
       refute h =~ "rounded-[20px]"
-      assert h =~ "border-t border-line bg-tray px-5 py-3.5"
+      assert h =~ "justify-end gap-2 px-5 pt-2 pb-5"
+      refute h =~ "bg-tray"
       refute h =~ "mr-auto"
     end
 

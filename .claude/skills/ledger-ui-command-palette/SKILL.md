@@ -98,7 +98,7 @@ usual). The default is `false` and renders exactly the same HTML as before.
 | `on_close` | `:any` | `nil` |  |
 | `target` | `:any` | `nil` |  |
 | `shortcut` | `:any` | `"Mod+k"` |  |
-| `variant` | `:string` | `"canvas"` | `canvas`, `classic`, `spotlight` - `spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer. |
+| `variant` | `:string` | `"palette"` | `palette`, `filter`, `canvas`, `classic`, `spotlight` - `palette` (the default; `canvas` is its old name): the 560px card with 14px corners, a 48px search row with a divider, 11px uppercase group titles, 32px rows with the active one on `bg-hover` and the `↵`/`Esc` keys. `filter`: the 40px filter field with the AI icon (`sparkles`) that narrows a list ("Search or filter contacts…"), a 360px card with 12px corners. `spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer. |
 | `hints` | `:boolean` | `true` |  |
 | `highlight` | `:string` | `"always"` | `always`, `typed` |
 | `hint_navigate` | `:string` | `nil` |  |
@@ -146,7 +146,7 @@ Same as `command_palette/1` (same attributes and slots), under the name the desi
 | `on_close` | `:any` | `nil` |  |
 | `target` | `:any` | `nil` |  |
 | `shortcut` | `:any` | `"Mod+k"` |  |
-| `variant` | `:string` | `"canvas"` | `canvas`, `classic`, `spotlight` |
+| `variant` | `:string` | `"palette"` | `palette`, `filter`, `canvas`, `classic`, `spotlight` |
 | `hints` | `:boolean` | `true` |  |
 | `highlight` | `:string` | `"always"` | `always`, `typed` |
 | `hint_navigate` | `:string` | `nil` |  |

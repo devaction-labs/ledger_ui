@@ -120,7 +120,7 @@ defmodule LedgerUI.Perf.OptinTest do
       assert html =~ ~s(data-lu-c-kbd=)
       refute html =~ ~s(data-lu-c-count=)
       refute html =~ ~s(data-lu-c-avatar=)
-      assert length(Regex.scan(~r/h-\[34px\]/, html)) == 1
+      assert length(Regex.scan(~r/flex h-8 w-full/, html)) == 1
     end
 
     test "the icon templates close every shape (a template is HTML: `<path/>` would nest)" do

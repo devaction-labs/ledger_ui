@@ -56,7 +56,7 @@ defmodule LedgerUI.Components.Tooltip do
     "dark" => "bg-tip text-white",
     "light" => "bg-panel text-ink"
   }
-  @tip_base "inline-flex items-center rounded-[10px]"
+  @tip_base "inline-flex items-center rounded-sm"
   @tip_kbd "[&_kbd]:font-mono [&_kbd]:text-[10.5px] [&_kbd]:opacity-70"
   @arrow_pos %{
     "bottom" => "bottom-[-4px] left-1/2 -ml-1",
@@ -288,7 +288,7 @@ defmodule LedgerUI.Components.Tooltip do
                            LedgerUI.Helpers.cx([
                              @tip_base,
                              @tip_kbd,
-                             "gap-1.5 text-xs/4",
+                             "gap-1.5 text-[12.5px]/4 font-medium",
                              look.(color),
                              color not in ~w(neutral dark light) && LedgerUI.Color.vars(color),
                              "px-2 py-[5px] midone:px-3 midone:py-1.5"
@@ -313,7 +313,7 @@ defmodule LedgerUI.Components.Tooltip do
     cx([
       @tip_base,
       @tip_kbd,
-      "gap-1.5 text-xs/4",
+      "gap-1.5 text-[12.5px]/4 font-medium",
       look(assigns.color, "shadow-sm"),
       assigns.color not in ~w(neutral dark light) && LedgerUI.Color.vars(assigns.color),
       if(assigns.content != [], do: "p-0", else: "px-2 py-[5px] midone:px-3 midone:py-1.5"),
@@ -374,7 +374,7 @@ defmodule LedgerUI.Components.Tooltip do
           "relative",
           if(assigns.size == "md",
             do: "px-[9px] py-1.5 text-[12.5px]/4 whitespace-nowrap",
-            else: "px-2 py-[5px] text-xs/4 midone:px-3 midone:py-1.5"
+            else: "px-2 py-[5px] text-[12.5px]/4 font-medium midone:px-3 midone:py-1.5"
           ),
           look(assigns.color, if(assigns.size == "md", do: "shadow-md", else: "shadow-sm")),
           assigns.color not in ~w(neutral dark light) && LedgerUI.Color.vars(assigns.color),

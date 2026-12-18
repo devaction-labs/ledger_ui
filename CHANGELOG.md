@@ -17,6 +17,14 @@
   - **segmented:** item de 28px raio 8 com texto 13px; o ligado é `bg-panel` + `shadow-xs` (sem o fio de 1px).
   - **tabs:** `variant="underline"` (o `line`, 40px, sublinhado de 2px em `ink`), 18px entre abas (era 22), ícone de 15px e o slot `:trailing` no fim da linha (data, ações).
   - Fixtures/testes que fixavam o HTML antigo foram atualizados (alturas, raios, halos, tamanhos do avatar e do switch, `kpi_card_before_ops.html`, o checkbox literal do `table_checkbox`).
+- **Panelo · sobreposições e página (padrão visual novo):** menu, tooltip, command, diálogo, toast e empty state passam ao visual do board "Direção Panelo".
+  - **dropdown / context_menu / menu_panel:** painel `min-w-[200px]`, raio 12, padding 4, borda `line-strong`, `shadow-popover`; item de 32px (`h-8`) com raio 8 e texto 13,5px em `ink` (ícone em `muted`); atalho (`kbd`/`pop-end`) em texto `text-subtle` 11,5px, sem caixa; rótulo de grupo em caixa alta 11px `muted`; divisória com `-mx-1 my-[3px]`. `item_classes/1`, `pop_classes/1` e os demais ajudantes seguem a mesma assinatura (a pele `midone:` não mudou).
+  - **tooltip:** raio 8 (`rounded-sm`), 26px de altura (`py-[5px]`, 12,5px/500), fundo `bg-tip` sem blur.
+  - **command_palette:** novo `variant="palette"` (padrão; `canvas` é o nome antigo e rende igual): 560px, raio 14, campo de 48px com divisória, grupos 11px caixa alta, item de 32px com o ativo em `bg-hover`, `Esc` em caixa `bg-tray` e `↵` em `text-subtle`. Novo `variant="filter"`: campo de 40px com o ícone de IA (`sparkles`), cartão de 360px com raio 12 ("Buscar ou filtrar contatos…").
+  - **modal / drawer:** cartão branco (`surface="panel"` agora é o padrão; `nest` segue disponível) com borda `line-strong` e `shadow-popover`; título 16/600, descrição 13,5px; `size="sm"` passa de 440px para 460px (também o mínimo de `size="auto"`); o rodapé do modal fica sem faixa (`footer_tone="body"` é o padrão, `tray` mantém a faixa com a linha de cima). O drawer `edge` continua sem raio.
+  - **toast_card / status_toast / `look: "board"`:** branco (`bg-panel`) com borda `line-strong`, raio 12 e `shadow-popover`; o `toast_card` ganha a barra de tom de 3px à esquerda (`before:`, cor do `kind`); a pílula do `status_toast` usa `ink` misturado sobre `bg-panel` no lugar do branco sobre `tip` e o ponto de estado em `bg-pos|warn|neg`. `tone="dark"` do `toast_card` segue opt-in. Largura 380 (`--lu-toast-w`) e `clamp` 2 + "Ver mais" já existiam.
+  - **empty_state (`canvas`, padrão):** borda tracejada `line-strong` com raio 14, padding 28, ícone em caixa de 40px raio 12 `bg-tray`, título 14/500, texto 13px `muted` (máx. 320px); a ação é o botão `outline` `sm` que se passa no slot.
+  - Testes que fixavam o HTML antigo foram atualizados (`modal`, `drawer`, `dropdown`, `tooltip`, `toast`, `empty_state`, `board_gaps*`, `canvas_gaps`, `vitrine_api`, `parity_aurora_fixes`, orçamentos de bytes em `perf/link` e `perf/content_w1`).
 
 ## 0.35.2 — 2026-12-17
 

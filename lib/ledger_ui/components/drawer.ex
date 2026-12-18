@@ -90,8 +90,8 @@ defmodule LedgerUI.Components.Drawer do
   @scrim_inline "relative flex items-center justify-center overflow-hidden rounded-lg bg-overlay p-7"
 
   # the sliding frame: a side panel (`lu-drawer`) or the bottom sheet; the hook slides it with `translate`
-  @panel "absolute z-[41] flex flex-col overflow-hidden border border-line bg-nest shadow-lg midone:overflow-visible midone:bg-popover"
-  @sheet "absolute inset-x-2 bottom-2 rounded-lg border border-line bg-nest shadow-lg midone:bg-popover"
+  @panel "absolute z-[41] flex flex-col overflow-hidden border border-line-strong bg-nest shadow-popover midone:overflow-visible midone:bg-popover"
+  @sheet "absolute inset-x-2 bottom-2 rounded-lg border border-line-strong bg-nest shadow-popover midone:bg-popover"
   # side x (floating | flush against the edge)
   @position %{
     {"right", false} => "top-3 right-3 bottom-3 rounded-lg",
@@ -102,8 +102,8 @@ defmodule LedgerUI.Components.Drawer do
 
   # sheet header / body / footer (the canvas' modal parts)
   @header "flex items-start gap-3 px-5 pt-5 pb-1.5 midone:px-6 midone:pt-6"
-  @title "m-0 text-[18px]/[26px] font-semibold tracking-[-.01em] midone:text-lg midone:font-medium midone:tracking-normal"
-  @desc "mt-1 mb-0 text-[14px] text-muted"
+  @title "m-0 text-[16px]/6 font-semibold midone:text-lg midone:font-medium"
+  @desc "mt-1 mb-0 text-[13.5px]/5 text-muted"
   @body "flex flex-1 flex-col gap-3.5 overflow-auto px-5 py-3.5 midone:px-6"
   @header_rule "flex items-start gap-3 border-b border-line px-5 pt-5 pb-3.5"
   @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5"
@@ -114,7 +114,6 @@ defmodule LedgerUI.Components.Drawer do
   @x "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
   @x_lg "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
   @tile [box_size: "40", box_radius: "md", box_icon: "18"]
-  @flat_shadow "shadow-[0_30px_80px_rgba(0,0,0,.22),0_2px_8px_rgba(0,0,0,.08)]"
   @tones %{
     "neutral" => "neutral",
     "accent" => "acc",
@@ -199,10 +198,10 @@ defmodule LedgerUI.Components.Drawer do
     doc: "The element of the title (`h3` by default)."
 
   attr :surface, :string,
-    default: "nest",
-    values: ~w(nest panel),
+    default: "panel",
+    values: ~w(panel nest),
     doc:
-      "The panel's background: `nest` (default, the nesting surface) or `panel` (the flat white card of the canvas boards, with its soft shadow). Not with `layout=\"page\"`."
+      "The panel's background: `panel` (default: the white card of the Panelo board, with a border and `shadow-popover`) or `nest` (the nesting surface). Not with `layout=\"page\"`."
 
   attr :close_size, :string,
     default: "md",
@@ -361,8 +360,7 @@ defmodule LedgerUI.Components.Drawer do
     |> List.flatten()
     |> Enum.map(
       &if(is_binary(&1),
-        do:
-          &1 |> String.replace("bg-nest", "bg-panel") |> String.replace("shadow-lg", @flat_shadow),
+        do: String.replace(&1, "bg-nest", "bg-panel"),
         else: &1
       )
     )
@@ -766,10 +764,10 @@ defmodule LedgerUI.Components.Drawer do
     doc: "The element of the title (`h3` by default)."
 
   attr :surface, :string,
-    default: "nest",
-    values: ~w(nest panel),
+    default: "panel",
+    values: ~w(panel nest),
     doc:
-      "The panel's background: `nest` (default, the nesting surface) or `panel` (the flat white card of the canvas boards, with its soft shadow). Not with `layout=\"page\"`."
+      "The panel's background: `panel` (default: the white card of the Panelo board, with a border and `shadow-popover`) or `nest` (the nesting surface). Not with `layout=\"page\"`."
 
   attr :close_size, :string,
     default: "md",

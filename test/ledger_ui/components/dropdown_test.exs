@@ -297,17 +297,17 @@ defmodule LedgerUI.Components.DropdownTest do
   end
 
   describe "item size lg and label case" do
-    test "lg is 40px with 12px corners; the default is 34px" do
+    test "lg is 40px with 12px corners; the default is 32px with 8px corners" do
       assigns = %{}
       lg = rendered_to_string(~H|<.dropdown_item size="lg">A</.dropdown_item>|)
       assert lg =~ "h-10"
       assert lg =~ "px-3"
       assert lg =~ "rounded-[12px]"
-      refute lg =~ "rounded-[10px]"
+      refute lg =~ "rounded-sm border-0"
 
       default = rendered_to_string(~H|<.dropdown_item>A</.dropdown_item>|)
-      assert default =~ "h-[34px]"
-      assert default =~ "rounded-[10px]"
+      assert default =~ "h-8"
+      assert default =~ "rounded-sm"
     end
 
     test "label case=normal is 12.5px semibold without uppercase" do
@@ -341,8 +341,7 @@ defmodule LedgerUI.Components.DropdownTest do
 
       assert html =~ "midone:bg-popover"
       assert html =~ "midone:rounded-sm"
-      assert html =~ "midone:h-8"
-      assert html =~ "midone:border-0 midone:bg-transparent"
+      assert html =~ "midone:text-xs"
       assert html =~ "midone:my-1.5"
       assert html =~ "midone:border-b"
       assert html =~ "Ctrl"
@@ -385,6 +384,35 @@ defmodule LedgerUI.Components.DropdownTest do
 
       assert html =~ ~s(role="menuitemcheckbox")
       refute html =~ ~s(data-close-on-select)
+    end
+  end
+
+  describe "Panelo panel" do
+    test "200px box, 12px corners, padding 4, 32px items with 8px corners, shortcut in subtle, 11px uppercase labels" do
+      assigns = %{}
+
+      html =
+        out(fn ->
+          ~H"""
+          <.menu_panel>
+            <.dropdown_label>Criar</.dropdown_label>
+            <.dropdown_item kbd="T">Nova tarefa</.dropdown_item>
+            <.dropdown_separator />
+          </.menu_panel>
+          """
+        end)
+
+      assert html =~ "min-w-[200px]"
+      assert html =~ "rounded-[12px]"
+      assert html =~ "border-line-strong"
+      assert html =~ "shadow-popover"
+      assert html =~ " p-1 "
+      assert html =~ "h-8 px-2"
+      assert html =~ "rounded-sm"
+      assert html =~ "text-[11px] uppercase tracking-[.06em] text-muted"
+      assert html =~ "uppercase"
+      assert html =~ "text-subtle"
+      refute html =~ "min-w-[220px]"
     end
   end
 end

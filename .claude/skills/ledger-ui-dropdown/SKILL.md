@@ -168,7 +168,7 @@ in the page (docs, previews, a static list of actions).
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `width` | `:string` | `nil` | A width utility of the box (`"w-[230px]"`); by default `min-w-[220px]`. |
+| `width` | `:string` | `nil` | A width utility of the box (`"w-[230px]"`); by default `min-w-[200px]`. |
 | `highlight` | `:boolean` | `false` | Walks a highlight over the items (set `style="--dl:1s"` on each for the stagger). |
 | `class` | `:any` | `nil` | Layout only (`mt-4`). |
 

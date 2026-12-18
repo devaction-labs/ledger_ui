@@ -3016,7 +3016,7 @@ The side menu of the shell, in seven formats that read the same data:
 <.sidebar_script />
 ```
 
-`<.upgrade_card>` — The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button.
+`<.upgrade_card>` — The dashed card at the foot of a sidebar: a title with an icon, a line of text, an optional line and a small button.
 
 ```heex
 <.upgrade_card title="title">
@@ -3507,6 +3507,18 @@ Entity square: the 20px square that stands for a company, an account or a space.
 
 ```heex
 <.entity_square />
+```
+
+#### FilterChip
+
+A filter chip with its label inside: "Status Todos ▾".
+
+`<.filter_chip>`
+
+```heex
+<.filter_chip label="label">
+  Texto
+</.filter_chip>
 ```
 
 #### FilterChips

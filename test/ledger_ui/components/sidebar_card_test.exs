@@ -343,4 +343,64 @@ defmodule LedgerUI.Components.SidebarCardTest do
     refute html =~ "glass"
     refute html =~ ~r/#[0-9a-fA-F]{3,6}\b/
   end
+
+  describe "upgrade_card as the assistant card" do
+    test "default HTML keeps the sparkles icon, the accent button, w-fit and no meta line" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.upgrade_card title="IA" action="Upgrade">Texto</.upgrade_card>|)
+
+      assert html =~ ~s(data-icon="sparkles")
+      assert html =~ "w-fit"
+      refute html =~ "upgrade-card-meta"
+      refute html =~ ~r/<button[^>]*\sdisabled[\s>=]/
+      refute html =~ ~r/<button[^>]*\stitle=/
+    end
+
+    test "icon, meta line, mono button, disabled and title" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.upgrade_card
+          title="Assistente Nexus"
+          icon="bell"
+          action="Abrir assistente"
+          action_color="mono"
+          action_block
+          action_disabled
+          action_title="Em breve"
+        >
+          Nenhuma sugestão nova hoje
+          <:meta>Agente Nexus</:meta>
+        </.upgrade_card>
+        """)
+
+      assert html =~ ~s(data-icon="bell")
+      refute html =~ ~s(data-icon="sparkles")
+      assert html =~ "Nenhuma sugestão nova hoje"
+      assert html =~ ~r/data-part="upgrade-card-meta"[^>]*>Agente Nexus</
+      assert html =~ "text-muted"
+      # the dark (inverse) button, disabled, with the title, full width
+      assert html =~ "bg-inverse text-on-inverse"
+      assert html =~ ~r/<button[^>]*\sdisabled[\s>=]/
+      assert html =~ ~s(title="Em breve")
+      assert html =~ "w-full"
+      refute html =~ "w-fit"
+      refute html =~ "bg-accent"
+    end
+
+    test "only tokens" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.upgrade_card title="A" action="Abrir" action_color="mono">
+  x<:meta>y</:meta>
+</.upgrade_card>|)
+
+      refute html =~ ~r/#[0-9a-fA-F]{3,6}\b/
+      refute html =~ ~r/[\s"]lu-/
+    end
+  end
 end

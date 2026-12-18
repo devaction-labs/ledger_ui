@@ -40,6 +40,9 @@ padding, a `border-line-strong` border, `bg-panel`, 12.5px `ink-2` text and a 13
 command and `value` goes to `phx-value-value`. Without `on_click` the chip is a plain `<span>` (the
 state is shown, not toggled).
 
+It is not `filter_chip/1` (singular): that one is a 32px field with its label inside and a control (input, select,
+date, `filter_menu`) in it, one chip per filter.
+
 It is the filter bar of `task_table`/`data_table` blocks, not the `filter_menu/1` (the menu that
 builds the filter) and not a `tag` (a value, not a control).
 

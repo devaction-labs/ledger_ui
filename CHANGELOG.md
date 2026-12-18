@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.35.2 — 2026-12-17
 
 - **rail / sidebar (aurora e midone): a prévia dos itens do rail fica na top layer:** o cartão de prévia (`rail/1` e `sidebar` com menu recolhido) nascia dentro da coluna do menu e o `<main>`, depois no DOM e com `contain: layout paint` e sombra, o cobria. Agora o cartão leva `popover="manual"` e o hook `rail_preview.js` o abre com `showPopover()` (reaproveita `lib/toplayer.js`, como `float`, `tip`, `select` e `dropdown`), acima de qualquer contexto de empilhamento e de `overflow`. O tooltip `tip` do rail do `shell layout="floating"` já usava a top layer (`tip.js`) e não mudou.
   - Posição: `left` = borda direita do trilho + 8px, `top` alinhado ao item e preso ao viewport (inverte para a esquerda do trilho quando não cabe à direita).

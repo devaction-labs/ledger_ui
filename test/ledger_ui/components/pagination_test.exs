@@ -485,4 +485,87 @@ defmodule LedgerUI.Components.PaginationTest do
       assert html =~ ">Próxima</span>"
     end
   end
+
+  describe "arrow_icon and arrow_frame" do
+    test "the defaults keep the chevron arrows in their box" do
+      assigns = %{}
+      html = norm(~H|<.pagination page={2} total_pages={5} patch={&"/x?p=#{&1}"} />|)
+      a = tag(html, "pagination-arrow")
+      assert a =~ "border-line-strong"
+      assert html =~ ~s(data-icon="chevron-left")
+      assert html =~ ~s(data-icon="chevron-right")
+      refute html =~ ~s(data-icon="arrow-)
+    end
+
+    test "arrow_icon=arrow draws arrow-left / arrow-right" do
+      assigns = %{}
+
+      html =
+        norm(
+          ~H|<.pagination page={2} total_pages={5} arrow_icon="arrow" patch={&"/x?p=#{&1}"} />|
+        )
+
+      assert html =~ ~s(data-icon="arrow-left")
+      assert html =~ ~s(data-icon="arrow-right")
+      refute html =~ "chevron"
+      assert html =~ ~s(aria-label="Previous page")
+    end
+
+    test "arrow_frame={false} takes the border off the arrows, keeping size and click area" do
+      assigns = %{}
+
+      html =
+        norm(~H|<.pagination
+  shape="rounded"
+  arrows_at="sides"
+  arrow_icon="arrow"
+  arrow_frame={false}
+  page={2}
+  total_pages={5}
+  patch={&"/x?p=#{&1}"}
+/>|)
+
+      for n <- [0, 1] do
+        a = tag(html, "pagination-arrow", n)
+        refute a =~ "border-line-strong"
+        assert a =~ "min-w-7"
+        assert a =~ "h-7"
+      end
+
+      assert html =~ ~s(data-part="pagination-link")
+    end
+
+    test "works with arrow_text" do
+      assigns = %{}
+
+      html =
+        norm(~H|<.pagination
+  shape="rounded"
+  arrow_text
+  arrow_icon="arrow"
+  arrow_frame={false}
+  page={2}
+  total_pages={5}
+  on_change="go"
+/>|)
+
+      refute tag(html, "pagination-arrow") =~ "border-line-strong"
+      assert html =~ ~s(data-icon="arrow-left")
+      assert html =~ ~s(data-icon="arrow-left")
+      assert html =~ ~r/<span data-part="pagination-arrow-text">Previous<\/span>/
+      assert html =~ ~r/<span data-part="pagination-arrow-text">Next<\/span>/
+
+      framed =
+        norm(
+          ~H|<.pagination shape="rounded" arrow_text page={2} total_pages={5} on_change="go" />|
+        )
+
+      assert tag(framed, "pagination-arrow") =~ "border-line-strong"
+    end
+
+    test "the icons are the dictionary ones" do
+      assert File.read!("priv/icons.json") =~ ~s("arrow-left")
+      assert File.read!("priv/icons.json") =~ ~s("arrow-right")
+    end
+  end
 end

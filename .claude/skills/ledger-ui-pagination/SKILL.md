@@ -73,6 +73,13 @@ and, as the text is visible, also the accessible name: the arrow has no separate
     <.pagination shape="rounded" arrow_text page={1} page_size={9} total_entries={1284}
       summary_label="empenhos" patch={&"/empenhos?page=#{&1}"} />
 
+`arrow_icon="arrow"` draws the arrows as ← → (the `arrow-left`/`arrow-right` icons) instead of ‹ ›, and
+`arrow_frame={false}` takes the box (border) off the arrows of the canvas pager, keeping their size, click
+area and focus. Both work with `arrow_text` and `arrows_at="sides"`:
+
+    <.pagination shape="rounded" arrows_at="sides" arrow_icon="arrow" arrow_frame={false}
+      page={1} total_pages={9} patch={&"/empenhos?page=#{&1}"} />
+
 `page_size_at` places the page size select: `end` (default, after the pages), `summary` (right
 after the summary) or `before` (before the pages). With an `id`, the select's form is
 `"#{id}-size-form"` and the select `"#{id}-page-size"`.
@@ -107,6 +114,8 @@ after the summary) or `before` (before the pages). With an `id`, the select's fo
 | `page_size_at` | `:string` | `"end"` | `end`, `summary`, `before` - Where the page size select goes: `end` (after the pages), `summary` (right after the summary) or `before` (before the pages). |
 | `arrows_at` | `:string` | `"end"` | `end`, `sides` - Where the arrows go in the canvas pager: `end` (the bundle: both after the pages) or `sides` (previous before the pages, next after them, as in the classic bar). |
 | `arrow_text` | `:boolean` | `false` | Writes the text next to the arrows ("Previous" / "Next"; `prev_label` and `next_label` change it) and puts the arrows at the sides of the pages. The text is the accessible name. No effect on `shape="compact"`. |
+| `arrow_icon` | `:string` | `"chevron"` | `chevron`, `arrow` - The icon of the arrows: `chevron` (‹ ›) or `arrow` (← →, the `arrow-left`/`arrow-right` icons). |
+| `arrow_frame` | `:boolean` | `true` | `false` takes the box (border) off the arrows of the canvas pager, keeping their size, click area and focus. No effect on `shape="classic"` (already without box) and `shape="compact"`. |
 | `prev_label` | `:string` | `nil` | `aria-label` of the previous arrow; with `arrow_text` the visible text of the arrow (and its name). |
 | `next_label` | `:string` | `nil` | `aria-label` of the next arrow; with `arrow_text` the visible text of the arrow (and its name). |
 | `page_label` | `:string` | `nil` |  |

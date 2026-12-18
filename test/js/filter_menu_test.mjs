@@ -28,7 +28,7 @@ if (JSDOM) {
 
 function mount(attrs) {
   document.body.innerHTML = `<span id="fm" ${attrs}>
-    <button data-lu-trigger>Filtros</button><span data-lu-count hidden>0</span>
+    <button data-lu-trigger>Filtros</button>${attrs.includes("no-count") ? "" : `<span data-part="filter-count" data-lu-count hidden>0</span>`}
     <span data-part="filter-popup" hidden><div data-lu-group="s[]" data-lu-type="multiple">
       <input type="checkbox" name="s[]" value="a" data-lu-count="2" checked>
     </div><button data-lu-clear>Limpar</button><button data-lu-apply>Aplicar</button></span></span>`
@@ -46,4 +46,13 @@ test("Apply keeps the locale's label once refreshed", {skip}, () => {
 test("Apply falls back to English with no label", {skip}, () => {
   const el = mount("")
   assert.match(el.querySelector("[data-lu-apply]").textContent, /^Apply · 2$/)
+})
+
+test("without the trigger count (show_count={false}) the options keep their data-lu-count untouched", {skip}, () => {
+  const el = mount('data-no-count')
+  const input = el.querySelector('input[name="s[]"]')
+  assert.equal(input.hidden, false)
+  assert.equal(input.style.display, "")
+  assert.equal(input.dataset.luCount, "2")
+  assert.equal(el.querySelector("[data-part=filter-count]"), null)
 })

@@ -51,6 +51,16 @@ defmodule LedgerUI.Components.FilterMenuTest do
     assert html =~ ~s(phx-hook="LedgerUI.FilterMenu")
   end
 
+  test "show_count={false} draws no count in the trigger, even with applied values" do
+    assigns = %{groups: groups()}
+    html = rendered_to_string(~H|<.filter_menu id="fm" groups={@groups} show_count={false} />|)
+
+    refute html =~ ~r/data-part="filter-count"[^>]*data-lu-count[^=]/
+    refute html =~ ~r/<span[^>]*data-lu-count[^>]*>1</
+    # the per-group counts of the panel stay
+    assert html =~ "data-lu-gcount"
+  end
+
   test "options are real inputs: name[] for multiple, name for single, section is flat" do
     assigns = %{groups: groups()}
     html = rendered_to_string(~H|<.filter_menu id="fm" groups={@groups} />|)

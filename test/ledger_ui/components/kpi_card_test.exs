@@ -10,6 +10,7 @@ defmodule LedgerUI.Components.KpiCardTest do
 
     html =
       rendered_to_string(~H|<.kpi_card
+  size="default"
   id="k"
   label="Churn"
   value="2.1"
@@ -34,9 +35,15 @@ defmodule LedgerUI.Components.KpiCardTest do
     assigns = %{}
 
     html =
-      rendered_to_string(
-        ~H|<.kpi_card variant="badge" color="neutral" label="A" count={5} delta="1" trend="down" />|
-      )
+      rendered_to_string(~H|<.kpi_card
+  size="default"
+  variant="badge"
+  color="neutral"
+  label="A"
+  count={5}
+  delta="1"
+  trend="down"
+/>|)
 
     assert html =~ "--to:5"
     assert html =~ ~s(data-part="badge")
@@ -47,7 +54,9 @@ defmodule LedgerUI.Components.KpiCardTest do
   test "progress and loading" do
     assigns = %{}
 
-    assert rendered_to_string(~H|<.kpi_card label="A" progress={40} caption="c" />|) =~
+    assert rendered_to_string(
+             ~H|<.kpi_card size="default" label="A" progress={40} caption="c" />|
+           ) =~
              "width:40%"
 
     assert rendered_to_string(~H|<.kpi_card loading />|) =~ "aria-busy"
@@ -55,13 +64,13 @@ defmodule LedgerUI.Components.KpiCardTest do
 
   test "footer slot and value_id are opt-in" do
     assigns = %{}
-    base = rendered_to_string(~H|<.kpi_card label="a" value="1" />|)
+    base = rendered_to_string(~H|<.kpi_card size="default" label="a" value="1" />|)
     refute base =~ "kpi-footer"
     refute base =~ " id="
 
     html =
       rendered_to_string(~H"""
-      <.kpi_card label="a" value="1" value_id="v1">
+      <.kpi_card size="default" label="a" value="1" value_id="v1">
         <:footer><a href="/r">ver</a></:footer>
       </.kpi_card>
       """)
@@ -71,7 +80,9 @@ defmodule LedgerUI.Components.KpiCardTest do
     assert html =~ ~s(<a href="/r">ver</a>)
 
     badge =
-      rendered_to_string(~H|<.kpi_card variant="badge" label="a" value="1" value_id="v2" />|)
+      rendered_to_string(
+        ~H|<.kpi_card size="default" variant="badge" label="a" value="1" value_id="v2" />|
+      )
 
     assert badge =~ ~s(id="v2")
   end
@@ -81,7 +92,7 @@ defmodule LedgerUI.Components.KpiCardTest do
 
     html =
       rendered_to_string(
-        ~H|<.kpi_card id="k" label="MRR" value="1" delta="2%" spark={[1, 3, 2]} />|
+        ~H|<.kpi_card size="default" id="k" label="MRR" value="1" delta="2%" spark={[1, 3, 2]} />|
       )
 
     assert html =~ "rounded-[18px] border border-line bg-panel shadow-xs"
@@ -98,7 +109,7 @@ defmodule LedgerUI.Components.KpiCardTest do
   describe "tone" do
     test "default keeps the panel and the label in ink-2" do
       assigns = %{}
-      html = rendered_to_string(~H|<.kpi_card label="A" value="1" />|)
+      html = rendered_to_string(~H|<.kpi_card size="default" label="A" value="1" />|)
       assert html =~ "border-line bg-panel"
       assert html =~ "text-ink-2"
       refute html =~ "bg-highlight"
@@ -107,17 +118,23 @@ defmodule LedgerUI.Components.KpiCardTest do
     test "highlight, dark and positive paint the card and the texts" do
       assigns = %{}
 
-      hl = rendered_to_string(~H|<.kpi_card tone="highlight" label="A" value="1" delta="2" />|)
+      hl =
+        rendered_to_string(
+          ~H|<.kpi_card size="default" tone="highlight" label="A" value="1" delta="2" />|
+        )
+
       assert hl =~ "bg-highlight"
       assert hl =~ "text-highlight-ink"
       refute hl =~ "bg-panel"
       refute hl =~ "text-pos"
 
-      dark = rendered_to_string(~H|<.kpi_card tone="dark" label="A" value="1" />|)
+      dark = rendered_to_string(~H|<.kpi_card size="default" tone="dark" label="A" value="1" />|)
       assert dark =~ "bg-inverse text-on-inverse"
       assert dark =~ "text-on-inverse/75"
 
-      pos = rendered_to_string(~H|<.kpi_card tone="positive" label="A" value="1" />|)
+      pos =
+        rendered_to_string(~H|<.kpi_card size="default" tone="positive" label="A" value="1" />|)
+
       assert pos =~ "bg-pos-soft"
       refute pos =~ "bg-panel"
     end
@@ -127,7 +144,10 @@ defmodule LedgerUI.Components.KpiCardTest do
 
       for tone <- ~w(default highlight dark positive) do
         assigns = %{tone: tone}
-        html = rendered_to_string(~H|<.kpi_card tone={@tone} label="A" value="1" />|)
+
+        html =
+          rendered_to_string(~H|<.kpi_card size="default" tone={@tone} label="A" value="1" />|)
+
         assert html =~ ~s(data-part="kpi-card")
       end
     end
@@ -143,7 +163,7 @@ defmodule LedgerUI.Components.KpiCardTest do
 
         html =
           rendered_to_string(~H"""
-          <.kpi_card tone={@tone} label="A" value="1">
+          <.kpi_card size="default" tone={@tone} label="A" value="1">
             <:icon><.icon name="users" /></:icon>
           </.kpi_card>
           """)
@@ -158,16 +178,21 @@ defmodule LedgerUI.Components.KpiCardTest do
 
     test "the round arrow button is 28px, inverse, and only with open_label" do
       assigns = %{}
-      none = rendered_to_string(~H|<.kpi_card label="A" value="1" delta="1" />|)
+      none = rendered_to_string(~H|<.kpi_card size="default" label="A" value="1" delta="1" />|)
       refute none =~ "kpi-open"
 
-      html = rendered_to_string(~H|<.kpi_card label="A" value="1" open_label="Abrir" />|)
+      html =
+        rendered_to_string(
+          ~H|<.kpi_card size="default" label="A" value="1" open_label="Abrir" />|
+        )
 
       assert html =~
                ~r/data-part="kpi-open"[^>]*class="[^"]*size-7[^"]*bg-inverse text-on-inverse/
 
       dark =
-        rendered_to_string(~H|<.kpi_card tone="dark" label="A" value="1" open_label="Abrir" />|)
+        rendered_to_string(
+          ~H|<.kpi_card size="default" tone="dark" label="A" value="1" open_label="Abrir" />|
+        )
 
       assert dark =~ "bg-on-inverse text-inverse"
     end
@@ -177,7 +202,7 @@ defmodule LedgerUI.Components.KpiCardTest do
 
       neutral =
         rendered_to_string(~H"""
-        <.kpi_card label="A" value="1">
+        <.kpi_card size="default" label="A" value="1">
           <:icon>i</:icon>
         </.kpi_card>
         """)
@@ -189,7 +214,7 @@ defmodule LedgerUI.Components.KpiCardTest do
 
       soft =
         rendered_to_string(~H"""
-        <.kpi_card label="A" value="1" icon_tone="pos">
+        <.kpi_card size="default" label="A" value="1" icon_tone="pos">
           <:icon>i</:icon>
         </.kpi_card>
         """)
@@ -198,7 +223,7 @@ defmodule LedgerUI.Components.KpiCardTest do
 
       tinted =
         rendered_to_string(~H"""
-        <.kpi_card tone="dark" icon_tone="pos" label="A" value="1">
+        <.kpi_card size="default" tone="dark" icon_tone="pos" label="A" value="1">
           <:icon>i</:icon>
         </.kpi_card>
         """)
@@ -255,6 +280,7 @@ defmodule LedgerUI.Components.KpiCardTest do
   defp t_kpi(assigns) do
     ~H"""
     <.kpi_card
+      size="default"
       tone={@tone}
       icon_tone={@icon_tone}
       delta_tone={@delta_tone}
@@ -277,7 +303,7 @@ defmodule LedgerUI.Components.KpiCardTest do
 
       html =
         rendered_to_string(
-          ~H|<.kpi_card label="MRR" value="1" delta="8" compare="x" spark={[1, 2]} />|
+          ~H|<.kpi_card size="default" label="MRR" value="1" delta="8" compare="x" spark={[1, 2]} />|
         )
 
       refute html =~ "kpi-label-extra"
@@ -293,14 +319,14 @@ defmodule LedgerUI.Components.KpiCardTest do
 
       canvas =
         rendered_to_string(~H"""
-        <.kpi_card label="MRR" value="1" live>
+        <.kpi_card size="default" label="MRR" value="1" live>
           <:label_extra><button>Ver</button></:label_extra>
         </.kpi_card>
         """)
 
       badge =
         rendered_to_string(~H"""
-        <.kpi_card variant="badge" label="MRR" value="1">
+        <.kpi_card size="default" variant="badge" label="MRR" value="1">
           <:label_extra><button>Ver</button></:label_extra>
         </.kpi_card>
         """)
@@ -315,18 +341,22 @@ defmodule LedgerUI.Components.KpiCardTest do
 
       html =
         rendered_to_string(
-          ~H|<.kpi_card label="A" prefix="R$" value="9" unit="k" value_tone="warning" />|
+          ~H|<.kpi_card size="default" label="A" prefix="R$" value="9" unit="k" value_tone="warning" />|
         )
 
       assert html =~ ~r/data-part="kpi-number" class="text-warn">9</
       assert html =~ ~r/data-part="kpi-prefix" class="[^"]*text-muted/
 
-      err = rendered_to_string(~H|<.kpi_card label="A" value="9" value_tone="error" />|)
+      err =
+        rendered_to_string(
+          ~H|<.kpi_card size="default" label="A" value="9" value_tone="error" />|
+        )
+
       assert err =~ ~r/data-part="kpi-number" class="text-neg">9</
 
       badge =
         rendered_to_string(
-          ~H|<.kpi_card variant="badge" label="A" value="9" value_tone="error" />|
+          ~H|<.kpi_card size="default" variant="badge" label="A" value="9" value_tone="error" />|
         )
 
       assert badge =~ ~r/data-part="kpi-number" class="font-semibold text-neg"/
@@ -337,7 +367,15 @@ defmodule LedgerUI.Components.KpiCardTest do
 
       html =
         rendered_to_string(~H"""
-        <.kpi_card label="A" value="1" delta="2" compare="x" open_label="Open" footer_layout="stack">
+        <.kpi_card
+          size="default"
+          label="A"
+          value="1"
+          delta="2"
+          compare="x"
+          open_label="Open"
+          footer_layout="stack"
+        >
           <:footer>f</:footer>
         </.kpi_card>
         """)
@@ -352,7 +390,7 @@ defmodule LedgerUI.Components.KpiCardTest do
 
       html =
         rendered_to_string(
-          ~H|<.kpi_card id="c" label="A" value="1" spark={[1, 3, 2]} spark_variant="corner" />|
+          ~H|<.kpi_card size="default" id="c" label="A" value="1" spark={[1, 3, 2]} spark_variant="corner" />|
         )
 
       assert html =~ "h-[30px] w-24"
@@ -363,13 +401,17 @@ defmodule LedgerUI.Components.KpiCardTest do
     test "arrow false drops the arrow beside the figure in both variants" do
       assigns = %{}
 
-      canvas = rendered_to_string(~H|<.kpi_card label="A" value="1" delta="2" arrow={false} />|)
+      canvas =
+        rendered_to_string(
+          ~H|<.kpi_card size="default" label="A" value="1" delta="2" arrow={false} />|
+        )
+
       refute canvas =~ "kpi-arrow"
       assert canvas =~ "kpi-delta"
 
       badge =
         rendered_to_string(
-          ~H|<.kpi_card variant="badge" label="A" value="1" delta="2" arrow={false} />|
+          ~H|<.kpi_card size="default" variant="badge" label="A" value="1" delta="2" arrow={false} />|
         )
 
       refute badge =~ "kpi-arrow"
@@ -393,7 +435,7 @@ defmodule LedgerUI.Components.KpiCardTest do
 
     html =
       rendered_to_string(
-        ~H|<.kpi_card label="MRR" value="10" delta="1%" compare="vs Sep" frame="tray" />|
+        ~H|<.kpi_card size="default" label="MRR" value="10" delta="1%" compare="vs Sep" frame="tray" />|
       )
 
     assert html =~ "bg-tray p-1.5"
@@ -408,10 +450,14 @@ defmodule LedgerUI.Components.KpiCardTest do
   test "frame=tray is ignored on a tinted tone, and the default frame is the plain card" do
     assigns = %{}
 
-    dark = rendered_to_string(~H|<.kpi_card label="M" value="1" tone="dark" frame="tray" />|)
+    dark =
+      rendered_to_string(
+        ~H|<.kpi_card size="default" label="M" value="1" tone="dark" frame="tray" />|
+      )
+
     refute dark =~ "bg-tray"
 
-    plain = rendered_to_string(~H|<.kpi_card label="M" value="1" delta="1%" />|)
+    plain = rendered_to_string(~H|<.kpi_card size="default" label="M" value="1" delta="1%" />|)
     refute plain =~ "bg-tray"
     assert plain =~ "border-t px-4"
   end
@@ -419,7 +465,12 @@ defmodule LedgerUI.Components.KpiCardTest do
   describe "size=canvas (lu-kpi metric)" do
     test "the default size keeps the footer rule and the 13px label" do
       assigns = %{}
-      html = rendered_to_string(~H|<.kpi_card id="d" label="MRR" value="1" delta="2%" />|)
+
+      html =
+        rendered_to_string(
+          ~H|<.kpi_card size="default" id="d" label="MRR" value="1" delta="2%" />|
+        )
+
       assert html =~ "border-t"
       refute html =~ "min-h-[118px]"
       refute html =~ "data-size"
@@ -495,6 +546,99 @@ defmodule LedgerUI.Components.KpiCardTest do
       assert on =~ ~s(aria-pressed="true")
       assert on =~ "color-mix(in_oklab,var(--lu-accent)_55%,transparent)"
       assert on =~ "0_0_0_3px"
+    end
+  end
+
+  describe "size=panelo (default)" do
+    test "radius 14, padding 16, line-strong border, no shadow" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.kpi_card label="E-mails enviados" value="1.251" delta="+8,2%" note="vs. mês passado" />|
+        )
+
+      assert html =~ ~s(data-size="panelo")
+      assert html =~ "rounded-[14px] border p-4"
+      assert html =~ "gap-3"
+      assert html =~ "border-line-strong bg-panel"
+      refute html =~ "shadow-xs"
+      refute html =~ "rounded-[18px]"
+    end
+
+    test "bare 16px icon, 13px muted label, 26/32 figure, delta tone and note" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.kpi_card
+          label="Ticket médio"
+          value="R$ 5.589"
+          delta="−3,1%"
+          trend="down"
+          note="vs. mês passado"
+        >
+          <:icon><.icon name="receipt" /></:icon>
+        </.kpi_card>
+        """)
+
+      assert html =~ "text-[13px]"
+      assert html =~ "[&amp;_svg]:size-4"
+      refute html =~ "rounded-full border"
+      assert html =~ "text-[26px] leading-8"
+      assert html =~ "font-semibold"
+      assert html =~ "tabular-nums"
+      assert html =~ "text-[12.5px] font-medium tabular-nums text-neg"
+      assert html =~ ~r/data-part="kpi-compare">vs. mês passado</
+    end
+
+    test "delta up is pos; the note wins over compare" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.kpi_card label="A" value="1" delta="+8,2%" compare="vs set" note="vs. mês passado" />|
+        )
+
+      assert html =~ "text-pos"
+      assert html =~ "vs. mês passado"
+      refute html =~ "vs set"
+    end
+
+    test "spark draws the bar sparkline beside the figure" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.kpi_card id="s" label="A" value="1" spark={[12, 18, 14, 28]} />|)
+
+      assert html =~ ~s(data-part="kpi-row")
+      assert html =~ ~s(data-variant="bars")
+      assert html =~ "bg-ink"
+      refute html =~ "<svg data-part=\"sparkline-svg\""
+    end
+
+    test "the :ring slot replaces the spark" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.kpi_card id="r" label="A" value="1" spark={[1, 2]}>
+          <:ring><span id="ring">anel</span></:ring>
+        </.kpi_card>
+        """)
+
+      assert html =~ ~s(data-part="kpi-ring")
+      assert html =~ ~s(id="ring")
+      refute html =~ "sparkline"
+    end
+
+    test "badge variant and frame=tray keep the earlier card" do
+      assigns = %{}
+      badge = rendered_to_string(~H|<.kpi_card variant="badge" label="A" value="1" />|)
+      tray = rendered_to_string(~H|<.kpi_card frame="tray" label="A" value="1" />|)
+      assert badge =~ "rounded-[18px]"
+      assert tray =~ "rounded-[18px]"
+      refute badge =~ ~s(data-size="panelo")
     end
   end
 end

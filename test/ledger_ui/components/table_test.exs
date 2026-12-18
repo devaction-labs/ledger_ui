@@ -226,7 +226,7 @@ defmodule LedgerUI.Components.TableTest do
     assert html =~ "pr-[var(--card-p,16px)]"
     refute html =~ "rounded-[18px] border border-line bg-panel"
 
-    plain = rendered_to_string(~H|<.table id="b" rows={@rows}>
+    plain = rendered_to_string(~H|<.table id="b" rows={@rows} variant={nil}>
   <:col :let={r} label="N">{r.n}</:col>
 </.table>|)
 
@@ -354,7 +354,7 @@ defmodule LedgerUI.Components.TableTest do
 
     html =
       rendered_to_string(~H"""
-      <.table id="t" rows={@rows} head="canvas" compact>
+      <.table id="t" rows={@rows} variant={nil} head="canvas" compact>
         <:col :let={r} label="N">{r.n}</:col>
       </.table>
       """)
@@ -411,5 +411,38 @@ defmodule LedgerUI.Components.TableTest do
 
     refute plain =~ "uppercase"
     assert plain =~ "[--th-py:9px]"
+  end
+
+  describe "variant plain (Panelo, the default)" do
+    test "header 12.5/500 muted over line-strong, cells 13.5, no zebra, no card" do
+      assigns = %{rows: [%{id: 1, n: "Signetum"}, %{id: 2, n: "Mercado Sertão"}]}
+
+      html =
+        rendered_to_string(~H"""
+        <.table id="p" rows={@rows}>
+          <:col :let={r} label="Empresa">{r.n}</:col>
+        </.table>
+        """)
+
+      assert html =~ "[--thb:var(--lu-line-strong)]"
+      assert html =~ "[:where(&amp;)]:[--td-fs:13.5px]"
+      assert html =~ "[:where(&amp;&gt;thead&gt;tr&gt;th)]:[border-color:var(--thb,var(--lu-line))]"
+      assert html =~ "[&amp;&gt;thead&gt;tr&gt;th:first-child]:pl-0"
+      refute html =~ "rounded-[18px]"
+      refute html =~ "nth-child(even)"
+      refute html =~ "--tbr:1px"
+    end
+
+    test "variant nil is the bare table with the card around it" do
+      assigns = %{rows: [%{id: 1, n: "a"}]}
+
+      html =
+        rendered_to_string(~H|<.table id="p" rows={@rows} variant={nil}>
+  <:col :let={r} label="N">{r.n}</:col>
+</.table>|)
+
+      refute html =~ "--thb:var(--lu-line-strong)"
+      assert html =~ "rounded-[18px] border border-line bg-panel"
+    end
   end
 end

@@ -463,7 +463,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-input` | `input` | Single-line text field styled only with Tailwind utilities: `outlined`, `filled` or `plain`, `rounded` or `pill`, three sizes, icon, prefix and suffix, states, masks. |
 | `/ledger-ui-input-group` | `input_group`, `input_group_addon` | Joins inputs, addons, selects and buttons into one row with shared borders. |
 | `/ledger-ui-kanban` | `kanban`, `kanban_column`, `kanban_card`, `kanban_lost` | Kanban board: a row of tinted columns holding cards that are dragged between them. |
-| `/ledger-ui-kpi-card` | `kpi_card` | Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer. |
+| `/ledger-ui-kpi-card` | `kpi_card` | Indicator card. |
 | `/ledger-ui-kpi-strip` | `kpi_strip` | A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard). |
 | `/ledger-ui-kpi-tabs` | `kpi_tabs` | Each key figure is a tab: pick one and the chart beside it changes to that series (the "sales report" block of a dashboard). |
 | `/ledger-ui-landing-nav` | `landing_nav`, `landing_login`, `landing_cta`, `landing_mega`, `landing_product`, `landing_feature`, `landing_mega_side`, `landing_announcement` | The marketing-site top bar: the logo on the left, the links in the center (one may open a mega menu), Entrar and the primary button on the right. |
@@ -487,7 +487,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-pixel-card` | `pixel_card` | The pixel card: a card to choose from (a model, a module, an integration) that, on hover or keyboard focus, lights up a matrix of pixels in its top right corner, in the card's colour. |
 | `/ledger-ui-placement-stage` | `placement_stage` | An image (a rendered PDF page, a photo) with a dashed box on it that the user positions by clicking or dragging, and resizes from a corner handle. |
 | `/ledger-ui-popover` | `popover` | A card with an arrow next to its trigger (`<.popover>`), for more than a tooltip holds. |
-| `/ledger-ui-progress` | `progress`, `progress_stack`, `progress_bar`, `progress_ring` | Progress bar (`progress/1`) and the stacked bar of parts of a total (`progress_stack/1`). |
+| `/ledger-ui-progress` | `progress`, `progress_stack`, `stacked_bar`, `progress_row`, `progress_bar`, `progress_ring` | Progress bar (`progress/1`), the stacked bar of parts of a total (`progress_stack/1`, also `stacked_bar/1`), the labelled row of the Panelo dashboards (`progress_row/1`) and the ring (`progress_ring/1`). |
 | `/ledger-ui-prose` | `prose` | Typography for rendered text you do not control the markup of: a Markdown body, a task description, an article. |
 | `/ledger-ui-radio` | `radio_group`, `radio_choice`, `radio` | Single choice among visible options: `radio_group/1`, in six forms. |
 | `/ledger-ui-rail` | `rail`, `rail_user_menu` | `rail/1`: the floating navigation rail of the Aurora look, with a preview card on each item, and `rail_user_menu/1`, the account menu for its bottom group. |

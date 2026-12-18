@@ -1,5 +1,16 @@
 # Changelog
 
+## Não lançado
+
+- **Panelo (dados e gráficos): o visual padrão muda de propósito.** Veja "Panelo: dados e gráficos" no `MIGRATION.md`.
+  - **kpi_card:** novo `size="panelo"`, que passa a ser o padrão (raio 14, padding 16, gap 12, borda `line-strong`, sem sombra; rótulo 13px `muted` com ícone solto de 16px, sem círculo; valor 26/32 600 tabular). `delta` em `pos`/`neg` 12,5/500 e o novo attr `note` (`vs. mês passado`, vence `compare`). `spark` vira as barras de 4px e o novo slot `:ring` recebe o `progress_ring size="xs"`. `size="default"` e `size="canvas"` mantêm o visual anterior (o `variant="badge"` e o `frame="tray"` também).
+  - **sparkline:** `variant="bars"`: barras de 4px em `line-strong`, a última em `ink` (sem SVG).
+  - **progress:** o padrão é a barra de 6px com trilha `bg-sunken` e preenchimento `accent-500` (`color` nil); `size="md"` volta aos 8px, `color` traz a trilha tingida de antes.
+  - **progress_stack / stacked_bar:** a barra empilhada é de 6px, raio 3, vão de 2px e sem trilha; o slot `:segment` ganha `tone` (`blue`..`gray` ou `neutral`, tons sólidos). `stacked_bar/1` é o mesmo componente com o nome do board. Novo `progress_row/1` (nome, barra, nota e valor: `Lead · 248 negócios · R$ 694.400`).
+  - **progress_ring:** `size="xs"` (28px) e `segments` (`[%{value: 40, tone: "blue"}]`): anel SVG com um arco por segmento.
+  - **table:** novo `variant="plain"`, que passa a ser o padrão do `table/1`: cabeçalho 12,5/500 `muted` sobre divisória `line-strong`, células 13,5 com divisória `line`, sem zebra, sem bordas verticais e sem cartão em volta. `variant={nil}` é a tabela de antes.
+  - **line_chart (gráfico de área):** `area: true` é um preenchimento chapado a 12% (antes, gradiente); `dash_style: "ghost"` é a série passada tracejada `5 5` a 1,5px em `chart-ghost`; grade pontilhada (`3 4`), eixos de 12px `muted` e linha de 2px.
+
 ## 0.35.2 — 2026-12-17
 
 - **rail / sidebar (aurora e midone): a prévia dos itens do rail fica na top layer:** o cartão de prévia (`rail/1` e `sidebar` com menu recolhido) nascia dentro da coluna do menu e o `<main>`, depois no DOM e com `contain: layout paint` e sombra, o cobria. Agora o cartão leva `popover="manual"` e o hook `rail_preview.js` o abre com `showPopover()` (reaproveita `lib/toplayer.js`, como `float`, `tip`, `select` e `dropdown`), acima de qualquer contexto de empilhamento e de `overflow`. O tooltip `tip` do rail do `shell layout="floating"` já usava a top layer (`tip.js`) e não mudou.

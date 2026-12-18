@@ -1,7 +1,7 @@
 ---
 name: ledger-ui-kpi-card
 description: >-
-  Working on the Ledger UI component kpi_card (kpi_card) in the ledger_ui repo: Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer.
+  Working on the Ledger UI component kpi_card (kpi_card) in the ledger_ui repo: Indicator card.
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,7 @@ Components: `<.kpi_card>`. Source: `lib/ledger_ui/components/kpi_card.ex`.
 
 ## How it works
 
-Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer.
+Indicator card. The default look is Panelo (`size="panelo"`): `rounded-[14px]`, 1px `line-strong` border, no shadow, 16px of padding and 12px between its rows; the label is 13px `muted` with a bare 16px icon (no circle), the figure 26/32 weight 600 (tabular), the delta 12.5px / 500 in `pos` or `neg` followed by a muted `note`. `spark` draws the 4px bar sparkline (`line-strong`, the last bar in `ink`) at the right of the figure and the `:ring` slot takes a 28px `progress_ring`.
 
 - Source: `lib/ledger_ui/components/kpi_card.ex`
 - Hooks: none (JS commands only).
@@ -24,7 +24,25 @@ Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-x
 
 ## Use
 
-Indicator card (one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer.
+Indicator card. The default look is Panelo (`size="panelo"`): `rounded-[14px]`, 1px `line-strong`
+border, no shadow, 16px of padding and 12px between its rows; the label is 13px `muted` with a bare
+16px icon (no circle), the figure 26/32 weight 600 (tabular), the delta 12.5px / 500 in `pos` or `neg`
+followed by a muted `note`. `spark` draws the 4px bar sparkline (`line-strong`, the last bar in `ink`)
+at the right of the figure and the `:ring` slot takes a 28px `progress_ring`.
+
+    <.kpi_card id="sent" label="E-mails enviados" value="1.251" delta="+8,2%" note="vs. mês passado"
+      spark={[12, 18, 14, 20, 16, 24, 18, 22, 26, 20, 24, 28]}>
+      <:icon><.icon name="mail" /></:icon>
+    </.kpi_card>
+
+    <.kpi_card label="Ticket médio" value="R$ 5.589" delta="−3,1%" trend="down" note="vs. mês passado">
+      <:ring><.progress_ring size="xs" segments={[%{value: 40, tone: "blue"}, %{value: 35, tone: "yellow"}]} /></:ring>
+    </.kpi_card>
+
+The other sizes keep the earlier looks: `size="default"` and `size="canvas"` (below), and the `badge`
+variant and `frame="tray"` always use them. The text below describes `size="default"`:
+
+(one card surface: `rounded-[18px]`, 1px `border-line`, `shadow-xs`, footer under a `border-t`; the label is plain text, never upper-case; the icon is a 36px round frame with a 1px `line-strong` ring and an `ink-2` icon): a big tabular figure (32px, weight 500), its unit in `subtle` and a coloured delta in the footer.
 
     <.kpi_card label="MRR" value="184,320" prefix="$" delta="8.8%" compare="vs $169,460 in Sep"
       live spark={@mrr_series} open_label="Open" on_open="open_report" />
@@ -113,6 +131,7 @@ round button), as the design does.
 | `unit` | `:string` | `nil` | A smaller suffix beside the figure (`mil`, `%`, `dias`). |
 | `delta` | `:string` | `nil` | The change since the last period, already formatted. |
 | `compare` | `:string` | `nil` | What the change is measured against (`vs Sep`). |
+| `note` | `:string` | `nil` | A muted note after the `delta` (`vs. mês passado`): the Panelo name of `compare` (`note` wins when both are given). |
 | `trend` | `:string` | `"up"` | `up`, `down`, `flat` |
 | `delta_tone` | `:string` | `nil` | `nil`, `success`, `error`, `neutral` |
 | `spark` | `:list` | `[]` | Numbers for the sparkline. |
@@ -123,7 +142,7 @@ round button), as the design does.
 | `color` | `:string` | `"primary"` | `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error` - Kept for the canvas API; the card always follows the accent. |
 | `variant` | `:string` | `"canvas"` | `canvas`, `badge` |
 | `layout` | `:string` | `"inline"` | `stack`, `inline` |
-| `size` | `:string` | `"default"` | `default`, `canvas` - `canvas`: the `lu-kpi` metric of the app canvas (body `16px 18px 14px`, `min-h-[118px]`, label 12.5px muted, figure 32/38, footer without a rule). Not with `frame="tray"`. |
+| `size` | `:string` | `"panelo"` | `panelo`, `default`, `canvas` - `panelo` (default): the Panelo card (radius 14, padding 16, `line-strong` border, no shadow, label with a bare icon, figure 26/32, `delta` + `note`, bar sparkline and the `:ring` slot). `default` and `canvas` are the earlier looks (the `badge` variant and `frame="tray"` also use them). `canvas`: the `lu-kpi` metric of the app canvas (body `16px 18px 14px`, `min-h-[118px]`, label 12.5px muted, figure 32/38, footer without a rule). Not with `frame="tray"`. |
 | `on_click` | `:any` | `nil` | Event name or `%JS{}`: a native button over the card (Enter, Space and click). |
 | `pressed` | `:boolean` | `nil` | With `on_click`: sets `aria-pressed`; `true` draws the accent border and the 3px ring. |
 | `frame` | `:string` | `"none"` | `none`, `tray` - `tray` is the framed look of the app (same as `card`'s `frame`): a `bg-tray` frame, the figure in an inner panel, the footer on the frame without a rule, and a small uppercase label. Only with `tone="default"`. |
@@ -151,9 +170,10 @@ Slots:
 - `<:figure>` - (`:value` would clash with the `value` attr.) In place of the figure (a `<.count_up>`); `prefix`, `unit`, `suffix` and the `:status` stay around it.
 - `<:foot>` - `size="canvas"`: the whole footer as free content (delta, legend, badges), in place of `delta`, `compare`, `legend` and `open_label`.
 - `<:footer>` - A link or caption in the card's footer, after the delta and the comparison.
-- `<:icon>` - An icon shown in a tinted chip before the label.
+- `<:icon>` - An icon before the label: in a tinted chip, or bare (16px, `muted`) with `size="panelo"`.
 - `<:label_extra>` - Content at the end of the label row (a small button, a hint).
 - `<:legend>` - attrs: `tone`, `label` (required), `shape` - Dots with a text in the footer, one per entry.
+- `<:ring>` - `size="panelo"`: at the right of the figure, in place of the bar sparkline (a 28px `<.progress_ring size="xs" />`).
 - `<:status>` - Beside the figure (a `<.badge>` such as `Na meta`).
 - `<:viz>` - The mini chart under the figure: `tick_strip`, `target_sparkline`, `segment_bar`, `countdown_bar`.
 

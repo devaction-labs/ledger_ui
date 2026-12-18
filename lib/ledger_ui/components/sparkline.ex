@@ -13,6 +13,12 @@ defmodule LedgerUI.Components.Sparkline do
   absolutely inside the card body); `variant="canvas"` is the 96x30 one of `kpi_card size="canvas"`, at `right-3 bottom-3` (12px), `opacity-95`, not catching the pointer; `variant="corner"` is the small 96x30 one at the bottom right of the
   card body (no panel behind it). `dot={false}` leaves out the dot at the end of the line.
   `id` names the gradient of the fill and must be unique on the page.
+
+  `variant="bars"` is the Panelo sparkline of a `kpi_card`: 28px tall bars of 4px with a 2px gap, in
+  `line-strong`, the last one in `ink` (the height of each is its share of the highest value; no
+  SVG, no line, no dot, `color` and `dot` do not apply).
+
+      <.sparkline id="sent" variant="bars" values={[12, 18, 14, 20, 16, 24, 18, 22, 26, 20, 24, 28]} />
   """
   use LedgerUI.Component
 
@@ -40,7 +46,7 @@ defmodule LedgerUI.Components.Sparkline do
   attr :id, :string, required: true, doc: "Names the gradient of the fill, so it must be unique."
   attr :values, :list, required: true, doc: "Numbers for the line."
   attr :color, :string, default: "neutral", values: ~w(neutral primary)
-  attr :variant, :string, default: "inline", values: ~w(inline backdrop corner canvas)
+  attr :variant, :string, default: "inline", values: ~w(inline backdrop corner canvas bars)
 
   attr :dot, :boolean,
     default: true,
@@ -48,6 +54,32 @@ defmodule LedgerUI.Components.Sparkline do
 
   attr :class, :any, default: nil
   attr :rest, :global
+
+  def sparkline(%{variant: "bars"} = assigns) do
+    changed0 = assigns.__changed__
+    assigns = assign(assigns, :bars, bars(assigns.values))
+    assigns = settle(assigns, changed0, bars: [:values])
+
+    ~H"""
+    <div
+      id={@id}
+      data-part="sparkline"
+      data-variant="bars"
+      aria-hidden="true"
+      class={["flex h-7 items-end gap-0.5", @class]}
+      {@rest}
+    >
+      <i
+        :for={b <- @bars}
+        :key={b.i}
+        data-part="sparkline-bar"
+        data-last={b.last? && ""}
+        class={["block w-1 rounded-[1.5px]", (b.last? && "bg-ink") || "bg-line-strong"]}
+        style={b.style}
+      ></i>
+    </div>
+    """
+  end
 
   def sparkline(assigns) do
     changed0 = assigns.__changed__
@@ -117,6 +149,21 @@ defmodule LedgerUI.Components.Sparkline do
       ></span>
     </div>
     """
+  end
+
+  # The bars of the `bars` variant: height in % of the highest value (at least 4%).
+  defp bars([]), do: []
+
+  defp bars(values) do
+    mx = values |> Enum.max() |> max(1)
+    last = length(values) - 1
+
+    values
+    |> Enum.with_index()
+    |> Enum.map(fn {v, i} ->
+      pct = v |> max(0) |> Kernel./(mx) |> Kernel.*(100) |> round() |> max(4)
+      %{i: i, last?: i == last, style: "height:#{pct}%"}
+    end)
   end
 
   @doc false

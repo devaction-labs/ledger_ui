@@ -17,6 +17,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.Avatar,
     LedgerUI.Components.Badge,
     LedgerUI.Components.Banner,
+    LedgerUI.Components.BrandSwatches,
     LedgerUI.Components.Breadcrumb,
     LedgerUI.Components.BreakdownList,
     LedgerUI.Components.BulkBar,
@@ -104,6 +105,8 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.Range,
     LedgerUI.Components.RankList,
     LedgerUI.Components.Rating,
+    LedgerUI.Components.ResourcePanel,
+    LedgerUI.Components.ResourceRail,
     LedgerUI.Components.RingMonth,
     LedgerUI.Components.ScrollArea,
     LedgerUI.Components.ScrollTarget,
@@ -112,6 +115,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.SegmentBar,
     LedgerUI.Components.Segmented,
     LedgerUI.Components.Select,
+    LedgerUI.Components.SettingsForm,
     LedgerUI.Components.Shell,
     LedgerUI.Components.Sidebar,
     LedgerUI.Components.SignaturePad,
@@ -133,6 +137,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.TextEditor,
     LedgerUI.Components.Textarea,
     LedgerUI.Components.ThemePicker,
+    LedgerUI.Components.ThemeCards,
     LedgerUI.Components.ThemeSwitch,
     LedgerUI.Components.TickStrip,
     LedgerUI.Components.TimePicker,
@@ -145,7 +150,8 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.Treeview,
     LedgerUI.Components.Typography,
     LedgerUI.Components.Upload,
-    LedgerUI.Components.ViewSwitcher
+    LedgerUI.Components.ViewSwitcher,
+    LedgerUI.Components.WorkspaceSwitcher
   ]
 
   @doc "All component modules, imported by `use LedgerUI`."

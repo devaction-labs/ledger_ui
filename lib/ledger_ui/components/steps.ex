@@ -202,9 +202,9 @@ defmodule LedgerUI.Components.Steps do
 
   attr :variant, :string,
     default: "canvas",
-    values: ~w(canvas classic inline),
+    values: ~w(canvas classic inline list),
     doc:
-      "`inline`: the wizard bar of the app boards, an `<ol>` of 24px markers (a check on the inverse colour when done, a ringed one when current) and the label beside each, joined by 40px lines."
+      "`list`: the steps of a sign up on a dark panel (`auth_split`'s `:panel` slot), an `<ol>` of 38px rows (radius 9) with an 18px round number; the current one is a light row (`bg-on-inverse`, weight 500), the others `on-inverse` at 6% and the done ones show a check. It takes the colours of the inverse scope it is in, so put it in the `:panel` slot or in an element with `data-theme=\"light\"` and `bg-inverse`. `inline`: the wizard bar of the app boards, an `<ol>` of 24px markers (a check on the inverse colour when done, a ringed one when current) and the label beside each, joined by 40px lines."
 
   attr :state_names, :map,
     default: nil,
@@ -262,6 +262,40 @@ defmodule LedgerUI.Components.Steps do
         </div>
       <% end %>
     </div>
+    """
+  end
+
+  def stepper(%{variant: "list"} = assigns) do
+    assigns = I18n.texts(assigns, state_names: {:labels, "steps_states"})
+
+    changed0 = assigns.__changed__
+    assigns = assign(assigns, :items, list_items(assigns))
+    assigns = settle(assigns, changed0, items: [:step, :current, :error, :state_names])
+
+    ~H"""
+    <ol
+      data-part="steps"
+      data-variant="list"
+      class={cx(["m-0 flex w-60 max-w-full list-none flex-col gap-1.5 p-0", @class])}
+      {@rest}
+    >
+      <li
+        :for={s <- @items}
+        data-part="step"
+        class={s.class}
+        aria-current={s.current}
+        aria-label={s.aria_label}
+      >
+        <span data-part="step-marker" class={s.marker_class}><.icon
+          :if={s.check?}
+          name="check"
+        />
+        <%= if !s.check? do %>
+          {s.marker}
+        <% end %></span>
+        <span data-part="step-label">{s.label}</span>
+      </li>
+    </ol>
     """
   end
 
@@ -403,6 +437,42 @@ defmodule LedgerUI.Components.Steps do
   end
 
   defp aria_label(_, _, _), do: nil
+
+  @list_step "flex h-[38px] items-center gap-2.5 rounded-[9px] px-2.5 text-[13.5px]"
+  @list_marker "grid size-[18px] flex-none place-items-center rounded-full text-[11px] font-semibold [&>svg]:size-[11px]"
+
+  defp list_items(a) do
+    a.step
+    |> Enum.with_index()
+    |> Enum.map(fn {step, i} ->
+      state = state_of(step, i, a)
+      current? = state in ["current", "error"]
+
+      %{
+        label: step[:label],
+        marker: step[:marker] || Integer.to_string(i + 1),
+        check?: state == "done" and is_nil(step[:marker]),
+        current: current? && "step",
+        aria_label: aria_label(step[:label], state, a.state_names),
+        class:
+          cx([
+            @list_step,
+            if(current?,
+              do: "bg-on-inverse font-medium text-inverse",
+              else: [
+                "bg-on-inverse/6",
+                if(state == "done", do: "text-on-inverse/75", else: "text-on-inverse/55")
+              ]
+            ),
+            step[:class]
+          ]),
+        marker_class: [
+          @list_marker,
+          if(current?, do: "bg-inverse text-on-inverse", else: "bg-on-inverse/18 text-on-inverse")
+        ]
+      }
+    end)
+  end
 
   @inline_marker "z-[1] grid size-6 place-items-center rounded-full text-[11.5px] font-semibold [&>svg]:size-[13px]"
 

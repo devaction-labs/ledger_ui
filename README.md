@@ -417,6 +417,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-avatar` | `avatar`, `avatar_group` | Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups. |
 | `/ledger-ui-badge` | `badge`, `count`, `delta` | Badges: `color` x `variant` x `size` x `shape`, with a dot, an icon or a remove button. |
 | `/ledger-ui-banner` | `banner` | Banner: a notice card at the top of a page that announces something new and offers one action. |
+| `/ledger-ui-brand-swatches` | `brand_swatches` | Brand swatches: the color picker of an appearance page, a row of round swatches and a field for a custom hex. |
 | `/ledger-ui-breadcrumb` | `breadcrumb` | The trail of pages above the current one; the last `:item` is the current page. |
 | `/ledger-ui-breakdown-list` | `breakdown_list` | The breakdown of a total by origin: a list of rows, each with an icon in a soft frame of its series colour, the label, its share and a detail, the value and the change with an arrow, then a row with the total. |
 | `/ledger-ui-bulk-bar` | `bulk_bar` | The bar of bulk actions for a table with selection: how many are selected, optional fields, buttons for the actions and a close that clears the selection. |
@@ -504,6 +505,8 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-range` | `range`, `range_slider` | Range slider: a rounded track with a round thumb, one value or a range of two. |
 | `/ledger-ui-rank-list` | `rank_list` | A ranking of items with a thumb: name, `value · units` and the change in percent with a trend arrow, under a header (title, subtitle and an action such as "See all") and over a footer ("8 of 12 categories"). |
 | `/ledger-ui-rating` | `rating`, `rating_distribution` | A star rating: read-only, with a fractional value and the count of reviews, or interactive, as a group of native radios; and `rating_distribution/1`, the summary with the average and a bar per grade. |
+| `/ledger-ui-resource-panel` | `resource_panel`, `upgrade_card` | Resource panel: the card of navigation that sits beside an icon rail (or alone as a sidebar), made of items, children, section labels and a tree of spaces. |
+| `/ledger-ui-resource-rail` | `resource_rail` | Resource rail: the 44px card of icons of the "rail + panel" sidebar, the `icon_rail` of the Panelo board. |
 | `/ledger-ui-ring-month` | `ring_month` | The month as a ring: one spoke per day (day 1 at the top, clockwise), the outer ring with the share of each series and a hollow circle where the pace says the total should be. |
 | `/ledger-ui-scroll-area` | `scroll_area` | A box that scrolls with a thin scrollbar (6px, transparent track). |
 | `/ledger-ui-scroll-target` | `scroll_target` | `scroll_target/1`: scrolls smoothly to a block when the server changes `target`. |
@@ -512,6 +515,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-segment-bar` | `segment_bar` | A thin bar split into segments, each as wide as its share of the total and tinted by its tone: how many items of a KPI are out of stock, on order... |
 | `/ledger-ui-segmented` | `segmented` | A segmented control: a row of toggle buttons where exactly one is chosen. |
 | `/ledger-ui-select` | `select`, `listbox` | Select: the styled native `<select>` (`native`) and a searchable listbox driven by the `LedgerUI.Select` hook (`priv/static/ledger_ui/hooks/select.js`). |
+| `/ledger-ui-settings-form` | `settings_form` | Settings form: a settings page in one card, as rows of a label on the left and its control on the right. |
 | `/ledger-ui-shell` | `shell`, `shell_main`, `main_sidebar`, `main_sidebar_link`, `sidebar_profile`, `sidebar_panel`, `sidebar_nav`, `sidebar_nav_link`, `sidebar_nav_count`, `sidebar_nav_heading`, `sidebar_nav_group`, `sidebar_nav_divider`, `sidebar_panel_min`, `sidebar_min_group`, `sidebar_min_link`, `sidebar_min_divider`, `sideblock`, `header`, `sidebar_toggle`, `horizontal_nav_menu`, `horizontal_nav_link`, `horizontal_nav_divider`, `right_sidebar`, `right_sidebar_toggle`, `framed_sidebar`, `tab_bar`, `rail_toggle`, `rail_link`, `rail_heading`, `rail_module`, `rail_workspace`, `rail_user`, `page_header`, `monochrome_toggle`, `icon_rail`, `sub_nav` | The one frame of the app: the side menu, the top bar, the page and the parts that lie over them. |
 | `/ledger-ui-sidebar` | `sidebar`, `sidebar_script`, `sidebar_collapse` | The side menu of the shell, in seven formats that read the same data: |
 | `/ledger-ui-signature-pad` | `signature_pad` | A signature field: sign with a finger, a pen or the mouse (pointer events), or type a name that is set in a handwriting font. |
@@ -532,6 +536,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-target-sparkline` | `target_sparkline` | A sparkline with a goal: the line and its soft fill, a dashed line at the `target` with its label, and the points that miss the target drawn as `warn` dots. |
 | `/ledger-ui-text-editor` | `text_editor`, `text_editor_content`, `rich_text_editor`, `comment_editor` | Rich text editor on a plain `contenteditable` (bold, italic, underline, strike, quote, code, headings, lists, sub/superscript, indent, text direction, size, font, colors, alignment, links and clean), plus its compact `variant="comment"` form for threads. |
 | `/ledger-ui-textarea` | `textarea` | Multi-line text field: `outlined`, `filled` or `plain`, fixed or resizable, with a live character counter, autogrow, `{{token}}` highlighting and optional header/footer bars. |
+| `/ledger-ui-theme-cards` | `theme_cards` | Theme cards: the "Interface theme" of an appearance page, 190px cards with a thumbnail of the app and the name under it. |
 | `/ledger-ui-theme-picker` | `theme_picker` | Lets the user choose a named palette: a menu in the top bar or a grid of previews on a settings page. |
 | `/ledger-ui-theme-switch` | `theme_switch`, `theme_script`, `theme_toggle` | The light / dark / system choice. |
 | `/ledger-ui-tick-strip` | `tick_strip` | One thin stroke per item, coloured by its status: the mini chart of a `kpi_card` that shows how many items are fine (`pos`), low (`warn`) or out (`neg`). |
@@ -546,6 +551,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-typography` | `heading`, `text`, `text_link`, `inline_code`, `kbd`, `typography` | Ledger UI's type scale: headings, running text, text links, inline code and keyboard keys. |
 | `/ledger-ui-upload` | `upload_drop`, `upload_zone`, `upload_file`, `upload_thumbs`, `upload_button`, `upload` | File uploads built on LiveView uploads: the drop panel with each file's progress, errors and cancel button (shown on finished entries too, so a sent file can be removed before submitting), and the styled "Choose File" button. |
 | `/ledger-ui-view-switcher` | `view_switcher` | The views of a collection (List, Board, Table...) as a segmented control, with an optional "+ View" menu to add one and a menu of saved views. |
+| `/ledger-ui-workspace-switcher` | `workspace_switcher` | Workspace switcher: the head of a sidebar card, the black logo of the workspace, its name, the up-down chevron and the avatar of the person. |
 <!-- skills:end -->
 
 ## Componentes
@@ -3252,6 +3258,16 @@ Banner: a notice card at the top of a page that announces something new and offe
 </.banner>
 ```
 
+#### BrandSwatches
+
+Brand swatches: the color picker of an appearance page, a row of round swatches and a field for a custom hex.
+
+`<.brand_swatches>`
+
+```heex
+<.brand_swatches colors={@colors} name="name" />
+```
+
 #### BreakdownList
 
 The breakdown of a total by origin: a list of rows, each with an icon in a soft frame of its series colour, the label, its share and a detail, the value and…
@@ -3547,6 +3563,38 @@ A ranking of items with a thumb: name, `value · units` and the change in percen
 <.rank_list rows={@rows} />
 ```
 
+#### ResourcePanel
+
+Resource panel: the card of navigation that sits beside an icon rail (or alone as a sidebar), made of items, children, section labels and a tree of spaces.
+
+`<.resource_panel>`
+
+```heex
+<.resource_panel>
+  <:item label="label">Texto</:item>
+</.resource_panel>
+```
+
+`<.upgrade_card>` — The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button.
+
+```heex
+<.upgrade_card title="title">
+  Texto
+</.upgrade_card>
+```
+
+#### ResourceRail
+
+Resource rail: the 44px card of icons of the "rail + panel" sidebar, the `icon_rail` of the Panelo board.
+
+`<.resource_rail>`
+
+```heex
+<.resource_rail>
+  <:item icon="icon" label="label">Texto</:item>
+</.resource_rail>
+```
+
 #### RingMonth
 
 The month as a ring: one spoke per day (day 1 at the top, clockwise), the outer ring with the share of each series and a hollow circle where the pace says…
@@ -3575,6 +3623,18 @@ A thin bar split into segments, each as wide as its share of the total and tinte
 
 ```heex
 <.segment_bar segments={@segments} />
+```
+
+#### SettingsForm
+
+Settings form: a settings page in one card, as rows of a label on the left and its control on the right.
+
+`<.settings_form>`
+
+```heex
+<.settings_form>
+  <:row label="label">Texto</:row>
+</.settings_form>
 ```
 
 #### SplitView
@@ -3632,6 +3692,18 @@ A sparkline with a goal: the line and its soft fill, a dashed line at the `targe
 <.target_sparkline id="id" target={@target} values={@values} />
 ```
 
+#### ThemeCards
+
+Theme cards: the "Interface theme" of an appearance page, 190px cards with a thumbnail of the app and the name under it.
+
+`<.theme_cards>`
+
+```heex
+<.theme_cards name="name">
+  <:option value="value" label="label">Texto</:option>
+</.theme_cards>
+```
+
 #### TickStrip
 
 One thin stroke per item, coloured by its status: the mini chart of a `kpi_card` that shows how many items are fine (`pos`), low (`warn`) or out (`neg`).
@@ -3650,6 +3722,16 @@ The views of a collection (List, Board, Table...) as a segmented control, with a
 
 ```heex
 <.view_switcher id="id" />
+```
+
+#### WorkspaceSwitcher
+
+Workspace switcher: the head of a sidebar card, the black logo of the workspace, its name, the up-down chevron and the avatar of the person.
+
+`<.workspace_switcher>`
+
+```heex
+<.workspace_switcher name="name" />
 ```
 
 <!-- components:end -->

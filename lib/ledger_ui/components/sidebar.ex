@@ -238,6 +238,7 @@ defmodule LedgerUI.Components.Sidebar do
   # #119: `on_collapse` is read by the `LedgerUI.Sidebar` hook as an event name (a `%JS{}` raises).
   @ledger_ui_event_guard true
 
+  alias LedgerUI.Components.CommandPalette
   alias LedgerUI.Components.Dropdown
   alias LedgerUI.Components.EntitySquare
   import LedgerUI.Components.Avatar, only: [avatar: 1]
@@ -894,17 +895,15 @@ defmodule LedgerUI.Components.Sidebar do
         </b>
       <% end %>
     </div>
-    <button
-      :if={@search}
-      type="button"
-      data-part="sidebar-card-command"
-      phx-click={@search_click}
-      class="mx-3 mb-2.5 flex h-8 flex-none cursor-pointer items-center gap-2 rounded-[9px] border border-line-strong/70 bg-ink/3 px-2.5 text-left text-[13.5px] text-muted/80 outline-none focus-visible:shadow-focus-control"
-    >
-      <.icon name="search" size="sm" />
-      <span class="min-w-0 flex-1 truncate">{@search[:label] || I18n.t("sidebar.command", @locale)}</span>
-      <span :if={@search[:kbd] != false} class="text-[12px] text-subtle">{@search[:kbd] || "/"}</span>
-    </button>
+    <div :if={@search} data-part="sidebar-card-command" class="mx-3 mb-2.5 flex-none">
+      <CommandPalette.command_palette
+        id={"#{@id}-command"}
+        variant="trigger"
+        label={@search[:label] || I18n.t("sidebar.command", @locale)}
+        kbd={if @search[:kbd] == false, do: false, else: @search[:kbd] || "/"}
+        phx-click={@search_click}
+      />
+    </div>
     <nav
       data-part="sidebar-card-nav"
       aria-label={@label}

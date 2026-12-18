@@ -39,7 +39,7 @@ defmodule LedgerUI.Components.MiniCardTest do
 
     assert html =~ "rounded-[18px] border border-line bg-panel"
     assert html =~ "[--c:var(--lu-pos)]"
-    assert html =~ "rounded-[28%]"
+    assert html =~ "rounded-[25%]"
     assert html =~ "<span>Pix</span>"
   end
 end

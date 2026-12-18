@@ -42,7 +42,7 @@ defmodule LedgerUI.Components.RecordPage do
   of `panel_card/1`.
 
       <.record_page variant="contact" title="Michael Ekström" subtitle="Cofundador na Lumora · Nova York">
-        <:avatar><.avatar name="Michael Ekström" size="32" shape="rounded" /></:avatar>
+        <:avatar><.avatar name="Michael Ekström" size="32" /></:avatar>
         <:actions><.button variant="outline">Editar</.button></:actions>
         <:left>...<.panel_card /></:left>
         <.segmented id="contact-view" value="activity" options={[...]} class="w-full" />

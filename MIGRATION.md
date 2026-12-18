@@ -528,6 +528,6 @@ A fase Panelo muda o visual padrão destes componentes (veja o board "Direção 
 | `progress` | barra de 6px, trilha `bg-sunken`, preenchimento `accent-500` | `size="md"` (8px) e `color="neutral"` (trilha tingida) |
 | `progress_stack` | 6px, raio 3, vão de 2px, sem trilha; tons sólidos com `tone` | (sem attr: o formato mudou) |
 | `table` | `variant="plain"` (cabeçalho com divisória `line-strong`, sem cartão em volta) | `variant={nil}` |
-| `line_chart` | `area: true` chapado a 12%, grade pontilhada, eixos 12px, linha 2px | `area: %{opacity: .18}` (sem gradiente) |
+| `line_chart` | `area: true` chapado a 12%, grade pontilhada, eixos 12px, linha 2px; série `dash_style: "ghost"` com ponto final vazio; SVG focável (setas percorrem os pontos) | `area: %{opacity: .18}` (sem gradiente); o ponto vazio e o foco não têm volta |
 
 Tokens usados (criados pelo grupo do tema): `border-line-strong`, `bg-sunken`, `bg-accent-500`, `bg-tone-<t>-solid`, `text-tone-<t>-solid`, `chart-ghost`, `chart-grid`.

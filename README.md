@@ -438,6 +438,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-connection-banner` | `connection_banner` | The notice of a lost connection. |
 | `/ledger-ui-container` | `container_fixed`, `container_fluid`, `container` | Page containers: `container_fixed/1` centers its content up to the `xl` breakpoint (1280px), `container_fluid/1` fills the width. |
 | `/ledger-ui-context-menu` | `context_menu` | A menu that opens under the pointer on a right click. |
+| `/ledger-ui-contribution-chart` | `contribution_chart` | Contribution chart: the year of activity as a grid of weeks (7 rows, one column per week, filled column by column), with the summary figures above and the scale under it. |
 | `/ledger-ui-count-up` | `count_up` | A figure that counts up to its value when the card around it enters (see `enter` of `kpi_card` and `breakdown_list`). |
 | `/ledger-ui-countdown-bar` | `countdown_bar` | A thin bar that shows how much is left of a span of time or a stock: the fraction `value` (0 to 1) of the track is filled, like the 70% of "next delivery in 20h". |
 | `/ledger-ui-counter` | `counter` | Counter: the small box that shows how many items a title, a group or a menu entry holds. |
@@ -492,9 +493,11 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-password-input` | `password_input` | A password field with the eye button that shows what was typed. |
 | `/ledger-ui-persist` | `persist` | `persist/1`: keeps a piece of LiveView state in the browser and gives it back when it mounts. |
 | `/ledger-ui-phone-input` | `phone_input` | A phone number field with a country picker: a button at the left with the ISO code and the calling code (`BR +55`), and the number input. |
+| `/ledger-ui-pie-chart` | `pie_chart` | Pie chart: slices with rounded corners and a 4px gap, in the single hue of the `ink` (the slices go from solid to a light grey), with a legend that lifts the slice on hover. |
 | `/ledger-ui-pill-select` | `pill_select` | A quick filter of chips where the chosen ones take the accent: one choice by default, several with `multiple`. |
 | `/ledger-ui-pillbox` | `pillbox` | Multiple (or single) choice drawn as pills inside the field, with a searchable list under it. |
 | `/ledger-ui-pixel-card` | `pixel_card` | The pixel card: a card to choose from (a model, a module, an integration) that, on hover or keyboard focus, lights up a matrix of pixels in its top right corner, in the card's colour. |
+| `/ledger-ui-pixel-chart` | `pixel_chart` | Pixel chart: a mosaic of square cells where each column is a stack of two or three series, drawn on the server as plain HTML (no JavaScript, no SVG). |
 | `/ledger-ui-placement-stage` | `placement_stage` | An image (a rendered PDF page, a photo) with a dashed box on it that the user positions by clicking or dragging, and resizes from a corner handle. |
 | `/ledger-ui-popover` | `popover` | A card with an arrow next to its trigger (`<.popover>`), for more than a tooltip holds. |
 | `/ledger-ui-progress` | `progress`, `progress_stack`, `stacked_bar`, `progress_row`, `progress_bar`, `progress_ring` | Progress bar (`progress/1`), the stacked bar of parts of a total (`progress_stack/1`, also `stacked_bar/1`), the labelled row of the Panelo dashboards (`progress_row/1`) and the ring (`progress_ring/1`). |
@@ -1468,7 +1471,7 @@ Charts drawn by the package itself, as SVG (axis labels, grid lines, legend, too
 `<.heatmap>`
 
 ```heex
-<.heatmap label="label" levels={@levels} />
+<.heatmap label="label" />
 ```
 
 `<.line_chart>`
@@ -3319,6 +3322,16 @@ Composer: the one-line field that starts a post in a feed, with the avatar of wh
 <.composer />
 ```
 
+#### ContributionChart
+
+Contribution chart: the year of activity as a grid of weeks (7 rows, one column per week, filled column by column), with the summary figures above and the…
+
+`<.contribution_chart>`
+
+```heex
+<.contribution_chart label="label" levels={@levels} />
+```
+
 #### CountUp
 
 A figure that counts up to its value when the card around it enters (see `enter` of `kpi_card` and `breakdown_list`).
@@ -3515,6 +3528,16 @@ A phone number field with a country picker: a button at the left with the ISO co
 <.phone_input />
 ```
 
+#### PieChart
+
+Pie chart: slices with rounded corners and a 4px gap, in the single hue of the `ink` (the slices go from solid to a light grey), with a legend that lifts…
+
+`<.pie_chart>`
+
+```heex
+<.pie_chart label="label" slices={@slices} />
+```
+
 #### PillSelect
 
 A quick filter of chips where the chosen ones take the accent: one choice by default, several with `multiple`.
@@ -3523,6 +3546,16 @@ A quick filter of chips where the chosen ones take the accent: one choice by def
 
 ```heex
 <.pill_select options={@options} />
+```
+
+#### PixelChart
+
+Pixel chart: a mosaic of square cells where each column is a stack of two or three series, drawn on the server as plain HTML (no JavaScript, no SVG).
+
+`<.pixel_chart>`
+
+```heex
+<.pixel_chart id="id" label="label" series={@series} />
 ```
 
 #### Prose

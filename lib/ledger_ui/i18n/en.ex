@@ -81,6 +81,8 @@ defmodule LedgerUI.I18n.En do
     "chart.band" => "Uncertainty band",
     "chart.projection" => "Projection",
     "chart.total" => "TOTAL",
+    "contribution_chart.less" => "Less",
+    "contribution_chart.more" => "More",
     "ring_month.label" => "Month by day",
     "ring_month.day" => "Day",
     "ring_month.day_n" => "Day %{day}",

@@ -12,7 +12,9 @@ defmodule LedgerUI.Components.Chart do
       The server draws the SVG at `width`; the hook then measures the container (`ResizeObserver`)
       and lays the same geometry out at the real width, so axis text and strokes stay at their CSS
       size on any screen. The lines draw in once on mount (no loop; not with
-      `prefers-reduced-motion`).
+      `prefers-reduced-motion`). A series with `dash_style: "ghost"` is the dashed comparison one (hollow
+      end point). The SVG takes the keyboard: `ArrowLeft`/`ArrowRight` move the guide point by point,
+      `Home`/`End` jump to the ends and `Escape` hides it.
     * `donut_chart/1` (hook `LedgerUI.DonutChart`): the ring and its plan rows.
     * `waterfall_chart/1`: floating steps and totals.
     * `bar_chart/1`: the column strip (`lu-bars`).
@@ -42,6 +44,8 @@ defmodule LedgerUI.Components.Chart do
 
   # --- utilities shared by the SVG charts
   @svg "block h-auto w-full overflow-visible"
+  # the SVG of `line_chart/1` takes the keyboard (arrows between the points): a ring only for the keyboard
+  @svg_focus "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
   @grid "stroke-chart-grid [stroke-width:1] [stroke-dasharray:3_4]"
   @axis_text "font-sans text-xs tabular-nums"
   @axis @axis_text <> " fill-muted"
@@ -191,7 +195,7 @@ defmodule LedgerUI.Components.Chart do
   attr :series, :list,
     default: [],
     doc:
-      "`[%{name: .., values: [..], area: bool | %{opacity: n}, dashed: bool, dash_style: \"default\" | \"report\", color: css, band: %{lower: [..], upper: [..]}, band_opacity: n, band_label: text}]`. A `nil` in `values` is a point without data: the line breaks there (no 0 is drawn), the area does not fill it and the default tooltip shows an em dash. `area: true` is a flat fill of the series colour at 12%; `area: %{opacity: .16}` sets the opacity. `dash_style: \"ghost\"` is the past series of the Panelo chart: dashed `5 5` at 1.5px in `chart-ghost` (the colour when none is given), no end point. `dash_style: \"report\"` draws a dashed series at 2px with a `5 5` dash and its legend dash and hover dot in the series colour. `band` is an uncertainty band (same length as `values`, `nil` outside it) drawn behind the lines, with a legend item `band_label` (default: the translated \"Uncertainty band\"). Without series only the empty container is rendered."
+      "`[%{name: .., values: [..], area: bool | %{opacity: n}, dashed: bool, dash_style: \"default\" | \"report\", color: css, band: %{lower: [..], upper: [..]}, band_opacity: n, band_label: text}]`. A `nil` in `values` is a point without data: the line breaks there (no 0 is drawn), the area does not fill it and the default tooltip shows an em dash. `area: true` is a flat fill of the series colour at 12%; `area: %{opacity: .16}` sets the opacity. `dash_style: \"ghost\"` is the comparison series of the Panelo chart: dashed `5 5` at 1.5px in `chart-ghost` (the colour when none is given), with a hollow end point (the current series has the solid one), a dashed legend swatch and a `ghost` dot in the tooltip. `dash_style: \"report\"` draws a dashed series at 2px with a `5 5` dash and its legend dash and hover dot in the series colour. `band` is an uncertainty band (same length as `values`, `nil` outside it) drawn behind the lines, with a legend item `band_label` (default: the translated \"Uncertainty band\"). Without series only the empty container is rendered."
 
   attr :min, :any, default: nil, doc: "Lowest value of the axis (default: lowest of the data)."
   attr :max, :any, default: nil
@@ -296,6 +300,7 @@ defmodule LedgerUI.Components.Chart do
         pop: @pop,
         tip: @tip,
         tip_cls: @tip_cls,
+        focus: @svg_focus,
         accent: @accent
       })
       |> assign(:head_class, @head_class[assigns.head_size])
@@ -395,9 +400,10 @@ defmodule LedgerUI.Components.Chart do
       <svg
         :if={@geo.svg}
         data-part="line-chart-svg"
-        class={[@c.svg, "max-h-[260px]"]}
+        class={[@c.svg, "max-h-[260px]", @c.focus]}
         viewBox={@geo.viewbox}
         role="img"
+        tabindex="0"
         aria-label={@label}
       >
         <%= for g <- @geo.grid do %>
@@ -493,13 +499,20 @@ defmodule LedgerUI.Components.Chart do
             style={"stroke:" <> s.color}
           />
           <circle
-            :if={!s.dashed}
+            :if={!s.dashed || s.ghost}
             data-part="line-chart-endpoint"
+            data-ghost={s.ghost && ""}
             style={is_nil(s.ex) && "display:none"}
-            class={["fill-accent-500 stroke-panel [stroke-width:2.5]", @c.pop]}
+            class={[
+              if(s.ghost,
+                do: "fill-panel stroke-chart-ghost [stroke-width:1.5]",
+                else: "fill-accent-500 stroke-panel [stroke-width:2.5]"
+              ),
+              @c.pop
+            ]}
             cx={s.ex}
             cy={s.ey}
-            r="4"
+            r={if s.ghost, do: "3.5", else: "4"}
           />
         <% end %>
         <g data-part="line-chart-hover" {st(@geo.hover_style)}>
@@ -538,7 +551,14 @@ defmodule LedgerUI.Components.Chart do
           fill="transparent"
         />
       </svg>
-      <div :if={@geo.svg} data-part="line-chart-tip" class={@c.tip} {st(@geo.tip_style)}>
+      <div
+        :if={@geo.svg}
+        data-part="line-chart-tip"
+        class={@c.tip}
+        role="status"
+        aria-live="polite"
+        {st(@geo.tip_style)}
+      >
         <%= if @geo.pin do %>
           <b data-part="line-chart-tip-title" class={@c.tip_cls["title"]}>{@geo.pin.title}</b>
           <div
@@ -750,6 +770,7 @@ defmodule LedgerUI.Components.Chart do
             Enum.map(s.values, &(&1 && Float.round(y.(&1) * 1.0, 2)))
           end),
         dashed: Enum.map(a.series, &(!!&1[:dashed])),
+        ghost: Enum.map(a.series, &(!!&1[:dashed] && &1[:dash_style] == "ghost")),
         tips: tips
       }
       |> put_band_json(a.series, bands)
@@ -1974,14 +1995,36 @@ defmodule LedgerUI.Components.Chart do
     """
   end
 
-  # -- dot heatmap ------------------------------------------------------------------------------
+  # -- heatmap (dots, or the hour x day grid) ---------------------------------------------------
 
-  attr :levels, :list, required: true, doc: "One level per cell, 0 to 4, row by row."
+  attr :variant, :string,
+    default: "dots",
+    values: ~w(dots grid),
+    doc:
+      "`dots`: the round map of `levels` (activity). `grid`: the hour x day map of the Panelo analytics: 18px cells with a 4px corner, row labels on the right, column labels below, the scale in `accent-500` and a forecast in grey."
+
+  attr :levels, :list,
+    default: [],
+    doc: "`dots`: one level per cell, 0 to 4, row by row."
+
+  attr :rows, :list,
+    default: [],
+    doc:
+      "`grid`: one list per row, top to bottom, with one number per column, `0..100` (the share of the accent mixed into the empty colour) or `nil` (no data: the empty cell)."
+
+  attr :row_labels, :list, default: [], doc: "`grid`: the label at the right of each row (`19h`)."
+  attr :col_labels, :list, default: [], doc: "`grid`: the label under each column (`seg 2`)."
+
+  attr :forecast_from, :integer,
+    default: nil,
+    doc:
+      "`grid`: index of the first forecast column; from there the cells are grey (`chart-ghost` over the empty colour) instead of the accent."
+
   attr :columns, :integer, default: 20
   attr :size, :integer, default: 12, doc: "The cell size in pixels."
   attr :shape, :string, default: "round", values: ~w(round square)
   attr :label, :string, required: true, doc: "What the map shows, for assistive technology."
-  attr :titles, :list, default: nil, doc: "A `title` per cell."
+  attr :titles, :list, default: nil, doc: "A `title` per cell (row by row)."
   attr :less, :string, default: nil, doc: "Text before the scale; no scale without it."
   attr :more, :string, default: nil
   attr :class, :any, default: nil
@@ -1994,6 +2037,70 @@ defmodule LedgerUI.Components.Chart do
     3 => "var(--heat3, color-mix(in oklab, var(--lu-accent-500) 75%, var(--lu-bg-sunken)))",
     4 => "var(--heat4, var(--lu-accent-500))"
   }
+
+  def heatmap(%{variant: "grid"} = assigns) do
+    changed0 = assigns.__changed__
+    assigns = assign(assigns, :hm, grid_cells(assigns))
+    assigns = settle(assigns, changed0, hm: [:rows, :forecast_from, :titles])
+
+    ~H"""
+    <div class={["flex flex-col gap-2", @class]} data-part="heatmap" data-variant="grid" {@rest}>
+      <div class="grid grid-cols-[minmax(0,1fr)_40px] gap-x-2">
+        <div
+          data-part="heatmap-grid"
+          role="img"
+          aria-label={@label}
+          class="grid gap-[3px]"
+          style={"grid-template-columns:repeat(#{@hm.cols},minmax(0,1fr))"}
+        >
+          <i
+            :for={c <- @hm.cells}
+            data-part="heatmap-cell"
+            data-forecast={c.forecast && ""}
+            title={c.title}
+            class="block h-[18px] rounded-[4px]"
+            style={c.style}
+          ></i>
+        </div>
+        <div
+          data-part="heatmap-rows"
+          aria-hidden="true"
+          class="grid auto-rows-[18px] gap-[3px] text-[11px] text-muted"
+        >
+          <span :for={l <- @row_labels} class="flex items-center leading-none">{l}</span>
+        </div>
+      </div>
+      <div
+        :if={@col_labels != []}
+        data-part="heatmap-cols"
+        aria-hidden="true"
+        class="grid grid-cols-[minmax(0,1fr)_40px] gap-x-2 text-[11px] text-muted"
+      >
+        <div
+          class="grid text-center"
+          style={"grid-template-columns:repeat(#{@hm.cols},minmax(0,1fr))"}
+        >
+          <span :for={l <- @col_labels} class="truncate">{l}</span>
+        </div>
+      </div>
+      <div
+        :if={@less}
+        data-part="heatmap-scale"
+        class="flex flex-wrap items-center gap-1 text-xs leading-4 text-muted"
+        aria-hidden="true"
+      >
+        <span data-part="heatmap-less">{@less}</span>
+        <i
+          :for={p <- [0, 25, 50, 75, 100]}
+          data-part="heatmap-swatch"
+          class="block size-2.5 rounded-[3px]"
+          style={heat_mix(p, false)}
+        ></i>
+        <span data-part="heatmap-more">{@more}</span>
+      </div>
+    </div>
+    """
+  end
 
   def heatmap(assigns) do
     changed0 = assigns.__changed__
@@ -2048,6 +2155,37 @@ defmodule LedgerUI.Components.Chart do
       </div>
     </div>
     """
+  end
+
+  defp grid_cells(a) do
+    cols = a.rows |> Enum.map(&length/1) |> Enum.max(fn -> 0 end)
+    titles = a.titles || []
+
+    cells =
+      a.rows
+      |> Enum.with_index()
+      |> Enum.flat_map(fn {row, r} ->
+        row
+        |> Enum.with_index()
+        |> Enum.map(fn {v, c} ->
+          forecast = a.forecast_from != nil and c >= a.forecast_from
+
+          %{
+            style: heat_mix(v, forecast),
+            forecast: forecast,
+            title: Enum.at(titles, r * cols + c)
+          }
+        end)
+      end)
+
+    %{cols: max(cols, 1), cells: cells}
+  end
+
+  # the empty colour with `p`% of the accent (or of the grey of the forecast) mixed in
+  defp heat_mix(v, forecast) do
+    p = if is_number(v), do: v |> max(0) |> min(100) |> round(), else: 0
+    base = if forecast, do: "var(--lu-chart-ghost)", else: "var(--lu-accent-500)"
+    "background:color-mix(in oklab,#{base} #{p}%,var(--lu-line))"
   end
 
   # -- generic chart (hook) ---------------------------------------------------------------------
@@ -2133,7 +2271,7 @@ defmodule LedgerUI.Components.Chart do
   between categories, `Home`/`End` jump to the first/last one and `Escape` hides the tooltip. The
   box is a polite live region (`role="status"`), and the SVG carries a `<desc>` with every value, so
   the data is available to assistive technology without hovering. (`line_chart/1`, which is
-  server-rendered, has hover only.)
+  server-rendered, has the same keys, point by point, and a tooltip that is a polite live region.)
 
   ## Few X labels and missing points
 

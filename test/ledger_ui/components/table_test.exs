@@ -30,7 +30,7 @@ defmodule LedgerUI.Components.TableTest do
     assert html =~ "cursor-pointer"
     assert html =~ "aria-sort=\"ascending\""
     assert html =~ "phx-value-direction=\"desc\""
-    assert html =~ "[--s:color-mix"
+    assert html =~ "[--s:var(--lu-accent-50)]"
     assert html =~ "checked"
     assert html =~ "data-ind=\"1\""
   end
@@ -108,7 +108,7 @@ defmodule LedgerUI.Components.TableTest do
 </.table>|)
 
     assert html =~ "cursor-pointer"
-    assert html =~ "[--s:color-mix"
+    assert html =~ "[--s:var(--lu-accent-50)]"
     assert html =~ "<tfoot"
     assert html =~ "text-right tabular-nums"
   end

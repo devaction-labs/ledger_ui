@@ -112,13 +112,16 @@ defmodule LedgerUI.Components.Button do
   # the icon-only ghost button rests in `text-muted` (the icon buttons of a toolbar)
   @neutral_icon_ghost "border-transparent bg-transparent text-muted hover:bg-hover hover:text-ink"
 
+  # the icon-only outline button (the Panelo icon button): panel with a `line-strong` 70% border
+  @neutral_icon_outline "border-line-strong/70 bg-panel text-ink hover:bg-hover"
+
   # `mono` is the black/white button of the Panelo direction: the same look as `neutral`
   @mono_colors ["neutral", "mono"]
 
   # height, padding, width of the square button, font and gap, radius: the Panelo scale (xs 28 r8,
   # sm 32 r8, md 36 r10, lg 40 r10; 13px/500, lg 14px; the board draws the lg button with r10)
   @sizes %{
-    "xs" => {"h-7", "px-2.5", "w-7", "text-[12.5px] gap-1.5", "rounded-sm"},
+    "xs" => {"h-7", "px-2.5", "w-7", "text-[13px] gap-1.5", "rounded-sm"},
     "sm" => {"h-8", "px-3", "w-8", "text-[13px] gap-1.5", "rounded-sm"},
     "md" => {"h-9", "px-3.5", "w-9", "text-[13px] gap-1.5", "rounded-md"},
     "lg" => {"h-10", "px-4", "w-10", "text-sm gap-1.5", "rounded-md"},
@@ -210,6 +213,7 @@ defmodule LedgerUI.Components.Button do
 
   defp neutral_look(false, _variant, _shape), do: nil
   defp neutral_look(true, "ghost", "square"), do: @neutral_icon_ghost
+  defp neutral_look(true, "outline", "square"), do: @neutral_icon_outline
   defp neutral_look(true, variant, _shape), do: @neutral_variants[variant]
 
   attr :color, :string,
@@ -260,7 +264,7 @@ defmodule LedgerUI.Components.Button do
     values: ~w(default primary accent soft ghost link danger-soft topbar go),
     doc:
       "Look of the `canvas` button: `default` (panel with a border), `primary` (the inverse, black button), " <>
-        "`accent` (the Aurora yellow, `highlight`: one per screen), `soft`, `ghost` (no box), `link` (accent text, no box, underlined on hover), `danger-soft`, `topbar` (the 40x40 top bar button) or `go` " <>
+        "`accent` (the Aurora yellow, `highlight`: one per screen), `soft`, `ghost` (no box), `link` (accent text, no box, underlined on hover), `danger-soft`, `topbar` (the 36x36 top bar button) or `go` " <>
         "(the 30px round accent arrow). `topbar` and `go` have a fixed size: `size` is ignored."
 
   attr :part, :string,
@@ -427,8 +431,8 @@ defmodule LedgerUI.Components.Button do
     do: classes(a.color, a.variant, a.size, shape, loading: a.loading, weight: a.weight)
 
   # the shortcut key: on a filled button it is a translucent chip of the text colour, elsewhere a sunken one
-  @kbd "ml-0.5 inline-flex h-[18px] items-center rounded-[5px] px-[5px] text-[11px] font-medium"
-  @kbd_filled @kbd <> " bg-[color-mix(in_oklab,var(--c-on)_14%,transparent)] text-(--c-on)"
+  @kbd "ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] px-[5px] text-[11px] font-medium"
+  @kbd_filled @kbd <> " bg-[color-mix(in_oklab,var(--c-on)_15%,transparent)] text-(--c-on)"
   @kbd_plain @kbd <> " bg-sunken text-muted"
 
   defp kbd_class(variant) when variant in ["solid", "glow", "dim"], do: @kbd_filled
@@ -464,10 +468,7 @@ defmodule LedgerUI.Components.Button do
       data-part="button-pip"
       class={[
         "absolute size-1.5 rounded-full bg-neg shadow-[0_0_0_2px_var(--lu-bg-panel)]",
-        if(@canvas and @appearance == "topbar",
-          do: "top-2 right-[9px]",
-          else: "top-[7px] right-[7px]"
-        )
+        "top-[7px] right-[7px]"
       ]}
     ></span>
     """
@@ -495,7 +496,7 @@ defmodule LedgerUI.Components.Button do
   # fixed geometry: `size` does not apply
   @fixed_looks %{
     "topbar" =>
-      "relative grid size-10 cursor-pointer place-items-center rounded-lg border border-line bg-panel text-ink-2 hover:bg-hover",
+      "relative grid size-9 cursor-pointer place-items-center rounded-md border border-line-strong/70 bg-panel text-ink hover:bg-hover",
     "go" =>
       "inline-grid size-[30px] cursor-pointer place-items-center rounded-full border-0 bg-accent-500 text-white " <>
         "shadow-[0_4px_10px_color-mix(in_oklab,var(--lu-accent-500)_45%,transparent),inset_0_1px_0_rgba(255,255,255,.3)]"

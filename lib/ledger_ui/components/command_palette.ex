@@ -128,9 +128,9 @@ defmodule LedgerUI.Components.CommandPalette do
 
   attr :variant, :string,
     default: "palette",
-    values: ~w(palette filter canvas classic spotlight),
+    values: ~w(palette filter canvas classic spotlight trigger),
     doc:
-      "`palette` (the default; `canvas` is its old name): the 560px card with 14px corners, a 48px search row with a divider, 11px uppercase group titles, 32px rows with the active one on `bg-hover` and the `↵`/`Esc` keys. `filter`: the 40px filter field with the AI icon (`sparkles`) that narrows a list (\"Search or filter contacts…\"), a 360px card with 12px corners. `spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer."
+      "`palette` (the default; `canvas` is its old name): the 560px card with 14px corners, a 48px search row with a divider, 11px uppercase group titles, 32px rows with the active one on `bg-hover` and the `↵`/`Esc` keys. `filter`: the 40px filter field with the AI icon (`sparkles`) that narrows a list (\"Search or filter contacts…\"), a 360px card with 12px corners. `trigger`: only the command button of the sidebar (32px, 9px corners, `ink` 3% fill, `line-strong` 70% ring, 13.5px `muted` 80% label, 12px `subtle` shortcut): a `<button>` with the `search` icon, `label` and `kbd`; open the palette with `phx-click={LedgerUI.open(\"palette\")}`. `spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer."
 
   attr :hints, :boolean, default: true
   attr :highlight, :string, default: "always", values: ~w(always typed)
@@ -174,6 +174,11 @@ defmodule LedgerUI.Components.CommandPalette do
 
   attr :rest, :global
 
+  attr :kbd, :any,
+    default: "/",
+    doc:
+      "`variant=\"trigger\"`: the shortcut drawn at the end of the button (12px, `subtle`); `false` hides it."
+
   slot :footer
   slot :item_icon
 
@@ -181,6 +186,29 @@ defmodule LedgerUI.Components.CommandPalette do
     default: nil,
     doc:
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
+
+  @trigger "flex h-8 w-full cursor-pointer items-center gap-2 rounded-[9px] border border-line-strong/70 bg-ink/3 px-2.5 text-left text-[13.5px] text-muted/80 " <>
+             "outline-none transition-colors duration-150 hover:bg-ink/5 focus-visible:shadow-focus-control [&_svg]:size-3.5"
+
+  def command_palette(%{variant: "trigger"} = assigns) do
+    assigns = assigns |> I18n.texts(label: "cmd.trigger") |> assign(:trigger_class, @trigger)
+
+    ~H"""
+    <button
+      id={@id}
+      type="button"
+      data-part="command-trigger"
+      aria-haspopup="dialog"
+      aria-keyshortcuts={is_binary(@kbd) && @kbd}
+      class={[@trigger_class, @class]}
+      {@rest}
+    ><.icon name="search" size="sm" /><span class="min-w-0 flex-1 truncate">{@label}</span><span
+      :if={@kbd}
+      data-part="command-trigger-kbd"
+      class="text-[12px] text-subtle"
+    >{@kbd}</span></button>
+    """
+  end
 
   def command_palette(%{state: "no_match"} = assigns) do
     changed0 = assigns.__changed__
@@ -1035,6 +1063,11 @@ defmodule LedgerUI.Components.CommandPalette do
         "Needs `[data-phx-teleported-src]{display:contents}` in the CSS. Ignored by `inline` and `bare`. Default `false`: the HTML is unchanged."
 
   attr :rest, :global
+
+  attr :kbd, :any,
+    default: "/",
+    doc: "See `command_palette/1`: the shortcut of `variant=\"trigger\"`."
+
   slot :footer
   slot :item_icon
 

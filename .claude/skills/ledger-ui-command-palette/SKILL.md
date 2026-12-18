@@ -98,7 +98,7 @@ usual). The default is `false` and renders exactly the same HTML as before.
 | `on_close` | `:any` | `nil` |  |
 | `target` | `:any` | `nil` |  |
 | `shortcut` | `:any` | `"Mod+k"` |  |
-| `variant` | `:string` | `"palette"` | `palette`, `filter`, `canvas`, `classic`, `spotlight` - `palette` (the default; `canvas` is its old name): the 560px card with 14px corners, a 48px search row with a divider, 11px uppercase group titles, 32px rows with the active one on `bg-hover` and the `↵`/`Esc` keys. `filter`: the 40px filter field with the AI icon (`sparkles`) that narrows a list ("Search or filter contacts…"), a 360px card with 12px corners. `spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer. |
+| `variant` | `:string` | `"palette"` | `palette`, `filter`, `canvas`, `classic`, `spotlight`, `trigger` - `palette` (the default; `canvas` is its old name): the 560px card with 14px corners, a 48px search row with a divider, 11px uppercase group titles, 32px rows with the active one on `bg-hover` and the `↵`/`Esc` keys. `filter`: the 40px filter field with the AI icon (`sparkles`) that narrows a list ("Search or filter contacts…"), a 360px card with 12px corners. `trigger`: only the command button of the sidebar (32px, 9px corners, `ink` 3% fill, `line-strong` 70% ring, 13.5px `muted` 80% label, 12px `subtle` shortcut): a `<button>` with the `search` icon, `label` and `kbd`; open the palette with `phx-click={LedgerUI.open("palette")}`. `spotlight`: the 640px card with 20px corners, the opening 110px from the top, a roomy search row (17px text, `esc` key), rows of 60px with the icon on a 30px tile and the `sub` under the label, mono group titles and no footer. |
 | `hints` | `:boolean` | `true` |  |
 | `highlight` | `:string` | `"always"` | `always`, `typed` |
 | `hint_navigate` | `:string` | `nil` |  |
@@ -112,6 +112,7 @@ usual). The default is `false` and renders exactly the same HTML as before.
 | `bare` | `:boolean` | `false` | Only the `lu-cmd` card, always open, no hook. |
 | `defer_items` | `:boolean` | `false` | Opt-in: do not render the rows on the server (each one weighs ~2.8 KB of HTML in every mount, open or not); the hook builds them in the browser, the first time the palette opens, from a compact JSON and one `<template>` per distinct icon. Opening stays instant, the local filter, the keyboard and the highlight work as before. The `item_icon` slot is not available then (with the slot the rows are rendered by the server as usual); `inline` and `bare` ignore it. Default `false`: the HTML is unchanged. |
 | `portal` | `:any` | `false` | Opt-in: `true` teleports the palette to `body` (`<.portal>`), a string is the CSS selector of the target. Use it when the palette sits inside an ancestor with `transform`, `filter` or `contain` (that makes `fixed` relative to it). Needs `[data-phx-teleported-src]{display:contents}` in the CSS. Ignored by `inline` and `bare`. Default `false`: the HTML is unchanged. |
+| `kbd` | `:any` | `"/"` | `variant="trigger"`: the shortcut drawn at the end of the button (12px, `subtle`); `false` hides it. |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 
 Any other HTML/phx attribute goes to the root element.
@@ -160,6 +161,7 @@ Same as `command_palette/1` (same attributes and slots), under the name the desi
 | `bare` | `:boolean` | `false` | Only the `lu-cmd` card, always open, no hook. |
 | `defer_items` | `:boolean` | `false` | See `command_palette/1`: the rows are built by the hook, not rendered by the server. |
 | `portal` | `:any` | `false` | Opt-in: `true` teleports the palette to `body` (`<.portal>`), a string is the CSS selector of the target. Use it when the palette sits inside an ancestor with `transform`, `filter` or `contain` (that makes `fixed` relative to it). Needs `[data-phx-teleported-src]{display:contents}` in the CSS. Ignored by `inline` and `bare`. Default `false`: the HTML is unchanged. |
+| `kbd` | `:any` | `"/"` | See `command_palette/1`: the shortcut of `variant="trigger"`. |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 
 Any other HTML/phx attribute goes to the root element.

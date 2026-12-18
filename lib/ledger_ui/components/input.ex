@@ -305,7 +305,7 @@ defmodule LedgerUI.Components.Input do
         assigns.class
       ])
       |> assign(:input_class, [
-        "h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 outline-0",
+        "h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 outline-0 placeholder:text-muted",
         if(assigns.size == "compact", do: "text-[13px]", else: "text-sm"),
         assigns.size == "sm" && "midone:text-xs",
         assigns.size == "lg" && "midone:text-base",

@@ -43,7 +43,7 @@ defmodule LedgerUI.Components.Segmented do
   @track "gap-0.5 bg-tray p-[3px] midone:border midone:border-line midone:bg-transparent"
   @track_sunken "gap-0.5 bg-sunken p-[3px] midone:border midone:border-line"
 
-  @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-medium text-muted transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-xs aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-xs not-disabled:cursor-pointer"
+  @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-normal text-muted aria-pressed:font-medium aria-selected:font-medium transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-xs aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-xs not-disabled:cursor-pointer"
 
   @count "inline-grid h-5 min-w-5 place-items-center rounded-full bg-line-strong px-1 text-[11.5px] leading-none text-ink-2 tabular-nums"
 

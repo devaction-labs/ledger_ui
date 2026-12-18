@@ -414,7 +414,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-aura` | `aura` | Ring of light that runs along the border of any element while something works in the background. |
 | `/ledger-ui-auth-split` | `auth_split`, `auth_page`, `auth_art`, `oauth_button`, `auth_sent`, `auth_alert`, `auth_submit` | The sign in and sign up screen in two halves, as the canvas draws it: on the left a centered column (the brand mark, the title and subtitle, the `:providers` buttons and the divider, the form and a line under it) and, on the right, either a picture filling its half with a testimonial over its lower part or the `:aside` panel (tray background, content centered: a badge, a headline, a KPI card). |
 | `/ledger-ui-autocomplete` | `autocomplete` | A text input with a list of suggestions under it. |
-| `/ledger-ui-avatar` | `avatar`, `avatar_group` | Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups. |
+| `/ledger-ui-avatar` | `avatar`, `avatar_group` | Avatars: an image or initials in a rounded square, a circle, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups. |
 | `/ledger-ui-badge` | `badge`, `count`, `delta` | Badges: `color` x `variant` x `size` x `shape`, with a dot, an icon or a remove button. |
 | `/ledger-ui-banner` | `banner` | Banner: a notice card at the top of a page that announces something new and offers one action. |
 | `/ledger-ui-breadcrumb` | `breadcrumb` | The trail of pages above the current one; the last `:item` is the current page. |

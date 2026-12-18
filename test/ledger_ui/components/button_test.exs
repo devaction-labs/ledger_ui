@@ -121,7 +121,7 @@ defmodule LedgerUI.Components.ButtonTest do
              "h-8 text-[13px] gap-1.5 px-3 rounded-sm"
 
     assert rendered_to_string(~H|<.button size="xs">A</.button>|) =~
-             "h-7 text-[12.5px] gap-1.5 px-2.5 rounded-sm"
+             "h-7 text-[13px] gap-1.5 px-2.5 rounded-sm"
 
     assert rendered_to_string(~H|<.button size="lg">A</.button>|) =~
              "h-10 text-sm gap-1.5 px-4 rounded-md"
@@ -211,7 +211,7 @@ defmodule LedgerUI.Components.ButtonTest do
         ~H|<.button canvas icon="bell" aria-label="a" appearance="topbar" pip />|
       )
 
-    assert html =~ "size-10"
+    assert html =~ "size-9"
     assert html =~ "button-pip"
 
     html =
@@ -318,7 +318,7 @@ defmodule LedgerUI.Components.ButtonTest do
             {"accent", "bg-highlight"},
             {"soft", "bg-sunken"},
             {"danger-soft", "bg-neg-soft"},
-            {"topbar", "size-10"},
+            {"topbar", "size-9"},
             {"go", "size-[30px]"}
           ] do
         assigns = %{look: look}
@@ -345,7 +345,7 @@ defmodule LedgerUI.Components.ButtonTest do
       assigns = %{}
 
       html = rendered_to_string(~H|<.button canvas appearance="topbar" size="lg" icon="bell" />|)
-      assert html =~ "size-10"
+      assert html =~ "size-9"
       refute html =~ "h-10"
 
       html = rendered_to_string(~H|<.button canvas appearance="go" icon="arrow-right" />|)
@@ -359,7 +359,7 @@ defmodule LedgerUI.Components.ButtonTest do
       assigns = %{}
 
       html = rendered_to_string(~H|<.button canvas appearance="topbar" icon="bell" pip />|)
-      assert html =~ "top-2 right-[9px]"
+      assert html =~ "top-[7px] right-[7px]"
 
       html = rendered_to_string(~H|<.button canvas appearance="ghost" icon="bell" pip />|)
       assert html =~ "top-[7px] right-[7px]"
@@ -382,7 +382,7 @@ defmodule LedgerUI.Components.ButtonTest do
 
       assert html =~ ~s(data-part="icon-button")
       assert html =~ "button-pip"
-      assert html =~ "top-2 right-[9px]"
+      assert html =~ "top-[7px] right-[7px]"
     end
   end
 

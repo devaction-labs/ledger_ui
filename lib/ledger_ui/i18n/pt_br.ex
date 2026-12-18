@@ -107,6 +107,7 @@ defmodule LedgerUI.I18n.PtBR do
     "collapse.less" => "Mostrar menos",
     "cmd.search" => "Buscar",
     "cmd.label" => "Paleta de comandos",
+    "cmd.trigger" => "Comando",
     "cmd.placeholder" => "Busque ou digite um comando",
     "cmd.scopes" => "Onde buscar",
     "cmd.empty" => "Nada encontrado",

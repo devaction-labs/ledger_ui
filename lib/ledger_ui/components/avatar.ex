@@ -1,6 +1,6 @@
 defmodule LedgerUI.Components.Avatar do
   @moduledoc """
-  Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a
+  Avatars: an image or initials in a rounded square, a circle, a squircle or any mask shape, with a
   status dot, a gradient ring, and stacked in groups.
 
       <.avatar name="Ana Souza" color="auto" size="md" status="online" />
@@ -12,7 +12,7 @@ defmodule LedgerUI.Components.Avatar do
         <.avatar :for={user <- @users} name={user.name} color="auto" size="sm" ring />
       </.avatar_group>
 
-  Without `color` or `tone` the avatar is the Panelo one: round, the initials in 600 on a pastel
+  Without `color` or `tone` the avatar is the Panelo one: a rounded square (radius 25%: 7px at 28px), initials 9px/600, the initials in 600 on a pastel
   tone picked by the name (the same name, the same tone); `tone` (`blue green yellow orange violet
   cyan red gray`) chooses it. `size` takes the names (`3xs` 16px, `2xs` 20px, `xs` 24px, `xs-plus`
   26px, `sm` 22px, `md` 28px (default), `lg` 32px, `xl` 56px, `2xl` 72px) or any number of pixels
@@ -59,13 +59,13 @@ defmodule LedgerUI.Components.Avatar do
   }
 
   # The face: the size is the `--s` custom property (a name or any number of pixels).
-  @face "relative inline-grid size-(--s) flex-none place-items-center overflow-visible tracking-[-.01em]"
-  @text "font-semibold text-[length:calc(var(--s)*.36)]"
+  @face "relative inline-grid size-(--s) flex-none place-items-center overflow-visible tracking-[-.02em]"
+  @text "font-semibold text-[length:max(9px,calc(var(--s)*.32))]"
 
   @shape_classes %{
     "circle" => "rounded-full",
     "square" => "rounded-[14%]",
-    "rounded" => "rounded-[28%]",
+    "rounded" => "rounded-[25%]",
     "squircle" => "rounded-[38%]",
     "reuleaux-triangle" => "rounded-none [clip-path:polygon(50%_0,100%_86%,0_86%)]",
     "diamond" => "rounded-none [clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)]",
@@ -162,13 +162,13 @@ defmodule LedgerUI.Components.Avatar do
   }
 
   # A group's avatars get a panel-coloured gap, unless they have a shadow of their own (a ring).
-  @group_gap "[&>[data-part=avatar]:not([data-lu-shadow])]:shadow-[0_0_0_2px_var(--lu-bg-panel)]"
+  @group_gap "[&>[data-part=avatar]:not([data-lu-shadow])]:shadow-[0_0_0_2px_var(--lu-bg-shell)]"
 
   # the `+N` face: as tall as the avatars, wider with the digits, in the violet tone
-  @more_face "relative inline-grid h-(--s) min-w-(--s) flex-none place-items-center rounded-full px-2 text-xs font-medium " <>
+  @more_face "relative inline-grid h-(--s) min-w-(--s) flex-none place-items-center rounded-[25%] px-1.5 text-[11px] font-semibold " <>
                "bg-tone-violet-bg text-tone-violet-fg"
 
-  @spread "[&>[data-part=avatar]]:transition-[margin-left] [&>[data-part=avatar]]:duration-200 [&>[data-part=avatar]]:ease-[ease] motion-reduce:[&>[data-part=avatar]]:transition-none hover:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus-within:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus-visible:rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+  @spread "[&>[data-part=avatar]]:transition-[margin-left] [&>[data-part=avatar]]:duration-200 [&>[data-part=avatar]]:ease-[ease] motion-reduce:[&>[data-part=avatar]]:transition-none hover:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus-within:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus:[&>[data-part=avatar]+[data-part=avatar]]:ml-1 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
 
   @doc false
   def size_px(size) when is_map_key(@sizes, size), do: @sizes[size]
@@ -205,7 +205,12 @@ defmodule LedgerUI.Components.Avatar do
     doc:
       "A size name or a number of pixels (`40`, `\"40\"`). Free-form: the names are a convenience, any pixel count works."
 
-  attr :shape, :string, default: "circle", values: @shapes
+  attr :shape, :string,
+    default: "rounded",
+    values: @shapes,
+    doc:
+      "`rounded` (default) is the Panelo square with radius 25% (7px at 28px, 5px at 20px); `circle` only on request."
+
   attr :tint, :string, default: nil, doc: "CSS color for the initials' background (white text)."
   attr :background, :string, default: nil, doc: "Any CSS `background` for the face (white text)."
 
@@ -369,7 +374,7 @@ defmodule LedgerUI.Components.Avatar do
       [
         @midone_face,
         is_nil(ring) && @midone_ring,
-        a.shape == "circle" && "midone:rounded-md"
+        a.shape in ["circle", "rounded"] && "midone:rounded-md"
       ]
   end
 
@@ -429,7 +434,7 @@ defmodule LedgerUI.Components.Avatar do
   defp legacy_shape(%{shape: "square"}), do: "rounded-[30%]"
   defp legacy_shape(a), do: shape(a)
 
-  defp shape(a), do: @shape_classes[a.shape] || @shape_classes["circle"]
+  defp shape(a), do: @shape_classes[a.shape] || @shape_classes["rounded"]
 
   # The bordered look draws its own shadow (a ring, in the group, must not replace it).
   defp own_shadow?(%{variant: v, color: c, kind: k, gradient: g, background: bg, tint: t}) do
@@ -553,7 +558,7 @@ defmodule LedgerUI.Components.Avatar do
         :more_class,
         cx([
           @more_face,
-          "shadow-[0_0_0_2px_var(--lu-bg-panel)]"
+          "shadow-[0_0_0_2px_var(--lu-bg-shell)]"
         ])
       )
       |> assign(:more_face, @more_face)

@@ -1146,4 +1146,143 @@ defmodule LedgerUI.Components.ChartTest do
       assert html =~ ~r/data-part="line-chart-tip"[^>]*aria-live="polite"/
     end
   end
+
+  describe "line_chart fluid width, title and X labels" do
+    @labels ~w(19 22 25 28 1 4 7 10 13 16 Hoje)
+
+    test "without width the chart is fluid from the first paint" do
+      assigns = %{labels: @labels}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart
+          id="lf"
+          labels={@labels}
+          height={200}
+          series={[%{name: "a", values: Enum.to_list(1..11)}]}
+        />
+        """)
+
+      assert html =~ ~s(preserveAspectRatio="none")
+      assert html =~ "height:200px"
+      assert html =~ "data-lu-fluid"
+      assert html =~ "non-scaling-stroke"
+    end
+
+    test "with a width the SVG keeps the old geometry" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart id="lw" width={500} labels={~w(a b)} series={[%{name: "a", values: [1, 2]}]} />
+        """)
+
+      refute html =~ "preserveAspectRatio"
+      refute html =~ "data-lu-fluid"
+      assert html =~ ~s(viewBox="0 0 500 250")
+    end
+
+    test "the last X label does not touch the one before it" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart
+          id="lx"
+          width={300}
+          label_every={3}
+          labels={~w(jan fev mar abr mai jun jul ago set out nov)}
+          series={[%{name: "a", values: Enum.to_list(1..11)}]}
+        />
+        """)
+
+      drawn =
+        Regex.scan(~r/data-i="(\d+)"/, html)
+        |> Enum.map(&(&1 |> List.last() |> String.to_integer()))
+
+      assert 10 in drawn
+      refute 9 in drawn
+      assert 6 in drawn
+    end
+
+    test "title and legend_position" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart
+          id="lt"
+          title="Receita"
+          legend_position="start"
+          labels={~w(a b)}
+          series={[%{name: "Este mês", values: [1, 2]}, %{name: "Antes", values: [1, 2]}]}
+        />
+        """)
+
+      assert html =~ ~s(data-part="line-chart-heading")
+      assert html =~ "Receita"
+      assert html =~ "Este mês"
+      refute html =~ "min-w-0 flex-1"
+    end
+
+    test "legend: :never hides the legend even with a title" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.line_chart
+          id="ln"
+          title="Receita"
+          legend={:never}
+          labels={~w(a b)}
+          series={[%{name: "a", values: [1, 2]}, %{name: "b", values: [1, 2]}]}
+        />
+        """)
+
+      refute html =~ "line-chart-legend"
+    end
+  end
+
+  describe "bar_chart stacked, hatched and today" do
+    test "series stack in columns; only the highlighted column wears the tones" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.bar_chart
+          labels={~w(jan fev)}
+          highlight={1}
+          legend
+          series={[
+            %{name: "Poupança", values: [10, 20], tone: "accent"},
+            %{name: "Mercadorias", values: [5, 0], tone: "violet"}
+          ]}
+        />
+        """)
+
+      assert length(Regex.scan(~r/data-part="bar-chart-segment"/, html)) == 3
+      assert html =~ "bg-tone-violet-solid"
+      assert html =~ "bg-line-strong"
+      assert html =~ "flex:20 1 0%"
+      # the column totals set the heights: 15 and 20 of 100
+      assert html =~ "height:15%"
+      assert html =~ "data-part=\"bar-chart-legend-item\""
+      assert html =~ "Mercadorias"
+    end
+
+    test "hatched, soft and today on a plain column" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.bar_chart values={[50, 60, 70]} highlight={nil} today={1} tones={["soft", nil, "hatched"]} />
+        """)
+
+      assert html =~ "bg-accent-500/55"
+      assert html =~ "repeating-linear-gradient"
+      assert html =~ "data-today"
+      assert length(Regex.scan(~r/data-today/, html)) == 1
+      assert html =~ "outline-ink"
+    end
+  end
 end

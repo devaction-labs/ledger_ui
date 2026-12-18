@@ -67,13 +67,15 @@ render only the chart (and, for `line_chart/1`, its head and legend).
 | `axis_width` | `:integer` | `nil` | Left margin of the plot (room for the Y labels), in px. Default: the width of the longest Y label (at least 46). |
 | `split` | `:any` | `nil` | `%{at: index, before: "realizado", after: "projeção"}`: a dashed vertical line between the points `at` and `at + 1`, with a text on each side (default: the translated "actual" / "projection"). |
 | `bands` | `:list` | `[]` | Vertical bands over the plot, on the X axis: `[%{from: 3, to: 5, tone: "neg"}]`. `from` / `to` are point indexes (inclusive; `from == to` is a band one slot wide); `tone` is `neg`, `warn`, `pos` or `info` (default); `opacity` defaults to `.15`. Drawn behind the lines, as `data-part="line-chart-range"` (not to be confused with the uncertainty `band` of a series). |
-| `width` | `:integer` | `640` | Width of the server-rendered SVG (first paint). In the browser the hook re-lays the chart to the measured width of its container, so text and strokes keep their CSS size. |
+| `width` | `:integer` | `nil` | Fixed width of the server-rendered SVG, in px. Default (`nil`): fluid, the chart takes the width of its container from the first paint (the SVG is stretched, its height is `height`, strokes keep their CSS width, and the texts and end points show once the hook has measured the container, so nothing jumps). In the browser the hook re-lays the chart to the measured width of its container, so text and strokes keep their CSS size. |
 | `height` | `:integer` | `250` | Height of the chart in CSS pixels (the same on the server and after the hook measured). |
 | `label` | `:string` | `nil` | `aria-label` of the SVG. |
+| `title` | `:string` | `nil` | Heading of the chart, in the row above it; the legend sits at its right (`legend_position="end"`) or right after it (`"start"`). |
 | `head` | `:string` | `nil` | Big figure above the chart (`+$70,320`). |
 | `head_size` | `:string` | `"lg"` | `lg`, `md` - `lg`: 30px figure; `md`: 24px (the report card). |
 | `sub` | `:string` | `nil` | Muted text after the figure (`since January`). |
 | `legend` | `:any` | `:auto` | `:auto` (default; also `true`): legend only with more than one series, with a band legend item or with `legend_note`. `:always`: legend even with a single series. `:never` (or `false`): no legend. The strings `"auto"`, `"always"` and `"never"` are accepted. |
+| `legend_position` | `:string` | `"end"` | `end`, `start` - Where the legend goes in the row of `title` / `head`: `end` (default) at the right edge, `start` right after the title. |
 | `legend_note` | `:string` | `nil` | Free text in muted after the legend items (same size as the legend), e.g. `"No projection · 7 months of history"`. With `legend: :auto` it makes the legend show; `:never` hides it. |
 | `sub_delta` | `:string` | `nil` | A change after the muted text (`+12,4%`), in bold and colored by `sub_delta_tone`. |
 | `sub_delta_tone` | `:string` | `"pos"` | `pos`, `neg` |
@@ -141,7 +143,10 @@ Any other HTML/phx attribute goes to the root element.
 | `labels` | `:list` | `[]` | Labels in a row under the bars. |
 | `titles` | `:list` | `[]` | `title` (hover text) of each bar. |
 | `highlight` | `:any` | `:last` | Index of the highlighted bar, or its label (`:last`, `nil` for none). |
-| `tones` | `:list` | `[]` | A tone per bar, parallel to the data (`nil` or a missing entry: the default colour): `"warn"` (amber), `"muted"` (sunken with a border), `"pos"`, `"neg"` or `"accent"`. With `data` maps the same goes in a `tone:` key of each item (`%{label: "Jan", value: 3, tone: "warn"}`); `tones` wins when both are given. A tone beats `highlight` on that bar; the other bars still follow `highlight`. |
+| `tones` | `:list` | `[]` | A tone per bar, parallel to the data (`nil` or a missing entry: the default colour): `"warn"` (amber), `"muted"` (sunken with a border), `"pos"`, `"neg"`, `"accent"`, `"soft"` (accent at 55%) or `"hatched"` (diagonal stripes, for what is still open) or a tone colour (`"blue"`...). With `data` maps the same goes in a `tone:` key of each item (`%{label: "Jan", value: 3, tone: "warn"}`); `tones` wins when both are given. A tone beats `highlight` on that bar; the other bars still follow `highlight`. |
+| `series` | `:list` | `[]` | Stacked columns: `[%{name: "Mercadorias", values: [..], tone: "yellow"}]`, the first series at the bottom of each column. `values` and `data` are then ignored: a column is as tall as the sum of its series (`max` still sets the full height). `tone` is any of `tones` plus `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` (default `accent`). A zero or `nil` takes no space. Only the `highlight` column is drawn in the tones; the others in `line-strong` (`highlight: nil` colours them all). `titles` and `value_labels` are of the whole column. |
+| `legend` | `:boolean` | `false` | Legend of the `series` under the bars (a swatch in the tone of each one and its name). |
+| `today` | `:any` | `nil` | Index of the column (or its label) outlined as "today" (2px of `ink`, 2px apart; `data-today`). |
 | `value_labels` | `:boolean` | `false` | Writes the value above each bar (`data-part="bar-chart-value"`), formatted by `y_format` (default: the number, with a decimal comma). |
 | `shape` | `:string` | `"round"` | `round`, `square` |
 | `loop` | `:boolean` | `false` | The canvas loop: the bars grow from the baseline in turn (`mo-bar`, 6s, 80ms apart). |

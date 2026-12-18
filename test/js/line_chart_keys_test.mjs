@@ -89,3 +89,24 @@ test("the ghost series gets its hollow end point at the last value; the solid on
   assert.notEqual(ends[1].getAttribute("cy"), ends[0].getAttribute("cy"))
   t.h.destroyed()
 })
+
+test("X labels: the last one stays and the earlier one that would touch it is hidden; a fluid chart is released", {skip}, () => {
+  const labels = ["jan", "fev", "mar", "abr"]
+  const svgLabels = labels.map((l, i) => `<text data-part="line-chart-x-label" data-i="${i}">${l}</text>`).join("")
+  document.body.innerHTML = `<div id="lc2" data-lu-fluid="" data-lu-chart-data='${JSON.stringify({...DATA, w: 130, iw: 80})}' data-lu-config='{}'>
+    <svg data-part="line-chart-svg" tabindex="0">
+      <line data-part="line-chart-gridline"/><line data-part="line-chart-gridline"/><line data-part="line-chart-gridline"/>
+      ${svgLabels}
+      <path data-part="line-chart-line"/><path data-part="line-chart-line"/>
+      <g data-part="line-chart-hover" style="display:none"><line data-part="line-chart-guide"/></g>
+      <rect data-part="line-chart-hit"/>
+    </svg><div data-part="line-chart-tip" style="display:none"></div></div>`
+  const el = document.getElementById("lc2")
+  // 130px wide: points 27px apart, "jan" is ~19px wide: 27 < 19 + 8 -> every other label is hidden
+  Object.defineProperty(el, "clientWidth", {value: 130})
+  Object.assign(Object.create(hook), {el}).mounted()
+  const shown = [...el.querySelectorAll('[data-part="line-chart-x-label"]')].map((t) => t.style.display !== "none")
+  assert.equal(shown[3], true, "the last label always stays")
+  assert.equal(shown[2], false, "the penultimate one would touch the last")
+  assert.equal(el.hasAttribute("data-lu-fluid"), false)
+})

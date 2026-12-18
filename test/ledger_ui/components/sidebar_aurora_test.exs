@@ -467,11 +467,11 @@ defmodule LedgerUI.Components.SidebarAuroraTest do
       assert html |> String.split(~s(role="tooltip")) |> length() == 2
     end
 
-    test "the preview card is the one of the rail (bg-tip-glass), outside the glass cards" do
+    test "the preview card is the one of the rail (bg-tip), outside the glass cards" do
       doc = doc(render_aurora())
 
       card = LazyHTML.query(doc, "[data-lu-rail-preview]")
-      assert LazyHTML.attribute(card, "class") |> hd() =~ "bg-tip-glass"
+      assert LazyHTML.attribute(card, "class") |> hd() =~ ~r/bg-tip(?!-)/
       assert LazyHTML.attribute(card, "class") |> hd() =~ "w-[220px]"
       # top layer: above the main column's stacking context
       assert LazyHTML.attribute(card, "popover") == ["manual"]

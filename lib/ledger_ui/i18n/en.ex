@@ -240,6 +240,7 @@ defmodule LedgerUI.I18n.En do
     "sidebar.collapse" => "Collapse",
     "sidebar.views" => "Views",
     "sidebar.try" => "Try",
+    "sidebar.command" => "Command",
     "labels.signature" => %{
       signature_draw: "Draw",
       signature_type: "Type",

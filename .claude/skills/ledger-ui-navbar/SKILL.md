@@ -44,7 +44,9 @@ goes on the left and the visual weight.
       </:end>
     </.navbar>
 
-`variant`: `"default"` (64px, a line under it), `"float"` (a detached raised bar), `"clear"`
+`variant`: `"default"` (the Panelo row: 56px, no background and no line, 18px at the sides, for the
+top of the column of `shell layout="aurora"`: crumbs, an `avatar_group/1`, the bell with its dot and
+the "Novo" button), `"bar"` (the older bar: 64px, a line under it, sticky), `"float"` (a detached raised bar), `"clear"`
 (transparent, over a hero), `"dense"` (48px) or `"mobile"` (56px). `size="sm"` is 52px. Slots:
 `inner_block` (the left side), `:center`, `:end` (the right side) and `:tabs`, which makes the bar
 two rows (the tabs row under the content).
@@ -57,7 +59,7 @@ blurs what scrolls under it, like `Shell.header/1`.
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `variant` | `:string` | `"default"` | `default`, `canvas`, `float`, `clear`, `dense`, `mobile` - `canvas` is the same as `default` (the canvas's own bar). |
+| `variant` | `:string` | `"default"` | `default`, `canvas`, `bar`, `float`, `clear`, `dense`, `mobile` - `default` is the Panelo row (56px, no background, no line); `canvas` is the same as `default`; `bar` is the older 64px sticky bar with a line under it. |
 | `size` | `:string` | `"md"` | `md`, `sm` |
 | `id` | `:string` | `nil` |  |
 | `class` | `:any` | `nil` |  |
@@ -93,7 +95,7 @@ last one, the page itself, is the current one, and an item with no link is plain
 |---|---|---|---|
 | `items` (required) | `:list` |  |  |
 | `label` | `:any` | `nil` | The `aria-label` of the `nav` (`nil` leaves it out). |
-| `variant` | `:string` | `"canvas"` | `canvas`, `plain` - `plain` is the bare trail of the app top bar (larger text, no chips). Under `data-palette="midone"` a chevron separates the items in both variants. |
+| `variant` | `:string` | `"canvas"` | `canvas`, `plain` - `plain` is the bare trail of the Panelo row (13.5px `muted`, the current one `ink` 500, `/` in `subtle`, no chips). Under `data-palette="midone"` a chevron separates the items in both variants. |
 | `icon` | `:string` | `nil` | An icon before the trail (`grid`). |
 | `link_padding` | `:string` | `"default"` | `default`, `flush` - `flush`: a linked crumb of the `canvas` variant has no side padding (the current one keeps it). |
 | `radius` | `:string` | `"md"` | `md`, `compact` - The corners of the crumb pills of the `canvas` variant: `md` or `compact` (7px). |

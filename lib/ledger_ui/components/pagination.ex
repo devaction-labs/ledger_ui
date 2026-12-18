@@ -38,6 +38,17 @@ defmodule LedgerUI.Components.Pagination do
   `pagination.summary` ("Mostrando 1–15 de 128" in `pt_BR`). To put text from the app in front
   (`1 selecionado ·`) write it in the `summary` template: `summary="1 selecionado · %{shown} de %{total}"`.
 
+  `arrow_text` writes the text next to the arrows, in the markup: "‹ Previous" before the pages and "Next ›"
+  after them (the arrows go to the sides, as with `arrows_at="sides"`). `prev_label` and `next_label` are
+  that text (default `pagination.arrow_prev`/`pagination.arrow_next`: "Previous"/"Next", "Anterior"/"Próxima")
+  and, as the text is visible, also the accessible name: the arrow has no separate `aria-label`. Without
+  `arrow_text` they stay the `aria-label` of the icon-only arrow ("Previous page"). It does not apply to
+  `shape="compact"`. The list footer "1–9 de 1.284 empenhos" on the left is the summary of `shape="rounded"`
+  (`total_entries`, `page_size` and `summary_label`), with the pages at the right:
+
+      <.pagination shape="rounded" arrow_text page={1} page_size={9} total_entries={1284}
+        summary_label="empenhos" patch={&"/empenhos?page=\#{&1}"} />
+
   `page_size_at` places the page size select: `end` (default, after the pages), `summary` (right
   after the summary) or `before` (before the pages). With an `id`, the select's form is
   `"\#{id}-size-form"` and the select `"\#{id}-page-size"`.
@@ -69,6 +80,8 @@ defmodule LedgerUI.Components.Pagination do
     "lg" => "min-w-10 h-10"
   }
 
+  @arrow_h %{"sm" => "h-[26px]", "md" => "h-7", "lg" => "h-10"}
+
   # classic bar: the button of a page, and the ghost icon button of the arrows
   @classic_base "inline-grid h-8 min-w-8 cursor-pointer place-items-center rounded-md midone:rounded-sm border-0 bg-transparent px-2 text-[13.5px] text-ink-2 tabular-nums no-underline hover:bg-hover"
   # the current page is the one with `aria-current="page"` (links and buttons)
@@ -77,6 +90,10 @@ defmodule LedgerUI.Components.Pagination do
   # the arrows are buttons like the pages (the original `lu-btn` ghost icon ones take the bar's rules)
   @classic_arrow @classic_base <>
                    " disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent [&_svg]:size-4"
+
+  # `arrow_text`: the arrow grows to its text (an icon and a word, side by side)
+  @reset_text "flex h-full min-w-full cursor-pointer items-center justify-center gap-1.5 border-0 bg-transparent p-0 whitespace-nowrap no-underline"
+  @classic_arrow_text "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md midone:rounded-sm border-0 bg-transparent px-2.5 text-[13.5px] whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent [&_svg]:size-4"
 
   @size_select "h-8 min-w-0 rounded-md border border-line-strong bg-panel px-2.5 text-ink transition-[border-color,box-shadow] hover:border-[color-mix(in_oklab,var(--lu-line-strong)_60%,var(--lu-muted))] focus-within:border-focus-ring focus-visible:outline-none focus-visible:shadow-focus-control"
 
@@ -130,8 +147,21 @@ defmodule LedgerUI.Components.Pagination do
     doc:
       "Where the arrows go in the canvas pager: `end` (the bundle: both after the pages) or `sides` (previous before the pages, next after them, as in the classic bar)."
 
-  attr :prev_label, :string, default: nil
-  attr :next_label, :string, default: nil
+  attr :arrow_text, :boolean,
+    default: false,
+    doc:
+      "Writes the text next to the arrows (\"Previous\" / \"Next\"; `prev_label` and `next_label` change it) and puts the arrows at the sides of the pages. The text is the accessible name. No effect on `shape=\"compact\"`."
+
+  attr :prev_label, :string,
+    default: nil,
+    doc:
+      "`aria-label` of the previous arrow; with `arrow_text` the visible text of the arrow (and its name)."
+
+  attr :next_label, :string,
+    default: nil,
+    doc:
+      "`aria-label` of the next arrow; with `arrow_text` the visible text of the arrow (and its name)."
+
   attr :page_label, :string, default: nil
 
   attr :page_attrs, :any,
@@ -152,12 +182,14 @@ defmodule LedgerUI.Components.Pagination do
   def pagination(assigns) do
     changed0 = assigns.__changed__
 
+    text? = assigns.arrow_text and (assigns.variant || assigns.shape) != "compact"
+
     assigns =
       I18n.texts(assigns,
         page_size_label: "pagination.page_size",
         page_size_aria: "pagination.rows_per_page",
-        prev_label: "pagination.prev_page",
-        next_label: "pagination.next_page",
+        prev_label: if(text?, do: "pagination.arrow_prev", else: "pagination.prev_page"),
+        next_label: if(text?, do: "pagination.arrow_next", else: "pagination.next_page"),
         page_label: "pagination.page"
       )
 
@@ -187,6 +219,7 @@ defmodule LedgerUI.Components.Pagination do
         :next,
         arrow(assigns, page + 1, page < total, assigns.next_label, "chevron-right")
       )
+      |> assign(:arrows_at_eff, if(assigns.arrow_text, do: "sides", else: assigns.arrows_at))
       |> assign(:sizes, Enum.map(assigns.page_sizes, &size_option(&1, assigns)))
       |> assign(:row_class, cx(["flex flex-wrap items-center gap-2.5", assigns.class]))
       |> assign(:size_select, @size_select)
@@ -212,8 +245,9 @@ defmodule LedgerUI.Components.Pagination do
           select_id: [:rest],
           summary_role: [:total_entries],
           ellipsis_attrs: [:page_attrs],
-          prev: [:page, :prev_label, :target] ++ count ++ nav,
-          next: [:page, :next_label, :target] ++ count ++ nav,
+          arrows_at_eff: [:arrow_text, :arrows_at],
+          prev: [:page, :prev_label, :target, :arrow_text, :shape] ++ count ++ nav,
+          next: [:page, :next_label, :target, :arrow_text, :shape] ++ count ++ nav,
           sizes: [:page_sizes, :page_size, :page_size_label],
           row_class: [:class],
           size_select: []
@@ -265,7 +299,8 @@ defmodule LedgerUI.Components.Pagination do
         rest={@nav_rest}
         pages={@pages}
         arrows={@arrows}
-        arrows_at={@arrows_at}
+        arrows_at={@arrows_at_eff}
+        arrow_text={@arrow_text}
         prev={@prev}
         next={@next}
         on_change={@on_change}
@@ -292,7 +327,8 @@ defmodule LedgerUI.Components.Pagination do
       rest={@nav_rest}
       pages={@pages}
       arrows={@arrows}
-      arrows_at={@arrows_at}
+      arrows_at={@arrows_at_eff}
+      arrow_text={@arrow_text}
       prev={@prev}
       next={@next}
       on_change={@on_change}
@@ -334,6 +370,7 @@ defmodule LedgerUI.Components.Pagination do
   attr :pages, :list, required: true
   attr :arrows, :boolean, required: true
   attr :arrows_at, :string, default: "end"
+  attr :arrow_text, :boolean, default: false
   attr :prev, :map, required: true
   attr :next, :map, required: true
   attr :on_change, :any, required: true
@@ -412,26 +449,28 @@ defmodule LedgerUI.Components.Pagination do
     assigns =
       assign(assigns,
         reset: @reset,
+        arrow_reset: if(assigns.arrow_text, do: @reset_text, else: @reset),
         page_off: @page_off,
         page_class: page_class(assigns.shape, assigns.size),
         on_class: @page_on[assigns.shape],
-        arrow_class: arrow_class(assigns.shape, assigns.size)
+        arrow_class: arrow_class(assigns.shape, assigns.size, assigns.arrow_text)
       )
 
     assigns =
       settle(assigns, changed0,
         reset: [],
+        arrow_reset: [:arrow_text],
         page_off: [],
         page_class: [:shape, :size],
         on_class: [:shape],
-        arrow_class: [:shape, :size]
+        arrow_class: [:shape, :size, :arrow_text]
       )
 
     ~H"""
     <div data-part="pagination" class={@class} {@rest}>
       <span :if={@arrows and @arrows_at == "sides"} data-part="pagination-arrow" class={@arrow_class}><.arrow_body
         arrow={@prev}
-        reset={@reset}
+        reset={@arrow_reset}
       /></span>
       <%= for p <- @pages do %>
         <span
@@ -478,7 +517,7 @@ defmodule LedgerUI.Components.Pagination do
       /></span>
       <span :if={@arrows} data-part="pagination-arrow" class={@arrow_class}><.arrow_body
         arrow={@next}
-        reset={@reset}
+        reset={@arrow_reset}
       /></span>
     </div>
     """
@@ -493,23 +532,53 @@ defmodule LedgerUI.Components.Pagination do
       :if={@arrow.link != %{}}
       data-part="pagination-link"
       class={@reset}
-      aria-label={@arrow.label}
+      aria-label={!@arrow.text? && @arrow.label}
       {@arrow.link}
-    ><.icon name={@arrow.icon} size="sm" /></a>
+    ><.arrow_content arrow={@arrow} /></a>
     <button
       :if={@arrow.link == %{}}
       data-part="pagination-button"
       type="button"
       class={@reset}
-      aria-label={@arrow.label}
+      aria-label={!@arrow.text? && @arrow.label}
       phx-click={@arrow.on_change}
       phx-value-page={@arrow.page}
       phx-target={@arrow.target}
-    ><.icon name={@arrow.icon} size="sm" /></button>
+    ><.arrow_content arrow={@arrow} /></button>
+    """
+  end
+
+  # a disabled arrow with its text: the whole arrow is dimmed and marked
+  defp arrow_body(%{arrow: %{text?: true, enabled?: false}} = assigns) do
+    ~H"""
+    <span
+      data-part="pagination-arrow-disabled"
+      class={[@reset, "cursor-default opacity-45"]}
+      aria-disabled="true"
+    ><.arrow_content arrow={@arrow} /></span>
     """
   end
 
   defp arrow_body(assigns) do
+    ~H"""
+    <.arrow_content arrow={@arrow} />
+    """
+  end
+
+  # the icon alone, or with the visible text (`arrow_text`): the previous one is "icon text", the next one "text icon"
+  attr :arrow, :map, required: true
+
+  defp arrow_content(%{arrow: %{text?: true}} = assigns) do
+    ~H"""
+    <.icon :if={@arrow.icon == "chevron-left"} name={@arrow.icon} size="sm" /><span data-part="pagination-arrow-text">{@arrow.label}</span><.icon
+      :if={@arrow.icon != "chevron-left"}
+      name={@arrow.icon}
+      size="sm"
+    />
+    """
+  end
+
+  defp arrow_content(assigns) do
     ~H"""
     <.icon name={@arrow.icon} size="sm" />
     """
@@ -519,28 +588,35 @@ defmodule LedgerUI.Components.Pagination do
 
   defp classic_arrow(assigns) do
     changed0 = assigns.__changed__
-    assigns = assign(assigns, :arrow_class, @classic_arrow)
-    assigns = settle(assigns, changed0, arrow_class: [])
+
+    assigns =
+      assign(
+        assigns,
+        :arrow_class,
+        if(assigns.arrow.text?, do: @classic_arrow_text, else: @classic_arrow)
+      )
+
+    assigns = settle(assigns, changed0, arrow_class: [:arrow])
 
     ~H"""
     <a
       :if={@arrow.link != %{} and @arrow.enabled?}
       data-part="pagination-arrow"
-      aria-label={@arrow.label}
+      aria-label={!@arrow.text? && @arrow.label}
       class={@arrow_class}
       {@arrow.link}
-    ><.icon name={@arrow.icon} /></a>
+    ><.arrow_content arrow={@arrow} /></a>
     <button
       :if={@arrow.link == %{} or !@arrow.enabled?}
       data-part="pagination-arrow"
-      aria-label={@arrow.label}
+      aria-label={!@arrow.text? && @arrow.label}
       class={@arrow_class}
       type="button"
       disabled={!@arrow.enabled?}
       phx-click={@arrow.enabled? && @arrow.on_change}
       phx-value-page={@arrow.page}
       phx-target={@arrow.target}
-    ><.icon name={@arrow.icon} /></button>
+    ><.arrow_content arrow={@arrow} /></button>
     """
   end
 
@@ -553,7 +629,19 @@ defmodule LedgerUI.Components.Pagination do
     ]
   end
 
-  defp arrow_class(shape, size) do
+  defp arrow_class(shape, size, text? \\ false)
+
+  # `arrow_text`: as tall as a page, as wide as its text
+  defp arrow_class(shape, size, true) do
+    [
+      "inline-flex items-center border border-line-strong px-2.5 text-ink-2",
+      @arrow_h[size],
+      @pager_font[size],
+      radius(shape)
+    ]
+  end
+
+  defp arrow_class(shape, size, false) do
     [
       "grid place-items-center border border-line-strong px-1.5 text-ink-2",
       @arrow_dims[size],
@@ -602,6 +690,7 @@ defmodule LedgerUI.Components.Pagination do
       page: page,
       enabled?: enabled?,
       interactive?: interactive?(a),
+      text?: a.arrow_text and a.shape != "compact",
       label: label,
       icon: icon,
       link: if(enabled?, do: link_attrs(a, page), else: %{}),

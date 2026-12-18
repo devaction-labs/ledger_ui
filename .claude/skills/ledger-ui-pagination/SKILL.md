@@ -62,6 +62,17 @@ Numbers in the summary and in the compact pager use the thousands separator of t
 `pagination.summary` ("Mostrando 1–15 de 128" in `pt_BR`). To put text from the app in front
 (`1 selecionado ·`) write it in the `summary` template: `summary="1 selecionado · %{shown} de %{total}"`.
 
+`arrow_text` writes the text next to the arrows, in the markup: "‹ Previous" before the pages and "Next ›"
+after them (the arrows go to the sides, as with `arrows_at="sides"`). `prev_label` and `next_label` are
+that text (default `pagination.arrow_prev`/`pagination.arrow_next`: "Previous"/"Next", "Anterior"/"Próxima")
+and, as the text is visible, also the accessible name: the arrow has no separate `aria-label`. Without
+`arrow_text` they stay the `aria-label` of the icon-only arrow ("Previous page"). It does not apply to
+`shape="compact"`. The list footer "1–9 de 1.284 empenhos" on the left is the summary of `shape="rounded"`
+(`total_entries`, `page_size` and `summary_label`), with the pages at the right:
+
+    <.pagination shape="rounded" arrow_text page={1} page_size={9} total_entries={1284}
+      summary_label="empenhos" patch={&"/empenhos?page=#{&1}"} />
+
 `page_size_at` places the page size select: `end` (default, after the pages), `summary` (right
 after the summary) or `before` (before the pages). With an `id`, the select's form is
 `"#{id}-size-form"` and the select `"#{id}-page-size"`.
@@ -95,8 +106,9 @@ after the summary) or `before` (before the pages). With an `id`, the select's fo
 | `arrows` | `:boolean` | `true` |  |
 | `page_size_at` | `:string` | `"end"` | `end`, `summary`, `before` - Where the page size select goes: `end` (after the pages), `summary` (right after the summary) or `before` (before the pages). |
 | `arrows_at` | `:string` | `"end"` | `end`, `sides` - Where the arrows go in the canvas pager: `end` (the bundle: both after the pages) or `sides` (previous before the pages, next after them, as in the classic bar). |
-| `prev_label` | `:string` | `nil` |  |
-| `next_label` | `:string` | `nil` |  |
+| `arrow_text` | `:boolean` | `false` | Writes the text next to the arrows ("Previous" / "Next"; `prev_label` and `next_label` change it) and puts the arrows at the sides of the pages. The text is the accessible name. No effect on `shape="compact"`. |
+| `prev_label` | `:string` | `nil` | `aria-label` of the previous arrow; with `arrow_text` the visible text of the arrow (and its name). |
+| `next_label` | `:string` | `nil` | `aria-label` of the next arrow; with `arrow_text` the visible text of the arrow (and its name). |
 | `page_label` | `:string` | `nil` |  |
 | `page_attrs` | `:any` | `nil` | Function from a page number (or `:ellipsis`) to extra attrs (`%{style: ..., class: ...}`) of its item, e.g. for staggered animations. |
 | `class` | `:any` | `nil` |  |

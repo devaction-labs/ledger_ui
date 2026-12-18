@@ -59,7 +59,8 @@ screen in `sessionStorage` (`state_storage="local"` for `localStorage`) and give
     `navbar_cluster/1`) that opens a 330px menu aligned to the end: the action "Pin / Unpin this page ·
     label", the pinned pages with their `⌘1` to `⌘6` shortcut (on hover it becomes the `x` that unpins),
     the recent ones with a pin and "Clear", and the footer "Saved in this browser". The count turns
-    `warn` at `max_pinned` and the pins are disabled. Put it in the `:end` slot of the navbar, BEFORE
+    `warn` at `max_pinned` and the pins are disabled. With no pinned page the count is hidden; `show_zero` draws
+    it with `0` in the same box. Put it in the `:end` slot of the navbar, BEFORE
     `navbar_cluster/1`:
 
         <:end>
@@ -109,6 +110,7 @@ Styled only with Tailwind utilities; elements carry `data-part` (`page-trail`, `
 | `recent` | `:integer` | `8` | How many recents to show and keep; `0` hides them. |
 | `variant` | `:string` | `"default"` | `default`, `inline`, `menu`, `compact` - `menu`: the Shortcuts button with a menu (for the `:end` slot of the navbar, before the cluster). `default` and `inline`: the bar of pinned and recent pages. `compact`: the bar with icons only. |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` - Only for `variant="menu"`: the corners of the button (`pill`: fully round). |
+| `show_zero` | `:boolean` | `false` | Only for `variant="menu"`: draws the count box with `0` when nothing is pinned (default: hidden, as before). |
 | `hotkeys` | `:boolean` | `true` | `⌘1` to `⌘6` (`Ctrl+1` to `Ctrl+6`) open the pinned pages in order. |
 | `nav` | `:list` | `nil` | Only for `variant="menu"`: the `nav` of `sidebar/1`. A page whose item has a `hotkey` (`"g c"`) shows the keys in the menu. |
 | `key` | `:string` | `"lu:trail"` | `localStorage` key; scope it per user. |

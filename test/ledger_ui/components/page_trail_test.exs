@@ -330,7 +330,8 @@ defmodule LedgerUI.Components.PageTrailTest do
   describe "variant=\"menu\"" do
     defp menu(assigns, extra \\ %{}) do
       assigns =
-        Map.merge(%{trail: trail(), max_pinned: 6, label: nil}, assigns) |> Map.merge(extra)
+        Map.merge(%{trail: trail(), max_pinned: 6, label: nil, show_zero: false}, assigns)
+        |> Map.merge(extra)
 
       ~H"""
       <.page_trail
@@ -339,6 +340,7 @@ defmodule LedgerUI.Components.PageTrailTest do
         variant="menu"
         label={@label}
         max_pinned={@max_pinned}
+        show_zero={@show_zero}
       />
       """
       |> rendered_to_string()
@@ -369,6 +371,32 @@ defmodule LedgerUI.Components.PageTrailTest do
       assert html =~ "Pin the pages you use most"
       assert html =~ "Pin this page" and html =~ "Clientes"
       assert html =~ ~s(phx-click="lu:trail:pin")
+    end
+
+    test "show_zero draws the count box with 0, same classes as the normal count" do
+      empty = trail(%{pinned: []})
+      html = menu(%{trail: empty, show_zero: true})
+      assert html =~ ~s(data-part="page-trail-count")
+      assert html =~ ~r/data-part="page-trail-count"[^>]*>0</
+      refute html =~ "pr-3.5"
+
+      normal = menu(%{trail: trail()})
+
+      [cls_zero] =
+        Regex.run(~r/data-part="page-trail-count"\s+class="([^"]*)"/, html,
+          capture: :all_but_first
+        )
+
+      [cls_n] =
+        Regex.run(~r/data-part="page-trail-count"\s+class="([^"]*)"/, normal,
+          capture: :all_but_first
+        )
+
+      assert cls_zero == cls_n
+    end
+
+    test "show_zero false (default) keeps the count hidden at 0" do
+      refute menu(%{trail: trail(%{pinned: []}), show_zero: false}) =~ "page-trail-count"
     end
 
     test "the current page pinned: the action unpins it; pinned rows carry ⌘1..⌘6" do

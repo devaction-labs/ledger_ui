@@ -248,6 +248,8 @@ defmodule LedgerUI.I18n.En do
     "pagination.rows_per_page" => "Rows per page",
     "pagination.prev_page" => "Previous page",
     "pagination.next_page" => "Next page",
+    "pagination.arrow_prev" => "Previous",
+    "pagination.arrow_next" => "Next",
     "pagination.summary" => "Showing %{first}–%{last} of %{total}",
     "pagination.summary_short" => "%{first}–%{last} of %{total} %{label}",
     "password.show" => "Show the password",

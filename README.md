@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.36.1"}]
+  [{:ledger_ui, "~> 0.36.2"}]
 end
 ```
 
@@ -460,6 +460,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-entity-square` | `entity_square` | Entity square: the 20px square that stands for a company, an account or a space. |
 | `/ledger-ui-error-page` | `error_page`, `error_state`, `error_links` | The canvas's error screens (styled only with Tailwind utilities): the whole page an `ErrorHTML` renders (`error_page/1`), the error inside the app (`error_state/1`) and the list of links under the actions (`error_links/1`). |
 | `/ledger-ui-fab` | `fab`, `fab_dial` | Floating action buttons: `fab/1`, one button (the canvas's solid ink button, or the retracting pill) and `fab_dial/1`, a speed-dial that opens a column of actions. |
+| `/ledger-ui-filter-chip` | `filter_chip` | A filter chip with its label inside: "Status  Todos ▾". |
 | `/ledger-ui-filter-chips` | `filter_chips` | Filter chips: the row of small toggles that narrows a list or a table (a label, an owner, a status). |
 | `/ledger-ui-filter-menu` | `filter_menu` | A filter button that opens a menu of filters: one row per group that opens a second panel to its side with the group's options as checkboxes (or radios), plus flat sections (a sort order) in the same menu. |
 | `/ledger-ui-flow` | `flow`, `flow_section`, `flow_chips`, `flow_chip`, `flow_panel_head`, `flow_panel_tabs`, `flow_panel_body`, `flow_panel_foot`, `flow_inspector` | Workflow editor: steps on a dotted board joined by connections that carry the condition of each branch, a toolbar at the bottom and the configuration panel of a step on the right. |
@@ -3015,7 +3016,7 @@ The side menu of the shell, in seven formats that read the same data:
 <.sidebar_script />
 ```
 
-`<.upgrade_card>` — The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button.
+`<.upgrade_card>` — The dashed card at the foot of a sidebar: a title with an icon, a line of text, an optional line and a small button.
 
 ```heex
 <.upgrade_card title="title">
@@ -3506,6 +3507,18 @@ Entity square: the 20px square that stands for a company, an account or a space.
 
 ```heex
 <.entity_square />
+```
+
+#### FilterChip
+
+A filter chip with its label inside: "Status Todos ▾".
+
+`<.filter_chip>`
+
+```heex
+<.filter_chip label="label">
+  Texto
+</.filter_chip>
 ```
 
 #### FilterChips

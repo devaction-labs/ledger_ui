@@ -1,0 +1,82 @@
+defmodule LedgerUI.Components.FilterChip do
+  @moduledoc """
+  A filter chip with its label inside: "Status  Todos ▾". A 32px box with an 8px corner (`rounded-sm`), the
+  label at the left in 13px `muted` and, after it, the control that picks the value (an `<.input>`, a `<.select>`,
+  a date picker or a `<.filter_menu>`) with no frame of its own.
+
+      <.filter_chip label="Status">
+        <.filter_menu id="status-filter" icon="chevron-down" label="Todos" show_count={false} groups={@groups} />
+      </.filter_chip>
+
+      <.filter_chip label="Cliente" for="client-q"><.input id="client-q" name="q" placeholder="Buscar" /></.filter_chip>
+
+  The chip draws the only border, surface and focus ring (`focus-within`, and `border-neg` when the control
+  inside is `aria-invalid`). The control is stripped by selectors on its `data-part`
+  (`input`, `select-control`, native `select`) or on the trigger of the `filter_menu` (`data-lu-trigger`): height 30px,
+  no border, no background, no shadow, no horizontal padding, no radius, 13px text. They are `!` utilities, so they
+  win over the size, variant and state classes of the control, whichever the order of the CSS. The control keeps
+  its own width (`class="w-40"` on the control, or `class` on the chip to give the box a width).
+
+  With a `filter_menu` inside the chip does not shrink (`flex-none`, through `has-[...]`, so it also wins over a
+  `flex-1` in `class`) and hides the count of the trigger (`[data-part=filter-count]` inside `data-lu-trigger`;
+  the counts of the groups in the open panel stay). Pass `show_count={false}` to the `filter_menu` anyway
+  (kit 0.36.1+): it is the one that never draws the count.
+
+  The root is `data-part="filter-field"` (`filter-chip` is the item of `filter_chips/1`) and the label
+  `filter-field-label`.
+
+  It is not `filter_chips/1` (plural): that one is the row of toggle chips that narrows a list (a label, an owner),
+  each one a button; this one is a field with a label, one chip per filter, and the value lives in its control.
+
+  `for` is the `id` of the control: the label becomes a `<label for>` (a click on it focuses the control); without it
+  the label is a `<span>`. The root is a `role="group"` named by the label.
+  """
+  use LedgerUI.Component
+
+  # the box: 32px, 8px corner, the one border and focus ring
+  @chip "inline-flex h-8 items-center gap-1.5 rounded-sm border border-line-strong bg-panel pr-2 pl-2.5 text-[13px] text-ink focus-within:border-focus-ring focus-within:shadow-focus-control has-[[aria-invalid=true]]:border-neg has-[[data-part=filter-menu]]:flex-none"
+
+  # the control inside (the box of an input, the box of a select, the trigger of a filter_menu); `!` so the frame of the control never comes back (size, variant, state and hover classes of the kit)
+  @inner "[&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:h-[30px]! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:min-h-0! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:border-0! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:bg-transparent! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:px-0! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:shadow-none! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:rounded-none! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:text-[13px]! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:text-ink!"
+
+  # the count of the filter_menu trigger, never in the chip
+  @no_count "[&_[data-lu-trigger]_[data-part=filter-count]]:hidden!"
+
+  attr :label, :string,
+    required: true,
+    doc: "The text inside the chip, at the left, 13px `muted`."
+
+  attr :for, :string,
+    default: nil,
+    doc: "The `id` of the control: the label becomes a `<label for>`."
+
+  attr :class, :any, default: nil, doc: "Layout (a width, `flex-1`)."
+  attr :rest, :global
+
+  slot :inner_block,
+    required: true,
+    doc: "The control: `<.input>`, `<.select>`, a date picker or `<.filter_menu>`."
+
+  def filter_chip(assigns) do
+    ~H"""
+    <div
+      data-part="filter-field"
+      role="group"
+      aria-label={@label}
+      class={[chip_class(), @class]}
+      {@rest}
+    >
+      <label
+        :if={@for}
+        data-part="filter-field-label"
+        for={@for}
+        class="shrink-0 whitespace-nowrap text-muted"
+      >{@label}</label>
+      <span :if={!@for} data-part="filter-field-label" class="shrink-0 whitespace-nowrap text-muted">{@label}</span>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  defp chip_class, do: cx([@chip, @inner, @no_count])
+end

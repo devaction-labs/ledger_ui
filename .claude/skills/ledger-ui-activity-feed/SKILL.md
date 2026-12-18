@@ -41,9 +41,9 @@ Activity feed: who did what, when, with the quote or the tags that go with it.
     </.activity_feed>
 
 `activity_feed/1` is the `<ul>` (named by `label`, default "Recent activity"); `activity_item/1` is a
-`<li>` with the avatar (28px: `avatar_name`/`avatar_src` or the `:avatar` slot) and the text in 13/18
+`<li>` with the avatar (28px: `avatar_name`/`avatar_src` or the `:avatar` slot) and the text in 12.5/18
 `text-muted`, where every `<b>` (the names) is weight 500 in `text-ink`. `time` is written after the text
-as " · time". `:quote` is a `bg-tray` box (10px corner, 1px `border-line`, 13/20 `text-ink`) and
+as " · time". `:quote` is a `bg-tray/60` box (10px corner, an inner 1px ring `line-strong/50`, 13/20 `text-ink`) and
 `:tags` a wrapping row of tags. Items are 10px apart, split by a `border-line` divider
 (`divider={false}` on the last one). Put a `composer/1` above it for the box that starts a post.
 It takes `phx-update="stream"` as `data_list/1` does.

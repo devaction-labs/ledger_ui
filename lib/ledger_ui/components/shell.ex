@@ -363,7 +363,7 @@ defmodule LedgerUI.Components.Shell do
   @aurora_rail_w "has-[>[data-part=shell-rail]_[data-part=rail][data-variant=compact]]:[--lu-rail-w:48px] " <>
                    "not-in-data-[collapsed]:has-[>[data-part=shell-rail]_[data-part=rail][data-variant=expanded]]:[--lu-rail-w:232px] " <>
                    "in-data-[collapsed]:has-[>[data-part=shell-rail]_[data-part=rail][data-variant=expanded]]:[--lu-rail-w:var(--lu-rail-collapsed-w,48px)]"
-  @aurora_panel "min-w-0 flex-1 rounded-xl bg-panel p-4 md:p-6"
+  @aurora_panel "min-w-0 flex-1 rounded-xl bg-panel px-4 py-5 md:px-6 md:py-7"
   @aurora_panel_flush "min-w-0 flex-1 rounded-xl bg-panel"
 
   @aurora_cols_motion "md:transition-[grid-template-columns] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
@@ -790,7 +790,7 @@ defmodule LedgerUI.Components.Shell do
         data-part="shell-aside"
         aria-label={@aside_label}
         class={[
-          "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong bg-panel lg:row-start-1",
+          "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong/70 bg-panel lg:row-start-1",
           if(@side?, do: "md:col-start-3 lg:col-start-4", else: "md:col-start-2 lg:col-start-3")
         ]}
       >
@@ -1542,7 +1542,7 @@ defmodule LedgerUI.Components.Shell do
         :if={@aside != []}
         data-part="shell-aside"
         aria-label={@aside_label}
-        class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong bg-panel md:col-start-2 lg:col-start-3 lg:row-start-1"
+        class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong/70 bg-panel md:col-start-2 lg:col-start-3 lg:row-start-1"
       >
         {render_slot(@aside)}
       </aside>
@@ -1714,7 +1714,7 @@ defmodule LedgerUI.Components.Shell do
   defp aurora_panel_class(tabs?, main_class, edge?, padded?) do
     cx([
       if(padded?, do: @aurora_panel, else: @aurora_panel_flush),
-      if(tabs?, do: "rounded-tl-none", else: "border border-line-strong"),
+      if(tabs?, do: "rounded-tl-none", else: "border border-line-strong/70"),
       edge? && "max-md:rounded-none max-md:border-0 max-md:shadow-none",
       main_class
     ])
@@ -1882,7 +1882,7 @@ defmodule LedgerUI.Components.Shell do
 
   ## Shared look (public for `Sidebar`, `Navbar` and the other shell parts; not part of the API)
 
-  @tbtn "relative grid size-9 cursor-pointer place-items-center rounded-md border border-line-strong bg-panel text-ink hover:bg-hover"
+  @tbtn "relative grid size-9 cursor-pointer place-items-center rounded-md border border-line-strong/70 bg-panel text-ink hover:bg-hover"
   @tbtn_dot "after:absolute after:top-[7px] after:right-[7px] after:size-1.5 after:rounded-full after:shadow-[0_0_0_2px_var(--lu-bg-panel)] after:content-['']"
   # `warn` is the canvas's fixed amber (`.lu-tbtn.dot.warn`), the same as the warning counter
   @tbtn_dot_tone LedgerUI.Helpers.tone_map(%{
@@ -1986,7 +1986,7 @@ defmodule LedgerUI.Components.Shell do
   def nav_item_classes(opts \\ [])
 
   # `card: true` is the item of `sidebar format="card"` (the Panelo board): 30px, radius 8, 13.5px / 500
-  # `ink-2`, the active one `bg-selected`; a `sub` is 28px, indented 34px, `muted`, 400.
+  # ink 75%, the active one ink 5% and `ink`; a `sub` is 28px, indented 34px, `muted`, 400.
   def nav_item_classes(opts) when is_list(opts) and opts != [] do
     if opts[:card], do: card_item_classes(opts), else: base_item_classes(opts)
   end
@@ -1994,9 +1994,9 @@ defmodule LedgerUI.Components.Shell do
   def nav_item_classes(opts), do: base_item_classes(opts)
 
   @card_item "flex w-full items-center gap-2.5 rounded-sm border-0 px-2 text-left text-[13.5px] no-underline focus-visible:shadow-focus-control focus-visible:outline-none [&_svg:not([data-part=nav-caret])]:size-4"
-  @card_on "bg-selected text-ink [&_svg:not([data-part=nav-caret])]:text-ink"
-  @card_off "bg-transparent text-ink-2 hover:bg-hover hover:text-ink [&_svg:not([data-part=nav-caret])]:text-muted"
-  @card_sub_off "bg-transparent text-muted hover:bg-hover hover:text-ink"
+  @card_on "bg-ink/5 text-ink [&_svg:not([data-part=nav-caret])]:text-ink"
+  @card_off "bg-transparent text-ink/75 hover:bg-hover hover:text-ink [&_svg:not([data-part=nav-caret])]:text-muted"
+  @card_sub_off "bg-transparent text-ink/60 hover:bg-hover hover:text-ink"
 
   defp card_item_classes(opts) do
     sub = opts[:sub]
@@ -4043,7 +4043,7 @@ defmodule LedgerUI.Components.Shell do
     "info" => "bg-info",
     "accent" => "bg-accent"
   }
-  @ph_p "mb-0 mt-1.5 text-[15px] leading-6 text-ink-2"
+  @ph_p "mb-0 mt-1.5 text-[15px] leading-6 text-ink/70"
   @ph_count "text-[22px] leading-7 font-normal tracking-normal text-muted"
   @ph_act "ml-auto flex flex-wrap items-center gap-2"
 

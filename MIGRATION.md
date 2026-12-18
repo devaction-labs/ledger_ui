@@ -129,10 +129,11 @@ Como adicionar sem conflito:
 Mudanças de visual padrão (de propósito) e o que fazer no app:
 
 - `page_header` não tem mais padding próprio: dentro do painel de `shell layout="aurora"` (que já tem 24px) o título alinha com o conteúdo. Fora dele (layouts `sidebar`, `framed`...), passe `padded` para voltar ao `px-7 pb-[18px] pt-[26px]`; o título é 22px/600 (era 34px) e `title_size="display"` segue em 30px.
-- `navbar`: o padrão (`default`) é a linha de 56px sem fundo nem linha nem `sticky`. Quem quer a barra de antes (64px, linha embaixo, sticky) usa `variant="bar"`.
+- `navbar`: o padrão (`default`) é a linha de 72px (rodada 2; era 56) sem fundo nem linha nem `sticky`. Quem quer a barra de antes (64px, linha embaixo, sticky) usa `variant="bar"`.
 - `rail`: grupos sem cartão (nada de `bg-glass`, borda e blur), botões de 36px raio 9; coluna de 48px no `shell layout="aurora"` (era 64px). Quem sobrepunha `--lu-rail-w` ou `--lu-rail-collapsed-w` com 64px deve rever o valor.
 - `shell layout="aurora"`: painel de raio 18 com borda `line-strong` e sem sombra, gap e margem de 10px; `:aside` é card (não mais vidro). Novo slot `:sidebar` (`sidebar format="card"`).
 - `sidebar format="card"` é novo; os outros formatos não mudam.
+- Rodada 2 (paridade): item ligado do rail e do `sidebar format="card"` é ink a 5%/8% (`bg-ink/5`, `bg-ink/8`), não mais `bg-selected`; anéis do shell, do banner e do `kpi_card` são `line-strong/70`; `counter` é ink a 6%; o `group_chip` usa `tone-*-solid` a 25%; o quadrado de conta da sidebar é 20px (`entity_square/1`, novo) e `filter_chips/1` é novo. Quem fixava essas classes em testes precisa atualizá-las.
 - Tokens que os componentes usam e o grupo de tokens cria: `bg-selected`, `bg-sunken`, `bg-tray`, `border-line-strong`, `bg-inverse`/`text-on-inverse`, `bg-tone-{tom}-solid`, `rounded-xl` (18), `rounded-sm` (8), `rounded-xs` (6).
 
 ## Paleta `midone` e tokens novos (Fase 7A, "Direção Midone")

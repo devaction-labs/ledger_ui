@@ -34,7 +34,7 @@ Section header: the title of a block of a page, with its counter, a line of fact
 
 A row of at least 40px: the title (14/20, weight 500), a `counter/1` (`count`), the `:meta` slot in
 13px `text-muted` where every `<b>` is a number in `text-ink` (weight 400), and the action on the right
-in 13px `text-muted` with an arrow: a link when `href`, `navigate` or `patch` is given, a button when
+(32px, 8px of padding, radius 8, 13px `text-muted` with a 14px arrow): a link when `href`, `navigate` or `patch` is given, a button when
 only `on_action` is. The `:actions` slot replaces that link with anything (a `button`, a menu).
 `level` is the heading level (`h2` by default).
 

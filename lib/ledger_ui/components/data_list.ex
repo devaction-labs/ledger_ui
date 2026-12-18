@@ -21,13 +21,13 @@ defmodule LedgerUI.Components.DataList do
       </.list_row>
 
   `data_list/1` is the `<ul>`; `list_row/1` is a `<li>` at least 40px high, `gap-2.5`, with a
-  `border-line` divider (`divider={false}` drops it, `indent` moves the row 28px in: a sub-task).
+  `border-line-strong/60` divider (`divider={false}` drops it, `indent` moves the row 28px in: a sub-task).
   The slots are drawn in this order whatever the order in the template: `:status` (a `status_dot/1`
   or a checkbox), `:identity` (an avatar, an ID, a time), `:title` (grows and truncates; `sub` is the
   muted complement, a `<b>` inside it is weight 500), `:tags`, `:numbers`, `:owner`. Inside
   `:identity` a `<time>` is a 108px muted column and a `<code>` is the mono ID (12px muted); inside
-  `:numbers` a `<code>` is the ID, a `<time>` or `<small>` a muted date and a `<b>` the amount (14px,
-  weight 600, `text-ink`). Group the rows with `group_chip/1` and `day_label/1`, one `data_list`
+  `:numbers` a `<code>` is the ID, a `<time>` or `<small>` a muted date (12.5px) and a `<b>` the amount (14px,
+  weight 400, `text-ink`). Group the rows with `group_chip/1` and `day_label/1`, one `data_list`
   per group.
 
   It accepts `phx-update="stream"`: `<.data_list id="tasks" phx-update="stream">` with the rows
@@ -74,7 +74,7 @@ defmodule LedgerUI.Components.DataList do
       data-part="list-row"
       class={[
         "flex min-h-10 items-center gap-2.5 py-2 text-sm leading-5 text-ink",
-        @divider && "border-b border-line",
+        @divider && "border-b border-line-strong/60",
         @indent && "pl-7",
         @interactive && "cursor-pointer hover:bg-hover",
         @class
@@ -105,7 +105,7 @@ defmodule LedgerUI.Components.DataList do
       <span
         :if={@numbers != []}
         data-part="list-row-numbers"
-        class="contents [&_b]:flex-none [&_b]:font-semibold [&_b]:tracking-[-.01em] [&_b]:text-ink [&_code]:flex-none [&_code]:font-mono [&_code]:text-xs [&_code]:text-muted [&_small]:flex-none [&_small]:text-[13px] [&_small]:text-muted [&_time]:flex-none [&_time]:text-[13px] [&_time]:text-muted"
+        class="contents [&_b]:flex-none [&_b]:text-sm [&_b]:font-normal [&_b]:text-ink [&_b]:tabular-nums [&_code]:flex-none [&_code]:font-mono [&_code]:text-xs [&_code]:text-muted [&_small]:flex-none [&_small]:text-[12.5px] [&_small]:text-muted [&_time]:flex-none [&_time]:text-[12.5px] [&_time]:text-muted"
       >
         {render_slot(@numbers)}
       </span>

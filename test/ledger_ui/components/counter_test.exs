@@ -12,7 +12,7 @@ defmodule LedgerUI.Components.CounterTest do
     for c <- [
           "h-6 min-w-6",
           "rounded-sm",
-          "bg-sunken",
+          "bg-ink/6",
           "text-[12.5px]",
           "text-muted",
           "tabular-nums"

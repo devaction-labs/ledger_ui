@@ -252,11 +252,11 @@ defmodule LedgerUI.Components.ShellPartsTest do
     refute rendered_to_string(~H|<.page_header title="Tarefas" />|) =~ "page-header-count"
   end
 
-  test "page_header title is 22/600 -0.025em and the subtitle 15px ink-2" do
+  test "page_header title is 22/600 -0.025em and the subtitle 15px ink 70%" do
     assigns = %{}
     html = rendered_to_string(~H|<.page_header title="Contatos" description="162 pessoas" />|)
     assert html =~ "text-[22px] font-semibold leading-7 tracking-[-.025em]"
-    assert html =~ "mt-1.5 text-[15px] leading-6 text-ink-2"
+    assert html =~ "mt-1.5 text-[15px] leading-6 text-ink/70"
   end
 
   test "page_header show_heading={false} drops the h1" do

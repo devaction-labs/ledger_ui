@@ -187,13 +187,13 @@ column of `shell layout="aurora"`. Never collapsed (the shortcut and the saved c
       </:sidebar>
     </.shell>
 
-  * Item: 30px, radius 8, 13.5px / 500 `ink-2` with a 16px `muted` icon; the active one is `bg-selected` and `ink`.
-    `count` is the 12.5px `muted` text at the end; `caret` or `children` draw the chevron.
-  * Sub item (`children`): 28px, indented 34px, 400 and `muted`; `meta` is the dotted subtle amount at its end.
-  * Section label (a `group`): 11px, uppercase, `.06em`, `muted`, with a chevron that opens and closes the
+  * Item: 30px, radius 8, 13.5px / 500 in ink at 75% with a 16px `muted` icon; the active one is ink at 5% and `ink`.
+    `count` is the 11.5px `muted/70` text at the end; `caret` or `children` draw the chevron.
+  * Sub item (`children`): 28px, indented 34px, 400, ink at 60%; `meta` is the dotted subtle amount at its end.
+  * Section label (a `group`): 11px / 500, uppercase, `.06em`, `muted/80`, with a chevron that opens and closes the
     group (`collapsible: false` takes it out). `actions` is a list of `%{icon:, label:}` plus `click` (`%JS{}` or an
     event name) or `navigate` / `patch` / `href`: icon buttons (`more-h`, `plus`) at the end of the label.
-  * Account item: `color` (`blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray`) draws an 18px square of
+  * Account item: `color` (`blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray`) draws a 20px square (`entity_square/1`) of
     the tone with the icon inside, in place of the plain icon.
   * Foot: `search` is the "Comando /" button (`label`, `kbd`, `click` or `navigate`) under the brand; `plan` is
     `%{name:, text:, value:}`, drawn as "Plano Pro · 62% do limite" over a 4px bar (`value` 0..100).

@@ -5,7 +5,7 @@ defmodule LedgerUI.Components.Counter do
       <.counter>{length(@tasks)}</.counter>
       <.counter value={248} />
 
-  A 24px box (it grows with the number), 8px corner, `bg-sunken` face, 12.5px `text-muted`, tabular
+  A 24px box (it grows with the number), 8px corner, ink at 6% (`bg-ink/6`), 12.5px `text-muted`, tabular
   figures. It is the counter of `section_header/1`, `group_chip/1` and the sidebar of the Panelo
   direction. The text is the `value` attr or the inner block (the block wins). It is a plain
   `<span>`: an app that needs to announce a change wraps it in its own `aria-live` region.
@@ -22,7 +22,7 @@ defmodule LedgerUI.Components.Counter do
     <span
       data-part="counter"
       class={[
-        "inline-grid h-6 min-w-6 flex-none place-items-center rounded-sm bg-sunken px-1.5 text-[12.5px] leading-none font-normal text-muted tabular-nums",
+        "inline-grid h-6 min-w-6 flex-none place-items-center rounded-sm bg-ink/6 px-1.5 text-[12.5px] leading-none font-normal text-muted tabular-nums",
         @class
       ]}
       {@rest}

@@ -60,7 +60,7 @@ defmodule LedgerUI.Components.Composer do
       phx-change={@on_change}
       phx-target={@target}
       class={[
-        "flex h-11 items-center gap-2.5 rounded-xl border border-line-strong bg-panel px-2.5 text-[13.5px] text-muted focus-within:border-focus-ring focus-within:shadow-focus-field",
+        "flex h-11 items-center gap-2.5 rounded-[12px] border border-line-strong bg-panel px-2.5 text-[13.5px] text-muted focus-within:border-focus-ring focus-within:shadow-focus-field",
         @class
       ]}
     >

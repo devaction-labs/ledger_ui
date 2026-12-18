@@ -316,9 +316,9 @@ defmodule LedgerUI.Components.ShellMainTest do
 
     # the markup of 0.28.0, captured before `panel_padded` and `:tabs_end` existed
     @ref_main ~s(<main id="page-main" data-part="shell-main" class="flex min-h-0 min-w-0 flex-1 flex-col -m-[3px] p-[3px] [contain:layout_paint]">)
-    @ref_panel ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-xl bg-panel p-4 md:p-6 border border-line-strong">)
+    @ref_panel ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-xl bg-panel px-4 py-5 md:px-6 md:py-7 border border-line-strong/70">)
     @ref_tabs ~s(<div data-part="shell-tabs" class="relative min-w-0 max-md:overflow-x-auto">)
-    @ref_panel_tabs ~s(<div id="painel-panel" data-part="shell-panel" role="tabpanel" aria-labelledby="painel-tab-geral" class="min-w-0 flex-1 rounded-xl bg-panel p-4 md:p-6 rounded-tl-none">)
+    @ref_panel_tabs ~s(<div id="painel-panel" data-part="shell-panel" role="tabpanel" aria-labelledby="painel-tab-geral" class="min-w-0 flex-1 rounded-xl bg-panel px-4 py-5 md:px-6 md:py-7 rounded-tl-none">)
 
     test "without them the markup is the one of 0.28.0, byte for byte" do
       assert main_to_panel(render()) == @ref_main <> "\n      \n      " <> @ref_panel
@@ -333,14 +333,14 @@ defmodule LedgerUI.Components.ShellMainTest do
       refute html =~ "shell-tabs-end"
     end
 
-    test "panel_padded={false} takes p-4 md:p-6 out of the panel and nothing else" do
+    test "panel_padded={false} takes the padding out of the panel and nothing else" do
       on = render2()
       off = render2(%{padded: false})
 
       assert panel(off) ==
-               ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-xl bg-panel border border-line-strong">)
+               ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-xl bg-panel border border-line-strong/70">)
 
-      assert String.replace(on, "bg-panel p-4 md:p-6", "bg-panel") == off
+      assert String.replace(on, "bg-panel px-4 py-5 md:px-6 md:py-7", "bg-panel") == off
       # the 3px of `contain` on the <main> are not the padding of the panel
       assert main(off) =~ "p-[3px]"
     end

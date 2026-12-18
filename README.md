@@ -454,8 +454,10 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-dropdown` | `dropdown`, `dropdown_item`, `dropdown_separator`, `menu_panel`, `dropdown_label`, `dropdown_header`, `dropdown_search`, `dropdown_checkbox`, `dropdown_radio`, `dropdown_submenu`, `dropdown_footer`, `action_button` | Dropdown menu: a button (or any trigger) that opens a floating menu of links and actions. |
 | `/ledger-ui-email` | `email_layout`, `email_p`, `email_code`, `email_facts`, `email_steps` | Ledger UI's transactional e-mail: one layout for the e-mails a system sends (a sign-in code, a reset link, an order update): the logo, a card with an icon badge, an eyebrow, a title, text, a block of code, facts or steps, a main button with its address spelled out, a note and a footer. |
 | `/ledger-ui-empty-state` | `empty_state`, `empty_state_card`, `inline_empty` | Empty state: what the area is, why it is empty and the one next step. |
+| `/ledger-ui-entity-square` | `entity_square` | Entity square: the 20px square that stands for a company, an account or a space. |
 | `/ledger-ui-error-page` | `error_page`, `error_state`, `error_links` | The canvas's error screens (styled only with Tailwind utilities): the whole page an `ErrorHTML` renders (`error_page/1`), the error inside the app (`error_state/1`) and the list of links under the actions (`error_links/1`). |
 | `/ledger-ui-fab` | `fab`, `fab_dial` | Floating action buttons: `fab/1`, one button (the canvas's solid ink button, or the retracting pill) and `fab_dial/1`, a speed-dial that opens a column of actions. |
+| `/ledger-ui-filter-chips` | `filter_chips` | Filter chips: the row of small toggles that narrows a list or a table (a label, an owner, a status). |
 | `/ledger-ui-filter-menu` | `filter_menu` | A filter button that opens a menu of filters: one row per group that opens a second panel to its side with the group's options as checkboxes (or radios), plus flat sections (a sort order) in the same menu. |
 | `/ledger-ui-flow` | `flow`, `flow_section`, `flow_chips`, `flow_chip`, `flow_panel_head`, `flow_panel_tabs`, `flow_panel_body`, `flow_panel_foot`, `flow_inspector` | Workflow editor: steps on a dotted board joined by connections that carry the condition of each branch, a toolbar at the bottom and the configuration panel of a step on the right. |
 | `/ledger-ui-folder-tabs` | `folder_tabs` | Folder tabs (Aurora): every tab is an SVG shaped like a folder tab (rounded top, the right side sloping down in a curve), overlapping the next one. |
@@ -3431,6 +3433,28 @@ Ledger UI's transactional e-mail: one layout for the e-mails a system sends (a s
 
 ```heex
 <.email_steps steps={@steps} />
+```
+
+#### EntitySquare
+
+Entity square: the 20px square that stands for a company, an account or a space.
+
+`<.entity_square>`
+
+```heex
+<.entity_square />
+```
+
+#### FilterChips
+
+Filter chips: the row of small toggles that narrows a list or a table (a label, an owner, a status).
+
+`<.filter_chips>`
+
+```heex
+<.filter_chips>
+  <:chip>Texto</:chip>
+</.filter_chips>
 ```
 
 #### GroupChip

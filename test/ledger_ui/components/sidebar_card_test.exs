@@ -69,33 +69,33 @@ defmodule LedgerUI.Components.SidebarCardTest do
     [root] = Regex.run(~r/<aside[^>]*>/, html)
 
     assert root =~ ~s(data-lu-format="card")
-    assert root =~ "rounded-xl border border-line-strong bg-panel"
+    assert root =~ "rounded-xl border border-line-strong/70 bg-panel"
     refute root =~ "shadow"
     refute root =~ "data-lu-shortcut"
     assert root =~ ~s(data-lu-persist="false")
     refute root =~ "data-collapsed"
   end
 
-  test "the item is 30px radius 8 13.5/500 ink-2; the active one is bg-selected" do
+  test "the item is 30px radius 8 13.5/500 ink 75%; the active one is ink 5%" do
     html = render_card()
     assert html =~ "h-[30px] font-medium"
     assert html =~ "rounded-sm"
     assert html =~ "text-[13.5px]"
-    assert html =~ "text-ink-2"
-    assert html =~ ~r/bg-selected text-ink[^"]*"[^>]*aria-current="page"|aria-current="page"/
+    assert html =~ "text-ink/75"
+    assert html =~ ~r/bg-ink\/5 text-ink[^"]*"[^>]*aria-current="page"|aria-current="page"/
   end
 
   test "the sub item is 28px, indented 34px and muted" do
     html = render_card()
     [sub] = Regex.run(~r/<a[^>]*data-part="sidebar-item-child-link"[^>]*>\s*Atividade/, html)
     assert sub =~ "h-7 pl-[34px] font-normal"
-    assert sub =~ "text-muted"
+    assert sub =~ "text-ink/60"
   end
 
   test "the section label is 11px uppercase .06em muted, with the actions at the end" do
     html = render_card()
     assert html =~ ~s(data-part="sidebar-section-label")
-    assert html =~ "text-[11px] font-medium tracking-[.06em] text-muted uppercase"
+    assert html =~ "text-[11px] font-medium tracking-[.06em] text-muted/80 uppercase"
     assert html =~ ~s(data-part="sidebar-section-actions")
     assert html =~ ~s(aria-label="Mais opções")
     assert html =~ ~s(aria-label="Adicionar")
@@ -128,10 +128,10 @@ defmodule LedgerUI.Components.SidebarCardTest do
     refute html =~ "sidebar-section-actions"
   end
 
-  test "an account item has the 18px tone square" do
+  test "an account item has the 20px tone square (entity_square)" do
     html = render_card()
     assert html =~ ~s(data-part="sidebar-item-square")
-    assert html =~ "size-[18px]"
+    assert html =~ "size-5"
     assert html =~ "rounded-[5px]"
     assert html =~ "bg-tone-blue-solid"
     assert html =~ "bg-tone-green-solid"

@@ -29,7 +29,7 @@ Day label: the small line that splits a list by day ("Hoje", "Amanhã", "17 set"
     <.day_label day="tomorrow" />
     <.day_label>17 set</.day_label>
 
-13px `text-muted` with 14px above and 4px below. `day` (`today`, `yesterday`, `tomorrow`) writes the
+12.5px `text-muted` with 14px above and 4px below. `day` (`today`, `yesterday`, `tomorrow`) writes the
 word in the locale (`LedgerUI.I18n`); a date or any other text goes in the inner block, which wins
 over `day`. It is a `<p>`: put it above the `data_list/1` of that day (one list per day).
 

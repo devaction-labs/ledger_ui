@@ -18,14 +18,21 @@ defmodule LedgerUI.Components.BannerTest do
       </.banner>
       """)
 
-    for c <- ["rounded-lg", "border-line-strong", "bg-panel", "pr-2 pl-2.5", "[&amp;_b]:text-ink"],
+    for c <- [
+          "rounded-lg",
+          "border-line-strong/70",
+          "bg-panel",
+          "min-h-12",
+          "p-2",
+          "[&amp;_b]:text-ink"
+        ],
         do: assert(html =~ c)
 
     assert html =~
-             ~r/banner-badge[^>]*bg-accent-soft[^>]*>\s*<svg[^>]*data-icon="sparkles"[^>]*>.*Novo/s
+             ~r/banner-badge[^>]*bg-tone-violet-bg[^>]*>\s*<svg[^>]*data-icon="sparkles"[^>]*>.*Novo/s
 
     assert html =~ "<b>Assistente</b>"
-    assert html =~ ~r/banner-example[^>]*bg-tray[^>]*>“Quais/
+    assert html =~ ~r/banner-example[^>]*bg-ink\/5[^>]*>“Quais/
     assert html =~ "PERGUNTAR"
     refute html =~ "banner-close"
   end

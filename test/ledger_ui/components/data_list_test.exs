@@ -78,6 +78,6 @@ defmodule LedgerUI.Components.DataListTest do
 
     assert html =~ "[&_code]:font-mono"
     assert html =~ "[&_time]:w-[108px]"
-    assert html =~ "[&_b]:font-semibold"
+    assert html =~ "[&_b]:font-normal"
   end
 end

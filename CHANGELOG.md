@@ -2,12 +2,14 @@
 
 ## Não lançado
 
+- **Panelo · o site vale (rodada 4):** onde o pedido e o site do Panelo divergiam, o kit segue o site (detalhes e tabela no MIGRATION.md): main com raio 14 e fundo `bg-page` (`#f9fafb` no claro, `#101113` no escuro), janela escura `#151618`, token novo `line-card` para o anel dos cards (`border-border/70` do site: a 70% compõe `#1d1e20` / `#222325` / `#232425` no escuro); o `shell layout="aurora"` com `:sidebar` desenha um card só de 272px (rail de 52 + painel de 220); item inativo do sidebar com peso 400 (ativo e contas 500) e cabeçalho de 52px com divisória; `sparkline variant="bars"` com barras de 2,5px, vão 3 e 32px; `group_chip` com texto `ink` e ícone de 18px; `navbar_bell dot` passa a ser `neg` por padrão. Testes ajustados: `shell_aurora_test`, `shell_main_test`, `sparkline_test`, `group_chip_test`, `navbar_test`, `panelo_tokens_test` (tokens novos) e os que fixavam `line-strong/70`.
+
 - **Panelo · integração da rodada 3 e prova de paridade:**
   - **command_palette `variant="trigger"`:** attr `icon` (padrão `search`); o `sidebar format="card"` passa `command` (o ⌘ do canvas) e `search: %{icon:}` troca.
   - **sidebar:** o item com `click` e sem destino (`navigate`/`patch`/`href`) vira `<button type="button">` em vez de `<a href="#">`; o `meta` do subitem é `muted/70`; o quadrado de conta (`entity_square` com `tone`) força o ícone branco e 11px mesmo dentro do item.
   - **Medidas da prova:** `kpi_card` e `banner` usam anel (`ring-1`) em vez de borda, então medem 126px e 48px; `kpi_card` com `leading-[1.5]` no rótulo e no rodapé; `avatar` `size="sm"` passa de 22 para 20px (raio 5); `progress_stack`/`stacked_bar` com segmentos de raio 3 e o segmento `neutral` em `ink` a 20%; `status_dot` `todo`/`review` desenham o anel de 1,5px com sombra interna (uma borda de 1,5px vira 1px no navegador); botão de ícone da barra (`tbtn`) com ícone de 16px e ponto a 8px; o chip do `banner` com ícone de 14px.
   - **tag `dot_tone`:** o ponto na cor de um tom com a tag neutra (a tag de categoria das listas do Panelo); `tone` continua colorindo a tag inteira.
-  - **navbar_crumbs:** o chevron escondido fora do `midone` aparecia ao lado da barra (`inline` do ícone vencia o `hidden`); agora é `[display:none] midone:inline`.
+  - **navbar_crumbs:** o chevron escondido fora do `midone` aparecia ao lado da barra (`inline` do ícone vencia o `hidden`); agora é `hidden! midone:inline!`.
   - **Testes ajustados:** `banner_test` e `kpi_card_test` (ring no lugar de border), `panelo_controls_test` (avatar sm 20px), `status_dot_test` (sombra interna), `progress_test` (`bg-ink/20`, `rounded-[3px]`) e `sidebar_card_test` (button).
 
 - **Acerto final · controles e tabelas (rodada 3):**

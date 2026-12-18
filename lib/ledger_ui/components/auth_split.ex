@@ -37,7 +37,7 @@ defmodule LedgerUI.Components.AuthSplit do
   @provider_icons %{"google" => "google", "apple" => "apple", "github" => "github"}
 
   # the card frame of the Panelo direction: flat, a 1px ring and no shadow (only floating things have one)
-  @card "min-h-[600px] rounded-xl border border-line-strong/70"
+  @card "min-h-[600px] rounded-xl border border-line-card/70"
 
   attr :title, :string, default: nil, doc: "Plain title; the `:heading` slot replaces it."
   attr :subtitle, :string, default: nil

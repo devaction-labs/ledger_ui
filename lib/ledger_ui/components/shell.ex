@@ -363,8 +363,14 @@ defmodule LedgerUI.Components.Shell do
   @aurora_rail_w "has-[>[data-part=shell-rail]_[data-part=rail][data-variant=compact]]:[--lu-rail-w:48px] " <>
                    "not-in-data-[collapsed]:has-[>[data-part=shell-rail]_[data-part=rail][data-variant=expanded]]:[--lu-rail-w:232px] " <>
                    "in-data-[collapsed]:has-[>[data-part=shell-rail]_[data-part=rail][data-variant=expanded]]:[--lu-rail-w:var(--lu-rail-collapsed-w,48px)]"
-  @aurora_panel "min-w-0 flex-1 rounded-xl bg-panel px-4 py-5 md:px-6 md:py-7"
-  @aurora_panel_flush "min-w-0 flex-1 rounded-xl bg-panel"
+  # The navigation card of the Panelo site: ONE card (radius 18, `line-card` ring, `shadow-xs`) holding the 52px rail
+  # (a `border-e`, ink at 2.5%) and the 220px panel of the `:sidebar`; 272px in all. Below `md` the rail is the
+  # bottom bar and the card is gone (`contents`). The card of `sidebar format="card"` loses its own chrome inside.
+  @aurora_nav "flex min-h-0 min-w-0 max-md:contents md:sticky md:top-2.5 md:h-[calc(100dvh-1.25rem)] md:overflow-hidden md:rounded-[18px] md:bg-panel md:shadow-xs md:ring-1 md:ring-line-card/70"
+  @aurora_nav_rail "max-md:contents md:w-[52px] md:flex-none md:border-e md:border-line-card/70 md:bg-ink/[2.5%] md:[&_[data-part=rail]]:w-full"
+  @aurora_nav_side "flex min-h-0 min-w-0 flex-col max-md:hidden md:w-[220px] md:flex-none md:[&_[data-lu-format=card]]:rounded-none! md:[&_[data-lu-format=card]]:border-0! md:[&_[data-lu-format=card]]:bg-transparent!"
+  @aurora_panel "min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7"
+  @aurora_panel_flush "min-w-0 flex-1 rounded-lg bg-page"
 
   @aurora_cols_motion "md:transition-[grid-template-columns] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
 
@@ -707,6 +713,9 @@ defmodule LedgerUI.Components.Shell do
         :panel_class,
         aurora_panel_class(assigns.tabs?, assigns.main_class, edge?, assigns.panel_padded)
       )
+      |> assign(:nav_class, @aurora_nav)
+      |> assign(:nav_rail_class, @aurora_nav_rail)
+      |> assign(:nav_side_class, @aurora_nav_side)
       |> assign(:panel_id, assigns.tabs_id && assigns.tabs_id <> "-panel")
       |> assign(
         :panel_labelledby,
@@ -715,6 +724,9 @@ defmodule LedgerUI.Components.Shell do
 
     assigns =
       settle(assigns, changed0,
+        nav_class: [],
+        nav_rail_class: [],
+        nav_side_class: [],
         tabs?: [:tabs],
         aside?: [:aside],
         aurora_class: [:aside, :sidebar, :class, :full, :float],
@@ -733,17 +745,19 @@ defmodule LedgerUI.Components.Shell do
       {@rest}
     >
       <div
+        :if={!@side?}
         data-part="shell-rail"
         class="max-md:contents md:sticky md:top-2.5 md:h-[calc(100dvh-1.25rem)]"
       >
         {render_slot(@rail)}
       </div>
-      <div
-        :if={@side?}
-        data-part="shell-sidebar"
-        class="flex min-h-0 min-w-0 flex-col max-md:hidden md:sticky md:top-2.5 md:h-[calc(100dvh-1.25rem)]"
-      >
-        {render_slot(@sidebar)}
+      <div :if={@side?} data-part="shell-nav" class={@nav_class}>
+        <div data-part="shell-rail" class={@nav_rail_class}>
+          {render_slot(@rail)}
+        </div>
+        <div data-part="shell-sidebar" class={@nav_side_class}>
+          {render_slot(@sidebar)}
+        </div>
       </div>
       <div data-part="shell-column" class="flex min-h-0 min-w-0 flex-col">
         {render_slot(@banner)}
@@ -790,8 +804,8 @@ defmodule LedgerUI.Components.Shell do
         data-part="shell-aside"
         aria-label={@aside_label}
         class={[
-          "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong/70 bg-panel lg:row-start-1",
-          if(@side?, do: "md:col-start-3 lg:col-start-4", else: "md:col-start-2 lg:col-start-3")
+          "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line-card/70 bg-panel lg:row-start-1",
+          "md:col-start-2 lg:col-start-3"
         ]}
       >
         {render_slot(@aside)}
@@ -1542,7 +1556,7 @@ defmodule LedgerUI.Components.Shell do
         :if={@aside != []}
         data-part="shell-aside"
         aria-label={@aside_label}
-        class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong/70 bg-panel md:col-start-2 lg:col-start-3 lg:row-start-1"
+        class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line-card/70 bg-panel md:col-start-2 lg:col-start-3 lg:row-start-1"
       >
         {render_slot(@aside)}
       </aside>
@@ -1654,11 +1668,10 @@ defmodule LedgerUI.Components.Shell do
     cx([
       "grid min-h-dvh gap-2.5 bg-app p-2.5 text-ink max-md:pb-24",
       if(side?,
-        do: "md:grid-cols-[var(--lu-rail-w,auto)_240px_minmax(0,1fr)]",
+        do: "md:grid-cols-[auto_minmax(0,1fr)]",
         else: "md:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)]"
       ),
-      aside? && side? &&
-        "lg:grid-cols-[var(--lu-rail-w,auto)_240px_minmax(0,1fr)_440px]",
+      aside? && side? && "lg:grid-cols-[auto_minmax(0,1fr)_440px]",
       aside? && !side? && "lg:grid-cols-[var(--lu-rail-w,auto)_minmax(0,1fr)_440px]",
       @aurora_cols_motion,
       @aurora_rail_w,
@@ -1714,7 +1727,7 @@ defmodule LedgerUI.Components.Shell do
   defp aurora_panel_class(tabs?, main_class, edge?, padded?) do
     cx([
       if(padded?, do: @aurora_panel, else: @aurora_panel_flush),
-      if(tabs?, do: "rounded-tl-none", else: "border border-line-strong/70"),
+      if(tabs?, do: "rounded-tl-none", else: "border border-line-card/70"),
       edge? && "max-md:rounded-none max-md:border-0 max-md:shadow-none",
       main_class
     ])
@@ -1882,7 +1895,7 @@ defmodule LedgerUI.Components.Shell do
 
   ## Shared look (public for `Sidebar`, `Navbar` and the other shell parts; not part of the API)
 
-  @tbtn "relative grid size-9 cursor-pointer place-items-center rounded-md border border-line-strong/70 bg-panel text-ink hover:bg-hover [&_svg]:size-4"
+  @tbtn "relative grid size-9 cursor-pointer place-items-center rounded-md border border-line-card/70 bg-panel text-ink hover:bg-hover [&_svg]:size-4"
   @tbtn_dot "after:absolute after:top-2 after:right-2 after:size-1.5 after:rounded-full after:shadow-[0_0_0_2px_var(--lu-bg-panel)] after:content-['']"
   # `warn` is the canvas's fixed amber (`.lu-tbtn.dot.warn`), the same as the warning counter
   @tbtn_dot_tone LedgerUI.Helpers.tone_map(%{
@@ -1988,7 +2001,7 @@ defmodule LedgerUI.Components.Shell do
   def nav_item_classes(opts \\ [])
 
   # `card: true` is the item of `sidebar format="card"` (the Panelo board): 30px, radius 8, 13.5px / 500
-  # ink 75%, the active one ink 5% and `ink`; a `sub` is 28px, indented 34px, `muted`, 400.
+  # ink 75% (400; the active one and the account items are 500), the active one ink 5% and `ink`; a `sub` is 28px, indented 34px, `muted`, 400.
   def nav_item_classes(opts) when is_list(opts) and opts != [] do
     if opts[:card], do: card_item_classes(opts), else: base_item_classes(opts)
   end
@@ -2011,7 +2024,11 @@ defmodule LedgerUI.Components.Shell do
         true -> @card_off
       end,
       if(opts[:disabled], do: "cursor-not-allowed opacity-45", else: "cursor-pointer"),
-      if(sub, do: "h-7 pl-[34px] font-normal", else: "h-[30px] font-medium")
+      cond do
+        sub -> "h-7 pl-[34px] font-normal"
+        opts[:on] || opts[:account] -> "h-[30px] font-medium"
+        true -> "h-[30px] font-normal"
+      end
     ]
   end
 

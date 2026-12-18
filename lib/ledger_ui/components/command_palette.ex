@@ -192,7 +192,7 @@ defmodule LedgerUI.Components.CommandPalette do
     doc:
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
 
-  @trigger "flex h-8 w-full cursor-pointer items-center gap-2 rounded-[9px] border border-line-strong/70 bg-ink/3 px-2.5 text-left text-[13.5px] text-muted/80 " <>
+  @trigger "flex h-8 w-full cursor-pointer items-center gap-2 rounded-[9px] border border-line-card/70 bg-ink/3 px-2.5 text-left text-[13.5px] text-muted/80 " <>
              "outline-none transition-colors duration-150 hover:bg-ink/5 focus-visible:shadow-focus-control [&_svg]:size-3.5"
 
   @field "flex h-10 w-full items-center gap-2 rounded-[12px] border border-line-strong bg-panel px-3 text-[13.5px] text-muted " <>

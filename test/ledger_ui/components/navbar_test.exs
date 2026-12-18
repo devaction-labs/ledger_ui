@@ -67,7 +67,7 @@ defmodule LedgerUI.Components.NavbarTest do
 
   test "bell, env, user menu" do
     assigns = %{}
-    assert rendered_to_string(~H|<.navbar_bell dot />|) =~ "after:bg-pos"
+    assert rendered_to_string(~H|<.navbar_bell dot />|) =~ "after:bg-neg"
     assert rendered_to_string(~H|<.navbar_env label="Prod" tone="warn" />|) =~ "bg-warn-soft"
 
     html =
@@ -145,9 +145,10 @@ defmodule LedgerUI.Components.NavbarTest do
 
   test "navbar_bell tone colors the dot and the count" do
     assigns = %{}
-    assert rendered_to_string(~H|<.navbar_bell dot />|) =~ "after:bg-pos"
+    assert rendered_to_string(~H|<.navbar_bell dot />|) =~ "after:bg-neg"
     neg = rendered_to_string(~H|<.navbar_bell dot tone="neg" />|)
     assert neg =~ "after:bg-neg"
+    assert rendered_to_string(~H|<.navbar_bell dot tone="pos" />|) =~ "after:bg-pos"
     assert rendered_to_string(~H|<.navbar_bell count={3} />|) =~ "bg-neg-count text-on-neg-count"
     warn = rendered_to_string(~H|<.navbar_bell dot tone="warn" />|)
     assert warn =~ "after:bg-[#f59e0b]"

@@ -69,7 +69,7 @@ defmodule LedgerUI.Components.SidebarCardTest do
     [root] = Regex.run(~r/<aside[^>]*>/, html)
 
     assert root =~ ~s(data-lu-format="card")
-    assert root =~ "rounded-xl border border-line-strong/70 bg-panel"
+    assert root =~ "rounded-xl border border-line-card/70 bg-panel"
     refute root =~ "shadow"
     refute root =~ "data-lu-shortcut"
     assert root =~ ~s(data-lu-persist="false")
@@ -79,6 +79,7 @@ defmodule LedgerUI.Components.SidebarCardTest do
   test "the item is 30px radius 8 13.5/500 ink 75%; the active one is ink 5%" do
     html = render_card()
     assert html =~ "h-[30px] font-medium"
+    assert html =~ "h-[30px] font-normal"
     assert html =~ "rounded-sm"
     assert html =~ "text-[13.5px]"
     assert html =~ "text-ink/75"

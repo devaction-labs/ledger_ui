@@ -177,14 +177,14 @@ defmodule LedgerUI.Components.PaneloParityTest do
       assert out =~ "var(--c-on)_15%"
     end
 
-    test "the icon button is 36px, radius 10, panel with a line-strong/70 border and a 6px neg dot" do
+    test "the icon button is 36px, radius 10, panel with a line-card/70 border and a 6px neg dot" do
       out =
         html(fn ->
           assigns = %{}
           ~H|<.button variant="outline" icon="bell" dot aria-label="Notificações" />|
         end)
 
-      for c <- ~w(w-9 h-9 rounded-md border-line-strong/70 bg-panel), do: assert(out =~ c)
+      for c <- ~w(w-9 h-9 rounded-md border-line-card/70 bg-panel), do: assert(out =~ c)
       assert out =~ "size-1.5"
       assert out =~ "bg-neg"
       assert out =~ "var(--lu-bg-panel)"
@@ -197,7 +197,7 @@ defmodule LedgerUI.Components.PaneloParityTest do
 
       assert top =~ "size-9"
       assert top =~ "rounded-md"
-      assert top =~ "border-line-strong/70"
+      assert top =~ "border-line-card/70"
     end
   end
 
@@ -225,7 +225,7 @@ defmodule LedgerUI.Components.PaneloParityTest do
   end
 
   describe "command trigger" do
-    test "is the sidebar command button: 32px, radius 9, ink 3%, ring line-strong/70" do
+    test "is the sidebar command button: 32px, radius 9, ink 3%, ring line-card/70" do
       out =
         html(fn ->
           assigns = %{}
@@ -236,7 +236,7 @@ defmodule LedgerUI.Components.PaneloParityTest do
             "h-8",
             "rounded-[9px]",
             "bg-ink/3",
-            "border-line-strong/70",
+            "border-line-card/70",
             "text-[13.5px]",
             "text-muted/80"
           ],

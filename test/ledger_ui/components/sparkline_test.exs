@@ -35,18 +35,19 @@ defmodule LedgerUI.Components.SparklineTest do
   end
 
   describe "variant bars (Panelo)" do
-    test "4px bars in line-strong, the last one in ink, no SVG" do
+    test "2.5px bars in ink at 15%, the last one in ink, no SVG" do
       assigns = %{}
 
       html =
         rendered_to_string(~H|<.sparkline id="b" variant="bars" values={[12, 18, 14, 28]} />|)
 
       assert html =~ ~s(data-variant="bars")
-      assert html =~ "w-1 rounded-[1.5px]"
+      assert html =~ "h-8 items-end gap-[3px]"
+      assert html =~ "w-[2.5px] rounded-[2px]"
       refute html =~ "<svg"
       assert length(Regex.scan(~r/data-part="sparkline-bar"/, html)) == 4
-      assert length(Regex.scan(~r/bg-line-strong/, html)) == 3
-      assert length(Regex.scan(~r/bg-ink/, html)) == 1
+      assert length(Regex.scan(~r/bg-ink\/15/, html)) == 3
+      assert length(Regex.scan(~r/bg-ink"/, html)) == 1
       assert html =~ "height:100%"
       assert html =~ "height:43%"
     end

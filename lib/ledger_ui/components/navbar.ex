@@ -301,7 +301,7 @@ defmodule LedgerUI.Components.Navbar do
           name="chevron-right"
           size="sm"
           data-part="navbar-crumbs-chevron"
-          class="[display:none] text-muted midone:inline"
+          class="hidden! text-muted midone:inline!"
         />
         <.dropdown :if={more?(item)} id={@more_id} placement="bottom-start">
           <:toggle :let={t}>
@@ -821,7 +821,7 @@ defmodule LedgerUI.Components.Navbar do
     default: nil,
     values: [nil | LedgerUI.Helpers.tone_values(~w(neg warn pos))],
     doc:
-      "The color of the dot (default `pos`) or of the count badge (default `neg`): `neg`, `warn`, `pos`; `error`, `warning` and `success` are aliases."
+      "The color of the dot or of the count badge (default `neg`, red; the dot was `pos` before the Panelo): `neg`, `warn`, `pos`; `error`, `warning` and `success` are aliases."
 
   attr :count, :integer,
     default: nil,
@@ -868,7 +868,7 @@ defmodule LedgerUI.Components.Navbar do
         cx([
           "relative inline-grid size-9 place-items-center",
           bell_radius(@radius),
-          "border border-line-strong/70 bg-panel",
+          "border border-line-card/70 bg-panel",
           @class
         ])
       }
@@ -898,7 +898,7 @@ defmodule LedgerUI.Components.Navbar do
       size={@size}
       radius={@radius}
       dot={@dot}
-      tone={@tone || "pos"}
+      tone={@tone || "neg"}
       class={@class}
       rest={@rest}
     />

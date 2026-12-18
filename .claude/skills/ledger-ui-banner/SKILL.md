@@ -32,7 +32,7 @@ Banner: a notice card at the top of a page that announces something new and offe
       <:action><.button size="sm">Perguntar</.button></:action>
     </.banner>
 
-A 48px card with a 14px corner, a `line-strong/70` ring (no border, so the card stays 48px) and 8px of padding: the "Novo" chip (24px,
+A 48px card with a 14px corner, a `line-card/70` ring (no border, so the card stays 48px) and 8px of padding: the "Novo" chip (24px,
 radius 8, 11.5px / 500, the violet tone, with the `icon`), the text (`text-muted`, a `<b>` is `text-ink` weight 500), an optional
 `:example` in a neutral chip (24px, radius 8, ink at 5%, 12.5px), the `:action` slot (a `button size="sm"`, 32px, with a `kbd` of 18x18 and radius 5 if it has a shortcut) on the right
 and the ghost close button. `badge={nil}` hides the chip, `icon={nil}` the icon.

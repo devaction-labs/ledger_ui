@@ -33,8 +33,8 @@ Group chip: the label that opens a group of rows of a list (a status, a stage, a
       <:action><.icon name="plus" size="sm" /></:action>
     </.group_chip>
 
-A 32px chip with a 9px corner: the 15px icon and the label in the tone (`tone-*-solid` at 25% fill, `tone-*-fg`
-text, 14/500, 8px at the start and 14px at the end), then a `counter/1` and, when given, the `:action` slot in `text-muted` (a button that
+A 32px chip with a 9px corner: the 18px icon and the label in `ink` (`tone-*-solid` at 25% fill,
+14/500, 8px at the start and 14px at the end), then a `counter/1` and, when given, the `:action` slot in `text-muted` (a button that
 adds an item to the group). `tone` is one of the eight tones; `spaced` (default) adds the 14px above
 and 4px below the canvas puts around it in a list. Put the chip before the `data_list/1` of its rows.
 
@@ -43,7 +43,7 @@ and 4px below the canvas puts around it in a list. Put the chip before the `data
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `tone` | `:string` | `"gray"` | `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` |
-| `icon` | `:string` | `nil` | A kit icon, drawn at 15px. |
+| `icon` | `:string` | `nil` | A kit icon, drawn at 18px. |
 | `count` | `:any` | `nil` | Shown in a `counter/1` after the label. |
 | `spaced` | `:boolean` | `true` | The margin the canvas gives the chip in a list. |
 | `class` | `:any` | `nil` |  |

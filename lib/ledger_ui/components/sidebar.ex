@@ -774,7 +774,7 @@ defmodule LedgerUI.Components.Sidebar do
   # the Panelo card: 240px by the column that holds it, radius 18, `line-strong` border, `bg-panel`, no shadow
   defp root_classes("card", _variant, class) do
     cx([
-      "group/side flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong/70 bg-panel text-ink",
+      "group/side flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border border-line-card/70 bg-panel text-ink",
       class
     ])
   end
@@ -873,7 +873,7 @@ defmodule LedgerUI.Components.Sidebar do
     <div
       :if={@brand_map != %{} or @brand_mark != []}
       data-part="sidebar-card-head"
-      class="flex flex-none items-center gap-2 pt-3.5 pr-3 pb-2.5 pl-4"
+      class="flex h-[52px] flex-none items-center gap-2 border-b border-line-card/70 pe-2 ps-3"
     >
       <%= if @brand_mark != [] do %>
         {render_slot(@brand_mark)}
@@ -911,7 +911,7 @@ defmodule LedgerUI.Components.Sidebar do
         />
       </span>
     </div>
-    <div :if={@search} data-part="sidebar-card-command" class="mx-3 mb-2.5 flex-none">
+    <div :if={@search} data-part="sidebar-card-command" class="mx-3 mt-3 mb-2.5 flex-none">
       <CommandPalette.command_palette
         id={"#{@id}-command"}
         variant="trigger"
@@ -3041,7 +3041,11 @@ defmodule LedgerUI.Components.Sidebar do
       class={
         cx([
           "group/exp",
-          nav_item_classes(on: @item[:active], card: @format == "card"),
+          nav_item_classes(
+            on: @item[:active],
+            card: @format == "card",
+            account: @item[:color] != nil
+          ),
           @item[:class],
           @class
         ])

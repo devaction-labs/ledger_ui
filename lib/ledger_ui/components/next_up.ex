@@ -80,7 +80,7 @@ defmodule LedgerUI.Components.NextUp do
     ~H"""
     <span
       aria-hidden="true"
-      class="grid size-8 flex-none place-items-center rounded-sm border border-line-strong/70 bg-panel text-ink [&_svg]:size-4"
+      class="grid size-8 flex-none place-items-center rounded-sm border border-line-card/70 bg-panel text-ink [&_svg]:size-4"
     ><.icon name={@item[:icon] || "calendar"} /></span>
     <span class="min-w-0 flex-1">
       <b class="block truncate text-[13.5px] leading-5 font-medium">{@item.title}</b>

@@ -91,7 +91,7 @@ defmodule LedgerUI.Components.TaskTable do
     "gray" => "text-tone-gray-solid"
   }
 
-  @panel "flex min-w-0 flex-col gap-2 rounded-lg border border-line-strong/70 bg-panel px-3.5 py-3"
+  @panel "flex min-w-0 flex-col gap-2 rounded-lg border border-line-card/70 bg-panel px-3.5 py-3"
   @count "inline-grid h-5 min-w-5 flex-none place-items-center rounded-xs bg-sunken px-[5px] text-[11.5px] leading-none font-normal tracking-normal text-muted normal-case tabular-nums"
   @icon_btn "grid size-5 cursor-pointer place-items-center rounded-xs border-0 bg-transparent p-0 text-muted outline-none hover:text-ink focus-visible:shadow-focus-control disabled:cursor-default disabled:opacity-45 disabled:hover:text-muted [&_svg]:size-3.5"
   @row "flex h-[38px] items-center gap-2 rounded-md border border-line bg-panel px-2.5 text-[13.5px] text-ink"

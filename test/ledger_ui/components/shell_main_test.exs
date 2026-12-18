@@ -78,10 +78,10 @@ defmodule LedgerUI.Components.ShellMainTest do
       assert length(Regex.scan(~r/<main[\s>]/, html)) == 1
     end
 
-    test "the panel is the one of the aurora shell (r18, border, no shadow)" do
+    test "the panel is the one of the aurora shell (r14, border, no shadow)" do
       panel = panel(render(%{main_class: "p-0"}))
 
-      for c <- ~w(rounded-xl bg-panel border-line-strong p-0), do: assert(panel =~ c)
+      for c <- ~w(rounded-lg bg-page border-line-card p-0), do: assert(panel =~ c)
       refute panel =~ "role="
     end
 
@@ -316,9 +316,9 @@ defmodule LedgerUI.Components.ShellMainTest do
 
     # the markup of 0.28.0, captured before `panel_padded` and `:tabs_end` existed
     @ref_main ~s(<main id="page-main" data-part="shell-main" class="flex min-h-0 min-w-0 flex-1 flex-col -m-[3px] p-[3px] [contain:layout_paint]">)
-    @ref_panel ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-xl bg-panel px-4 py-5 md:px-6 md:py-7 border border-line-strong/70">)
+    @ref_panel ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 border border-line-card/70">)
     @ref_tabs ~s(<div data-part="shell-tabs" class="relative min-w-0 max-md:overflow-x-auto">)
-    @ref_panel_tabs ~s(<div id="painel-panel" data-part="shell-panel" role="tabpanel" aria-labelledby="painel-tab-geral" class="min-w-0 flex-1 rounded-xl bg-panel px-4 py-5 md:px-6 md:py-7 rounded-tl-none">)
+    @ref_panel_tabs ~s(<div id="painel-panel" data-part="shell-panel" role="tabpanel" aria-labelledby="painel-tab-geral" class="min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 rounded-tl-none">)
 
     test "without them the markup is the one of 0.28.0, byte for byte" do
       assert main_to_panel(render()) == @ref_main <> "\n      \n      " <> @ref_panel
@@ -338,9 +338,9 @@ defmodule LedgerUI.Components.ShellMainTest do
       off = render2(%{padded: false})
 
       assert panel(off) ==
-               ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-xl bg-panel border border-line-strong/70">)
+               ~s(<div id="page-panel" data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page border border-line-card/70">)
 
-      assert String.replace(on, "bg-panel px-4 py-5 md:px-6 md:py-7", "bg-panel") == off
+      assert String.replace(on, "bg-page px-4 py-5 md:px-6 md:py-7", "bg-page") == off
       # the 3px of `contain` on the <main> are not the padding of the panel
       assert main(off) =~ "p-[3px]"
     end
@@ -356,7 +356,7 @@ defmodule LedgerUI.Components.ShellMainTest do
         })
 
       assert panel(html) =~
-               ~s(class="min-w-0 flex-1 rounded-xl bg-panel rounded-tl-none outline-none overflow-hidden")
+               ~s(class="min-w-0 flex-1 rounded-lg bg-page rounded-tl-none outline-none overflow-hidden")
     end
 
     test ":tabs_end: the same row as in the aurora shell (tabs, then the tools)" do

@@ -265,7 +265,7 @@ The notifications button; `dot` shows the dot of something unread.
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `dot` | `:boolean` | `false` | There is something unread. |
-| `tone` | `:string` | `nil` | `nil`, `neg`, `warn`, `pos`, `error`, `success`, `warning` - The color of the dot (default `pos`) or of the count badge (default `neg`): `neg`, `warn`, `pos`; `error`, `warning` and `success` are aliases. |
+| `tone` | `:string` | `nil` | `nil`, `neg`, `warn`, `pos`, `error`, `success`, `warning` - The color of the dot or of the count badge (default `neg`, red; the dot was `pos` before the Panelo): `neg`, `warn`, `pos`; `error`, `warning` and `success` are aliases. |
 | `count` | `:integer` | `nil` | A count badge instead of the dot. |
 | `label` | `:string` | `nil` |  |
 | `size` | `:string` | `"md"` | `md`, `sm` |

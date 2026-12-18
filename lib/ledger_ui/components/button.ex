@@ -113,7 +113,7 @@ defmodule LedgerUI.Components.Button do
   @neutral_icon_ghost "border-transparent bg-transparent text-muted hover:bg-hover hover:text-ink"
 
   # the icon-only outline button (the Panelo icon button): panel with a `line-strong` 70% border
-  @neutral_icon_outline "border-line-strong/70 bg-panel text-ink hover:bg-hover"
+  @neutral_icon_outline "border-line-card/70 bg-panel text-ink hover:bg-hover"
 
   # `mono` is the black/white button of the Panelo direction: the same look as `neutral`
   @mono_colors ["neutral", "mono"]
@@ -496,7 +496,7 @@ defmodule LedgerUI.Components.Button do
   # fixed geometry: `size` does not apply
   @fixed_looks %{
     "topbar" =>
-      "relative grid size-9 cursor-pointer place-items-center rounded-md border border-line-strong/70 bg-panel text-ink hover:bg-hover",
+      "relative grid size-9 cursor-pointer place-items-center rounded-md border border-line-card/70 bg-panel text-ink hover:bg-hover",
     "go" =>
       "inline-grid size-[30px] cursor-pointer place-items-center rounded-full border-0 bg-accent-500 text-white " <>
         "shadow-[0_4px_10px_color-mix(in_oklab,var(--lu-accent-500)_45%,transparent),inset_0_1px_0_rgba(255,255,255,.3)]"

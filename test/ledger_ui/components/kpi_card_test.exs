@@ -561,7 +561,7 @@ defmodule LedgerUI.Components.KpiCardTest do
       assert html =~ ~s(data-size="panelo")
       assert html =~ "rounded-[14px] ring-1 p-4"
       assert html =~ "gap-3"
-      assert html =~ "ring-line-strong/70 bg-panel"
+      assert html =~ "ring-line-card/70 bg-panel"
       refute html =~ "shadow-xs"
       refute html =~ "rounded-[18px]"
     end

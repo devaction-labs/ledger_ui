@@ -5,7 +5,7 @@ defmodule LedgerUI.Components.GroupChipTest do
 
   import Phoenix.LiveViewTest, only: [rendered_to_string: 1]
 
-  test "32px chip with a 9px corner, 15px icon, tone fill, counter and action" do
+  test "32px chip with a 9px corner, 18px icon, tone fill, counter and action" do
     assigns = %{}
 
     html =
@@ -19,8 +19,8 @@ defmodule LedgerUI.Components.GroupChipTest do
     for c <- [
           "h-8",
           "rounded-[9px]",
-          "[&amp;_svg]:size-[15px]",
-          "bg-tone-blue-solid/25 text-tone-blue-fg",
+          "[&amp;_svg]:size-[18px]",
+          "bg-tone-blue-solid/25 text-ink",
           "pr-3.5 pl-2",
           "text-sm"
         ],
@@ -39,7 +39,7 @@ defmodule LedgerUI.Components.GroupChipTest do
     for t <- ~w(blue green yellow orange violet cyan red gray) do
       assigns = %{t: t}
       html = rendered_to_string(~H|<.group_chip tone={@t}>x</.group_chip>|)
-      assert html =~ "bg-tone-#{t}-solid/25 text-tone-#{t}-fg"
+      assert html =~ "bg-tone-#{t}-solid/25 text-ink"
     end
 
     assert rendered_to_string(~H|<.group_chip>x</.group_chip>|) =~ "bg-tone-gray-solid/25"

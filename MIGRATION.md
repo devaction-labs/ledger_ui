@@ -536,3 +536,22 @@ Tokens usados (criados pelo grupo do tema): `border-line-strong`, `bg-sunken`, `
 ## Calendário e agenda na "Direção Panelo" (Fase 9, rodada 2)
 
 `calendar view="week"|"day"` muda de propósito para a grade do board "Bloco Calendário": 64px por hora (era 48), coluna de horas de 52px (era 56) com o rótulo `8h` (pt_BR) ou `8:00` (en) no lugar de `08:00`, evento como cartão de raio 7 com o fundo do tom (`tone`), horário `8:30 – 9:30`, hoje em `neg`, linha "Dia todo" só com evento sem horário, título "Dez 2026 / S51" e abas Dia · Semana · Mês. Quem fixava `grid-template-columns:56px ...` ou `h-12` em teste ou CSS deve usar `52px` e `h-16`. O evento sem `:tone` continua valendo pelo `:color` (azul por padrão). Novos: `variant="booking"` e `now` no `calendar/1`, e os componentes `waitlist/1`, `todo_list/1`, `next_up/1` e `live_badge/1`.
+
+## Panelo: o site vale (Fase 9, prova de paridade)
+
+Onde o pedido e o site do Panelo divergiam, o kit passou a seguir o site (as exceções declaradas ficam: chip de estágio com raio 9 e a escala de 13 a 14px).
+
+| o quê | antes | agora |
+|---|---|---|
+| `bg-page` (o main) | claro `#ffffff`, escuro `#161718` | claro `#f9fafb`, escuro `#101113`; os cards dentro dele seguem em `bg-panel` (`#fff` / `#161718`) |
+| `bg-shell` / `bg-app` (a janela) | escuro `#101113` | escuro `#151618` (claro igual, `#f1f2f3`) |
+| anel dos cards | `border-line-strong/70` | `ring-line-card/70` ou `border-line-card/70`, com o token novo `line-card` (claro `#e5e5e5`, escuro `rgba(255,255,255,.08)`): a 70% compõe `#1d1e20` sobre o main, `#222325` sobre a janela e `#232425` no comando |
+| `shell layout="aurora"` com `:sidebar` | rail de 48 + card de 240, três colunas, cada um com seu card | um card só (`data-part="shell-nav"`, raio 18, anel, `shadow-xs`) com o rail de 52 (`border-e`, ink 2,5%) e o painel de 220 (272 no total); a página é a segunda coluna. Sem `:sidebar` nada muda |
+| main (`shell-panel`) | raio 18, `bg-panel` | raio 14 (`rounded-lg`), `bg-page`; o aside da direita e o card da barra seguem em 18 |
+| item do `sidebar format="card"` | peso 500 | 400; o ativo e os itens de conta (`color`) ficam em 500 |
+| cabeçalho do `sidebar format="card"` | 48px sem divisória | 52px com `border-b` (como o painel do site) |
+| `sparkline variant="bars"` | 28px, barras de 4px, vão 2, `line-strong` | 32px, barras de 2,5px, vão 3, raio 2, `ink` a 15% (a última em `ink`) |
+| `group_chip` | texto `tone-*-fg`, ícone de 15px | texto `ink`, ícone de 18px |
+| `navbar_bell dot` (padrão do tom) | `pos` (verde) | `neg` (vermelho); `tone="pos"` continua valendo |
+
+Quem usava `bg-page` para "o fundo do card" ou `border-line-strong/70` para o anel do card precisa trocar por `bg-panel` e `line-card/70`; as outras paletas (`ledger`, `crepusculo`, `classic`, `midone`) definem os seus `bg-page`/`bg-shell`/`line` e não mudam.

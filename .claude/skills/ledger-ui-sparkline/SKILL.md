@@ -38,8 +38,8 @@ absolutely inside the card body); `variant="canvas"` is the 96x30 one of `kpi_ca
 card body (no panel behind it). `dot={false}` leaves out the dot at the end of the line.
 `id` names the gradient of the fill and must be unique on the page.
 
-`variant="bars"` is the Panelo sparkline of a `kpi_card`: 28px tall bars of 4px with a 2px gap, in
-`line-strong`, the last one in `ink` (the height of each is its share of the highest value; no
+`variant="bars"` is the Panelo sparkline of a `kpi_card`: 32px tall bars of 2.5px with a 3px gap, in
+`ink` at 15%, the last one in `ink` (the height of each is its share of the highest value; no
 SVG, no line, no dot, `color` and `dot` do not apply).
 
     <.sparkline id="sent" variant="bars" values={[12, 18, 14, 20, 16, 24, 18, 22, 26, 20, 24, 28]} />

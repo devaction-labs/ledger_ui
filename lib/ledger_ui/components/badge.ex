@@ -33,16 +33,18 @@ defmodule LedgerUI.Components.Badge do
   @sizes %{
     "xs" => "h-4 px-[5px] text-[10.5px]",
     "sm" => "h-[19px] px-1.5 text-[11px]",
-    "md" => "h-[22px] px-2 text-xs",
+    "md" => "h-6 px-1.5 text-[12.5px]",
     "lg" => "h-[26px] px-2.5 text-[13px]",
     "xl" => "h-[30px] px-3 text-sm"
   }
 
-  @shapes %{"rounded" => "rounded-xs", "pill" => "rounded-full", "square" => "rounded-[2px]"}
+  @shapes %{"rounded" => "rounded-sm", "pill" => "rounded-full", "square" => "rounded-[2px]"}
 
   # The icon is 13px. The original `lu-bd` has no icon rule (only the canvas `lu-badge` does): the
   # 13px of the design is kept for both, and the parity case `badge-icon` adds that rule to the original.
-  @base "inline-flex items-center gap-[5px] font-medium leading-none whitespace-nowrap [&_svg]:size-[13px]"
+  @base "inline-flex items-center gap-1.5 leading-none whitespace-nowrap [&_svg]:size-[13px]"
+  # the compact canvas badge keeps its 5px gap and its 500 weight
+  @canvas_base "inline-flex items-center gap-[5px] font-medium leading-none whitespace-nowrap [&_svg]:size-[13px]"
 
   # --- the compact canvas badge: tone (a `color`) x look (`soft`, `solid`, `outline`)
   @canvas_tones %{
@@ -106,7 +108,7 @@ defmodule LedgerUI.Components.Badge do
   attr :shape, :string,
     default: "rounded",
     values: Map.keys(@shapes),
-    doc: "`rounded` is 6px; `pill` only on request."
+    doc: "`rounded` is 8px; `pill` only on request."
 
   attr :icon, :string, default: nil, doc: "An icon name before the content."
 
@@ -159,7 +161,7 @@ defmodule LedgerUI.Components.Badge do
     a = %{a | color: LedgerUI.Color.resolve(a.color)}
 
     [
-      @base,
+      @canvas_base,
       "rounded-xs tabular-nums",
       @canvas_sizes[a.size] || @canvas_sizes["md"] || "h-[22px] px-2 text-xs",
       canvas_look(a.variant, a.color)
@@ -167,7 +169,7 @@ defmodule LedgerUI.Components.Badge do
   end
 
   defp classes(%{tone: tone} = a) when is_binary(tone) do
-    [@base, "border", @sizes[a.size], @shapes[a.shape], tone_look(a.variant, tone)]
+    [@base, "border font-normal", @sizes[a.size], @shapes[a.shape], tone_look(a.variant, tone)]
   end
 
   defp classes(a) do
@@ -175,9 +177,9 @@ defmodule LedgerUI.Components.Badge do
 
     [
       @base,
-      "border",
+      "border font-normal",
       LedgerUI.Midone.color_vars(a.color),
-      @variants[a.variant],
+      variant_look(a.color, a.variant),
       @sizes[a.size],
       @shapes[a.shape],
       look &&
@@ -189,6 +191,11 @@ defmodule LedgerUI.Components.Badge do
       look && a.size == "md" && "midone:h-5"
     ]
   end
+
+  # The neutral badge (Panelo): ink at 5.5% with the text at 85%; `outline` has the `line-strong` border.
+  defp variant_look("neutral", "soft"), do: "border-transparent bg-ink/[5.5%] text-ink/85"
+  defp variant_look("neutral", "outline"), do: "border-line-strong bg-transparent text-ink/85"
+  defp variant_look(_color, variant), do: @variants[variant]
 
   defp tone_look("solid", tone), do: LedgerUI.Tones.solid(tone)
   defp tone_look("outline", tone), do: LedgerUI.Tones.outline(tone)

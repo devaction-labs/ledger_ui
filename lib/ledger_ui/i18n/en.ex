@@ -108,6 +108,7 @@ defmodule LedgerUI.I18n.En do
     "collapse.less" => "Show less",
     "cmd.search" => "Search",
     "cmd.label" => "Command palette",
+    "cmd.trigger" => "Command",
     "cmd.placeholder" => "Search or type a command",
     "cmd.scopes" => "Where to search",
     "cmd.empty" => "Nothing found",

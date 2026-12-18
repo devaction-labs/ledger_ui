@@ -614,7 +614,7 @@ defmodule LedgerUI.VitrineApiTest do
         end)
 
       assert html =~ "[--c:var(--lu-neg)]"
-      assert html =~ "h-7 text-[12.5px] gap-1.5 w-7 px-0 rounded-sm"
+      assert html =~ "h-7 text-[13px] gap-1.5 w-7 px-0 rounded-sm"
       assert html =~ "border-line-strong bg-panel text-(--c-ink)"
       assert html =~ ~s(aria-label="Delete")
 

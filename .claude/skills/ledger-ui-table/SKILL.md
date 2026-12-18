@@ -292,7 +292,7 @@ Without either the markup does not change.
 | `row_attrs` | `:any` | `nil` | Function of the row returning a map of extra `<tr>` attributes. |
 | `row_item` | `:any` | `&Function.identity/1` | Maps each row before the slots get it. |
 | `row_key` | `:any` | `nil` | Function giving the selection key of a row (default: DOM id). |
-| `variant` | `:string` | `"plain"` | `nil`, `plain`, `basic`, `bordered`, `hoverable`, `zebra`, `grid`, `data`, `data-grid`, `flat`, `inset`, `boxed` - `plain` (default) is the Panelo table: header 12.5px / 500 muted over a `line-strong` rule, cells 13.5px over a `line` rule, no zebra, no vertical borders, no card around it. `nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. `inset`: row lines and hover fill 1rem short of the panel edges (Midone INSET_ROWS). `boxed`: every row is a card (no outer border on the wrapper). |
+| `variant` | `:string` | `"plain"` | `nil`, `plain`, `basic`, `bordered`, `hoverable`, `zebra`, `grid`, `data`, `data-grid`, `flat`, `inset`, `boxed` - `plain` (default) is the Panelo table: header 12.5px / 500 muted over a `line-strong` rule, cells 13.5px over a `line-strong` 60% rule, no zebra, no vertical borders, no card around it. `nil` is the bare table (rows light up on hover; `basic` does not). `grid` is the gridjs look; `data`/`data-grid` the lean one of `data_table/1`. `inset`: row lines and hover fill 1rem short of the panel edges (Midone INSET_ROWS). `boxed`: every row is a card (no outer border on the wrapper). |
 | `rounded` | `:string` | `nil` | `nil`, `row`, `top`, `none` |
 | `sort_by` | `:string` | `nil` |  |
 | `sort_dir` | `:string` | `"asc"` | `asc`, `desc` |

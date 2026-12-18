@@ -46,7 +46,7 @@ and KPI rows use.
 | `variant` | `:string` | `"soft"` | `bordered`, `flat`, `ghost`, `glow`, `outline`, `soft`, `solid` - With `data-palette="midone"`: `solid` = filled, `outline`, `soft` = flat, `ghost` = text; the others keep their look. |
 | `tone` | `:string` | `nil` | `nil`, `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` - One of the eight tones (`blue green yellow orange violet cyan red gray`): wins over `color`, and `variant` picks `soft` (default, bg/border/text of the tone), `outline` or `solid`. The older names (`pos`, `neg`, `warn`, `info`...) are the `color`s. |
 | `size` | `:string` | `"md"` | `lg`, `md`, `sm`, `xl`, `xs` |
-| `shape` | `:string` | `"rounded"` | `pill`, `rounded`, `square` - `rounded` is 6px; `pill` only on request. |
+| `shape` | `:string` | `"rounded"` | `pill`, `rounded`, `square` - `rounded` is 8px; `pill` only on request. |
 | `icon` | `:string` | `nil` | An icon name before the content. |
 | `dot` | `:any` | `false` | A dot before the content; with a `tone` it is the tone's solid colour. `"live"` pulses. |
 | `canvas` | `:boolean` | `false` | The compact canvas badge. |

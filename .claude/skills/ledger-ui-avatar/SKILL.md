@@ -1,7 +1,7 @@
 ---
 name: ledger-ui-avatar
 description: >-
-  Working on the Ledger UI component avatar (avatar, avatar_group) in the ledger_ui repo: Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups.
+  Working on the Ledger UI component avatar (avatar, avatar_group) in the ledger_ui repo: Avatars: an image or initials in a rounded square, a circle, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups.
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,7 @@ Components: `<.avatar>`, `<.avatar_group>`. Source: `lib/ledger_ui/components/av
 
 ## How it works
 
-Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups.
+Avatars: an image or initials in a rounded square, a circle, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups.
 
 - Source: `lib/ledger_ui/components/avatar.ex`
 - Hooks: `LedgerUI.AvatarMore`
@@ -24,7 +24,7 @@ Avatars: an image or initials in a circle, a square, a squircle or any mask shap
 
 ## Use
 
-Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a
+Avatars: an image or initials in a rounded square, a circle, a squircle or any mask shape, with a
 status dot, a gradient ring, and stacked in groups.
 
     <.avatar name="Ana Souza" color="auto" size="md" status="online" />
@@ -36,7 +36,7 @@ status dot, a gradient ring, and stacked in groups.
       <.avatar :for={user <- @users} name={user.name} color="auto" size="sm" ring />
     </.avatar_group>
 
-Without `color` or `tone` the avatar is the Panelo one: round, the initials in 600 on a pastel
+Without `color` or `tone` the avatar is the Panelo one: a rounded square (radius 25%: 7px at 28px), initials 9px/600, the initials in 600 on a pastel
 tone picked by the name (the same name, the same tone); `tone` (`blue green yellow orange violet
 cyan red gray`) chooses it. `size` takes the names (`3xs` 16px, `2xs` 20px, `xs` 24px, `xs-plus`
 26px, `sm` 22px, `md` 28px (default), `lg` 32px, `xl` 56px, `2xl` 72px) or any number of pixels
@@ -55,7 +55,7 @@ table avatar: initials in the mono font on a ring. Styled only with Tailwind uti
 | `icon` | `:string` | `nil` | An icon drawn on the sunken face. |
 | `kind` | `:string` | `nil` | `nil`, `company`, `customer`, `supplier`, `assistant`, `invite` |
 | `size` | `:any` | `"md"` | A size name or a number of pixels (`40`, `"40"`). Free-form: the names are a convenience, any pixel count works. |
-| `shape` | `:string` | `"circle"` | `circle`, `square`, `rounded`, `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2`, `heart` |
+| `shape` | `:string` | `"rounded"` | `circle`, `square`, `rounded`, `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2`, `heart` - `rounded` (default) is the Panelo square with radius 25% (7px at 28px, 5px at 20px); `circle` only on request. |
 | `tint` | `:string` | `nil` | CSS color for the initials' background (white text). |
 | `background` | `:string` | `nil` | Any CSS `background` for the face (white text). |
 | `tone` | `:string` | `nil` | `nil`, `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` - A pastel tone for the face (`bg-tone-*-bg` with `text-tone-*-fg`). Without `tone` and `color` it is picked from the name. |

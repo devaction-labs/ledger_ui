@@ -12,28 +12,28 @@ defmodule LedgerUI.Tones do
 
   @names ~w(blue green yellow orange violet cyan red gray)
 
-  # soft: the three values of the tone
+  # soft: the tone's background and text (no border, as the Panelo tag)
   @soft %{
-    "blue" => "border-tone-blue-bd bg-tone-blue-bg text-tone-blue-fg",
-    "green" => "border-tone-green-bd bg-tone-green-bg text-tone-green-fg",
-    "yellow" => "border-tone-yellow-bd bg-tone-yellow-bg text-tone-yellow-fg",
-    "orange" => "border-tone-orange-bd bg-tone-orange-bg text-tone-orange-fg",
-    "violet" => "border-tone-violet-bd bg-tone-violet-bg text-tone-violet-fg",
-    "cyan" => "border-tone-cyan-bd bg-tone-cyan-bg text-tone-cyan-fg",
-    "red" => "border-tone-red-bd bg-tone-red-bg text-tone-red-fg",
-    "gray" => "border-tone-gray-bd bg-tone-gray-bg text-tone-gray-fg"
+    "blue" => "border-transparent bg-tone-blue-bg text-tone-blue-fg",
+    "green" => "border-transparent bg-tone-green-bg text-tone-green-fg",
+    "yellow" => "border-transparent bg-tone-yellow-bg text-tone-yellow-fg",
+    "orange" => "border-transparent bg-tone-orange-bg text-tone-orange-fg",
+    "violet" => "border-transparent bg-tone-violet-bg text-tone-violet-fg",
+    "cyan" => "border-transparent bg-tone-cyan-bg text-tone-cyan-fg",
+    "red" => "border-transparent bg-tone-red-bg text-tone-red-fg",
+    "gray" => "border-transparent bg-tone-gray-bg text-tone-gray-fg"
   }
 
-  # outline: the tone's border and text on the panel
+  # outline: the `line-strong` border and the tone's text on the panel
   @outline %{
-    "blue" => "border-tone-blue-bd bg-panel text-tone-blue-fg",
-    "green" => "border-tone-green-bd bg-panel text-tone-green-fg",
-    "yellow" => "border-tone-yellow-bd bg-panel text-tone-yellow-fg",
-    "orange" => "border-tone-orange-bd bg-panel text-tone-orange-fg",
-    "violet" => "border-tone-violet-bd bg-panel text-tone-violet-fg",
-    "cyan" => "border-tone-cyan-bd bg-panel text-tone-cyan-fg",
-    "red" => "border-tone-red-bd bg-panel text-tone-red-fg",
-    "gray" => "border-tone-gray-bd bg-panel text-tone-gray-fg"
+    "blue" => "border-line-strong bg-panel text-tone-blue-fg",
+    "green" => "border-line-strong bg-panel text-tone-green-fg",
+    "yellow" => "border-line-strong bg-panel text-tone-yellow-fg",
+    "orange" => "border-line-strong bg-panel text-tone-orange-fg",
+    "violet" => "border-line-strong bg-panel text-tone-violet-fg",
+    "cyan" => "border-line-strong bg-panel text-tone-cyan-fg",
+    "red" => "border-line-strong bg-panel text-tone-red-fg",
+    "gray" => "border-line-strong bg-panel text-tone-gray-fg"
   }
 
   # solid: the tone's solid colour

@@ -24,8 +24,9 @@ defmodule LedgerUI.Components.Tag do
 
   alias LedgerUI.Color
 
-  @base "inline-flex h-[22px] items-center gap-1.5 border border-solid px-2 text-xs font-medium whitespace-nowrap"
-  @shape %{"rounded" => "rounded-xs", "pill" => "rounded-full", "square" => "rounded-[3px]"}
+  # Panelo: 24px, px 6, gap 6, 12.5px/400 (the radius 8 is `rounded-sm`)
+  @base "inline-flex h-6 items-center gap-1.5 border border-solid px-1.5 text-[12.5px] font-normal whitespace-nowrap"
+  @shape %{"rounded" => "rounded-sm", "pill" => "rounded-full", "square" => "rounded-[3px]"}
 
   @variants %{
     "solid" => LedgerUI.Variants.solid(),
@@ -34,6 +35,12 @@ defmodule LedgerUI.Components.Tag do
       "border-[color-mix(in_oklab,var(--c)_35%,transparent)] bg-(--c-soft) text-(--c-ink)",
     "outline" => "border-[color-mix(in_oklab,var(--c)_55%,transparent)] text-(--c-ink)",
     "flat" => "border-transparent bg-sunken text-(--c-ink)"
+  }
+
+  # The neutral tag: ink at 5.5% with the text at 85% (`outline`: the `line-strong` border).
+  @neutral %{
+    "soft" => "border-transparent bg-ink/[5.5%] text-ink/85",
+    "outline" => "border-line-strong bg-transparent text-ink/85"
   }
 
   # The canvas tag, and the tag the person presses (`aria-pressed`).
@@ -166,7 +173,7 @@ defmodule LedgerUI.Components.Tag do
         cx([
           @base,
           !assigns.tint && !tone && Color.vars(assigns.color),
-          !assigns.tint && !tone && @variants[assigns.variant],
+          !assigns.tint && !tone && variant_look(assigns.color, assigns.variant),
           !assigns.tint && tone && tone_look(assigns.variant, tone),
           assigns.tint && "border-transparent",
           @shape[assigns.shape],
@@ -246,6 +253,9 @@ defmodule LedgerUI.Components.Tag do
     </button>
     """
   end
+
+  defp variant_look("neutral", variant) when is_map_key(@neutral, variant), do: @neutral[variant]
+  defp variant_look(_color, variant), do: @variants[variant]
 
   defp tone_look("solid", tone), do: LedgerUI.Tones.solid(tone)
   defp tone_look("outline", tone), do: LedgerUI.Tones.outline(tone)

@@ -14,8 +14,8 @@ defmodule LedgerUI.Components.PaneloControlsTest do
       assert Tones.names() == ~w(blue green yellow orange violet cyan red gray)
 
       for t <- Tones.names() do
-        assert Tones.soft(t) == "border-tone-#{t}-bd bg-tone-#{t}-bg text-tone-#{t}-fg"
-        assert Tones.outline(t) == "border-tone-#{t}-bd bg-panel text-tone-#{t}-fg"
+        assert Tones.soft(t) == "border-transparent bg-tone-#{t}-bg text-tone-#{t}-fg"
+        assert Tones.outline(t) == "border-line-strong bg-panel text-tone-#{t}-fg"
         assert Tones.solid(t) =~ "bg-tone-#{t}-solid"
         assert Tones.face(t) == "bg-tone-#{t}-bg text-tone-#{t}-fg"
         assert Tones.dot(t) == "bg-tone-#{t}-solid"
@@ -40,18 +40,18 @@ defmodule LedgerUI.Components.PaneloControlsTest do
   end
 
   describe "badge" do
-    test "tone: 22px, 6px corners and the tone's three values" do
+    test "tone: 24px, 8px corners, the tone's background and text" do
       assigns = %{}
       html = rendered_to_string(~H|<.badge tone="blue">Em revisão</.badge>|)
-      assert html =~ "h-[22px] px-2 text-xs rounded-xs"
-      assert html =~ "border-tone-blue-bd bg-tone-blue-bg text-tone-blue-fg"
+      assert html =~ "h-6 px-1.5 text-[12.5px] rounded-sm"
+      assert html =~ "border-transparent bg-tone-blue-bg text-tone-blue-fg"
       refute html =~ "--c"
     end
 
     test "variants outline and solid, dot in the solid colour, pill only on request" do
       assigns = %{}
       outline = rendered_to_string(~H|<.badge tone="green" variant="outline">Novo</.badge>|)
-      assert outline =~ "border-tone-green-bd bg-panel text-tone-green-fg"
+      assert outline =~ "border-line-strong bg-panel text-tone-green-fg"
 
       solid = rendered_to_string(~H|<.badge tone="red" variant="solid">Beta</.badge>|)
       assert solid =~ "bg-tone-red-solid"
@@ -74,26 +74,26 @@ defmodule LedgerUI.Components.PaneloControlsTest do
   end
 
   describe "tag" do
-    test "default is the soft 22px tag with 6px corners" do
+    test "default is the soft 24px tag with 8px corners" do
       assigns = %{}
       html = rendered_to_string(~H|<.tag as="span">Interno</.tag>|)
-      assert html =~ "h-[22px]"
-      assert html =~ "text-xs font-medium"
-      assert html =~ "rounded-xs"
-      assert html =~ "bg-(--c-soft) text-(--c-ink)"
+      assert html =~ "h-6"
+      assert html =~ "text-[12.5px] font-normal"
+      assert html =~ "rounded-sm"
+      assert html =~ "bg-ink/[5.5%] text-ink/85"
     end
 
     test "tone with a dot, outline and solid" do
       assigns = %{}
       html = rendered_to_string(~H|<.tag as="span" tone="blue" dot>Pipeline</.tag>|)
-      assert html =~ "border-tone-blue-bd bg-tone-blue-bg text-tone-blue-fg"
+      assert html =~ "border-transparent bg-tone-blue-bg text-tone-blue-fg"
       assert html =~ ~s(data-part="tag-dot")
       assert html =~ "bg-tone-blue-solid"
 
       outline =
         rendered_to_string(~H|<.tag as="span" tone="cyan" variant="outline">Indicação</.tag>|)
 
-      assert outline =~ "border-tone-cyan-bd bg-panel text-tone-cyan-fg"
+      assert outline =~ "border-line-strong bg-panel text-tone-cyan-fg"
 
       solid = rendered_to_string(~H|<.tag as="span" tone="gray" variant="solid">Beta</.tag>|)
       assert solid =~ "bg-tone-gray-solid"
@@ -108,11 +108,12 @@ defmodule LedgerUI.Components.PaneloControlsTest do
   end
 
   describe "avatar" do
-    test "default is round, 28px, initials in 600 on a pastel tone picked by the name" do
+    test "default is a rounded square, 28px, initials in 600 on a pastel tone picked by the name" do
       assigns = %{}
       html = rendered_to_string(~H|<.avatar name="Ana Nogueira" />|)
       assert html =~ "--s:28px"
-      assert html =~ "rounded-full"
+      assert html =~ "rounded-[25%]"
+      refute html =~ "rounded-full"
       assert html =~ "font-semibold"
       tone = Tones.auto("Ana Nogueira")
       assert html =~ "bg-tone-#{tone}-bg text-tone-#{tone}-fg"
@@ -146,7 +147,7 @@ defmodule LedgerUI.Components.PaneloControlsTest do
         """)
 
       assert html =~ "-ml-[5px]"
-      assert html =~ "shadow-[0_0_0_2px_var(--lu-bg-panel)]"
+      assert html =~ "shadow-[0_0_0_2px_var(--lu-bg-shell)]"
       assert html =~ "bg-tone-violet-bg text-tone-violet-fg"
       assert html =~ "+4"
     end

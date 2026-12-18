@@ -1122,7 +1122,7 @@ File uploads built on LiveView uploads: the drop panel with each file's progress
 
 #### Avatar
 
-Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups.
+Avatars: an image or initials in a rounded square, a circle, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups.
 
 `<.avatar>`
 
@@ -3663,14 +3663,6 @@ A quick filter of chips where the chosen ones take the accent: one choice by def
 <.pill_select options={@options} />
 ```
 
-#### ProfileCard
-
-Profile card: who or what a record is, in one row: a mark, the name and a line under it (the company of the block "Ficha do contato", an account, a team).
-
-`<.profile_card>`
-
-```heex
-<.profile_card name="name" />
 #### PixelChart
 
 Pixel chart: a mosaic of square cells where each column is a stack of two or three series, drawn on the server as plain HTML (no JavaScript, no SVG).
@@ -3679,6 +3671,16 @@ Pixel chart: a mosaic of square cells where each column is a stack of two or thr
 
 ```heex
 <.pixel_chart id="id" label="label" series={@series} />
+```
+
+#### ProfileCard
+
+Profile card: who or what a record is, in one row: a mark, the name and a line under it (the company of the block "Ficha do contato", an account, a team).
+
+`<.profile_card>`
+
+```heex
+<.profile_card name="name" />
 ```
 
 #### Prose
@@ -3783,6 +3785,8 @@ Record page: the sheet of one company or one contact, with its header, a timelin
 <.record_toggle>
   Texto
 </.record_toggle>
+```
+
 #### ResourcePanel
 
 Resource panel: the card of navigation that sits beside an icon rail (or alone as a sidebar), made of items, children, section labels and a tree of spaces.
@@ -3920,6 +3924,8 @@ Task table, `variant="overview"`: one panel per project, its tasks grouped by la
 
 ```heex
 <.task_table id="id" title="title" />
+```
+
 #### ThemeCards
 
 Theme cards: the "Interface theme" of an appearance page, 190px cards with a thumbnail of the app and the name under it.
@@ -3970,6 +3976,8 @@ Waitlist: the side panel of the booking calendar, with counted tabs and one card
 
 ```heex
 <.waitlist id="id" />
+```
+
 #### WorkspaceSwitcher
 
 Workspace switcher: the head of a sidebar card, the black logo of the workspace, its name, the up-down chevron and the avatar of the person.

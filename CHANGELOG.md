@@ -79,6 +79,10 @@
   - **command_palette:** novo `variant="trigger"` (e attr `kbd`): só o botão de comando da sidebar (32px, raio 9, `ink` 3%, anel `line-strong`/70, 13,5px `muted`/80, atalho 12px `subtle`); texto novo `cmd.trigger` em `en`/`pt_br`.
   - **table (`plain`):** divisória das células em `line-strong` a 60% (era `line`); a linha selecionada é `accent-50` (era 70% sobre o painel).
   - Já batiam e só foram conferidos: select `sm` 32/raio 9, checkbox raio 4, switch 32×18, tabs underline, dropdown/menu (200px, raio 12, p 4, item 32/raio 8), tooltip (raio 8, 26px, 12,5/500), command palette (560, raio 14, campo 48) e filter (40, raio 12), modal/drawer (raio 14, p 20), toasts (380, barra 3px, clamp 2 + Ver mais) e empty_state (tracejado raio 14, caixa 40 raio 12).
+- **Fase 9 · Panelo, configurações, cadastro e sidebars (blocos Aparência, Cadastro e Sidebars):**
+  - **Novos:** `settings_form/1` (card com linhas de 300px × controle, divisórias `line` e rodapé Cancelar · Salvar), `brand_swatches/1` (bolinhas de 26px com anel de seleção + campo de hex personalizado), `theme_cards/1` (cartas de 190px com miniatura, check azul e borda `accent-500`; `theme="light|dark"` desenha a miniatura no modo), `workspace_switcher/1` (logo preto, nome, updown e avatar), `resource_rail/1` (rail de 44px em card, o `icon_rail` do board; o nome `icon_rail/1` já é o alias de `main_sidebar/1` no `shell`) e `resource_panel/1` + `upgrade_card/1` (card de itens de 30px, filhos, rótulo de seção com busca e `+`, árvore de espaços e card de upgrade tracejado). Textos em `LedgerUI.I18n` nos dois idiomas.
+  - **stepper:** novo `variant="list"`: linhas de 38px (raio 9) para painel escuro, a atual em `bg-on-inverse`, as feitas com check.
+  - **auth_split:** novo slot `:panel` (painel preto chapado à esquerda, igual nos dois temas e sem gradiente; o formulário fica centralizado, título 20px). **Muda o visual padrão:** o cartão perde a sombra verde (anel `line-strong/70`) e a legenda da foto troca o gradiente por um véu `bg-inverse/65`.
 
 ## 0.35.2 — 2026-12-17
 

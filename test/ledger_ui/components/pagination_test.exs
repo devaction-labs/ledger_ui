@@ -432,7 +432,8 @@ defmodule LedgerUI.Components.PaginationTest do
     test "disabled arrows keep the text and are marked" do
       assigns = %{}
       html = norm(~H|<.pagination page={1} total_pages={3} arrow_text on_change="go" />|)
-      assert tag(html, "pagination-arrow") =~ ~s(aria-disabled="true")
+      assert tag(html, "pagination-arrow-disabled") =~ ~s(aria-disabled="true")
+      assert tag(html, "pagination-arrow-disabled") =~ "opacity-45"
       assert html =~ ">Previous</span>"
       # the enabled next arrow is a button without aria-label
       next_btn = tag(html, "pagination-button", 3)

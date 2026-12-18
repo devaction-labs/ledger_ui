@@ -468,12 +468,10 @@ defmodule LedgerUI.Components.Pagination do
 
     ~H"""
     <div data-part="pagination" class={@class} {@rest}>
-      <span
-        :if={@arrows and @arrows_at == "sides"}
-        data-part="pagination-arrow"
-        class={[@arrow_class, @arrow_text && !@prev.enabled? && "opacity-45"]}
-        aria-disabled={@arrow_text && !@prev.enabled? && "true"}
-      ><.arrow_body arrow={@prev} reset={@arrow_reset} /></span>
+      <span :if={@arrows and @arrows_at == "sides"} data-part="pagination-arrow" class={@arrow_class}><.arrow_body
+        arrow={@prev}
+        reset={@arrow_reset}
+      /></span>
       <%= for p <- @pages do %>
         <span
           :if={p == :ellipsis}
@@ -517,12 +515,10 @@ defmodule LedgerUI.Components.Pagination do
         arrow={@prev}
         reset={@reset}
       /></span>
-      <span
-        :if={@arrows}
-        data-part="pagination-arrow"
-        class={[@arrow_class, @arrow_text && !@next.enabled? && "opacity-45"]}
-        aria-disabled={@arrow_text && !@next.enabled? && "true"}
-      ><.arrow_body arrow={@next} reset={@arrow_reset} /></span>
+      <span :if={@arrows} data-part="pagination-arrow" class={@arrow_class}><.arrow_body
+        arrow={@next}
+        reset={@arrow_reset}
+      /></span>
     </div>
     """
   end
@@ -549,6 +545,17 @@ defmodule LedgerUI.Components.Pagination do
       phx-value-page={@arrow.page}
       phx-target={@arrow.target}
     ><.arrow_content arrow={@arrow} /></button>
+    """
+  end
+
+  # a disabled arrow with its text: the whole arrow is dimmed and marked
+  defp arrow_body(%{arrow: %{text?: true, enabled?: false}} = assigns) do
+    ~H"""
+    <span
+      data-part="pagination-arrow-disabled"
+      class={[@reset, "cursor-default opacity-45"]}
+      aria-disabled="true"
+    ><.arrow_content arrow={@arrow} /></span>
     """
   end
 

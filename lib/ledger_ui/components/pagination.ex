@@ -49,6 +49,13 @@ defmodule LedgerUI.Components.Pagination do
       <.pagination shape="rounded" arrow_text page={1} page_size={9} total_entries={1284}
         summary_label="empenhos" patch={&"/empenhos?page=\#{&1}"} />
 
+  `arrow_icon="arrow"` draws the arrows as ← → (the `arrow-left`/`arrow-right` icons) instead of ‹ ›, and
+  `arrow_frame={false}` takes the box (border) off the arrows of the canvas pager, keeping their size, click
+  area and focus. Both work with `arrow_text` and `arrows_at="sides"`:
+
+      <.pagination shape="rounded" arrows_at="sides" arrow_icon="arrow" arrow_frame={false}
+        page={1} total_pages={9} patch={&"/empenhos?page=\#{&1}"} />
+
   `page_size_at` places the page size select: `end` (default, after the pages), `summary` (right
   after the summary) or `before` (before the pages). With an `id`, the select's form is
   `"\#{id}-size-form"` and the select `"\#{id}-page-size"`.
@@ -152,6 +159,17 @@ defmodule LedgerUI.Components.Pagination do
     doc:
       "Writes the text next to the arrows (\"Previous\" / \"Next\"; `prev_label` and `next_label` change it) and puts the arrows at the sides of the pages. The text is the accessible name. No effect on `shape=\"compact\"`."
 
+  attr :arrow_icon, :string,
+    default: "chevron",
+    values: ~w(chevron arrow),
+    doc:
+      "The icon of the arrows: `chevron` (‹ ›) or `arrow` (← →, the `arrow-left`/`arrow-right` icons)."
+
+  attr :arrow_frame, :boolean,
+    default: true,
+    doc:
+      "`false` takes the box (border) off the arrows of the canvas pager, keeping their size, click area and focus. No effect on `shape=\"classic\"` (already without box) and `shape=\"compact\"`."
+
   attr :prev_label, :string,
     default: nil,
     doc:
@@ -214,10 +232,13 @@ defmodule LedgerUI.Components.Pagination do
       |> assign(:select_id, assigns.rest[:id] && "#{assigns.rest[:id]}-page-size")
       |> assign(:summary_role, if(assigns.total_entries, do: "status"))
       |> assign(:ellipsis_attrs, extra_attrs(assigns.page_attrs, :ellipsis)[:attrs] || %{})
-      |> assign(:prev, arrow(assigns, page - 1, page > 1, assigns.prev_label, "chevron-left"))
+      |> assign(
+        :prev,
+        arrow(assigns, page - 1, page > 1, assigns.prev_label, arrow_icon(assigns, "left"))
+      )
       |> assign(
         :next,
-        arrow(assigns, page + 1, page < total, assigns.next_label, "chevron-right")
+        arrow(assigns, page + 1, page < total, assigns.next_label, arrow_icon(assigns, "right"))
       )
       |> assign(:arrows_at_eff, if(assigns.arrow_text, do: "sides", else: assigns.arrows_at))
       |> assign(:sizes, Enum.map(assigns.page_sizes, &size_option(&1, assigns)))
@@ -246,8 +267,8 @@ defmodule LedgerUI.Components.Pagination do
           summary_role: [:total_entries],
           ellipsis_attrs: [:page_attrs],
           arrows_at_eff: [:arrow_text, :arrows_at],
-          prev: [:page, :prev_label, :target, :arrow_text, :shape] ++ count ++ nav,
-          next: [:page, :next_label, :target, :arrow_text, :shape] ++ count ++ nav,
+          prev: [:page, :prev_label, :target, :arrow_text, :arrow_icon, :shape] ++ count ++ nav,
+          next: [:page, :next_label, :target, :arrow_text, :arrow_icon, :shape] ++ count ++ nav,
           sizes: [:page_sizes, :page_size, :page_size_label],
           row_class: [:class],
           size_select: []
@@ -301,6 +322,7 @@ defmodule LedgerUI.Components.Pagination do
         arrows={@arrows}
         arrows_at={@arrows_at_eff}
         arrow_text={@arrow_text}
+        arrow_frame={@arrow_frame}
         prev={@prev}
         next={@next}
         on_change={@on_change}
@@ -329,6 +351,7 @@ defmodule LedgerUI.Components.Pagination do
       arrows={@arrows}
       arrows_at={@arrows_at_eff}
       arrow_text={@arrow_text}
+      arrow_frame={@arrow_frame}
       prev={@prev}
       next={@next}
       on_change={@on_change}
@@ -371,6 +394,7 @@ defmodule LedgerUI.Components.Pagination do
   attr :arrows, :boolean, required: true
   attr :arrows_at, :string, default: "end"
   attr :arrow_text, :boolean, default: false
+  attr :arrow_frame, :boolean, default: true
   attr :prev, :map, required: true
   attr :next, :map, required: true
   attr :on_change, :any, required: true
@@ -453,7 +477,8 @@ defmodule LedgerUI.Components.Pagination do
         page_off: @page_off,
         page_class: page_class(assigns.shape, assigns.size),
         on_class: @page_on[assigns.shape],
-        arrow_class: arrow_class(assigns.shape, assigns.size, assigns.arrow_text)
+        arrow_class:
+          arrow_class(assigns.shape, assigns.size, assigns.arrow_text, assigns.arrow_frame)
       )
 
     assigns =
@@ -463,7 +488,7 @@ defmodule LedgerUI.Components.Pagination do
         page_off: [],
         page_class: [:shape, :size],
         on_class: [:shape],
-        arrow_class: [:shape, :size, :arrow_text]
+        arrow_class: [:shape, :size, :arrow_text, :arrow_frame]
       )
 
     ~H"""
@@ -570,8 +595,8 @@ defmodule LedgerUI.Components.Pagination do
 
   defp arrow_content(%{arrow: %{text?: true}} = assigns) do
     ~H"""
-    <.icon :if={@arrow.icon == "chevron-left"} name={@arrow.icon} size="sm" /><span data-part="pagination-arrow-text">{@arrow.label}</span><.icon
-      :if={@arrow.icon != "chevron-left"}
+    <.icon :if={@arrow.icon in ["chevron-left", "arrow-left"]} name={@arrow.icon} size="sm" /><span data-part="pagination-arrow-text">{@arrow.label}</span><.icon
+      :if={@arrow.icon not in ["chevron-left", "arrow-left"]}
       name={@arrow.icon}
       size="sm"
     />
@@ -629,21 +654,23 @@ defmodule LedgerUI.Components.Pagination do
     ]
   end
 
-  defp arrow_class(shape, size, text? \\ false)
+  defp arrow_class(shape, size, text? \\ false, frame? \\ true)
 
   # `arrow_text`: as tall as a page, as wide as its text
-  defp arrow_class(shape, size, true) do
+  defp arrow_class(shape, size, true, frame?) do
     [
-      "inline-flex items-center border border-line-strong px-2.5 text-ink-2",
+      "inline-flex items-center px-2.5 text-ink-2",
+      frame? && "border border-line-strong",
       @arrow_h[size],
       @pager_font[size],
       radius(shape)
     ]
   end
 
-  defp arrow_class(shape, size, false) do
+  defp arrow_class(shape, size, false, frame?) do
     [
-      "grid place-items-center border border-line-strong px-1.5 text-ink-2",
+      "grid place-items-center px-1.5 text-ink-2",
+      frame? && "border border-line-strong",
       @arrow_dims[size],
       @pager_font[size],
       radius(shape)
@@ -684,6 +711,9 @@ defmodule LedgerUI.Components.Pagination do
     extra = fun.(p) |> Map.new()
     %{class: extra[:class], attrs: Map.drop(extra, [:class])}
   end
+
+  defp arrow_icon(%{arrow_icon: "arrow"}, side), do: "arrow-" <> side
+  defp arrow_icon(_, side), do: "chevron-" <> side
 
   defp arrow(a, page, enabled?, label, icon) do
     %{

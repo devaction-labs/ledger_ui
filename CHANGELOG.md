@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **pagination `arrow_icon` e `arrow_frame`:** `arrow_icon="arrow"` desenha as setas como ← → (ícones `arrow-left`/`arrow-right`) em vez de ‹ › (padrão `"chevron"`), e `arrow_frame={false}` tira a caixa (a borda) das setas do paginador `canvas`/`rounded`/`pill`, mantendo o tamanho, a área de clique e o foco (padrão `true`). Valem juntos e com `arrow_text` e `arrows_at="sides"`; `arrow_frame` não muda o `classic` (já sem caixa) nem o `compact`. Sem os attrs o HTML é o mesmo. (#234)
+
 ## 0.36.2 — 2026-12-18
 
 - **page_trail `show_zero`:** com `variant="menu"`, `show_zero={true}` desenha o contador do botão com `0` (na mesma caixa e nas mesmas classes do contador normal) quando nada está fixado. O padrão (`false`) não muda: sem fixadas o contador some. (#229)

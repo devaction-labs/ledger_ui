@@ -2898,7 +2898,7 @@ defmodule LedgerUI.Components.Sidebar do
       }
       aria-current={@item[:active] && "page"}
       aria-expanded={@collapsible && to_string(@open)}
-      aria-controls={@collapsible && kids_id(@id, @key)}
+      aria-controls={@collapsible && kids_ids(@id, @key, length(@kids))}
       data-lu-sb-parent={@collapsible && @key}
       data-lu-sb-dest={@collapsible && @dest && "1"}
       {style_attr(@item[:style])}
@@ -3560,6 +3560,11 @@ defmodule LedgerUI.Components.Sidebar do
 
   defp gid(id, key), do: "#{id}-g-#{slug(key)}"
   defp kids_id(id, key), do: "#{id}-k-#{slug(key)}"
+
+  # the ids of the child links of a collapsible group (`aria-controls` takes the list of them)
+  defp kids_ids(id, key, count),
+    do: Enum.map_join(0..(count - 1)//1, " ", &"#{kids_id(id, key)}-#{&1}")
+
   defp slug(nil), do: "x"
 
   defp slug(s),

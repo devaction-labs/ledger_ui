@@ -2,7 +2,7 @@
 
 ## Não lançado
 
-- **Integração da rodada 2:** o botão de comando do `sidebar format="card"` passa a ser o `command_palette variant="trigger"` (32px, raio 9, ink 3%, anel `line-strong/70`; o `data-part="sidebar-card-command"` fica no contêiner); o exemplo do `record_page` usa o avatar padrão (raio 25%) em vez de `shape="rounded"`.
+- **Integração da rodada 2:** o botão de comando do `sidebar format="card"` passa a ser o `command_palette variant="trigger"` (32px, raio 9, ink 3%, anel `line-strong/70`; o `data-part="sidebar-card-command"` fica no contêiner); o exemplo do `record_page` usa o avatar padrão (raio 25%) em vez de `shape="rounded"`; o `aria-controls` do item pai recolhível da sidebar (árvore) lista os ids dos filhos, que antes apontavam para um id inexistente.
 - **Fase 9, rodada 2 · paridade de shell, página e listas (item 2 do spec v2):** as medidas passam a ser as da tabela "Paridade de componentes" (alfa de `ink`/`line-strong` como utilitário de token, sem hex solto).
   - **shell (aurora):** o main e o `:aside` têm anel `line-strong/70` (era `line-strong`) e padding 28 24 (`px-6 py-7` em `md`, `px-4 py-5` abaixo); janela `bg-app`, margem e gap de 10, raio 18 já estavam certos.
   - **rail:** o item ligado é ink a 8% (`bg-ink/8`; era `bg-selected`), em `rail/1` (os botões do `main_sidebar`/`icon_rail` legados seguem em `bg-selected`); o logo do `:top` documentado como 22px raio 7 num botão de 36px.

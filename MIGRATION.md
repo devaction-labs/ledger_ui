@@ -281,7 +281,7 @@ Quem fixou classes do painel em testes (`p-1.5`, `rounded-lg`, `rounded-md` nas 
 | `bg-tray` | `#f6f4f7` / `#1c1b1f` | `#f5f5f5` / `#1d1e20` |
 | `bg-selected` · `bg-hover` | `#ece8ee` · `#f3f1f4` / `#323135` · `#2c2b2f` | `#f0f0f1` · `#f4f4f5` / `#262729` · `#1f2022` |
 | `line` · `line-strong` | `#ece9ee` · `#e1dde4` / `#302f34` · `#403e44` | `#ececec` · `#e5e5e5` / `#27282a` · `#313234` |
-| `ink` · `ink-2` · `muted` · `subtle` | `#2a2530` · `#4a4450` · `#716c76` · `#88848c` / `#f2eff4` · `#cdc8d1` · `#928c96` · `#746f79` | `#0a0a0a` · `#3b3b3b` · `#737373` · `#8a8a8a` / `#fafafa` · `#d4d4d4` · `#a1a1a1` · `#6f6f70` |
+| `ink` · `ink-2` · `muted` · `subtle` | `#2a2530` · `#4a4450` · `#716c76` · `#88848c` / `#f2eff4` · `#cdc8d1` · `#928c96` · `#746f79` | `#0a0a0a` · `#3b3b3b` · `#737373` · `#a3a3a3` / `#fafafa` · `#d4d4d4` · `#a1a1a1` · `#6f6f70` |
 | `accent-500` (= `--color-accent`) | `#20b383` (o 600, `#0b8a63`, era a entrada) / `#2fd6a0` | `#4062e0` / `#7498ff` (a entrada é o 500) |
 | `focus-ring` · `focus` | `#716c76` · `rgba(59,52,64,.16)` | `accent-500` · `rgba(64,98,224,.18)` / `rgba(116,152,255,.22)` |
 | `pos` · `neg` · `warn` · `info` | `#0b8a63` · `#b8204e` · `#8a6500` · `#3b6fd8` | `#1d7d3e` · `#c4001a` · `#986600` · `#006eaf` / `#62d286` · `#ff6568` · `#f3b94c` · `#71c1f7` |
@@ -291,11 +291,11 @@ Quem fixou classes do painel em testes (`p-1.5`, `rounded-lg`, `rounded-md` nas 
 | `radius-xs` · `sm` · `md` · `lg` · `xl` | 6 · 8 · 12 · 16 · 20 | 6 · 8 · 10 · 14 · 18 (`2xl` 24 igual) |
 | fontes | Inter · Geist Mono | iguais |
 
-**Tons novos (globais, valem em qualquer paleta):** `--lu-tone-{blue,green,yellow,orange,violet,cyan,red,gray}-{bg,bd,fg,solid}`, expostos como `bg-tone-{t}-bg`, `border-tone-{t}-bd`, `text-tone-{t}-fg`, `bg-tone-{t}-solid` e `text-tone-{t}-solid`. No claro vêm da tabela "Tons" do board; no escuro `bg` é o `solid` a 14% e `bd` a 28% (`color-mix(in oklab, …, transparent)`) e `fg` é a versão clara do tom. A escala `accent-50…900` do Panelo vai de `#e5eeff` (`accent-soft`) a `#182663` (claro) e de `#1a2238` a `#e2ecff` (escuro).
+**Tons novos (globais, valem em qualquer paleta):** `--lu-tone-{blue,green,yellow,orange,violet,cyan,red,gray}-{bg,bd,fg,solid}`, expostos como `bg-tone-{t}-bg`, `border-tone-{t}-bd`, `text-tone-{t}-fg`, `bg-tone-{t}-solid` e `text-tone-{t}-solid`. No claro vêm da tabela "Tons" do board; no escuro `bg` é o `solid` a 14% e `bd` a 28% (`color-mix(in oklab, …, transparent)`) e `fg` é a versão clara do tom. A escala `accent-50…900` do Panelo vai de `#e5eeff` (`accent-soft`) a `#183c81` (claro) e de `#1a2238` a `#e1e9ff` (escuro) (hex do board, v2); no escuro `tone-*-bg`/`bd` são `color-mix(in oklab, bg-panel, solid 14%/28%)`.
 
 **Se o seu app fixou algo:** quem sobrescreve `--color-accent` no padrão agora troca o degrau **500** (não o 600); quem fixou `rounded-md` (12px) ou `rounded-lg` (16px) em teste vê 10px e 14px; quem comparava `--lu-bg-app` com o gradiente vê `var(--lu-bg-shell)`. Para manter tudo como estava, use `data-palette="ledger"`.
 
-**Desvios do board:** `subtle` claro é `#8a8a8a` (o board tem `#a3a3a3`, 2,5:1 sobre o painel; a regra do kit é 3:1) e `muted` segue `#737373` (4,74:1 sobre o painel, 4,35:1 sobre `bg-tray` e `bg-shell`).
+**Decisão do dono (contraste do `subtle`):** `subtle` é `#a3a3a3` claro e `#6f6f70` escuro, exatamente como no board. No claro isso dá 2,4:1 a 2,5:1 (a regra do kit é 3:1) e foi aceito de propósito: `subtle` só é dica de ícone, contador e placeholder, nunca texto de leitura; o teste de contraste registra a exceção. `muted` segue `#737373` (4,74:1 sobre o painel, 4,35:1 sobre `bg-tray`). **`highlight`** no Panelo aponta para `accent` (`highlight-ink` para `on-accent`); `ledger`, `classic`, `crepusculo` e `midone` mantêm o amarelo `#f7d53f`.
 ## Listas e conteúdo Panelo (Fase 9)
 
 Componentes novos: `counter`, `status_dot`, `section_header`, `data_list`/`list_row`, `group_chip`, `day_label`, `banner`, `composer`, `activity_feed`/`activity_item`, `split_view`, `note_card`, `note_document`. Usam só os tokens do contrato da Fase 9 (`bg-tone-{t}-bg|solid`, `text-tone-{t}-fg`, `bg-sunken`, `bg-tray`, `bg-selected`, `border-line`, `border-line-strong`, `rounded-sm|md|lg`); sem token novo.

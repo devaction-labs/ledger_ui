@@ -38,6 +38,16 @@ defmodule LedgerUI.PaneloTokensTest do
           {"neg", "#c4001a", "#ff6568"},
           {"warn", "#986600", "#f3b94c"},
           {"info", "#006eaf", "#71c1f7"},
+          {"subtle", "#a3a3a3", "#6f6f70"},
+          {"bg-sunken", "#f5f5f5", "#222325"},
+          {"violet", "#4711bb", "#d4c7ff"},
+          {"violet-soft", "#f5eeff", "#241d36"},
+          {"pos-soft", "#ddf9e4", "#13291e"},
+          {"neg-soft", "#fde7e9", "#2f1a1c"},
+          {"warn-soft", "#fff3cc", "#2d2615"},
+          {"info-soft", "#daf4fc", "#152633"},
+          {"chart-grid", "#ececec", "#242526"},
+          {"chart-ghost", "#c4c4c4", "#4a4b4d"},
           {"chart-1", "#3b5bd4", "#6c90ff"},
           {"chart-2", "#00a1a3", "#4fcdce"},
           {"chart-3", "#7e30ab", "#b270df"},
@@ -62,6 +72,18 @@ defmodule LedgerUI.PaneloTokensTest do
     assert @css =~ "--lu-accent-500:var(--color-accent);"
   end
 
+  test "the accent scale 50..900 is the board's, light and dark (hex in tokens.json)" do
+    light = ~w(#e5eeff #d6e5ff #b9d0ff #8fb0f8 #6189ee #4062e0 #3451c4 #2a42a3 #22357f #183c81)
+    dark = ~w(#1a2238 #1f2c4e #27396a #34519a #5278d6 #7498ff #8fadff #adc3ff #c8d7ff #e1e9ff)
+
+    for {step, l, d} <- Enum.zip([~w(50 100 200 300 400 500 600 700 800 900), light, dark]) do
+      assert token("teal-#{step}") == {l, d}, step
+    end
+
+    assert light()["focus"] == "rgba(64,98,224,.18)"
+    assert dark()["focus"] == "rgba(116,152,255,.22)"
+  end
+
   test "shadow-popover is the board's; the surfaces carry no shadow" do
     assert light()["shadow-popover"] == "0 0 0 1px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.10)"
 
@@ -70,6 +92,18 @@ defmodule LedgerUI.PaneloTokensTest do
 
     assert light()["shadow-xs"] == "0 1px 2px rgba(0,0,0,.05)"
     for n <- ~w(shadow-sm shadow-btn shadow-raised), do: assert(light()[n] == "0 0 #0000", n)
+  end
+
+  test "highlight points to the accent in Panelo; the yellow stays in the palettes that had it" do
+    assert light()["highlight"] == "var(--lu-accent)" and
+             dark()["highlight"] == "var(--lu-accent)"
+
+    assert light()["highlight-ink"] == "var(--lu-on-accent)"
+
+    for id <- ~w(ledger crepusculo classic midone) do
+      pal = Enum.find(@tokens["color"]["palettes"], &(&1["id"] == id))
+      assert pal["overrides"]["highlight"]["light"] == "#f7d53f", id
+    end
   end
 
   test "bg-app is flat and the glass tokens point to flat surfaces" do
@@ -111,10 +145,10 @@ defmodule LedgerUI.PaneloTokensTest do
       assert {light()["tone-#{t}-fg"], light()["tone-#{t}-solid"]} == {fg, solid}
 
       assert dark()["tone-#{t}-bg"] ==
-               "color-mix(in oklab,var(--lu-tone-#{t}-solid) 14%,transparent)"
+               "color-mix(in oklab,var(--lu-bg-panel),var(--lu-tone-#{t}-solid) 14%)"
 
       assert dark()["tone-#{t}-bd"] ==
-               "color-mix(in oklab,var(--lu-tone-#{t}-solid) 28%,transparent)"
+               "color-mix(in oklab,var(--lu-bg-panel),var(--lu-tone-#{t}-solid) 28%)"
 
       for part <- ~w(bg bd fg solid) do
         assert @css =~ "--color-tone-#{t}-#{part}: var(--lu-tone-#{t}-#{part});"

@@ -478,9 +478,16 @@ defmodule LedgerUI.ThemeCssTest do
     end
   end
 
-  # Panelo (the default): muted is text (4.5:1 on the panel and the page, where the text sits); subtle is an icon/placeholder hint (3:1
-  # on every surface). The board's muted (#737373) is 4.35:1 on the tray (#f5f5f5) and the shell (#f1f2f3): kept as in the board.
-  test "Panelo (default): muted 4.5:1 on page and panel; subtle 3:1 on page, panel, tray and sunken" do
+  # Panelo (the default): muted is text (4.5:1 on the panel and the page, where the text sits); subtle is an icon/placeholder hint.
+  # The board's muted (#737373) is 4.35:1 on the tray (#f5f5f5) and the shell (#f1f2f3): kept as in the board.
+  # OWNER DECISION (Phase 9 v2): light subtle is #a3a3a3 exactly as in the board (2.4:1 to 2.5:1: the 3:1 rule is NOT met in light);
+  # dark subtle #6f6f70 is kept. Recorded in MIGRATION.md ("Panelo vira o padrão"); no other value is invented.
+  test "Panelo (default): muted 4.5:1 on page and panel; subtle is the owner's #a3a3a3 / #6f6f70 (3:1 only measured in dark)" do
+    for {th, hex} <- [light: "a3a3a3", dark: "6f6f70"] do
+      {r, g, b} = hex_rgb(hex)
+      assert token(:default, th, "subtle") == [r / 255, g / 255, b / 255]
+    end
+
     for th <- [:light, :dark] do
       for bg <- ~w(bg-page bg-panel) do
         m = ratio(token(:default, th, "muted"), token(:default, th, bg))
@@ -489,7 +496,9 @@ defmodule LedgerUI.ThemeCssTest do
 
       for bg <- ~w(bg-page bg-panel bg-tray bg-sunken) do
         s = ratio(token(:default, th, "subtle"), token(:default, th, bg))
-        assert s >= 3.0, "#{th} subtle on #{bg}: #{Float.round(s, 2)}"
+        # light: the owner's exception (floor of what #a3a3a3 gives on #f5f5f5); dark keeps 3:1
+        floor = if th == :light, do: 2.2, else: 3.0
+        assert s >= floor, "#{th} subtle on #{bg}: #{Float.round(s, 2)}"
       end
     end
   end

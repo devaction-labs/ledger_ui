@@ -296,6 +296,11 @@ Quem fixou classes do painel em testes (`p-1.5`, `rounded-lg`, `rounded-md` nas 
 **Se o seu app fixou algo:** quem sobrescreve `--color-accent` no padrão agora troca o degrau **500** (não o 600); quem fixou `rounded-md` (12px) ou `rounded-lg` (16px) em teste vê 10px e 14px; quem comparava `--lu-bg-app` com o gradiente vê `var(--lu-bg-shell)`. Para manter tudo como estava, use `data-palette="ledger"`.
 
 **Desvios do board:** `subtle` claro é `#8a8a8a` (o board tem `#a3a3a3`, 2,5:1 sobre o painel; a regra do kit é 3:1) e `muted` segue `#737373` (4,74:1 sobre o painel, 4,35:1 sobre `bg-tray` e `bg-shell`).
+## Listas e conteúdo Panelo (Fase 9)
+
+Componentes novos: `counter`, `status_dot`, `section_header`, `data_list`/`list_row`, `group_chip`, `day_label`, `banner`, `composer`, `activity_feed`/`activity_item`, `split_view`, `note_card`, `note_document`. Usam só os tokens do contrato da Fase 9 (`bg-tone-{t}-bg|solid`, `text-tone-{t}-fg`, `bg-sunken`, `bg-tray`, `bg-selected`, `border-line`, `border-line-strong`, `rounded-sm|md|lg`); sem token novo.
+
+Kanban: o padrão visual mudou. Coluna sem borda (`bg-tray rounded-lg p-2.5`), cartão sem sombra com `border-line-strong` e raio 12 por padrão. Quem queria o cartão de 8px passa `radius="md"`; quem dependia da sombra ou da borda `line` da coluna acrescenta `class`.
 
 ## Interações a preservar nos lotes seguintes
 

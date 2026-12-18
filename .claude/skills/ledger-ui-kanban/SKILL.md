@@ -43,8 +43,29 @@ cards (`data-part="kanban-card"`) are items, and a drop pushes `event` (to `targ
 browser: the server's render is the new order. `data-list`/`data-id` are only rendered when
 `list`/`item` are given; the hook falls back to the element ids.
 
+## The Panelo card
+
+The column is a `bg-tray` tray (14px corner, 10px padding, 10px between cards, no border) and the card
+a `bg-panel` box with a `border-line-strong` border, a 12px corner, no shadow and 12px of padding.
+`kanban_card/1` can draw the whole card from its own parts: a top row (`:badges` and the `:menu` button
+at the right), `title`, `description` (two lines), `:meta` lines, `:subtasks`, and a footer with
+`:avatars` and `:counts`; the inner block still holds anything else. `tone` of `kanban_column/1` puts
+the 10px square of a tone before the column name.
+
+    <.kanban_column id="col-prosp" list="prosp" label="Prospecção" count={5} tone="blue">
+      <.kanban_card id="card-118" item="118" title="Revisão do pipeline Q4"
+        description="Passar a previsão do Q4 negócio a negócio com os executivos de conta.">
+        <:badges><.tag canvas size="sm">Em revisão</.tag></:badges>
+        <:menu><.icon name="more-h" /></:menu>
+        <:meta><.icon name="calendar" />17 set</:meta>
+        <:avatars><.avatar_group size="22"><.avatar name="Alex Nogueira" size="22" /></.avatar_group></:avatars>
+        <:counts><span><.icon name="message" />1</span></:counts>
+      </.kanban_card>
+    </.kanban_column>
+
 `drop_label` and `drop_tone` of `kanban_column/1` dress the dashed slot that shows where a dragged card lands
-(`drop_label="Drop in Doing" drop_tone="pos"`); `radius="lg"` of `kanban_card/1` rounds the card to 12px.
+(`drop_label="Drop in Doing" drop_tone="pos"`); `radius="md"` of `kanban_card/1` rounds the card to 8px
+instead of the 12px default.
 
 A column with a `limit` turns its pill and bar red (`data-wip="exceeded"`) when `count` goes over
 it. The board is `role="group"` when it has an `aria-label`. `--cols` in `style` sets the grid
@@ -112,6 +133,7 @@ Slots:
 | `hint` | `:string` | `"empty"` | `empty`, `always` |
 | `active` | `:boolean` | `false` |  |
 | `color` | `:string` | `nil` | `nil`, `neutral`, `info`, `warning`, `primary`, `accent`, `success` |
+| `tone` | `:string` | `nil` | `nil`, `blue`, `green`, `yellow`, `orange`, `violet`, `cyan`, `red`, `gray` - A 10px square of this tone before the label (`tone-*-solid`), as in the Panelo board. Not the bar at the top of the column (`color`). |
 | `limit` | `:integer` | `nil` |  |
 | `meta` | `:string` | `nil` |  |
 | `total` | `:string` | `nil` |  |
@@ -148,7 +170,9 @@ Slots:
 | `risk` | `:boolean` | `false` |  |
 | `dense` | `:boolean` | `false` |  |
 | `grip` | `:boolean` | `false` |  |
-| `radius` | `:string` | `"md"` | `md`, `lg` - `md` is the default 8px corner (`rounded-lg`); `lg` is 12px (`rounded-[12px]`), as in the app's board. |
+| `radius` | `:string` | `"lg"` | `md`, `lg` - `lg` is the 12px corner of the Panelo board (`rounded-[12px]`), the default; `md` is 8px (`rounded-sm`). |
+| `title` | `:string` | `nil` | The title of the card (14/20, weight 500), after the top row. |
+| `description` | `:string` | `nil` | Under the title, 13px `text-muted`, clamped to two lines. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.
@@ -156,7 +180,13 @@ Any other HTML/phx attribute goes to the root element.
 Slots:
 
 - `<:actions>`
-- `<:inner_block>` (required)
+- `<:avatars>` - The footer, at the left: an `avatar_group`. The footer has a `border-line` top.
+- `<:badges>` - The top row: tags or badges (`tag`, `badge`), at the left.
+- `<:counts>` - The footer, at the right: counts of comments and attachments.
+- `<:inner_block>` - Free content, after the description and before the meta lines.
+- `<:menu>` - The top row, at the right in `text-muted`: the "more" button of the card.
+- `<:meta>` - A line of 13px `text-muted` (a date, a place), 14px icons. Repeatable.
+- `<:subtasks>` - The line that opens the subtasks ("Ver 2 subtarefas · 1/2").
 
 ## `<.kanban_lost>`
 

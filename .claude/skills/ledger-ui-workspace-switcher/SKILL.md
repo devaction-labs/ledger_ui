@@ -35,7 +35,10 @@ A full-width button (`aria-haspopup="menu"`) of 14px, weight 600: a 24px logo (r
 and, at the end, the avatar (20px, radius 5, tone blue, 9px/600): `initials`, or the `:avatar` slot. The menu
 it opens is the app's (a `dropdown/1` or a `popover/1`); the component only draws the trigger.
 
-In `sidebar format="card"` it goes in the `:brand_mark` slot (see "Integration" in the sidebar skill).
+It is the mark of `sidebar format="card"`: the sidebar draws it itself (`variant="card"`, from its `brand`), or you
+put your own in the `:brand_mark` slot. `variant="card"` is the one of the Panelo sidebar head: a 22px logo, the name
+in 14.5px and a `chevron-down` (`chevron` changes or, with `nil`, removes it), no padding of its own (the head
+has it) and filling the room the collapse button leaves.
 
 ## `<.workspace_switcher>`
 
@@ -44,6 +47,8 @@ In `sidebar format="card"` it goes in the `:brand_mark` slot (see "Integration" 
 | `name` (required) | `:string` |  |  |
 | `icon` | `:string` | `"layers"` | The icon of the logo tile. |
 | `initials` | `:string` | `nil` | Shown in the avatar at the end; none without it and without `:avatar`. |
+| `variant` | `:string` | `"default"` | `default`, `card` - `card`: the head of `sidebar format="card"` (22px logo, 14.5px name, no padding). |
+| `chevron` | `:any` | `:auto` | The icon after the name (default `updown`, `chevron-down` in `card`); `nil` draws none. |
 | `label` | `:string` | `nil` | Accessible name of the button (default: the name and "Switch workspace"). |
 | `class` | `:any` | `nil` |  |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"` (see `LedgerUI.I18n`). |

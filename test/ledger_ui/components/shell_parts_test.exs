@@ -13,7 +13,9 @@ defmodule LedgerUI.Components.ShellPartsTest do
 </.main_sidebar>|)
 
     assert html =~ ~s(data-part="main-sidebar-logo")
-    assert html =~ "bg-selected text-ink"
+    assert html =~ "bg-ink/8"
+    assert html =~ "[[data-palette=ledger]_&amp;]:bg-selected"
+    assert html =~ "text-ink"
     assert html =~ ~s(aria-current="page")
     assert html =~ ~s(aria-label="B")
   end

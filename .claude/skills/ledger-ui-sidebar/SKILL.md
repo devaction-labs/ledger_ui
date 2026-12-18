@@ -1,13 +1,13 @@
 ---
 name: ledger-ui-sidebar
 description: >-
-  Working on the Ledger UI component sidebar (sidebar, sidebar_script, sidebar_collapse) in the ledger_ui repo: The side menu of the shell, in seven formats that read the same data:
+  Working on the Ledger UI component sidebar (sidebar, upgrade_card, sidebar_script, sidebar_collapse) in the ledger_ui repo: The side menu of the shell, in seven formats that read the same data:
 disable-model-invocation: true
 ---
 
 # LedgerUI.Components.Sidebar
 
-Components: `<.sidebar>`, `<.sidebar_script>`, `<.sidebar_collapse>`. Source: `lib/ledger_ui/components/sidebar.ex`.
+Components: `<.sidebar>`, `<.upgrade_card>`, `<.sidebar_script>`, `<.sidebar_collapse>`. Source: `lib/ledger_ui/components/sidebar.ex`.
 
 ## How it works
 
@@ -311,6 +311,24 @@ Slots:
 - `<:mobile_drawer>` - Content of the menu body shown only below 768px.
 - `<:sidebar_footer>` - At the end of the foot of the menu.
 - `<:view>` - attrs: `icon`, `name`, `navigate`, `patch`, `href`, `count`, `label`, `match_path`, `hotkey` - A saved view: an item of the group `views_label` after the `<:item>`s.
+
+## `<.upgrade_card>`
+
+The dashed card at the foot of a sidebar: a title with an icon, a line of text and a small blue button. It is the card of
+`plan` (`format="card"`) with an action: put it in the `:sidebar_footer` slot.
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `title` (required) | `:string` |  |  |
+| `action` | `:string` | `nil` | The label of the button (`on_action`). |
+| `on_action` | `:any` | `nil` |  |
+| `class` | `:any` | `nil` |  |
+
+Any other HTML/phx attribute goes to the root element.
+
+Slots:
+
+- `<:inner_block>` (required)
 
 ## `<.sidebar_script>`
 

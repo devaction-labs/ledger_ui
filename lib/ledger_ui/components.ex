@@ -117,7 +117,6 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.Rating,
     LedgerUI.Components.RecordPage,
     LedgerUI.Components.ResourcePanel,
-    LedgerUI.Components.ResourceRail,
     LedgerUI.Components.RingMonth,
     LedgerUI.Components.ScrollArea,
     LedgerUI.Components.ScrollTarget,

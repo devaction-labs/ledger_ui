@@ -228,7 +228,8 @@ defmodule LedgerUI.VitrineApiTest do
 
       assert html =~ ~s(data-part="main-sidebar")
       assert html =~ ~s(aria-label="Cases")
-      assert html =~ "bg-selected text-ink"
+      assert html =~ "bg-ink/8"
+      assert html =~ "midone:bg-selected"
     end
 
     test "sub_nav has groups that open and close" do

@@ -1610,7 +1610,7 @@ defmodule LedgerUI.Components.Shell do
       "flex flex-none max-md:overflow-x-auto max-md:[&>[data-part=main-sidebar]]:w-full max-md:[&>[data-part=main-sidebar]]:flex-row max-md:[&>[data-part=main-sidebar]]:py-0 max-md:[&_[data-part=main-sidebar-logo]]:mb-0",
       # the canvas button: 42x42, radius 11, icon 21 muted, active `bg-selected`; a 16px counter, radius 8
       "[&_[data-part=main-sidebar-link]]:size-[42px] [&_[data-part=main-sidebar-link]]:rounded-[11px] [&_[data-part=main-sidebar-link]]:text-muted [&_[data-part=main-sidebar-link]_svg]:size-[21px]",
-      "[&_[data-part=main-sidebar-link][aria-current=page]]:bg-selected [&_[data-part=main-sidebar-link][aria-current=page]]:text-ink",
+      "[&_[data-part=main-sidebar-link][aria-current=page]]:bg-ink/8 [[data-palette=ledger]_&_[data-part=main-sidebar-link][aria-current=page]]:bg-selected [[data-palette=classic]_&_[data-part=main-sidebar-link][aria-current=page]]:bg-selected [[data-palette=crepusculo]_&_[data-part=main-sidebar-link][aria-current=page]]:bg-selected midone:[&_[data-part=main-sidebar-link][aria-current=page]]:bg-selected [&_[data-part=main-sidebar-link][aria-current=page]]:text-ink",
       "[&_[data-part=main-sidebar-link-count]]:h-4 [&_[data-part=main-sidebar-link-count]]:min-w-4 [&_[data-part=main-sidebar-link-count]]:rounded-lg [&_[data-part=main-sidebar-link-count]]:px-1 [&_[data-part=main-sidebar-link-count]]:text-[10px] [&_[data-part=main-sidebar-link-count]]:leading-4",
       @floating_midone_rail,
       mobile == "none" && "max-md:hidden"
@@ -1948,7 +1948,9 @@ defmodule LedgerUI.Components.Shell do
   @nav_off "bg-transparent text-ink-2 hover:bg-hover hover:text-ink [&_svg:not([data-part=nav-caret])]:text-ink-2"
   @nav_r "ml-auto inline-flex items-center gap-1.5 text-[12.5px] font-normal tabular-nums text-muted group-data-[lu-subnav]/subnav:font-mono group-data-[lu-subnav]/subnav:text-[12px]"
 
-  @on_rail "bg-selected text-ink"
+  # The Panelo active button is `ink` at 8%; the older palettes (`ledger`, `classic`, `crepusculo`, `midone`) keep `bg-selected`.
+  @rail_on "bg-ink/8 [[data-palette=ledger]_&]:bg-selected [[data-palette=classic]_&]:bg-selected [[data-palette=crepusculo]_&]:bg-selected midone:bg-selected"
+  @on_rail @rail_on <> " text-ink"
   @off_rail "bg-transparent text-muted hover:bg-hover hover:text-ink"
   @on_tabs "text-ink shadow-[inset_0_-2px_0_var(--lu-ink)] after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-[2px] after:bg-ink after:content-['']"
   @off_tabs "text-muted hover:text-ink"
@@ -2169,7 +2171,7 @@ defmodule LedgerUI.Components.Shell do
   def rail_btn_classes(state) when is_boolean(state),
     do: rail_btn_classes(if(state, do: :on, else: :off))
 
-  def rail_btn_classes(:on), do: [@rail_btn, "rounded-md bg-selected text-ink"]
+  def rail_btn_classes(:on), do: [@rail_btn, "rounded-md text-ink", @rail_on]
 
   def rail_btn_classes(:off),
     do: [@rail_btn, "rounded-md bg-transparent text-muted hover:bg-hover hover:text-ink"]

@@ -407,6 +407,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | Skill | Componentes | Para quê (da documentação, em inglês) |
 |---|---|---|
 | `/ledger-ui-accordion` | `accordion`, `accordion_item` | A list of sections that open under their titles (`<.accordion>` with `<.accordion_item>`). |
+| `/ledger-ui-activity-feed` | `activity_feed`, `activity_item` | Activity feed: who did what, when, with the quote or the tags that go with it. |
 | `/ledger-ui-ai` | `ai_insights`, `ai_promo`, `ai_insights_button`, `ai_greeting`, `ai_tool_trace`, `ai_message`, `ai_proposal`, `ai_composer`, `prompt_suggestions`, `conversation_list`, `ai_chat` | The assistant ("Assistente (IA)"): the conversation, its messages, the proposals the user approves, the queries the assistant shows it made, the field to ask, the list of conversations and the starting suggestions. |
 | `/ledger-ui-alert` | `alert` | Persistent inline notice with colour, variant, shape, accent stripe, actions and a close button. |
 | `/ledger-ui-aura` | `aura` | Ring of light that runs along the border of any element while something works in the background. |
@@ -414,6 +415,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-autocomplete` | `autocomplete` | A text input with a list of suggestions under it. |
 | `/ledger-ui-avatar` | `avatar`, `avatar_group` | Avatars: an image or initials in a circle, a square, a squircle or any mask shape, with a status dot, a gradient ring, and stacked in groups. |
 | `/ledger-ui-badge` | `badge`, `count`, `delta` | Badges: `color` x `variant` x `size` x `shape`, with a dot, an icon or a remove button. |
+| `/ledger-ui-banner` | `banner` | Banner: a notice card at the top of a page that announces something new and offers one action. |
 | `/ledger-ui-breadcrumb` | `breadcrumb` | The trail of pages above the current one; the last `:item` is the current page. |
 | `/ledger-ui-breakdown-list` | `breakdown_list` | The breakdown of a total by origin: a list of rows, each with an icon in a soft frame of its series colour, the label, its share and a detail, the value and the change with an arrow, then a row with the total. |
 | `/ledger-ui-bulk-bar` | `bulk_bar` | The bar of bulk actions for a table with selection: how many are selected, optional fields, buttons for the actions and a close that clears the selection. |
@@ -431,15 +433,19 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-collapse` | `collapse`, `collapse_text` | A section that opens and closes under its trigger (`<.collapse>`) and a text clamped to a few lines with a "show more" link (`<.collapse_text>`). |
 | `/ledger-ui-color-picker` | `color_picker` | A color picker that outputs hex text: a saturation/brightness area to drag, a hue slider, an optional opacity slider, a hex field and a row of preset swatches. |
 | `/ledger-ui-command-palette` | `command_palette`, `command_palette_dialog`, `command_pill` | A dialog opened with Ctrl K (or `LedgerUI.open/1`) where the person types, narrows the results by scope and jumps to a page or runs an action from the keyboard (`<.command_palette>`). |
+| `/ledger-ui-composer` | `composer` | Composer: the one-line field that starts a post in a feed, with the avatar of who writes. |
 | `/ledger-ui-connection-banner` | `connection_banner` | The notice of a lost connection. |
 | `/ledger-ui-container` | `container_fixed`, `container_fluid`, `container` | Page containers: `container_fixed/1` centers its content up to the `xl` breakpoint (1280px), `container_fluid/1` fills the width. |
 | `/ledger-ui-context-menu` | `context_menu` | A menu that opens under the pointer on a right click. |
 | `/ledger-ui-count-up` | `count_up` | A figure that counts up to its value when the card around it enters (see `enter` of `kpi_card` and `breakdown_list`). |
 | `/ledger-ui-countdown-bar` | `countdown_bar` | A thin bar that shows how much is left of a span of time or a stock: the fraction `value` (0 to 1) of the track is filled, like the 70% of "next delivery in 20h". |
+| `/ledger-ui-counter` | `counter` | Counter: the small box that shows how many items a title, a group or a menu entry holds. |
 | `/ledger-ui-cover` | `cover`, `cover_card` | The canvas cover: a wide band in the accent gradient (or a quiet surface) that heads a profile or a page, with a title on it, or a record's avatar overlapping its lower edge. |
+| `/ledger-ui-data-list` | `data_list`, `list_row` | Data list: rows of 40px with a divider, the list of tasks, deals and contacts of the Panelo screens. |
 | `/ledger-ui-data-table` | `data_table`, `data_table_pager`, `table_search`, `table_toolbar` | A table with a search box, sortable headers, a pagination footer and row selection, in the two looks of Ledger UI: `advanced` (title bar, the table as a card, summary and pager underneath) and `grid` (search at the right, the gridjs table, summary and pager). |
 | `/ledger-ui-date-picker` | `date_picker_panel`, `date_picker_calendar`, `date_picker` | Date picker: one date, several dates or a range, with limits, disabled days, a custom text format and presets. |
 | `/ledger-ui-datetime-picker` | `datetime_picker_panel`, `datetime_picker`, `date_time_picker` | A date and a time chosen in one panel: a calendar with a list of times beside it or, for a range, two months side by side with a start and an end time. |
+| `/ledger-ui-day-label` | `day_label` | Day label: the small line that splits a list by day ("Hoje", "Amanhã", "17 set"). |
 | `/ledger-ui-description-list` | `description_list` | Label and value pairs in a grid, as the canvas description list: the label small and faint, the value in the ink colour. |
 | `/ledger-ui-divider` | `divider` | A 1px separator in the `line` colour, horizontal or vertical, with optional centred or left-aligned text. |
 | `/ledger-ui-donut-list` | `donut_list`, `donut_alert` | A ring with the total in the middle and, under it, a list with one row per slice: a coloured dot, the label, the amount and the percentage (the "orders by status" block of a dashboard). |
@@ -455,6 +461,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-form` | `label`, `error`, `help_text`, `field` | The pieces Ledger UI's forms are made of: a caption (`label/1`), a help line (`help_text/1`), an error line (`error/1`) and the `field/1` wrapper that puts them around any control. |
 | `/ledger-ui-form-section` | `form_section` | A group of fields under a small title, laid out in a grid. |
 | `/ledger-ui-glow-text` | `glow_text` | Text with a living gradient: the colors drift across the letters. |
+| `/ledger-ui-group-chip` | `group_chip` | Group chip: the label that opens a group of rows of a list (a status, a stage, a week). |
 | `/ledger-ui-hero-card` | `hero_card`, `hero_summit` | The hero card: the welcome or the insight at the top of a page. |
 | `/ledger-ui-hotkey` | `hotkey` | `hotkey/1`: a global keyboard shortcut that pushes an event to the LiveView or runs a `%JS{}`. |
 | `/ledger-ui-icon` | `icon` | Server-side SVG icons (Hugeicons Stroke Rounded), no JavaScript needed. |
@@ -473,6 +480,8 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-mini-card` | `mini_card` | The canvas's mini card: a small card for a shortcut (an icon box over a bold label) or for a short figure (a faint label over a mono value). |
 | `/ledger-ui-modal` | `modal` | Modal dialog for short tasks and confirmations (`<.modal>`). |
 | `/ledger-ui-navbar` | `navbar`, `navbar_brand`, `navbar_crumbs`, `navbar_workspace`, `navbar_chip`, `navbar_slash`, `navbar_links`, `navbar_tabs`, `navbar_title`, `navbar_search`, `navbar_cluster`, `navbar_bell`, `navbar_icon`, `navbar_fullscreen`, `navbar_lang`, `impersonation_banner`, `navbar_sep`, `navbar_env`, `navbar_sync`, `navbar_avatars`, `navbar_user`, `navbar_menu_head`, `navbar_menu_status`, `navbar_menu_row`, `navbar_menu_item` | The app top bar: a container (`navbar/1`) and small pieces to put in it. |
+| `/ledger-ui-note-card` | `note_card` | Note card: one entry of the list of notes (title, date, excerpt, tags and numbers). |
+| `/ledger-ui-note-document` | `note_document` | Note document: the open note of a split view: title, a grid of facts, the text and a checklist. |
 | `/ledger-ui-notification-center` | `notification_center` | A bell with a count when something is unread and, under it, a panel with the notifications (`<.notification_center>`). |
 | `/ledger-ui-number-input` | `number_input`, `number_stepper` | A numeric field for money and quantities that shows the number the way the person's locale writes it (`1.234,56` in pt-BR, `1,234.56` in en) and submits the plain machine value (`1234.56`). |
 | `/ledger-ui-otp-input` | `otp_input` | A one-time code made of single-character boxes. |
@@ -498,6 +507,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-scroll-area` | `scroll_area` | A box that scrolls with a thin scrollbar (6px, transparent track). |
 | `/ledger-ui-scroll-target` | `scroll_target` | `scroll_target/1`: scrolls smoothly to a block when the server changes `target`. |
 | `/ledger-ui-scrollspy` | `scrollspy` | A list of links to the sections of the page that marks the section in view. |
+| `/ledger-ui-section-header` | `section_header` | Section header: the title of a block of a page, with its counter, a line of facts and an action. |
 | `/ledger-ui-segment-bar` | `segment_bar` | A thin bar split into segments, each as wide as its share of the total and tinted by its tone: how many items of a KPI are out of stock, on order... |
 | `/ledger-ui-segmented` | `segmented` | A segmented control: a row of toggle buttons where exactly one is chosen. |
 | `/ledger-ui-select` | `select`, `listbox` | Select: the styled native `<select>` (`native`) and a searchable listbox driven by the `LedgerUI.Select` hook (`priv/static/ledger_ui/hooks/select.js`). |
@@ -507,7 +517,9 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-skeleton` | `skeleton`, `skeleton_group` | Loading placeholder that mirrors the final layout. |
 | `/ledger-ui-sparkline` | `sparkline` | The canvas's sparkline: a line with a soft fill under it, drawn on the server from a list of numbers (the highest at the top), so it renders without JavaScript. |
 | `/ledger-ui-spinner` | `spinner` | Short loading indicator: five designs, five sizes and the system colours. |
+| `/ledger-ui-split-view` | `split_view` | Split view: a list on the left, a divider and the open document on the right (the Notas screen). |
 | `/ledger-ui-stat` | `stat_item`, `stat_group` | Short figures side by side: the label over the number, a divider between them, inside a card, a sunken strip or a bare row. |
+| `/ledger-ui-status-dot` | `status_dot` | Status dot: the 16px circle that tells where a task is. |
 | `/ledger-ui-step-group` | `step_group`, `step_group_line` | A framed card for processes in steps (a build, a deploy, issuing an invoice, an import). |
 | `/ledger-ui-steps` | `steps`, `stepper` | Steps: numbered or plain points joined by a line (`steps/1`) and the progress stepper of a wizard (`stepper/1`). |
 | `/ledger-ui-sticky` | `sticky` | A block that sticks to the top of the page and takes classes while the page is scrolled: a header that gets an edge, a bar that gets a shadow. |
@@ -1934,9 +1946,7 @@ Kanban board: a row of tinted columns holding cards that are dragged between the
 `<.kanban_card>`
 
 ```heex
-<.kanban_card id="id">
-  Texto
-</.kanban_card>
+<.kanban_card id="id" />
 ```
 
 `<.kanban_column>`
@@ -3404,6 +3414,26 @@ What an agent did, one line per step: an icon, a title that truncates, an option
 
 ### Outros
 
+#### ActivityFeed
+
+Activity feed: who did what, when, with the quote or the tags that go with it.
+
+`<.activity_feed>`
+
+```heex
+<.activity_feed>
+  Texto
+</.activity_feed>
+```
+
+`<.activity_item>`
+
+```heex
+<.activity_item>
+  Texto
+</.activity_item>
+```
+
 #### AuthSplit
 
 The sign in and sign up screen in two halves, as the canvas draws it: on the left a centered column (the brand mark, the title and subtitle, the…
@@ -3472,6 +3502,18 @@ A text input with a list of suggestions under it.
 <.autocomplete />
 ```
 
+#### Banner
+
+Banner: a notice card at the top of a page that announces something new and offers one action.
+
+`<.banner>`
+
+```heex
+<.banner>
+  Texto
+</.banner>
+```
+
 #### Clipboard
 
 Copy to clipboard: `clipboard/1`, a button that copies a text, and `clipboard_input/1`, a field with a copy button joined to it.
@@ -3507,6 +3549,54 @@ A section that opens and closes under its trigger (`<.collapse>`) and a text cla
 <.collapse_text id="id">
   Texto
 </.collapse_text>
+```
+
+#### Composer
+
+Composer: the one-line field that starts a post in a feed, with the avatar of who writes.
+
+`<.composer>`
+
+```heex
+<.composer />
+```
+
+#### Counter
+
+Counter: the small box that shows how many items a title, a group or a menu entry holds.
+
+`<.counter>`
+
+```heex
+<.counter />
+```
+
+#### DataList
+
+Data list: rows of 40px with a divider, the list of tasks, deals and contacts of the Panelo screens.
+
+`<.data_list>`
+
+```heex
+<.data_list>
+  Texto
+</.data_list>
+```
+
+`<.list_row>`
+
+```heex
+<.list_row />
+```
+
+#### DayLabel
+
+Day label: the small line that splits a list by day ("Hoje", "Amanhã", "17 set").
+
+`<.day_label>`
+
+```heex
+<.day_label />
 ```
 
 #### Email
@@ -3547,6 +3637,18 @@ Ledger UI's transactional e-mail: one layout for the e-mails a system sends (a s
 <.email_steps steps={@steps} />
 ```
 
+#### GroupChip
+
+Group chip: the label that opens a group of rows of a list (a status, a stage, a week).
+
+`<.group_chip>`
+
+```heex
+<.group_chip>
+  Texto
+</.group_chip>
+```
+
 #### Mask
 
 Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2` and `heart`.
@@ -3555,6 +3657,26 @@ Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `
 
 ```heex
 <.mask />
+```
+
+#### NoteCard
+
+Note card: one entry of the list of notes (title, date, excerpt, tags and numbers).
+
+`<.note_card>`
+
+```heex
+<.note_card title="title" />
+```
+
+#### NoteDocument
+
+Note document: the open note of a split view: title, a grid of facts, the text and a checklist.
+
+`<.note_document>`
+
+```heex
+<.note_document title="title" />
 ```
 
 #### Palette
@@ -3585,6 +3707,39 @@ A quick filter of chips where the chosen ones take the accent: one choice by def
 
 ```heex
 <.pill_select options={@options} />
+```
+
+#### SectionHeader
+
+Section header: the title of a block of a page, with its counter, a line of facts and an action.
+
+`<.section_header>`
+
+```heex
+<.section_header title="title" />
+```
+
+#### SplitView
+
+Split view: a list on the left, a divider and the open document on the right (the Notas screen).
+
+`<.split_view>`
+
+```heex
+<.split_view>
+  <:list>Texto</:list>
+  Texto
+</.split_view>
+```
+
+#### StatusDot
+
+Status dot: the 16px circle that tells where a task is.
+
+`<.status_dot>`
+
+```heex
+<.status_dot />
 ```
 
 #### Sticky

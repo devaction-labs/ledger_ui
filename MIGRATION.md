@@ -247,6 +247,12 @@ O painel do `select` e a lista de opções que `autocomplete`, `pillbox`, `tags_
 
 Quem fixou classes do painel em testes (`p-1.5`, `rounded-lg`, `rounded-md` nas linhas) precisa trocá-las pelas novas. `option_class/0` passou de 22 para 26 utilitários. O attr `search` do `select` agora é `:any` (`"auto"`, `"control"`, `"panel"`, `"none"`, `:auto`, `true`, `false`); o padrão continua sendo a string `"auto"` (busca no campo no `select` simples, no painel no `multiple`). O HTML do `select` ganha `data-lu-empty-q` (texto da linha vazia com busca) quando o app não passa `no_results`.
 
+## Listas e conteúdo Panelo (Fase 9)
+
+Componentes novos: `counter`, `status_dot`, `section_header`, `data_list`/`list_row`, `group_chip`, `day_label`, `banner`, `composer`, `activity_feed`/`activity_item`, `split_view`, `note_card`, `note_document`. Usam só os tokens do contrato da Fase 9 (`bg-tone-{t}-bg|solid`, `text-tone-{t}-fg`, `bg-sunken`, `bg-tray`, `bg-selected`, `border-line`, `border-line-strong`, `rounded-sm|md|lg`); sem token novo.
+
+Kanban: o padrão visual mudou. Coluna sem borda (`bg-tray rounded-lg p-2.5`), cartão sem sombra com `border-line-strong` e raio 12 por padrão. Quem queria o cartão de 8px passa `radius="md"`; quem dependia da sombra ou da borda `line` da coluna acrescenta `class`.
+
 ## Interações a preservar nos lotes seguintes
 
 Drawer/modal abrir e fechar; toasts; upload abrindo o seletor de arquivos e arrastar-e-soltar; treeview expandir/recolher com

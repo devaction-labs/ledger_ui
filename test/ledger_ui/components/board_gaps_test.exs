@@ -334,7 +334,7 @@ defmodule LedgerUI.Components.BoardGapsTest do
 
       assigns = %{}
       html = rendered_to_string(~H|<.status_toast state="ok" title="Done" />|)
-      assert html =~ "inline-flex min-h-11 w-(--lu-toast-w) max-w-full"
+      assert html =~ "flex min-h-11 w-(--lu-toast-w) flex-none max-[400px]:max-w-full"
       refute html =~ "data-look"
     end
   end

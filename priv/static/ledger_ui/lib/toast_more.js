@@ -8,7 +8,7 @@
 import {reduced} from "./motion.js"
 
 const CARD = "[data-part=toast-card],[data-part=status-toast]"
-const DURATION = 180
+const DURATION = 160
 const EASING = "cubic-bezier(.2,.8,.2,1)"
 
 export const cardOf = (btn) => btn.closest(CARD)

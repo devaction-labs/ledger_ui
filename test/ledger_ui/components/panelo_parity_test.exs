@@ -293,7 +293,8 @@ defmodule LedgerUI.Components.PaneloParityTest do
             "border-line-strong",
             "rounded-[12px]",
             "w-(--lu-toast-w)",
-            "max-w-full",
+            "max-[400px]:max-w-full",
+            "flex-none",
             "py-2 pr-2 pl-3",
             "gap-2.5",
             "text-[13.5px]",
@@ -421,7 +422,8 @@ defmodule LedgerUI.Components.PaneloParityTest do
       assert cls["st_set"] =~ "transition-[--lu-p]"
       assert cls["st_spin"] =~ "lu-spin"
       assert cls["act"] =~ "bg-inverse text-on-inverse"
-      assert cls["more_status"] =~ "text-muted hover:text-ink"
+      assert cls["more"] =~ "text-muted"
+      assert cls["more"] =~ "hover:bg-hover hover:text-ink"
       assert cls["st_pct"] =~ "text-muted"
       refute Map.has_key?(cls, "st_liquid")
     end
@@ -455,7 +457,6 @@ defmodule LedgerUI.Components.PaneloParityTest do
       assert cls["dark"] == cls["light"]
       assert cls["tile_dark"] == cls["tile_light"]
       assert cls["desc_dark"] =~ "text-ink/85"
-      assert cls["more_dark"] == "text-ink-2"
     end
   end
 end

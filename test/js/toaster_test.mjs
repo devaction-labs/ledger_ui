@@ -45,8 +45,8 @@ const CLS = {
   wrap: "wrap", tile_filling: "filling", tile_fill: "tfill", icon: "icon", icon_sm: "is", icon_md: "im", spinner: "sp", spinner_tile: "spt",
   colors: {}, buttons: {}, stack: {kids: "kids", top: "top", bottom: "bottom"},
   aura: {base: "a", modes: {}, tones: {}, widths: {}, shadow: ""},
-  title: "truncate", clamp: {1: "lc1", 2: "lc2", 3: "lc3", 4: "lc4", 5: "lc5", 6: "lc6"}, more: "more", more_light: "ml", more_dark: "md",
-  more_chevron: "mchev", more_status: "mstatus", actions_hide: "ahide",
+  title: "truncate", clamp: {1: "lc1", 2: "lc2", 3: "lc3", 4: "lc4", 5: "lc5", 6: "lc6"}, more: "more", 
+  more_chevron: "mchev", actions_hide: "ahide",
 }
 
 let seq = 0
@@ -633,9 +633,38 @@ test("Show more: the status pill cuts its message and the button sits beside it"
   const msg = pill.querySelector("[data-part=status-toast-msg]")
   assert.equal(msg.dataset.clamp, "2")
   const more = pill.querySelector("[data-part=toast-more]")
-  assert.equal(more.className, "mstatus")
+  assert.equal(more.className, "more")
   assert.equal(msg.nextElementSibling, more)
   more.click()
   assert.equal(pill.hasAttribute("data-expanded"), true)
   assert.equal(t.clock("p").paused, true)
+})
+
+test("width: a short and a long text give the toast the very same classes; expanding does not touch them", {skip}, () => {
+  overflow(true)
+  const t = mount()
+  const short = "one two three four five six seven eight nine ten"
+  const long = Array.from({length: 60}, (_, i) => `word${i}`).join(" ")
+  t.h.handle({op: "show", id: "s", kind: "card", title: "Short", description: short})
+  t.h.handle({op: "show", id: "l", kind: "card", title: "Long", description: long})
+  assert.equal(t.toast("s").className, t.toast("l").className)
+  const u = mount()
+  u.h.handle({op: "show", id: "p1", kind: "status", title: short})
+  u.h.handle({op: "show", id: "p2", kind: "status", title: long})
+  assert.equal(u.toast("p1").className, u.toast("p2").className)
+  const before = t.toast("l").className
+  t.toast("l").querySelector("[data-part=toast-more]").click()
+  assert.equal(t.toast("l").className, before)
+})
+
+test("Show more: opening or closing places the stacks again (the height changes, the width never)", {skip}, () => {
+  overflow(true)
+  const t = mount()
+  t.h.handle({op: "show", id: "m", kind: "card", title: "T", description: "x".repeat(300)})
+  let placed = 0
+  t.h.place = () => { placed++ }
+  const more = t.toast("m").querySelector("[data-part=toast-more]")
+  more.click()
+  more.click()
+  assert.equal(placed, 2)
 })

@@ -339,6 +339,27 @@ defmodule LedgerUI.Components.PaneloParityTest do
   end
 
   describe "status_toast" do
+    test "look board: the same surface (bg-panel, line-strong 1px, radius 12, shadow-popover, 380 wide)" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast look="board" state="ok" title="Done" />|
+        end)
+
+      for c <- [
+            "bg-panel",
+            "border-line-strong",
+            "rounded-[12px]",
+            "shadow-popover",
+            "w-(--lu-toast-w)",
+            "flex-none"
+          ] do
+        assert out =~ c, c
+      end
+
+      refute out =~ "rounded-[15px]"
+    end
+
     test "the container is the Panelo surface: bg-panel, line-strong border, radius 12, 380 wide" do
       out =
         html(fn ->

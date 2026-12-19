@@ -39,7 +39,7 @@ if (JSDOM) {
 
 const CLS = {
   stoast: "stoast", msg: "msg", act: "act", act_ghost: "ghost", st_pct: "stpct", st_set: "stset", st_auto: "stauto", st_queue: "stqueue", st_liquid: "stliquid",
-  close_timer: "close water", close_icon: "cz", dot_ok: "dotok", dot_err: "doterr", dot_warn: "dotwarn", card: "card", light: "light", dark: "dark", fail: "fail", tile: "tile",
+  close_timer: "close water", close_icon: "cz", dot_ok: "dotok", dot_err: "doterr", dot_warn: "dotwarn", card: "card", card_bar: "cbar", card_flat: "cflat", board: "board", board_text: "btext", board_title: "btitle", board_desc: "bdesc", board_act: "bact", board_icon: "bicon", board_ok: "bok", board_err: "berr", board_warn: "bwarn", light: "light", dark: "dark", fail: "fail", tile: "tile",
   tile_light: "tl", tile_dark: "td", body: "body", desc_light: "dl", desc_dark: "dd", close: "close", fill: "fill", fill_run: "fr",
   fill_done: "fd", pct: "pct", segs: "segs", seg: "seg", seg_done: "sd", seg_cur: "sc", counter: "counter",
   wrap: "wrap", tile_filling: "filling", tile_fill: "tfill", icon: "icon", icon_sm: "is", icon_md: "im", spinner: "sp", spinner_tile: "spt",
@@ -723,4 +723,35 @@ test("hovering holds the water (--lu-ps) and the clock together, and a toast tha
   assert.equal(t.clock("h").paused, false)
   assert.equal(ps("h"), "running", "the water goes on from where it stopped")
   assert.equal(ps("h2"), "running")
+})
+
+test("the board look: the dot follows the state (ok, err, warn)", {skip}, () => {
+  const t = mount()
+  for (const [id, status, dot] of [["o", "ok", "dotok"], ["e", "err", "doterr"], ["w", "warn", "dotwarn"]]) {
+    t.h.handle({op: "show", id, look: "board", status, title: "T"})
+    const el = t.toast(id)
+    assert.ok(el.className.includes("board"), "the board surface")
+    assert.ok(el.querySelector("[data-part=status-toast-dot]").className.includes(dot), `${status} draws ${dot}`)
+  }
+})
+
+test("the description accepts **bold** as <b>, in the card and in the board, and stays escaped", {skip}, () => {
+  const t = mount()
+  t.h.handle({op: "show", id: "c", kind: "card", title: "T", description: "File **synced** <script>x</script>"})
+  const d = t.toast("c").querySelector("[data-part=toast-description]")
+  assert.equal(d.querySelector("b").textContent, "synced")
+  assert.equal(d.querySelector("script"), null)
+  assert.ok(d.textContent.includes("<script>"))
+  t.h.handle({op: "show", id: "b", look: "board", status: "ok", title: "T", description: "File **synced**"})
+  assert.equal(t.toast("b").querySelector(".bdesc b").textContent, "synced")
+})
+
+test("the card draws the 3px bar only for the tones, never for the neutral kind", {skip}, () => {
+  const t = mount()
+  t.h.handle({op: "show", id: "n", kind: "card", title: "T", description: "d"})
+  t.h.handle({op: "show", id: "s", kind: "card", color: "success", title: "T", description: "d"})
+  const n = t.toast("n").querySelector("[data-part=toast-card]")
+  const s = t.toast("s").querySelector("[data-part=toast-card]")
+  assert.ok(n.className.includes("cflat") && !n.className.includes("cbar"))
+  assert.ok(s.className.includes("cbar") && !s.className.includes("cflat"))
 })

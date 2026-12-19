@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **filter_chip: sem ícone antes do valor e contador a partir de 2 valores:** dentro do `filter_chip` o gatilho do `filter_menu` lê "Todos ⌄": o ícone antes do valor (o funil, ou um `icon`) fica oculto e um único chevron é desenhado depois do valor (e do contador); o contador do gatilho só aparece com 2 ou mais valores escolhidos ("Análise, Autorizado  2"). O exemplo do moduledoc sem `icon="chevron-down"` e sem `show_count={false}`. `filter_menu` ganha `icon={false}` (sem ícone antes do valor) e `show_count="multi"` (contador só a partir de 2 valores, no servidor e no hook, que atualiza `data-lu-n`); `true`/`false` e o ícone padrão seguem iguais. (#239)
+
 ## 0.37.0 — 2026-12-19
 
 - **toasts · Panelo (Fase 9, adendo A):** o `status_toast/1` (e o pill que o toaster desenha no navegador) e o `toast_card` com `tone="dark"` / `invert` / `color: "dark"` deixam de ser escuros e seguem o Panelo: superfície clara com borda (`bg-panel`, `border-line-strong`, raio 12, largura 380 por `--lu-toast-w`, padding 8 8 8 12, gap 10, `shadow-popover`, 13,5px), texto `ink` a 85% e nomes (`<b>`) em `ink` 600, no claro e no escuro só por tokens. Fica revogado o "compacto e escuro nos dois temas". `tone="dark"` e `invert` continuam aceitos (compatibilidade), mas não escurecem mais o toast; não há variante `contrast`. Saem do CSS dos toasts `#141514`, `#fff`, `rgba(255,255,255,*)`, `#4fc0ab`, `#4cc985`, `#f0788b`, `text-white` e `bg-tip`. O botão de ação é o `mono` `xs` do kit (28px, `bg-inverse text-on-inverse`; a variante ghost é texto `muted`), o fechar e o "Ver mais" são `muted`, e os pontos `ok`/`err`/`warn` têm 8px com halo de 4px em `pos-soft`/`neg-soft`/`warn-soft`.

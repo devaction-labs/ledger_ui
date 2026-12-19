@@ -628,7 +628,7 @@ defmodule LedgerUI.Components.ToastTest do
       assert card =~ "rounded-md"
       refute card =~ "rounded-[14px]"
       assert card =~ ~s(class="truncate" data-part="toast-title")
-      assert pill =~ "w-(--lu-toast-w) max-w-full"
+      assert pill =~ "w-(--lu-toast-w) flex-none max-[400px]:max-w-full"
       assert pill =~ "min-h-11"
       assert pill =~ "box-border"
       assert pill =~ "rounded-[12px]"
@@ -726,7 +726,7 @@ defmodule LedgerUI.Components.ToastTest do
     test "the hook draws with the same classes and the toaster carries the labels" do
       cls = hook_classes()
       assert cls["clamp"]["2"] =~ "line-clamp-2"
-      assert cls["more_status"] =~ "text-muted"
+      assert cls["more"] =~ "text-muted"
       assert cls["actions_hide"] == "[[data-clamped]:not([data-expanded])_&]:hidden"
       assigns = %{}
 

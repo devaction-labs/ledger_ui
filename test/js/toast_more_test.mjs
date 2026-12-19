@@ -81,7 +81,7 @@ test("an open card keeps its button even if the text now fits, and survives a pa
   assert.equal(card.hasAttribute("data-expanded"), true)
 })
 
-test("the height animates in 180 ms with the canvas easing; reduced motion has no animation", {skip}, () => {
+test("the height animates in 160 ms with the canvas easing; reduced motion has no animation", {skip}, () => {
   overflow(true)
   const {el, card} = mount()
   let height = 56
@@ -89,7 +89,7 @@ test("the height animates in 180 ms with the canvas easing; reduced motion has n
   animations.length = 0
   el.click()
   assert.equal(animations.length, 1)
-  assert.equal(animations[0].opts.duration, 180)
+  assert.equal(animations[0].opts.duration, 160)
   assert.equal(animations[0].opts.easing, "cubic-bezier(.2,.8,.2,1)")
   assert.deepEqual(animations[0].frames, [{height: "56px"}, {height: "120px"}])
   reducedMotion = true

@@ -141,17 +141,23 @@ defmodule LedgerUI.Components.Toast do
 
   # what happens to the toasts of a stack: they enter, stack as blades behind the newest (3 visible)
   # and open when the pointer is over the stack
-  @stack_kids "[&>*]:[transition:transform_.3s_cubic-bezier(.3,.7,.4,1),opacity_.3s,margin_.3s] " <>
+  @stack_kids "w-(--lu-toast-w) max-w-full [&>*]:[transition:transform_.3s_cubic-bezier(.3,.7,.4,1),opacity_.3s,margin_.3s] " <>
                 "[&>*]:animate-[lu-tin_.3s_cubic-bezier(.3,.7,.4,1)] " <>
                 "[&:not(:hover)>:nth-child(n+4)]:hidden [&:hover>*+*]:mb-2 " <>
                 "[&:not(:hover)>:nth-child(2)]:[transform:scale(.94)] [&:not(:hover)>:nth-child(2)]:opacity-85 " <>
                 "[&:not(:hover)>:nth-child(3)]:[transform:scale(.88)] [&:not(:hover)>:nth-child(3)]:opacity-60 " <>
                 "motion-reduce:[&>*]:animate-none motion-reduce:[&>*]:transition-none"
+  # the aura ring wraps the 380px card plus 2x its thickness (`--w`), never the container
+  @aura_w "box-border w-[calc(var(--lu-toast-w)+2*var(--w))] flex-none max-[400px]:max-w-full"
   @stack_bottom "[&:not(:hover)>:nth-child(2)]:-mb-[42px] [&:not(:hover)>:nth-child(3)]:-mb-[42px]"
   @stack_top "[&:not(:hover)>:nth-child(2)]:-mt-[42px] [&:not(:hover)>:nth-child(3)]:-mt-[42px]"
 
   # the card
-  @card "relative flex min-h-14 w-full items-start gap-3 overflow-hidden rounded-[12px] border py-3 ps-[27px] pe-3.5 text-sm leading-5 shadow-popover " <>
+  # Width (Phase 9, addendum B): ALWAYS `--lu-toast-w` (380px). It never follows the text (no `w-max`/`inline-flex`),
+  # nor the container (`flex-none`: a narrow flex parent does not shrink it; no `w-full`: a wide one does not
+  # stretch it). Only a viewport narrower than 400px lets it give way (`max-w-full`).
+  @fixed_w "w-(--lu-toast-w) flex-none max-[400px]:max-w-full"
+  @card "relative flex min-h-14 #{@fixed_w} items-start gap-3 overflow-hidden rounded-[12px] border py-3 ps-[27px] pe-3.5 text-sm leading-5 shadow-popover " <>
           "midone:rounded-lg midone:py-4 midone:ps-7 " <>
           "before:absolute before:inset-y-3 before:left-3.5 before:w-[3px] before:rounded-[2px] before:bg-(--c) before:content-[''] " <>
           "midone:before:absolute midone:before:inset-y-4 midone:before:left-3 midone:before:w-[3px] midone:before:rounded-full midone:before:bg-(--c) midone:before:content-['']"
@@ -179,7 +185,7 @@ defmodule LedgerUI.Components.Toast do
   @seg "h-1 flex-1 rounded-[2px] bg-sunken"
   @seg_done "h-1 flex-1 rounded-[2px] bg-accent-500"
   @seg_cur "h-1 flex-1 rounded-[2px] bg-(--lu-violet) animate-[lu-pulse_1.2s_infinite]"
-  @wrap "w-(--lu-toast-w) max-w-full"
+  @wrap @fixed_w
   @title "truncate"
 
   # Long text: the description is cut in `clamp` lines (it is all in the DOM) and a "Show more" button opens the
@@ -193,17 +199,15 @@ defmodule LedgerUI.Components.Toast do
     5 => "line-clamp-5 in-data-[expanded]:line-clamp-none",
     6 => "line-clamp-6 in-data-[expanded]:line-clamp-none"
   }
-  @more "mt-1 inline-flex w-fit cursor-pointer items-center gap-1 self-start border-0 bg-transparent p-0 text-[12.5px] leading-[18px] font-medium [&[hidden]]:hidden"
-  @more_light "text-ink-2"
-  @more_dark "text-ink-2"
+  # "Show more" = `button variant=ghost size=xs` in muted (h-7 px-2.5 rounded-sm 13px, geometry of `Button`'s `xs`)
+  @more "mt-1 box-border inline-flex h-7 w-fit flex-none cursor-pointer items-center gap-1.5 self-start rounded-sm border-0 bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-muted shadow-none hover:bg-hover hover:text-ink midone:rounded-md [&[hidden]]:hidden"
   @more_chevron "size-3 flex-none transition-transform duration-180 in-data-[expanded]:rotate-180 motion-reduce:transition-none"
-  @more_status "flex-none cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-medium whitespace-nowrap text-muted hover:text-ink [&[hidden]]:hidden"
   @actions_hide "[[data-clamped]:not([data-expanded])_&]:hidden"
   @actions "flex flex-none items-start gap-3 " <> @actions_hide
 
   # the status toast follows the Panelo: a light surface with a border (`bg-panel`, `border-line-strong`), ink text, in the
   # light and the dark theme alike. Tokens only: no colour of its own.
-  @stoast "box-border inline-flex min-h-11 w-(--lu-toast-w) max-w-full items-center gap-2.5 rounded-[12px] border border-line-strong bg-panel py-2 pr-2 pl-3 text-[13.5px] leading-5 text-ink/85 shadow-popover midone:rounded-lg " <>
+  @stoast "box-border flex min-h-11 #{@fixed_w} items-center gap-2.5 rounded-[12px] border border-line-strong bg-panel py-2 pr-2 pl-3 text-[13.5px] leading-5 text-ink/85 shadow-popover midone:rounded-lg " <>
             "[&_b]:font-semibold [&_b]:text-ink"
   @msg "min-w-0 flex-1 text-ink/85"
   # the action is the `mono` button, `xs` (28px, px 10, radius 8). The `midone:` parts of the button (a white sheen) are left out.
@@ -234,7 +238,7 @@ defmodule LedgerUI.Components.Toast do
 
   # `look: "board"`: the notice of the app boards: a white rounded card with a coloured icon (or the dot), the title,
   # a dimmed second line and the action as a bold link (white with a border, the icon colours are the `pos`/`neg`/`warn` tokens)
-  @board "flex w-max max-w-[440px] items-center gap-3 rounded-[12px] border border-line-strong bg-panel px-4 py-3 text-ink shadow-popover"
+  @board "flex #{@fixed_w} items-center gap-3 rounded-[12px] border border-line-strong bg-panel px-4 py-3 text-ink shadow-popover"
   @board_text "flex min-w-0 flex-col gap-0.5"
   @board_title "text-[14px] font-medium"
   @board_desc "text-[13px] text-muted"
@@ -262,10 +266,7 @@ defmodule LedgerUI.Components.Toast do
     "title" => @title,
     "clamp" => Map.new(@clamp_lines, fn {n, cls} -> {Integer.to_string(n), cls} end),
     "more" => @more,
-    "more_light" => @more_light,
-    "more_dark" => @more_dark,
     "more_chevron" => @more_chevron,
-    "more_status" => @more_status,
     "actions_hide" => @actions_hide,
     "card" => @card,
     "light" => @card_light,
@@ -307,7 +308,7 @@ defmodule LedgerUI.Components.Toast do
     "icon_sm" => "size-3.5",
     "icon_md" => "size-4",
     "aura" => %{
-      "base" => aura.base <> " w-(--lu-toast-w) [--r:13px]",
+      "base" => aura.base <> " " <> @aura_w <> " [--r:13px]",
       "modes" => aura.modes,
       "tones" => aura.tones,
       "widths" => aura.widths,
@@ -878,7 +879,7 @@ defmodule LedgerUI.Components.Toast do
       ])
       |> assign(:clamp_n, clamp_lines(assigns.clamp, assigns.description))
       |> assign(:desc_cls, if(dark?, do: @desc_dark, else: @desc_light))
-      |> assign(:more_cls, [@more, if(dark?, do: @more_dark, else: @more_light)])
+      |> assign(:more_cls, @more)
       |> assign(:more_id, more_id(assigns))
       |> assign(:body_cls, @body)
       |> assign(:close_cls, @close)
@@ -900,7 +901,7 @@ defmodule LedgerUI.Components.Toast do
         :aura_classes,
         cx([
           aura_parts.base,
-          "w-full [--r:13px]",
+          @aura_w <> " [--r:13px]",
           aura_parts.modes[assigns.aura],
           aura_parts.tones[assigns.aura_tone],
           aura_parts.widths[assigns.aura_width],
@@ -918,7 +919,7 @@ defmodule LedgerUI.Components.Toast do
         tile_cls: [:tone, :progress, :progress_state, :progress_loop, :icon, :icon_tile],
         clamp_n: [:clamp, :description],
         desc_cls: [:tone],
-        more_cls: [:tone],
+        more_cls: [],
         more_id: [:id, :description, :title, :kind],
         body_cls: [],
         close_cls: [],
@@ -1336,7 +1337,7 @@ defmodule LedgerUI.Components.Toast do
       |> assign(:msg_cls, @msg)
       |> assign(:clamp_n, status_clamp(assigns.clamp, rest, title, assigns.inner_block))
       |> assign(:more_id, status_more_id(rest, title, assigns.inner_block))
-      |> assign(:more_cls, @more_status)
+      |> assign(:more_cls, @more)
       |> assign(:act, @act)
       |> assign(:act_ghost, @act_ghost)
       |> assign(:lead, lead(assigns.state, assigns.percent, assigns.variant))

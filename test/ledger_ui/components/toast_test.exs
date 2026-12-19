@@ -639,6 +639,25 @@ defmodule LedgerUI.Components.ToastTest do
       refute hook_classes()["wrap"] =~ "400px"
     end
 
+    test "short and long text give the same width and the same fixed height (400 x 56)" do
+      assigns = %{}
+      short = rendered_to_string(~H|<.status_toast state="ok" title="Ok" />|)
+
+      long =
+        rendered_to_string(~H|<.status_toast
+  state="ok"
+  title="A very long message that would not fit in one line of the toast, and goes on and on"
+/>|)
+
+      for html <- [short, long] do
+        assert html =~ "w-(--lu-toast-w)"
+        assert html =~ "flex-none"
+        assert html =~ "h-14"
+        assert html =~ "text-[14px] leading-[19px]"
+        assert html =~ "data-[expanded]:h-auto"
+      end
+    end
+
     test "the token and its utility are in the theme" do
       css = File.read!("assets/css/ledger_ui.css")
       assert css =~ "--lu-toast-w:400px"
@@ -761,9 +780,74 @@ defmodule LedgerUI.Components.ToastTest do
     end
 
     test "the browser-built toasts get the same classes, and the fixed width and clamp stay" do
-      assert Toast.hook_classes()["card"] =~ "midone:before:w-[3px]"
+      assert Toast.hook_classes()["card_bar"] =~ "midone:before:w-[3px]"
       assert Toast.hook_classes()["light"] =~ "midone:bg-popover"
       assert Toast.hook_classes()["wrap"] =~ "--lu-toast-w"
+    end
+  end
+
+  describe "issues 259, 260, 261" do
+    test "status_toast board: the addendum surface, and warn draws the warn dot" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.status_toast look="board" state="warn" title="T" />|)
+
+      for c <- [
+            "bg-panel",
+            "border-line-strong",
+            "rounded-[12px]",
+            "shadow-popover",
+            "w-(--lu-toast-w)"
+          ],
+          do: assert(html =~ c, c)
+
+      assert html =~ "bg-warn"
+      assert html =~ "--lu-warn-soft"
+      refute html =~ "bg-pos"
+      ok = rendered_to_string(~H|<.status_toast look="board" state="ok" title="T" />|)
+      assert ok =~ "bg-pos"
+      err = rendered_to_string(~H|<.status_toast look="board" state="err" title="T" />|)
+      assert err =~ "bg-neg"
+    end
+
+    test "the description renders **bold** as <b> and escapes the rest" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.toast_card kind="success" title="T" description="File **synced** <script>x</script> **open" />|
+        )
+
+      assert html =~ "<b>synced</b>"
+      assert html =~ "&lt;script&gt;"
+      refute html =~ "<script>"
+      assert html =~ "**open"
+      assert Toast.hook_classes()["desc_light"] =~ "[&_b]:font-semibold"
+      assert Toast.hook_classes()["desc_light"] =~ "[&_b]:text-ink"
+
+      board =
+        rendered_to_string(~H|<.status_toast look="board" title="T" description="a **b** c" />|)
+
+      assert board =~ "<b>b</b>"
+    end
+
+    test "the 3px bar only for the tones; the neutral card has none and the 14px padding" do
+      assigns = %{}
+      neutral = rendered_to_string(~H|<.toast_card kind="neutral" title="T" />|)
+      refute neutral =~ "before:w-[3px]"
+      refute neutral =~ "before:bg-(--c)"
+      refute neutral =~ "ps-[27px]"
+      assert neutral =~ "ps-3.5"
+
+      for kind <- ~w(success error warning info primary) do
+        assigns = %{kind: kind}
+        html = rendered_to_string(~H|<.toast_card kind={@kind} title="T" />|)
+        assert html =~ "before:w-[3px]", kind
+        assert html =~ "ps-[27px]", kind
+        refute html =~ "ps-3.5", kind
+      end
+
+      assert Toast.hook_classes()["card_flat"] == "ps-3.5"
+      refute Toast.hook_classes()["card"] =~ "before:w-[3px]"
     end
   end
 

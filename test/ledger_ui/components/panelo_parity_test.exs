@@ -4,7 +4,19 @@ defmodule LedgerUI.Components.PaneloParityTest do
   alias LedgerUI.Components.Toast
   import Phoenix.Component
   import Phoenix.LiveViewTest
-  import LedgerUI.Components.{Avatar, Badge, Button, CommandPalette, Input, Segmented, Tag, Toast}
+
+  import LedgerUI.Components.{
+    Avatar,
+    Badge,
+    Button,
+    CommandPalette,
+    Input,
+    DatePicker,
+    Segmented,
+    Select,
+    Tag,
+    Toast
+  }
 
   defp html(fun), do: rendered_to_string(fun.())
 
@@ -199,6 +211,52 @@ defmodule LedgerUI.Components.PaneloParityTest do
       assert top =~ "size-9"
       assert top =~ "rounded-md"
       assert top =~ "border-line-card/70"
+    end
+  end
+
+  describe "field size=sm (#240)" do
+    test "input: 32px, radius 8, px 10, icon 16px muted" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.input name="q" size="sm" icon="search" />|
+        end)
+
+      for c <- ~w(h-8 px-2.5 rounded-[8px] size-4 text-muted), do: assert(out =~ c)
+      refute out =~ "rounded-[9px]"
+      refute out =~ "size-[18px]"
+    end
+
+    test "input md keeps the 18px ink icon" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.input name="q" icon="search" />|
+        end)
+
+      assert out =~ "h-9"
+      assert out =~ "size-[18px]"
+    end
+
+    test "select sm: 32px, radius 8, icon 16px muted" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.select native id="s" name="s" size="sm" icon="search" options={["a"]} />|
+        end)
+
+      for c <- ~w(h-8 rounded-[8px] size-4 text-muted), do: assert(out =~ c)
+      refute out =~ "rounded-[9px]"
+    end
+
+    test "date_picker sm: 32px, radius 8, calendar icon 16px muted" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.date_picker id="d" name="d" size="sm" />|
+        end)
+
+      for c <- ~w(h-8 px-2.5 rounded-[8px] size-4 text-muted), do: assert(out =~ c)
     end
   end
 

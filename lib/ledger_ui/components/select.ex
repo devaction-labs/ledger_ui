@@ -676,7 +676,7 @@ defmodule LedgerUI.Components.Select do
   alias LedgerUI.Components.Select.Options
 
   defp box_radius(_size, "pill"), do: "rounded-full"
-  defp box_radius("sm", _shape), do: "rounded-[9px]"
+  defp box_radius("sm", _shape), do: "rounded-[8px]"
   defp box_radius("lg", _shape), do: "rounded-[12px] midone:rounded-md"
   defp box_radius("canvas", _shape), do: "rounded-md"
   defp box_radius(_size, _shape), do: "rounded-md"
@@ -900,7 +900,12 @@ defmodule LedgerUI.Components.Select do
     >
       <:label_aside :if={@label_aside != []}>{render_slot(@label_aside)}</:label_aside>
       <span data-part="select" class={@box_class}>
-        <.icon :if={@icon} name={@icon} class="text-ink" />
+        <.icon
+          :if={@icon}
+          name={@icon}
+          size={if(@size == "sm", do: "md", else: "base")}
+          class={if(@size == "sm", do: "text-muted", else: "text-ink")}
+        />
         <select
           id={@id}
           data-part="select-native"
@@ -915,7 +920,12 @@ defmodule LedgerUI.Components.Select do
           <.native_option :for={{k, o, sel} <- @rows} :key={k} o={o} sel={sel} />
         </select>
         {render_slot(@suffix)}
-        <.icon :if={!@multiple} name="chevron-down" size="md" class="text-ink" />
+        <.icon
+          :if={!@multiple}
+          name="chevron-down"
+          size="md"
+          class={if(@size == "sm", do: "text-muted", else: "text-ink")}
+        />
       </span>
       {render_slot(@below)}
     </Options.shell>
@@ -1197,7 +1207,12 @@ defmodule LedgerUI.Components.Select do
           data-one={@one_line? && @chips?}
           phx-mounted={JS.ignore_attributes(["aria-expanded"])}
         >
-          <.icon :if={@icon && !@chips?} name={@icon} class="text-ink" />
+          <.icon
+            :if={@icon && !@chips?}
+            name={@icon}
+            size={if(@size == "sm", do: "md", else: "base")}
+            class={if(@size == "sm", do: "text-muted", else: "text-ink")}
+          />
           <%= if @chips? do %>
             <span
               :for={c <- @chosen}

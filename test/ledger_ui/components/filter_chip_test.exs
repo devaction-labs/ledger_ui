@@ -65,7 +65,7 @@ defmodule LedgerUI.Components.FilterChipTest do
       <.filter_chip label="Nome"><.input id="n" name="n" /></.filter_chip>
       <.filter_chip label="Tipo"><.select id="t" name="t" options={[{"A", "a"}]} /></.filter_chip>
       <.filter_chip label="Status">
-        <.filter_menu id="fm" icon="chevron-down" label="Todos" show_count={false} groups={@groups} />
+        <.filter_menu id="fm" label="Todos" groups={@groups} />
       </.filter_chip>
       """)
 
@@ -77,7 +77,9 @@ defmodule LedgerUI.Components.FilterChipTest do
     assigns = %{}
     h = html(~H|<.filter_chip label="Status" class="flex-1"><span>x</span></.filter_chip>|)
     assert h =~ "has-[[data-part=filter-menu]]:flex-none"
-    assert h =~ "[&amp;_[data-lu-trigger]_[data-part=filter-count]]:hidden!"
+    assert h =~ "[&amp;_[data-lu-trigger]&gt;svg:first-child]:hidden!"
+    assert h =~ "[data-lu-n=&#39;1&#39;]]:hidden!"
+    assert length(Regex.scan(~r/\]:after:content-/, h)) == 1
     assert h =~ "flex-1"
   end
 
@@ -90,6 +92,37 @@ defmodule LedgerUI.Components.FilterChipTest do
 </.filter_chip>|)
 
     refute h =~ "data-lu-count"
+  end
+
+  test "filter_menu icon={false} draws no icon before the value" do
+    assigns = %{groups: []}
+    h = html(~H|<.filter_menu id="fa" icon={false} label="Todos" groups={@groups} />|)
+    refute h =~ "<svg"
+    h2 = html(~H|<.filter_menu id="fb" label="Todos" groups={@groups} />|)
+    assert h2 =~ "<svg"
+  end
+
+  test "show_count=\"multi\" shows the count only from 2 applied values; true keeps from 1" do
+    mk = fn n, sc ->
+      vals = Enum.take(["a", "b", "c"], n)
+
+      assigns = %{
+        show_count: sc,
+        groups: [
+          %{name: "f[s]", label: "S", value: vals, options: [{"A", "a"}, {"B", "b"}, {"C", "c"}]}
+        ]
+      }
+
+      html(~H|<.filter_menu id="fm" label="T" show_count={@show_count} groups={@groups} />|)
+    end
+
+    count_tag = fn h -> Regex.run(~r/<span[^>]*data-part="filter-count"[^>]*>/, h) |> hd() end
+    one = count_tag.(mk.(1, "multi"))
+    two = count_tag.(mk.(2, "multi"))
+    assert one =~ ~s(data-lu-count-min="2") and one =~ "hidden"
+    refute two =~ ~r/\shidden/
+    refute count_tag.(mk.(1, true)) =~ ~r/\shidden/
+    refute mk.(2, false) =~ "data-lu-count"
   end
 
   test "invalid control paints the chip border" do

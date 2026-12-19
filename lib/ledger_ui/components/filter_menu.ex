@@ -93,7 +93,11 @@ defmodule LedgerUI.Components.FilterMenu do
 
   attr :id, :string, required: true
   attr :label, :string, default: nil
-  attr :icon, :string, default: nil
+
+  attr :icon, :any,
+    default: nil,
+    doc:
+      "Icon before the value (default: the funnel). `false` draws none (a `filter_chip` hides it by itself)."
 
   attr :empty_label, :string,
     default: nil,
@@ -113,10 +117,11 @@ defmodule LedgerUI.Components.FilterMenu do
   attr :size, :string, default: "md", values: ~w(xs sm md lg xl)
   attr :dashed, :boolean, default: false
 
-  attr :show_count, :boolean,
+  attr :show_count, :any,
     default: true,
+    values: [true, false, "multi"],
     doc:
-      "Show the count of applied values in the trigger. `false` never draws it (for a filter chip with its own label); the per-group counts in the open panel stay."
+      "Show the count of applied values in the trigger. `\"multi\"` shows it only from 2 applied values. `false` never draws it (for a filter chip with its own label); the per-group counts in the open panel stay."
 
   attr :placement, :string, default: "bottom-start", values: Map.keys(@placements)
   attr :open, :boolean, default: false
@@ -241,7 +246,7 @@ defmodule LedgerUI.Components.FilterMenu do
         aria-controls={@pop_id}
         data-lu-trigger
       >
-        <.icon name={@icon || "filter"} />
+        <.icon :if={@icon != false} name={@icon || "filter"} />
         <%= if @trigger != [] do %>
           {render_slot(@trigger)}
         <% else %>
@@ -252,7 +257,9 @@ defmodule LedgerUI.Components.FilterMenu do
           data-part="filter-count"
           class={[@badge_class, "-ml-1 h-[22px] min-w-[22px] bg-sunken text-ink"]}
           data-lu-count
-          hidden={@applied == 0}
+          data-lu-n={@applied}
+          data-lu-count-min={@show_count == "multi" && "2"}
+          hidden={@applied < if(@show_count == "multi", do: 2, else: 1)}
         >{@applied}</span>
       </Button.button>
       <span

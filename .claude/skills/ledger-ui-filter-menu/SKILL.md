@@ -70,7 +70,7 @@ attr (`"en"` or `"pt_BR"`), else the process locale, else `config :ledger_ui, lo
 |---|---|---|---|
 | `id` (required) | `:string` |  |  |
 | `label` | `:string` | `nil` |  |
-| `icon` | `:string` | `nil` |  |
+| `icon` | `:any` | `nil` | Icon before the value (default: the funnel). `false` draws none (a `filter_chip` hides it by itself). |
 | `empty_label` | `:string` | `nil` | Text of the empty panel (no groups, no `:group` slot). |
 | `groups` | `:list` | `[]` |  |
 | `mode` | `:string` | `"apply"` | `apply`, `live` |
@@ -80,7 +80,7 @@ attr (`"en"` or `"pt_BR"`), else the process locale, else `config :ledger_ui, lo
 | `color` | `:string` | `"neutral"` | `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error` |
 | `size` | `:string` | `"md"` | `xs`, `sm`, `md`, `lg`, `xl` |
 | `dashed` | `:boolean` | `false` |  |
-| `show_count` | `:boolean` | `true` | Show the count of applied values in the trigger. `false` never draws it (for a filter chip with its own label); the per-group counts in the open panel stay. |
+| `show_count` | `:any` | `true` | `true`, `false`, `multi` - Show the count of applied values in the trigger. `"multi"` shows it only from 2 applied values. `false` never draws it (for a filter chip with its own label); the per-group counts in the open panel stay. |
 | `placement` | `:string` | `"bottom-start"` | `bottom`, `bottom-end`, `bottom-start`, `left`, `left-end`, `left-start`, `right`, `right-end`, `right-start`, `top`, `top-end`, `top-start` |
 | `open` | `:boolean` | `false` |  |
 | `on_change` | `:string` | `nil` | An event name (a `%JS{}` raises: the event carries the staged values). |

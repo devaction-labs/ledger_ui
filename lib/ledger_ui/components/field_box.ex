@@ -30,7 +30,7 @@ defmodule LedgerUI.Components.FieldBox do
 
   # height, horizontal padding, radius
   @sizes %{
-    "sm" => {"h-8", "px-2.5", "rounded-[9px]"},
+    "sm" => {"h-8", "px-2.5", "rounded-[8px]"},
     "compact" => {"h-[38px]", "px-3", "rounded-md"},
     "md" => {"h-9", "px-3", "rounded-md"},
     "lg" => {"h-10", "px-3", "rounded-[12px]"},

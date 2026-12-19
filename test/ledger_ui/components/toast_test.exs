@@ -628,19 +628,40 @@ defmodule LedgerUI.Components.ToastTest do
       assert card =~ "rounded-[12px]"
       refute card =~ "rounded-[14px]"
       assert card =~ ~s(class="truncate" data-part="toast-title")
-      assert pill =~ "w-(--lu-toast-w) flex-none max-[400px]:max-w-full"
-      assert pill =~ "min-h-11"
+      assert pill =~ "w-(--lu-toast-w) flex-none max-[432px]:max-w-full"
+      assert pill =~ "h-14"
+      assert pill =~ "data-[expanded]:h-auto"
+      refute pill =~ "min-h-11"
       assert pill =~ "box-border"
       assert pill =~ "rounded-[12px]"
       refute pill =~ "max-w-[440px]"
       assert hook_classes()["wrap"] =~ "w-(--lu-toast-w)"
-      refute hook_classes()["wrap"] =~ "380px"
+      refute hook_classes()["wrap"] =~ "400px"
+    end
+
+    test "short and long text give the same width and the same fixed height (400 x 56)" do
+      assigns = %{}
+      short = rendered_to_string(~H|<.status_toast state="ok" title="Ok" />|)
+
+      long =
+        rendered_to_string(~H|<.status_toast
+  state="ok"
+  title="A very long message that would not fit in one line of the toast, and goes on and on"
+/>|)
+
+      for html <- [short, long] do
+        assert html =~ "w-(--lu-toast-w)"
+        assert html =~ "flex-none"
+        assert html =~ "h-14"
+        assert html =~ "text-[14px] leading-[19px]"
+        assert html =~ "data-[expanded]:h-auto"
+      end
     end
 
     test "the token and its utility are in the theme" do
       css = File.read!("assets/css/ledger_ui.css")
-      assert css =~ "--lu-toast-w:380px"
-      assert css =~ "@media (max-width: 420px) { :root { --lu-toast-w: calc(100vw - 32px); } }"
+      assert css =~ "--lu-toast-w:400px"
+      assert css =~ "@media (max-width: 432px) { :root { --lu-toast-w: calc(100vw - 32px); } }"
       assert css =~ "@utility w-toast { width: var(--lu-toast-w); }"
     end
 

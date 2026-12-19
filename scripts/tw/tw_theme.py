@@ -354,7 +354,7 @@ css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py 
 {pref(chr(10).join(render.css().splitlines()[:3]))}
 
 /* largura do toast: cabe na tela estreita (o token --lu-toast-w vem do :root acima) */
-@media (max-width: 420px) {{ :root {{ --lu-toast-w: calc(100vw - 32px); }} }}
+@media (max-width: 432px) {{ :root {{ --lu-toast-w: calc(100vw - 32px); }} }}
 
 /* derivado de --color-accent e --color-gray (oklch relativo) */
 :root, [data-theme="light"]{{color-scheme:light;{derived("light")}}}

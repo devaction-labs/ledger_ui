@@ -103,7 +103,7 @@ defmodule LedgerUI.Components.PasswordInput do
   attr :errors, :list, default: []
   attr :placeholder, :string, default: nil
   attr :disabled, :boolean, default: false
-  attr :size, :string, default: "md", values: ~w(sm md lg)
+  attr :size, :string, default: "md", values: ~w(sm md compact lg)
   attr :variant, :string, default: "outlined", values: ~w(outlined filled plain)
   attr :state, :string, default: nil, values: [nil, "", "success", "error"]
 

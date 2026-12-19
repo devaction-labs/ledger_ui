@@ -54,7 +54,7 @@ Renders the field and the eye.
 | `errors` | `:list` | `[]` |  |
 | `placeholder` | `:string` | `nil` |  |
 | `disabled` | `:boolean` | `false` |  |
-| `size` | `:string` | `"md"` | `sm`, `md`, `lg` |
+| `size` | `:string` | `"md"` | `sm`, `md`, `compact`, `lg` |
 | `variant` | `:string` | `"outlined"` | `outlined`, `filled`, `plain` |
 | `state` | `:string` | `nil` | `nil`, ``, `success`, `error` |
 | `visible` | `:boolean` | `false` | Starts with the text shown (the eye crossed out); the button hides it. |

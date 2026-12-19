@@ -99,7 +99,6 @@ defmodule LedgerUI.Components.AuthSplitPanelTest do
       assert html =~ "shadow-md"
       assert html =~ "rounded-[18px]"
       assert html =~ "border-line-strong/70"
-      assert html =~ "bg-(--lu-bg-app)"
     end
 
     test "art_title, art_text and art_chip render; the default art is the secure scene" do
@@ -113,6 +112,30 @@ defmodule LedgerUI.Components.AuthSplitPanelTest do
       assert html =~ ~s(viewBox="0 0 400 300")
       assert html =~ "-translate-x-2"
       assert html =~ "Entrar com Google"
+    end
+
+    test "the page uses bg-app (background:, so the palette gradient shows) and the chip has a 12px radius" do
+      html = panel_html()
+      assert html =~ ~r/class="[^"]*\bbg-app\b/
+      refute html =~ "bg-(--lu-bg-app)"
+      assert html =~ "rounded-[12px] border border-line-strong bg-panel"
+      refute html =~ "rounded-xl"
+      css = File.read!(Path.expand("../../../assets/css/ledger_ui.css", __DIR__))
+      assert css =~ "@utility bg-app { background: var(--lu-bg-app); }"
+    end
+
+    test ":lead sits above the title, in the form column" do
+      assigns = %{}
+
+      html =
+        r(~H|<.auth_split variant="panel" title="Recuperar">
+  <:lead><a href="/l">Voltar</a></:lead>form
+</.auth_split>|)
+
+      {lead, _} = :binary.match(html, "Voltar")
+      {h1, _} = :binary.match(html, "<h1")
+      {form, _} = :binary.match(html, ~s(data-part="auth-split-form"))
+      assert form < lead and lead < h1
     end
 
     test ":art replaces the scene" do

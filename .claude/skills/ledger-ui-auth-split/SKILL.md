@@ -80,7 +80,7 @@ The art is the `secure` scene (`LedgerUI.Components.Illustration.scene/1`); an `
       <:art_title>Sua empresa protegida em cada acesso.</:art_title>
       <:art_text>Verificação em duas etapas, conexão criptografada e registro de cada entrada.</:art_text>
       <:art_chip top="238px" left="0">
-        <span class="grid size-[30px] place-items-center rounded-lg bg-pos-soft text-pos">
+        <span class="grid size-[30px] place-items-center rounded-[8px] bg-pos-soft text-pos">
           <.icon name="shield" size="sm" />
         </span>
         <span><b>Conexão protegida</b><small>criptografada · TLS 1.3</small></span>
@@ -90,7 +90,8 @@ The art is the `secure` scene (`LedgerUI.Components.Illustration.scene/1`); an `
       </:page_footer>
     </.auth_split>
 
-The chip's icon sits in a 30px tile in `pos-soft` / `pos` (`shield`, `lock`, `key`, `check-circle` in the
+`:lead` is the content above the title (the "Voltar para o login" link, or the 44px icon tile of the code
+screen). The chip's icon sits in a 30px tile in `pos-soft` / `pos` (`shield`, `lock`, `key`, `check-circle` in the
 four flows); its `<b>` is the 14px title and its `<small>` the muted line. Inside the form,
 `<.button color="mono" size="lg" class="w-full">` is the main button, and a row with the checkbox and a
 link (`justify-between`) is the "Manter conectado / Esqueci a senha" line.
@@ -122,6 +123,7 @@ Slots:
 - `<:footer>`
 - `<:heading>` - The title with markup (highlight, `<br>`); replaces `title`.
 - `<:inner_block>` (required)
+- `<:lead>` - `variant="panel"` only: what sits ABOVE the title, in the form column (the back link of the recovery screen, the 44px icon of the code screen). The column's 16px gap separates it from the title.
 - `<:page_footer>` - The bottom of the form half (terms, privacy, help), small muted text. With `variant="panel"`: a centered line OUTSIDE the card, below it.
 - `<:panel>` - A flat black panel on the left half (the same in both themes; no gradient, no texture): the brand, a title and `stepper variant="list"`. Its content is centered; it goes away under 1024px. With it the form half centers its title (20px) and the subtitle.
 - `<:providers>`

@@ -92,6 +92,10 @@ defmodule LedgerUI.Components.AuthSplit do
     attr :rating, :integer
   end
 
+  slot :lead,
+    doc:
+      "`variant=\"panel\"` only: what sits ABOVE the title, in the form column (the back link of the recovery screen, the 44px icon of the code screen). The column's 16px gap separates it from the title."
+
   slot :art_title, doc: "`variant=\"panel\"` only: the `<h2>` under the scene, in the art panel."
   slot :art_text, doc: "`variant=\"panel\"` only: the paragraph under the `:art_title`."
 
@@ -137,7 +141,7 @@ defmodule LedgerUI.Components.AuthSplit do
         <:art_title>Sua empresa protegida em cada acesso.</:art_title>
         <:art_text>Verificação em duas etapas, conexão criptografada e registro de cada entrada.</:art_text>
         <:art_chip top="238px" left="0">
-          <span class="grid size-[30px] place-items-center rounded-lg bg-pos-soft text-pos">
+          <span class="grid size-[30px] place-items-center rounded-[8px] bg-pos-soft text-pos">
             <.icon name="shield" size="sm" />
           </span>
           <span><b>Conexão protegida</b><small>criptografada · TLS 1.3</small></span>
@@ -147,7 +151,8 @@ defmodule LedgerUI.Components.AuthSplit do
         </:page_footer>
       </.auth_split>
 
-  The chip's icon sits in a 30px tile in `pos-soft` / `pos` (`shield`, `lock`, `key`, `check-circle` in the
+  `:lead` is the content above the title (the "Voltar para o login" link, or the 44px icon tile of the code
+  screen). The chip's icon sits in a 30px tile in `pos-soft` / `pos` (`shield`, `lock`, `key`, `check-circle` in the
   four flows); its `<b>` is the 14px title and its `<small>` the muted line. Inside the form,
   `<.button color="mono" size="lg" class="w-full">` is the main button, and a row with the checkbox and a
   link (`justify-between`) is the "Manter conectado / Esqueci a senha" line.
@@ -373,7 +378,7 @@ defmodule LedgerUI.Components.AuthSplit do
       data-part="auth-split"
       data-variant="panel"
       class={[
-        "flex min-h-screen flex-col items-center justify-center bg-(--lu-bg-app) text-ink",
+        "flex min-h-screen flex-col items-center justify-center bg-app text-ink",
         @class
       ]}
       {@style_attrs}
@@ -416,7 +421,7 @@ defmodule LedgerUI.Components.AuthSplit do
             <div
               :for={c <- @art_chip}
               data-part="auth-split-art-chip"
-              class="absolute flex items-center gap-2.5 rounded-xl border border-line-strong bg-panel py-2 pr-3 pl-2 text-[12.5px] whitespace-nowrap shadow-sm animate-[lu-scene-secure-chip_7s_ease-in-out_infinite] motion-reduce:animate-none [&_b]:block [&_b]:text-[14px] [&_b]:font-semibold [&_b]:tabular-nums [&_small]:text-muted"
+              class="absolute flex items-center gap-2.5 rounded-[12px] border border-line-strong bg-panel py-2 pr-3 pl-2 text-[12.5px] whitespace-nowrap shadow-sm animate-[lu-scene-secure-chip_7s_ease-in-out_infinite] motion-reduce:animate-none [&_b]:block [&_b]:text-[14px] [&_b]:font-semibold [&_b]:tabular-nums [&_small]:text-muted"
               style={chip_style(c)}
             >
               {render_slot(c)}
@@ -445,6 +450,7 @@ defmodule LedgerUI.Components.AuthSplit do
             data-part="auth-split-form"
             class="mx-auto flex w-full max-w-(--lu-auth-form-w,380px) flex-col gap-4"
           >
+            {render_slot(@lead)}
             <h1
               :if={@title || @heading != []}
               data-part="auth-split-title"

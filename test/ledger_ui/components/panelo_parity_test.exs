@@ -1,9 +1,10 @@
 defmodule LedgerUI.Components.PaneloParityTest do
   # Round 2 of the Panelo direction: the measures of the board "Paridade de componentes".
   use ExUnit.Case, async: true
+  alias LedgerUI.Components.Toast
   import Phoenix.Component
   import Phoenix.LiveViewTest
-  import LedgerUI.Components.{Avatar, Badge, Button, CommandPalette, Input, Segmented, Tag}
+  import LedgerUI.Components.{Avatar, Badge, Button, CommandPalette, Input, Segmented, Tag, Toast}
 
   defp html(fun), do: rendered_to_string(fun.())
 
@@ -276,6 +277,185 @@ defmodule LedgerUI.Components.PaneloParityTest do
 
       assert custom =~ ~s(data-icon="command")
       refute custom =~ ~s(data-icon="search")
+    end
+  end
+
+  describe "status_toast" do
+    test "the container is the Panelo surface: bg-panel, line-strong border, radius 12, 380 wide" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="ok" title="Done" />|
+        end)
+
+      for c <- [
+            "bg-panel",
+            "border-line-strong",
+            "rounded-[12px]",
+            "w-(--lu-toast-w)",
+            "max-w-full",
+            "py-2 pr-2 pl-3",
+            "gap-2.5",
+            "text-[13.5px]",
+            "shadow-popover",
+            "min-h-11"
+          ] do
+        assert out =~ c, c
+      end
+
+      refute out =~ "--stp"
+      refute out =~ "color-mix"
+    end
+
+    test "the message is ink 85% and the names are ink 600" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="ok">Sent <b>ORD-7</b></.status_toast>|
+        end)
+
+      assert out =~ "min-w-0 flex-1 text-ink/85"
+      assert out =~ "[&amp;_b]:font-semibold"
+      assert out =~ "[&amp;_b]:text-ink"
+    end
+
+    test "the ring is 16px, accent-500 over line-strong; fill animates --lu-p, a level is static" do
+      auto =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="run" title="Working" />|
+        end)
+
+      assert auto =~ "size-4"
+      assert auto =~ "conic-gradient(var(--lu-accent-500)_var(--lu-p),var(--lu-line-strong)_0)"
+      assert auto =~ "[-webkit-mask:radial-gradient("
+      assert auto =~ "animate-[lu-ringfill_"
+      refute auto =~ "liquid"
+
+      level =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="run" percent={40} title="Working" />|
+        end)
+
+      assert level =~ ~s(style="--lu-p:40%")
+      assert level =~ "transition-[--lu-p] duration-500 motion-reduce:transition-none"
+      refute level =~ "lu-ringfill"
+    end
+
+    test "variant spin turns the ring (the level is the arc)" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="run" variant="spin" title="Working" />|
+        end)
+
+      assert out =~ "animate-[lu-spin_.9s_linear_infinite] motion-reduce:animate-none"
+      refute out =~ "lu-ringfill"
+
+      arc =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="run" variant="spin" percent={60} title="Working" />|
+        end)
+
+      assert arc =~ ~s(style="--lu-p:60%")
+    end
+
+    test "the queue is a dashed 1.5px subtle ring with no fill" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="queue" title="Waiting" />|
+        end)
+
+      assert out =~ "border-[1.5px] border-dashed border-subtle"
+      refute out =~ "conic-gradient"
+    end
+
+    test "the dots are 8px with a 4px soft halo" do
+      ok =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="ok" title="Done" />|
+        end)
+
+      assert ok =~ "mx-1 size-2"
+      assert ok =~ "bg-pos shadow-[0_0_0_4px_var(--lu-pos-soft)]"
+
+      err =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="err" title="Failed" />|
+        end)
+
+      assert err =~ "bg-neg shadow-[0_0_0_4px_var(--lu-neg-soft)]"
+      assert Toast.hook_classes()["dot_warn"] =~ "var(--lu-warn-soft)"
+    end
+
+    test "the action is the mono xs button, the ghost one is muted text" do
+      out =
+        html(fn ->
+          assigns = %{}
+
+          ~H"""
+          <.status_toast state="ok" title="Done">
+            <:action>Open</:action>
+            <:action ghost>Hide</:action>
+          </.status_toast>
+          """
+        end)
+
+      assert out =~ "bg-inverse text-on-inverse"
+      assert out =~ "h-7"
+      assert out =~ "rounded-sm"
+      assert out =~ "px-2.5"
+
+      assert out =~
+               "bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-muted shadow-none hover:bg-hover hover:text-ink"
+    end
+
+    test "the hook draws the same: ring, spin and action classes travel to it" do
+      cls = Toast.hook_classes()
+      assert cls["st_auto"] =~ "lu-ringfill"
+      assert cls["st_set"] =~ "transition-[--lu-p]"
+      assert cls["st_spin"] =~ "lu-spin"
+      assert cls["act"] =~ "bg-inverse text-on-inverse"
+      assert cls["more_status"] =~ "text-muted hover:text-ink"
+      assert cls["st_pct"] =~ "text-muted"
+      refute Map.has_key?(cls, "st_liquid")
+    end
+  end
+
+  describe "toast_card dark/invert" do
+    test "tone dark is the same Panelo surface, not a dark one" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.toast_card tone="dark" title="T" description="D" />|
+        end)
+
+      assert out =~ "border-line-strong bg-panel text-ink"
+      assert out =~ "text-[13px] leading-[18px] text-ink/85"
+      refute out =~ "text-white"
+      refute out =~ "bg-tip"
+      refute out =~ "rgba(255,255,255"
+
+      failed =
+        html(fn ->
+          assigns = %{}
+          ~H|<.toast_card tone="dark" title="T" progress={20} progress_state="fail" />|
+        end)
+
+      refute failed =~ "text-white"
+    end
+
+    test "the classes the hook draws for an inverted toast are the light ones" do
+      cls = Toast.hook_classes()
+      assert cls["dark"] == cls["light"]
+      assert cls["tile_dark"] == cls["tile_light"]
+      assert cls["desc_dark"] =~ "text-ink/85"
+      assert cls["more_dark"] == "text-ink-2"
     end
   end
 end

@@ -319,7 +319,13 @@ defmodule LedgerUI.Perf.ContentW1Test do
 
   def t_status(assigns) do
     ~H"""
-    <.status_toast state={@state} status={@status} percent={@percent} class={@class}>
+    <.status_toast
+      state={@state}
+      status={@status}
+      percent={@percent}
+      variant={@variant}
+      class={@class}
+    >
       {@body}
       <:action :if={@slot?} on_click="x">{@body}</:action>
     </.status_toast>
@@ -338,6 +344,7 @@ defmodule LedgerUI.Perf.ContentW1Test do
         state: "run",
         status: nil,
         percent: nil,
+        variant: "fill",
         class: nil,
         act: nil,
         body: "A",
@@ -352,13 +359,19 @@ defmodule LedgerUI.Perf.ContentW1Test do
         state: "ok",
         status: "err",
         percent: 40,
+        variant: "spin",
         class: "x",
         body: "B",
         slot?: true
       )
 
       for st <- ~w(queue ok err) do
-        each_effective(&t_status/1, %{base | state: st}, percent: 10, status: "run", body: "Z")
+        each_effective(&t_status/1, %{base | state: st},
+          percent: 10,
+          status: "run",
+          variant: "spin",
+          body: "Z"
+        )
       end
 
       each_source(&t_status_title/1, %{state: "run", body: "A"}, state: "ok", body: "B")

@@ -24,6 +24,8 @@ defmodule LedgerUI.Components.AuthSplit do
   For the canvas-v2 screen (brand tile, tinted art with floating cards) see `auth_page/1` and
   `auth_art/1`. Under 1024px the right half goes away. The other states of the screen: `auth_sent/1` (link sent),
   `auth_alert/1` (errors) and `auth_submit/1` (sending).
+
+  `variant="panel"` is the split card with the art panel: see `auth_split/1`.
   """
   use LedgerUI.Component
 
@@ -43,7 +45,13 @@ defmodule LedgerUI.Components.AuthSplit do
   attr :subtitle, :string, default: nil
   attr :src, :string, default: nil
   attr :alt, :string, default: ""
-  attr :variant, :string, default: "card", values: ~w(card full)
+
+  attr :variant, :string,
+    default: "card",
+    values: ~w(card full panel),
+    doc:
+      "`card` (the framed app), `full` (the whole screen) or `panel` (the split card with the art panel on the left, see `auth_split/1`). With `panel`, `src`, `:quote`, `:brand`, `:aside` and `:panel` do not apply."
+
   attr :glow, :boolean, default: false, doc: "Deprecated: the canvas has no glow; ignored."
   attr :divider_label, :string, default: nil
   attr :brand_href, :string, default: nil, doc: "Makes the brand mark a link."
@@ -61,8 +69,15 @@ defmodule LedgerUI.Components.AuthSplit do
   slot :brand
   slot :footer
   slot :heading, doc: "The title with markup (highlight, `<br>`); replaces `title`."
-  slot :top, doc: "A strip over the form half (brand on the left, a link on the right)."
-  slot :page_footer, doc: "The bottom of the form half (terms, privacy, help), small muted text."
+
+  slot :top,
+    doc:
+      "A strip over the form half (brand on the left, a link on the right). With `variant=\"panel\"`: a strip OUTSIDE the card, above it, 1040px wide."
+
+  slot :page_footer,
+    doc:
+      "The bottom of the form half (terms, privacy, help), small muted text. With `variant=\"panel\"`: a centered line OUTSIDE the card, below it."
+
   slot :inner_block, required: true
   slot :providers
 
@@ -70,16 +85,74 @@ defmodule LedgerUI.Components.AuthSplit do
     doc:
       "A flat black panel on the left half (the same in both themes; no gradient, no texture): the brand, a title and `stepper variant=\"list\"`. Its content is centered; it goes away under 1024px. With it the form half centers its title (20px) and the subtitle."
 
-  slot :quote do
+  slot :quote,
+    doc: "The testimonial over the picture. It does not apply to `variant=\"panel\"`." do
     attr :author, :string
     attr :role, :string
     attr :rating, :integer
+  end
+
+  slot :art_title, doc: "`variant=\"panel\"` only: the `<h2>` under the scene, in the art panel."
+  slot :art_text, doc: "`variant=\"panel\"` only: the paragraph under the `:art_title`."
+
+  slot :art_chip,
+    doc:
+      "`variant=\"panel\"` only: a floating card over the scene (like the `:chip` of `auth_art/1`), placed inside the 400x300 stage with `top`/`left`/`right`/`bottom`. It fades in at 40% of the 7s cycle of the `secure` scene." do
+    attr :top, :string
+    attr :right, :string
+    attr :left, :string
+    attr :bottom, :string
   end
 
   attr :locale, :string,
     default: nil,
     doc:
       "`\"en\"` or `\"pt_BR\"`; default: the process locale, the app config, `\"en\"` (see `LedgerUI.I18n`)."
+
+  @doc """
+  The sign in / sign up / recovery screen in two halves (see the moduledoc for `card` and `full`).
+
+  ## `variant="panel"`
+
+  The split card of the canvas (page 16.1, second row): the page is `bg-app` with the content centered, a
+  strip (`:top`) and a line (`:page_footer`) OUTSIDE the card, and a 1040px card (`max-width: 100%`) in two
+  columns, `480px | 1fr`. The art panel is on the LEFT, inside the card (rounded, `bg-sunken`, dotted
+  background, the scene, the `:art_title` and the `:art_text`); the form is on the right (title, `subtitle`,
+  `:providers` and the divider, the form, `:footer`). Under 1024px the art panel goes away and the card is
+  one column; the strip and the line stay. The card is flat: a 1px ring and `shadow-md`, no glow.
+
+  The art is the `secure` scene (`LedgerUI.Components.Illustration.scene/1`); an `:art` slot replaces it.
+  `src` and `:quote` do not apply to `panel` (nor `:brand`, `:aside` and `:panel`, which belong to `card` and
+  `full`): the brand goes in the `:top` strip. `form_width` is the max width of the form (default 380).
+
+      <.auth_split variant="panel" title="Bem-vindo de volta" subtitle="Entre no painel da Bom Preço Distribuidora.">
+        <:top>
+          <.logo name="Ledger" tone="mono" size={28} />
+          <span>Novo por aqui? <.link navigate={~p"/users/register"}>Criar conta</.link></span>
+        </:top>
+        <:providers>
+          <.oauth_button provider="google" block>Entrar com Google</.oauth_button>
+        </:providers>
+        ...form...
+        <:art_title>Sua empresa protegida em cada acesso.</:art_title>
+        <:art_text>Verificação em duas etapas, conexão criptografada e registro de cada entrada.</:art_text>
+        <:art_chip top="238px" left="0">
+          <span class="grid size-[30px] place-items-center rounded-lg bg-pos-soft text-pos">
+            <.icon name="shield" size="sm" />
+          </span>
+          <span><b>Conexão protegida</b><small>criptografada · TLS 1.3</small></span>
+        </:art_chip>
+        <:page_footer>
+          Ao entrar, você concorda com os <a href="/termos">termos</a> e a <a href="/privacidade">política de privacidade</a>.
+        </:page_footer>
+      </.auth_split>
+
+  The chip's icon sits in a 30px tile in `pos-soft` / `pos` (`shield`, `lock`, `key`, `check-circle` in the
+  four flows); its `<b>` is the 14px title and its `<small>` the muted line. Inside the form,
+  `<.button color="mono" size="lg" class="w-full">` is the main button, and a row with the checkbox and a
+  link (`justify-between`) is the "Manter conectado / Esqueci a senha" line.
+  """
+  def auth_split(%{variant: "panel"} = assigns), do: panel(assigns)
 
   def auth_split(assigns) do
     changed0 = assigns.__changed__
@@ -276,6 +349,156 @@ defmodule LedgerUI.Components.AuthSplit do
             > · {q.role}</span>
           </figcaption>
         </figure>
+      </div>
+    </div>
+    """
+  end
+
+  # `variant="panel"`: the split card with the art panel on the left (canvas 16.1, second row).
+  defp panel(assigns) do
+    changed0 = assigns.__changed__
+    assigns = I18n.texts(assigns, divider_label: "auth_split.or")
+
+    assigns =
+      assigns
+      |> assign(:style_attrs, style_attrs(assigns.form_width, assigns.rest[:style]))
+      |> assign(:scene_id, "#{assigns.rest[:id] || "auth-split"}-scene")
+      |> settle(changed0,
+        style_attrs: [:form_width, :rest],
+        scene_id: [:rest]
+      )
+
+    ~H"""
+    <div
+      data-part="auth-split"
+      data-variant="panel"
+      class={[
+        "flex min-h-screen flex-col items-center justify-center bg-(--lu-bg-app) text-ink",
+        @class
+      ]}
+      {@style_attrs}
+      {Map.delete(@rest, :style)}
+    >
+      <div
+        :if={@top != []}
+        data-part="auth-split-top"
+        class="mb-[18px] flex w-[1040px] max-w-full items-center justify-between px-1.5 text-[13.5px] text-muted [&_a]:font-medium [&_a]:text-ink [&_a]:no-underline"
+      >
+        {render_slot(@top)}
+      </div>
+      <div
+        data-part="auth-split-card"
+        class="grid w-[1040px] max-w-full grid-cols-[480px_minmax(0,1fr)] rounded-[18px] border border-line-strong/70 bg-panel p-2 shadow-md max-lg:grid-cols-[minmax(0,1fr)]"
+      >
+        <div
+          data-part="auth-split-art"
+          class="relative flex min-h-[560px] flex-col items-center overflow-hidden rounded-[14px] bg-sunken px-11 pt-7 pb-11 max-lg:hidden!"
+        >
+          <div
+            data-part="auth-split-art-dots"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 bg-[radial-gradient(color-mix(in_oklab,var(--lu-ink)_16%,transparent)_1px,transparent_1.3px)] bg-[size:14px_14px] [-webkit-mask-image:radial-gradient(70%_52%_at_50%_38%,black_30%,transparent_100%)] [mask-image:radial-gradient(70%_52%_at_50%_38%,black_30%,transparent_100%)]"
+          >
+          </div>
+          <div
+            data-part="auth-split-art-stage"
+            class="relative my-auto h-[300px] w-[400px] shrink-0 -translate-x-2"
+          >
+            <%= if @art != [] do %>
+              {render_slot(@art)}
+            <% else %>
+              <Illustration.scene
+                name="secure"
+                id={@scene_id}
+                class="absolute inset-0 h-[300px] w-[400px] overflow-visible"
+              />
+            <% end %>
+            <div
+              :for={c <- @art_chip}
+              data-part="auth-split-art-chip"
+              class="absolute flex items-center gap-2.5 rounded-xl border border-line-strong bg-panel py-2 pr-3 pl-2 text-[12.5px] whitespace-nowrap shadow-sm animate-[lu-scene-secure-chip_7s_ease-in-out_infinite] motion-reduce:animate-none [&_b]:block [&_b]:text-[14px] [&_b]:font-semibold [&_b]:tabular-nums [&_small]:text-muted"
+              style={chip_style(c)}
+            >
+              {render_slot(c)}
+            </div>
+          </div>
+          <h2
+            :if={@art_title != []}
+            data-part="auth-split-art-title"
+            class="relative mt-2 mb-2 max-w-[360px] text-center text-[22px] leading-[1.25] font-semibold tracking-[-.022em] text-balance"
+          >
+            {render_slot(@art_title)}
+          </h2>
+          <p
+            :if={@art_text != []}
+            data-part="auth-split-art-text"
+            class="relative m-0 max-w-[350px] text-center text-[14px] leading-[1.55] text-muted"
+          >
+            {render_slot(@art_text)}
+          </p>
+        </div>
+        <div
+          data-part="auth-split-form-side"
+          class="flex min-w-0 flex-col justify-center px-16 py-11"
+        >
+          <div
+            data-part="auth-split-form"
+            class="mx-auto flex w-full max-w-(--lu-auth-form-w,380px) flex-col gap-4"
+          >
+            <h1
+              :if={@title || @heading != []}
+              data-part="auth-split-title"
+              class="m-0 text-[24px] leading-[1.2] font-semibold tracking-[-.025em]"
+            >
+              <%= if @heading != [] do %>
+                {render_slot(@heading)}
+              <% else %>
+                {@title}
+              <% end %>
+            </h1>
+            <p
+              :if={@subtitle}
+              data-part="auth-split-subtitle"
+              class={[
+                "mb-1 text-[14.5px] leading-normal text-muted",
+                if(@title || @heading != [], do: "-mt-2.5", else: "mt-0")
+              ]}
+            >
+              {@subtitle}
+            </p>
+            {render_slot(@providers)}
+            <div
+              :if={@providers != []}
+              data-part="auth-split-divider"
+              class="flex items-center gap-3 text-[12.5px] text-muted"
+            >
+              <hr
+                data-part="auth-split-divider-line"
+                class="m-0 h-px min-w-0 flex-1 border-0 bg-line"
+              />
+              <span data-part="auth-split-divider-label">{@divider_label}</span>
+              <hr
+                data-part="auth-split-divider-line"
+                class="m-0 h-px min-w-0 flex-1 border-0 bg-line"
+              />
+            </div>
+            {render_slot(@inner_block)}
+            <span
+              :if={@footer != []}
+              data-part="auth-split-footer"
+              class="text-center text-[13px] leading-[18px] text-muted"
+            >
+              {render_slot(@footer)}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div
+        :if={@page_footer != []}
+        data-part="auth-split-page-footer"
+        class="mt-5 text-center text-[12.5px] text-muted [&_a]:font-normal [&_a]:text-ink-2 [&_a]:underline [&_a]:decoration-line-strong [&_a]:underline-offset-[3px]"
+      >
+        {render_slot(@page_footer)}
       </div>
     </div>
     """

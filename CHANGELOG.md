@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **table `width="minmax(Npx,Xfr)"` no modo `<table>`:** a fração deixa de ser descartada. A coluna vira um `grow` proporcional (`round(X * 10)`: `1.4fr` e `1fr` dividem 14:10), com mínimo de `Npx` e linha truncada com reticências; `max-content` segue como estava. `grow`, `min` e `wrap` explícitos na coluna ganham do que vem do `width`. O `width` sem fração não muda. (#238)
+
 ## 0.37.0 — 2026-12-19
 
 - **toasts · Panelo (Fase 9, adendo A):** o `status_toast/1` (e o pill que o toaster desenha no navegador) e o `toast_card` com `tone="dark"` / `invert` / `color: "dark"` deixam de ser escuros e seguem o Panelo: superfície clara com borda (`bg-panel`, `border-line-strong`, raio 12, largura 380 por `--lu-toast-w`, padding 8 8 8 12, gap 10, `shadow-popover`, 13,5px), texto `ink` a 85% e nomes (`<b>`) em `ink` 600, no claro e no escuro só por tokens. Fica revogado o "compacto e escuro nos dois temas". `tone="dark"` e `invert` continuam aceitos (compatibilidade), mas não escurecem mais o toast; não há variante `contrast`. Saem do CSS dos toasts `#141514`, `#fff`, `rgba(255,255,255,*)`, `#4fc0ab`, `#4cc985`, `#f0788b`, `text-white` e `bg-tip`. O botão de ação é o `mono` `xs` do kit (28px, `bg-inverse text-on-inverse`; a variante ghost é texto `muted`), o fechar e o "Ver mais" são `muted`, e os pontos `ok`/`err`/`warn` têm 8px com halo de 4px em `pos-soft`/`neg-soft`/`warn-soft`.

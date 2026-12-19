@@ -619,7 +619,11 @@ defmodule LedgerUI.Components.Table do
     attr :priority, :integer
     attr :style, :string, doc: "Inline style of the cell (`<td>`)."
     attr :role, :string, values: ~w(head status title value meta)
-    attr :width, :string, doc: "CSS track: `max-content` (default) or `minmax(120px,1.3fr)`."
+
+    attr :width, :string,
+      doc:
+        "CSS track: `max-content` (default) or `minmax(120px,1.3fr)`. In `<table>` mode the fraction becomes a proportional `grow` (`round(fr * 10)`), the pixels a minimum and the cell is truncated; `grow`, `min` and `wrap` on the column win."
+
     attr :truncate, :boolean
 
     attr :grow, :integer,
@@ -1632,7 +1636,9 @@ defmodule LedgerUI.Components.Table do
       num_td(c),
       pc(shell, c[:priority]),
       c[:dim] && "opacity-[.32]",
-      if(flex? and not wrap?, do: "w-full max-w-0 overflow-hidden text-ellipsis"),
+      if(flex? and not wrap? and grow_of(c) == 0,
+        do: "w-full max-w-0 overflow-hidden text-ellipsis"
+      ),
       if(flex? and wrap?,
         do: "w-full max-w-none overflow-hidden text-ellipsis whitespace-normal",
         else: sizing_wrap(c)
@@ -1755,7 +1761,8 @@ defmodule LedgerUI.Components.Table do
     w = c[:width]
 
     c[:truncate] != false and is_binary(w) and
-      (String.contains?(w, "fr") or String.contains?(w, "minmax"))
+      (String.contains?(w, "fr") or String.contains?(w, "minmax")) and
+      not (minmax_fr(w) != nil and c[:wrap] in ~w(auto never truncate))
   end
 
   # -- column sizing: `grow`, `wrap`, `min` -----------------------------------------------------
@@ -1763,9 +1770,28 @@ defmodule LedgerUI.Components.Table do
   # Without them nothing changes (every class and style below is nil).
 
   # the weight of a growing column: 0 when it does not grow
-  defp grow_of(%{width: w}) when is_binary(w), do: 0
+  defp grow_of(%{width: w} = c) when is_binary(w) do
+    case minmax_fr(w) do
+      {_px, fr} -> fr_grow(c, fr)
+      nil -> 0
+    end
+  end
+
   defp grow_of(%{grow: g}) when is_integer(g) and g > 0, do: g
   defp grow_of(_), do: 0
+
+  # `minmax(160px,1.4fr)` in `<table>` mode has no CSS track to spend the fraction on: it becomes a
+  # weight (`round(fr * 10)`, so 1.4fr and 1fr share 14:10), a minimum (`160px`) and a truncated
+  # line. An explicit `grow`, `min` or `wrap` on the column wins.
+  defp minmax_fr(w) do
+    case Regex.run(~r/^\s*minmax\(\s*(\d+(?:\.\d+)?)px\s*,\s*(\d+(?:\.\d+)?)fr\s*\)\s*$/, w) do
+      [_, px, fr] -> {px, fr |> Float.parse() |> elem(0)}
+      _ -> nil
+    end
+  end
+
+  defp fr_grow(%{grow: g}, _fr) when is_integer(g) and g > 0, do: g
+  defp fr_grow(_c, fr), do: max(round(fr * 10), 1)
 
   defp grow_total(cols), do: cols |> Enum.map(&grow_of/1) |> Enum.sum()
 
@@ -1782,7 +1808,14 @@ defmodule LedgerUI.Components.Table do
   defp td_pad(false), do: [@td_flush]
   defp td_pad(_), do: [@td, @px]
 
-  defp sizing_mode(%{width: w}) when is_binary(w), do: "never"
+  defp sizing_mode(%{width: w} = c) when is_binary(w) do
+    cond do
+      is_nil(minmax_fr(w)) -> "never"
+      c[:wrap] in ~w(auto never truncate) -> c[:wrap]
+      true -> "truncate"
+    end
+  end
+
   defp sizing_mode(%{wrap: w}) when w in ~w(auto never truncate), do: w
   defp sizing_mode(c), do: if(grow_of(c) > 0, do: "auto", else: "never")
 
@@ -1798,7 +1831,10 @@ defmodule LedgerUI.Components.Table do
     end
   end
 
-  defp sizing_min(%{width: w}) when is_binary(w), do: nil
+  defp sizing_min(%{width: w} = c) when is_binary(w) do
+    if minmax_fr(w) && is_binary(c[:min]), do: "min-w-[var(--cmin)]"
+  end
+
   defp sizing_min(%{min: m}) when is_binary(m), do: "min-w-[var(--cmin)]"
   defp sizing_min(_), do: nil
 
@@ -1814,7 +1850,7 @@ defmodule LedgerUI.Components.Table do
 
   defp col_style(c, shell) do
     min =
-      case c[:width] && Regex.run(~r/minmax\(\s*(\d+)px/, c[:width]) do
+      case c[:width] && not is_binary(c[:min]) && Regex.run(~r/minmax\(\s*(\d+)px/, c[:width]) do
         [_, px] -> "min-width:" <> px <> "px"
         _ -> nil
       end

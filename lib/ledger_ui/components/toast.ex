@@ -147,16 +147,16 @@ defmodule LedgerUI.Components.Toast do
                 "[&:not(:hover)>:nth-child(2)]:[transform:scale(.94)] [&:not(:hover)>:nth-child(2)]:opacity-85 " <>
                 "[&:not(:hover)>:nth-child(3)]:[transform:scale(.88)] [&:not(:hover)>:nth-child(3)]:opacity-60 " <>
                 "motion-reduce:[&>*]:animate-none motion-reduce:[&>*]:transition-none"
-  # the aura ring wraps the 380px card plus 2x its thickness (`--w`), never the container
-  @aura_w "box-border w-[calc(var(--lu-toast-w)+2*var(--w))] flex-none max-[400px]:max-w-full"
+  # the aura ring wraps the 400px card plus 2x its thickness (`--w`), never the container
+  @aura_w "box-border w-[calc(var(--lu-toast-w)+2*var(--w))] flex-none max-[432px]:max-w-full"
   @stack_bottom "[&:not(:hover)>:nth-child(2)]:-mb-[42px] [&:not(:hover)>:nth-child(3)]:-mb-[42px]"
   @stack_top "[&:not(:hover)>:nth-child(2)]:-mt-[42px] [&:not(:hover)>:nth-child(3)]:-mt-[42px]"
 
   # the card
-  # Width (Phase 9, addendum B): ALWAYS `--lu-toast-w` (380px). It never follows the text (no `w-max`/`inline-flex`),
+  # Width (Phase 9, addendum B): ALWAYS `--lu-toast-w` (400px). It never follows the text (no `w-max`/`inline-flex`),
   # nor the container (`flex-none`: a narrow flex parent does not shrink it; no `w-full`: a wide one does not
-  # stretch it). Only a viewport narrower than 400px lets it give way (`max-w-full`).
-  @fixed_w "w-(--lu-toast-w) flex-none max-[400px]:max-w-full"
+  # stretch it). Only a viewport narrower than 432px lets it give way (`max-w-full`).
+  @fixed_w "w-(--lu-toast-w) flex-none max-[432px]:max-w-full"
   @card "relative flex min-h-14 #{@fixed_w} items-start gap-3 overflow-hidden rounded-[12px] border py-3 ps-[27px] pe-3.5 text-sm leading-5 shadow-popover " <>
           "midone:rounded-lg midone:py-4 midone:ps-7 " <>
           "before:absolute before:inset-y-3 before:left-3.5 before:w-[3px] before:rounded-[2px] before:bg-(--c) before:content-[''] " <>
@@ -207,8 +207,10 @@ defmodule LedgerUI.Components.Toast do
 
   # the status toast follows the Panelo: a light surface with a border (`bg-panel`, `border-line-strong`), ink text, in the
   # light and the dark theme alike. Tokens only: no colour of its own.
-  @stoast "box-border flex min-h-11 #{@fixed_w} items-center gap-2.5 rounded-[12px] border border-line-strong bg-panel py-2 pr-2 pl-3 text-[13.5px] leading-5 text-ink/85 shadow-popover midone:rounded-lg " <>
-            "[&_b]:font-semibold [&_b]:text-ink"
+  # One size in the whole system: 400 x 56 (`h-14`). The text fits the box (2 lines, then cut), never the box the text;
+  # only "Show more" (`data-expanded`) lets it grow.
+  @stoast "box-border flex h-14 #{@fixed_w} items-center gap-2.5 rounded-[12px] border border-line-strong bg-panel py-2 pr-2 pl-3 text-[14px] leading-[19px] text-ink/85 shadow-popover midone:rounded-lg " <>
+            "data-[expanded]:h-auto data-[expanded]:min-h-14 [&_b]:font-semibold [&_b]:text-ink"
   @msg "min-w-0 flex-1 text-ink/85"
   # the action is the `mono` button, `xs` (28px, px 10, radius 8). The `midone:` parts of the button (a white sheen) are left out.
   @act [LedgerUI.Components.Button.classes("mono", "solid", "xs", "rounded")]
@@ -1498,7 +1500,7 @@ defmodule LedgerUI.Components.Toast do
   The loop of the toaster, for docs and design reviews (CSS only, no hook, no behaviour): the toasts
   of the `:toast` slots enter and pile up (`mode="stack"`) or swap in place (`mode="swap"`).
 
-      <.toast_loop mode="swap" class="w-[380px]">
+      <.toast_loop mode="swap" class="w-[400px]">
         <:toast><.toast_card kind="primary" icon="sparkles" title="Issuing NF-e…" busy /></:toast>
         <:toast><.toast_card kind="success" icon="check-circle" title="NF-e authorised" /></:toast>
       </.toast_loop>

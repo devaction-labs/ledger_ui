@@ -339,7 +339,7 @@ defmodule LedgerUI.Components.PaneloParityTest do
   end
 
   describe "status_toast" do
-    test "the container is the Panelo surface: bg-panel, line-strong border, radius 12, 380 wide" do
+    test "the container is the Panelo surface: bg-panel, line-strong border, radius 12, 400 x 56" do
       out =
         html(fn ->
           assigns = %{}
@@ -351,13 +351,13 @@ defmodule LedgerUI.Components.PaneloParityTest do
             "border-line-strong",
             "rounded-[12px]",
             "w-(--lu-toast-w)",
-            "max-[400px]:max-w-full",
+            "max-[432px]:max-w-full",
             "flex-none",
             "py-2 pr-2 pl-3",
             "gap-2.5",
-            "text-[13.5px]",
+            "text-[14px]",
             "shadow-popover",
-            "min-h-11"
+            "h-14"
           ] do
         assert out =~ c, c
       end

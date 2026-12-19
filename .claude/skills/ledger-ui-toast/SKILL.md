@@ -224,7 +224,7 @@ Slots:
 The loop of the toaster, for docs and design reviews (CSS only, no hook, no behaviour): the toasts
 of the `:toast` slots enter and pile up (`mode="stack"`) or swap in place (`mode="swap"`).
 
-    <.toast_loop mode="swap" class="w-[380px]">
+    <.toast_loop mode="swap" class="w-[400px]">
       <:toast><.toast_card kind="primary" icon="sparkles" title="Issuing NF-e…" busy /></:toast>
       <:toast><.toast_card kind="success" icon="check-circle" title="NF-e authorised" /></:toast>
     </.toast_loop>

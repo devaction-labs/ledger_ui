@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **status_toast · tamanho único 400 × 56:** o `status_toast/1` (e o pill que o toaster desenha no navegador) passa a ter um só tamanho em todo o sistema: 400px de largura (`--lu-toast-w`, antes 380) e 56px de altura fixa (`h-14`, antes `min-h-11`). O texto se adapta à caixa (14px, entrelinha 19px, 2 linhas e depois cortado com o "Ver mais"), nunca a caixa ao texto; só o "Ver mais" aberto (`data-expanded`) deixa a altura crescer (`data-[expanded]:h-auto`). O `toast_card` e o `look="board"` acompanham a largura nova. A exceção de tela estreita passa a valer abaixo de 432px (`max-[432px]:max-w-full` e `@media (max-width: 432px)`). Cores e tokens não mudam (claro e escuro). Mudança visual: quem fixava 380px ao redor de um toast deve usar `var(--lu-toast-w)`.
+
 ## 0.38.0 — 2026-12-19
 
 - **alert `variant="canvas"` tingido no tom (#242):** o `<.alert>` padrão (`variant="canvas"`) com `color` de tom (`primary`, `secondary`, `info`, `success`, `warning`, `error`) deixa de ser sempre o painel branco e passa a seguir a prancha Panelo: fundo `bg-(--c-soft)`, borda a 28% do tom (30% em `primary` e `warning`), ícone no tom, título em `ink` e descrição/corpo em `ink-2`. `color="neutral"` (padrão) continua igual (`border-line bg-panel`); `color="dark"` fica invertido (`bg-(--c) text-(--c-on)`, contraste 18:1 no claro e 16:1 no escuro, sem cor fixa). Mudança visual: quem usava `color="success"` etc. com o canvas e queria o painel branco deve usar `color="neutral"`. A skin midone não muda.

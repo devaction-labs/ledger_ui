@@ -1014,6 +1014,20 @@ defmodule LedgerUI.Components.Sidebar do
     default: false,
     doc: "The button takes the whole width of the card instead of `w-fit`."
 
+  attr :variant, :string,
+    default: "default",
+    values: ~w(default assistant),
+    doc:
+      "`default`: the dashed card with the button inside. `assistant`: the board layout: the icon centered in a small box, the title and the state centered, a footer line (`:meta` on the left, `time` on the right) inside the dashed box, and the button (with `action_icon`) outside it, right below."
+
+  attr :time, :string,
+    default: nil,
+    doc: "`variant=\"assistant\"`: the time on the right of the footer line (\"agora\")."
+
+  attr :action_icon, :string,
+    default: "arrow-up-right",
+    doc: "`variant=\"assistant\"`: the kit icon inside the button."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -1037,8 +1051,65 @@ defmodule LedgerUI.Components.Sidebar do
         <:meta><.avatar size="xs" name="Nexus" /> Agente Nexus</:meta>
       </.upgrade_card>
 
+  With `variant="assistant"` it takes the layout of the board: the icon centered in a small box, the title and the state
+  centered, a footer line inside the dashed box (`:meta` on the left, `time` on the right, under a hairline) and the dark
+  button, with an `action_icon`, outside the dashed box, right below it:
+
+      <.upgrade_card variant="assistant" title="Assistente Nexus" action="Abrir assistente" action_disabled
+        action_title="Em breve" time="agora">
+        Nenhuma sugestão nova hoje
+        <:meta><.avatar size="xs" name="Nexus" /> Agente Nexus</:meta>
+      </.upgrade_card>
+
   With no new attr the HTML is the one of before.
   """
+  def upgrade_card(%{variant: "assistant"} = assigns) do
+    ~H"""
+    <div
+      data-part="upgrade-card"
+      data-variant="assistant"
+      class={["flex flex-col gap-1.5", @class]}
+      {@rest}
+    >
+      <div data-part="upgrade-card-box" class={[dashed_card(), "gap-2 p-0 text-center"]}>
+        <div class="flex flex-col items-center gap-1.5 px-2.5 pt-2.5">
+          <span
+            data-part="upgrade-card-icon"
+            class="grid size-8 place-items-center rounded-sm bg-sunken text-ink-2"
+          >
+            <.icon name={@icon} size="sm" />
+          </span>
+          <b class="font-medium text-ink">{@title}</b>
+          <span>{render_slot(@inner_block)}</span>
+        </div>
+        <div
+          :if={@meta != [] or @time}
+          data-part="upgrade-card-footer"
+          class="flex items-center justify-between gap-2 border-t border-line px-2.5 py-2 text-[12px] text-muted"
+        >
+          <span
+            :if={@meta != []}
+            data-part="upgrade-card-meta"
+            class="flex min-w-0 items-center gap-1.5"
+          >{render_slot(@meta)}</span>
+          <span :if={@time} data-part="upgrade-card-time" class="ml-auto shrink-0">{@time}</span>
+        </div>
+      </div>
+      <.button
+        :if={@action}
+        color={@action_color}
+        size="xs"
+        disabled={@action_disabled}
+        title={@action_title}
+        phx-click={@on_action}
+        class="w-full justify-center"
+      >
+        <.icon name={@action_icon} size="sm" />{@action}
+      </.button>
+    </div>
+    """
+  end
+
   def upgrade_card(assigns) do
     ~H"""
     <div data-part="upgrade-card" class={[dashed_card(), @class]} {@rest}>

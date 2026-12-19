@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.39.1 — 2026-12-19
 
 - **toast · `status_toast look="board"` (#259):** o `board` tem a superfície do adendo (`bg-panel`, borda 1px `line-strong`, raio 12, `shadow-popover`, 400 de largura), no servidor e no hook, só por tokens. O raio de 15px e a borda translúcida medidos no showcase não vinham do kit: o exemplo medido ("Deploy de nexus_pro concluído", com ação "Ver") é o pill padrão da vitrine antiga (`lu-stoast`), não o `board`. Novo: `state="warn"` no `board` desenha o ponto `warn` (`bg-warn` com halo de 4px `warn-soft`), em vez de cair no `ok`.
 - **toast · negrito na descrição (#260):** a `description` aceita `**negrito**` como o título: o hook usa `rich()` no card e no `board`, e o `toast_card`/`status_toast look="board"` do servidor desenham `<b>` (ink, 600); o resto continua escapado.

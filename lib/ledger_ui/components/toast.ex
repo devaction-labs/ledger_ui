@@ -25,16 +25,17 @@ defmodule LedgerUI.Components.Toast do
 
   Options: `id` (the same id updates a toast in place), `title` (`**object**` is drawn in bold in the
   status pill), `description`, `kind` (the format, `:status` or `:card`, or the colour kind `neutral info
-  success warning error loading`), `status` (`run queue ok err`, the compact white pill; `:queue` is the
+  success warning error loading`), `status` (`run queue ok err`, the compact pill; `:queue` is the
   dashed ring of a task waiting), `color`, `position`, `duration` (ms; `0` or `:infinity` keeps it until
   closed), `close`, `timer`, `template` (id of a `<template>` whose first element is shown), `actions`
   (`[label:, event:, value:, target:, href:, navigate:, patch:, js:, dismiss:, variant:, color:]`), `aura` (`true :dual :glow`,
   with `aura_size`/`aura_color`), `progress` (0..100, also `value`; `bar: true` draws a line instead of the
-  fill), `steps`/`step` and `invert`.
+  fill), `ring` (`"fill"` by default, `"spin"`: the ring of a running status toast turns; see `status_toast`'s `variant`),
+  `steps`/`step` and `invert` (kept for compatibility: it no longer darkens the toast, the surface is the light one of the Panelo).
 
   ## Two formats
 
-    * **status**: the white pill (bottom centre by default). The icon fills with `progress`, or is the
+    * **status**: the pill (bottom centre by default; a light surface with a border, ink text, in both themes: tokens only). The icon is a ring that fills with `progress`, or is the
       dashed ring with `status: :queue`; it carries at most one action and the progress in %. It goes
       away in 5 s, 8 s with an action, and stays while it works (`kind: :loading`, `status: :run`,
       `progress` under 100).
@@ -111,7 +112,7 @@ defmodule LedgerUI.Components.Toast do
   @positions ~w(left-top left-bottom center-top center-bottom right-top right-bottom)
 
   @toast_keys ~w(id title description kind status look color position duration close timer template actions
-                 aura aura_size aura_color value progress bar steps step invert icon message replace action)
+                 aura aura_size aura_color value progress bar steps step invert icon message replace action ring)
   @action_keys ~w(label event value target href navigate patch dismiss variant color js)
   @flash_kinds %{
     "info" => "info",
@@ -140,29 +141,36 @@ defmodule LedgerUI.Components.Toast do
 
   # what happens to the toasts of a stack: they enter, stack as blades behind the newest (3 visible)
   # and open when the pointer is over the stack
-  @stack_kids "[&>*]:[transition:transform_.3s_cubic-bezier(.3,.7,.4,1),opacity_.3s,margin_.3s] " <>
+  @stack_kids "w-(--lu-toast-w) max-w-full [&>*]:[transition:transform_.3s_cubic-bezier(.3,.7,.4,1),opacity_.3s,margin_.3s] " <>
                 "[&>*]:animate-[lu-tin_.3s_cubic-bezier(.3,.7,.4,1)] " <>
                 "[&:not(:hover)>:nth-child(n+4)]:hidden [&:hover>*+*]:mb-2 " <>
                 "[&:not(:hover)>:nth-child(2)]:[transform:scale(.94)] [&:not(:hover)>:nth-child(2)]:opacity-85 " <>
                 "[&:not(:hover)>:nth-child(3)]:[transform:scale(.88)] [&:not(:hover)>:nth-child(3)]:opacity-60 " <>
                 "motion-reduce:[&>*]:animate-none motion-reduce:[&>*]:transition-none"
+  # the aura ring wraps the 380px card plus 2x its thickness (`--w`), never the container
+  @aura_w "box-border w-[calc(var(--lu-toast-w)+2*var(--w))] flex-none max-[400px]:max-w-full"
   @stack_bottom "[&:not(:hover)>:nth-child(2)]:-mb-[42px] [&:not(:hover)>:nth-child(3)]:-mb-[42px]"
   @stack_top "[&:not(:hover)>:nth-child(2)]:-mt-[42px] [&:not(:hover)>:nth-child(3)]:-mt-[42px]"
 
   # the card
-  @card "relative flex min-h-14 w-full items-start gap-3 overflow-hidden rounded-[12px] border py-3 ps-[27px] pe-3.5 text-sm leading-5 shadow-popover " <>
+  # Width (Phase 9, addendum B): ALWAYS `--lu-toast-w` (380px). It never follows the text (no `w-max`/`inline-flex`),
+  # nor the container (`flex-none`: a narrow flex parent does not shrink it; no `w-full`: a wide one does not
+  # stretch it). Only a viewport narrower than 400px lets it give way (`max-w-full`).
+  @fixed_w "w-(--lu-toast-w) flex-none max-[400px]:max-w-full"
+  @card "relative flex min-h-14 #{@fixed_w} items-start gap-3 overflow-hidden rounded-[12px] border py-3 ps-[27px] pe-3.5 text-sm leading-5 shadow-popover " <>
           "midone:rounded-lg midone:py-4 midone:ps-7 " <>
           "before:absolute before:inset-y-3 before:left-3.5 before:w-[3px] before:rounded-[2px] before:bg-(--c) before:content-[''] " <>
           "midone:before:absolute midone:before:inset-y-4 midone:before:left-3 midone:before:w-[3px] midone:before:rounded-full midone:before:bg-(--c) midone:before:content-['']"
   @card_light "border-line-strong bg-panel text-ink midone:bg-popover"
-  @card_dark "border-[rgba(255,255,255,.08)] bg-tip text-white"
+  # `tone="dark"` / `invert` no longer darken the card: the same light surface (Panelo), by tokens
+  @card_dark "border-line-strong bg-panel text-ink midone:bg-popover"
   @card_fail "border-[color-mix(in_oklab,var(--lu-neg)_30%,transparent)] bg-neg-soft"
   @tile "relative grid size-[30px] flex-none place-items-center rounded-md"
   @tile_light "bg-(--c-soft) text-(--c-ink)"
-  @tile_dark "bg-[rgba(255,255,255,.1)] text-white"
+  @tile_dark @tile_light
   @body "relative flex min-w-0 flex-1 flex-col gap-0.5 pt-1 [&_b]:font-semibold"
   @desc_light "text-[13px] leading-[18px] text-muted"
-  @desc_dark "text-[13px] leading-[18px] text-[rgba(255,255,255,.65)]"
+  @desc_dark "text-[13px] leading-[18px] text-ink/85"
   @close "relative grid size-[26px] flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 text-muted hover:bg-hover"
   @fill "absolute inset-0 origin-left transition-transform duration-500"
   # the type icon of a card in progress: the tile's background fills from the bottom with the progress
@@ -177,7 +185,7 @@ defmodule LedgerUI.Components.Toast do
   @seg "h-1 flex-1 rounded-[2px] bg-sunken"
   @seg_done "h-1 flex-1 rounded-[2px] bg-accent-500"
   @seg_cur "h-1 flex-1 rounded-[2px] bg-(--lu-violet) animate-[lu-pulse_1.2s_infinite]"
-  @wrap "w-(--lu-toast-w) max-w-full"
+  @wrap @fixed_w
   @title "truncate"
 
   # Long text: the description is cut in `clamp` lines (it is all in the DOM) and a "Show more" button opens the
@@ -191,48 +199,46 @@ defmodule LedgerUI.Components.Toast do
     5 => "line-clamp-5 in-data-[expanded]:line-clamp-none",
     6 => "line-clamp-6 in-data-[expanded]:line-clamp-none"
   }
-  @more "mt-1 inline-flex w-fit cursor-pointer items-center gap-1 self-start border-0 bg-transparent p-0 text-[12.5px] leading-[18px] font-medium [&[hidden]]:hidden"
-  @more_light "text-ink-2"
-  @more_dark "text-white/75"
+  # "Show more" = `button variant=ghost size=xs` in muted (h-7 px-2.5 rounded-sm 13px, geometry of `Button`'s `xs`)
+  @more "mt-1 box-border inline-flex h-7 w-fit flex-none cursor-pointer items-center gap-1.5 self-start rounded-sm border-0 bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-muted shadow-none hover:bg-hover hover:text-ink midone:rounded-md [&[hidden]]:hidden"
   @more_chevron "size-3 flex-none transition-transform duration-180 in-data-[expanded]:rotate-180 motion-reduce:transition-none"
-  @more_status "flex-none cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-medium whitespace-nowrap text-[color-mix(in_oklab,var(--lu-ink)_95%,var(--stp))] opacity-70 hover:opacity-100 [&[hidden]]:hidden"
   @actions_hide "[[data-clamped]:not([data-expanded])_&]:hidden"
   @actions "flex flex-none items-start gap-3 " <> @actions_hide
 
-  # the status toast: compact, white with a border (`bg-panel`). The surface (`--stp`) is the kit's `bg-panel` token; every shade is `ink` mixed over it: no loose colour.
-  @stoast "box-border inline-flex min-h-11 w-(--lu-toast-w) max-w-full [--stp:var(--lu-bg-panel)] items-center gap-3 rounded-[12px] border border-line-strong bg-panel py-2.5 pr-2.5 pl-3.5 text-sm leading-5 shadow-popover midone:rounded-lg " <>
-            "text-[color-mix(in_oklab,var(--lu-ink)_62%,var(--stp))] " <>
-            "[&_b]:font-[550] [&_b]:text-ink"
-  @msg "min-w-0 flex-1 text-[color-mix(in_oklab,var(--lu-ink)_62%,var(--stp))]"
-  @act "box-border inline-flex h-8 flex-none cursor-pointer items-center rounded-md border-0 px-3.5 text-sm leading-5 font-medium text-[color-mix(in_oklab,var(--lu-ink)_95%,var(--stp))] " <>
-         "bg-[color-mix(in_oklab,var(--lu-ink)_12%,var(--stp))] " <>
-         "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--lu-ink)_18%,var(--stp))] " <>
-         "hover:bg-[color-mix(in_oklab,var(--lu-ink)_18%,var(--stp))]"
-  @act_ghost "box-border inline-flex h-8 flex-none cursor-pointer items-center rounded-md border-0 bg-transparent px-2 text-sm leading-5 font-medium shadow-none " <>
-               "text-[color-mix(in_oklab,var(--lu-ink)_80%,var(--stp))] " <>
-               "hover:bg-[color-mix(in_oklab,var(--lu-ink)_10%,var(--stp))]"
-  @st_pct "flex-none font-mono text-xs font-medium tabular-nums text-[color-mix(in_oklab,var(--lu-ink)_62%,var(--stp))]"
-  @dot "m-1 size-2.5 flex-none rounded-full"
-  @dot_ok "bg-pos shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-pos)_22%,transparent)]"
-  @dot_warn "bg-warn shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-warn)_22%,transparent)]"
-  @dot_err "bg-neg shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-neg)_22%,transparent)]"
+  # the status toast follows the Panelo: a light surface with a border (`bg-panel`, `border-line-strong`), ink text, in the
+  # light and the dark theme alike. Tokens only: no colour of its own.
+  @stoast "box-border flex min-h-11 #{@fixed_w} items-center gap-2.5 rounded-[12px] border border-line-strong bg-panel py-2 pr-2 pl-3 text-[13.5px] leading-5 text-ink/85 shadow-popover midone:rounded-lg " <>
+            "[&_b]:font-semibold [&_b]:text-ink"
+  @msg "min-w-0 flex-1 text-ink/85"
+  # the action is the `mono` button, `xs` (28px, px 10, radius 8). The `midone:` parts of the button (a white sheen) are left out.
+  @act [LedgerUI.Components.Button.classes("mono", "solid", "xs", "rounded")]
+       |> List.flatten()
+       |> Enum.filter(&is_binary/1)
+       |> Enum.flat_map(&String.split/1)
+       |> Enum.reject(&String.starts_with?(&1, "midone:"))
+       |> Kernel.++(["midone:rounded-md"])
+       |> Enum.join(" ")
+  @act_ghost "box-border inline-flex h-7 flex-none cursor-pointer items-center rounded-sm border-0 bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-muted shadow-none hover:bg-hover hover:text-ink midone:rounded-md"
+  @st_pct "flex-none font-mono text-xs font-medium tabular-nums text-muted"
+  @dot "mx-1 size-2 flex-none rounded-full"
+  @dot_ok "bg-pos shadow-[0_0_0_4px_var(--lu-pos-soft)]"
+  @dot_warn "bg-warn shadow-[0_0_0_4px_var(--lu-warn-soft)]"
+  @dot_err "bg-neg shadow-[0_0_0_4px_var(--lu-neg-soft)]"
 
-  # the lead of a running status toast: a ring with liquid waves that fill it (`--lu-stp` is the level).
-  # The level moves the waves with `translate` (no layout; #131), not `top`: a percentage of `translate-y` is of the
-  # element's own height (240% of the 12px disc = 28.8px), so `stp / 2.4` moves it by `stp` of the disc, as `top` did.
-  @st "relative box-border size-[18px] flex-none rounded-full shadow-[inset_0_0_0_1.5px_var(--stc)] " <>
-        "[--stc:color-mix(in_oklab,var(--lu-ink)_55%,var(--stp))] " <>
-        "[--stw:color-mix(in_oklab,var(--lu-ink)_45%,var(--stp))] " <>
-        "transition-[--lu-stp] duration-500 motion-reduce:transition-none"
-  @st_auto "animate-[lu-st-fill_3.2s_ease-in-out_infinite] motion-reduce:animate-[lu-st-fill_6s_ease-in-out_infinite]"
-  @st_queue "relative box-border size-[18px] flex-none rounded-full border-[1.5px] border-dashed border-[color-mix(in_oklab,var(--lu-ink)_45%,var(--stp))]"
-  @st_liquid "absolute inset-[3px] overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--lu-ink)_5%,transparent)] " <>
-               "before:absolute before:top-full before:translate-y-[calc(var(--lu-stp,0%)_/_-2.4)] before:left-1/2 before:-ml-[120%] before:aspect-square before:w-[240%] before:rounded-[42%] before:bg-(--stw) before:content-[''] before:animate-[lu-st-wave_1.6s_linear_infinite] motion-reduce:before:animate-[lu-st-wave_4s_linear_infinite] " <>
-               "after:absolute after:top-full after:translate-y-[calc(var(--lu-stp,0%)_/_-2.4)] after:left-1/2 after:-ml-[120%] after:-mt-[1.5px] after:aspect-square after:w-[240%] after:rounded-[38%] after:bg-[color-mix(in_srgb,var(--stw)_55%,transparent)] after:content-[''] after:animate-[lu-st-wave_2.3s_linear_infinite_reverse] motion-reduce:after:animate-[lu-st-wave_4s_linear_infinite_reverse]"
+  # the lead of a running status toast: a 16px ring, `conic-gradient` of the accent over `line-strong` (`--lu-p` is the
+  # level), cut into a ring by a radial mask (the same as the upload ring of `image_input`).
+  @st "relative box-border size-4 flex-none rounded-full bg-[conic-gradient(var(--lu-accent-500)_var(--lu-p),var(--lu-line-strong)_0)] " <>
+        "[-webkit-mask:radial-gradient(farthest-side,transparent_74%,black_76%)] [mask:radial-gradient(farthest-side,transparent_74%,black_76%)]"
+  # `variant="fill"`: no level, it fills by itself; with a level it follows it
+  @st_auto "animate-[lu-ringfill_1.8s_ease-in-out_infinite] motion-reduce:animate-none motion-reduce:[--lu-p:35%]"
+  @st_set "transition-[--lu-p] duration-500 motion-reduce:transition-none"
+  # `variant="spin"`: an arc (the level, 25% when there is none) that turns
+  @st_spin "[--lu-p:25%] animate-[lu-spin_.9s_linear_infinite] motion-reduce:animate-none"
+  @st_queue "relative box-border size-4 flex-none rounded-full border-[1.5px] border-dashed border-subtle"
 
   # `look: "board"`: the notice of the app boards: a white rounded card with a coloured icon (or the dot), the title,
   # a dimmed second line and the action as a bold link (white with a border, the icon colours are the `pos`/`neg`/`warn` tokens)
-  @board "flex w-max max-w-[440px] items-center gap-3 rounded-[12px] border border-line-strong bg-panel px-4 py-3 text-ink shadow-popover"
+  @board "flex #{@fixed_w} items-center gap-3 rounded-[12px] border border-line-strong bg-panel px-4 py-3 text-ink shadow-popover"
   @board_text "flex min-w-0 flex-col gap-0.5"
   @board_title "text-[14px] font-medium"
   @board_desc "text-[13px] text-muted"
@@ -260,10 +266,7 @@ defmodule LedgerUI.Components.Toast do
     "title" => @title,
     "clamp" => Map.new(@clamp_lines, fn {n, cls} -> {Integer.to_string(n), cls} end),
     "more" => @more,
-    "more_light" => @more_light,
-    "more_dark" => @more_dark,
     "more_chevron" => @more_chevron,
-    "more_status" => @more_status,
     "actions_hide" => @actions_hide,
     "card" => @card,
     "light" => @card_light,
@@ -305,7 +308,7 @@ defmodule LedgerUI.Components.Toast do
     "icon_sm" => "size-3.5",
     "icon_md" => "size-4",
     "aura" => %{
-      "base" => aura.base <> " w-(--lu-toast-w) [--r:13px]",
+      "base" => aura.base <> " " <> @aura_w <> " [--r:13px]",
       "modes" => aura.modes,
       "tones" => aura.tones,
       "widths" => aura.widths,
@@ -329,9 +332,9 @@ defmodule LedgerUI.Components.Toast do
     "dot_err" => @dot <> " " <> @dot_err,
     "dot_warn" => @dot <> " " <> @dot_warn,
     "st_auto" => @st <> " " <> @st_auto,
-    "st_set" => @st,
-    "st_queue" => @st_queue,
-    "st_liquid" => @st_liquid
+    "st_set" => @st <> " " <> @st_set,
+    "st_spin" => @st <> " " <> @st_spin,
+    "st_queue" => @st_queue
   }
 
   @hook_classes_json Jason.encode!(@hook_classes)
@@ -367,7 +370,12 @@ defmodule LedgerUI.Components.Toast do
   attr :stack, :boolean, default: true
   attr :persist_errors, :boolean, default: false
   attr :timer, :boolean, default: true
-  attr :invert, :boolean, default: false
+
+  attr :invert, :boolean,
+    default: false,
+    doc:
+      "Compatibility: it no longer darkens the toasts; they keep the light surface of the Panelo (`bg-panel`, border, ink text) in both themes."
+
   attr :close_label, :string, default: nil
   attr :loading_label, :string, default: nil
 
@@ -757,7 +765,13 @@ defmodule LedgerUI.Components.Toast do
   @kinds ~w(neutral primary success warning error info)
 
   attr :id, :string, default: nil
-  attr :tone, :string, default: "light", values: ~w(light dark)
+
+  attr :tone, :string,
+    default: "light",
+    values: ~w(light dark),
+    doc:
+      "Compatibility: `dark` no longer darkens the card; it has the same light surface (`bg-panel`, `border-line-strong`, ink text) as `light`, by tokens, in both themes."
+
   attr :kind, :string, default: "neutral", values: @kinds
   attr :icon, :string, default: nil
   attr :title, :string, required: true
@@ -853,7 +867,7 @@ defmodule LedgerUI.Components.Toast do
           @card,
           LedgerUI.Color.vars(kind),
           if(state == "fail",
-            do: [@card_fail, if(dark?, do: "text-white", else: "text-ink")],
+            do: [@card_fail, "text-ink"],
             else: if(dark?, do: @card_dark, else: @card_light)
           )
         ])
@@ -865,7 +879,7 @@ defmodule LedgerUI.Components.Toast do
       ])
       |> assign(:clamp_n, clamp_lines(assigns.clamp, assigns.description))
       |> assign(:desc_cls, if(dark?, do: @desc_dark, else: @desc_light))
-      |> assign(:more_cls, [@more, if(dark?, do: @more_dark, else: @more_light)])
+      |> assign(:more_cls, @more)
       |> assign(:more_id, more_id(assigns))
       |> assign(:body_cls, @body)
       |> assign(:close_cls, @close)
@@ -887,7 +901,7 @@ defmodule LedgerUI.Components.Toast do
         :aura_classes,
         cx([
           aura_parts.base,
-          "w-full [--r:13px]",
+          @aura_w <> " [--r:13px]",
           aura_parts.modes[assigns.aura],
           aura_parts.tones[assigns.aura_tone],
           aura_parts.widths[assigns.aura_width],
@@ -905,7 +919,7 @@ defmodule LedgerUI.Components.Toast do
         tile_cls: [:tone, :progress, :progress_state, :progress_loop, :icon, :icon_tile],
         clamp_n: [:clamp, :description],
         desc_cls: [:tone],
-        more_cls: [:tone],
+        more_cls: [],
         more_id: [:id, :description, :title, :kind],
         body_cls: [],
         close_cls: [],
@@ -1181,6 +1195,13 @@ defmodule LedgerUI.Components.Toast do
 
   attr :percent, :integer, default: nil
 
+  attr :variant, :string,
+    default: "fill",
+    values: ~w(fill spin),
+    doc:
+      "The ring of a running toast. `fill`: a 16px ring that fills with `percent` (without it, it fills by itself, in a loop). " <>
+        "`spin`: an arc (`percent`, 25% when there is none) that turns."
+
   attr :look, :string,
     default: "default",
     values: ~w(default board),
@@ -1316,13 +1337,12 @@ defmodule LedgerUI.Components.Toast do
       |> assign(:msg_cls, @msg)
       |> assign(:clamp_n, status_clamp(assigns.clamp, rest, title, assigns.inner_block))
       |> assign(:more_id, status_more_id(rest, title, assigns.inner_block))
-      |> assign(:more_cls, @more_status)
+      |> assign(:more_cls, @more)
       |> assign(:act, @act)
       |> assign(:act_ghost, @act_ghost)
-      |> assign(:lead, lead(assigns.state, assigns.percent))
+      |> assign(:lead, lead(assigns.state, assigns.percent, assigns.variant))
       |> assign(:dot_ok, @dot <> " " <> @dot_ok)
       |> assign(:dot_err, @dot <> " " <> @dot_err)
-      |> assign(:liquid, @st_liquid)
 
     # A new message or action text does not send the classes again.
     assigns =
@@ -1339,10 +1359,9 @@ defmodule LedgerUI.Components.Toast do
         more_cls: [],
         act: [],
         act_ghost: [],
-        lead: [:state, :status, :percent],
+        lead: [:state, :status, :percent, :variant],
         dot_ok: [],
-        dot_err: [],
-        liquid: []
+        dot_err: []
       )
 
     ~H"""
@@ -1352,11 +1371,7 @@ defmodule LedgerUI.Components.Toast do
         data-part="status-toast-lead"
         class={elem(@lead, 0)}
         {lead_attrs(@lead)}
-      ><i
-        :if={@state == "run"}
-        data-part="status-toast-liquid"
-        class={@liquid}
-      ></i><i :if={@state == "queue"} data-part="status-toast-liquid" class="hidden"></i></span>
+      ></span>
       <span :if={@state == "ok"} data-part="status-toast-dot" class={@dot_ok}></span>
       <span :if={@state == "err"} data-part="status-toast-dot" class={@dot_err}></span>
       <span
@@ -1435,10 +1450,12 @@ defmodule LedgerUI.Components.Toast do
   defp lead_attrs({_, nil}), do: %{}
   defp lead_attrs({_, style}), do: %{style: style}
 
-  defp lead("queue", _), do: {@st_queue, nil}
-  defp lead("run", nil), do: {@st <> " " <> @st_auto, nil}
-  defp lead("run", percent), do: {@st, "--lu-stp:#{percent}%"}
-  defp lead(_, _), do: {@st, nil}
+  defp lead("queue", _, _), do: {@st_queue, nil}
+  defp lead("run", nil, "spin"), do: {@st <> " " <> @st_spin, nil}
+  defp lead("run", percent, "spin"), do: {@st <> " " <> @st_spin, "--lu-p:#{percent}%"}
+  defp lead("run", nil, _), do: {@st <> " " <> @st_auto, nil}
+  defp lead("run", percent, _), do: {@st <> " " <> @st_set, "--lu-p:#{percent}%"}
+  defp lead(_, _, _), do: {@st, nil}
 
   defp blank_slot?(slot), do: LedgerUI.Components.Modal.Support.blank?(slot)
 

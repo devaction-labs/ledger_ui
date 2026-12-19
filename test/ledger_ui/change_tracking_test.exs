@@ -2158,8 +2158,8 @@ defmodule LedgerUI.ChangeTrackingTest do
     end
 
     test "(b) every source" do
+      # `tone: "dark"` is not here: it no longer changes the HTML (the dark card is the light one)
       each_source(&t_toast_card/1, @toast_card,
-        tone: "dark",
         kind: "error",
         icon: "check-circle",
         description: "d",
@@ -2173,8 +2173,8 @@ defmodule LedgerUI.ChangeTrackingTest do
       )
 
       prog = %{@toast_card | progress: 40, icon: "check-circle"}
-      each_source(&t_toast_card/1, prog, progress: 70, progress_state: "done", tone: "dark")
-      each_source(&t_toast_card/1, %{prog | progress_state: "fail"}, tone: "dark", icon: nil)
+      each_source(&t_toast_card/1, prog, progress: 70, progress_state: "done")
+      each_source(&t_toast_card/1, %{prog | progress_state: "fail"}, icon: nil)
       each_source(&t_toast_card/1, %{@toast_card | steps: 4}, step: 2, steps_loop: true)
 
       each_source(&t_toast_card/1, %{@toast_card | aura: "spin"},

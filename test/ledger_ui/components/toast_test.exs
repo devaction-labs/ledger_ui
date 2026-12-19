@@ -40,7 +40,7 @@ defmodule LedgerUI.Components.ToastTest do
         json |> String.replace("&quot;", "\"") |> String.replace("&amp;", "&") |> Jason.decode!()
 
       for key <-
-            ~w(card light dark fail tile body close fill pct segs spinner buttons aura stoast act dot_ok st_auto st_liquid),
+            ~w(card light dark fail tile body close fill pct segs spinner buttons aura stoast act dot_ok st_auto st_spin),
           do: assert(Map.has_key?(cls, key), key)
 
       assert cls["card"] =~ "rounded-[12px]"
@@ -127,19 +127,18 @@ defmodule LedgerUI.Components.ToastTest do
       refute html =~ "data-lu-offset"
     end
 
-    test "the pill is white with a border, from tokens: no loose colour in the classes the hook draws" do
+    test "the pill is a light surface with a border, from tokens: no loose colour in the classes the hook draws" do
       cls = LedgerUI.Components.Toast.hook_classes()
 
       for key <-
-            ~w(stoast msg act act_ghost st_pct dot_ok dot_err dot_warn st_set st_auto st_queue st_liquid) do
+            ~w(stoast msg act act_ghost st_pct dot_ok dot_err dot_warn st_set st_auto st_spin st_queue) do
         refute cls[key] =~ ~r/#[0-9a-fA-F]{3,8}|rgba?\(255|rgb\(255/, key
       end
 
       assert cls["stoast"] =~ "bg-panel"
       assert cls["stoast"] =~ "border-line-strong"
-      assert cls["stoast"] =~ "[--stp:var(--lu-bg-panel)]"
       refute cls["stoast"] =~ "bg-tip"
-      assert cls["dot_warn"] =~ "var(--lu-warn)"
+      assert cls["dot_warn"] =~ "bg-warn"
       assert cls["st_auto"] =~ "motion-reduce:animate-"
       assert cls["stack"]["kids"] =~ "motion-reduce:[&>*]:animate-none"
     end
@@ -355,14 +354,16 @@ defmodule LedgerUI.Components.ToastTest do
       for c <- [
             ~s(data-part="toast-card"),
             "[--c:var(--lu-neg)]",
-            "bg-tip",
+            "bg-panel",
             ~s(data-part="toast-title">T</b>),
             ~s(data-part="toast-description"),
             ~s(aria-label="Fechar"),
             ~s(data-part="toast-tile"),
-            "bg-[rgba(255,255,255,.1)]"
+            "bg-(--c-soft)"
           ],
           do: assert(html =~ c)
+
+      refute html =~ "text-white"
     end
 
     test "the steps bar is a progressbar with an accessible name (the title)" do
@@ -543,7 +544,7 @@ defmodule LedgerUI.Components.ToastTest do
       for c <- [
             ~s(data-part="status-toast"),
             ~s(role="status"),
-            "--lu-stp:64%",
+            "--lu-p:64%",
             "bg-panel",
             ~s(href="/logs"),
             "Building"
@@ -556,13 +557,13 @@ defmodule LedgerUI.Components.ToastTest do
                "border-dashed"
 
       assert rendered_to_string(~H|<.status_toast state="run">q</.status_toast>|) =~
-               "lu-st-fill_3.2s"
+               "lu-ringfill"
 
       assert rendered_to_string(~H|<.status_toast state="ok">q</.status_toast>|) =~
-               "var(--lu-pos)"
+               "bg-pos"
 
       assert rendered_to_string(~H|<.status_toast state="err">q</.status_toast>|) =~
-               "var(--lu-neg)"
+               "bg-neg"
     end
   end
 
@@ -627,7 +628,7 @@ defmodule LedgerUI.Components.ToastTest do
       assert card =~ "rounded-md"
       refute card =~ "rounded-[14px]"
       assert card =~ ~s(class="truncate" data-part="toast-title")
-      assert pill =~ "w-(--lu-toast-w) max-w-full"
+      assert pill =~ "w-(--lu-toast-w) flex-none max-[400px]:max-w-full"
       assert pill =~ "min-h-11"
       assert pill =~ "box-border"
       assert pill =~ "rounded-[12px]"
@@ -725,7 +726,7 @@ defmodule LedgerUI.Components.ToastTest do
     test "the hook draws with the same classes and the toaster carries the labels" do
       cls = hook_classes()
       assert cls["clamp"]["2"] =~ "line-clamp-2"
-      assert cls["more_status"] =~ "opacity-70"
+      assert cls["more"] =~ "text-muted"
       assert cls["actions_hide"] == "[[data-clamped]:not([data-expanded])_&]:hidden"
       assigns = %{}
 
@@ -813,10 +814,24 @@ defmodule LedgerUI.Components.ToastTest do
       refute html =~ "blur"
     end
 
-    test "the dark card is opt-in" do
+    test "tone dark no longer darkens the card: the same light surface, by tokens" do
       assigns = %{}
       html = rendered_to_string(~H|<.toast_card tone="dark" title="T" />|)
-      assert html =~ "bg-tip"
+      assert html =~ "bg-panel"
+      refute html =~ "bg-tip"
+      refute html =~ "text-white"
+    end
+
+    test "no loose colour in the classes of the toasts the hook draws" do
+      # `colors`, `aura` and `buttons` are the tables of other components (the colour kinds, the aura and the
+      # button), shared with them; the toasts' own parts are all the rest.
+      own = Map.drop(hook_classes(), ["colors", "aura", "buttons"])
+      json = Jason.encode!(own)
+
+      for loose <-
+            ~w(#141514 #fff rgba(255,255,255 text-white white/ #4fc0ab #4cc985 #f0788b bg-tip) do
+        refute json =~ loose, loose
+      end
     end
   end
 end

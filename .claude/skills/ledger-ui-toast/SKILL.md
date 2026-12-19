@@ -50,16 +50,17 @@ with no round trip (both go through a `ledger:toast` event the toaster hook list
 
 Options: `id` (the same id updates a toast in place), `title` (`**object**` is drawn in bold in the
 status pill), `description`, `kind` (the format, `:status` or `:card`, or the colour kind `neutral info
-success warning error loading`), `status` (`run queue ok err`, the compact white pill; `:queue` is the
+success warning error loading`), `status` (`run queue ok err`, the compact pill; `:queue` is the
 dashed ring of a task waiting), `color`, `position`, `duration` (ms; `0` or `:infinity` keeps it until
 closed), `close`, `timer`, `template` (id of a `<template>` whose first element is shown), `actions`
 (`[label:, event:, value:, target:, href:, navigate:, patch:, js:, dismiss:, variant:, color:]`), `aura` (`true :dual :glow`,
 with `aura_size`/`aura_color`), `progress` (0..100, also `value`; `bar: true` draws a line instead of the
-fill), `steps`/`step` and `invert`.
+fill), `ring` (`"fill"` by default, `"spin"`: the ring of a running status toast turns; see `status_toast`'s `variant`),
+`steps`/`step` and `invert` (kept for compatibility: it no longer darkens the toast, the surface is the light one of the Panelo).
 
 ## Two formats
 
-  * **status**: the white pill (bottom centre by default). The icon fills with `progress`, or is the
+  * **status**: the pill (bottom centre by default; a light surface with a border, ink text, in both themes: tokens only). The icon is a ring that fills with `progress`, or is the
     dashed ring with `status: :queue`; it carries at most one action and the progress in %. It goes
     away in 5 s, 8 s with an action, and stays while it works (`kind: :loading`, `status: :run`,
     `progress` under 100).
@@ -137,7 +138,7 @@ loops (toasts piling up, or a loading toast giving way to its answer) with CSS o
 | `stack` | `:boolean` | `true` |  |
 | `persist_errors` | `:boolean` | `false` |  |
 | `timer` | `:boolean` | `true` |  |
-| `invert` | `:boolean` | `false` |  |
+| `invert` | `:boolean` | `false` | Compatibility: it no longer darkens the toasts; they keep the light surface of the Panelo (`bg-panel`, border, ink text) in both themes. |
 | `close_label` | `:string` | `nil` |  |
 | `loading_label` | `:string` | `nil` |  |
 | `more_label` | `:string` | `nil` | The "Show more" button of the toasts the browser draws. |
@@ -160,7 +161,7 @@ Slots:
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `id` | `:string` | `nil` |  |
-| `tone` | `:string` | `"light"` | `light`, `dark` |
+| `tone` | `:string` | `"light"` | `light`, `dark` - Compatibility: `dark` no longer darkens the card; it has the same light surface (`bg-panel`, `border-line-strong`, ink text) as `light`, by tokens, in both themes. |
 | `kind` | `:string` | `"neutral"` | `neutral`, `primary`, `success`, `warning`, `error`, `info` |
 | `icon` | `:string` | `nil` |  |
 | `title` (required) | `:string` |  |  |
@@ -201,6 +202,7 @@ Slots:
 | `state` | `:string` | `"run"` | `run`, `queue`, `ok`, `err` |
 | `status` | `:string` | `nil` | `nil`, `run`, `queue`, `ok`, `err` - The same as `state`; it wins when given. |
 | `percent` | `:integer` | `nil` |  |
+| `variant` | `:string` | `"fill"` | `fill`, `spin` - The ring of a running toast. `fill`: a 16px ring that fills with `percent` (without it, it fills by itself, in a loop). `spin`: an arc (`percent`, 25% when there is none) that turns. |
 | `look` | `:string` | `"default"` | `default`, `board` - `board`: the white card of the app boards (icon or dot, title, dimmed `description`, the action as a bold link). |
 | `icon` | `:string` | `nil` | The icon of the `board` look (the dot when `nil`). |
 | `description` | `:string` | `nil` | The dimmed second line of the `board` look. |
@@ -245,6 +247,7 @@ Slots:
   - `test/ledger_ui/change_tracking_test.exs`
   - `test/ledger_ui/components/board_gaps_026_test.exs`
   - `test/ledger_ui/components/board_gaps_test.exs`
+  - `test/ledger_ui/components/panelo_parity_test.exs`
   - `test/ledger_ui/components/toast_test.exs`
   - `test/ledger_ui/perf/content_w1_test.exs`
 - Hook files:

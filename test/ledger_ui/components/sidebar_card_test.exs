@@ -403,4 +403,63 @@ defmodule LedgerUI.Components.SidebarCardTest do
       refute html =~ ~r/[\s"]lu-/
     end
   end
+
+  describe "upgrade_card variant=assistant" do
+    defp assistant do
+      assigns = %{}
+
+      rendered_to_string(~H"""
+      <.upgrade_card
+        variant="assistant"
+        title="Assistente Nexus"
+        action="Abrir assistente"
+        action_color="mono"
+        action_disabled
+        action_title="Em breve"
+        time="agora"
+      >
+        Nenhuma sugestão nova hoje
+        <:meta>Agente Nexus</:meta>
+      </.upgrade_card>
+      """)
+    end
+
+    test "centered icon box, title and text, footer with meta and time inside the dashed box" do
+      html = assistant()
+      assert html =~ "border-dashed"
+      assert html =~ ~r/data-part="upgrade-card-icon"[^>]*class="[^"]*bg-sunken/
+      assert html =~ "text-center"
+      assert html =~ "Assistente Nexus"
+      assert html =~ ~r/data-part="upgrade-card-footer"[^>]*border-t border-line/
+      assert html =~ ~r/data-part="upgrade-card-meta"[^>]*>Agente Nexus</
+      assert html =~ ~r/data-part="upgrade-card-time"[^>]*>agora</
+      assert html =~ "Nenhuma sugestão nova hoje"
+    end
+
+    test "the button is outside the dashed box, with icon, disabled and title" do
+      html = assistant()
+      [inside, outside] = String.split(html, "<button", parts: 2)
+      assert inside =~ "border-dashed"
+
+      # the dashed box (and the outer wrapper still open) before the button: one div more than closings
+      assert length(String.split(inside, "<div")) - length(String.split(inside, "</div>")) == 1
+      assert outside =~ ~s(data-icon="arrow-up-right")
+      assert outside =~ "bg-inverse text-on-inverse"
+      assert outside =~ " disabled"
+      assert outside =~ ~s(title="Em breve")
+      assert outside =~ "w-full"
+    end
+
+    test "default variant is unchanged and only tokens" do
+      html = assistant()
+      refute html =~ ~r/#[0-9a-fA-F]{3,6}\b/
+      assigns = %{}
+
+      default =
+        rendered_to_string(~H|<.upgrade_card title="IA" action="Upgrade">Texto</.upgrade_card>|)
+
+      refute default =~ "upgrade-card-box"
+      refute default =~ "arrow-up-right"
+    end
+  end
 end

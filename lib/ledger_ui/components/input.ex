@@ -315,7 +315,7 @@ defmodule LedgerUI.Components.Input do
         assigns.type == "password" &&
           "[&[type=password]:not(:placeholder-shown)]:text-[18px] [&[type=password]:not(:placeholder-shown)]:tracking-[3px]"
       ])
-      |> assign(:icon_tone, if(assigns.size == "sm", do: "muted", else: assigns.icon_tone))
+      |> assign(:eff_icon_tone, if(assigns.size == "sm", do: "muted", else: assigns.icon_tone))
       |> assign(:input_attrs, input_attrs)
       |> assign(:value_attr, Phoenix.HTML.Form.normalize_value(assigns.type, assigns.value))
       |> assign(:has_msg, has_msg?)
@@ -350,6 +350,7 @@ defmodule LedgerUI.Components.Input do
         eff_state: [:errors, :state],
         box_class: [:variant, :size, :shape, :state, :disabled, :focus_ring, :class],
         input_class: [:align, :type, :size],
+        eff_icon_tone: [:icon_tone, :size],
         input_attrs: [:rest, :mask, :options, :id, :eff_state, :shortcut],
         value_attr: [:type, :value],
         has_msg: [:label, :help, :errors, :below, :label_aside],
@@ -401,7 +402,7 @@ defmodule LedgerUI.Components.Input do
         disabled={@disabled}
         hook={@hook}
         icon={@icon}
-        icon_tone={@icon_tone}
+        icon_tone={@eff_icon_tone}
         id={id}
         input_attrs={input_attrs}
         input_class={@input_class}
@@ -434,7 +435,7 @@ defmodule LedgerUI.Components.Input do
       disabled={@disabled}
       hook={@hook}
       icon={@icon}
-      icon_tone={@icon_tone}
+      icon_tone={@eff_icon_tone}
       id={id}
       input_attrs={input_attrs}
       input_class={@input_class}

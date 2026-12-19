@@ -185,12 +185,12 @@ defmodule LedgerUI.Components.PaneloControlsTest do
       refute err =~ "0_0_0_4px"
     end
 
-    test "size lg is 40px with 12px corners, sm 32px with 9px" do
+    test "size lg is 40px with 12px corners, sm 32px with 8px" do
       assigns = %{}
       lg = rendered_to_string(~H|<.input name="q" size="lg" />|)
       assert lg =~ "h-10 rounded-[12px]"
       sm = rendered_to_string(~H|<.input name="q" size="sm" />|)
-      assert sm =~ "h-8 rounded-[9px]"
+      assert sm =~ "h-8 rounded-[8px]"
     end
 
     test "textarea: 10px corners, 12px on lg, the same halos" do
@@ -204,7 +204,7 @@ defmodule LedgerUI.Components.PaneloControlsTest do
   end
 
   describe "select" do
-    test "sm trigger is 32px with 9px corners; the panel has 12px corners" do
+    test "sm trigger is 32px with 8px corners; the panel has 12px corners" do
       assigns = %{}
 
       html =
@@ -212,7 +212,7 @@ defmodule LedgerUI.Components.PaneloControlsTest do
           ~H|<.select id="f" name="f" size="sm" native options={["Este mês", "Esta semana"]} />|
         )
 
-      assert html =~ "h-8 rounded-[9px]"
+      assert html =~ "h-8 rounded-[8px]"
 
       listbox =
         rendered_to_string(~H|<.select id="g" name="g" options={["Este mês", "Esta semana"]} />|)

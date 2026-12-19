@@ -920,7 +920,12 @@ defmodule LedgerUI.Components.Select do
           <.native_option :for={{k, o, sel} <- @rows} :key={k} o={o} sel={sel} />
         </select>
         {render_slot(@suffix)}
-        <.icon :if={!@multiple} name="chevron-down" size="md" class="text-ink" />
+        <.icon
+          :if={!@multiple}
+          name="chevron-down"
+          size="md"
+          class={if(@size == "sm", do: "text-muted", else: "text-ink")}
+        />
       </span>
       {render_slot(@below)}
     </Options.shell>

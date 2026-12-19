@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.39.0 — 2026-12-19
 
 - **toasts · adendo consolidado (Fase 9, substitui os adendos A, B, C e D):** o desenho vem da prancha 10.2 · Feedback · toasts. Revoga o anel cônico do adendo A (0.37.0): o `status_toast/1` em execução volta a ser **água**.
   - **Lead de 18px (`status_toast`, e o pill do hook):** `run` é o `<span data-part="status-toast-lead">` (18x18, `relative`, `rounded-full`) com o `<i data-part="status-toast-liquid">` dentro. O aro é o `::after` do lead (`inset-0`, `shadow-[inset_0_0_0_1.5px_var(--stc)]`, `z-1`, nunca sombra do lead); a água é recortada por `clip-path: circle(5.5px at 50% 50%)` (vão uniforme de 2px, nunca `inset-[3px]`). Variáveis: `--stc` = `accent-500`, `--stw` = `accent-500` a 55% sobre `bg-panel`, vazio = `accent-500` a 8%, `--lu-stp` = nível. Sem `percent` o nível sobe sozinho (`lu-st-fill`, 6s; com `prefers-reduced-motion` só param as ondas); com `percent` o nível é o valor (transição de 500ms) e "64%" aparece depois da mensagem (`font-mono` 12, `muted`, `tabular-nums`). `queue` é um círculo de 18px com borda tracejada de 1,5px (`subtle`), sem água e sem animação; `ok`, `err` e `warn` são pontos de 8px com halo de 4px (`warn` é novo em `state`/`status`).

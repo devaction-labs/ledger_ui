@@ -363,7 +363,7 @@ defmodule LedgerUI.VitrineApiTest do
       assert html =~ ~r/data-part="status-toast-msg"[^>]*>Importing<\/span>/
       assert html =~ "text-muted shadow-none hover:bg-hover hover:text-ink"
       assert html =~ ">Cancel</button>"
-      assert html =~ "lu-ringfill"
+      assert html =~ "lu-st-fill"
 
       done =
         html(fn assigns ->

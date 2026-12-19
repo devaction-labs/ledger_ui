@@ -523,8 +523,8 @@ export default {
     const tone = C["board_" + status] || C.board_ok
     const lead = d.icon
       ? `<svg class="${C.icon} ${C.board_icon} ${tone}" viewBox="0 0 24 24" aria-hidden="true" data-icon="${esc(d.icon)}">${d.icon_shapes || ICONS[d.icon] || ""}</svg>`
-      : `<span data-part="status-toast-dot" class="${status === "err" ? C.dot_err : C.dot_ok}"></span>`
-    const desc = d.description ? `<span class="${C.board_desc}">${esc(d.description)}</span>` : ""
+      : `<span data-part="status-toast-dot" class="${status === "err" ? C.dot_err : status === "warn" ? C.dot_warn : C.dot_ok}"></span>`
+    const desc = d.description ? `<span class="${C.board_desc}">${rich(d.description)}</span>` : ""
     const link = () => C.board_act
     el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.board_text}"><span class="${C.board_title}">${rich(d.title)}</span>${desc}</span>${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, link)}${d.close === true ? this.closeBtn(cfg.closeLabel, water) : ""}`
     return el
@@ -569,7 +569,9 @@ export default {
     const dark = d.color === "dark"
     const inverse = dark || invert
     const surface = failed ? `${C.fail} text-ink` : inverse ? C.dark : C.light
-    const cls = [C.card, C.colors[done ? "success" : color || kname], surface]
+    const hue = done ? "success" : color || kname
+    // the 3px bar only for the tones; the neutral kind (its `--c` is the ink) has none and the padding of the other surfaces
+    const cls = [C.card, hue === "neutral" ? C.card_flat : C.card_bar, C.colors[hue], surface]
 
     const spinner = (extra) => `<span data-part="spinner" class="${extra ? C.spinner : C.spinner_tile}" role="status" aria-label="${esc(cfg.loadingLabel)}"></span>`
     // `icon` + progress: the type icon stays and the tile's background fills with the progress (no ring)
@@ -589,7 +591,7 @@ export default {
     const lines = this.linesOf(d, d.description)
     const html =
       `${fill}<span data-part="toast-tile" class="${C.tile} ${dark ? C.tile_dark : C.tile_light}${filling ? ` ${C.tile_filling}` : ""}">${tileFill}${tile}</span>` +
-      `<div data-part="toast-body" class="${C.body}"><b data-part="toast-title" class="${C.title}">${esc(String(d.title == null ? "" : d.title).replace(/\*\*/g, ""))}${counter}</b>${d.description ? `<span data-part="toast-description" class="${desc}${lines ? ` ${C.clamp[lines]}` : ""}"${lines ? ` data-clamp="${lines}"` : ""}>${esc(d.description)}</span>${this.moreHtml(lines, cfg, C.more, `<span data-part="toast-more-label">${esc(cfg.moreLabel)}</span>${icon(C, "chevron-down", "sm").replace(/class="[^"]*"/, `class="${C.more_chevron}"`)}`)}` : ""}${segs}</div>` +
+      `<div data-part="toast-body" class="${C.body}"><b data-part="toast-title" class="${C.title}">${esc(String(d.title == null ? "" : d.title).replace(/\*\*/g, ""))}${counter}</b>${d.description ? `<span data-part="toast-description" class="${desc}${lines ? ` ${C.clamp[lines]}` : ""}"${lines ? ` data-clamp="${lines}"` : ""}>${rich(d.description)}</span>${this.moreHtml(lines, cfg, C.more, `<span data-part="toast-more-label">${esc(cfg.moreLabel)}</span>${icon(C, "chevron-down", "sm").replace(/class="[^"]*"/, `class="${C.more_chevron}"`)}`)}` : ""}${segs}</div>` +
       `${this.actionsHtml(d, lines ? (a) => `${abtn(a)} ${C.actions_hide}` : abtn)}${showSpinner ? spinner(true) : ""}${pct}` +
       `${closable ? this.closeBtn(cfg.closeLabel, water) : ""}`
 

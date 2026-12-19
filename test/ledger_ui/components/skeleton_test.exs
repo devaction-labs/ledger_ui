@@ -11,7 +11,7 @@ defmodule LedgerUI.Components.SkeletonTest do
     assert html =~ "lu-pulse"
     assert html =~ "rounded-[50%]"
     assert html =~ "size-4"
-    assert rendered_to_string(~H|<.skeleton />|) =~ "lu-wave"
+    assert rendered_to_string(~H|<.skeleton />|) =~ "lu-sk-wave"
   end
 
   test "the base block is 12px high unless the class has a height" do

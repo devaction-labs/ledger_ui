@@ -38,10 +38,10 @@ if (JSDOM) {
 }
 
 const CLS = {
-  stoast: "stoast", msg: "msg", act: "act", act_ghost: "ghost", st_pct: "stpct", st_set: "stset", st_auto: "stauto", st_queue: "stqueue",
-  st_spin: "stspin", dot_ok: "dotok", dot_err: "doterr", dot_warn: "dotwarn", card: "card", light: "light", dark: "dark", fail: "fail", tile: "tile",
+  stoast: "stoast", msg: "msg", act: "act", act_ghost: "ghost", st_pct: "stpct", st_set: "stset", st_auto: "stauto", st_queue: "stqueue", st_liquid: "stliquid",
+  close_timer: "close water", close_icon: "cz", dot_ok: "dotok", dot_err: "doterr", dot_warn: "dotwarn", card: "card", light: "light", dark: "dark", fail: "fail", tile: "tile",
   tile_light: "tl", tile_dark: "td", body: "body", desc_light: "dl", desc_dark: "dd", close: "close", fill: "fill", fill_run: "fr",
-  fill_done: "fd", pct: "pct", segs: "segs", seg: "seg", seg_done: "sd", seg_cur: "sc", counter: "counter", bar: "bar", bar_fill: "bf",
+  fill_done: "fd", pct: "pct", segs: "segs", seg: "seg", seg_done: "sd", seg_cur: "sc", counter: "counter",
   wrap: "wrap", tile_filling: "filling", tile_fill: "tfill", icon: "icon", icon_sm: "is", icon_md: "im", spinner: "sp", spinner_tile: "spt",
   colors: {}, buttons: {}, stack: {kids: "kids", top: "top", bottom: "bottom"},
   aura: {base: "a", modes: {}, tones: {}, widths: {}, shadow: ""},
@@ -116,21 +116,29 @@ test("the card: description, several actions and a title with no **", {skip}, ()
   assert.ok(card.querySelector("[data-part=toast-close]"), "a card closes")
 })
 
-test("ring: \"spin\" draws the turning ring, with the level as the arc", {skip}, () => {
+test("a running pill is water: the lead holds the liquid, the level is --lu-stp (none: it fills by itself)", {skip}, () => {
   const t = mount()
-  t.h.handle({op: "show", id: "s", title: "Syncing", status: "run", ring: "spin"})
-  const lead = () => t.toast("s").querySelector("[data-part=status-toast-lead]")
-  assert.equal(lead().className, "stspin")
-  assert.equal(lead().style.getPropertyValue("--lu-p"), "")
+  t.h.handle({op: "show", id: "s", title: "Syncing", status: "run"})
+  const lead = (id) => t.toast(id).querySelector("[data-part=status-toast-lead]")
+  assert.equal(lead("s").className, "stauto")
+  assert.equal(lead("s").style.getPropertyValue("--lu-stp"), "")
+  const liquid = lead("s").querySelector("[data-part=status-toast-liquid]")
+  assert.ok(liquid && liquid.tagName === "I" && liquid.className === "stliquid", "the liquid is inside the lead")
+  // `ring: "spin"` is gone: the lead is the same
   t.h.handle({op: "show", id: "s2", title: "Syncing", status: "run", ring: "spin", progress: 40})
-  assert.equal(t.toast("s2").querySelector("[data-part=status-toast-lead]").style.getPropertyValue("--lu-p"), "40%")
+  assert.equal(lead("s2").className, "stset")
+  assert.equal(lead("s2").style.getPropertyValue("--lu-stp"), "40%")
+  assert.equal(lead("s2").style.getPropertyValue("--lu-p"), "")
+  t.h.handle({op: "show", id: "q", title: "Waiting", status: "queue"})
+  assert.equal(lead("q").className, "stqueue")
+  assert.equal(lead("q").querySelector("[data-part=status-toast-liquid]"), null, "a queued toast has no water")
 })
 
 test("progress: the pill fills and shows the %, the update moves it, 100 ends it", {skip}, () => {
   const t = mount()
   t.h.handle({op: "show", id: "p", title: "Importing", status: "run", progress: 20})
   const lead = () => t.toast("p").querySelector("[data-part=status-toast-lead]")
-  assert.equal(lead().style.getPropertyValue("--lu-p"), "20%")
+  assert.equal(lead().style.getPropertyValue("--lu-stp"), "20%")
   assert.equal(t.toast("p").querySelector("[data-part=status-toast-pct]").textContent, "20%")
   assert.equal(t.clock("p"), undefined, "a running toast has no countdown")
   t.h.handle({op: "update", id: "p", value: 64})
@@ -667,4 +675,52 @@ test("Show more: opening or closing places the stacks again (the height changes,
   more.click()
   more.click()
   assert.equal(placed, 2)
+})
+
+test("the time to close is water draining in the close button (no bar); a toast without a timer has a plain x", {skip}, () => {
+  const t = mount({luStack: "false", luMaxVisible: "9"})
+  t.h.handle({op: "show", id: "w", title: "Saved", kind: "success", duration: 5000})
+  const close = t.toast("w").querySelector("[data-part=toast-close]")
+  assert.equal(close.className, "close water", "the button with the water classes")
+  assert.equal(close.style.getPropertyValue("--lu-dur"), "5000ms", "the same duration as the clock")
+  assert.equal(t.clock("w").duration, 5000)
+  assert.ok(close.querySelector("svg").getAttribute("class").startsWith("cz "), "the x is above the water")
+  assert.equal(t.toast("w").querySelector("[data-part=toast-bar]"), null)
+  assert.equal(t.toast("w").querySelector("i[aria-hidden]"), null, "no line at the bottom")
+
+  // a card with a timer too (`close: true`), and `bar: true` is gone
+  t.h.handle({op: "show", id: "c", kind: "card", title: "Report", description: "d", value: 40, bar: true, close: true, duration: 3000})
+  assert.equal(t.toast("c").querySelector("[data-part=toast-bar]"), null)
+  assert.equal(t.toast("c").querySelector("[data-part=toast-close]").style.getPropertyValue("--lu-dur"), "3000ms")
+  assert.ok(t.toast("c").querySelector("[data-part=toast-fill]"), "bar: true no longer swaps the fill for a line")
+
+  // no timer: a running toast, an error that stays (persist_errors) and a toast of duration 0
+  t.h.handle({op: "show", id: "r", title: "Syncing", status: "run", close: true})
+  assert.equal(t.toast("r").querySelector("[data-part=toast-close]").className, "close")
+  assert.equal(t.toast("r").querySelector("[data-part=toast-close]").hasAttribute("data-water"), false)
+  t.h.handle({op: "show", id: "z", title: "Pinned", kind: "success", duration: 0})
+  assert.equal(t.toast("z").querySelector("[data-part=toast-close]"), null, "no timer, no close by default")
+  t.h.handle({op: "show", id: "z2", title: "Pinned", kind: "success", duration: 0, close: true})
+  assert.equal(t.toast("z2").querySelector("[data-part=toast-close]").className, "close")
+  // `timer: false` turns the water off, the clock stays
+  t.h.handle({op: "show", id: "nt", title: "Quiet", kind: "success", duration: 4000, timer: false})
+  assert.equal(t.toast("nt").querySelector("[data-part=toast-close]").className, "close")
+  assert.equal(t.clock("nt").duration, 4000)
+})
+
+test("hovering holds the water (--lu-ps) and the clock together, and a toast that comes in meanwhile starts held", {skip}, () => {
+  const t = mount()
+  t.h.handle({op: "show", id: "h", title: "Saved", kind: "success"})
+  const stack = t.el.querySelector("[data-part=toast-stack]")
+  const ps = (id) => t.toast(id).querySelector("[data-part=toast-close]").style.getPropertyValue("--lu-ps")
+  stack.dispatchEvent(new window.MouseEvent("mouseenter"))
+  assert.equal(t.clock("h").paused, true)
+  assert.equal(ps("h"), "paused", "animation-play-state of the water")
+  t.h.handle({op: "show", id: "h2", title: "Also", kind: "success"})
+  assert.equal(t.clock("h2").paused, true)
+  assert.equal(ps("h2"), "paused")
+  stack.dispatchEvent(new window.MouseEvent("mouseleave"))
+  assert.equal(t.clock("h").paused, false)
+  assert.equal(ps("h"), "running", "the water goes on from where it stopped")
+  assert.equal(ps("h2"), "running")
 })

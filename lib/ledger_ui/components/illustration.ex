@@ -15,8 +15,10 @@ defmodule LedgerUI.Components.Illustration do
       `empty`. `tone` and `icon` override the preset.
     * `empty_box/1`: a girl with a box, for an empty area.
     * `summit/1`: the landscape of `hero_card` and `auth_art` (`svg[data-part=summit]`), cropped to fill its box.
-    * `scene/1`: portrait scenes (`voyage`, `lighthouse`, `balloons`, `aurora`) for the picture
-      half of `auth_split`.
+    * `scene/1`: portrait scenes (`voyage`, `lighthouse`, `balloons`, `aurora`, viewBox 300x500) for the
+      picture half of `auth_split`, and the landscape `secure` scene (viewBox 400x300) of
+      `auth_split variant="panel"`: a statement card, a shield with a padlock, a seal and a "2 etapas" block.
+      See `scene/1`.
 
   An illustration always comes with a title and a sentence; never alone.
   """
@@ -223,7 +225,9 @@ defmodule LedgerUI.Components.Illustration do
     """
   end
 
-  attr :name, :string, required: true, values: ~w(voyage lighthouse balloons aurora)
+  @viewboxes %{"secure" => "0 0 400 300"}
+
+  attr :name, :string, required: true, values: ~w(voyage lighthouse balloons aurora secure)
 
   attr :position, :string,
     default: "xMidYMid",
@@ -232,31 +236,51 @@ defmodule LedgerUI.Components.Illustration do
 
   attr :label, :string, default: "", doc: "Read by screen readers; leave empty for decoration."
   attr :class, :any, default: "h-full w-full"
-  attr :rest, :global
 
+  attr :rest, :global,
+    doc:
+      "`id` goes on the `<svg>` and, in the `secure` scene, is also the prefix of the ids of its `clipPath` and gradients (`<id>-cc`, `<id>-sc`, `<id>-sh`; default `lu-scene`): give each `secure` on a page its own."
+
+  @doc """
+  A drawn scene, only inline SVG. `voyage`, `lighthouse`, `balloons` and `aurora` are portrait pictures
+  with fixed colours (viewBox `0 0 300 500`).
+
+  `secure` is the scene of `auth_split variant="panel"` (viewBox `0 0 400 300`, so size it with a class such
+  as `h-[300px] w-[400px]`): a statement card (masked balance and three rows), a shield in an accent gradient
+  with a padlock, a green seal with a check, a dashed orbit with two dots and a "2 etapas" block with six
+  dots. It is painted only with `color-mix` of the theme tokens (no hex), so it follows the theme (light,
+  dark, palette), and it loops a 7s cycle written in the generated CSS (`lu-scene-secure-*` keyframes): a
+  scan band runs down the card, the padlock closes, the seal pops and the six dots appear one by one. With
+  `prefers-reduced-motion` everything stays still in the final state (padlock closed, no scan band, orbit
+  dots hidden). Give each `secure` on a page its own `id`.
+
+      <.scene name="secure" id="login-scene" class="h-[300px] w-[400px]" />
+  """
   def scene(assigns) do
     changed0 = assigns.__changed__
     assigns = assign(assigns, :aspect, assigns.position <> " slice")
-    assigns = settle(assigns, changed0, aspect: [:position])
+    assigns = assign(assigns, :viewbox, Map.get(@viewboxes, assigns.name, "0 0 300 500"))
+    assigns = assign(assigns, :scene_id, assigns.rest[:id] || "lu-scene")
+    assigns = settle(assigns, changed0, aspect: [:position], viewbox: [:name], scene_id: [:rest])
 
     ~H"""
     <svg
       data-part="scene"
       data-scene={@name}
       class={@class}
-      viewBox="0 0 300 500"
+      viewBox={@viewbox}
       preserveAspectRatio={@aspect}
       role={if @label != "", do: "img"}
       aria-label={if @label != "", do: @label}
       aria-hidden={if @label == "", do: "true"}
       {@rest}
     >
-      {scene_art(@name)}
+      {scene_art(@name, @scene_id)}
     </svg>
     """
   end
 
-  defp scene_art("voyage") do
+  defp scene_art("voyage", _id) do
     assigns = %{}
 
     ~H"""
@@ -272,7 +296,7 @@ defmodule LedgerUI.Components.Illustration do
     """
   end
 
-  defp scene_art("lighthouse") do
+  defp scene_art("lighthouse", _id) do
     assigns = %{}
 
     ~H"""
@@ -293,7 +317,7 @@ defmodule LedgerUI.Components.Illustration do
     """
   end
 
-  defp scene_art("balloons") do
+  defp scene_art("balloons", _id) do
     assigns = %{}
 
     ~H"""
@@ -315,7 +339,7 @@ defmodule LedgerUI.Components.Illustration do
     """
   end
 
-  defp scene_art("aurora") do
+  defp scene_art("aurora", _id) do
     assigns = %{}
 
     ~H"""
@@ -335,6 +359,246 @@ defmodule LedgerUI.Components.Illustration do
       fill="#e8eef5"
     />
     <rect x="140" y="426" width="14" height="14" fill="#ffd36e" />
+    """
+  end
+
+  # The secure scene (400x300), copied from the canvas board; the canvas tokens are the `--lu-*` of the kit.
+  # The base style of each animated part is its FINAL state (padlock closed, seal and digits shown, no scan
+  # band): the `animate-*` classes play the 7s cycle from the keyframes of the generated CSS, and
+  # `motion-reduce:animate-none` leaves the final state. The orbit dots are SMIL (`animateMotion`), which CSS
+  # cannot stop: with `prefers-reduced-motion` they are hidden.
+  defp scene_art("secure", id) do
+    assigns = %{id: id}
+
+    ~H"""
+    <defs>
+      <clipPath id={"#{@id}-cc"}><rect x="40" y="40" width="190" height="180" rx="14" /></clipPath>
+      <linearGradient id={"#{@id}-sc"} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--lu-accent-500)" stop-opacity="0" />
+        <stop offset=".6" stop-color="var(--lu-accent-500)" stop-opacity=".16" />
+        <stop offset="1" stop-color="var(--lu-accent-500)" stop-opacity=".5" />
+      </linearGradient>
+      <linearGradient id={"#{@id}-sh"} x1="0" y1="0" x2="0" y2="1">
+        <stop
+          offset="0"
+          stop-color="color-mix(in oklab,var(--lu-accent-500) 88%,var(--lu-bg-panel))"
+        />
+        <stop offset="1" stop-color="var(--lu-accent-500)" />
+      </linearGradient>
+    </defs>
+    <ellipse
+      cx="240"
+      cy="258"
+      rx="120"
+      ry="9"
+      fill="color-mix(in oklab,var(--lu-ink) 6%,transparent)"
+    />
+    <g transform="rotate(-12 255 160)">
+      <ellipse
+        cx="255"
+        cy="160"
+        rx="118"
+        ry="36"
+        fill="none"
+        stroke="var(--lu-accent-500)"
+        stroke-opacity=".35"
+        stroke-width="1.5"
+        stroke-dasharray="2 6"
+      />
+      <circle class="motion-reduce:hidden" r="4" fill="var(--lu-accent-500)">
+        <animateMotion
+          dur="6s"
+          repeatCount="indefinite"
+          path="M137 160 a118 36 0 1 0 236 0 a118 36 0 1 0 -236 0"
+        />
+      </circle>
+      <circle class="motion-reduce:hidden" r="3" fill="var(--lu-pos)">
+        <animateMotion
+          dur="6s"
+          begin="-3s"
+          repeatCount="indefinite"
+          path="M137 160 a118 36 0 1 0 236 0 a118 36 0 1 0 -236 0"
+        />
+      </circle>
+    </g>
+    <rect
+      x="40"
+      y="40"
+      width="190"
+      height="180"
+      rx="14"
+      fill="var(--lu-bg-panel)"
+      stroke="var(--lu-line-strong)"
+      stroke-width="1.5"
+    />
+    <text x="58" y="68" font-size="10" fill="var(--lu-muted)">Saldo da empresa</text>
+    <text
+      x="58"
+      y="94"
+      font-size="18"
+      font-weight="600"
+      fill="var(--lu-ink)"
+      letter-spacing="1"
+    >
+      R$ ••••••
+    </text>
+    <line x1="58" y1="106" x2="212" y2="106" stroke="var(--lu-line)" />
+    <circle
+      cx="60"
+      cy="124"
+      r="6"
+      fill="color-mix(in oklab,var(--lu-accent-500) 18%,var(--lu-bg-panel))"
+    />
+    <rect x="74" y="121" width="78" height="6" rx="3" fill="var(--lu-line-strong)" />
+    <rect
+      x="186"
+      y="121"
+      width="28"
+      height="6"
+      rx="3"
+      fill="color-mix(in oklab,var(--lu-ink) 12%,var(--lu-bg-panel))"
+    />
+    <circle
+      cx="60"
+      cy="150"
+      r="6"
+      fill="color-mix(in oklab,var(--lu-accent-500) 26%,var(--lu-bg-panel))"
+    />
+    <rect x="74" y="147" width="62" height="6" rx="3" fill="var(--lu-line-strong)" />
+    <rect
+      x="186"
+      y="147"
+      width="28"
+      height="6"
+      rx="3"
+      fill="color-mix(in oklab,var(--lu-ink) 12%,var(--lu-bg-panel))"
+    />
+    <circle
+      cx="60"
+      cy="176"
+      r="6"
+      fill="color-mix(in oklab,var(--lu-accent-500) 34%,var(--lu-bg-panel))"
+    />
+    <rect x="74" y="173" width="90" height="6" rx="3" fill="var(--lu-line-strong)" />
+    <rect
+      x="186"
+      y="173"
+      width="28"
+      height="6"
+      rx="3"
+      fill="color-mix(in oklab,var(--lu-ink) 12%,var(--lu-bg-panel))"
+    />
+    <g clip-path={"url(##{@id}-cc)"}>
+      <rect
+        class="opacity-0 animate-[lu-scene-secure-scan_7s_ease-in-out_infinite] motion-reduce:animate-none"
+        x="40"
+        y="14"
+        width="190"
+        height="34"
+        fill={"url(##{@id}-sc)"}
+      />
+      <rect
+        class="opacity-0 animate-[lu-scene-secure-scan_7s_ease-in-out_infinite] motion-reduce:animate-none"
+        x="40"
+        y="47"
+        width="190"
+        height="1.5"
+        fill="var(--lu-accent-500)"
+        opacity=".7"
+      />
+    </g>
+    <path
+      d="M255 70 C 285 84, 305 86, 317 86 L317 150 C317 202 286 230 255 246 C 224 230 193 202 193 150 L193 86 C 205 86 225 84 255 70 Z"
+      fill={"url(##{@id}-sh)"}
+      stroke="var(--lu-bg-panel)"
+      stroke-width="3"
+    />
+    <path
+      d="M255 88 C 277 99, 292 101, 301 101 L301 150 C301 190 280 212 255 226 C 230 212 209 190 209 150 L209 101 C 218 101 233 99 255 88 Z"
+      fill="color-mix(in oklab,var(--lu-on-accent) 14%,transparent)"
+    />
+    <path
+      class="animate-[lu-scene-secure-lock_7s_cubic-bezier(.3,1.4,.5,1)_infinite] motion-reduce:animate-none"
+      d="M244 150 v-12 a11 11 0 0 1 22 0 v12"
+      fill="none"
+      stroke="var(--lu-on-accent)"
+      stroke-width="5"
+      stroke-linecap="round"
+    />
+    <rect x="232" y="148" width="46" height="38" rx="8" fill="var(--lu-on-accent)" />
+    <circle cx="255" cy="164" r="4.5" fill="var(--lu-accent-600)" />
+    <rect x="253" y="166" width="4" height="9" rx="2" fill="var(--lu-accent-600)" />
+    <g class="origin-center [transform-box:fill-box] animate-[lu-scene-secure-seal_7s_ease-in-out_infinite] motion-reduce:animate-none">
+      <circle
+        cx="304"
+        cy="222"
+        r="14"
+        fill="var(--lu-pos)"
+        stroke="var(--lu-bg-sunken)"
+        stroke-width="3"
+      />
+      <path
+        d="M298 222.5l4 4 8-8.5"
+        fill="none"
+        stroke="var(--lu-on-accent)"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </g>
+    <rect
+      x="306"
+      y="26"
+      width="80"
+      height="52"
+      rx="10"
+      fill="var(--lu-bg-panel)"
+      stroke="var(--lu-line-strong)"
+      stroke-width="1.5"
+    />
+    <text x="318" y="44" font-size="9" font-weight="600" fill="var(--lu-muted)">2 etapas</text>
+    <circle
+      class="origin-center [transform-box:fill-box] animate-[lu-scene-secure-dig_7s_ease-out_infinite] motion-reduce:animate-none"
+      cx="318"
+      cy="62"
+      r="3.4"
+      fill="var(--lu-ink)"
+    />
+    <circle
+      class="origin-center [transform-box:fill-box] animate-[lu-scene-secure-dig_7s_ease-out_.12s_infinite] motion-reduce:animate-none"
+      cx="329"
+      cy="62"
+      r="3.4"
+      fill="var(--lu-ink)"
+    />
+    <circle
+      class="origin-center [transform-box:fill-box] animate-[lu-scene-secure-dig_7s_ease-out_.24s_infinite] motion-reduce:animate-none"
+      cx="340"
+      cy="62"
+      r="3.4"
+      fill="var(--lu-ink)"
+    />
+    <circle
+      class="origin-center [transform-box:fill-box] animate-[lu-scene-secure-dig_7s_ease-out_.36s_infinite] motion-reduce:animate-none"
+      cx="351"
+      cy="62"
+      r="3.4"
+      fill="var(--lu-ink)"
+    />
+    <circle
+      class="origin-center [transform-box:fill-box] animate-[lu-scene-secure-dig_7s_ease-out_.48s_infinite] motion-reduce:animate-none"
+      cx="362"
+      cy="62"
+      r="3.4"
+      fill="var(--lu-ink)"
+    />
+    <circle
+      class="origin-center [transform-box:fill-box] animate-[lu-scene-secure-dig_7s_ease-out_.6s_infinite] motion-reduce:animate-none"
+      cx="373"
+      cy="62"
+      r="3.4"
+      fill="var(--lu-ink)"
+    />
     """
   end
 end

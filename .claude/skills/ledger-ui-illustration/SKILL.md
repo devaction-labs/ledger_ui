@@ -39,8 +39,10 @@ styled only with Tailwind utilities.
     `empty`. `tone` and `icon` override the preset.
   * `empty_box/1`: a girl with a box, for an empty area.
   * `summit/1`: the landscape of `hero_card` and `auth_art` (`svg[data-part=summit]`), cropped to fill its box.
-  * `scene/1`: portrait scenes (`voyage`, `lighthouse`, `balloons`, `aurora`) for the picture
-    half of `auth_split`.
+  * `scene/1`: portrait scenes (`voyage`, `lighthouse`, `balloons`, `aurora`, viewBox 300x500) for the
+    picture half of `auth_split`, and the landscape `secure` scene (viewBox 400x300) of
+    `auth_split variant="panel"`: a statement card, a shield with a padlock, a seal and a "2 etapas" block.
+    See `scene/1`.
 
 An illustration always comes with a title and a sentence; never alone.
 
@@ -83,9 +85,23 @@ Any other HTML/phx attribute goes to the root element.
 
 ## `<.scene>`
 
+A drawn scene, only inline SVG. `voyage`, `lighthouse`, `balloons` and `aurora` are portrait pictures
+with fixed colours (viewBox `0 0 300 500`).
+
+`secure` is the scene of `auth_split variant="panel"` (viewBox `0 0 400 300`, so size it with a class such
+as `h-[300px] w-[400px]`): a statement card (masked balance and three rows), a shield in an accent gradient
+with a padlock, a green seal with a check, a dashed orbit with two dots and a "2 etapas" block with six
+dots. It is painted only with `color-mix` of the theme tokens (no hex), so it follows the theme (light,
+dark, palette), and it loops a 7s cycle written in the generated CSS (`lu-scene-secure-*` keyframes): a
+scan band runs down the card, the padlock closes, the seal pops and the six dots appear one by one. With
+`prefers-reduced-motion` everything stays still in the final state (padlock closed, no scan band, orbit
+dots hidden). Give each `secure` on a page its own `id`.
+
+    <.scene name="secure" id="login-scene" class="h-[300px] w-[400px]" />
+
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `name` (required) | `:string` |  | `voyage`, `lighthouse`, `balloons`, `aurora` |
+| `name` (required) | `:string` |  | `voyage`, `lighthouse`, `balloons`, `aurora`, `secure` |
 | `position` | `:string` | `"xMidYMid"` | Where the crop holds (`preserveAspectRatio`): `xMidYMax` keeps the bottom, `xMinYMid` the left. |
 | `label` | `:string` | `""` | Read by screen readers; leave empty for decoration. |
 | `class` | `:any` | `"h-full w-full"` |  |

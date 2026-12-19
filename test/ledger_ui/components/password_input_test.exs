@@ -32,6 +32,13 @@ defmodule LedgerUI.Components.PasswordInputTest do
     assert html =~ "password"
   end
 
+  test "size compact is the input's compact (38px)" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.password_input name="p" size="compact" />|)
+    assert html =~ "h-[38px]"
+    assert html =~ "text-[13px]"
+  end
+
   test "takes the input attrs: label, help, size, variant, state, field" do
     form =
       to_form(%{"password" => ""},

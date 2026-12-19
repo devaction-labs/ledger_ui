@@ -190,7 +190,7 @@ defmodule LedgerUI.Components.Segmented do
     value =
       if slots? and is_nil(assigns.value),
         do: opts |> Enum.find(& &1.slot[:selected]) |> then(&(&1 && &1.value)),
-        else: assigns.value |> Options.values() |> List.first()
+        else: selected_value(assigns.value)
 
     chosen = value && Enum.find(opts, &(&1.value == value))
 
@@ -305,6 +305,11 @@ defmodule LedgerUI.Components.Segmented do
 
     o |> Map.put(:title, title) |> Map.put(:icon_only, icon_only?) |> Map.put(:aria, aria)
   end
+
+  # `Options.values/1` drops `""` (an empty multi-select has nothing chosen); here `""` is a valid
+  # choice (a "Todos" segment), so a binary is taken as is. `nil` stays "nothing chosen".
+  defp selected_value(""), do: ""
+  defp selected_value(value), do: value |> Options.values() |> List.first()
 
   defp slot_options(slots) do
     for {s, i} <- Enum.with_index(slots) do

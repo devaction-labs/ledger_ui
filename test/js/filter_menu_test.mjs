@@ -56,3 +56,16 @@ test("without the trigger count (show_count={false}) the options keep their data
   assert.equal(input.dataset.luCount, "2")
   assert.equal(el.querySelector("[data-part=filter-count]"), null)
 })
+
+test("show_count=\"multi\": the trigger count stays hidden with 1 applied value", {skip}, () => {
+  const el = mount('data-x')
+  const c = el.querySelector("[data-part=filter-count]")
+  c.dataset.luCountMin = "2"
+  el.querySelector('input[name="s[]"]').defaultChecked = true
+  const hook = Object.assign({el, pushEvent() {}, pushEventTo() {}}, FilterMenu)
+  hook.mounted()
+  hook.refresh()
+  assert.equal(c.textContent, "1")
+  assert.equal(c.dataset.luN, "1")
+  assert.ok(c.hidden)
+})

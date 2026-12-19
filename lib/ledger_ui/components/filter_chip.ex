@@ -5,7 +5,7 @@ defmodule LedgerUI.Components.FilterChip do
   a date picker or a `<.filter_menu>`) with no frame of its own.
 
       <.filter_chip label="Status">
-        <.filter_menu id="status-filter" icon="chevron-down" label="Todos" show_count={false} groups={@groups} />
+        <.filter_menu id="status-filter" label="Todos" groups={@groups} />
       </.filter_chip>
 
       <.filter_chip label="Cliente" for="client-q"><.input id="client-q" name="q" placeholder="Buscar" /></.filter_chip>
@@ -18,9 +18,11 @@ defmodule LedgerUI.Components.FilterChip do
   its own width (`class="w-40"` on the control, or `class` on the chip to give the box a width).
 
   With a `filter_menu` inside the chip does not shrink (`flex-none`, through `has-[...]`, so it also wins over a
-  `flex-1` in `class`) and hides the count of the trigger (`[data-part=filter-count]` inside `data-lu-trigger`;
-  the counts of the groups in the open panel stay). Pass `show_count={false}` to the `filter_menu` anyway
-  (kit 0.36.1+): it is the one that never draws the count.
+  `flex-1` in `class`) and the trigger reads "Todos ⌄": the icon before the value (the funnel, or an `icon`) is
+  hidden, and one chevron is drawn after it (and after the count). The count of the trigger
+  (`[data-part=filter-count]`) shows only from 2 chosen values (`Análise, Autorizado  2`): with 1 value the chip
+  hides it. Pass `show_count="multi"` (or `{false}`) to the `filter_menu` to have the menu itself do it. The counts
+  of the groups in the open panel stay.
 
   The root is `data-part="filter-field"` (`filter-chip` is the item of `filter_chips/1`) and the label
   `filter-field-label`.
@@ -39,8 +41,8 @@ defmodule LedgerUI.Components.FilterChip do
   # the control inside (the box of an input, the box of a select, the trigger of a filter_menu); `!` so the frame of the control never comes back (size, variant, state and hover classes of the kit)
   @inner "[&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:h-[30px]! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:min-h-0! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:border-0! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:bg-transparent! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:px-0! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:shadow-none! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:rounded-none! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:text-[13px]! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:text-ink!"
 
-  # the count of the filter_menu trigger, never in the chip
-  @no_count "[&_[data-lu-trigger]_[data-part=filter-count]]:hidden!"
+  # the filter_menu trigger: no icon before the value, one chevron after it, the count only from 2 values
+  @menu "[&_[data-lu-trigger]>svg:first-child]:hidden! [&_[data-lu-trigger]_[data-part=filter-count][data-lu-n='1']]:hidden! [&_[data-lu-trigger]]:after:content-[''] [&_[data-lu-trigger]]:after:size-4 [&_[data-lu-trigger]]:after:shrink-0 [&_[data-lu-trigger]]:after:bg-current [&_[data-lu-trigger]]:after:[mask:url(\"data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='m6%209%206%206%206-6'/%3E%3C/svg%3E\")_center/contain_no-repeat]"
 
   attr :label, :string,
     required: true,
@@ -78,5 +80,5 @@ defmodule LedgerUI.Components.FilterChip do
     """
   end
 
-  defp chip_class, do: cx([@chip, @inner, @no_count])
+  defp chip_class, do: cx([@chip, @inner, @menu])
 end

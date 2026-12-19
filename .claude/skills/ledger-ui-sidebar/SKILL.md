@@ -334,6 +334,16 @@ button) and the assistant card ("Assistente Nexus": `icon`, the state in the tex
       <:meta><.avatar size="xs" name="Nexus" /> Agente Nexus</:meta>
     </.upgrade_card>
 
+With `variant="assistant"` it takes the layout of the board: the icon centered in a small box, the title and the state
+centered, a footer line inside the dashed box (`:meta` on the left, `time` on the right, under a hairline) and the dark
+button, with an `action_icon`, outside the dashed box, right below it:
+
+    <.upgrade_card variant="assistant" title="Assistente Nexus" action="Abrir assistente" action_disabled
+      action_title="Em breve" time="agora">
+      Nenhuma sugestão nova hoje
+      <:meta><.avatar size="xs" name="Nexus" /> Agente Nexus</:meta>
+    </.upgrade_card>
+
 With no new attr the HTML is the one of before.
 
 | Attr | Type | Default | Values / notes |
@@ -346,6 +356,9 @@ With no new attr the HTML is the one of before.
 | `action_disabled` | `:boolean` | `false` | The button is `disabled` (a feature that is not ready: "Em breve"). |
 | `action_title` | `:string` | `nil` | `title` of the button (the reason it is disabled, "Em breve"). |
 | `action_block` | `:boolean` | `false` | The button takes the whole width of the card instead of `w-fit`. |
+| `variant` | `:string` | `"default"` | `default`, `assistant` - `default`: the dashed card with the button inside. `assistant`: the board layout: the icon centered in a small box, the title and the state centered, a footer line (`:meta` on the left, `time` on the right) inside the dashed box, and the button (with `action_icon`) outside it, right below. |
+| `time` | `:string` | `nil` | `variant="assistant"`: the time on the right of the footer line ("agora"). |
+| `action_icon` | `:string` | `"arrow-up-right"` | `variant="assistant"`: the kit icon inside the button. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.

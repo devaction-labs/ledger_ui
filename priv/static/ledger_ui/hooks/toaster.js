@@ -7,7 +7,7 @@
 // are the same ops under the names an app may already push. Client-owned DOM: the stack
 // (`[data-part=toast-stack]`) is `phx-update="ignore"`.
 //
-// Two formats: the status pill (compact, one action, `**object**` in bold, progress in %, 5 s, 8 s
+// Two formats: the status pill (the lead is water, one action, `**object**` in bold, progress in %, 5 s, 8 s
 // with an action) and the card (description, actions, progress, steps; an error or a warning stays
 // with `persist_errors`). `kind: "status" | "card"` picks one; otherwise a description, an aura,
 // steps or more than one action make a card. Per stack, `max_visible` toasts are in view and the
@@ -390,7 +390,9 @@ export default {
 
     const duration = this.durationOf(d, cfg, fmt)
     const course = inCourse(d)
-    const el = fmt === "template" ? this.fromTemplate(d) : fmt === "status" ? this.statusEl(d, cfg, duration) : this.cardEl(d, cfg, course)
+    // The water in the close button: only when the toast has a timer (`duration` > 0) and it is not turned off (`timer: false`).
+    const water = duration !== INF && (d.timer == null ? cfg.timer : d.timer) ? duration : 0
+    const el = fmt === "template" ? this.fromTemplate(d) : fmt === "status" ? this.statusEl(d, cfg, duration, water) : this.cardEl(d, cfg, course, water)
     el.dataset.toastId = d.id
     el.dataset.format = fmt
     el.style.pointerEvents = "auto"
@@ -405,19 +407,6 @@ export default {
       if (b) b.addEventListener("click", () => this.act(d, a))
     })
 
-    // Count down: a thin line whose animation is the clock (pausable, resumes with the time left).
-    let anim = null
-    if (duration !== INF) {
-      const line = document.createElement("i")
-      line.setAttribute("aria-hidden", "true")
-      const show = d.timer == null ? cfg.timer : d.timer
-      line.style.cssText = `position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:currentColor;transform-origin:left;pointer-events:none;opacity:${show ? 0.3 : 0}`
-      el.appendChild(line)
-      anim = line.animate([{transform: "scaleX(1)"}, {transform: "scaleX(0)"}], {duration, fill: "forwards", easing: "linear"})
-      anim.onfinish = () => this.dismiss(d.id)
-      if (this.paused) anim.pause()
-    }
-
     if (!cfg.stack) el.style.cssText += ";margin:0;transform:none;opacity:1;display:flex"
 
     if (prev && prev.el.isConnected) {
@@ -426,6 +415,15 @@ export default {
     } else {
       if (!cfg.stack) st.style.gap = "8px"
       st.appendChild(el)
+    }
+
+    // Count down: the clock is an animation with no visible effect on the toast (pausable, resumes with the time left). What
+    // people see of it is the water draining in the close button (CSS, `lu-drain`, the same duration); `pause` holds both.
+    let anim = null
+    if (duration !== INF) {
+      anim = el.animate([{}, {}], {duration, fill: "forwards", easing: "linear"})
+      anim.onfinish = () => this.dismiss(d.id)
+      if (this.paused) { anim.pause(); this.holdWater(el, true) }
     }
     this.toasts.set(d.id, {el, data: d, anim, stack: st})
     if (prev && this.mores.has(prev.el)) this.mores.get(prev.el)()
@@ -455,11 +453,11 @@ export default {
     })
     const lead = old.querySelector("[data-part=status-toast-lead]")
     const now = el.querySelector("[data-part=status-toast-lead]")
-    const was = lead && lead.style.getPropertyValue("--lu-p")
-    const level = now && now.style.getPropertyValue("--lu-p")
+    const was = lead && lead.style.getPropertyValue("--lu-stp")
+    const level = now && now.style.getPropertyValue("--lu-stp")
     if (was && level) {
-      now.style.setProperty("--lu-p", was)
-      requestAnimationFrame(() => requestAnimationFrame(() => now.style.setProperty("--lu-p", level)))
+      now.style.setProperty("--lu-stp", was)
+      requestAnimationFrame(() => requestAnimationFrame(() => now.style.setProperty("--lu-stp", level)))
     }
   },
 
@@ -475,9 +473,11 @@ export default {
     return `<button type="button" data-part="toast-more" data-more="${esc(cfg.moreLabel)}" data-less="${esc(cfg.lessLabel)}" aria-expanded="false" class="${cls}">${inner}</button>`
   },
 
-  closeBtn(label) {
+  // `water` (ms) > 0: the toast has a timer; the button draws the time left as water draining in `water` ms (`lu-drain`).
+  closeBtn(label, water) {
     const C = this.cls
-    return `<button class="${C.close}" type="button" aria-label="${esc(label)}" data-part="toast-close" data-toast-dismiss>${icon(C, "x", "sm")}</button>`
+    if (!(water > 0)) return `<button class="${C.close}" type="button" aria-label="${esc(label)}" data-part="toast-close" data-toast-dismiss>${icon(C, "x", "sm")}</button>`
+    return `<button class="${C.close_timer}" type="button" aria-label="${esc(label)}" data-part="toast-close" data-toast-dismiss data-water style="--lu-dur:${Math.round(water)}ms">${icon(C, "x", "sm").replace('class="', `class="${C.close_icon} `)}</button>`
   },
 
   // `navigate`/`patch` become a LiveView link (the LiveSocket's delegated click on `data-phx-link` handles it,
@@ -514,7 +514,7 @@ export default {
   },
 
   // `look: "board"`: the card of the app boards (icon or dot, title, dimmed description, the action as a link)
-  boardEl(d, cfg, status) {
+  boardEl(d, cfg, status, water) {
     const C = this.cls
     const el = document.createElement("div")
     el.className = C.board
@@ -526,22 +526,21 @@ export default {
       : `<span data-part="status-toast-dot" class="${status === "err" ? C.dot_err : C.dot_ok}"></span>`
     const desc = d.description ? `<span class="${C.board_desc}">${esc(d.description)}</span>` : ""
     const link = () => C.board_act
-    el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.board_text}"><span class="${C.board_title}">${rich(d.title)}</span>${desc}</span>${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, link)}${d.close === true ? this.closeBtn(cfg.closeLabel) : ""}`
+    el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.board_text}"><span class="${C.board_title}">${rich(d.title)}</span>${desc}</span>${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, link)}${d.close === true ? this.closeBtn(cfg.closeLabel, water) : ""}`
     return el
   },
 
-  statusEl(d, cfg, duration) {
+  statusEl(d, cfg, duration, water) {
     const C = this.cls
     const status = this.pillStatus(d)
-    if (d.look === "board") return this.boardEl(d, cfg, status)
+    if (d.look === "board") return this.boardEl(d, cfg, status, water)
     const el = document.createElement("div")
     el.className = C.stoast
     el.dataset.part = "status-toast"
     const level = d.value != null ? clamp(d.value) : null
-    // `ring: "spin"`: an arc (the level, 25% without one) that turns; otherwise the ring fills (`--lu-p`)
-    const spin = d.ring === "spin"
+    // the lead of a running toast is water: the level is `--lu-stp` (no level: it fills by itself, `st_auto`)
     const lead = {
-      run: `<span data-part="status-toast-lead" class="${spin ? C.st_spin : level != null ? C.st_set : C.st_auto}"${level != null ? ` style="--lu-p:${level}%"` : ""}></span>`,
+      run: `<span data-part="status-toast-lead" class="${level != null ? C.st_set : C.st_auto}"${level != null ? ` style="--lu-stp:${level}%"` : ""}><i data-part="status-toast-liquid" class="${C.st_liquid}"></i></span>`,
       queue: `<span data-part="status-toast-lead" class="${C.st_queue}"></span>`,
       ok: `<span data-part="status-toast-dot" class="${C.dot_ok}"></span>`,
       err: `<span data-part="status-toast-dot" class="${C.dot_err}"></span>`,
@@ -555,11 +554,11 @@ export default {
     const autoDone = d.duration == null && ((d.value != null && d.value >= 100) || (d.steps && d.step >= d.steps))
     const showClose = d.close != null ? d.close === true : duration < MIN_READ_MS && !autoDone
     const lines = this.linesOf(d, d.title)
-    el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.msg}${lines ? ` ${C.clamp[lines]}` : ""}"${lines ? ` data-clamp="${lines}"` : ""}>${rich(d.title)}</span>${this.moreHtml(lines, cfg, C.more, `<span data-part="toast-more-label">${esc(cfg.moreLabel)}</span>`)}${pct}${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, cls)}${showClose ? this.closeBtn(cfg.closeLabel) : ""}`
+    el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.msg}${lines ? ` ${C.clamp[lines]}` : ""}"${lines ? ` data-clamp="${lines}"` : ""}>${rich(d.title)}</span>${this.moreHtml(lines, cfg, C.more, `<span data-part="toast-more-label">${esc(cfg.moreLabel)}</span>`)}${pct}${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, cls)}${showClose ? this.closeBtn(cfg.closeLabel, water) : ""}`
     return el
   },
 
-  cardEl(d, cfg, course) {
+  cardEl(d, cfg, course, water) {
     const C = this.cls
     const ck = colorKind(d)
     const [kname, kicon] = KINDS[ck] || KINDS.neutral
@@ -574,15 +573,14 @@ export default {
 
     const spinner = (extra) => `<span data-part="spinner" class="${extra ? C.spinner : C.spinner_tile}" role="status" aria-label="${esc(cfg.loadingLabel)}"></span>`
     // `icon` + progress: the type icon stays and the tile's background fills with the progress (no ring)
-    const filling = d.value != null && !d.bar && !done && !failed && !!d.icon
+    const filling = d.value != null && !done && !failed && !!d.icon
     const tileFill = filling ? `<span data-part="toast-tile-fill" class="${C.tile_fill}" style="transform:scaleY(${Math.max(0, Math.min(1, d.value / 100))})"></span>` : ""
     const tile = d.value != null && !done && !failed ? icon(C, d.icon || "check-circle", "md", d.icon ? d.icon_shapes : null)
       : busy(d) && d.value == null ? spinner(false)
       : icon(C, done ? "check" : kicon || "info", "md")
     const showSpinner = (d.value != null && !done && !failed && !filling) || (d.aura && course && !busy(d) && d.aura !== "glow" && d.aura !== "dual")
-    const pct = d.value != null && !d.bar && !failed ? `<span data-part="toast-pct" class="${C.pct}${done ? " text-pos" : ""}">${Math.round(d.value)}%</span>` : ""
-    const fill = d.value != null && !d.bar ? `<span data-part="toast-fill" class="${C.fill} ${done ? C.fill_done : C.fill_run}" style="transform:scaleX(${Math.max(0, Math.min(1, d.value / 100))})"></span>` : ""
-    const bar = d.value != null && d.bar ? `<span data-part="toast-bar" class="${C.bar}"><i class="${C.bar_fill}" style="width:${Math.max(0, Math.min(100, d.value))}%"></i></span>` : ""
+    const pct = d.value != null && !failed ? `<span data-part="toast-pct" class="${C.pct}${done ? " text-pos" : ""}">${Math.round(d.value)}%</span>` : ""
+    const fill = d.value != null ? `<span data-part="toast-fill" class="${C.fill} ${done ? C.fill_done : C.fill_run}" style="transform:scaleX(${Math.max(0, Math.min(1, d.value / 100))})"></span>` : ""
     const segs = d.steps ? `<div data-part="toast-segs" class="${C.segs}" role="progressbar" aria-label="${esc(String(d.title == null ? "" : d.title).replace(/\*\*/g, ""))}" aria-valuemin="0" aria-valuemax="${d.steps}" aria-valuenow="${Math.min(d.step, d.steps)}">${Array.from({length: d.steps}, (_, i) => `<i data-part="toast-seg" class="${i < d.step ? C.seg_done : i === d.step ? C.seg_cur : C.seg}"></i>`).join("")}</div>` : ""
     const counter = d.steps ? ` <span class="${C.counter}">${Math.min(d.step, d.steps)}/${d.steps}</span>` : ""
     const abtn = (a) => C.buttons[`${a.color === "primary" ? "primary" : a.color === "error" ? "error" : "neutral"}:${a.variant || "outline"}`] || C.buttons["neutral:outline"]
@@ -590,10 +588,10 @@ export default {
     const desc = inverse ? C.desc_dark : C.desc_light
     const lines = this.linesOf(d, d.description)
     const html =
-      `${fill}${bar}<span data-part="toast-tile" class="${C.tile} ${dark ? C.tile_dark : C.tile_light}${filling ? ` ${C.tile_filling}` : ""}">${tileFill}${tile}</span>` +
+      `${fill}<span data-part="toast-tile" class="${C.tile} ${dark ? C.tile_dark : C.tile_light}${filling ? ` ${C.tile_filling}` : ""}">${tileFill}${tile}</span>` +
       `<div data-part="toast-body" class="${C.body}"><b data-part="toast-title" class="${C.title}">${esc(String(d.title == null ? "" : d.title).replace(/\*\*/g, ""))}${counter}</b>${d.description ? `<span data-part="toast-description" class="${desc}${lines ? ` ${C.clamp[lines]}` : ""}"${lines ? ` data-clamp="${lines}"` : ""}>${esc(d.description)}</span>${this.moreHtml(lines, cfg, C.more, `<span data-part="toast-more-label">${esc(cfg.moreLabel)}</span>${icon(C, "chevron-down", "sm").replace(/class="[^"]*"/, `class="${C.more_chevron}"`)}`)}` : ""}${segs}</div>` +
       `${this.actionsHtml(d, lines ? (a) => `${abtn(a)} ${C.actions_hide}` : abtn)}${showSpinner ? spinner(true) : ""}${pct}` +
-      `${closable ? this.closeBtn(cfg.closeLabel) : ""}`
+      `${closable ? this.closeBtn(cfg.closeLabel, water) : ""}`
 
     const card = document.createElement("div")
     card.className = cls.join(" ")
@@ -647,7 +645,15 @@ export default {
   pause(on) {
     if (this.paused === on) return
     this.paused = on
-    this.toasts.forEach((t) => t.anim && (on ? t.anim.pause() : t.anim.play()))
+    this.toasts.forEach((t) => {
+      if (t.anim) on ? t.anim.pause() : t.anim.play()
+      this.holdWater(t.el, on)
+    })
+  },
+
+  // The water of the close button drains by CSS (`lu-drain`); `--lu-ps` (its `animation-play-state`) holds it with the clock.
+  holdWater(el, on) {
+    el.querySelectorAll("[data-water]").forEach((b) => b.style.setProperty("--lu-ps", on ? "paused" : "running"))
   },
 
   dismiss(id) {

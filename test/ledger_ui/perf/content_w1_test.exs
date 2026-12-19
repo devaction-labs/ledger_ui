@@ -323,7 +323,6 @@ defmodule LedgerUI.Perf.ContentW1Test do
       state={@state}
       status={@status}
       percent={@percent}
-      variant={@variant}
       class={@class}
     >
       {@body}
@@ -344,7 +343,6 @@ defmodule LedgerUI.Perf.ContentW1Test do
         state: "run",
         status: nil,
         percent: nil,
-        variant: "fill",
         class: nil,
         act: nil,
         body: "A",
@@ -359,7 +357,6 @@ defmodule LedgerUI.Perf.ContentW1Test do
         state: "ok",
         status: "err",
         percent: 40,
-        variant: "spin",
         class: "x",
         body: "B",
         slot?: true
@@ -369,7 +366,6 @@ defmodule LedgerUI.Perf.ContentW1Test do
         each_effective(&t_status/1, %{base | state: st},
           percent: 10,
           status: "run",
-          variant: "spin",
           body: "Z"
         )
       end

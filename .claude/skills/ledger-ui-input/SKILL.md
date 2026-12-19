@@ -94,7 +94,7 @@ Renders a text-like `<input>`, with its caption, help and errors when given.
 | `value` | `:any` | `nil` |  |
 | `type` | `:string` | `"text"` | `text`, `email`, `password`, `number`, `search`, `tel`, `url`, `date`, `time`, `datetime-local`, `month`, `week`, `color`, `file`, `hidden` |
 | `variant` | `:string` | `"outlined"` | `outlined`, `filled`, `plain` |
-| `size` | `:string` | `"md"` | `canvas`, `compact`, `lg`, `md`, `sm` - `sm` 32px (9px corners, the filters), `md` 36px (10px corners, default), `compact` 38px with 13px text, `lg` 40px (12px corners) and `canvas` 36px (the canvas' `.lu-input`; its label is the canvas' too: 12.5px, 500, `ink-2`). Focus: `focus-ring` border and a 3px `focus` halo; error: `neg` border and a 3px `neg-soft` halo. |
+| `size` | `:string` | `"md"` | `canvas`, `compact`, `lg`, `md`, `sm` - `sm` 32px (8px corners, 16px muted icon, the filters), `md` 36px (10px corners, default), `compact` 38px with 13px text, `lg` 40px (12px corners) and `canvas` 36px (the canvas' `.lu-input`; its label is the canvas' too: 12.5px, 500, `ink-2`). Focus: `focus-ring` border and a 3px `focus` halo; error: `neg` border and a 3px `neg-soft` halo. |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` |
 | `align` | `:string` | `"left"` | `left`, `right` |
 | `state` | `:string` | `nil` | `nil`, ``, `success`, `error` |
@@ -112,7 +112,7 @@ Renders a text-like `<input>`, with its caption, help and errors when given.
 | `disabled` | `:boolean` | `false` |  |
 | `options` | `:list` | `[]` | Suggestions, rendered as the input's `<datalist>`. |
 | `icon` | `:string` | `nil` | Icon name at the left of the text. |
-| `icon_tone` | `:string` | `"ink"` | `ink`, `muted` - `muted`: the icon is 16px in the muted color (`ink`, the default, is 18px). |
+| `icon_tone` | `:string` | `"ink"` | `ink`, `muted` - `muted`: the icon is 16px in the muted color (`ink`, the default, is 18px). `size="sm"` is always `muted`. |
 | `focus_ring` | `:string` | `"default"` | `default`, `accent` - `accent`: focus shows a 3px `--lu-focus` halo and the accent border instead of the neutral ring. |
 | `prefix` | `:string` | `nil` | Text addon before the input (`R$`). |
 | `suffix` | `:string` | `nil` | Text addon after the input (`BRL`). |

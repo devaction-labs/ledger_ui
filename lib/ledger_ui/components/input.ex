@@ -68,7 +68,7 @@ defmodule LedgerUI.Components.Input do
 
   # height, horizontal padding (right, left), radius
   @sizes %{
-    "sm" => {"h-8", "px-2.5", "pr-2.5", "rounded-[9px]"},
+    "sm" => {"h-8", "px-2.5", "pr-2.5", "rounded-[8px]"},
     "md" => {"h-9", "px-3", "pr-3", "rounded-md"},
     "compact" => {"h-[38px]", "px-3", "pr-3", "rounded-md"},
     "lg" => {"h-10", "px-3", "pr-3", "rounded-[12px]"},
@@ -165,7 +165,7 @@ defmodule LedgerUI.Components.Input do
     default: "md",
     values: Map.keys(@sizes),
     doc:
-      "`sm` 32px (9px corners, the filters), `md` 36px (10px corners, default), `compact` 38px with 13px text, `lg` 40px (12px corners) and `canvas` 36px (the canvas' `.lu-input`; its label is the canvas' too: 12.5px, 500, `ink-2`). Focus: `focus-ring` border and a 3px `focus` halo; error: `neg` border and a 3px `neg-soft` halo."
+      "`sm` 32px (8px corners, 16px muted icon, the filters), `md` 36px (10px corners, default), `compact` 38px with 13px text, `lg` 40px (12px corners) and `canvas` 36px (the canvas' `.lu-input`; its label is the canvas' too: 12.5px, 500, `ink-2`). Focus: `focus-ring` border and a 3px `focus` halo; error: `neg` border and a 3px `neg-soft` halo."
 
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
   attr :align, :string, default: "left", values: ~w(left right)
@@ -199,7 +199,8 @@ defmodule LedgerUI.Components.Input do
   attr :icon_tone, :string,
     default: "ink",
     values: ~w(ink muted),
-    doc: "`muted`: the icon is 16px in the muted color (`ink`, the default, is 18px)."
+    doc:
+      "`muted`: the icon is 16px in the muted color (`ink`, the default, is 18px). `size=\"sm\"` is always `muted`."
 
   attr :focus_ring, :string,
     default: "default",
@@ -314,6 +315,7 @@ defmodule LedgerUI.Components.Input do
         assigns.type == "password" &&
           "[&[type=password]:not(:placeholder-shown)]:text-[18px] [&[type=password]:not(:placeholder-shown)]:tracking-[3px]"
       ])
+      |> assign(:icon_tone, if(assigns.size == "sm", do: "muted", else: assigns.icon_tone))
       |> assign(:input_attrs, input_attrs)
       |> assign(:value_attr, Phoenix.HTML.Form.normalize_value(assigns.type, assigns.value))
       |> assign(:has_msg, has_msg?)

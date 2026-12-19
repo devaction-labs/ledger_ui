@@ -455,11 +455,11 @@ export default {
     })
     const lead = old.querySelector("[data-part=status-toast-lead]")
     const now = el.querySelector("[data-part=status-toast-lead]")
-    const was = lead && lead.style.getPropertyValue("--lu-stp")
-    const level = now && now.style.getPropertyValue("--lu-stp")
+    const was = lead && lead.style.getPropertyValue("--lu-p")
+    const level = now && now.style.getPropertyValue("--lu-p")
     if (was && level) {
-      now.style.setProperty("--lu-stp", was)
-      requestAnimationFrame(() => requestAnimationFrame(() => now.style.setProperty("--lu-stp", level)))
+      now.style.setProperty("--lu-p", was)
+      requestAnimationFrame(() => requestAnimationFrame(() => now.style.setProperty("--lu-p", level)))
     }
   },
 
@@ -513,7 +513,7 @@ export default {
     if (a.dismiss !== false) this.dismiss(d.id)
   },
 
-  // `look: "board"`: the dark card of the app boards (icon or dot, title, dimmed description, the action as a link)
+  // `look: "board"`: the card of the app boards (icon or dot, title, dimmed description, the action as a link)
   boardEl(d, cfg, status) {
     const C = this.cls
     const el = document.createElement("div")
@@ -538,9 +538,11 @@ export default {
     el.className = C.stoast
     el.dataset.part = "status-toast"
     const level = d.value != null ? clamp(d.value) : null
+    // `ring: "spin"`: an arc (the level, 25% without one) that turns; otherwise the ring fills (`--lu-p`)
+    const spin = d.ring === "spin"
     const lead = {
-      run: `<span data-part="status-toast-lead" class="${level != null ? C.st_set : C.st_auto}"${level != null ? ` style="--lu-stp:${level}%"` : ""}><i data-part="status-toast-liquid" class="${C.st_liquid}"></i></span>`,
-      queue: `<span data-part="status-toast-lead" class="${C.st_queue}"><i data-part="status-toast-liquid" class="hidden"></i></span>`,
+      run: `<span data-part="status-toast-lead" class="${spin ? C.st_spin : level != null ? C.st_set : C.st_auto}"${level != null ? ` style="--lu-p:${level}%"` : ""}></span>`,
+      queue: `<span data-part="status-toast-lead" class="${C.st_queue}"></span>`,
       ok: `<span data-part="status-toast-dot" class="${C.dot_ok}"></span>`,
       err: `<span data-part="status-toast-dot" class="${C.dot_err}"></span>`,
       warn: `<span data-part="status-toast-dot" class="${C.dot_warn}"></span>`,
@@ -567,7 +569,7 @@ export default {
     const done = (d.value != null && d.value >= 100 && !failed) || (d.steps && d.step >= d.steps)
     const dark = d.color === "dark"
     const inverse = dark || invert
-    const surface = failed ? `${C.fail} ${inverse ? "text-white" : "text-ink"}` : inverse ? C.dark : C.light
+    const surface = failed ? `${C.fail} text-ink` : inverse ? C.dark : C.light
     const cls = [C.card, C.colors[done ? "success" : color || kname], surface]
 
     const spinner = (extra) => `<span data-part="spinner" class="${extra ? C.spinner : C.spinner_tile}" role="status" aria-label="${esc(cfg.loadingLabel)}"></span>`

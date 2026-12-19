@@ -39,7 +39,7 @@ if (JSDOM) {
 
 const CLS = {
   stoast: "stoast", msg: "msg", act: "act", act_ghost: "ghost", st_pct: "stpct", st_set: "stset", st_auto: "stauto", st_queue: "stqueue",
-  st_liquid: "liquid", dot_ok: "dotok", dot_err: "doterr", dot_warn: "dotwarn", card: "card", light: "light", dark: "dark", fail: "fail", tile: "tile",
+  st_spin: "stspin", dot_ok: "dotok", dot_err: "doterr", dot_warn: "dotwarn", card: "card", light: "light", dark: "dark", fail: "fail", tile: "tile",
   tile_light: "tl", tile_dark: "td", body: "body", desc_light: "dl", desc_dark: "dd", close: "close", fill: "fill", fill_run: "fr",
   fill_done: "fd", pct: "pct", segs: "segs", seg: "seg", seg_done: "sd", seg_cur: "sc", counter: "counter", bar: "bar", bar_fill: "bf",
   wrap: "wrap", tile_filling: "filling", tile_fill: "tfill", icon: "icon", icon_sm: "is", icon_md: "im", spinner: "sp", spinner_tile: "spt",
@@ -116,11 +116,21 @@ test("the card: description, several actions and a title with no **", {skip}, ()
   assert.ok(card.querySelector("[data-part=toast-close]"), "a card closes")
 })
 
+test("ring: \"spin\" draws the turning ring, with the level as the arc", {skip}, () => {
+  const t = mount()
+  t.h.handle({op: "show", id: "s", title: "Syncing", status: "run", ring: "spin"})
+  const lead = () => t.toast("s").querySelector("[data-part=status-toast-lead]")
+  assert.equal(lead().className, "stspin")
+  assert.equal(lead().style.getPropertyValue("--lu-p"), "")
+  t.h.handle({op: "show", id: "s2", title: "Syncing", status: "run", ring: "spin", progress: 40})
+  assert.equal(t.toast("s2").querySelector("[data-part=status-toast-lead]").style.getPropertyValue("--lu-p"), "40%")
+})
+
 test("progress: the pill fills and shows the %, the update moves it, 100 ends it", {skip}, () => {
   const t = mount()
   t.h.handle({op: "show", id: "p", title: "Importing", status: "run", progress: 20})
   const lead = () => t.toast("p").querySelector("[data-part=status-toast-lead]")
-  assert.equal(lead().style.getPropertyValue("--lu-stp"), "20%")
+  assert.equal(lead().style.getPropertyValue("--lu-p"), "20%")
   assert.equal(t.toast("p").querySelector("[data-part=status-toast-pct]").textContent, "20%")
   assert.equal(t.clock("p"), undefined, "a running toast has no countdown")
   t.h.handle({op: "update", id: "p", value: 64})

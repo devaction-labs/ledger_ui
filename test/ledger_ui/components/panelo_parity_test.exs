@@ -353,7 +353,7 @@ defmodule LedgerUI.Components.PaneloParityTest do
             "w-(--lu-toast-w)",
             "max-[432px]:max-w-full",
             "flex-none",
-            "py-2 pr-2 pl-3",
+            "py-2.5 pr-2.5 pl-3",
             "gap-2.5",
             "text-[14px]",
             "shadow-popover",
@@ -378,18 +378,55 @@ defmodule LedgerUI.Components.PaneloParityTest do
       assert out =~ "[&amp;_b]:text-ink"
     end
 
-    test "the ring is 16px, accent-500 over line-strong; fill animates --lu-p, a level is static" do
+    test "run is water: 18px lead, the rim is its ::after, the liquid is cut by a 5.5px circle" do
       auto =
         html(fn ->
           assigns = %{}
           ~H|<.status_toast state="run" title="Working" />|
         end)
 
-      assert auto =~ "size-4"
-      assert auto =~ "conic-gradient(var(--lu-accent-500)_var(--lu-p),var(--lu-line-strong)_0)"
-      assert auto =~ "[-webkit-mask:radial-gradient("
-      assert auto =~ "animate-[lu-ringfill_"
-      refute auto =~ "liquid"
+      assert auto =~ ~s(data-part="status-toast-lead")
+      assert auto =~ ~s(data-part="status-toast-liquid")
+      assert auto =~ "size-[18px]"
+      assert auto =~ "[--stc:var(--lu-accent-500)]"
+      assert auto =~ "[--stw:color-mix(in_oklab,var(--lu-accent-500)_55%,var(--lu-bg-panel))]"
+
+      # the rim is `lead::after` (inset 0, 1.5px inset shadow of --stc, above the water), never a shadow of the lead
+      for c <- [
+            "after:absolute",
+            "after:inset-0",
+            "after:rounded-full",
+            "after:pointer-events-none",
+            "after:z-1"
+          ] do
+        assert auto =~ c, c
+      end
+
+      assert auto =~ "after:shadow-[inset_0_0_0_1.5px_var(--stc)]"
+      refute auto =~ ~r/class="relative box-border size-\[18px\][^"]* shadow-\[inset/
+
+      # uniform 2px gap: a clip-path circle, never an inset
+      assert auto =~ "[clip-path:circle(5.5px_at_50%_50%)]"
+      assert auto =~ "absolute inset-0 overflow-hidden rounded-full"
+      refute auto =~ "inset-[3px]"
+      refute auto =~ "conic-gradient"
+      refute auto =~ "lu-ringfill"
+      refute auto =~ "mask"
+
+      # the background under the waves and the two waves (4s, the second turns back)
+      assert auto =~
+               "bg-[linear-gradient(to_top,var(--stw)_calc(var(--lu-stp)_-_8%),color-mix(in_oklab,var(--lu-accent-500)_8%,transparent)_0)]"
+
+      assert auto =~ "before:rounded-[42%]"
+      assert auto =~ "after:rounded-[38%]"
+      assert auto =~ "before:animate-[lu-st-wave_4s_linear_infinite]"
+      assert auto =~ "after:animate-[lu-st-wave_4s_linear_infinite_reverse]"
+      assert auto =~ "before:[translate:0_calc(var(--lu-stp)_*_-1.12_/_2.4)]"
+      assert auto =~ "motion-reduce:before:animate-none"
+
+      # no level: it fills by itself, 6s
+      assert auto =~ "animate-[lu-st-fill_6s_ease-in-out_infinite]"
+      refute auto =~ "style="
 
       level =
         html(fn ->
@@ -397,28 +434,12 @@ defmodule LedgerUI.Components.PaneloParityTest do
           ~H|<.status_toast state="run" percent={40} title="Working" />|
         end)
 
-      assert level =~ ~s(style="--lu-p:40%")
-      assert level =~ "transition-[--lu-p] duration-500 motion-reduce:transition-none"
-      refute level =~ "lu-ringfill"
-    end
-
-    test "variant spin turns the ring (the level is the arc)" do
-      out =
-        html(fn ->
-          assigns = %{}
-          ~H|<.status_toast state="run" variant="spin" title="Working" />|
-        end)
-
-      assert out =~ "animate-[lu-spin_.9s_linear_infinite] motion-reduce:animate-none"
-      refute out =~ "lu-ringfill"
-
-      arc =
-        html(fn ->
-          assigns = %{}
-          ~H|<.status_toast state="run" variant="spin" percent={60} title="Working" />|
-        end)
-
-      assert arc =~ ~s(style="--lu-p:60%")
+      assert level =~ ~s(style="--lu-stp:40%")
+      assert level =~ "[transition:--lu-stp_500ms]"
+      assert level =~ ">40%</span>"
+      assert level =~ "font-mono text-xs"
+      assert level =~ "tabular-nums"
+      refute level =~ "lu-st-fill"
     end
 
     test "the queue is a dashed 1.5px subtle ring with no fill" do
@@ -428,8 +449,12 @@ defmodule LedgerUI.Components.PaneloParityTest do
           ~H|<.status_toast state="queue" title="Waiting" />|
         end)
 
+      assert out =~ "size-[18px]"
       assert out =~ "border-[1.5px] border-dashed border-subtle"
       refute out =~ "conic-gradient"
+      refute out =~ "status-toast-liquid"
+      refute out =~ "animate-"
+      refute out =~ "lu-stp"
     end
 
     test "the dots are 8px with a 4px soft halo" do
@@ -449,6 +474,15 @@ defmodule LedgerUI.Components.PaneloParityTest do
         end)
 
       assert err =~ "bg-neg shadow-[0_0_0_4px_var(--lu-neg-soft)]"
+
+      warn =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="warn" title="Slow" />|
+        end)
+
+      assert warn =~ "mx-1 size-2"
+      assert warn =~ "bg-warn shadow-[0_0_0_4px_var(--lu-warn-soft)]"
       assert Toast.hook_classes()["dot_warn"] =~ "var(--lu-warn-soft)"
     end
 
@@ -474,16 +508,113 @@ defmodule LedgerUI.Components.PaneloParityTest do
                "bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-muted shadow-none hover:bg-hover hover:text-ink"
     end
 
-    test "the hook draws the same: ring, spin and action classes travel to it" do
+    test "the hook draws the same: water, queue and action classes travel to it" do
       cls = Toast.hook_classes()
-      assert cls["st_auto"] =~ "lu-ringfill"
-      assert cls["st_set"] =~ "transition-[--lu-p]"
-      assert cls["st_spin"] =~ "lu-spin"
+      assert cls["st_auto"] =~ "lu-st-fill_6s"
+      assert cls["st_set"] =~ "[transition:--lu-stp_500ms]"
+      assert cls["st_liquid"] =~ "[clip-path:circle(5.5px_at_50%_50%)]"
+      assert cls["st_queue"] =~ "size-[18px]"
+      refute Map.has_key?(cls, "st_spin")
+      refute Map.has_key?(cls, "bar")
+      refute Map.has_key?(cls, "bar_fill")
       assert cls["act"] =~ "bg-inverse text-on-inverse"
       assert cls["more"] =~ "text-muted"
       assert cls["more"] =~ "hover:bg-hover hover:text-ink"
       assert cls["st_pct"] =~ "text-muted"
-      refute Map.has_key?(cls, "st_liquid")
+    end
+
+    test "the surface is the same in the three kinds, in tokens only (no loose colour)" do
+      status =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast state="ok" title="Done" />|
+        end)
+
+      card =
+        html(fn ->
+          assigns = %{}
+          ~H|<.toast_card title="Done" />|
+        end)
+
+      cls = Toast.hook_classes()
+
+      for {name, c} <- [
+            status: status,
+            card: card,
+            hook_status: cls["stoast"],
+            hook_card: cls["card"] <> " " <> cls["light"]
+          ] do
+        for token <- [
+              "bg-panel",
+              "border-line-strong",
+              "rounded-[12px]",
+              "shadow-popover",
+              "w-(--lu-toast-w)"
+            ] do
+          assert c =~ token, "#{name}: #{token}"
+        end
+
+        refute c =~ ~r/bg-tip|#[0-9a-fA-F]{3,8}|rgba?\(|max-w-\[440px\]|(?<![-\w])w-full/,
+               to_string(name)
+      end
+
+      assert card =~ "min-h-14"
+      assert status =~ "h-14"
+    end
+
+    test "the close button is 24px, round, the x is 14px in muted; the timer adds the draining water" do
+      cls = Toast.hook_classes()
+      plain = cls["close"]
+
+      for c <- ~w(size-6 rounded-full text-muted) do
+        assert plain =~ c, c
+      end
+
+      refute plain =~ "lu-drain"
+      refute plain =~ "isolate"
+      assert cls["icon_sm"] == "size-3.5"
+
+      timer = cls["close_timer"]
+      assert timer =~ plain
+      assert timer =~ "isolate"
+      assert timer =~ "after:absolute after:inset-px after:-z-1 after:rounded-full"
+
+      assert timer =~
+               "after:shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--lu-accent-500)_45%,transparent)]"
+
+      assert timer =~ "before:absolute before:inset-px before:-z-1 before:rounded-full"
+      assert timer =~ "before:[clip-path:circle(calc(50%_-_3.5px)_at_50%_50%)]"
+      assert timer =~ "radial-gradient(11px_3px_at_50%_calc(100%_-_var(--lu-lvl))"
+
+      assert timer =~
+               "color-mix(in_oklab,var(--lu-accent-500)_34%,var(--lu-bg-panel))_60%,transparent_62%"
+
+      assert timer =~
+               "color-mix(in_oklab,var(--lu-accent-500)_22%,var(--lu-bg-panel))_var(--lu-lvl),transparent_var(--lu-lvl)"
+
+      assert timer =~ "/22px_100%_repeat-x"
+      assert timer =~ "lu-drain_var(--lu-dur)_linear_forwards"
+      assert timer =~ "lu-wave_1.6s_linear_infinite"
+      assert cls["close_icon"] =~ "relative z-1"
+    end
+
+    test "the timer keyframes are in the theme; there is no bar" do
+      css = File.read!("assets/css/ledger_ui.css")
+
+      assert css =~
+               ~s(@property --lu-lvl { syntax: "<percentage>"; inherits: false; initial-value: 100%; })
+
+      assert css =~ "@keyframes lu-drain { from { --lu-lvl: 100%; } to { --lu-lvl: 0%; } }"
+      assert css =~ "@keyframes lu-wave { to { background-position: 22px 0, 0 0; } }"
+      assert css =~ "@keyframes lu-st-fill { 0% { --lu-stp: -8%; }"
+      assert css =~ "@keyframes lu-st-wave { to { rotate: 360deg; } }"
+
+      assert css =~
+               ~s(@property --lu-stp { syntax: "<percentage>"; inherits: true; initial-value: 0%; })
+
+      src = File.read!("lib/ledger_ui/components/toast.ex")
+      refute src =~ "toast-bar"
+      refute src =~ "bar_fill"
     end
   end
 

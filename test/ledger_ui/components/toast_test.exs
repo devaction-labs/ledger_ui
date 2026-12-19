@@ -40,7 +40,7 @@ defmodule LedgerUI.Components.ToastTest do
         json |> String.replace("&quot;", "\"") |> String.replace("&amp;", "&") |> Jason.decode!()
 
       for key <-
-            ~w(card light dark fail tile body close fill pct segs spinner buttons aura stoast act dot_ok st_auto st_spin),
+            ~w(card light dark fail tile body close fill pct segs spinner buttons aura stoast act dot_ok st_auto st_set st_liquid st_queue close_timer),
           do: assert(Map.has_key?(cls, key), key)
 
       assert cls["card"] =~ "rounded-[12px]"
@@ -131,7 +131,7 @@ defmodule LedgerUI.Components.ToastTest do
       cls = LedgerUI.Components.Toast.hook_classes()
 
       for key <-
-            ~w(stoast msg act act_ghost st_pct dot_ok dot_err dot_warn st_set st_auto st_spin st_queue) do
+            ~w(stoast msg act act_ghost st_pct dot_ok dot_err dot_warn st_set st_auto st_liquid st_queue close close_timer) do
         refute cls[key] =~ ~r/#[0-9a-fA-F]{3,8}|rgba?\(255|rgb\(255/, key
       end
 
@@ -139,7 +139,7 @@ defmodule LedgerUI.Components.ToastTest do
       assert cls["stoast"] =~ "border-line-strong"
       refute cls["stoast"] =~ "bg-tip"
       assert cls["dot_warn"] =~ "bg-warn"
-      assert cls["st_auto"] =~ "motion-reduce:animate-"
+      assert cls["st_liquid"] =~ "motion-reduce:before:animate-none"
       assert cls["stack"]["kids"] =~ "motion-reduce:[&>*]:animate-none"
     end
   end
@@ -544,7 +544,7 @@ defmodule LedgerUI.Components.ToastTest do
       for c <- [
             ~s(data-part="status-toast"),
             ~s(role="status"),
-            "--lu-p:64%",
+            "--lu-stp:64%",
             "bg-panel",
             ~s(href="/logs"),
             "Building"
@@ -557,7 +557,7 @@ defmodule LedgerUI.Components.ToastTest do
                "border-dashed"
 
       assert rendered_to_string(~H|<.status_toast state="run">q</.status_toast>|) =~
-               "lu-ringfill"
+               "lu-st-fill"
 
       assert rendered_to_string(~H|<.status_toast state="ok">q</.status_toast>|) =~
                "bg-pos"
@@ -625,7 +625,7 @@ defmodule LedgerUI.Components.ToastTest do
       pill = rendered_to_string(~H|<.status_toast state="ok" title="Saved" />|)
 
       assert card =~ "min-h-14"
-      assert card =~ "rounded-md"
+      assert card =~ "rounded-[12px]"
       refute card =~ "rounded-[14px]"
       assert card =~ ~s(class="truncate" data-part="toast-title")
       assert pill =~ "w-(--lu-toast-w) flex-none max-[432px]:max-w-full"

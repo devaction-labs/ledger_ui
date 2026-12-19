@@ -50,20 +50,23 @@ with no round trip (both go through a `ledger:toast` event the toaster hook list
 
 Options: `id` (the same id updates a toast in place), `title` (`**object**` is drawn in bold in the
 status pill), `description`, `kind` (the format, `:status` or `:card`, or the colour kind `neutral info
-success warning error loading`), `status` (`run queue ok err`, the compact pill; `:queue` is the
-dashed ring of a task waiting), `color`, `position`, `duration` (ms; `0` or `:infinity` keeps it until
+success warning error loading`), `status` (`run queue ok err warn`, the status pill; `:run` is the water, `:queue` is the
+dashed circle of a task waiting), `color`, `position`, `duration` (ms; `0` or `:infinity` keeps it until
 closed), `close`, `timer`, `template` (id of a `<template>` whose first element is shown), `actions`
 (`[label:, event:, value:, target:, href:, navigate:, patch:, js:, dismiss:, variant:, color:]`), `aura` (`true :dual :glow`,
-with `aura_size`/`aura_color`), `progress` (0..100, also `value`; `bar: true` draws a line instead of the
-fill), `ring` (`"fill"` by default, `"spin"`: the ring of a running status toast turns; see `status_toast`'s `variant`),
+with `aura_size`/`aura_color`), `progress` (0..100, also `value`),
 `steps`/`step` and `invert` (kept for compatibility: it no longer darkens the toast, the surface is the light one of the Panelo).
 
 ## Two formats
 
-  * **status**: the pill (bottom centre by default; a light surface with a border, ink text, in both themes: tokens only). The icon is a ring that fills with `progress`, or is the
-    dashed ring with `status: :queue`; it carries at most one action and the progress in %. It goes
-    away in 5 s, 8 s with an action, and stays while it works (`kind: :loading`, `status: :run`,
-    `progress` under 100).
+  * **status**: the pill (bottom centre by default; the surface is the same in the three kinds: `bg-panel`, 1px `line-strong`
+    border, radius 12, `shadow-popover`, 400 x 56, in both themes: tokens only). The lead (18px) is water: a circle with a rim
+    that fills in waves, by itself or with `progress` (then "64%" is written after the message); with `status: :queue` it is a
+    dashed circle (no water, no animation); the result is a dot with a halo (`ok`, `err`, `warn`). It carries at most one action.
+    It goes away in 5 s, 8 s with an action, and stays while it works (`kind: :loading`, `status: :run`, `progress` under 100).
+  * **time to close**: a toast with a timer (`duration` > 0) draws it in the close button, as water that drains (full when the
+    toast appears, empty when it closes; no bar). The pointer over the stack holds the water and the clock together. A toast
+    without a timer (running, `persist_errors`, `duration: 0`) has a plain x.
   * **card**: description, any number of actions, progress and `steps`. It stays while it has actions;
     with `persist_errors` an error or a warning card stays until closed.
 
@@ -73,7 +76,7 @@ none), the `title`, the `description` as a dimmed second line and the action as 
 
     socket |> send_toast("Draft ready", look: "board", icon: "sparkles", description: "1,284 words", action: [label: "Review", navigate: ~p"/posts/7"])
 
-The pill's action is a filled button; `variant: :ghost` draws it as text only (no background), the way
+The pill's action is the `mono` button, `xs` (28px, black on light, white on dark); `variant: :ghost` draws it as text only (no background), the way
 "Hide" and "Undo" read in the design. `action:` is one action, `actions:` a list (the pill shows the first):
 
     socket |> send_toast("Cancelling **PUB-1005279**", status: :queue, action: %{label: "Undo", event: "undo", variant: :ghost})
@@ -199,10 +202,9 @@ Slots:
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `state` | `:string` | `"run"` | `run`, `queue`, `ok`, `err` |
-| `status` | `:string` | `nil` | `nil`, `run`, `queue`, `ok`, `err` - The same as `state`; it wins when given. |
-| `percent` | `:integer` | `nil` |  |
-| `variant` | `:string` | `"fill"` | `fill`, `spin` - The ring of a running toast. `fill`: a 16px ring that fills with `percent` (without it, it fills by itself, in a loop). `spin`: an arc (`percent`, 25% when there is none) that turns. |
+| `state` | `:string` | `"run"` | `run`, `queue`, `ok`, `err`, `warn` |
+| `status` | `:string` | `nil` | `nil`, `run`, `queue`, `ok`, `err`, `warn` - The same as `state`; it wins when given. |
+| `percent` | `:integer` | `nil` | The real level (0..100) of a running toast: the water of the lead rises to it (500ms) and "64%" is written after the message. Without it the water fills by itself, in a loop. |
 | `look` | `:string` | `"default"` | `default`, `board` - `board`: the white card of the app boards (icon or dot, title, dimmed `description`, the action as a bold link). |
 | `icon` | `:string` | `nil` | The icon of the `board` look (the dot when `nil`). |
 | `description` | `:string` | `nil` | The dimmed second line of the `board` look. |

@@ -349,6 +349,7 @@ html[data-lu-transitions]::view-transition-old(root), html[data-lu-transitions]:
 @property --lu-p { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
 @property --n { syntax: "<integer>"; inherits: false; initial-value: 0; }
 @property --lu-stp { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@property --lu-lvl { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
 @property --lu-n { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --lu-sp { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
 
@@ -360,7 +361,7 @@ html[data-lu-transitions]::view-transition-old(root), html[data-lu-transitions]:
 @keyframes lu-bounce { 0%, 80%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-4px); opacity: 1; } }
 @keyframes lu-tw { 0% { opacity: var(--o1, 1); } 33% { opacity: var(--o2, .2); } 66% { opacity: var(--o3, .6); } }
 @keyframes lu-grow { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
-@keyframes lu-wave { to { transform: translateX(100%); } }
+@keyframes lu-sk-wave { to { transform: translateX(100%); } }
 @keyframes lu-aura { to { --lu-a: 360deg; } }
 @keyframes lu-auraglow { 50% { box-shadow: 0 0 0 4px oklab(from var(--t1) l a b / 25%), 0 0 24px oklab(from var(--t1) l a b / 40%); } }
 @keyframes lu-timer { from { transform: scaleX(1); transform-origin: left; } to { transform: scaleX(0); transform-origin: left; } }
@@ -393,6 +394,8 @@ html[data-lu-transitions]::view-transition-old(root), html[data-lu-transitions]:
 @keyframes lu-aura-glow { 0%, 100% { box-shadow: 0 0 0 0 rgb(from var(--t1) r g b / 0%), 0 0 10px -2px var(--t1); } 50% { box-shadow: 0 0 0 4px rgb(from var(--t1) r g b / 18%), 0 0 28px 2px var(--t1); } }
 @keyframes lu-st-fill { 0% { --lu-stp: -8%; } 80% { --lu-stp: 108%; opacity: 1; } 100% { --lu-stp: 108%; opacity: .3; } }
 @keyframes lu-st-wave { to { rotate: 360deg; } }
+@keyframes lu-drain { from { --lu-lvl: 100%; } to { --lu-lvl: 0%; } }
+@keyframes lu-wave { to { background-position: 22px 0, 0 0; } }
 @keyframes lu-focusloop { 0%, 8% { border-color: var(--lu-line-strong); box-shadow: none; } 12%, 88% { border-color: var(--lu-accent-500); box-shadow: 0 0 0 3px var(--lu-focus); } 94%, 100% { border-color: var(--lu-line-strong); box-shadow: none; } }
 @keyframes lu-typeloop { 0%, 12% { max-width: 0; } 55%, 90% { max-width: 100%; } 96%, 100% { max-width: 0; } }
 @keyframes lu-caret { 50% { opacity: 0; } }

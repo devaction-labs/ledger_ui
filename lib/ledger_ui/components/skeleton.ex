@@ -34,7 +34,7 @@ defmodule LedgerUI.Components.Skeleton do
     "wave" =>
       "after:absolute after:inset-0 after:content-[''] after:[transform:translateX(-100%)] " <>
         "after:bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--lu-bg-panel)_70%,transparent),transparent)] " <>
-        "after:animate-[lu-wave_1.4s_ease-in-out_infinite]",
+        "after:animate-[lu-sk-wave_1.4s_ease-in-out_infinite]",
     "pulse" => "animate-[lu-pulse_1.4s_ease-in-out_infinite]",
     "none" => nil
   }

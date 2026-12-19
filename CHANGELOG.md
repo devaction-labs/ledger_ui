@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.38.0 — 2026-12-19
 
 - **alert `variant="canvas"` tingido no tom (#242):** o `<.alert>` padrão (`variant="canvas"`) com `color` de tom (`primary`, `secondary`, `info`, `success`, `warning`, `error`) deixa de ser sempre o painel branco e passa a seguir a prancha Panelo: fundo `bg-(--c-soft)`, borda a 28% do tom (30% em `primary` e `warning`), ícone no tom, título em `ink` e descrição/corpo em `ink-2`. `color="neutral"` (padrão) continua igual (`border-line bg-panel`); `color="dark"` fica invertido (`bg-(--c) text-(--c-on)`, contraste 18:1 no claro e 16:1 no escuro, sem cor fixa). Mudança visual: quem usava `color="success"` etc. com o canvas e queria o painel branco deve usar `color="neutral"`. A skin midone não muda.
 - **input, select e date_picker `size="sm"` · Panelo:** o campo pequeno segue a prancha: 32px de altura (`h-8`), padding horizontal de 10px (`px-2.5`), raio 8 (`rounded-[9px]` -> `rounded-[8px]`) e o ícone à esquerda em 16px (`size-4`) na cor `muted` (antes `size-[18px]` em `ink`). Vale para `input`, `select` (nativo e listbox), `date_picker` e para os campos que usam a mesma tabela (`FieldBox`: tags, telefone). `md`, `compact`, `lg`, `canvas` e a pele midone não mudam. Quem sobrescrevia o `sm` por CSS pode remover o override. (#240)

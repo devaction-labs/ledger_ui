@@ -60,7 +60,7 @@ with `aura_size`/`aura_color`), `progress` (0..100, also `value`),
 ## Two formats
 
   * **status**: the pill (bottom centre by default; the surface is the same in the three kinds: `bg-panel`, 1px `line-strong`
-    border, radius 12, `shadow-popover`, 380px wide, in both themes: tokens only). The lead (18px) is water: a circle with a rim
+    border, radius 12, `shadow-popover`, 400 x 56, in both themes: tokens only). The lead (18px) is water: a circle with a rim
     that fills in waves, by itself or with `progress` (then "64%" is written after the message); with `status: :queue` it is a
     dashed circle (no water, no animation); the result is a dot with a halo (`ok`, `err`, `warn`). It carries at most one action.
     It goes away in 5 s, 8 s with an action, and stays while it works (`kind: :loading`, `status: :run`, `progress` under 100).
@@ -226,7 +226,7 @@ Slots:
 The loop of the toaster, for docs and design reviews (CSS only, no hook, no behaviour): the toasts
 of the `:toast` slots enter and pile up (`mode="stack"`) or swap in place (`mode="swap"`).
 
-    <.toast_loop mode="swap" class="w-[380px]">
+    <.toast_loop mode="swap" class="w-[400px]">
       <:toast><.toast_card kind="primary" icon="sparkles" title="Issuing NF-e…" busy /></:toast>
       <:toast><.toast_card kind="success" icon="check-circle" title="NF-e authorised" /></:toast>
     </.toast_loop>

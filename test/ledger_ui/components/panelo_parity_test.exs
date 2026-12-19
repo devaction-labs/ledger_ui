@@ -339,7 +339,28 @@ defmodule LedgerUI.Components.PaneloParityTest do
   end
 
   describe "status_toast" do
-    test "the container is the Panelo surface: bg-panel, line-strong border, radius 12, 380 wide" do
+    test "look board: the same surface (bg-panel, line-strong 1px, radius 12, shadow-popover, 400 x 56)" do
+      out =
+        html(fn ->
+          assigns = %{}
+          ~H|<.status_toast look="board" state="ok" title="Done" />|
+        end)
+
+      for c <- [
+            "bg-panel",
+            "border-line-strong",
+            "rounded-[12px]",
+            "shadow-popover",
+            "w-(--lu-toast-w)",
+            "flex-none"
+          ] do
+        assert out =~ c, c
+      end
+
+      refute out =~ "rounded-[15px]"
+    end
+
+    test "the container is the Panelo surface: bg-panel, line-strong border, radius 12, 400 x 56" do
       out =
         html(fn ->
           assigns = %{}
@@ -351,13 +372,13 @@ defmodule LedgerUI.Components.PaneloParityTest do
             "border-line-strong",
             "rounded-[12px]",
             "w-(--lu-toast-w)",
-            "max-[400px]:max-w-full",
+            "max-[432px]:max-w-full",
             "flex-none",
             "py-2.5 pr-2.5 pl-3",
             "gap-2.5",
-            "text-[13.5px]",
+            "text-[14px]",
             "shadow-popover",
-            "min-h-11"
+            "h-14"
           ] do
         assert out =~ c, c
       end
@@ -559,7 +580,7 @@ defmodule LedgerUI.Components.PaneloParityTest do
       end
 
       assert card =~ "min-h-14"
-      assert status =~ "min-h-11"
+      assert status =~ "h-14"
     end
 
     test "the close button is 24px, round, the x is 14px in muted; the timer adds the draining water" do

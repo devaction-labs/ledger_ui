@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.1 — 2026-12-19
+
+- **toast · `status_toast look="board"` (#259):** o `board` tem a superfície do adendo (`bg-panel`, borda 1px `line-strong`, raio 12, `shadow-popover`, 400 de largura), no servidor e no hook, só por tokens. O raio de 15px e a borda translúcida medidos no showcase não vinham do kit: o exemplo medido ("Deploy de nexus_pro concluído", com ação "Ver") é o pill padrão da vitrine antiga (`lu-stoast`), não o `board`. Novo: `state="warn"` no `board` desenha o ponto `warn` (`bg-warn` com halo de 4px `warn-soft`), em vez de cair no `ok`.
+- **toast · negrito na descrição (#260):** a `description` aceita `**negrito**` como o título: o hook usa `rich()` no card e no `board`, e o `toast_card`/`status_toast look="board"` do servidor desenham `<b>` (ink, 600); o resto continua escapado.
+- **toast · barra de 3px só nos tons (#261):** o `toast_card` e o card do hook só desenham a barra vertical de 3px (`--c`) nos tons (info, success, warning, error, primary...); o tom `neutral` (cujo `--c` é o ink, preto no claro e branco no escuro) fica sem barra e com `ps-3.5` (14px) em vez de `ps-[27px]`. O hook ganha as classes `card_bar` e `card_flat`; `card` não traz mais a barra nem o padding.
+- **status_toast · tamanho único 400 × 56:** o `status_toast/1` (e o pill que o toaster desenha no navegador) passa a ter um só tamanho em todo o sistema: 400px de largura (`--lu-toast-w`, antes 380) e 56px de altura fixa (`h-14`, antes `min-h-11`). O texto se adapta à caixa (14px, entrelinha 19px, 2 linhas e depois cortado com o "Ver mais"), nunca a caixa ao texto; só o "Ver mais" aberto (`data-expanded`) deixa a altura crescer (`data-[expanded]:h-auto`). O `toast_card` e o `look="board"` acompanham a largura nova. A exceção de tela estreita passa a valer abaixo de 432px (`max-[432px]:max-w-full` e `@media (max-width: 432px)`). Cores e tokens não mudam (claro e escuro). Mudança visual: quem fixava 380px ao redor de um toast deve usar `var(--lu-toast-w)`. Prevalece sobre o adendo consolidado dos toasts (0.39.0: 380 de largura e `min-h-11`): vale 400 x 56 em todos os toasts; a fonte é `scripts/tw/tokens.json` e `scripts/tw/tw_theme.py` (o CSS gerado é só regenerado), com a exceção de tela estreita abaixo de 432px.
+
 ## 0.39.0 — 2026-12-19
 
 - **toasts · adendo consolidado (Fase 9, substitui os adendos A, B, C e D):** o desenho vem da prancha 10.2 · Feedback · toasts. Revoga o anel cônico do adendo A (0.37.0): o `status_toast/1` em execução volta a ser **água**.

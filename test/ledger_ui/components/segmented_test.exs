@@ -72,6 +72,54 @@ defmodule LedgerUI.Components.SegmentedTest do
     assert html =~ ~s(data-lu-on-change="[[&quot;push&quot;)
   end
 
+  describe "empty string value (#241)" do
+    test "options: \"\" is the chosen value and reaches the hidden input" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.segmented
+          id="f"
+          name="status"
+          value=""
+          options={[{"Todos", ""}, {"Abertos", "open"}]}
+        />
+        """)
+
+      assert html =~ ~r/<button[^>]*aria-pressed="true"[^>]*data-lu-value=""/s
+      assert length(Regex.scan(~r/aria-pressed="true"/, html)) == 1
+      assert html =~ ~r/<button[^>]*tabindex="0"[^>]*data-lu-value=""/s
+      assert html =~ ~r/<input[^>]*name="status"[^>]*value=""/
+    end
+
+    test "slots: \"\" is the chosen value" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.segmented id="f" value="" role="tablist">
+          <:option value="">Todos</:option>
+          <:option value="open">Abertos</:option>
+        </.segmented>
+        """)
+
+      assert html =~ ~r/<button[^>]*aria-selected="true"[^>]*data-lu-value=""/s
+      assert length(Regex.scan(~r/aria-selected="true"/, html)) == 1
+    end
+
+    test "nil still chooses nothing, even with a \"\" option" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.segmented id="f" name="s" value={nil} options={[{"Todos", ""}, {"Abertos", "open"}]} />
+        """)
+
+      refute html =~ ~s(aria-pressed="true")
+      assert length(Regex.scan(~r/tabindex="0"/, html)) == 1
+    end
+  end
+
   describe "icons and tabs (#61)" do
     test "icons: square buttons, no text, title and aria-label" do
       assigns = %{}

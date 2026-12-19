@@ -160,10 +160,15 @@ defmodule LedgerUI.Components.Toast do
   # nor the container (`flex-none`: a narrow flex parent does not shrink it; no `w-full`: a wide one does not
   # stretch it). Only a viewport narrower than 400px lets it give way (`max-w-full`).
   @fixed_w "w-(--lu-toast-w) flex-none max-[400px]:max-w-full"
-  @card "relative flex min-h-14 #{@fixed_w} items-start gap-3 overflow-hidden rounded-[12px] border py-3 ps-[27px] pe-3.5 text-sm leading-5 shadow-popover " <>
-          "midone:rounded-lg midone:py-4 midone:ps-7 " <>
-          "before:absolute before:inset-y-3 before:left-3.5 before:w-[3px] before:rounded-[2px] before:bg-(--c) before:content-[''] " <>
-          "midone:before:absolute midone:before:inset-y-4 midone:before:left-3 midone:before:w-[3px] midone:before:rounded-full midone:before:bg-(--c) midone:before:content-['']"
+  @card "relative flex min-h-14 #{@fixed_w} items-start gap-3 overflow-hidden rounded-[12px] border py-3 pe-3.5 text-sm leading-5 shadow-popover " <>
+          "midone:rounded-lg midone:py-4"
+  # The 3px bar of the tone (`--c`) exists only for the tones (info, success, warning, error, primary...), never for the
+  # neutral kind (its `--c` is the ink: black in light, white in dark). Without the bar the padding is the one of the other
+  # surfaces (`ps-3.5`, 14px).
+  @card_bar "ps-[27px] midone:ps-7 " <>
+              "before:absolute before:inset-y-3 before:left-3.5 before:w-[3px] before:rounded-[2px] before:bg-(--c) before:content-[''] " <>
+              "midone:before:absolute midone:before:inset-y-4 midone:before:left-3 midone:before:w-[3px] midone:before:rounded-full midone:before:bg-(--c) midone:before:content-['']"
+  @card_flat "ps-3.5"
   @card_light "border-line-strong bg-panel text-ink midone:bg-popover"
   # `tone="dark"` / `invert` no longer darken the card: the same light surface (Panelo), by tokens
   @card_dark "border-line-strong bg-panel text-ink midone:bg-popover"
@@ -172,8 +177,8 @@ defmodule LedgerUI.Components.Toast do
   @tile_light "bg-(--c-soft) text-(--c-ink)"
   @tile_dark @tile_light
   @body "relative flex min-w-0 flex-1 flex-col gap-0.5 pt-1 [&_b]:font-semibold"
-  @desc_light "text-[13px] leading-[18px] text-ink/85"
-  @desc_dark "text-[13px] leading-[18px] text-ink/85"
+  @desc_light "text-[13px] leading-[18px] text-ink/85 [&_b]:font-semibold [&_b]:text-ink"
+  @desc_dark "text-[13px] leading-[18px] text-ink/85 [&_b]:font-semibold [&_b]:text-ink"
   # the close button: 24px, round, the x icon (14px, `size-3.5`) in muted
   @close "relative grid size-6 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-muted hover:bg-hover"
   # With a timer (only the toasts the hook draws, `duration` > 0): the time left is water draining in the button (level = time
@@ -264,7 +269,7 @@ defmodule LedgerUI.Components.Toast do
   @board "flex #{@fixed_w} items-center gap-3 rounded-[12px] border border-line-strong bg-panel px-4 py-3 text-ink shadow-popover"
   @board_text "flex min-w-0 flex-col gap-0.5"
   @board_title "text-[14px] font-medium"
-  @board_desc "text-[13px] text-muted"
+  @board_desc "text-[13px] text-muted [&_b]:font-semibold [&_b]:text-ink"
   @board_act "ml-2 cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-ink no-underline"
   @board_icon "size-[18px] flex-none"
   @board_tone %{"ok" => "text-pos", "err" => "text-neg", "warn" => "text-warn"}
@@ -292,6 +297,8 @@ defmodule LedgerUI.Components.Toast do
     "more_chevron" => @more_chevron,
     "actions_hide" => @actions_hide,
     "card" => @card,
+    "card_bar" => @card_bar,
+    "card_flat" => @card_flat,
     "light" => @card_light,
     "dark" => @card_dark,
     "fail" => @card_fail,
@@ -888,6 +895,7 @@ defmodule LedgerUI.Components.Toast do
         :classes,
         cx([
           @card,
+          if(kind == "neutral", do: @card_flat, else: @card_bar),
           LedgerUI.Color.vars(kind),
           if(state == "fail",
             do: [@card_fail, "text-ink"],
@@ -1126,6 +1134,28 @@ defmodule LedgerUI.Components.Toast do
     end
   end
 
+  # `**bold**` becomes `<b>bold</b>` (as the hook's `rich()`); the rest is escaped by HEEx, never `raw/1`.
+  defp rich(text) do
+    assigns = %{
+      parts:
+        for part <- Regex.split(~r/\*\*(.+?)\*\*/, to_string(text), include_captures: true) do
+          case Regex.run(~r/\A\*\*(.+?)\*\*\z/, part) do
+            [_, bold] -> {:b, bold}
+            _ -> {:text, part}
+          end
+        end
+    }
+
+    ~H"""
+    <%= for {kind, part} <- @parts do %>
+      <b :if={kind == :b}>{part}</b>
+      <%= if kind == :text do %>
+        {part}
+      <% end %>
+    <% end %>
+    """
+  end
+
   defp toast_card_body(assigns) do
     ~H"""
     <div data-part="toast-card" id={@id} class={[@classes, @class]} {@rest}>
@@ -1145,7 +1175,7 @@ defmodule LedgerUI.Components.Toast do
             data-part="toast-description"
             data-clamp={@clamp_n}
             class={[@desc_cls, clamp_cls(@clamp_n)]}
-          >{@description}</span>
+          >{rich(@description)}</span>
           <button
             :if={@clamp_n}
             id={@more_id}
@@ -1290,17 +1320,19 @@ defmodule LedgerUI.Components.Toast do
       ])
       |> assign(:dot_ok, @dot <> " " <> @dot_ok)
       |> assign(:dot_err, @dot <> " " <> @dot_err)
+      |> assign(:dot_warn, @dot <> " " <> @dot_warn)
 
     ~H"""
     <div data-part="status-toast" data-look="board" class={[@board, @class]} {@attrs}>
       <.icon :if={@icon} name={@icon} class={@icon_cls} />
-      <span :if={!@icon && @state != "err"} data-part="status-toast-dot" class={@dot_ok}></span>
+      <span :if={!@icon && @state not in ["err", "warn"]} data-part="status-toast-dot" class={@dot_ok}></span>
       <span :if={!@icon && @state == "err"} data-part="status-toast-dot" class={@dot_err}></span>
+      <span :if={!@icon && @state == "warn"} data-part="status-toast-dot" class={@dot_warn}></span>
       <span data-part="status-toast-msg" class={@board_text}>
         <span class={@board_title}>
           {if blank_slot?(@inner_block), do: @title_text, else: render_slot(@inner_block)}
         </span>
-        <span :if={@description} class={@board_desc}>{@description}</span>
+        <span :if={@description} class={@board_desc}>{rich(@description)}</span>
       </span>
       <%= for a <- @action do %>
         <a

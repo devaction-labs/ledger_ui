@@ -29,7 +29,7 @@ label at the left in 13px `muted` and, after it, the control that picks the valu
 a date picker or a `<.filter_menu>`) with no frame of its own.
 
     <.filter_chip label="Status">
-      <.filter_menu id="status-filter" icon="chevron-down" label="Todos" show_count={false} groups={@groups} />
+      <.filter_menu id="status-filter" label="Todos" groups={@groups} />
     </.filter_chip>
 
     <.filter_chip label="Cliente" for="client-q"><.input id="client-q" name="q" placeholder="Buscar" /></.filter_chip>
@@ -42,9 +42,11 @@ win over the size, variant and state classes of the control, whichever the order
 its own width (`class="w-40"` on the control, or `class` on the chip to give the box a width).
 
 With a `filter_menu` inside the chip does not shrink (`flex-none`, through `has-[...]`, so it also wins over a
-`flex-1` in `class`) and hides the count of the trigger (`[data-part=filter-count]` inside `data-lu-trigger`;
-the counts of the groups in the open panel stay). Pass `show_count={false}` to the `filter_menu` anyway
-(kit 0.36.1+): it is the one that never draws the count.
+`flex-1` in `class`) and the trigger reads "Todos ⌄": the icon before the value (the funnel, or an `icon`) is
+hidden, and one chevron is drawn after it (and after the count). The count of the trigger
+(`[data-part=filter-count]`) shows only from 2 chosen values (`Análise, Autorizado  2`): with 1 value the chip
+hides it. Pass `show_count="multi"` (or `{false}`) to the `filter_menu` to have the menu itself do it. The counts
+of the groups in the open panel stay.
 
 The root is `data-part="filter-field"` (`filter-chip` is the item of `filter_chips/1`) and the label
 `filter-field-label`.

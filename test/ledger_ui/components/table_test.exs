@@ -367,6 +367,56 @@ defmodule LedgerUI.Components.TableTest do
       assert html =~ "whitespace-nowrap"
     end
 
+    test "minmax(px, fr) shares the free width by fraction in table mode" do
+      assigns = %{rows: [%{n: 1}]}
+
+      html = rendered_to_string(~H|<.table id="s" rows={@rows}>
+  <:col :let={r} label="A" width="minmax(160px,1.4fr)">{r.n}</:col>
+  <:col :let={r} label="B" width="minmax(100px,1fr)">{r.n}</:col>
+  <:col :let={r} label="C" width="max-content">{r.n}</:col>
+</.table>|)
+
+      assert html =~ "--g:14;--gt:24"
+      assert html =~ "--g:10;--gt:24"
+      assert html =~ "min-width:160px"
+      assert html =~ "min-width:100px"
+      assert html =~ "w-[calc(100%*var(--g)/var(--gt))]"
+      assert html =~ "max-w-0 overflow-hidden text-ellipsis"
+      refute html =~ ~s(<td data-part="table-cell" class="w-full)
+      refute html =~ ~s(w-full max-w-0)
+      # the max-content column is untouched
+      assert html =~ ~s(<td data-part="table-cell" class="whitespace-nowrap">)
+    end
+
+    test "an explicit grow, min and wrap win over the fraction of the width" do
+      assigns = %{rows: [%{n: 1}]}
+
+      html = rendered_to_string(~H|<.table id="s" rows={@rows}>
+  <:col :let={r} label="A" width="minmax(160px,1.4fr)" grow={3} min="12rem" wrap="auto">
+    {r.n}
+  </:col>
+  <:col :let={r} label="B" width="minmax(100px,1fr)">{r.n}</:col>
+</.table>|)
+
+      assert html =~ "--g:3;--gt:13"
+      assert html =~ "--g:10;--gt:13"
+      assert html =~ "--cmin:12rem"
+      refute html =~ "min-width:160px"
+      assert html =~ "whitespace-normal"
+    end
+
+    test "a single minmax(px, fr) column takes the free width" do
+      assigns = %{rows: [%{n: 1}]}
+
+      html = rendered_to_string(~H|<.table id="s" rows={@rows}>
+  <:col :let={r} label="A" width="minmax(160px,1.4fr)">{r.n}</:col>
+  <:col :let={r} label="B">{r.n}</:col>
+</.table>|)
+
+      assert html =~ ~s(whitespace-nowrap w-full" style="min-width:160px")
+      refute html =~ "--gt"
+    end
+
     test "the card layout keeps its own width and min width classes after the sizing ones" do
       html = sizing_html(:card)
       assert html =~ "w-full"

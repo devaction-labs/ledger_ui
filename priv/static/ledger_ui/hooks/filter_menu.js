@@ -98,7 +98,8 @@ export default {
     if (c) {
       const n = this.appliedCount()
       c.textContent = n
-      hide(c, n === 0, "inline-grid")
+      c.dataset.luN = n
+      hide(c, n < (parseInt(c.dataset.luCountMin, 10) || 1), "inline-grid")
     }
     for (const g of this.filters()) {
       const n = this.inputs(g).filter((i) => i.checked && i.value !== "").length

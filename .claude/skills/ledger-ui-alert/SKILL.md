@@ -40,6 +40,11 @@ Styled only with Tailwind utilities (the colour enters as `--c`/`--c-on`/`--c-so
 
     <.alert layout="banner" color="warning" variant="soft">Maintenance tonight at 22:00.</.alert>
 
+`variant="canvas"` (the default) is the white panel with `color="neutral"` and is tinted by the
+tone with any other colour (`bg-(--c-soft)`, a 28% border, 30% for primary and warning, icon in
+the tone, title in ink), as the board's `.lu-alert.pos/.neg/.warn/.info/.acc`. `color="dark"` is
+the inverted box (`bg-(--c) text-(--c-on)`, readable in both themes). The midone skin is unchanged.
+
 `loop` plays the canvas loop of the alert entering (`mo-alin`, CSS only).
 
 `title` is the bold line and `description` the line under it; any other content goes in the

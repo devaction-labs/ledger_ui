@@ -120,6 +120,55 @@ defmodule LedgerUI.Components.AlertTest do
              "[&amp;&gt;svg]:text-(--c-ink)"
   end
 
+  describe "canvas tinted by the tone (#242)" do
+    test "neutral (the default) keeps the white panel" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.alert>x</.alert>|)
+      assert html =~ "border-line bg-panel text-ink"
+      refute html =~ "bg-(--c-soft)"
+      html = rendered_to_string(~H|<.alert color="neutral" variant="canvas">x</.alert>|)
+      assert html =~ "border-line bg-panel text-ink"
+    end
+
+    test "a tone tints background, border and icon" do
+      for {color, pct} <- [
+            {"success", 28},
+            {"error", 28},
+            {"info", 28},
+            {"secondary", 28},
+            {"warning", 30},
+            {"primary", 30}
+          ] do
+        assigns = %{color: color}
+        html = rendered_to_string(~H|<.alert color={@color} title="T" description="D" />|)
+
+        assert html =~ "bg-(--c-soft)"
+        assert html =~ "border-[color-mix(in_oklab,var(--c)_#{pct}%,transparent)]"
+        assert html =~ "text-ink [&amp;&gt;svg]:text-(--c-ink)"
+        refute html =~ "border-line"
+        refute html =~ ~r/(?<!midone:)bg-panel/
+        assert html =~ ~s(class="text-ink-2")
+      end
+    end
+
+    test "dark is the inverted box, text on --c-on (flips with the theme)" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.alert color="dark" description="D" />|)
+      assert html =~ "border-transparent bg-(--c) text-(--c-on) [&amp;&gt;svg]:text-(--c-on)"
+      refute html =~ "text-white"
+      refute html =~ ~r/(?<!midone:)bg-panel/
+      refute html =~ ~s(class="text-ink-2")
+    end
+
+    test "explicit variants are unchanged" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.alert color="success" variant="bordered">x</.alert>|)
+
+      assert html =~
+               "border-[color-mix(in_oklab,var(--c)_35%,transparent)] bg-(--c-soft) text-(--c-ink)"
+    end
+  end
+
   test "closed alert is hidden and dismiss_alert/0 hides the closest alert" do
     assigns = %{}
     assert rendered_to_string(~H|<.alert open={false}>x</.alert>|) =~ "hidden"

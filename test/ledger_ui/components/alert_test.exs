@@ -151,10 +151,11 @@ defmodule LedgerUI.Components.AlertTest do
       end
     end
 
-    test "dark is the dark soft box with white text" do
+    test "dark is the inverted box, text on --c-on (flips with the theme)" do
       assigns = %{}
       html = rendered_to_string(~H|<.alert color="dark" description="D" />|)
-      assert html =~ "bg-(--c-soft) text-white"
+      assert html =~ "border-transparent bg-(--c) text-(--c-on) [&amp;&gt;svg]:text-(--c-on)"
+      refute html =~ "text-white"
       refute html =~ ~r/(?<!midone:)bg-panel/
       refute html =~ ~s(class="text-ink-2")
     end

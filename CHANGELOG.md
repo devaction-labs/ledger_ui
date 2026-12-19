@@ -2,7 +2,7 @@
 
 ## Não lançado
 
-- **alert `variant="canvas"` tingido no tom (#242):** o `<.alert>` padrão (`variant="canvas"`) com `color` de tom (`primary`, `secondary`, `info`, `success`, `warning`, `error`) deixa de ser sempre o painel branco e passa a seguir a prancha Panelo: fundo `bg-(--c-soft)`, borda a 28% do tom (30% em `primary` e `warning`), ícone no tom, título em `ink` e descrição/corpo em `ink-2`. `color="neutral"` (padrão) continua igual (`border-line bg-panel`); `color="dark"` fica com o fundo escuro suave e texto branco. Mudança visual: quem usava `color="success"` etc. com o canvas e queria o painel branco deve usar `color="neutral"`. A skin midone não muda.
+- **alert `variant="canvas"` tingido no tom (#242):** o `<.alert>` padrão (`variant="canvas"`) com `color` de tom (`primary`, `secondary`, `info`, `success`, `warning`, `error`) deixa de ser sempre o painel branco e passa a seguir a prancha Panelo: fundo `bg-(--c-soft)`, borda a 28% do tom (30% em `primary` e `warning`), ícone no tom, título em `ink` e descrição/corpo em `ink-2`. `color="neutral"` (padrão) continua igual (`border-line bg-panel`); `color="dark"` fica invertido (`bg-(--c) text-(--c-on)`, contraste 18:1 no claro e 16:1 no escuro, sem cor fixa). Mudança visual: quem usava `color="success"` etc. com o canvas e queria o painel branco deve usar `color="neutral"`. A skin midone não muda.
 
 ## 0.37.0 — 2026-12-19
 

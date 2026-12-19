@@ -43,7 +43,7 @@ Styled only with Tailwind utilities (the colour enters as `--c`/`--c-on`/`--c-so
 `variant="canvas"` (the default) is the white panel with `color="neutral"` and is tinted by the
 tone with any other colour (`bg-(--c-soft)`, a 28% border, 30% for primary and warning, icon in
 the tone, title in ink), as the board's `.lu-alert.pos/.neg/.warn/.info/.acc`. `color="dark"` is
-the dark soft box with white text. The midone skin is unchanged.
+the inverted box (`bg-(--c) text-(--c-on)`, readable in both themes). The midone skin is unchanged.
 
 `loop` plays the canvas loop of the alert entering (`mo-alin`, CSS only).
 

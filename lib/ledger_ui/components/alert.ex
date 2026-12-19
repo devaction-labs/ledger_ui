@@ -19,7 +19,7 @@ defmodule LedgerUI.Components.Alert do
   `variant="canvas"` (the default) is the white panel with `color="neutral"` and is tinted by the
   tone with any other colour (`bg-(--c-soft)`, a 28% border, 30% for primary and warning, icon in
   the tone, title in ink), as the board's `.lu-alert.pos/.neg/.warn/.info/.acc`. `color="dark"` is
-  the dark soft box with white text. The midone skin is unchanged.
+  the inverted box (`bg-(--c) text-(--c-on)`, readable in both themes). The midone skin is unchanged.
 
   `loop` plays the canvas loop of the alert entering (`mo-alin`, CSS only).
 
@@ -259,14 +259,14 @@ defmodule LedgerUI.Components.Alert do
 
   # `canvas` is the white panel for `neutral`/nil; with a tone it is tinted like the board's
   # `.lu-alert.acc/.pos/.neg/.warn/.info`: soft background, 28% border (30% for primary and warning),
-  # icon in the tone, title in ink. `dark` keeps its dark soft box with white text.
+  # icon in the tone, title in ink. `dark` is the inverted box (`--c`/`--c-on`, which flip with the theme: 18:1 in light, 16:1 in dark).
   defp variant_cls("canvas", color) do
     case LedgerUI.Color.resolve(color) do
       c when c in [nil, "neutral"] ->
         @variant_cls["canvas"]
 
       "dark" ->
-        "border-[color-mix(in_oklab,var(--c)_28%,transparent)] bg-(--c-soft) text-white [&>svg]:text-white"
+        "border-transparent bg-(--c) text-(--c-on) [&>svg]:text-(--c-on)"
 
       c ->
         "#{canvas_border(c)} bg-(--c-soft) text-ink [&>svg]:text-(--c-ink)"

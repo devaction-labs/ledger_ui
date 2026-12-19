@@ -16,6 +16,11 @@ defmodule LedgerUI.Components.Alert do
 
       <.alert layout="banner" color="warning" variant="soft">Maintenance tonight at 22:00.</.alert>
 
+  `variant="canvas"` (the default) is the white panel with `color="neutral"` and is tinted by the
+  tone with any other colour (`bg-(--c-soft)`, a 28% border, 30% for primary and warning, icon in
+  the tone, title in ink), as the board's `.lu-alert.pos/.neg/.warn/.info/.acc`. `color="dark"` is
+  the dark soft box with white text. The midone skin is unchanged.
+
   `loop` plays the canvas loop of the alert entering (`mo-alin`, CSS only).
 
   `title` is the bold line and `description` the line under it; any other content goes in the
@@ -55,7 +60,7 @@ defmodule LedgerUI.Components.Alert do
   # the lines under the title keep the colour of the box (80%), not the quiet ink
   @midone_text "midone:gap-1 midone:[&>:not([data-part=alert-title])]:text-inherit midone:[&>:not([data-part=alert-title])]:opacity-80"
 
-  # the line under the title is a quieter ink on the tinted variants
+  # the line under the title is a quieter ink on the tinted variants (and on a toned `canvas`)
   @quiet ~w(outline soft bordered)
 
   @accent %{
@@ -160,7 +165,7 @@ defmodule LedgerUI.Components.Alert do
           "[&_b]:font-semibold midone:[&_b]:font-medium",
           shape_cls(assigns.layout, assigns.shape, assigns.size),
           assigns.color && LedgerUI.Midone.color_vars(assigns.color),
-          assigns.variant && @variant_cls[assigns.variant],
+          assigns.variant && variant_cls(assigns.variant, assigns.color),
           @midone_box,
           midone_look(assigns),
           !assigns.variant && "border-transparent",
@@ -169,7 +174,7 @@ defmodule LedgerUI.Components.Alert do
             "animate-[mo-alin_6s_cubic-bezier(.2,.8,.2,1)_infinite] motion-reduce:animate-none"
         ])
       )
-      |> assign(:quiet?, assigns.variant in @quiet)
+      |> assign(:quiet?, quiet?(assigns.variant, assigns.color))
       |> assign(:attrs, Map.put_new(rest, :role, "alert"))
       |> assign(:close_cls, @close)
       |> assign(:midone_text, @midone_text)
@@ -182,7 +187,7 @@ defmodule LedgerUI.Components.Alert do
         rest: [],
         title_text: [:rest],
         classes: [:layout, :shape, :size, :color, :variant, :accent, :loop],
-        quiet?: [:variant],
+        quiet?: [:variant, :color],
         attrs: [:rest],
         close_cls: [],
         midone_text: [],
@@ -251,6 +256,33 @@ defmodule LedgerUI.Components.Alert do
     </div>
     """
   end
+
+  # `canvas` is the white panel for `neutral`/nil; with a tone it is tinted like the board's
+  # `.lu-alert.acc/.pos/.neg/.warn/.info`: soft background, 28% border (30% for primary and warning),
+  # icon in the tone, title in ink. `dark` keeps its dark soft box with white text.
+  defp variant_cls("canvas", color) do
+    case LedgerUI.Color.resolve(color) do
+      c when c in [nil, "neutral"] ->
+        @variant_cls["canvas"]
+
+      "dark" ->
+        "border-[color-mix(in_oklab,var(--c)_28%,transparent)] bg-(--c-soft) text-white [&>svg]:text-white"
+
+      c ->
+        "#{canvas_border(c)} bg-(--c-soft) text-ink [&>svg]:text-(--c-ink)"
+    end
+  end
+
+  defp variant_cls(variant, _color), do: @variant_cls[variant]
+
+  defp canvas_border(c) when c in ["primary", "warning"],
+    do: "border-[color-mix(in_oklab,var(--c)_30%,transparent)]"
+
+  defp canvas_border(_), do: "border-[color-mix(in_oklab,var(--c)_28%,transparent)]"
+
+  # the lines under the title are quieter on the tinted variants, canvas included when it has a tone
+  defp quiet?("canvas", color), do: LedgerUI.Color.resolve(color) not in [nil, "neutral", "dark"]
+  defp quiet?(variant, _color), do: variant in @quiet
 
   defp midone_look(%{variant: nil}), do: nil
 

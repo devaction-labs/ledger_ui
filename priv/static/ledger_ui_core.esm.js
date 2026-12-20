@@ -30,6 +30,7 @@ import HookHotkey from "./ledger_ui/hooks/hotkey.js"
 import HookIndeterminate from "./ledger_ui/hooks/indeterminate.js"
 import HookInputMask from "./ledger_ui/hooks/input_mask.js"
 import HookLandingNav from "./ledger_ui/hooks/landing_nav.js"
+import HookMapTracker from "./ledger_ui/hooks/map_tracker.js"
 import HookMonochromeToggle from "./ledger_ui/hooks/monochrome_toggle.js"
 import HookNumberInput from "./ledger_ui/hooks/number_input.js"
 import HookOtp from "./ledger_ui/hooks/otp.js"
@@ -96,6 +97,7 @@ export const Hooks = {
   "LedgerUI.Indeterminate": HookIndeterminate,
   "LedgerUI.InputMask": HookInputMask,
   "LedgerUI.LandingNav": HookLandingNav,
+  "LedgerUI.MapTracker": HookMapTracker,
   "LedgerUI.MonochromeToggle": HookMonochromeToggle,
   "LedgerUI.NumberInput": HookNumberInput,
   "LedgerUI.Otp": HookOtp,

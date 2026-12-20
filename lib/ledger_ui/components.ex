@@ -84,6 +84,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.LandingNav,
     LedgerUI.Components.LiveBadge,
     LedgerUI.Components.Logo,
+    LedgerUI.Components.MapTracker,
     LedgerUI.Components.Mask,
     LedgerUI.Components.MenuList,
     LedgerUI.Components.MiniCard,
@@ -180,6 +181,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.Alert => [dismiss_alert: 0, dismiss_alert: 1],
     LedgerUI.Components.Calendar => [calendar_range: 2, calendar_range: 3],
     LedgerUI.Components.DatePicker => [date_picker_clear: 1, date_picker_clear: 2],
+    LedgerUI.Components.MapTracker => [decode_polyline: 1, decode_polyline: 2],
     LedgerUI.Components.Table => [table_toggle_row: 1, table_toggle_row: 2],
     LedgerUI.Components.TextEditor => [
       insert_html: 3,

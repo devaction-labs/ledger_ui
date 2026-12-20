@@ -555,3 +555,7 @@ Onde o pedido e o site do Panelo divergiam, o kit passou a seguir o site (as exc
 | `navbar_bell dot` (padrão do tom) | `pos` (verde) | `neg` (vermelho); `tone="pos"` continua valendo |
 
 Quem usava `bg-page` para "o fundo do card" ou `border-line-strong/70` para o anel do card precisa trocar por `bg-panel` e `line-card/70`; as outras paletas (`ledger`, `crepusculo`, `classic`, `midone`) definem os seus `bg-page`/`bg-shell`/`line` e não mudam.
+
+## 0.36.0: table plain por padrão (0.40.1: `--tbl-edge`)
+
+A 0.36.0 mudou o padrão de `table/1` para `variant="plain"` (Panelo) e zerou o `padding-left` da primeira coluna (cabeçalho e corpo). Quem usava a tabela solta (fora de card) e quer o recuo antigo (`--tpx`, 14px) deve passar `variant={nil}` (a tabela sem variante) ou `bleed`. Desde a 0.40.1 a primeira coluna lê `--tbl-edge` (padrão 0px): o corpo sem padding de `card`/`card_body` define `--tbl-edge: var(--card-p, 16px)` e a tabela plain alinha com o card; para outro recuo defina `[--tbl-edge:Npx]` na tabela ou num ancestral.

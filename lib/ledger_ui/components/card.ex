@@ -361,7 +361,7 @@ defmodule LedgerUI.Components.Card do
         data-part="card-body"
         class={[
           "relative min-w-0 flex-1 bg-panel in-data-[surface=nest]:bg-raised",
-          if(@body_padded, do: "p-4", else: "p-0"),
+          if(@body_padded, do: "p-4", else: "p-0 [--tbl-edge:var(--card-p,16px)]"),
           @body_class
         ]}
       >
@@ -497,7 +497,7 @@ defmodule LedgerUI.Components.Card do
         data-part="card-body"
         class={[
           body_classes(@frame),
-          if(@body_padded, do: "p-4", else: "p-0"),
+          if(@body_padded, do: "p-4", else: "p-0 [--tbl-edge:var(--card-p,16px)]"),
           @body_class
         ]}
       >
@@ -510,7 +510,7 @@ defmodule LedgerUI.Components.Card do
         data-part="card-body"
         class={[
           panel_class(),
-          if(@body_padded, do: "p-4", else: "p-0"),
+          if(@body_padded, do: "p-4", else: "p-0 [--tbl-edge:var(--card-p,16px)]"),
           @body_class
         ]}
       >
@@ -734,7 +734,7 @@ defmodule LedgerUI.Components.Card do
       a.color && LedgerUI.Color.vars(a.color),
       a.gradient && @gradients[a.gradient],
       if(a.shape == "xl", do: "rounded-xl", else: "rounded-lg"),
-      if(a.padded, do: @sizes[a.size], else: "p-0"),
+      if(a.padded, do: @sizes[a.size], else: "p-0 [--tbl-edge:var(--card-p,16px)]"),
       if(a.size == "md", do: "min-h-[92px]", else: "min-h-0"),
       raised_classes(a.raised)
     ]
@@ -892,7 +892,7 @@ defmodule LedgerUI.Components.Card do
       data-part="card-body"
       class={[
         "relative min-w-0 flex-1 bg-panel in-data-[surface=nest]:bg-raised",
-        if(@padded, do: "p-4", else: "p-0"),
+        if(@padded, do: "p-4", else: "p-0 [--tbl-edge:var(--card-p,16px)]"),
         @class
       ]}
       {@rest}

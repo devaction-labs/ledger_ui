@@ -520,7 +520,7 @@ defmodule LedgerUI.Components.TableTest do
       assert html =~
                "[:where(&amp;&gt;thead&gt;tr&gt;th)]:[border-color:var(--thb,var(--lu-line))]"
 
-      assert html =~ "[&amp;&gt;thead&gt;tr&gt;th:first-child]:pl-0"
+      assert html =~ "[&amp;&gt;thead&gt;tr&gt;th:first-child]:pl-[var(--tbl-edge,0px)]"
       refute html =~ "rounded-[18px]"
       refute html =~ "nth-child(even)"
       refute html =~ "--tbr:1px"
@@ -536,6 +536,38 @@ defmodule LedgerUI.Components.TableTest do
 
       refute html =~ "--thb:var(--lu-line-strong)"
       assert html =~ "rounded-[18px] border border-line bg-panel"
+    end
+  end
+
+  describe "plain edge (--tbl-edge)" do
+    defp plain_table(assigns) do
+      ~H"""
+      <.table id="t" rows={@rows} bleed={@bleed} on_select={@on_select} row_key={& &1.id}>
+        <:col :let={r} label="N">{r.n}</:col>
+      </.table>
+      """
+      |> rendered_to_string()
+      |> String.replace("&amp;", "&")
+      |> String.replace("&gt;", ">")
+    end
+
+    test "the plain first column reads --tbl-edge (0px when undefined)" do
+      html = plain_table(%{rows: [%{id: 1, n: "a"}], bleed: false, on_select: nil})
+
+      assert html =~ "[&>thead>tr>th:first-child]:pl-[var(--tbl-edge,0px)]"
+      assert html =~ "[&>tbody>tr>td:first-child]:pl-[var(--tbl-edge,0px)]"
+      assert html =~ "[&>thead>tr>th:last-child]:pr-[var(--tbl-edge,var(--tpx,14px))]"
+      assert html =~ "[&>tbody>tr>td:last-child]:pr-[var(--tbl-edge,var(--tpx,14px))]"
+      refute html =~ "first-child]:pl-0"
+      refute html =~ "[--tbl-edge:"
+    end
+
+    test "bleed keeps its edges and the selection cell its own inset" do
+      html = plain_table(%{rows: [%{id: 1, n: "a"}], bleed: true, on_select: "sel"})
+
+      assert html =~ "[&>thead>tr>th:first-child]:pl-[var(--card-p,16px)]"
+      assert html =~ "[&>thead>tr>th:last-child]:pr-[var(--card-p,16px)]"
+      assert html =~ "w-9 pl-[var(--tpx,14px)] pr-0"
     end
   end
 end

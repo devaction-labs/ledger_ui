@@ -21,7 +21,7 @@ defmodule LedgerUI.Components.Table do
   `top`) rounds the rows or the header row.
 
   **`--tbl-edge`:** the default `plain` table has no padding at the left of its first column. It reads
-  `padding-left: var(--tbl-edge, 0px)`, and a card body without padding (`body_padded={false}`,
+  `padding-left: var(--tbl-edge, 0px)` (and the last one `padding-right: var(--tbl-edge, var(--tpx))`), and a card body without padding (`body_padded={false}`,
   `card_body padded={false}`) sets `--tbl-edge: var(--card-p, 16px)`, so a plain table inside it lines
   up with the card (16px). Outside a card, or in a padded body, the variable is not set and the edge
   stays at 0. Set it yourself (`class="[--tbl-edge:24px]"` on the table or on any ancestor) to choose the
@@ -304,7 +304,7 @@ defmodule LedgerUI.Components.Table do
 
   # `plain` (Panelo): header 12.5px / 500 muted over a `line-strong` rule, cells 13.5px over a `line-strong` 60%
   # rule, 10px of side padding (the first column flush left), no zebra, no vertical borders, no card around
-  @plain "[:where(&)]:[--tpx:10px] [:where(&)]:[--th-py:8px] [:where(&)]:[--td-py:9px] [:where(&)]:[--td-fs:13.5px] [--thb:var(--lu-line-strong)] [--tbb:1px_solid_color-mix(in_oklab,var(--lu-line-strong)_60%,transparent)] [&>thead>tr>th:first-child]:pl-[var(--tbl-edge,0px)] [&>tbody>tr>td:first-child]:pl-[var(--tbl-edge,0px)]"
+  @plain "[:where(&)]:[--tpx:10px] [:where(&)]:[--th-py:8px] [:where(&)]:[--td-py:9px] [:where(&)]:[--td-fs:13.5px] [--thb:var(--lu-line-strong)] [--tbb:1px_solid_color-mix(in_oklab,var(--lu-line-strong)_60%,transparent)] [&>thead>tr>th:first-child]:pl-[var(--tbl-edge,0px)] [&>tbody>tr>td:first-child]:pl-[var(--tbl-edge,0px)] [&>thead>tr>th:last-child]:pr-[var(--tbl-edge,var(--tpx,14px))] [&>tbody>tr>td:last-child]:pr-[var(--tbl-edge,var(--tpx,14px))]"
 
   @variant_classes %{
     "plain" => @plain,

@@ -4,7 +4,7 @@
 
 ### Correções
 
-- **table:** table plain dentro de card sem padding volta a alinhar com o card (`--tbl-edge`). Desde a 0.36.0 o `plain` zerava o `padding-left` da primeira coluna e, em `card body_padded={false}`, a tabela encostava na borda. Agora a célula lê `var(--tbl-edge, 0px)`; o corpo sem padding do `card`/`card_body` define `--tbl-edge: var(--card-p, 16px)` e o `bleed` também. Fora de card ou em corpo com padding nada muda. A célula de seleção (checkbox) na primeira coluna passa a ter o recuo do card em vez de ficar colada.
+- **table:** table plain dentro de card sem padding volta a alinhar com o card (`--tbl-edge`). Desde a 0.36.0 o `plain` zerava o `padding-left` da primeira coluna e, em `card body_padded={false}`, a tabela encostava na borda. Agora a primeira coluna lê `var(--tbl-edge, 0px)` e a última `var(--tbl-edge, var(--tpx))` (as duas pontas ficam iguais ao padding do card); o corpo sem padding do `card`/`card_body` define `--tbl-edge: var(--card-p, 16px)` e o `bleed` também. Fora de card ou em corpo com padding nada muda. A célula de seleção (checkbox) na primeira coluna passa a ter o recuo do card em vez de ficar colada.
 
 ## 0.40.0 — 2026-12-19
 

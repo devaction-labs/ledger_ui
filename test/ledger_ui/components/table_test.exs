@@ -556,6 +556,8 @@ defmodule LedgerUI.Components.TableTest do
 
       assert html =~ "[&>thead>tr>th:first-child]:pl-[var(--tbl-edge,0px)]"
       assert html =~ "[&>tbody>tr>td:first-child]:pl-[var(--tbl-edge,0px)]"
+      assert html =~ "[&>thead>tr>th:last-child]:pr-[var(--tbl-edge,var(--tpx,14px))]"
+      assert html =~ "[&>tbody>tr>td:last-child]:pr-[var(--tbl-edge,var(--tpx,14px))]"
       refute html =~ "first-child]:pl-0"
       refute html =~ "[--tbl-edge:"
     end

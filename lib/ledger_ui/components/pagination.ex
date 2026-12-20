@@ -1076,28 +1076,45 @@ defmodule LedgerUI.Components.Pagination do
 
   defp loop_attrs(_, _, attrs), do: attrs
 
-  # The numbers (and `:ellipsis`) to show.
+  # The numbers (and `:ellipsis`) to show. The window always holds `page - siblings..page + siblings`;
+  # an ellipsis never hides a single page (the number is shown instead).
   @doc false
   def items(page, total, a) do
     b = a.boundaries
     s = a.siblings
     slots = 2 * b + 2 * s + 2
+    head = Enum.to_list(1..b//1)
+    tail = Enum.to_list((total - b + 1)..total//1)
 
     cond do
       total <= slots ->
         Enum.to_list(1..total)
 
       page <= b + s + 2 ->
-        Enum.to_list(1..(slots - b - 1)) ++ [:ellipsis] ++ Enum.to_list((total - b + 1)..total)
+        (Enum.to_list(1..max(slots - b - 1, page + s)) ++ [:ellipsis] ++ tail) |> fill_gaps(total)
 
       page >= total - (b + s + 1) ->
-        Enum.to_list(1..b) ++ [:ellipsis] ++ Enum.to_list((total - (slots - b - 1) + 1)..total)
+        first = min(total - (slots - b - 1) + 1, page - s)
+        (head ++ [:ellipsis] ++ Enum.to_list(first..total)) |> fill_gaps(total)
 
       true ->
-        Enum.to_list(1..b) ++
-          [:ellipsis] ++
-          Enum.to_list((page - s)..(page + s)) ++
-          [:ellipsis] ++ Enum.to_list((total - b + 1)..total)
+        (head ++ [:ellipsis] ++ Enum.to_list((page - s)..(page + s)) ++ [:ellipsis] ++ tail)
+        |> fill_gaps(total)
     end
+  end
+
+  # Swaps an ellipsis that would hide exactly one page for that page.
+  defp fill_gaps(list, total) do
+    list
+    |> Enum.with_index()
+    |> Enum.map(fn
+      {:ellipsis, i} ->
+        prev = list |> Enum.take(i) |> Enum.reverse() |> Enum.find(0, &is_integer/1)
+        next = list |> Enum.drop(i + 1) |> Enum.find(total + 1, &is_integer/1)
+        if next - prev == 2, do: prev + 1, else: :ellipsis
+
+      {n, _} ->
+        n
+    end)
   end
 end

@@ -1,5 +1,16 @@
 # Changelog
 
+## Não lançado
+
+### Novidades
+
+- **bar_chart · `inner_labels`, `peak_tag`, `overlay` (Fase 11):** `inner_labels` é uma lista com um texto por barra (`nil` = sem rótulo), escrito dentro da barra, centrado na vertical, numa etiqueta 12/600: `bg-panel` com `ink` na barra de destaque, `hatched` ou com tom, e `bg-inverse` com `on-inverse` na barra neutra. A etiqueta só aparece com barra de 28px ou mais (o servidor conhece a altura quando `height` está em `px`, padrão 140px; em outra unidade a etiqueta sempre aparece). `peak_tag` é o texto da etiqueta sobre a barra de destaque (24px, raio 8, `accent` a 18% sobre `panel`, `accent-ink` 12,5/600). `overlay` é uma lista de valores (um por barra, na mesma escala) que desenha uma curva suave (cubic) por cima das barras, em `ink` a 45%, 1,6px, passando pelo meio de cada barra; com `loop` é redesenhada em ciclo (`mo-draw`), sem `loop` entra uma vez como as linhas do `line_chart`; sem animação com `prefers-reduced-motion`. Sem os attrs novos o HTML não muda.
+- **bar_list · `label_position="inside"` (Fase 11):** `above` (padrão) continua igual. Em `inside`, a trilha tem 38px e raio 10, a barra é `accent` a 22% sobre `panel`, e o rótulo (13,5/500) e o valor (600, tabular) ficam dentro, nas pontas. A barra cresce da esquerda (`scale-x`, 0,08s de defasagem entre as linhas; sem animação com `motion-reduce`).
+
+### Correções
+
+- **bar_chart:** as barras fora do destaque saíam em `bg-chart-5` (vermelho na paleta atual); agora são `bg-line-strong`, como a documentação já dizia.
+
 ## 0.41.1 — 2026-12-20
 
 ### Correções

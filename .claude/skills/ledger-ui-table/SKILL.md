@@ -46,6 +46,13 @@ the `<table>` (`--tpx`, `--td-py`, ...) that every cell reads, so the same cell 
 rows mode and the hand-written tables. `variant` is `nil` for the bare table; `rounded` (`row`,
 `top`) rounds the rows or the header row.
 
+**`--tbl-edge`:** the default `plain` table has no padding at the left of its first column. It reads
+`padding-left: var(--tbl-edge, 0px)` (and the last one `padding-right: var(--tbl-edge, var(--tpx))`), and a card body without padding (`body_padded={false}`,
+`card_body padded={false}`) sets `--tbl-edge: var(--card-p, 16px)`, so a plain table inside it lines
+up with the card (16px). Outside a card, or in a padded body, the variable is not set and the edge
+stays at 0. Set it yourself (`class="[--tbl-edge:24px]"` on the table or on any ancestor) to choose the
+inset. `bleed` sets it to `--card-p` too. For the old inset of a loose table use `variant={nil}`.
+
 A cell takes its text colour, weight and size from the utilities of its `class`
 (`<:col class="font-medium text-ink">`, `class="font-mono text-[13px]"`).
 

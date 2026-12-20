@@ -113,6 +113,23 @@ defmodule LedgerUI.Components.CardTest do
     assert html =~ "overflow-hidden"
   end
 
+  test "--tbl-edge: only the body without padding gives the table the card padding" do
+    assigns = %{}
+
+    flush =
+      rendered_to_string(~H"""
+      <.card title="Orders" body_padded={false}>x</.card>
+      """)
+
+    padded =
+      rendered_to_string(~H"""
+      <.card title="Orders">x</.card>
+      """)
+
+    assert flush =~ "[--tbl-edge:var(--card-p,16px)]"
+    refute padded =~ "--tbl-edge"
+  end
+
   test "size, shape and padded pick the padding and the radius" do
     assigns = %{}
 

@@ -33,6 +33,50 @@ defmodule LedgerUI.Components.PaginationTest do
     assert items(1, 1) == [1]
   end
 
+  test "window keeps the neighbour page near the edges (#273)" do
+    assert items(4, 130) == [1, 2, 3, 4, 5, :ellipsis, 130]
+    assert items(5, 130) == [1, :ellipsis, 4, 5, 6, :ellipsis, 130]
+    assert items(3, 130) == [1, 2, 3, 4, :ellipsis, 130]
+    assert items(127, 130) == [1, :ellipsis, 126, 127, 128, 129, 130]
+    assert items(128, 130) == [1, :ellipsis, 127, 128, 129, 130]
+  end
+
+  test "window invariants hold for every page" do
+    for b <- 0..2, s <- 0..2, total <- Enum.to_list(1..40) ++ [130], page <- 1..total do
+      list = LedgerUI.Components.Pagination.items(page, total, %{boundaries: b, siblings: s})
+      ctx = "b=#{b} s=#{s} total=#{total} page=#{page} -> #{inspect(list)}"
+      nums = Enum.filter(list, &is_integer/1)
+
+      assert page in nums, ctx
+
+      for n <- max(page - s, 1)..min(page + s, total)//1, do: assert(n in nums, ctx)
+      for n <- 1..min(b, total)//1, do: assert(n in nums, ctx)
+      for n <- max(total - b + 1, 1)..total//1, do: assert(n in nums, ctx)
+
+      assert nums == Enum.sort(Enum.uniq(nums)), ctx
+      assert Enum.all?(nums, &(&1 in 1..total)), ctx
+
+      # with boundaries 0 an edge ellipsis is the only sign of the hidden pages
+      if b > 0 do
+        refute List.first(list) == :ellipsis, ctx
+        refute List.last(list) == :ellipsis, ctx
+      end
+
+      refute Enum.chunk_every(list, 2, 1, :discard) |> Enum.any?(&(&1 == [:ellipsis, :ellipsis])),
+             ctx
+
+      list
+      |> Enum.chunk_every(3, 1, :discard)
+      |> Enum.each(fn
+        [a, :ellipsis, c] -> assert c - a > 2, ctx
+        _ -> :ok
+      end)
+
+      if b == 0 and List.first(list) == :ellipsis, do: assert(Enum.at(list, 1) > 2, ctx)
+      if b == 0 and List.last(list) == :ellipsis, do: assert(Enum.at(list, -2) < total - 1, ctx)
+    end
+  end
+
   test "canvas default: spans, current marked, arrows after the pages" do
     assigns = %{}
     html = norm(~H|<.pagination page={2} total_pages={44} />|)

@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+- **kpi_card · `:footer_action` (Fase 11):** slot com um controle (`<.select size="xs">`, um botão pequeno) na última linha do card, à direita, sob um divisor `border-line` (`mt-auto`: fica embaixo qualquer que seja a altura). Sem o slot o HTML não muda.
+- **card · progress em `variant="solid"` (Fase 11):** um `<.progress>` dentro do card cheio (`color="primary"`) passa a ter a trilha em `on-accent` a 18% e a barra em `on-accent` (o `--c-on` do card, guardado em `--solid-on`). Antes a barra, em accent, sumia sobre o fundo accent. Os outros variants e o `progress/1` fora do card não mudam.
+- **data_list · `active` e `:aside` (Fase 11):** `list_row` aceita `active`, a linha selecionada invertida (`bg-inverse`, `text-on-inverse`, textos apagados a 65%, `shadow-md`, `rounded-xl`) com `aria-current="true"`; o slot `:aside` leva o contador (`<b>`, `on-inverse` a 16% na linha ativa) e o rótulo (`<small>`) no fim da linha ("37 pedidos"). Sem eles o HTML não muda.
+
 ## 0.41.1 — 2026-12-20
 
 ### Correções

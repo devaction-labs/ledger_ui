@@ -20,6 +20,9 @@ defmodule LedgerUI.Components.Card do
       <.card variant="solid" color="primary"><:title>Primary</:title>Faturamento</.card>
       <.card variant="gradient" gradient="sky-blue">...</.card>
 
+  A `<.progress>` inside a `solid` card has its track in `on-accent` at 18% and its bar in `on-accent`
+  (the card's own `--c-on`, kept in `--solid-on` because `progress/1` sets its own `--c-on`), so it shows on the filled surface; in the other variants `progress/1` is unchanged.
+
   The title is `title="text"` or the `<:title>` slot (markup, `class` allowed); `<:title_extra>` goes
   beside it (a badge, a counter). With `canvas` the card is the bare surface and its content is the
   parts `card_header/1`, `card_body/1` and `card_footer/1`:
@@ -153,7 +156,8 @@ defmodule LedgerUI.Components.Card do
       {"bg-(--c-soft) shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--c)_30%,transparent)]",
        "[&_span]:text-muted"},
     "solid" =>
-      {"bg-(--c) text-(--c-on)", "[&_span]:text-[color-mix(in_srgb,var(--c-on)_75%,transparent)]"},
+      {"bg-(--c) text-(--c-on) [--solid-on:var(--c-on)] [&_[data-part=progress-bar]]:bg-(--solid-on) [&_[data-part=progress]]:bg-[color-mix(in_oklab,var(--solid-on)_18%,transparent)]",
+       "[&_span]:text-[color-mix(in_srgb,var(--c-on)_75%,transparent)]"},
     "glow" =>
       {"bg-panel shadow-[0_0_0_1px_color-mix(in_oklab,var(--c)_40%,transparent),0_10px_30px_-10px_var(--c)]",
        "[&_span]:text-muted"},

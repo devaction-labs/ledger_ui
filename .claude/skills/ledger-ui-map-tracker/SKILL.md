@@ -57,9 +57,10 @@ otherwise adds the stylesheet and the script from `unpkg.com` (version pinned, w
 Integrity hash) on mount, once for the whole page. An app with a strict CSP loads Leaflet itself
 (`import L from "leaflet"; window.L = L` plus its CSS) and the hook uses it.
 
-The tiles are free and need no key: CARTO `light_all` and `dark_all`, swapped when `data-theme` of the
-page changes, with the attribution of OpenStreetMap and CARTO always visible. Another provider goes in
-`tiles`:
+The tiles are free and need no key: Esri "World Light Gray Base" and "World Dark Gray Base" (the gray
+canvas basemaps, with discreet labels; max zoom 16), swapped when `data-theme` of the page changes, with
+the Esri attribution always visible. (CARTO's free basemaps were the default until they began answering
+keyless requests with an "API KEY REQUIRED" watermark tile.) Another provider goes in `tiles`:
 
     tiles={%{
       light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -68,7 +69,7 @@ page changes, with the attribution of OpenStreetMap and CARTO always visible. An
       max_zoom: 19
     }}
 
-(`light`, `dark`, `attribution`, `subdomains` and `max_zoom`; what is missing keeps the CARTO value;
+(`light`, `dark`, `attribution`, `subdomains` and `max_zoom`; what is missing keeps the Esri value;
 `attribution` is HTML, so it must come from you, never from a user.) Mind the terms of use of the
 provider you pick.
 
@@ -126,7 +127,7 @@ is off). With `prefers-reduced-motion` the solid route is not drawn in.
 | `height` | `:integer` | `560` | In pixels. |
 | `on_select` | `:string` | `nil` | Event sent with `%{"id" => id}` when a marker is clicked. |
 | `target` | `:any` | `nil` | `phx-target` of `on_select`. |
-| `tiles` | `:map` | `nil` | `%{light, dark, attribution, subdomains, max_zoom}`; the default is CARTO. |
+| `tiles` | `:map` | `nil` | `%{light, dark, attribution, subdomains, max_zoom}`; the default is Esri. |
 | `label` | `:string` | `nil` | The accessible name of the map (default: "Map"). |
 | `popover_label` | `:string` | `nil` | The accessible name of the card. |
 | `zoom_in_label` | `:string` | `nil` |  |

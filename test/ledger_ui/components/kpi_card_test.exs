@@ -665,6 +665,21 @@ defmodule LedgerUI.Components.KpiCardTest do
       assert html =~ ~r/data-part="kpi-footer-action".*id="sel"/s
     end
 
+    test "is the last row: after the delta footer" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.kpi_card label="Pedidos" value="43" delta="+12%" note="vs. mês passado">
+          <:footer_action>x</:footer_action>
+        </.kpi_card>
+        """)
+
+      {a, _} = :binary.match(html, "kpi-footer\"")
+      {b, _} = :binary.match(html, "kpi-footer-action")
+      assert a < b
+    end
+
     test "the rest of the card is the same with and without it" do
       assigns = %{}
       base = rendered_to_string(~H|<.kpi_card label="Pedidos" value="43" />|)

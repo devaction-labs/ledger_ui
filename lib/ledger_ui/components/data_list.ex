@@ -33,7 +33,7 @@ defmodule LedgerUI.Components.DataList do
   `active` marks the row that is selected (the one open on the map, the current one): it is inverted
   (`bg-inverse`, `text-on-inverse`, the muted texts at 65%), gets `shadow-md`, `rounded-xl` and `px-3.5`,
   and carries `aria-current="true"`; only that row changes, so give it `active={@selected == id}`.
-  `:aside` is the end of the row (after `:owner`): a `<b>` is the counter (a small tag, `on-inverse` at 16% in the
+  `:aside` is the end of the row (after `:owner`; it never shrinks, so the `:title` truncates instead of running under it): a `<b>` is the counter (a small tag, `on-inverse` at 16% in the
   active row) and a `<small>` the muted label beside it.
 
       <.list_row active={@selected == "platao"}>
@@ -141,7 +141,7 @@ defmodule LedgerUI.Components.DataList do
       <span
         :if={@aside != []}
         data-part="list-row-aside"
-        class="contents [&_b]:flex-none [&_b]:rounded-md [&_b]:bg-sunken [&_b]:px-1.5 [&_b]:text-xs [&_b]:leading-5 [&_b]:font-medium [&_b]:tabular-nums [&_small]:flex-none [&_small]:text-xs [&_small]:text-muted"
+        class="flex flex-none items-center gap-2.5 [&_b]:flex-none [&_b]:rounded-md [&_b]:bg-sunken [&_b]:px-1.5 [&_b]:text-xs [&_b]:leading-5 [&_b]:font-medium [&_b]:tabular-nums [&_small]:flex-none [&_small]:text-xs [&_small]:text-muted"
       >
         {render_slot(@aside)}
       </span>

@@ -124,6 +124,23 @@ defmodule LedgerUI.Components.DataListTest do
       assert html =~ "[&amp;_[data-part]_b]:bg-on-inverse/16"
     end
 
+    test "the aside does not shrink and the title truncates (active or not)" do
+      assigns = %{}
+
+      for active <- [true, false] do
+        html =
+          rendered_to_string(~H"""
+          <.list_row active={active}>
+            <:title sub="Contêineres de transporte">Platão</:title>
+            <:aside><b>37</b><small>pedidos</small></:aside>
+          </.list_row>
+          """)
+
+        assert html =~ ~r/data-part="list-row-title"[^>]*class="[^"]*min-w-0[^"]*truncate/
+        assert html =~ ~r/data-part="list-row-aside"[^>]*class="[^"]*flex-none/
+      end
+    end
+
     test "the aside slot draws the counter and the label at the end" do
       assigns = %{}
 

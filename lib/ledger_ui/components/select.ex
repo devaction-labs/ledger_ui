@@ -423,7 +423,7 @@ defmodule LedgerUI.Components.Select.Options do
     icon: @icon_sm,
     ck: "text-accent-content"
   }
-  @js_classes_by_look (for size <- ~w(sm compact md lg canvas),
+  @js_classes_by_look (for size <- ~w(xs sm compact md lg canvas),
                            shape <- ~w(rounded pill),
                            into: %{} do
                          {{size, shape},
@@ -651,7 +651,7 @@ defmodule LedgerUI.Components.Select do
   `phx-change` runs. Opening, closing, keyboard and filtering never leave the browser; a
   value sent by the server wins over the one in the browser.
 
-  **Width:** the root is `w-[260px]` by default. In a form or a grid pass `class="w-full"` so the
+  **Width:** the root is `w-[260px]` by default (`size="xs"` is `w-fit`: as wide as its content, so it sits at the end of a flex row, e.g. in the `:footer_action` of `kpi_card`, with no wrapper). In a form or a grid pass `class="w-full"` so the
   control and the panel take the whole column (like the inputs next to it):
 
       <.select field={@form[:status]} options={@statuses} multiple class="w-full" />
@@ -676,7 +676,7 @@ defmodule LedgerUI.Components.Select do
   alias LedgerUI.Components.Select.Options
 
   defp box_radius(_size, "pill"), do: "rounded-full"
-  defp box_radius("sm", _shape), do: "rounded-[8px]"
+  defp box_radius(s, _shape) when s in ["xs", "sm"], do: "rounded-[8px]"
   defp box_radius("lg", _shape), do: "rounded-[12px] midone:rounded-md"
   defp box_radius("canvas", _shape), do: "rounded-md"
   defp box_radius(_size, _shape), do: "rounded-md"
@@ -699,9 +699,9 @@ defmodule LedgerUI.Components.Select do
 
   attr :size, :string,
     default: "md",
-    values: ~w(sm compact md lg canvas),
+    values: ~w(xs sm compact md lg canvas),
     doc:
-      "Box height: `sm` 32px with 9px corners (the filter trigger), `compact` 38px (the portal filters), `md` 36px (default), `lg` 40px with 12px corners, `canvas` 36px and the canvas' label (12.5px, 500, `ink-2`)."
+      "Box height: `xs` 28px with 8px corners, a compact control (a card footer) whose root is as wide as its content (`w-fit`, no 260px), `sm` 32px with 9px corners (the filter trigger), `compact` 38px (the portal filters), `md` 36px (default), `lg` 40px with 12px corners, `canvas` 36px and the canvas' label (12.5px, 500, `ink-2`)."
 
   attr :shape, :string, default: "rounded", values: ~w(rounded pill)
   attr :inline, :boolean, default: false
@@ -792,6 +792,7 @@ defmodule LedgerUI.Components.Select do
   # `wrap` grows with the chips (min height, vertical padding); `count` is one line, so its
   # height is fixed and equals the one of an input of the same size.
   @pbox_sizes %{
+    "xs" => "min-h-7 py-[3px]",
     "sm" => "min-h-8 py-[3px]",
     "compact" => "min-h-[38px] py-[5px]",
     "md" => "min-h-9 py-[5px]",
@@ -799,6 +800,7 @@ defmodule LedgerUI.Components.Select do
     "canvas" => "min-h-9 py-[5px]"
   }
   @wrap_sizes %{
+    "xs" => "h-auto! min-h-7 py-[3px]",
     "sm" => "h-auto! min-h-8 py-[3px]",
     "compact" => "h-auto! min-h-[38px] py-[5px]",
     "md" => "h-auto! min-h-9 py-[5px]",
@@ -806,6 +808,7 @@ defmodule LedgerUI.Components.Select do
     "canvas" => "h-auto! min-h-9 py-[5px]"
   }
   @pbox_fixed %{
+    "xs" => "h-7 py-0",
     "sm" => "h-8 py-0",
     "compact" => "h-[38px] py-0",
     "md" => "h-9 py-0",
@@ -1163,7 +1166,7 @@ defmodule LedgerUI.Components.Select do
       <div
         id={id}
         data-part="select"
-        class={["w-[260px]", @class]}
+        class={[if(@size == "xs", do: "w-fit", else: "w-[260px]"), @class]}
         phx-hook="LedgerUI.Select"
         data-lu-cls={@cls_json}
         data-lu-value={@value_json}

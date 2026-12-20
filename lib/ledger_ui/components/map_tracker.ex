@@ -33,9 +33,10 @@ defmodule LedgerUI.Components.MapTracker do
   Integrity hash) on mount, once for the whole page. An app with a strict CSP loads Leaflet itself
   (`import L from "leaflet"; window.L = L` plus its CSS) and the hook uses it.
 
-  The tiles are free and need no key: CARTO `light_all` and `dark_all`, swapped when `data-theme` of the
-  page changes, with the attribution of OpenStreetMap and CARTO always visible. Another provider goes in
-  `tiles`:
+  The tiles are free and need no key: Esri "World Light Gray Base" and "World Dark Gray Base" (the gray
+  canvas basemaps, with discreet labels; max zoom 16), swapped when `data-theme` of the page changes, with
+  the Esri attribution always visible. (CARTO's free basemaps were the default until they began answering
+  keyless requests with an "API KEY REQUIRED" watermark tile.) Another provider goes in `tiles`:
 
       tiles={%{
         light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -44,7 +45,7 @@ defmodule LedgerUI.Components.MapTracker do
         max_zoom: 19
       }}
 
-  (`light`, `dark`, `attribution`, `subdomains` and `max_zoom`; what is missing keeps the CARTO value;
+  (`light`, `dark`, `attribution`, `subdomains` and `max_zoom`; what is missing keeps the Esri value;
   `attribution` is HTML, so it must come from you, never from a user.) Mind the terms of use of the
   provider you pick.
 
@@ -97,12 +98,14 @@ defmodule LedgerUI.Components.MapTracker do
   @kinds ~w(vehicle stop place)
   @tones ~w(accent pos neg warn info neutral)
   @default_tiles %{
-    "light" => "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    "dark" => "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+    "light" =>
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    "dark" =>
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
     "attribution" =>
-      ~s(&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>),
-    "subdomains" => "abcd",
-    "max_zoom" => 20
+      ~s(Tiles &copy; <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> &mdash; Esri, HERE, Garmin, FAO, NOAA, USGS),
+    "subdomains" => "",
+    "max_zoom" => 16
   }
 
   # Classes the hook puts on what it draws: written here so Tailwind sees them.
@@ -158,7 +161,7 @@ defmodule LedgerUI.Components.MapTracker do
 
   attr :tiles, :map,
     default: nil,
-    doc: "`%{light, dark, attribution, subdomains, max_zoom}`; the default is CARTO."
+    doc: "`%{light, dark, attribution, subdomains, max_zoom}`; the default is Esri."
 
   attr :label, :string, default: nil, doc: "The accessible name of the map (default: \"Map\")."
   attr :popover_label, :string, default: nil, doc: "The accessible name of the card."

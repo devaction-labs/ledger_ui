@@ -251,6 +251,8 @@ defmodule LedgerUI.I18n.PtBR do
     "pagination.arrow_next" => "Próxima",
     "pagination.summary" => "Mostrando %{first}–%{last} de %{total}",
     "pagination.summary_short" => "%{first}–%{last} de %{total} %{label}",
+    "pagination.total" => "Total de **%{total}** itens",
+    "pagination.summary_outline" => "**%{first}–%{last}** de %{total} %{label}",
     "password.show" => "Mostrar a senha",
     "password.hide" => "Ocultar a senha",
     "phone.country" => "País",

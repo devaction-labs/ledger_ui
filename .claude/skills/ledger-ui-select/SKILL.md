@@ -42,7 +42,7 @@ The listbox submits through a hidden `<select>` named like the field (`name[]` w
 `phx-change` runs. Opening, closing, keyboard and filtering never leave the browser; a
 value sent by the server wins over the one in the browser.
 
-**Width:** the root is `w-[260px]` by default. In a form or a grid pass `class="w-full"` so the
+**Width:** the root is `w-[260px]` by default (`size="xs"` is `w-fit`: as wide as its content, so it sits at the end of a flex row, e.g. in the `:footer_action` of `kpi_card`, with no wrapper). In a form or a grid pass `class="w-full"` so the
 control and the panel take the whole column (like the inputs next to it):
 
     <.select field={@form[:status]} options={@statuses} multiple class="w-full" />
@@ -79,7 +79,7 @@ raises an `ArgumentError` for one.
 | `disabled` | `:boolean` | `false` |  |
 | `native` | `:boolean` | `false` |  |
 | `variant` | `:string` | `"outline"` | `outline`, `filled` |
-| `size` | `:string` | `"md"` | `sm`, `compact`, `md`, `lg`, `canvas` - Box height: `sm` 32px with 9px corners (the filter trigger), `compact` 38px (the portal filters), `md` 36px (default), `lg` 40px with 12px corners, `canvas` 36px and the canvas' label (12.5px, 500, `ink-2`). |
+| `size` | `:string` | `"md"` | `xs`, `sm`, `compact`, `md`, `lg`, `canvas` - Box height: `xs` 28px with 8px corners, a compact control (a card footer) whose root is as wide as its content (`w-fit`, no 260px), `sm` 32px with 9px corners (the filter trigger), `compact` 38px (the portal filters), `md` 36px (default), `lg` 40px with 12px corners, `canvas` 36px and the canvas' label (12.5px, 500, `ink-2`). |
 | `shape` | `:string` | `"rounded"` | `rounded`, `pill` |
 | `inline` | `:boolean` | `false` |  |
 | `icon` | `:string` | `nil` | An icon before the text. |

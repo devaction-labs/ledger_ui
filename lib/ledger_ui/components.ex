@@ -24,6 +24,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.BulkBar,
     LedgerUI.Components.Button,
     LedgerUI.Components.Calendar,
+    LedgerUI.Components.CalendarHeat,
     LedgerUI.Components.Card,
     LedgerUI.Components.CardTable,
     LedgerUI.Components.Carousel,

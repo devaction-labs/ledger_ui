@@ -80,4 +80,63 @@ defmodule LedgerUI.Components.DataListTest do
     assert html =~ "[&_time]:w-[108px]"
     assert html =~ "[&_b]:font-normal"
   end
+
+  describe "active and aside" do
+    test "without them the row is the same as before" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.list_row>
+          <:title>Titulo</:title>
+        </.list_row>
+        """)
+
+      refute html =~ "aria-current"
+      refute html =~ "bg-inverse"
+      refute html =~ "list-row-aside"
+
+      explicit =
+        rendered_to_string(~H"""
+        <.list_row active={false}>
+          <:title>Titulo</:title>
+        </.list_row>
+        """)
+
+      assert explicit == html
+    end
+
+    test "the active row is inverted, has shadow-md and aria-current" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.list_row active>
+          <:title sub="sub">Platão</:title>
+        </.list_row>
+        """)
+
+      assert html =~ ~s(aria-current="true")
+      assert html =~ "bg-inverse"
+      assert html =~ "text-on-inverse"
+      assert html =~ "shadow-md"
+      assert html =~ "[&amp;_[data-part]_small]:text-on-inverse/65"
+      assert html =~ "[&amp;_[data-part]_b]:bg-on-inverse/16"
+    end
+
+    test "the aside slot draws the counter and the label at the end" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.list_row>
+          <:aside><b>37</b><small>pedidos</small></:aside>
+          <:owner>OWNER</:owner>
+        </.list_row>
+        """)
+
+      assert html =~ ~r/data-part="list-row-aside"[^>]*>\s*<b>37<\/b><small>pedidos<\/small>/
+      assert :binary.match(html, "OWNER") < :binary.match(html, "list-row-aside")
+    end
+  end
 end

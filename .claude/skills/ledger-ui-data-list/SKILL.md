@@ -54,6 +54,18 @@ muted complement, a `<b>` inside it is weight 500), `:tags`, `:numbers`, `:owner
 weight 400, `text-ink`). Group the rows with `group_chip/1` and `day_label/1`, one `data_list`
 per group.
 
+`active` marks the row that is selected (the one open on the map, the current one): it is inverted
+(`bg-inverse`, `text-on-inverse`, the muted texts at 65%), gets `shadow-md`, `rounded-xl` and `px-3.5`,
+and carries `aria-current="true"`; only that row changes, so give it `active={@selected == id}`.
+`:aside` is the end of the row (after `:owner`): a `<b>` is the counter (a small tag, `on-inverse` at 16% in the
+active row) and a `<small>` the muted label beside it.
+
+    <.list_row active={@selected == "platao"}>
+      <:identity><.avatar name="Platão Contêineres" size="36" /></:identity>
+      <:title sub="Contêineres de transporte">Platão Contêineres</:title>
+      <:aside><b>37</b><small>pedidos</small></:aside>
+    </.list_row>
+
 It accepts `phx-update="stream"`: `<.data_list id="tasks" phx-update="stream">` with the rows
 given `id={id}` and `:for={{id, task} <- @streams.tasks}`. `interactive` (a row that is a link or a
 button) paints `bg-hover` on hover.
@@ -76,6 +88,7 @@ Slots:
 |---|---|---|---|
 | `divider` | `:boolean` | `true` | The `border-line` line under the row. |
 | `indent` | `:boolean` | `false` | 28px to the left: a sub-task. |
+| `active` | `:boolean` | `false` | The selected row: `bg-inverse`, `text-on-inverse`, `shadow-md`, `aria-current="true"`. |
 | `interactive` | `:boolean` | `false` | Pointer and `bg-hover` on hover (a row that opens something). |
 | `class` | `:any` | `nil` |  |
 
@@ -83,6 +96,7 @@ Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
+- `<:aside>` - The end of the row: a `<b>` counter (a small tag) and a `<small>` muted label (`37` `pedidos`).
 - `<:identity>`
 - `<:numbers>`
 - `<:owner>`

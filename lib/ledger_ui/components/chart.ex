@@ -17,9 +17,12 @@ defmodule LedgerUI.Components.Chart do
       `Home`/`End` jump to the ends and `Escape` hides it.
     * `donut_chart/1` (hook `LedgerUI.DonutChart`): the ring and its plan rows.
     * `waterfall_chart/1`: floating steps and totals.
-    * `bar_chart/1`: the column strip (`lu-bars`).
+    * `bar_chart/1`: the column strip (`lu-bars`). Bars outside the highlight are `line-strong`.
+      `inner_labels` writes a tag inside each bar (only when it is 28px or taller), `peak_tag` puts a
+      tag over the highlight bar and `overlay` draws a smooth curve over the bars.
     * `cohort_heatmap/1`: the retention grid.
-    * `bar_list/1` and `heatmap/1`: a ranking over tracks and a grid of dots.
+    * `bar_list/1` and `heatmap/1`: a ranking over tracks and a grid of dots. `bar_list` has
+      `label_position="inside"`: a 38px track with the label and the value inside the bar.
 
   `chart/1` is the generic, options-driven chart (an ApexCharts-shaped subset: `line`, `area`,
   `bar`, `donut`/`pie`) drawn by the `LedgerUI.Chart` hook into an element LiveView leaves alone.
@@ -1730,6 +1733,27 @@ defmodule LedgerUI.Components.Chart do
     default: false,
     doc: "Horizontal grid lines at the ticks (needs `y_axis` or `y_ticks`)."
 
+  attr :inner_labels, :list,
+    default: [],
+    doc:
+      "One text per bar (`nil` = none), written inside it, centred, in a 12px / 600 tag (`data-part=\"bar-chart-inner-label\"`): " <>
+        "`bg-panel` with `ink` on the highlight, hatched and tone bars, `inverse` / `on-inverse` on the neutral (`line-strong`) ones. " <>
+        "The tag only shows when the bar is at least 28px tall: the server knows the height of a strip in `px` (the default 140px " <>
+        "or `height: \"300px\"`); with another unit the tag is always drawn."
+
+  attr :peak_tag, :string,
+    default: nil,
+    doc:
+      "Text of the tag over the highlight bar (`\"R$ 24k\"`, `data-part=\"bar-chart-peak-tag\"`): 24px tall, 8px radius, " <>
+        "`accent` at 18% over `panel`, text `accent-ink` 12.5px / 600. No highlight bar, no tag."
+
+  attr :overlay, :list,
+    default: [],
+    doc:
+      "Values (one per bar, on the same scale as the bars) of a smooth curve (cubic) drawn over the bars, in `ink` at 45%, 1.6px " <>
+        "(`data-part=\"bar-chart-overlay\"`). It goes through the middle of each bar; with `loop` it is drawn again and again " <>
+        "(`mo-draw`), otherwise it is wiped in once like the lines of `line_chart/1`. `nil` entries are skipped."
+
   attr :height, :any, default: nil, doc: "CSS height of the strip (`120px`)."
   attr :width, :any, default: nil, doc: "CSS width of the strip."
   attr :class, :any, default: nil
@@ -1743,6 +1767,9 @@ defmodule LedgerUI.Components.Chart do
     "3" => "gap-3",
     "4" => "gap-4"
   }
+
+  @bar_gap_px %{"1" => 4, "1.5" => 6, "2" => 8, "2.5" => 10, "3" => 12, "4" => 16}
+  @inner_min_px 28
 
   # a column grows from its base, once (the delay staggers them)
   @bar "relative min-w-0 flex-1 origin-bottom transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] " <>
@@ -1788,10 +1815,14 @@ defmodule LedgerUI.Components.Chart do
         other -> other
       end
 
+    strip_px = strip_px(assigns.height)
+
     bars =
       assigns.values
       |> Enum.with_index()
       |> Enum.map(fn {v, i} ->
+        pct = min(v / assigns.max * 100, if(ticks == [], do: 1.0e9, else: 100))
+
         %{
           on: i == hi,
           today: i == today,
@@ -1799,8 +1830,13 @@ defmodule LedgerUI.Components.Chart do
           tone: bar_tone(Enum.at(assigns.tones, i) || Enum.at(item_tones, i)),
           tone_name: bar_tone_name(Enum.at(assigns.tones, i) || Enum.at(item_tones, i)),
           value: if(assigns.value_labels, do: tick_label(v, assigns.y_format)),
+          inner_dark:
+            i != hi and is_nil(Enum.at(assigns.tones, i) || Enum.at(item_tones, i)) and
+              Enum.at(columns, i, []) == [],
+          inner: inner_label(Enum.at(assigns.inner_labels, i), pct, strip_px),
+          peak: if(i == hi, do: assigns.peak_tag),
           style:
-            "height:#{num(min(v / assigns.max * 100, if(ticks == [], do: 1.0e9, else: 100)))}%;#{if assigns.loop, do: "animation", else: "transition"}-delay:#{Float.round(min(i, 13) * 0.08, 2)}s",
+            "height:#{num(pct)}%;#{if assigns.loop, do: "animation", else: "transition"}-delay:#{Float.round(min(i, 13) * 0.08, 2)}s",
           title: Enum.at(assigns.titles, i)
         }
       end)
@@ -1814,6 +1850,7 @@ defmodule LedgerUI.Components.Chart do
       )
       |> assign(:grid, if(assigns.y_grid, do: ticks != [], else: false))
       |> assign(:strip_style, if(style != "", do: style))
+      |> assign(:overlay_geo, bar_overlay(assigns.overlay, top, n, assigns.gap))
       |> assign(:bar, @bar)
       |> assign(:gap_class, Map.fetch!(@bar_gaps, assigns.gap))
       |> assign(
@@ -1847,6 +1884,7 @@ defmodule LedgerUI.Components.Chart do
       settle(assigns, changed0,
         grid: [:y_grid, :y_ticks, :y_axis],
         strip_style: [:height, :width],
+        overlay_geo: [:overlay, :gap, :max],
         bar: [],
         legend_items: [:series, :legend],
         gap_class: [:gap],
@@ -1881,6 +1919,7 @@ defmodule LedgerUI.Components.Chart do
           </div>
           <div class={["relative flex h-full items-end", @gap_class]} data-part="bar-chart">
             <.bar_chart_bar :for={b <- @bars} b={b} bar={@bar} radius={@radius} loop={@loop} />
+            <.bar_chart_overlay geo={@overlay_geo} loop={@loop} />
           </div>
         </div>
       </div>
@@ -1896,12 +1935,13 @@ defmodule LedgerUI.Components.Chart do
     </div>
     <div
       :if={@ticks == []}
-      class={cx(["flex h-[140px] items-end", @gap_class, @class])}
+      class={cx(["flex h-[140px] items-end", @overlay_geo && "relative", @gap_class, @class])}
       {st(@strip_style)}
       data-part="bar-chart"
       {@rest}
     >
       <.bar_chart_bar :for={b <- @bars} b={b} bar={@bar} radius={@radius} loop={@loop} />
+      <.bar_chart_overlay geo={@overlay_geo} loop={@loop} />
     </div>
     <div
       :if={@labels != [] and @ticks == []}
@@ -1947,7 +1987,7 @@ defmodule LedgerUI.Components.Chart do
       class={[
         @bar,
         @b.segments == [] && @radius,
-        @b.segments == [] && (@b.tone || if(@b.on, do: "bg-accent-500", else: "bg-chart-5")),
+        @b.segments == [] && (@b.tone || if(@b.on, do: "bg-accent-500", else: "bg-line-strong")),
         @b.segments != [] && "flex flex-col-reverse justify-end gap-[3px]",
         @b.today && "outline-2 outline-offset-2 outline-ink",
         @loop && "origin-bottom animate-[mo-bar_6s_cubic-bezier(.2,.8,.2,1)_infinite]"
@@ -1964,12 +2004,100 @@ defmodule LedgerUI.Components.Chart do
         style={g.style}
       ></i>
       <span
+        :if={@b.inner}
+        data-part="bar-chart-inner-label"
+        class={[
+          "pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md px-2 py-0.5 text-xs leading-4 font-semibold whitespace-nowrap",
+          if(@b.inner_dark, do: "bg-inverse text-on-inverse", else: "bg-panel text-ink")
+        ]}
+      >{@b.inner}</span>
+      <span
+        :if={@b.peak}
+        data-part="bar-chart-peak-tag"
+        class={[
+          "pointer-events-none absolute left-1/2 inline-flex h-6 -translate-x-1/2 items-center rounded-lg px-2 text-[12.5px] leading-4 font-semibold whitespace-nowrap text-accent-ink",
+          "bg-[color-mix(in_oklab,var(--lu-accent)_18%,var(--lu-bg-panel))]",
+          if(@b.value, do: "bottom-[calc(100%+1.75rem)]", else: "bottom-full mb-1")
+        ]}
+      >{@b.peak}</span>
+      <span
         :if={@b.value}
         data-part="bar-chart-value"
         class="absolute inset-x-0 bottom-full mb-1 text-center text-xs leading-4 whitespace-nowrap text-ink-2 tabular-nums"
       >{@b.value}</span>
     </div>
     """
+  end
+
+  attr :geo, :any, required: true
+  attr :loop, :boolean, required: true
+
+  defp bar_chart_overlay(assigns) do
+    ~H"""
+    <svg
+      :if={@geo}
+      data-part="bar-chart-overlay"
+      class="pointer-events-none absolute inset-y-0 h-full overflow-visible"
+      style={@geo.style}
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        d={@geo.d}
+        pathLength={if(@loop, do: "1200")}
+        class={[
+          "fill-none stroke-ink/45 [stroke-linecap:round] [stroke-width:1.6] [vector-effect:non-scaling-stroke]",
+          if(@loop,
+            do:
+              "[stroke-dasharray:1200] animate-[mo-draw_6s_cubic-bezier(.2,.8,.2,1)_infinite] motion-reduce:animate-none",
+            else:
+              "[clip-path:inset(-6px_-6px_-6px_0)] transition-[clip-path] duration-[1200ms] ease-[cubic-bezier(.4,0,.2,1)] starting:[clip-path:inset(-6px_100%_-6px_0)] motion-reduce:transition-none"
+          )
+        ]}
+      />
+    </svg>
+    """
+  end
+
+  # the curve goes through the middle of each bar: the SVG spans from the first centre to the last
+  # one (half a bar in from each side: `(100% - (n - 1) * gap) / (2n)`), and its x runs 0..100
+  defp bar_overlay(values, max, n, gap) when is_list(values) and values != [] and n > 1 do
+    pts =
+      values
+      |> Enum.take(n)
+      |> Enum.with_index()
+      |> Enum.reject(fn {v, _} -> not is_number(v) end)
+      |> Enum.map(fn {v, i} -> {i / (n - 1) * 100, 100 - v / max * 100} end)
+
+    if length(pts) < 2 do
+      nil
+    else
+      inset = "calc((100% - #{(n - 1) * Map.fetch!(@bar_gap_px, gap)}px) / #{2 * n})"
+      %{d: smooth(pts), style: "left:#{inset};right:#{inset}"}
+    end
+  end
+
+  defp bar_overlay(_, _, _, _), do: nil
+
+  defp strip_px(nil), do: 140
+
+  defp strip_px(h) when is_binary(h) do
+    case Regex.run(~r/\A\s*(\d+(?:\.\d+)?)px\s*\z/, h) do
+      [_, n] -> String.to_float(if String.contains?(n, "."), do: n, else: n <> ".0")
+      _ -> nil
+    end
+  end
+
+  defp strip_px(h) when is_number(h), do: h
+  defp strip_px(_), do: nil
+
+  # the tag needs a bar of 28px or more; with a strip in another unit the height is unknown: it is drawn
+  defp inner_label(nil, _pct, _px), do: nil
+  defp inner_label("", _pct, _px), do: nil
+
+  defp inner_label(text, pct, px) do
+    if is_nil(px) or pct / 100 * px >= @inner_min_px, do: to_string(text)
   end
 
   @doc """
@@ -2206,6 +2334,14 @@ defmodule LedgerUI.Components.Chart do
     default: nil,
     doc: "The amount of a full track (the largest `amount` by default)."
 
+  attr :label_position, :string,
+    default: "above",
+    values: ~w(above inside),
+    doc:
+      "`above` (default): label and value over a thin track. `inside`: a 38px track with a 10px radius, the bar in `accent` at 22% " <>
+        "over `panel`, the label (13.5px / 500) at the left and the value (600, tabular) at the right, both inside. " <>
+        "The bar grows from the left (`scale-x`, 80ms apart from row to row; none with `motion-reduce`)."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -2219,8 +2355,15 @@ defmodule LedgerUI.Components.Chart do
     max = assigns.max || assigns.item |> Enum.map(& &1.amount) |> Enum.max(fn -> 1 end)
 
     items =
-      Enum.map(assigns.item, fn i ->
-        %{label: i.label, value: i.value, width: num(Float.round(i.amount / max * 100, 1))}
+      assigns.item
+      |> Enum.with_index()
+      |> Enum.map(fn {i, idx} ->
+        %{
+          label: i.label,
+          value: i.value,
+          width: num(Float.round(i.amount / max * 100, 1)),
+          delay: Float.round(min(idx, 13) * 0.08, 2)
+        }
       end)
 
     assigns = assign(assigns, :items, items)
@@ -2233,7 +2376,37 @@ defmodule LedgerUI.Components.Chart do
       data-part="bar-list"
       {@rest}
     >
-      <li :for={i <- @items} data-part="bar-list-item" class="flex flex-col gap-1.5">
+      <li
+        :for={i <- if(@label_position == "inside", do: @items, else: [])}
+        data-part="bar-list-item"
+        data-label-position="inside"
+      >
+        <div
+          data-part="bar-list-track"
+          class="relative h-[38px] overflow-hidden rounded-[10px] bg-panel"
+        >
+          <i
+            data-part="bar-list-bar"
+            aria-hidden="true"
+            class="absolute inset-y-0 left-0 block origin-left rounded-[10px] bg-[color-mix(in_oklab,var(--lu-accent)_22%,var(--lu-bg-panel))] transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] starting:scale-x-0 motion-reduce:transition-none"
+            style={"width:#{i.width}%;transition-delay:#{i.delay}s"}
+          ></i>
+          <div
+            data-part="bar-list-row"
+            class="relative flex h-full items-center justify-between gap-2.5 px-3.5"
+          >
+            <span data-part="bar-list-label" class="truncate text-[13.5px] font-medium">{i.label}</span><b
+              data-part="bar-list-value"
+              class="font-semibold tabular-nums"
+            >{i.value}</b>
+          </div>
+        </div>
+      </li>
+      <li
+        :for={i <- if(@label_position == "inside", do: [], else: @items)}
+        data-part="bar-list-item"
+        class="flex flex-col gap-1.5"
+      >
         <div
           data-part="bar-list-row"
           class="flex flex-wrap items-center justify-between gap-2.5 text-[13px]"

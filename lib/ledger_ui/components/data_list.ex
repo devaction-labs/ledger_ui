@@ -30,11 +30,26 @@ defmodule LedgerUI.Components.DataList do
   weight 400, `text-ink`). Group the rows with `group_chip/1` and `day_label/1`, one `data_list`
   per group.
 
+  `active` marks the row that is selected (the one open on the map, the current one): it is inverted
+  (`bg-inverse`, `text-on-inverse`, the muted texts at 65%), gets `shadow-md`, `rounded-xl` and `px-3.5`,
+  and carries `aria-current="true"`; only that row changes, so give it `active={@selected == id}`.
+  `:aside` is the end of the row (after `:owner`): a `<b>` is the counter (a small tag, `on-inverse` at 16% in the
+  active row) and a `<small>` the muted label beside it.
+
+      <.list_row active={@selected == "platao"}>
+        <:identity><.avatar name="Platão Contêineres" size="36" /></:identity>
+        <:title sub="Contêineres de transporte">Platão Contêineres</:title>
+        <:aside><b>37</b><small>pedidos</small></:aside>
+      </.list_row>
+
   It accepts `phx-update="stream"`: `<.data_list id="tasks" phx-update="stream">` with the rows
   given `id={id}` and `:for={{id, task} <- @streams.tasks}`. `interactive` (a row that is a link or a
   button) paints `bg-hover` on hover.
   """
   use LedgerUI.Component
+
+  # inverted row; the muted texts and the counter follow the inverse ink
+  @active_class "rounded-xl bg-inverse px-3.5 text-on-inverse shadow-md [&_[data-part]_b]:bg-on-inverse/16 [&_[data-part]_code]:text-on-inverse/65 [&_[data-part]_small]:text-on-inverse/65 [&_[data-part]_time]:text-on-inverse/65"
 
   attr :class, :any, default: nil
   attr :rest, :global
@@ -50,6 +65,11 @@ defmodule LedgerUI.Components.DataList do
 
   attr :divider, :boolean, default: true, doc: "The `border-line` line under the row."
   attr :indent, :boolean, default: false, doc: "28px to the left: a sub-task."
+
+  attr :active, :boolean,
+    default: false,
+    doc:
+      "The selected row: `bg-inverse`, `text-on-inverse`, `shadow-md`, `aria-current=\"true\"`."
 
   attr :interactive, :boolean,
     default: false,
@@ -68,6 +88,10 @@ defmodule LedgerUI.Components.DataList do
   slot :numbers
   slot :owner
 
+  slot :aside,
+    doc:
+      "The end of the row: a `<b>` counter (a small tag) and a `<small>` muted label (`37` `pedidos`)."
+
   def list_row(assigns) do
     ~H"""
     <li
@@ -77,8 +101,10 @@ defmodule LedgerUI.Components.DataList do
         @divider && "border-b border-line-strong/60",
         @indent && "pl-7",
         @interactive && "cursor-pointer hover:bg-hover",
+        @active && active_class(),
         @class
       ]}
+      aria-current={@active && "true"}
       {@rest}
     >
       <span :if={@status != []} data-part="list-row-status" class="contents">
@@ -112,7 +138,16 @@ defmodule LedgerUI.Components.DataList do
       <span :if={@owner != []} data-part="list-row-owner" class="contents">
         {render_slot(@owner)}
       </span>
+      <span
+        :if={@aside != []}
+        data-part="list-row-aside"
+        class="contents [&_b]:flex-none [&_b]:rounded-md [&_b]:bg-sunken [&_b]:px-1.5 [&_b]:text-xs [&_b]:leading-5 [&_b]:font-medium [&_b]:tabular-nums [&_small]:flex-none [&_small]:text-xs [&_small]:text-muted"
+      >
+        {render_slot(@aside)}
+      </span>
     </li>
     """
   end
+
+  defp active_class, do: @active_class
 end

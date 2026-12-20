@@ -44,6 +44,9 @@ are plain surfaces; the surface `flat` is the sunken, borderless one (title in a
     <.card variant="solid" color="primary"><:title>Primary</:title>Faturamento</.card>
     <.card variant="gradient" gradient="sky-blue">...</.card>
 
+A `<.progress>` inside a `solid` card has its track in `on-accent` at 18% and its bar in `on-accent`
+(the card's own `--c-on`, kept in `--solid-on` because `progress/1` sets its own `--c-on`), so it shows on the filled surface; in the other variants `progress/1` is unchanged.
+
 The title is `title="text"` or the `<:title>` slot (markup, `class` allowed); `<:title_extra>` goes
 beside it (a badge, a counter). With `canvas` the card is the bare surface and its content is the
 parts `card_header/1`, `card_body/1` and `card_footer/1`:

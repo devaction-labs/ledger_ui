@@ -14,6 +14,16 @@ defmodule LedgerUI.Components.KpiCard do
         <:ring><.progress_ring size="xs" segments={[%{value: 40, tone: "blue"}, %{value: 35, tone: "yellow"}]} /></:ring>
       </.kpi_card>
 
+  `:footer_action` is a control at the right of the last row of the card, under a `border-line` divider
+  (`mt-auto`, so it sits at the bottom whatever the height of the card); nothing is drawn without it:
+
+      <.kpi_card label="Pedidos" value="43" delta="+12%">
+        <:footer_action><.select size="xs" name="kind" options={["Leilão", "Spot"]} /></:footer_action>
+      </.kpi_card>
+
+  A solid card (`<.card variant="solid" color="primary">`, see `LedgerUI.Components.Card`) takes a `<.progress>`
+  with the track in `on-accent` at 18% and the bar in `on-accent`.
+
   The other sizes keep the earlier looks: `size="default"` and `size="canvas"` (below), and the `badge`
   variant and `frame="tray"` always use them. The text below describes `size="default"`:
 
@@ -363,6 +373,10 @@ defmodule LedgerUI.Components.KpiCard do
       "`size=\"panelo\"`: at the right of the figure, in place of the bar sparkline (a 28px `<.progress_ring size=\"xs\" />`)."
 
   slot :label_extra, doc: "Content at the end of the label row (a small button, a hint)."
+
+  slot :footer_action,
+    doc:
+      "A control (`<.select size=\"xs\">`, a small button) on the last row of the card, at the right, under a `border-line` divider. Not drawn when empty."
 
   slot :footer,
     doc: "A link or caption in the card's footer, after the delta and the comparison."
@@ -802,6 +816,12 @@ defmodule LedgerUI.Components.KpiCard do
             data-part="kpi-viz"
             class="mt-auto flex items-end"
           >{render_slot(@viz)}</span>
+        </div><div
+          :if={@footer_action != []}
+          data-part="kpi-footer-action"
+          class="mt-auto flex items-center justify-end gap-2 border-t border-line pt-3"
+        >
+          {render_slot(@footer_action)}
         </div>
       </div>
       <div :if={@footer?} data-part="kpi-footer" class={@footer_class}>

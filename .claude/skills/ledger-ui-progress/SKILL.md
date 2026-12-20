@@ -174,6 +174,7 @@ Any other HTML/phx attribute goes to the root element.
 
 - Source: `lib/ledger_ui/components/progress.ex`
 - Tests:
+  - `test/ledger_ui/components/card_test.exs`
   - `test/ledger_ui/components/progress_test.exs`
   - `test/ledger_ui/escape_scan_test.exs`
   - `test/ledger_ui/vitrine_api_test.exs`

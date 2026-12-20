@@ -80,6 +80,17 @@ area and focus. Both work with `arrow_text` and `arrows_at="sides"`:
     <.pagination shape="rounded" arrows_at="sides" arrow_icon="arrow" arrow_frame={false}
       page={1} total_pages={9} patch={&"/empenhos?page=#{&1}"} />
 
+`shape="outline"` is the pager without boxes: loose numbers (only the current page has a 1px outline and
+an 8px radius), loose arrows (no box, dimmed to 45% at the ends, always at the sides of the pages) and a
+`···` that on hover turns into a jump of 5 pages (a link or button to page +-5, when the pager is
+interactive). `size` is 28 / 32 / 36px (`sm` / `md` / `lg`, radius 7 / 8 / 10). `total_entries` writes the
+total at the left, muted, with the number in `ink` ("Total of **50** items", `pagination.total`); with
+`summary_label` the range form "**1–10** of 128 customers" (`pagination.summary_outline`). A `summary`
+template can bold a part with `**...**`. The rows-per-page select (`page_sizes`) has 32px and an 8px radius.
+`arrow_text` and `arrow_frame` have no effect on it. `loop` (give `page={0}`) makes the numbers between the
+boundaries (up to 5) take the current look in turn (`lu-pgo-on`, 7.5s, 1.5s apart, a step each; never the
+current page); with `prefers-reduced-motion` there is no animation.
+
 `page_size_at` places the page size select: `end` (default, after the pages), `summary` (right
 after the summary) or `before` (before the pages). With an `id`, the select's form is
 `"#{id}-size-form"` and the select `"#{id}-page-size"`.
@@ -106,9 +117,9 @@ after the summary) or `before` (before the pages). With an `id`, the select's fo
 | `on_change` | `:any` | `nil` |  |
 | `target` | `:any` | `nil` |  |
 | `divided` | `:boolean` | `false` |  |
-| `loop` | `:boolean` | `false` | The animated mock: pages 1-4 take the current look in turn (give `page={0}`). |
-| `shape` | `:string` | `"canvas"` | `canvas`, `rounded`, `pill`, `classic`, `compact` |
-| `variant` | `:string` | `nil` | `nil`, `canvas`, `rounded`, `pill`, `classic`, `compact` - The same as `shape`; it wins when given. |
+| `loop` | `:boolean` | `false` | The animated mock: pages 1-4 (`outline`: the first 5 numbers between the boundaries) take the current look in turn (give `page={0}`). |
+| `shape` | `:string` | `"canvas"` | `canvas`, `rounded`, `pill`, `classic`, `compact`, `outline` |
+| `variant` | `:string` | `nil` | `nil`, `canvas`, `rounded`, `pill`, `classic`, `compact`, `outline` - The same as `shape`; it wins when given. |
 | `size` | `:string` | `"md"` | `sm`, `md`, `lg` |
 | `arrows` | `:boolean` | `true` |  |
 | `page_size_at` | `:string` | `"end"` | `end`, `summary`, `before` - Where the page size select goes: `end` (after the pages), `summary` (right after the summary) or `before` (before the pages). |

@@ -550,3 +550,4 @@ html[data-lu-transitions]::view-transition-old(root), html[data-lu-transitions]:
 @keyframes lu-hero-drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-14px); } }
 @keyframes lu-hero-sun { 0%, 100% { transform: translateY(6px) scale(.96); } 50% { transform: translateY(-4px) scale(1.04); } }
 @keyframes lu-hero-line { 0%, 20% { stroke-dashoffset: 1; } 70%, 100% { stroke-dashoffset: 0; } }
+@keyframes lu-pgo-on { 0% { border-color: oklab(from var(--lu-ink) l a b / 38%); color: var(--lu-ink); font-weight: 600; } 20%, 100% { border-color: transparent; color: var(--lu-ink-2); font-weight: 500; } }

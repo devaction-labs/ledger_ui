@@ -56,13 +56,22 @@ defmodule LedgerUI.Components.Pagination do
       <.pagination shape="rounded" arrows_at="sides" arrow_icon="arrow" arrow_frame={false}
         page={1} total_pages={9} patch={&"/empenhos?page=\#{&1}"} />
 
+  `shape="outline"` is the pager without boxes: loose numbers (only the current page has a 1px outline and
+  an 8px radius), loose arrows (no box, dimmed to 45% at the ends, always at the sides of the pages) and a
+  `···` that on hover turns into a jump of 5 pages (a link or button to page +-5, when the pager is
+  interactive). `size` is 28 / 32 / 36px (`sm` / `md` / `lg`, radius 7 / 8 / 10). `total_entries` writes the
+  total at the left, muted, with the number in `ink` ("Total of **50** items", `pagination.total`); with
+  `summary_label` the range form "**1–10** of 128 customers" (`pagination.summary_outline`). A `summary`
+  template can bold a part with `**...**`. The rows-per-page select (`page_sizes`) has 32px and an 8px radius.
+  `arrow_text`, `arrow_frame` and `loop` have no effect on it.
+
   `page_size_at` places the page size select: `end` (default, after the pages), `summary` (right
   after the summary) or `before` (before the pages). With an `id`, the select's form is
   `"\#{id}-size-form"` and the select `"\#{id}-page-size"`.
   """
   use LedgerUI.Component
 
-  @shapes ~w(canvas rounded pill classic compact)
+  @shapes ~w(canvas rounded pill classic compact outline)
 
   # the button or link inside a page of the canvas pager: it fills the page
   @reset "grid h-full min-w-full cursor-pointer place-items-center border-0 bg-transparent p-0 no-underline"
@@ -103,6 +112,20 @@ defmodule LedgerUI.Components.Pagination do
   @classic_arrow_text "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md midone:rounded-sm border-0 bg-transparent px-2.5 text-[13.5px] whitespace-nowrap text-ink-2 no-underline hover:bg-hover disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent [&_svg]:size-4"
 
   @size_select "h-8 min-w-0 rounded-md border border-line-strong bg-panel px-2.5 text-ink transition-[border-color,box-shadow] hover:border-[color-mix(in_oklab,var(--lu-line-strong)_60%,var(--lu-muted))] focus-within:border-focus-ring focus-visible:outline-none focus-visible:shadow-focus-control"
+
+  # `shape="outline"`: numbers and arrows without a box, the current page with a 1px outline
+  @outline_reset @reset <> " outline-none"
+  @outline_base "box-border grid place-items-center border bg-transparent px-1.5 font-medium transition-[background-color,color,border-color] duration-150 hover:bg-hover hover:text-ink has-[:focus-visible]:border-accent-500 has-[:focus-visible]:text-ink has-[:focus-visible]:shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-accent-500)_30%,transparent)]"
+  @outline_off_page "border-transparent text-ink-2"
+  @outline_on "border-[color-mix(in_oklab,var(--lu-ink)_38%,transparent)] text-ink font-semibold"
+  @outline_dims %{
+    "sm" => "min-w-7 h-7 rounded-[7px] text-[13px]",
+    "md" => "min-w-8 h-8 rounded-[8px] text-[14px]",
+    "lg" => "min-w-9 h-9 rounded-[10px] text-[15px]"
+  }
+  @outline_gap %{"sm" => "gap-0.5", "md" => "gap-1", "lg" => "gap-1.5"}
+  @outline_off "border-transparent pointer-events-none text-[color-mix(in_oklab,var(--lu-muted)_45%,transparent)]"
+  @size_select_outline "h-8 min-w-0 rounded-[8px] border border-line-strong bg-panel pr-2.5 pl-3 text-[14px] text-ink shadow-xs transition-[border-color,box-shadow] hover:border-[color-mix(in_oklab,var(--lu-line-strong)_60%,var(--lu-muted))] focus-within:border-focus-ring focus-visible:outline-none focus-visible:shadow-focus-control"
 
   attr :page, :integer, required: true
   attr :total_pages, :integer, default: nil
@@ -200,7 +223,8 @@ defmodule LedgerUI.Components.Pagination do
   def pagination(assigns) do
     changed0 = assigns.__changed__
 
-    text? = assigns.arrow_text and (assigns.variant || assigns.shape) != "compact"
+    text? =
+      assigns.arrow_text and (assigns.variant || assigns.shape) not in ["compact", "outline"]
 
     assigns =
       I18n.texts(assigns,
@@ -227,6 +251,8 @@ defmodule LedgerUI.Components.Pagination do
       |> assign(:nav_class, nav_class(assigns, footer?))
       |> assign(:nav_rest, if(footer?, do: %{}, else: assigns.rest))
       |> assign(:summary_text, summary_text(assigns, page))
+      |> assign(:summary_parts, summary_parts(assigns, summary_text(assigns, page)))
+      |> assign(:summary_class, summary_class(assigns.shape))
       |> assign(:current_text, current_text(assigns, page, total))
       |> assign(:form_id, assigns.rest[:id] && "#{assigns.rest[:id]}-size-form")
       |> assign(:select_id, assigns.rest[:id] && "#{assigns.rest[:id]}-page-size")
@@ -240,10 +266,13 @@ defmodule LedgerUI.Components.Pagination do
         :next,
         arrow(assigns, page + 1, page < total, assigns.next_label, arrow_icon(assigns, "right"))
       )
-      |> assign(:arrows_at_eff, if(assigns.arrow_text, do: "sides", else: assigns.arrows_at))
+      |> assign(
+        :arrows_at_eff,
+        if(assigns.arrow_text or assigns.shape == "outline", do: "sides", else: assigns.arrows_at)
+      )
       |> assign(:sizes, Enum.map(assigns.page_sizes, &size_option(&1, assigns)))
-      |> assign(:row_class, cx(["flex flex-wrap items-center gap-2.5", assigns.class]))
-      |> assign(:size_select, @size_select)
+      |> assign(:row_class, row_class(assigns.shape, assigns.class))
+      |> assign(:size_select, size_select(assigns.shape))
 
     # What reads the locale of the process (when `locale` is not given) is not listed.
     nav = [:patch, :navigate, :href, :on_change]
@@ -260,22 +289,24 @@ defmodule LedgerUI.Components.Pagination do
           pages:
             [:shape, :page, :siblings, :boundaries, :page_label, :page_attrs, :loop, :divided] ++
               count ++ nav,
-          nav_class: [:shape, :footer?, :class],
+          nav_class: [:shape, :size, :footer?, :class],
+          summary_class: [:shape],
           nav_rest: [:footer?, :rest],
           form_id: [:rest],
           select_id: [:rest],
           summary_role: [:total_entries],
           ellipsis_attrs: [:page_attrs],
-          arrows_at_eff: [:arrow_text, :arrows_at],
+          arrows_at_eff: [:arrow_text, :arrows_at, :shape],
           prev: [:page, :prev_label, :target, :arrow_text, :arrow_icon, :shape] ++ count ++ nav,
           next: [:page, :next_label, :target, :arrow_text, :arrow_icon, :shape] ++ count ++ nav,
           sizes: [:page_sizes, :page_size, :page_size_label],
-          row_class: [:class],
-          size_select: []
+          row_class: [:shape, :class],
+          size_select: [:shape]
         ] ++
           if(assigns.locale,
             do: [
-              summary_text: [:summary, :page] ++ count ++ [:locale],
+              summary_text: [:summary, :page, :shape, :summary_label] ++ count ++ [:locale],
+              summary_parts: [:summary, :page, :shape, :summary_label] ++ count ++ [:locale],
               current_text: [:shape, :page] ++ count ++ [:locale]
             ],
             else: []
@@ -285,11 +316,22 @@ defmodule LedgerUI.Components.Pagination do
     ~H"""
     <div :if={@footer?} data-part="pagination-footer" class={@row_class} {@rest}>
       <span
-        :if={@summary_text}
+        :if={@summary_text && @shape != "outline"}
         data-part="pagination-summary"
-        class="text-[13px] leading-[18px] text-muted"
+        class={@summary_class}
         role={@summary_role}
       >{@summary_text}</span>
+      <span
+        :if={@summary_text && @shape == "outline"}
+        data-part="pagination-summary"
+        class={@summary_class}
+        role={@summary_role}
+      ><%= for {text, bold?} <- @summary_parts do %>
+        <b :if={bold?} class="font-medium text-ink">{text}</b>
+        <%= if !bold? do %>
+          {text}
+        <% end %>
+      <% end %></span>
       <.size_form
         :if={@sizes != [] and @page_size_at == "summary"}
         sizes={@sizes}
@@ -428,6 +470,80 @@ defmodule LedgerUI.Components.Pagination do
         class={[@arrow_class, !@next.enabled? && "opacity-45"]}
         aria-disabled={!@next.enabled? && "true"}
       ><.arrow_body arrow={@next} reset={@reset} /></span>
+    </div>
+    """
+  end
+
+  defp pager(%{shape: "outline"} = assigns) do
+    changed0 = assigns.__changed__
+
+    assigns =
+      assign(assigns,
+        reset: @outline_reset,
+        page_off: @outline_off_page,
+        outline_on: @outline_on,
+        page_class: [@outline_base, @outline_dims[assigns.size]],
+        arrow_class: [@outline_base, @outline_dims[assigns.size], "[&_svg]:size-4"]
+      )
+
+    assigns =
+      settle(assigns, changed0,
+        reset: [],
+        page_off: [],
+        outline_on: [],
+        page_class: [:size],
+        arrow_class: [:size]
+      )
+
+    ~H"""
+    <div data-part="pagination" class={@class} {@rest}>
+      <.outline_arrow :if={@arrows} arrow={@prev} class={@arrow_class} reset={@reset} />
+      <%= for p <- @pages do %>
+        <span
+          :if={p[:ellipsis]}
+          data-part="pagination-ellipsis"
+          class={[@page_class, "group/el border-transparent font-semibold tracking-[1px] text-muted"]}
+          {@ellipsis_attrs}
+        >
+          <%= if p.interactive? do %>
+            <.outline_jump p={p} reset={@reset} on_change={@on_change} target={@target} />
+          <% else %>
+            ···
+          <% end %>
+        </span>
+        <span
+          :if={!p[:ellipsis]}
+          data-part="pagination-page"
+          class={cx([@page_class, if(p.on?, do: @outline_on, else: @page_off), p.class])}
+          aria-current={!p.interactive? && p.on? && "page"}
+          {p.attrs}
+        >
+          <%= cond do %>
+            <% !p.interactive? -> %>
+              {p.page}
+            <% p.link != %{} -> %>
+              <a
+                data-part="pagination-link"
+                class={@reset}
+                aria-label={p.label}
+                aria-current={p.on? && "page"}
+                {p.link}
+              >{p.page}</a>
+            <% true -> %>
+              <button
+                data-part="pagination-button"
+                type="button"
+                class={@reset}
+                aria-label={p.label}
+                aria-current={p.on? && "page"}
+                phx-click={@on_change}
+                phx-value-page={p.page}
+                phx-target={@target}
+              >{p.page}</button>
+          <% end %>
+        </span>
+      <% end %>
+      <.outline_arrow :if={@arrows} arrow={@next} class={@arrow_class} reset={@reset} />
     </div>
     """
   end
@@ -610,6 +726,61 @@ defmodule LedgerUI.Components.Pagination do
   end
 
   attr :arrow, :map, required: true
+  attr :class, :any, required: true
+  attr :reset, :string, required: true
+
+  # an arrow of `shape="outline"`: loose, dimmed (45%) and inert when there is no page that way
+  defp outline_arrow(assigns) do
+    ~H"""
+    <span
+      data-part="pagination-arrow"
+      class={[@class, if(@arrow.enabled?, do: "border-transparent text-muted", else: outline_off())]}
+      aria-label={!(@arrow.enabled? and @arrow.interactive?) && @arrow.label}
+      aria-disabled={!@arrow.enabled? && "true"}
+    ><.arrow_body arrow={@arrow} reset={@reset} /></span>
+    """
+  end
+
+  attr :p, :map, required: true
+  attr :reset, :string, required: true
+  attr :on_change, :any, required: true
+  attr :target, :any, required: true
+
+  # the `···` of `shape="outline"`: on hover (or focus) it becomes the jump of 5 pages
+  defp outline_jump(assigns) do
+    ~H"""
+    <a
+      :if={@p.link != %{}}
+      data-part="pagination-link"
+      class={@reset}
+      aria-label={@p.label}
+      {@p.link}
+    ><.outline_jump_body icon={@p.icon} /></a>
+    <button
+      :if={@p.link == %{}}
+      data-part="pagination-button"
+      type="button"
+      class={@reset}
+      aria-label={@p.label}
+      phx-click={@on_change}
+      phx-value-page={@p.page}
+      phx-target={@target}
+    ><.outline_jump_body icon={@p.icon} /></button>
+    """
+  end
+
+  attr :icon, :string, required: true
+
+  defp outline_jump_body(assigns) do
+    ~H"""
+    <span class="group-hover/el:hidden group-has-[:focus-visible]/el:hidden">···</span><span class="hidden group-hover/el:inline-grid group-has-[:focus-visible]/el:inline-grid"><.icon
+      name={@icon}
+      size="sm"
+    /></span>
+    """
+  end
+
+  attr :arrow, :map, required: true
 
   defp classic_arrow(assigns) do
     changed0 = assigns.__changed__
@@ -644,6 +815,8 @@ defmodule LedgerUI.Components.Pagination do
     ><.arrow_content arrow={@arrow} /></button>
     """
   end
+
+  defp outline_off, do: @outline_off
 
   defp page_class(shape, size) do
     [
@@ -720,7 +893,7 @@ defmodule LedgerUI.Components.Pagination do
       page: page,
       enabled?: enabled?,
       interactive?: interactive?(a),
-      text?: a.arrow_text and a.shape != "compact",
+      text?: a.arrow_text and a.shape not in ["compact", "outline"],
       label: label,
       icon: icon,
       link: if(enabled?, do: link_attrs(a, page), else: %{}),
@@ -732,11 +905,35 @@ defmodule LedgerUI.Components.Pagination do
   defp nav_class(%{shape: "classic"} = a, footer?),
     do: cx(["flex items-center gap-1", !footer? && a.class])
 
+  defp nav_class(%{shape: "outline"} = a, footer?),
+    do: cx(["flex items-center tabular-nums", @outline_gap[a.size], !footer? && a.class])
+
   defp nav_class(a, footer?),
     do: cx(["flex items-center gap-1 font-mono", !footer? && a.class])
 
+  defp row_class("outline", class), do: cx(["flex flex-wrap items-center gap-4", class])
+  defp row_class(_, class), do: cx(["flex flex-wrap items-center gap-2.5", class])
+
+  defp size_select("outline"), do: @size_select_outline
+  defp size_select(_), do: @size_select
+
+  defp summary_class("outline"), do: "text-[14px] leading-5 text-muted"
+  defp summary_class(_), do: "text-[13px] leading-[18px] text-muted"
+
+  # `shape="outline"`: the text split at `**` into `{text, bold?}` (the number in `ink`)
+  defp summary_parts(%{shape: "outline"}, text) when is_binary(text) do
+    text
+    |> String.split("**")
+    |> Enum.with_index()
+    |> Enum.map(fn {t, i} -> {t, rem(i, 2) == 1} end)
+  end
+
+  defp summary_parts(_, _), do: []
+
   # `shape="rounded"` without `summary`: the short canvas form "1–8 of 120 orders" (`summary_label` is the noun)
   defp summary_key(%{shape: "rounded"}), do: "pagination.summary_short"
+  defp summary_key(%{shape: "outline", summary_label: nil}), do: "pagination.total"
+  defp summary_key(%{shape: "outline"}), do: "pagination.summary_outline"
   defp summary_key(_), do: "pagination.summary"
 
   defp summary_text(a, page) do
@@ -797,11 +994,18 @@ defmodule LedgerUI.Components.Pagination do
   defp pages(page, total, a) do
     interactive? = interactive?(a)
 
-    Enum.map(items(page, total, a), fn
-      :ellipsis ->
+    items = items(page, total, a)
+
+    items
+    |> Enum.with_index()
+    |> Enum.map(fn
+      {:ellipsis, i} when a.shape == "outline" ->
+        outline_jump_item(a, page, total, Enum.drop(items, i + 1), interactive?)
+
+      {:ellipsis, _} ->
         :ellipsis
 
-      p ->
+      {p, _} ->
         %{
           page: p,
           on?: p == page,
@@ -814,11 +1018,31 @@ defmodule LedgerUI.Components.Pagination do
     end)
   end
 
+  # `shape="outline"`: the `···` jumps 5 pages, back when the next number is at or before the current page
+  defp outline_jump_item(a, page, total, rest, interactive?) do
+    next = Enum.find(rest, &is_integer/1)
+    back? = next != nil and next <= page
+    target = if back?, do: max(page - 5, 1), else: min(page + 5, total)
+
+    %{
+      ellipsis: true,
+      page: target,
+      interactive?: interactive?,
+      link: link_attrs(a, target),
+      label: String.replace(a.page_label, "%{page}", to_string(target)),
+      icon: if(back?, do: "chevron-left", else: "chevron-right")
+    }
+  end
+
   # `loop`: pages 1-4 take the current look in turn, 1.5s apart
+  defp loop_class(%{shape: "outline"}, _), do: nil
+
   defp loop_class(%{loop: true}, p) when is_integer(p) and p <= 4,
     do: "animate-[lu-pgon_6s_infinite] [animation-delay:var(--dl)]"
 
   defp loop_class(_, _), do: nil
+
+  defp loop_attrs(%{shape: "outline"}, _, attrs), do: attrs
 
   defp loop_attrs(%{loop: true}, p, attrs) when is_integer(p) and p <= 4,
     do: Map.put_new(attrs, :style, "--dl:#{Float.round((p - 1) * 1.5, 1)}s")

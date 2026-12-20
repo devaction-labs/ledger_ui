@@ -80,6 +80,15 @@ area and focus. Both work with `arrow_text` and `arrows_at="sides"`:
     <.pagination shape="rounded" arrows_at="sides" arrow_icon="arrow" arrow_frame={false}
       page={1} total_pages={9} patch={&"/empenhos?page=#{&1}"} />
 
+`shape="outline"` is the pager without boxes: loose numbers (only the current page has a 1px outline and
+an 8px radius), loose arrows (no box, dimmed to 45% at the ends, always at the sides of the pages) and a
+`···` that on hover turns into a jump of 5 pages (a link or button to page +-5, when the pager is
+interactive). `size` is 28 / 32 / 36px (`sm` / `md` / `lg`, radius 7 / 8 / 10). `total_entries` writes the
+total at the left, muted, with the number in `ink` ("Total of **50** items", `pagination.total`); with
+`summary_label` the range form "**1–10** of 128 customers" (`pagination.summary_outline`). A `summary`
+template can bold a part with `**...**`. The rows-per-page select (`page_sizes`) has 32px and an 8px radius.
+`arrow_text`, `arrow_frame` and `loop` have no effect on it.
+
 `page_size_at` places the page size select: `end` (default, after the pages), `summary` (right
 after the summary) or `before` (before the pages). With an `id`, the select's form is
 `"#{id}-size-form"` and the select `"#{id}-page-size"`.
@@ -107,8 +116,8 @@ after the summary) or `before` (before the pages). With an `id`, the select's fo
 | `target` | `:any` | `nil` |  |
 | `divided` | `:boolean` | `false` |  |
 | `loop` | `:boolean` | `false` | The animated mock: pages 1-4 take the current look in turn (give `page={0}`). |
-| `shape` | `:string` | `"canvas"` | `canvas`, `rounded`, `pill`, `classic`, `compact` |
-| `variant` | `:string` | `nil` | `nil`, `canvas`, `rounded`, `pill`, `classic`, `compact` - The same as `shape`; it wins when given. |
+| `shape` | `:string` | `"canvas"` | `canvas`, `rounded`, `pill`, `classic`, `compact`, `outline` |
+| `variant` | `:string` | `nil` | `nil`, `canvas`, `rounded`, `pill`, `classic`, `compact`, `outline` - The same as `shape`; it wins when given. |
 | `size` | `:string` | `"md"` | `sm`, `md`, `lg` |
 | `arrows` | `:boolean` | `true` |  |
 | `page_size_at` | `:string` | `"end"` | `end`, `summary`, `before` - Where the page size select goes: `end` (after the pages), `summary` (right after the summary) or `before` (before the pages). |

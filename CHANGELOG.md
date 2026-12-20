@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **pagination · `shape="outline"` (Grupo 11):** novo shape do paginador sem caixas, da prancha "Pagination · outline". Os números ficam soltos (repouso `ink-2`, hover `bg-hover` + `ink`, foco com anel `accent-500` de 3px a 30% e borda `accent-500`); só a página atual tem contorno de 1px (`ink` a 38%), peso 600 e raio 8. As setas são soltas, sem caixa, em `muted` e apagadas a 45% (`aria-disabled`, sem clique) no começo e no fim; ficam sempre nos lados das páginas. Tamanhos `sm` 28 / `md` 32 (padrão) / `lg` 36, com raio 7 / 8 / 10, fonte 13 / 14 / 15 e espaçamento 2 / 4 / 6. As reticências `···` viram, no hover ou no foco, um salto de 5 páginas (link ou botão para a página -5 ou +5, limitado às pontas; sem `patch`/`navigate`/`href`/`on_change` ficam só texto). `total_entries` escreve à esquerda, em `muted`, o total com o número em `ink` ("Total de **50** itens", chave `pagination.total`); com `summary_label`, a forma "**1–10** de 128 clientes" (`pagination.summary_outline`); um `summary` aceita `**negrito**`. O select de itens por página (`page_sizes`) tem 32 de altura, raio 8 e fica depois das páginas. `arrow_text`, `arrow_frame` e `loop` não têm efeito nele. Os outros shapes não mudam.
+
 ## 0.40.1 — 2026-12-19
 
 ### Correções

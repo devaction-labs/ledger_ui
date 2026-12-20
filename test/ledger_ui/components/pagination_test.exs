@@ -568,4 +568,189 @@ defmodule LedgerUI.Components.PaginationTest do
       assert File.read!("priv/icons.json") =~ ~s("arrow-right")
     end
   end
+
+  describe "outline" do
+    test "current page with outline, loose numbers, loose arrows disabled at the ends" do
+      assigns = %{}
+      html = norm(~H|<.pagination shape="outline" page={1} total_pages={5} on_change="go" />|)
+
+      assert tag(html, "pagination") =~ "tabular-nums"
+      assert tag(html, "pagination-arrow", 0) =~ ~s(aria-disabled="true")
+      assert tag(html, "pagination-arrow", 0) =~ "pointer-events-none"
+      assert tag(html, "pagination-arrow", 0) =~ ~s(aria-label="Previous page")
+      refute tag(html, "pagination-arrow", 1) =~ "aria-disabled"
+      assert html =~ ~s(aria-label="Next page")
+
+      on = tag(html, "pagination-page", 0)
+      assert on =~ "border-[color-mix(in_oklab,var(--lu-ink)_38%,transparent)]"
+      assert on =~ "text-ink"
+      assert on =~ "rounded-[8px]"
+
+      off = tag(html, "pagination-page", 1)
+      refute off =~ "38%"
+      assert off =~ "text-ink-2"
+      assert off =~ "border-transparent"
+      assert html =~ ~s(aria-current="page")
+      refute html =~ "bg-ink"
+    end
+
+    test "last page disables the next arrow" do
+      assigns = %{}
+      html = norm(~H|<.pagination shape="outline" page={5} total_pages={5} on_change="go" />|)
+
+      refute tag(html, "pagination-arrow", 0) =~ "aria-disabled"
+      assert tag(html, "pagination-arrow", 1) =~ ~s(aria-disabled="true")
+    end
+
+    test "variant outline works and display-only pages are spans" do
+      assigns = %{}
+      html = norm(~H|<.pagination variant="outline" page={2} total_pages={3} />|)
+
+      assert tag(html, "pagination-page", 1) =~ ~s(aria-current="page")
+      refute html =~ "<button"
+    end
+
+    test "sizes: 28 / 32 / 36 with radius 7 / 8 / 10" do
+      assigns = %{}
+
+      sm = norm(~H|<.pagination shape="outline" size="sm" page={1} total_pages={3} />|)
+      md = norm(~H|<.pagination shape="outline" page={1} total_pages={3} />|)
+      lg = norm(~H|<.pagination shape="outline" size="lg" page={1} total_pages={3} />|)
+
+      assert tag(sm, "pagination-page") =~ "h-7"
+      assert tag(sm, "pagination-page") =~ "rounded-[7px]"
+      assert tag(sm, "pagination") =~ "gap-0.5"
+      assert tag(md, "pagination-page") =~ "h-8"
+      assert tag(md, "pagination-page") =~ "rounded-[8px]"
+      assert tag(md, "pagination") =~ "gap-1"
+      assert tag(lg, "pagination-page") =~ "h-9"
+      assert tag(lg, "pagination-page") =~ "rounded-[10px]"
+      assert tag(lg, "pagination") =~ "gap-1.5"
+    end
+
+    test "ellipsis becomes a jump of 5 pages, forward and back" do
+      assigns = %{}
+
+      html =
+        norm(
+          ~H|<.pagination shape="outline" page={11} total_pages={100} siblings={2} patch={&"/p?page=#{&1}"} />|
+        )
+
+      assert html =~ ~s(href="/p?page=6")
+      assert html =~ ~s(href="/p?page=16")
+      assert html =~ ~s(aria-label="Page 6")
+      assert html =~ ~s(aria-label="Page 16")
+      assert html =~ "···"
+      assert html =~ ~s(data-icon="chevron-left")
+      assert html =~ ~s(data-icon="chevron-right")
+    end
+
+    test "the jump is clamped to the ends and a button when controlled" do
+      assigns = %{}
+      html = norm(~H|<.pagination shape="outline" page={1} total_pages={50} on_change="go" />|)
+      assert html =~ ~s(phx-value-page="6")
+
+      html = norm(~H|<.pagination shape="outline" page={50} total_pages={50} on_change="go" />|)
+      assert html =~ ~s(phx-value-page="45")
+    end
+
+    test "display-only ellipsis is plain text" do
+      assigns = %{}
+      html = norm(~H|<.pagination shape="outline" page={1} total_pages={50} />|)
+
+      assert tag(html, "pagination-ellipsis") =~ "text-muted"
+      refute html =~ ~s(aria-label="Page 6")
+    end
+
+    test "total at the left with the number in ink" do
+      assigns = %{}
+
+      html =
+        norm(
+          ~H|<.pagination shape="outline" page={1} total_entries={50} page_size={10} on_change="go" />|
+        )
+
+      assert html =~ ~s(<b class="font-medium text-ink">50</b>)
+      assert html =~ "Total of"
+      assert html =~ "items"
+      assert tag(html, "pagination-summary") =~ "text-muted"
+      assert tag(html, "pagination-footer") =~ "gap-4"
+    end
+
+    test "total in pt_BR and with a summary_label" do
+      assigns = %{}
+
+      pt =
+        norm(~H|<.pagination
+  shape="outline"
+  page={1}
+  total_entries={50}
+  page_size={10}
+  locale="pt_BR"
+  on_change="go"
+/>|)
+
+      assert pt =~ "Total de<b"
+      assert pt =~ "itens"
+
+      lab =
+        norm(~H|<.pagination
+  shape="outline"
+  size="sm"
+  page={1}
+  total_entries={128}
+  page_size={10}
+  summary_label="clientes"
+  locale="pt_BR"
+  on_change="go"
+/>|)
+
+      assert lab =~ ~s(<b class="font-medium text-ink">1–10</b>de 128 clientes)
+    end
+
+    test "page_size select after the pages, 32px and 8px radius" do
+      assigns = %{}
+
+      html =
+        norm(~H|<.pagination
+  shape="outline"
+  page={1}
+  total_entries={100}
+  page_size={10}
+  page_sizes={[10, 25, 50]}
+  on_page_size="per_page"
+  on_change="go"
+/>|)
+
+      select = tag(html, "pagination-size")
+      assert select =~ "h-8"
+      assert select =~ "rounded-[8px]"
+      assert select =~ "text-[14px]"
+      assert html =~ "10 / page"
+
+      {pager, _} = :binary.match(html, ~s(data-part="pagination"))
+      {size, _} = :binary.match(html, ~s(data-part="pagination-size"))
+      assert size > pager
+    end
+
+    test "arrow_text does not change the outline arrows" do
+      assigns = %{}
+
+      html =
+        norm(
+          ~H|<.pagination shape="outline" arrow_text page={2} total_pages={5} on_change="go" />|
+        )
+
+      refute html =~ "pagination-arrow-text"
+      assert html =~ ~s(aria-label="Previous page")
+    end
+
+    test "other shapes are untouched" do
+      assigns = %{}
+      html = norm(~H|<.pagination page={2} total_pages={5} />|)
+
+      refute html =~ "group/el"
+      assert html =~ "bg-ink"
+    end
+  end
 end

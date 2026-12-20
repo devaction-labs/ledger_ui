@@ -20,6 +20,13 @@ defmodule LedgerUI.Components.Table do
   rows mode and the hand-written tables. `variant` is `nil` for the bare table; `rounded` (`row`,
   `top`) rounds the rows or the header row.
 
+  **`--tbl-edge`:** the default `plain` table has no padding at the left of its first column. It reads
+  `padding-left: var(--tbl-edge, 0px)`, and a card body without padding (`body_padded={false}`,
+  `card_body padded={false}`) sets `--tbl-edge: var(--card-p, 16px)`, so a plain table inside it lines
+  up with the card (16px). Outside a card, or in a padded body, the variable is not set and the edge
+  stays at 0. Set it yourself (`class="[--tbl-edge:24px]"` on the table or on any ancestor) to choose the
+  inset. `bleed` sets it to `--card-p` too. For the old inset of a loose table use `variant={nil}`.
+
   A cell takes its text colour, weight and size from the utilities of its `class`
   (`<:col class="font-medium text-ink">`, `class="font-mono text-[13px]"`).
 
@@ -297,7 +304,7 @@ defmodule LedgerUI.Components.Table do
 
   # `plain` (Panelo): header 12.5px / 500 muted over a `line-strong` rule, cells 13.5px over a `line-strong` 60%
   # rule, 10px of side padding (the first column flush left), no zebra, no vertical borders, no card around
-  @plain "[:where(&)]:[--tpx:10px] [:where(&)]:[--th-py:8px] [:where(&)]:[--td-py:9px] [:where(&)]:[--td-fs:13.5px] [--thb:var(--lu-line-strong)] [--tbb:1px_solid_color-mix(in_oklab,var(--lu-line-strong)_60%,transparent)] [&>thead>tr>th:first-child]:pl-0 [&>tbody>tr>td:first-child]:pl-0"
+  @plain "[:where(&)]:[--tpx:10px] [:where(&)]:[--th-py:8px] [:where(&)]:[--td-py:9px] [:where(&)]:[--td-fs:13.5px] [--thb:var(--lu-line-strong)] [--tbb:1px_solid_color-mix(in_oklab,var(--lu-line-strong)_60%,transparent)] [&>thead>tr>th:first-child]:pl-[var(--tbl-edge,0px)] [&>tbody>tr>td:first-child]:pl-[var(--tbl-edge,0px)]"
 
   @variant_classes %{
     "plain" => @plain,
@@ -370,7 +377,7 @@ defmodule LedgerUI.Components.Table do
   @group_last "[&>tbody:last-of-type>tr:last-child>td]:[border-bottom:0_none]"
   @zebra_group "[&_tbody:nth-of-type(even)>tr:first-child]:[--z:color-mix(in_oklab,var(--lu-bg-sunken)_60%,transparent)]"
   # `bleed`: the cells at the ends of a row are padded like the card around the table
-  @bleed_edges "[&>thead>tr>th:first-child]:pl-[var(--card-p,16px)] [&>thead>tr>th:last-child]:pr-[var(--card-p,16px)] [&>tbody>tr:not([data-part=table-panel-row])>td:first-child]:pl-[var(--card-p,16px)] [&>tbody>tr:not([data-part=table-panel-row])>td:last-child]:pr-[var(--card-p,16px)]"
+  @bleed_edges "[--tbl-edge:var(--card-p,16px)] [&>thead>tr>th:first-child]:pl-[var(--card-p,16px)] [&>thead>tr>th:last-child]:pr-[var(--card-p,16px)] [&>tbody>tr:not([data-part=table-panel-row])>td:first-child]:pl-[var(--card-p,16px)] [&>tbody>tr:not([data-part=table-panel-row])>td:last-child]:pr-[var(--card-p,16px)]"
   @px "px-[var(--tpx,14px)]"
   # `@td` without its vertical padding: the cell of `padded={false}` (no `@px` either)
   @td_flush String.replace_prefix(@td, "py-[var(--td-py,12px)] ", "")

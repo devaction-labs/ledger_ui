@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.40.1 — 2026-12-19
+
+### Correções
+
+- **table:** table plain dentro de card sem padding volta a alinhar com o card (`--tbl-edge`). Desde a 0.36.0 o `plain` zerava o `padding-left` da primeira coluna e, em `card body_padded={false}`, a tabela encostava na borda. Agora a célula lê `var(--tbl-edge, 0px)`; o corpo sem padding do `card`/`card_body` define `--tbl-edge: var(--card-p, 16px)` e o `bleed` também. Fora de card ou em corpo com padding nada muda. A célula de seleção (checkbox) na primeira coluna passa a ter o recuo do card em vez de ficar colada.
+
 ## 0.40.0 — 2026-12-19
 
 - **auth_split · `variant="panel"` e `<.scene name="secure">` (Fase 10):** o `auth_split` ganha a variante `panel`, o card dividido da prancha 16.1 (segunda linha): página `bg-app` com o conteúdo centralizado; faixa `:top` e linha `:page_footer` FORA do card (1040 de largura; marca à esquerda e link de troca à direita; rodapé centralizado); card de 1040 (`max-width: 100%`) em duas colunas `480px | 1fr`, `p-2`, `bg-panel`, borda 1px `line-strong` a 70%, raio 18, `shadow-md`, sem brilho. A arte fica à ESQUERDA, dentro do card (raio 14, `bg-sunken`, `min-h-[560px]`, fundo de pontos de 14px com máscara radial, palco de 400x300 deslocado 8px, `:art_title` h2 22/600, `:art_text` 14 `muted`, `:art_chip` flutuante com `top/left/right/bottom`); o formulário fica à direita (`px-16 py-11`, conteúdo de até 380 centralizado na vertical, `h1` 24/600). Abaixo de 1024px a arte some e o card vira uma coluna; a faixa e o rodapé ficam. `:art` substitui a cena; `src`, `:quote`, `:brand`, `:aside` e `:panel` não valem em `panel`. `card` e `full` não mudam (HTML idêntico, teste de snapshot em `test/fixtures/auth_split_before_panel.html`). Novos slots: `:art_title`, `:art_text`, `:art_chip` e `:lead` (acima do título, na coluna do form: o link "Voltar" ou o ícone de 44px). A página usa `bg-app` (que emite `background:`, então o degradê da paleta ledger aparece) e o chip tem raio de 12px em qualquer paleta. O `password_input` aceita `size="compact"` (38px, como o `input`).

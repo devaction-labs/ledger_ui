@@ -57,7 +57,7 @@ per group.
 `active` marks the row that is selected (the one open on the map, the current one): it is inverted
 (`bg-inverse`, `text-on-inverse`, the muted texts at 65%), gets `shadow-md`, `rounded-xl` and `px-3.5`,
 and carries `aria-current="true"`; only that row changes, so give it `active={@selected == id}`.
-`:aside` is the end of the row (after `:owner`): a `<b>` is the counter (a small tag, `on-inverse` at 16% in the
+`:aside` is the end of the row (after `:owner`; it never shrinks, so the `:title` truncates instead of running under it): a `<b>` is the counter (a small tag, `on-inverse` at 16% in the
 active row) and a `<small>` the muted label beside it.
 
     <.list_row active={@selected == "platao"}>

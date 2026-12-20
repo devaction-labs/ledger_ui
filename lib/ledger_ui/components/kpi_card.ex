@@ -14,8 +14,10 @@ defmodule LedgerUI.Components.KpiCard do
         <:ring><.progress_ring size="xs" segments={[%{value: 40, tone: "blue"}, %{value: 35, tone: "yellow"}]} /></:ring>
       </.kpi_card>
 
-  `:footer_action` is a control at the right of the last row of the card, under a `border-line` divider
-  (`mt-auto`, so it sits at the bottom whatever the height of the card); nothing is drawn without it:
+  `:footer_action` is a control at the right of the LAST row of the card (under the delta row, if there is
+  one), under a `border-line` divider (`mt-auto`, so it sits at the bottom whatever the height of the card);
+  nothing is drawn without it. `<.select size="xs">` is as wide as its content, so it sits at the right with
+  no wrapper:
 
       <.kpi_card label="Pedidos" value="43" delta="+12%">
         <:footer_action><.select size="xs" name="kind" options={["Leilão", "Spot"]} /></:footer_action>
@@ -816,12 +818,6 @@ defmodule LedgerUI.Components.KpiCard do
             data-part="kpi-viz"
             class="mt-auto flex items-end"
           >{render_slot(@viz)}</span>
-        </div><div
-          :if={@footer_action != []}
-          data-part="kpi-footer-action"
-          class="mt-auto flex items-center justify-end gap-2 border-t border-line pt-3"
-        >
-          {render_slot(@footer_action)}
         </div>
       </div>
       <div :if={@footer?} data-part="kpi-footer" class={@footer_class}>
@@ -856,6 +852,12 @@ defmodule LedgerUI.Components.KpiCard do
         >
           <.icon name="arrow-right" size="sm" />
         </button>
+      </div><div
+        :if={@footer_action != []}
+        data-part="kpi-footer-action"
+        class="mx-4 mt-auto mb-4 flex items-center justify-end gap-2 border-t border-line pt-3"
+      >
+        {render_slot(@footer_action)}
       </div>{@click_layer}
     </section>
     """

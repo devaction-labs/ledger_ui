@@ -30,6 +30,7 @@ defmodule LedgerUI.Components.FieldBox do
 
   # height, horizontal padding, radius
   @sizes %{
+    "xs" => {"h-7", "px-2", "rounded-[8px]"},
     "sm" => {"h-8", "px-2.5", "rounded-[8px]"},
     "compact" => {"h-[38px]", "px-3", "rounded-md"},
     "md" => {"h-9", "px-3", "rounded-md"},
@@ -38,6 +39,7 @@ defmodule LedgerUI.Components.FieldBox do
   }
 
   @min_heights %{
+    "xs" => "min-h-7",
     "sm" => "min-h-8",
     "compact" => "min-h-[38px]",
     "md" => "min-h-9",
@@ -130,6 +132,7 @@ defmodule LedgerUI.Components.FieldBox do
   end
 
   # the template's heights (sm 32 / md 36 / lg 40px; Input has no xl) under midone
+  defp midone_height("xs", free?), do: if(free?, do: "midone:min-h-7", else: "midone:h-7")
   defp midone_height("sm", free?), do: if(free?, do: "midone:min-h-8", else: "midone:h-8")
 
   defp midone_height(s, free?) when s in ["md", "compact"],
@@ -175,7 +178,9 @@ defmodule LedgerUI.Components.FieldBox do
   of the field; it is never a fixed pill.
   """
   # (size, shape) takes ~8 values and the result is constant: built once at compile time.
-  @chip_classes (for size <- ~w(sm compact md lg canvas), shape <- ~w(rounded pill), into: %{} do
+  @chip_classes (for size <- ~w(xs sm compact md lg canvas),
+                     shape <- ~w(rounded pill),
+                     into: %{} do
                    {{size, shape}, LedgerUI.Components.FieldBox.ChipClass.build(size, shape)}
                  end)
 

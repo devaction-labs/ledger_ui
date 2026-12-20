@@ -40,9 +40,10 @@ defmodule LedgerUI.Components.MapTrackerTest do
     refute html =~ "data-part=\"map-tracker-popover\""
     refute html =~ "data-part=\"map-tracker-list\""
     assert %{"light" => light, "dark" => dark, "attribution" => attr} = data(html, "tiles")
-    assert light =~ "light_all"
-    assert dark =~ "dark_all"
-    assert attr =~ "OpenStreetMap" and attr =~ "CARTO"
+    assert light =~ "World_Light_Gray_Base" and light =~ "{z}/{y}/{x}"
+    assert dark =~ "World_Dark_Gray_Base"
+    assert attr =~ "Esri"
+    refute light =~ "cartocdn"
     assert data(html, "config")["attribution_position"] == "bottomright"
   end
 
@@ -234,7 +235,7 @@ defmodule LedgerUI.Components.MapTrackerTest do
     end
   end
 
-  test "custom tiles are merged over the CARTO default" do
+  test "custom tiles are merged over the Esri default" do
     html =
       html(fn assigns ->
         ~H|<.map_tracker id="m" tiles={%{light: "https://t/{z}/{x}/{y}.png", max_zoom: 19}} />|
@@ -243,7 +244,7 @@ defmodule LedgerUI.Components.MapTrackerTest do
     tiles = data(html, "tiles")
     assert tiles["light"] == "https://t/{z}/{x}/{y}.png"
     assert tiles["max_zoom"] == 19
-    assert tiles["dark"] =~ "dark_all"
+    assert tiles["dark"] =~ "World_Dark_Gray_Base"
   end
 
   test "height, class, labels and pt_BR" do

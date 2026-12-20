@@ -506,4 +506,25 @@ defmodule LedgerUI.Components.CardTest do
       refute md =~ "min-h-[52px]"
     end
   end
+
+  test "a progress inside a solid card has a track of on-accent at 18% and an on-accent bar" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.card variant="solid" color="primary">
+        <LedgerUI.Components.Progress.progress value={85} />
+      </.card>
+      """)
+
+    assert html =~
+             "[&amp;_[data-part=progress]]:bg-[color-mix(in_oklab,var(--solid-on)_18%,transparent)]"
+
+    assert html =~ "[&amp;_[data-part=progress-bar]]:bg-(--solid-on)"
+    assert html =~ "[--solid-on:var(--c-on)]"
+    assert html =~ ~s(data-part="progress")
+
+    plain = rendered_to_string(~H|<.card variant="default">x</.card>|)
+    refute plain =~ "data-part=progress"
+  end
 end

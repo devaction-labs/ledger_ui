@@ -43,9 +43,12 @@ hook only adds the hover guide and tooltip:
     `Home`/`End` jump to the ends and `Escape` hides it.
   * `donut_chart/1` (hook `LedgerUI.DonutChart`): the ring and its plan rows.
   * `waterfall_chart/1`: floating steps and totals.
-  * `bar_chart/1`: the column strip (`lu-bars`).
+  * `bar_chart/1`: the column strip (`lu-bars`). Bars outside the highlight are `line-strong`.
+    `inner_labels` writes a tag inside each bar (only when it is 28px or taller), `peak_tag` puts a
+    tag over the highlight bar and `overlay` draws a smooth curve over the bars.
   * `cohort_heatmap/1`: the retention grid.
-  * `bar_list/1` and `heatmap/1`: a ranking over tracks and a grid of dots.
+  * `bar_list/1` and `heatmap/1`: a ranking over tracks and a grid of dots. `bar_list` has
+    `label_position="inside"`: a 38px track with the label and the value inside the bar.
 
 `chart/1` is the generic, options-driven chart (an ApexCharts-shaped subset: `line`, `area`,
 `bar`, `donut`/`pie`) drawn by the `LedgerUI.Chart` hook into an element LiveView leaves alone.
@@ -156,6 +159,9 @@ Any other HTML/phx attribute goes to the root element.
 | `y_ticks` | `:list` | `nil` | Explicit tick values (`[0, 1, 2]`); implies `y_axis`. The highest tick is the full height of the strip. |
 | `y_format` | `:any` | `nil` | Label format of the ticks: a 1-arity function (`&Chart.format_k/1`) or the name of a kit formatter (`"thousands_br"`, `"k"`, `"brl_thousands"`, `"brl_full"`), computed on the server. Default: the number, with a decimal comma. |
 | `y_grid` | `:boolean` | `false` | Horizontal grid lines at the ticks (needs `y_axis` or `y_ticks`). |
+| `inner_labels` | `:list` | `[]` | One text per bar (`nil` = none), written inside it, centred, in a 12px / 600 tag (`data-part="bar-chart-inner-label"`): `bg-panel` with `ink` on the highlight, hatched and tone bars, `inverse` / `on-inverse` on the neutral (`line-strong`) ones. The tag only shows when the bar is at least 28px tall: the server knows the height of a strip in `px` (the default 140px or `height: "300px"`); with another unit the tag is always drawn. |
+| `peak_tag` | `:string` | `nil` | Text of the tag over the highlight bar (`"R$ 24k"`, `data-part="bar-chart-peak-tag"`): 24px tall, 8px radius, `accent` at 18% over `panel`, text `accent-ink` 12.5px / 600. No highlight bar, no tag. |
+| `overlay` | `:list` | `[]` | Values (one per bar, on the same scale as the bars) of a smooth curve (cubic) drawn over the bars, in `ink` at 45%, 1.6px (`data-part="bar-chart-overlay"`). It goes through the middle of each bar; with `loop` it is drawn again and again (`mo-draw`), otherwise it is wiped in once like the lines of `line_chart/1`. `nil` entries are skipped. |
 | `height` | `:any` | `nil` | CSS height of the strip (`120px`). |
 | `width` | `:any` | `nil` | CSS width of the strip. |
 | `class` | `:any` | `nil` |  |
@@ -180,6 +186,7 @@ Any other HTML/phx attribute goes to the root element.
 |---|---|---|---|
 | `label` | `:string` | `nil` | The list's `aria-label`. |
 | `max` | `:any` | `nil` | The amount of a full track (the largest `amount` by default). |
+| `label_position` | `:string` | `"above"` | `above`, `inside` - `above` (default): label and value over a thin track. `inside`: a 38px track with a 10px radius, the bar in `accent` at 22% over `panel`, the label (13.5px / 500) at the left and the value (600, tabular) at the right, both inside. The bar grows from the left (`scale-x`, 80ms apart from row to row; none with `motion-reduce`). |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.

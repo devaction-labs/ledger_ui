@@ -2,7 +2,18 @@
 
 ## Não lançado
 
+### Novidades
+
+- **bar_chart · `inner_labels`, `peak_tag`, `overlay` (Fase 11):** `inner_labels` é uma lista com um texto por barra (`nil` = sem rótulo), escrito dentro da barra, centrado na vertical, numa etiqueta 12/600: `bg-panel` com `ink` na barra de destaque, `hatched` ou com tom, e `bg-inverse` com `on-inverse` na barra neutra. A etiqueta só aparece com barra de 28px ou mais (o servidor conhece a altura quando `height` está em `px`, padrão 140px; em outra unidade a etiqueta sempre aparece). `peak_tag` é o texto da etiqueta sobre a barra de destaque (24px, raio 8, `accent` a 18% sobre `panel`, `accent-ink` 12,5/600). `overlay` é uma lista de valores (um por barra, na mesma escala) que desenha uma curva suave (cubic) por cima das barras, em `ink` a 45%, 1,6px, passando pelo meio de cada barra; com `loop` é redesenhada em ciclo (`mo-draw`), sem `loop` entra uma vez como as linhas do `line_chart`; sem animação com `prefers-reduced-motion`. Sem os attrs novos o HTML não muda.
+- **bar_list · `label_position="inside"` (Fase 11):** `above` (padrão) continua igual. Em `inside`, a trilha tem 38px e raio 10, a barra é `accent` a 22% sobre `panel`, e o rótulo (13,5/500) e o valor (600, tabular) ficam dentro, nas pontas. A barra cresce da esquerda (`scale-x`, 0,08s de defasagem entre as linhas; sem animação com `motion-reduce`).
+- **kpi_card · `:footer_action` (Fase 11):** slot com um controle (`<.select size="xs">`, um botão pequeno) na última linha do card, à direita, sob um divisor `border-line` (`mt-auto`: fica embaixo qualquer que seja a altura). Sem o slot o HTML não muda.
+- **card · progress em `variant="solid"` (Fase 11):** um `<.progress>` dentro do card cheio (`color="primary"`) passa a ter a trilha em `on-accent` a 18% e a barra em `on-accent` (o `--c-on` do card, guardado em `--solid-on`). Antes a barra, em accent, sumia sobre o fundo accent. Os outros variants e o `progress/1` fora do card não mudam.
+- **data_list · `active` e `:aside` (Fase 11):** `list_row` aceita `active`, a linha selecionada invertida (`bg-inverse`, `text-on-inverse`, textos apagados a 65%, `shadow-md`, `rounded-xl`) com `aria-current="true"`; o slot `:aside` leva o contador (`<b>`, `on-inverse` a 16% na linha ativa) e o rótulo (`<small>`) no fim da linha ("37 pedidos"). Sem eles o HTML não muda.
 - **calendar_heat/1 (Fase 11, B1):** componente novo, o mês em grade de 7 colunas ("Frequência de pedidos", prancha 21.2). Cada dia é uma célula de 50px (raio 10, borda `line`) com o número no canto superior direito (600) e a contagem embaixo (`muted`), com avatar de 16px opcional (`avatar: %{name:, src:}`). Os dias com contagem são divididos em `levels` (1 a 5, padrão 3) por quantil e ganham `accent` a 7 / 15 / 26% sobre `panel`; hoje é inverso, o pico (`peak`: `Date`, `:auto` ou `nil`) é `accent` sólido com `on-accent`, e os dias dos meses vizinhos ficam a 40% com borda tracejada. `week_start` (`"mon"` padrão ou `"sun"`), `legend` ("menos → mais"), `unit_label` (o substantivo do `aria-label`, "17 de novembro: 12 pedidos") e `on_select` (evento com `%{"date" => iso}`; com ele as células são botões com `tabindex` móvel e o hook `LedgerUI.Calendar` navega com as setas, Home, End e Enter). `role="grid"` com linhas e `gridcell`, nomes de dias e meses em pt-BR e en. Sem hook novo.
+
+### Correções
+
+- **bar_chart:** as barras fora do destaque saíam em `bg-chart-5` (vermelho na paleta atual); agora são `bg-line-strong`, como a documentação já dizia.
 
 ## 0.41.1 — 2026-12-20
 

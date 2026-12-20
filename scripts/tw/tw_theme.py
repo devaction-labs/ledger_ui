@@ -234,6 +234,11 @@ html[data-lu-transitions]::view-transition-old(root), html[data-lu-transitions]:
 @keyframes lu-in { from { opacity: 0; transform: translateY(8px); } }
 /* === SPA: transição de página e progresso da navegação (fim) === */"""
 
+# pagination `shape="outline"` + `loop` (board "Pagination · outline", Controlada): a página atual passa de número em número.
+# Fica aqui (e não no bundle.css da referência) porque é uma adição do kit; `steps(1)` vem do componente.
+PGO_ON = ("@keyframes lu-pgo-on { 0% { border-color: color-mix(in oklab, var(--ink) 38%, transparent); color: var(--ink); "
+          "font-weight: 600; } 20%, 100% { border-color: transparent; color: var(--ink-2); font-weight: 500; } }")
+
 def keyframes():
     src = open(ref.BUNDLE_CSS).read()
     out, seen, i = [], set(), 0
@@ -247,6 +252,7 @@ def keyframes():
         if name in seen: out = [o for o in out if not o.startswith(f"@keyframes {name} ")]
         seen.add(name)
         out.append(f"@keyframes {name} " + KEYFRAME_OVERRIDES.get(name, re.sub(r"\s+", " ", src[m.end()-1:j])))
+    out.append(PGO_ON)
     return pref(no_color_mix("\n".join(out)))
 
 # ---------- Fase SPA · frente A (início): entrada animada de itens de lista ----------

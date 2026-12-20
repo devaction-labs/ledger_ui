@@ -745,6 +745,37 @@ defmodule LedgerUI.Components.PaginationTest do
       assert html =~ ~s(aria-label="Previous page")
     end
 
+    test "loop: numbers between the boundaries animate in turn, reduced motion stops it" do
+      assigns = %{}
+
+      html =
+        norm(~H|<.pagination shape="outline" loop page={0} total_pages={100} siblings={2} />|)
+
+      assert tag(html, "pagination-page", 0) =~ "1"
+      refute tag(html, "pagination-page", 0) =~ "lu-pgo-on"
+      assert tag(html, "pagination-page", 1) =~ "animate-[lu-pgo-on_7.5s_steps(1)_infinite]"
+      assert tag(html, "pagination-page", 1) =~ "motion-reduce:animate-none"
+      assert tag(html, "pagination-page", 1) =~ "--dl:0.0s"
+      assert tag(html, "pagination-page", 5) =~ "--dl:6.0s"
+      refute tag(html, "pagination-page", 6) =~ "lu-pgo-on"
+      assert length(Regex.scan(~r/lu-pgo-on_7/, html)) == 5
+    end
+
+    test "loop never animates the current page" do
+      assigns = %{}
+      html = norm(~H|<.pagination shape="outline" loop page={3} total_pages={10} />|)
+
+      current = tag(html, "pagination-page", 2)
+      assert current =~ "aria-current"
+      refute current =~ "lu-pgo-on"
+    end
+
+    test "without loop nothing animates" do
+      assigns = %{}
+      html = norm(~H|<.pagination shape="outline" page={3} total_pages={10} />|)
+      refute html =~ "lu-pgo-on"
+    end
+
     test "other shapes are untouched" do
       assigns = %{}
       html = norm(~H|<.pagination page={2} total_pages={5} />|)

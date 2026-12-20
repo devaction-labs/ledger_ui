@@ -63,7 +63,9 @@ defmodule LedgerUI.Components.Pagination do
   total at the left, muted, with the number in `ink` ("Total of **50** items", `pagination.total`); with
   `summary_label` the range form "**1–10** of 128 customers" (`pagination.summary_outline`). A `summary`
   template can bold a part with `**...**`. The rows-per-page select (`page_sizes`) has 32px and an 8px radius.
-  `arrow_text`, `arrow_frame` and `loop` have no effect on it.
+  `arrow_text` and `arrow_frame` have no effect on it. `loop` (give `page={0}`) makes the numbers between the
+  boundaries (up to 5) take the current look in turn (`lu-pgo-on`, 7.5s, 1.5s apart, a step each; never the
+  current page); with `prefers-reduced-motion` there is no animation.
 
   `page_size_at` places the page size select: `end` (default, after the pages), `summary` (right
   after the summary) or `before` (before the pages). With an `id`, the select's form is
@@ -153,7 +155,8 @@ defmodule LedgerUI.Components.Pagination do
 
   attr :loop, :boolean,
     default: false,
-    doc: "The animated mock: pages 1-4 take the current look in turn (give `page={0}`)."
+    doc:
+      "The animated mock: pages 1-4 (`outline`: the first 5 numbers between the boundaries) take the current look in turn (give `page={0}`)."
 
   attr :shape, :string, default: "canvas", values: @shapes
 
@@ -995,6 +998,7 @@ defmodule LedgerUI.Components.Pagination do
     interactive? = interactive?(a)
 
     items = items(page, total, a)
+    slots = outline_loop_slots(a, items, total, page)
 
     items
     |> Enum.with_index()
@@ -1012,8 +1016,8 @@ defmodule LedgerUI.Components.Pagination do
           interactive?: interactive?,
           link: link_attrs(a, p),
           label: String.replace(a.page_label, "%{page}", to_string(p)),
-          class: cx([loop_class(a, p), extra_attrs(a.page_attrs, p)[:class]]),
-          attrs: loop_attrs(a, p, extra_attrs(a.page_attrs, p)[:attrs])
+          class: cx([loop_class(a, p, slots), extra_attrs(a.page_attrs, p)[:class]]),
+          attrs: loop_attrs(a, p, slots, extra_attrs(a.page_attrs, p)[:attrs])
         }
     end)
   end
@@ -1035,14 +1039,37 @@ defmodule LedgerUI.Components.Pagination do
   end
 
   # `loop`: pages 1-4 take the current look in turn, 1.5s apart
-  defp loop_class(%{shape: "outline"}, _), do: nil
+  # `shape="outline"`: the numbers between the boundaries (up to 5, but never the current page) take the current look
+  # in turn, 1.5s apart in a 7.5s cycle; `slots` is `%{page => index}`
+  defp outline_loop_slots(%{shape: "outline", loop: true} = a, items, total, page) do
+    items
+    |> Enum.filter(&(is_integer(&1) and &1 > a.boundaries and &1 <= total - a.boundaries))
+    |> Enum.reject(&(&1 == page))
+    |> Enum.take(5)
+    |> Enum.with_index()
+    |> Map.new()
+  end
+
+  defp outline_loop_slots(_, _, _, _), do: %{}
+
+  defp loop_class(%{shape: "outline"}, p, slots) when is_map_key(slots, p),
+    do:
+      "animate-[lu-pgo-on_7.5s_steps(1)_infinite] [animation-delay:var(--dl)] motion-reduce:animate-none"
+
+  defp loop_class(%{shape: "outline"}, _, _), do: nil
+
+  defp loop_class(a, p, _), do: loop_class(a, p)
 
   defp loop_class(%{loop: true}, p) when is_integer(p) and p <= 4,
     do: "animate-[lu-pgon_6s_infinite] [animation-delay:var(--dl)]"
 
   defp loop_class(_, _), do: nil
 
-  defp loop_attrs(%{shape: "outline"}, _, attrs), do: attrs
+  defp loop_attrs(%{shape: "outline"}, p, slots, attrs) when is_map_key(slots, p),
+    do: Map.put_new(attrs, :style, "--dl:#{Float.round(slots[p] * 1.5, 1)}s")
+
+  defp loop_attrs(%{shape: "outline"}, _, _, attrs), do: attrs
+  defp loop_attrs(a, p, _, attrs), do: loop_attrs(a, p, attrs)
 
   defp loop_attrs(%{loop: true}, p, attrs) when is_integer(p) and p <= 4,
     do: Map.put_new(attrs, :style, "--dl:#{Float.round((p - 1) * 1.5, 1)}s")

@@ -15,6 +15,8 @@ defmodule LedgerUI.EscapeScanTest do
   @skip %{
     {LedgerUI.Components.Progress, :progress_stack} => "slot attrs the fuzz cannot guess",
     {LedgerUI.Components.Flow, :flow} => "slot attrs the fuzz cannot guess",
+    {LedgerUI.Components.CalendarHeat, :calendar_heat} =>
+      "month is a Date (the fuzz gives a string)",
     {LedgerUI.Components.Chart, :bar_list} => "slot attrs the fuzz cannot guess",
     {LedgerUI.Components.Upload, :upload} => "needs a %Phoenix.LiveView.UploadConfig{}",
     {LedgerUI.Components.Upload, :upload_dropzone} => "needs a %Phoenix.LiveView.UploadConfig{}"

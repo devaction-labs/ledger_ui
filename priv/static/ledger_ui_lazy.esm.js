@@ -76,6 +76,7 @@ export const Hooks = {
   "LedgerUI.InputMask": lazyHook(() => import("./ledger_ui/hooks/input_mask.js")),
   "LedgerUI.LandingNav": lazyHook(() => import("./ledger_ui/hooks/landing_nav.js")),
   "LedgerUI.LineChart": lazyHook(() => import("./ledger_ui/hooks/line_chart.js")),
+  "LedgerUI.MapTracker": lazyHook(() => import("./ledger_ui/hooks/map_tracker.js")),
   "LedgerUI.MonochromeToggle": HookMonochromeToggle,
   "LedgerUI.NumberInput": lazyHook(() => import("./ledger_ui/hooks/number_input.js")),
   "LedgerUI.Otp": lazyHook(() => import("./ledger_ui/hooks/otp.js")),

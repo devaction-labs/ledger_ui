@@ -38,6 +38,18 @@ at the right of the figure and the `:ring` slot takes a 28px `progress_ring`.
       <:ring><.progress_ring size="xs" segments={[%{value: 40, tone: "blue"}, %{value: 35, tone: "yellow"}]} /></:ring>
     </.kpi_card>
 
+`:footer_action` is a control at the right of the LAST row of the card (under the delta row, if there is
+one), under a `border-line` divider (`mt-auto`, so it sits at the bottom whatever the height of the card);
+nothing is drawn without it. `<.select size="xs">` is as wide as its content, so it sits at the right with
+no wrapper:
+
+    <.kpi_card label="Pedidos" value="43" delta="+12%">
+      <:footer_action><.select size="xs" name="kind" options={["Leilão", "Spot"]} /></:footer_action>
+    </.kpi_card>
+
+A solid card (`<.card variant="solid" color="primary">`, see `LedgerUI.Components.Card`) takes a `<.progress>`
+with the track in `on-accent` at 18% and the bar in `on-accent`.
+
 The other sizes keep the earlier looks: `size="default"` and `size="canvas"` (below), and the `badge`
 variant and `frame="tray"` always use them. The text below describes `size="default"`:
 
@@ -169,6 +181,7 @@ Slots:
 - `<:figure>` - (`:value` would clash with the `value` attr.) In place of the figure (a `<.count_up>`); `prefix`, `unit`, `suffix` and the `:status` stay around it.
 - `<:foot>` - `size="canvas"`: the whole footer as free content (delta, legend, badges), in place of `delta`, `compare`, `legend` and `open_label`.
 - `<:footer>` - A link or caption in the card's footer, after the delta and the comparison.
+- `<:footer_action>` - A control (`<.select size="xs">`, a small button) on the last row of the card, at the right, under a `border-line` divider. Not drawn when empty.
 - `<:icon>` - An icon before the label: in a tinted chip, or bare (16px, `muted`) with `size="panelo"`.
 - `<:label_extra>` - Content at the end of the label row (a small button, a hint).
 - `<:legend>` - attrs: `tone`, `label` (required), `shape` - Dots with a text in the footer, one per entry.

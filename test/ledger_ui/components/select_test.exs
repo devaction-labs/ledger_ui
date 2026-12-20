@@ -602,4 +602,23 @@ defmodule LedgerUI.Components.SelectTest do
       assert html =~ "Nada"
     end
   end
+
+  describe "size xs" do
+    test "28px box, 8px corners and a root as wide as the content" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.select id="s" size="xs" options={~w(a b)} value="a" />|)
+
+      assert html =~ ~r/data-part="select"[^>]*class="[^"]*\bw-fit\b/
+      refute html =~ "w-[260px]"
+      assert html =~ "h-7"
+      assert html =~ "rounded-[8px]"
+    end
+
+    test "the other sizes keep the 260px root" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.select id="s" size="sm" options={~w(a b)} value="a" />|)
+      assert html =~ "w-[260px]"
+      refute html =~ "w-fit"
+    end
+  end
 end

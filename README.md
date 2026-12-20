@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.41.1"}]
+  [{:ledger_ui, "~> 0.42.0"}]
 end
 ```
 
@@ -424,6 +424,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-bulk-bar` | `bulk_bar` | The bar of bulk actions for a table with selection: how many are selected, optional fields, buttons for the actions and a close that clears the selection. |
 | `/ledger-ui-button` | `button`, `button_group`, `insight_button` | Buttons, styled only with Tailwind utilities: `button/1` (which also covers the icon-only, top bar (`appearance="topbar"`) and round "go" (`appearance="go"`) buttons), `button_group/1` and `insight_button/1`. |
 | `/ledger-ui-calendar` | `calendar`, `due_calendar` | A calendar for dates that matter (due dates, appointments, deadlines): a month grid or a week grid of hours with colored event chips, month/week switching and keyboard navigation; plus `due_calendar/1`, the agenda of due items by day. |
+| `/ledger-ui-calendar-heat` | `calendar_heat` | Calendar heat map: one month as a grid of 7 columns, one cell per day with the day number (top right, semibold) and the count (bottom, muted), optionally with a 16px avatar. |
 | `/ledger-ui-card` | `card`, `card_header`, `card_heading`, `card_subheading`, `card_actions`, `card_body`, `card_footer`, `card_bleed` | The card of the system, styled only with Tailwind utilities: one single surface (`bg-panel`, `rounded-[18px]`, 1px `border-line`, `shadow-xs`), no tray around it. |
 | `/ledger-ui-card-table` | `card_table`, `card_table_columns`, `ctable_sub` | The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`; `size="canvas"` is the Aurora metric: radius 20, no shadow, 52px header, title weight 500, `shape="plain"` radius 14; styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines. |
 | `/ledger-ui-carousel` | `carousel`, `carousel_slide` | Carousels without Swiper: slides on a track, and the `LedgerUI.Carousel` hook for arrows, pagination, autoplay, keyboard, swipe and effects. |
@@ -483,6 +484,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-landing-nav` | `landing_nav`, `landing_login`, `landing_cta`, `landing_mega`, `landing_product`, `landing_feature`, `landing_mega_side`, `landing_announcement` | The marketing-site top bar: the logo on the left, the links in the center (one may open a mega menu), Entrar and the primary button on the right. |
 | `/ledger-ui-live-badge` | `live_badge` | Live badge: the small red tag with a pulsing dot that says a page or a block is live. |
 | `/ledger-ui-logo` | `logo` | The Ledger UI mark. |
+| `/ledger-ui-map-tracker` | `map_tracker` | A map with routes, markers and a card for the selected item (`<.map_tracker>`), for tracking vehicles, deliveries and stops. |
 | `/ledger-ui-mask` | `mask` | Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2` and `heart`. |
 | `/ledger-ui-menu-list` | `menu_list`, `menu_item`, `menu_row`, `menu` | Menu lists: a vertical list of links with one active entry, plus `menu_item` and `menu_row`. |
 | `/ledger-ui-mini-card` | `mini_card` | The canvas's mini card: a small card for a shortcut (an icon box over a bold label) or for a short figure (a faint label over a mono value). |
@@ -1317,7 +1319,7 @@ Light illustrations for empty states and result screens, drawn with the theme to
 <.illustration color="info" />
 ```
 
-`<.scene>`
+`<.scene>` — A drawn scene, only inline SVG.
 
 ```heex
 <.scene name="voyage" />
@@ -3252,7 +3254,7 @@ The sign in and sign up screen in two halves, as the canvas draws it: on the lef
 </.auth_sent>
 ```
 
-`<.auth_split>`
+`<.auth_split>` — The sign in / sign up / recovery screen in two halves (see the moduledoc for `card` and `full`).
 
 ```heex
 <.auth_split>
@@ -3326,6 +3328,16 @@ The bar of bulk actions for a table with selection: how many are selected, optio
 
 ```heex
 <.bulk_bar count={1} id="id" />
+```
+
+#### CalendarHeat
+
+Calendar heat map: one month as a grid of 7 columns, one cell per day with the day number (top right, semibold) and the count (bottom, muted), optionally…
+
+`<.calendar_heat>`
+
+```heex
+<.calendar_heat month={@month} />
 ```
 
 #### Clipboard
@@ -3573,6 +3585,16 @@ Live badge: the small red tag with a pulsing dot that says a page or a block is 
 
 ```heex
 <.live_badge />
+```
+
+#### MapTracker
+
+A map with routes, markers and a card for the selected item (`<.map_tracker>`), for tracking vehicles, deliveries and stops.
+
+`<.map_tracker>`
+
+```heex
+<.map_tracker id="id" />
 ```
 
 #### Mask

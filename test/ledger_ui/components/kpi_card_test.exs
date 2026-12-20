@@ -641,4 +641,59 @@ defmodule LedgerUI.Components.KpiCardTest do
       refute badge =~ ~s(data-size="panelo")
     end
   end
+
+  describe "footer_action" do
+    test "without the slot the HTML does not change" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.kpi_card label="Pedidos" value="43" delta="+12%" />|)
+      refute html =~ "kpi-footer-action"
+    end
+
+    test "draws a right-aligned control under a line divider" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.kpi_card label="Pedidos" value="43">
+          <:footer_action><button id="sel">Leilão</button></:footer_action>
+        </.kpi_card>
+        """)
+
+      assert html =~
+               ~r/<div[^>]*data-part="kpi-footer-action"[^>]*class="[^"]*justify-end[^"]*border-t border-line/
+
+      assert html =~ ~r/data-part="kpi-footer-action".*id="sel"/s
+    end
+
+    test "is the last row: after the delta footer" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.kpi_card label="Pedidos" value="43" delta="+12%" note="vs. mês passado">
+          <:footer_action>x</:footer_action>
+        </.kpi_card>
+        """)
+
+      {a, _} = :binary.match(html, "kpi-footer\"")
+      {b, _} = :binary.match(html, "kpi-footer-action")
+      assert a < b
+    end
+
+    test "the rest of the card is the same with and without it" do
+      assigns = %{}
+      base = rendered_to_string(~H|<.kpi_card label="Pedidos" value="43" />|)
+
+      with_action =
+        rendered_to_string(~H"""
+        <.kpi_card label="Pedidos" value="43">
+          <:footer_action>x</:footer_action>
+        </.kpi_card>
+        """)
+
+      squash = &String.replace(&1, ~r/\s+/, "")
+      stripped = String.replace(with_action, ~r/<div[^>]*kpi-footer-action.*?<\/div>/s, "")
+      assert squash.(stripped) == squash.(base)
+    end
+  end
 end

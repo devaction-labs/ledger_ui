@@ -8,7 +8,7 @@ defmodule LedgerUI.UseImportsTest do
 
   @api_names ~w(dismiss_alert calendar_range date_picker_clear table_toggle_row insert_html
                 insert_image sanitize show_toast put_toast send_toast update_toast
-                dismiss_toast clear_toasts)a
+                dismiss_toast clear_toasts decode_polyline)a
 
   test "use LedgerUI imports only function components and documented JS helpers" do
     imported =

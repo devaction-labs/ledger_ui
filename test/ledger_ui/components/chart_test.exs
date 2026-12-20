@@ -79,7 +79,7 @@ defmodule LedgerUI.Components.ChartTest do
 
     html = rendered_to_string(~H|<.bar_chart values={[10, 20]} />|)
     assert html =~ "bg-accent-500"
-    assert html =~ "bg-chart-5"
+    assert html =~ "bg-line-strong"
 
     html =
       rendered_to_string(
@@ -1036,7 +1036,7 @@ defmodule LedgerUI.Components.ChartTest do
 />|)
 
       assert html =~ "bg-warn"
-      assert html =~ "bg-chart-5"
+      assert html =~ "bg-line-strong"
       refute html =~ ~s(data-part="bar-chart-value")
     end
 
@@ -1317,6 +1317,183 @@ defmodule LedgerUI.Components.ChartTest do
       assert html =~ "gap-2.5"
       assert html =~ "justify-between"
       assert html =~ "rounded-[6px_6px_3px_3px]"
+    end
+  end
+
+  describe "bar_chart: inner_labels, peak_tag and overlay (phase 11)" do
+    defp squash(html), do: html |> String.replace(~r/\s+/, " ") |> String.replace("> <", "><")
+
+    test "without the new attrs the HTML is the same as with their defaults" do
+      assigns = %{}
+      plain = rendered_to_string(~H|<.bar_chart values={[10, 20, 30]} labels={~w(a b c)} />|)
+
+      explicit =
+        rendered_to_string(~H|<.bar_chart
+  values={[10, 20, 30]}
+  labels={~w(a b c)}
+  inner_labels={[]}
+  peak_tag={nil}
+  overlay={[]}
+/>|)
+
+      assert squash(plain) == squash(explicit)
+      refute plain =~ "bar-chart-inner-label"
+      refute plain =~ "bar-chart-peak-tag"
+      refute plain =~ "bar-chart-overlay"
+    end
+
+    test "bars outside the highlight are line-strong" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.bar_chart values={[10, 20]} />|)
+      assert html =~ "bg-line-strong"
+      refute html =~ "bg-chart-5"
+    end
+
+    test "an inner label is centred in the bar and disappears under 28px" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.bar_chart
+  values={[100, 50, 10]}
+  max={100}
+  height="200px"
+  inner_labels={["R$ 9k", "R$ 4k", "R$ 1k"]}
+  highlight={0}
+  tones={[nil, "hatched"]}
+/>|)
+
+      # 200px: 100% = 200px, 50% = 100px, 10% = 20px (< 28)
+      assert html =~ "R$ 9k"
+      assert html =~ "R$ 4k"
+      refute html =~ "R$ 1k"
+      assert html =~ "top-1/2"
+      assert html =~ "-translate-y-1/2"
+      assert html =~ "font-semibold"
+      # highlight and hatched: panel tag with ink
+      assert html =~ "bg-panel text-ink"
+    end
+
+    test "the exact threshold: 28px shows, less does not; nil entries show nothing" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.bar_chart
+  values={[28, 27.9, 80]}
+  max={100}
+  height="100px"
+  highlight={nil}
+  inner_labels={["a28", "b27", nil]}
+/>|)
+
+      assert html =~ "a28"
+      refute html =~ "b27"
+      # a neutral bar gets the inverse tag
+      assert html =~ "bg-inverse text-on-inverse"
+      assert length(Regex.scan(~r/bar-chart-inner-label/, html)) == 1
+    end
+
+    test "with a height that is not in px the tag is always drawn" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.bar_chart values={[1, 100]} max={100} height="12rem" inner_labels={["tiny", "big"]} />|
+        )
+
+      assert html =~ "tiny"
+      assert html =~ "big"
+    end
+
+    test "peak_tag goes over the highlight bar only" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.bar_chart values={[10, 24, 12]} highlight={1} peak_tag="R$ 24k" />|
+        )
+
+      assert length(Regex.scan(~r/data-part="bar-chart-peak-tag"/, html)) == 1
+      assert html =~ "R$ 24k"
+      assert html =~ "h-6"
+      assert html =~ "rounded-lg"
+      assert html =~ "text-[12.5px]"
+      assert html =~ "text-accent-ink"
+      assert html =~ "var(--lu-accent)_18%"
+
+      none = rendered_to_string(~H|<.bar_chart values={[1, 2]} highlight={nil} peak_tag="x" />|)
+      refute none =~ "bar-chart-peak-tag"
+    end
+
+    test "overlay draws a cubic path, wiped once, or looped with mo-draw" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.bar_chart values={[10, 20, 30]} max={40} overlay={[10, 30, 20]} />|
+        )
+
+      assert html =~ ~s(data-part="bar-chart-overlay")
+      assert html =~ ~r/d="M0 75 C25 75 25 25 50 25 C75 25 75 50 100 50"/
+      assert html =~ "stroke-ink/45"
+      assert html =~ "[stroke-width:1.6]"
+      assert html =~ "motion-reduce:transition-none"
+      refute html =~ "mo-draw"
+      # centred on the bars: half a bar in from each side (3 bars, gap of 10px)
+      assert html =~ "left:calc((100% - 20px) / 6)"
+
+      looped =
+        rendered_to_string(
+          ~H|<.bar_chart values={[10, 20, 30]} overlay={[10, 30, 20]} loop y_axis />|
+        )
+
+      assert looped =~ "mo-draw_6s"
+      assert looped =~ "motion-reduce:animate-none"
+    end
+
+    test "an overlay with less than two values draws nothing" do
+      assigns = %{}
+      refute rendered_to_string(~H|<.bar_chart values={[1, 2]} overlay={[5]} />|) =~ "overlay"
+    end
+  end
+
+  describe "bar_list label_position" do
+    test "above is the default and does not change" do
+      assigns = %{}
+
+      default = rendered_to_string(~H|<.bar_list>
+  <:item label="a" value="1" amount={5} /><:item label="b" value="2" amount={10} />
+</.bar_list>|)
+
+      above = rendered_to_string(~H|<.bar_list label_position="above">
+  <:item label="a" value="1" amount={5} /><:item label="b" value="2" amount={10} />
+</.bar_list>|)
+
+      assert squash(default) == squash(above)
+      assert default =~ "h-1 overflow-hidden"
+      refute default =~ "h-[38px]"
+    end
+
+    test "inside: 38px track, tinted bar, label and value inside, growing from the left" do
+      assigns = %{}
+
+      html = rendered_to_string(~H|<.bar_list label_position="inside">
+  <:item label="Bahia" value="78%" amount={78} /><:item label="Sergipe" value="67%" amount={67} />
+</.bar_list>|)
+
+      assert html =~ "h-[38px]"
+      assert html =~ "rounded-[10px]"
+      assert html =~ "var(--lu-accent)_22%,var(--lu-bg-panel)"
+      assert html =~ "text-[13.5px] font-medium"
+      assert html =~ "font-semibold tabular-nums"
+      assert html =~ "origin-left"
+      assert html =~ "starting:scale-x-0"
+      assert html =~ "motion-reduce:transition-none"
+      assert html =~ "width:100.0%" or html =~ "width:100%"
+      assert html =~ "transition-delay:0.0s"
+      assert html =~ "transition-delay:0.08s"
+      assert html =~ "Bahia"
+      assert html =~ "78%"
+      refute html =~ "h-1 overflow-hidden"
     end
   end
 end

@@ -855,7 +855,7 @@ defmodule LedgerUI.Components.KpiCard do
       </div><div
         :if={@footer_action != []}
         data-part="kpi-footer-action"
-        class="mx-4 mt-auto mb-4 flex items-center justify-end gap-2 border-t border-line pt-3"
+        class="mt-auto flex items-center justify-end gap-2 border-t border-line pt-3"
       >
         {render_slot(@footer_action)}
       </div>{@click_layer}

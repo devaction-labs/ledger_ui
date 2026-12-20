@@ -1164,16 +1164,6 @@ Badges: `color` x `variant` x `size` x `shape`, with a dot, an icon or a remove 
 </.delta>
 ```
 
-#### CalendarHeat
-
-Calendar heat map: one month as a grid of 7 columns, one cell per day with the day number (top right, semibold) and the count (bottom, muted), optionally with a 16px avatar.
-
-`<.calendar_heat>`
-
-```heex
-<.calendar_heat month={~D[2026-11-01]} data={@data} on_select="pick_day" legend />
-```
-
 #### Card
 
 The card of the system, styled only with Tailwind utilities: one single surface (`bg-panel`, `rounded-[18px]`, 1px `border-line`, `shadow-xs`), no tray…
@@ -1329,7 +1319,7 @@ Light illustrations for empty states and result screens, drawn with the theme to
 <.illustration color="info" />
 ```
 
-`<.scene>`
+`<.scene>` — A drawn scene, only inline SVG.
 
 ```heex
 <.scene name="voyage" />
@@ -3264,7 +3254,7 @@ The sign in and sign up screen in two halves, as the canvas draws it: on the lef
 </.auth_sent>
 ```
 
-`<.auth_split>`
+`<.auth_split>` — The sign in / sign up / recovery screen in two halves (see the moduledoc for `card` and `full`).
 
 ```heex
 <.auth_split>
@@ -3338,6 +3328,16 @@ The bar of bulk actions for a table with selection: how many are selected, optio
 
 ```heex
 <.bulk_bar count={1} id="id" />
+```
+
+#### CalendarHeat
+
+Calendar heat map: one month as a grid of 7 columns, one cell per day with the day number (top right, semibold) and the count (bottom, muted), optionally…
+
+`<.calendar_heat>`
+
+```heex
+<.calendar_heat month={@month} />
 ```
 
 #### Clipboard
@@ -3585,6 +3585,16 @@ Live badge: the small red tag with a pulsing dot that says a page or a block is 
 
 ```heex
 <.live_badge />
+```
+
+#### MapTracker
+
+A map with routes, markers and a card for the selected item (`<.map_tracker>`), for tracking vehicles, deliveries and stops.
+
+`<.map_tracker>`
+
+```heex
+<.map_tracker id="id" />
 ```
 
 #### Mask

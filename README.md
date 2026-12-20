@@ -424,6 +424,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-bulk-bar` | `bulk_bar` | The bar of bulk actions for a table with selection: how many are selected, optional fields, buttons for the actions and a close that clears the selection. |
 | `/ledger-ui-button` | `button`, `button_group`, `insight_button` | Buttons, styled only with Tailwind utilities: `button/1` (which also covers the icon-only, top bar (`appearance="topbar"`) and round "go" (`appearance="go"`) buttons), `button_group/1` and `insight_button/1`. |
 | `/ledger-ui-calendar` | `calendar`, `due_calendar` | A calendar for dates that matter (due dates, appointments, deadlines): a month grid or a week grid of hours with colored event chips, month/week switching and keyboard navigation; plus `due_calendar/1`, the agenda of due items by day. |
+| `/ledger-ui-calendar-heat` | `calendar_heat` | Calendar heat map: one month as a grid of 7 columns, one cell per day with the day number (top right, semibold) and the count (bottom, muted), optionally with a 16px avatar. |
 | `/ledger-ui-card` | `card`, `card_header`, `card_heading`, `card_subheading`, `card_actions`, `card_body`, `card_footer`, `card_bleed` | The card of the system, styled only with Tailwind utilities: one single surface (`bg-panel`, `rounded-[18px]`, 1px `border-line`, `shadow-xs`), no tray around it. |
 | `/ledger-ui-card-table` | `card_table`, `card_table_columns`, `ctable_sub` | The "card" table: one row per record in a single card surface (`rounded-[18px]`, 1px border, `shadow-xs`; `size="canvas"` is the Aurora metric: radius 20, no shadow, 52px header, title weight 500, `shape="plain"` radius 14; styled with utilities only; the table touches the card and its bottom corners are cut by it), with an optional heading, a footer line and sub-lines. |
 | `/ledger-ui-carousel` | `carousel`, `carousel_slide` | Carousels without Swiper: slides on a track, and the `LedgerUI.Carousel` hook for arrows, pagination, autoplay, keyboard, swipe and effects. |
@@ -1160,6 +1161,16 @@ Badges: `color` x `variant` x `size` x `shape`, with a dot, an icon or a remove 
 <.delta>
   Texto
 </.delta>
+```
+
+#### CalendarHeat
+
+Calendar heat map: one month as a grid of 7 columns, one cell per day with the day number (top right, semibold) and the count (bottom, muted), optionally with a 16px avatar.
+
+`<.calendar_heat>`
+
+```heex
+<.calendar_heat month={~D[2026-11-01]} data={@data} on_select="pick_day" legend />
 ```
 
 #### Card

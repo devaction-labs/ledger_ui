@@ -1,5 +1,9 @@
 # Changelog
 
+## Não lançado
+
+- **calendar_heat/1 (Fase 11, B1):** componente novo, o mês em grade de 7 colunas ("Frequência de pedidos", prancha 21.2). Cada dia é uma célula de 50px (raio 10, borda `line`) com o número no canto superior direito (600) e a contagem embaixo (`muted`), com avatar de 16px opcional (`avatar: %{name:, src:}`). Os dias com contagem são divididos em `levels` (1 a 5, padrão 3) por quantil e ganham `accent` a 7 / 15 / 26% sobre `panel`; hoje é inverso, o pico (`peak`: `Date`, `:auto` ou `nil`) é `accent` sólido com `on-accent`, e os dias dos meses vizinhos ficam a 40% com borda tracejada. `week_start` (`"mon"` padrão ou `"sun"`), `legend` ("menos → mais"), `unit_label` (o substantivo do `aria-label`, "17 de novembro: 12 pedidos") e `on_select` (evento com `%{"date" => iso}`; com ele as células são botões com `tabindex` móvel e o hook `LedgerUI.Calendar` navega com as setas, Home, End e Enter). `role="grid"` com linhas e `gridcell`, nomes de dias e meses em pt-BR e en. Sem hook novo.
+
 ## 0.41.1 — 2026-12-20
 
 ### Correções

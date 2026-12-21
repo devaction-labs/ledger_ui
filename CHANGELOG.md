@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.42.1 — 2026-12-21
 
 ### Correções
 

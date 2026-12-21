@@ -87,6 +87,7 @@ export default {
     this.toasts = new Map()
     this.seen = new Set()
     this.stacks = new Map()
+    this.sizers = new Map()
     this.pending = new Map()
     this.paused = false
     this.watched = new Set()
@@ -194,6 +195,8 @@ export default {
     this.el.removeEventListener("ledger:toast-more", this.onMore)
     this.mores.forEach((off) => off())
     this.mores.clear()
+    this.sizers.forEach((ro) => ro.disconnect())
+    this.sizers.clear()
     this.aliases.forEach(([name, fn]) => this.el.removeEventListener(name, fn))
     this.pending.clear()
     this.watched.forEach((st) => {
@@ -277,6 +280,9 @@ export default {
   show(data) {
     data = this.prep(Object.assign({}, data))
     if (!data.id) data.id = "t" + Math.random().toString(36).slice(2, 9)
+    // `group`: the same id sent again counts one more event in the toast already open, instead of a new toast
+    const open = this.toasts.get(data.id) || this.pending.get(data.id)
+    if (data.group && open) data.count = (open.data.count || 1) + 1
     this.render(data)
     return data.id
   },
@@ -330,7 +336,7 @@ export default {
       const S = this.cls.stack || {}
       st = document.createElement("div")
       st.dataset.part = "toast-stack"
-      st.className = [S.kids, pos.endsWith("top") ? S.top : S.bottom].join(" ")
+      st.className = [S.kids, cfg.stack ? (pos.endsWith("top") ? S.top : S.bottom) : ""].join(" ")
       st.dataset.pos = pos
       st.style.cssText = "position:absolute;display:flex;gap:8px;" + POSITIONS[pos] + (this.fixed() ? ";pointer-events:none" : "")
       this.el.appendChild(st)
@@ -387,6 +393,7 @@ export default {
     }
     this.pending.delete(d.id)
     if (prev && prev.anim) prev.anim.cancel()
+    if (prev) this.unfit(prev.el)
 
     const duration = this.durationOf(d, cfg, fmt)
     const course = inCourse(d)
@@ -411,10 +418,11 @@ export default {
 
     if (prev && prev.el.isConnected) {
       if (prev.el.parentNode === st) prev.el.replaceWith(el)
-      else { prev.el.remove(); st.appendChild(el) }
+      else { prev.el.remove(); st.prepend(el) }
     } else {
       if (!cfg.stack) st.style.gap = "8px"
-      st.appendChild(el)
+      // the newest is the first child: in front of the pile, next to the edge
+      st.prepend(el)
     }
 
     // Count down: the clock is an animation with no visible effect on the toast (pausable, resumes with the time left). What
@@ -425,10 +433,27 @@ export default {
       anim.onfinish = () => this.dismiss(d.id)
       if (this.paused) { anim.pause(); this.holdWater(el, true) }
     }
+    this.fit(el)
     this.toasts.set(d.id, {el, data: d, anim, stack: st})
     if (prev && this.mores.has(prev.el)) this.mores.get(prev.el)()
     this.mountMore(el)
     if (prev && prev.stack !== st) this.drain(prev.stack)
+  },
+
+  // The collapsed pile overlaps the blades by `10px - var(--lu-h)`, so every blade shows a 10px edge whatever the height of the
+  // card (title only, with a description, a status pill). `--lu-h` is the card's own height; a resize (a "show more", a font) writes it again.
+  fit(el) {
+    const set = () => { const h = el.offsetHeight; if (h > 0) el.style.setProperty("--lu-h", `${h}px`) }
+    set()
+    if (typeof ResizeObserver === "undefined") return
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    this.sizers.set(el, ro)
+  },
+
+  unfit(el) {
+    const ro = this.sizers.get(el)
+    if (ro) { ro.disconnect(); this.sizers.delete(el) }
   },
 
   // What a screen reader gets: an error or a warning interrupts (alert), the rest waits its turn (status).
@@ -459,6 +484,15 @@ export default {
       now.style.setProperty("--lu-stp", was)
       requestAnimationFrame(() => requestAnimationFrame(() => now.style.setProperty("--lu-stp", level)))
     }
+    if (typeof el.animate !== "function" || reduced()) return
+    // a new message comes up in the same place; the water that became the result fills into the ball
+    const from = old.querySelector("[data-part=status-toast-msg]")
+    const to = el.querySelector("[data-part=status-toast-msg]")
+    if (from && to && from.textContent !== to.textContent) {
+      to.animate([{transform: "translateY(60%)", opacity: 0}, {transform: "none", opacity: 1}], {duration: 220, easing: "cubic-bezier(.3,.7,.4,1)"})
+    }
+    const ball = el.querySelector("[data-part=status-toast-dot]")
+    if (lead && ball) ball.animate([{transform: "scale(.7)", opacity: .5}, {transform: "none", opacity: 1}], {duration: 260, easing: "cubic-bezier(.3,.7,.4,1)"})
   },
 
   // The lines a text is cut in: `clamp` of the toast (default 2; `false`/`0` never), `null` when there is no text.
@@ -537,24 +571,27 @@ export default {
     const el = document.createElement("div")
     el.className = C.stoast
     el.dataset.part = "status-toast"
-    const level = d.value != null ? clamp(d.value) : null
+    // with `steps` and no `value`, the water rises with the step (2 of 4 is half full)
+    const level = d.value != null ? clamp(d.value) : d.steps && d.step != null ? clamp((d.step / d.steps) * 100) : null
     // the lead of a running toast is water: the level is `--lu-stp` (no level: it fills by itself, `st_auto`)
     const lead = {
       run: `<span data-part="status-toast-lead" class="${level != null ? C.st_set : C.st_auto}"${level != null ? ` style="--lu-stp:${level}%"` : ""}><i data-part="status-toast-liquid" class="${C.st_liquid}"></i></span>`,
       queue: `<span data-part="status-toast-lead" class="${C.st_queue}"></span>`,
-      ok: `<span data-part="status-toast-dot" class="${C.dot_ok}"></span>`,
-      err: `<span data-part="status-toast-dot" class="${C.dot_err}"></span>`,
-      warn: `<span data-part="status-toast-dot" class="${C.dot_warn}"></span>`,
-    }[status] || `<span data-part="status-toast-dot" class="${C.dot_ok}"></span>`
+      ok: `<span data-part="status-toast-dot" class="${C.ball_ok}"></span>`,
+      err: `<span data-part="status-toast-dot" class="${C.ball_err}"></span>`,
+      warn: `<span data-part="status-toast-dot" class="${C.ball_warn}"></span>`,
+    }[status] || `<span data-part="status-toast-dot" class="${C.ball_ok}"></span>`
     const working = status === "run" || status === "queue"
     const cls = (a) => (a.variant === "ghost" || (working && !a.variant) ? C.act_ghost : C.act)
-    const pct = level != null && status === "run" ? `<span data-part="status-toast-pct" class="${C.st_pct}">${Math.round(level)}%</span>` : ""
+    const pct = d.value != null && status === "run" ? `<span data-part="status-toast-pct" class="${C.st_pct}">${Math.round(level)}%</span>` : ""
+    const step = d.steps && d.step != null && working && d.value == null ? `<span data-part="status-toast-step" class="${C.st_pct}">${Math.min(d.step, d.steps)}/${d.steps}</span>` : ""
+    const count = d.count > 1 ? `<span data-part="status-toast-count" class="${C.st_count}">${d.count > 99 ? "99+" : d.count}</span>` : ""
     // `close` wins; otherwise a pill that times out in under 7 s is closable, so it can be dismissed by keyboard.
     // The automatic end of a progress pill (done, 1.6 s) is the exception: it only confirms what was followed.
     const autoDone = d.duration == null && ((d.value != null && d.value >= 100) || (d.steps && d.step >= d.steps))
     const showClose = d.close != null ? d.close === true : duration < MIN_READ_MS && !autoDone
     const lines = this.linesOf(d, d.title)
-    el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.msg}${lines ? ` ${C.clamp[lines]}` : ""}"${lines ? ` data-clamp="${lines}"` : ""}>${rich(d.title)}</span>${this.moreHtml(lines, cfg, C.more, `<span data-part="toast-more-label">${esc(cfg.moreLabel)}</span>`)}${pct}${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, cls)}${showClose ? this.closeBtn(cfg.closeLabel, water) : ""}`
+    el.innerHTML = `${lead}<span data-part="status-toast-msg" class="${C.msg}${lines ? ` ${C.clamp[lines]}` : ""}"${lines ? ` data-clamp="${lines}"` : ""}>${rich(d.title)}</span>${this.moreHtml(lines, cfg, C.more, `<span data-part="toast-more-label">${esc(cfg.moreLabel)}</span>`)}${pct}${step}${count}${this.actionsHtml({actions: actionsOf(d).slice(0, 1)}, cls)}${showClose ? this.closeBtn(cfg.closeLabel, water) : ""}`
     return el
   },
 
@@ -665,6 +702,7 @@ export default {
     this.toasts.delete(id)
     if (t.anim) t.anim.cancel()
     const el = t.el
+    this.unfit(el)
     if (this.mores.has(el)) this.mores.get(el)()
     this.holdOpen()
     if (reduced()) el.remove()

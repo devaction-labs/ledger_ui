@@ -371,7 +371,7 @@ defmodule LedgerUI.VitrineApiTest do
           ~H|<.status_toast status="ok" title="Done" action="Open" />|
         end)
 
-      assert done =~ "bg-pos shadow-[0_0_0_4px_var(--lu-pos-soft)]"
+      assert done =~ "border-pos bg-pos"
       assert done =~ "bg-inverse text-on-inverse"
 
       # the inner block and the slot still work

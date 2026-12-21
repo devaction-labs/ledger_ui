@@ -39,7 +39,7 @@ if (JSDOM) {
 
 const CLS = {
   stoast: "stoast", msg: "msg", act: "act", act_ghost: "ghost", st_pct: "stpct", st_set: "stset", st_auto: "stauto", st_queue: "stqueue", st_liquid: "stliquid",
-  close_timer: "close water", close_icon: "cz", dot_ok: "dotok", dot_err: "doterr", dot_warn: "dotwarn", card: "card", card_bar: "cbar", card_flat: "cflat", board: "board", board_text: "btext", board_title: "btitle", board_desc: "bdesc", board_act: "bact", board_icon: "bicon", board_ok: "bok", board_err: "berr", board_warn: "bwarn", light: "light", dark: "dark", fail: "fail", tile: "tile",
+  close_timer: "close water", close_icon: "cz", dot_ok: "dotok", dot_err: "doterr", dot_warn: "dotwarn", ball_ok: "ballok", ball_err: "ballerr", ball_warn: "ballwarn", st_count: "stcount", card: "card", card_bar: "cbar", card_flat: "cflat", board: "board", board_text: "btext", board_title: "btitle", board_desc: "bdesc", board_act: "bact", board_icon: "bicon", board_ok: "bok", board_err: "berr", board_warn: "bwarn", light: "light", dark: "dark", fail: "fail", tile: "tile",
   tile_light: "tl", tile_dark: "td", body: "body", desc_light: "dl", desc_dark: "dd", close: "close", fill: "fill", fill_run: "fr",
   fill_done: "fd", pct: "pct", segs: "segs", seg: "seg", seg_done: "sd", seg_cur: "sc", counter: "counter",
   wrap: "wrap", tile_filling: "filling", tile_fill: "tfill", icon: "icon", icon_sm: "is", icon_md: "im", spinner: "sp", spinner_tile: "spt",
@@ -202,20 +202,35 @@ test("an error or a warning card stays until closed (persist_errors)", {skip}, (
 test("a stack shows max_visible toasts and queues the rest; a place freed lets the next in", {skip}, () => {
   const t = mount()
   for (const id of ["1", "2", "3", "4", "5"]) t.h.handle({op: "show", id, title: "n" + id})
-  assert.deepEqual(t.ids(), ["1", "2", "3"])
+  assert.deepEqual(t.ids(), ["3", "2", "1"], "the newest is the first child: in front of the pile")
   assert.equal(t.h.pending.size, 2)
   assert.equal(t.clock("4"), undefined, "a queued toast has no clock yet")
   t.h.handle({op: "dismiss", id: "2"})
-  assert.deepEqual(t.ids().filter((id) => t.h.toasts.has(id)), ["1", "3", "4"])
+  assert.deepEqual(t.ids().filter((id) => t.h.toasts.has(id)), ["4", "3", "1"])
   assert.equal(t.clock("4").duration, 5000, "its clock starts when it comes in")
   t.h.handle({op: "dismiss", id: "5"}) // dismissing a queued toast drops it
   assert.equal(t.h.pending.size, 0)
 })
 
+test("every card carries its own height in --lu-h (the overlap of the pile leaves a 10px edge)", {skip}, () => {
+  // jsdom lays nothing out: the height is faked per card (a pill is 56px, a card with a description 70px).
+  const proto = window.HTMLElement.prototype
+  Object.defineProperty(proto, "offsetHeight", {configurable: true, get() { return this.dataset?.format === "card" ? 70 : this.dataset?.toastId ? 56 : 0 }})
+  try {
+    const t = mount()
+    t.h.handle({op: "show", id: "pill", title: "Pill", kind: "status", status: "ok"})
+    t.h.handle({op: "show", id: "card", title: "Card", description: "With a description"})
+    assert.equal(t.toast("pill").style.getPropertyValue("--lu-h"), "56px")
+    assert.equal(t.toast("card").style.getPropertyValue("--lu-h"), "70px", "the blade's overlap is 10px - 70px, an edge of 10px")
+    t.h.handle({op: "update", id: "pill", replace: true, kind: "card", title: "Pill", description: "now a card"})
+    assert.equal(t.toast("pill").style.getPropertyValue("--lu-h"), "70px", "a replaced toast is measured again")
+  } finally { delete proto.offsetHeight }
+})
+
 test("max_visible is the toaster's, never above the three blades", {skip}, () => {
   const two = mount({luMaxVisible: "2"})
   for (const id of ["1", "2", "3"]) two.h.handle({op: "show", id, title: id})
-  assert.deepEqual(two.ids(), ["1", "2"])
+  assert.deepEqual(two.ids(), ["2", "1"])
   const nine = mount({luMaxVisible: "9"})
   for (const id of ["1", "2", "3", "4"]) nine.h.handle({op: "show", id, title: id})
   assert.equal(nine.ids().length, 3)
@@ -314,7 +329,7 @@ test("transport: toast:* events (the server's push_event and the DOM) and ledger
   t.handlers["ledger:toast"]({op: "show", id: "b", title: "pushed"})
   t.el.dispatchEvent(new window.CustomEvent("toast:show", {detail: {id: "c", title: "dom"}}))
   t.el.dispatchEvent(new window.CustomEvent("ledger:toast", {detail: {op: "show", message: "Copied", kind: "success", id: "d"}}))
-  assert.deepEqual(t.ids(), ["a", "b", "c"])
+  assert.deepEqual(t.ids(), ["c", "b", "a"])
   assert.equal(t.h.pending.size, 1, "the fourth waits")
   t.handlers["toast:update"]({id: "a", title: "changed"})
   assert.ok(t.toast("a").textContent.includes("changed"))
@@ -348,14 +363,16 @@ test("destroyed removes the listeners the hook put on the toaster", {skip}, () =
   assert.equal(t.ids().length, 0)
 })
 
-test("a warning pill has the amber dot, an error pill the red one", {skip}, () => {
+test("a warning pill fills the ball amber, an error pill red, a success green", {skip}, () => {
   const t = mount({luStack: "false", luMaxVisible: "9"})
   t.h.handle({op: "show", id: "w", title: "Careful", kind: "status", color: "warning"})
   t.h.handle({op: "show", id: "e", title: "Failed", kind: "status", color: "error"})
   t.h.handle({op: "show", id: "w2", title: "Careful", kind: "warning"})
-  assert.ok(t.toast("w").querySelector("[data-part=status-toast-dot]").className.includes("dotwarn"))
-  assert.ok(t.toast("w2").querySelector("[data-part=status-toast-dot]").className.includes("dotwarn"))
-  assert.ok(t.toast("e").querySelector("[data-part=status-toast-dot]").className.includes("doterr"))
+  t.h.handle({op: "show", id: "o", title: "Done", kind: "status", color: "success"})
+  assert.ok(t.toast("w").querySelector("[data-part=status-toast-dot]").className.includes("ballwarn"))
+  assert.ok(t.toast("w2").querySelector("[data-part=status-toast-dot]").className.includes("ballwarn"))
+  assert.ok(t.toast("o").querySelector("[data-part=status-toast-dot]").className.includes("ballok"))
+  assert.ok(t.toast("e").querySelector("[data-part=status-toast-dot]").className.includes("ballerr"))
   assert.equal(t.toast("w").getAttribute("role"), "alert")
 })
 
@@ -754,4 +771,43 @@ test("the card draws the 3px bar only for the tones, never for the neutral kind"
   const s = t.toast("s").querySelector("[data-part=toast-card]")
   assert.ok(n.className.includes("cflat") && !n.className.includes("cbar"))
   assert.ok(s.className.includes("cbar") && !s.className.includes("cflat"))
+})
+
+test("an update in place keeps the toast's place in the pile and brings the new message", {skip}, () => {
+  const t = mount()
+  for (const id of ["a", "b", "c"]) t.h.handle({op: "show", id, title: id, kind: "status", status: "run"})
+  t.h.handle({op: "update", id: "b", title: "b changed"})
+  assert.deepEqual(t.ids(), ["c", "b", "a"], "nobody moves")
+  assert.ok(t.toast("b").textContent.includes("b changed"))
+  assert.equal(t.h.pending.size, 0, "no new toast")
+})
+
+test("group: the same id sent again counts the event in the open toast", {skip}, () => {
+  const t = mount()
+  t.h.handle({op: "show", id: "orders", title: "New order **#1**", group: true})
+  assert.equal(t.toast("orders").querySelector("[data-part=status-toast-count]"), null, "one event: no count")
+  t.h.handle({op: "show", id: "orders", title: "New order **#2**", group: true})
+  t.h.handle({op: "show", id: "orders", title: "New order **#3**", group: true})
+  assert.equal(t.ids().length, 1, "still one toast")
+  assert.equal(t.toast("orders").querySelector("[data-part=status-toast-count]").textContent, "3")
+  assert.ok(t.toast("orders").textContent.includes("#3"), "the latest message")
+  t.h.handle({op: "show", id: "orders", title: "Other", group: false})
+  assert.equal(t.toast("orders").querySelector("[data-part=status-toast-count]"), null, "without group the count is gone")
+})
+
+test("steps in the status pill: 2/4 while it works, the ball when it ends", {skip}, () => {
+  const t = mount()
+  t.h.handle({op: "show", id: "n", title: "Signing", kind: "status", status: "run", steps: 4, step: 2})
+  assert.equal(t.toast("n").querySelector("[data-part=status-toast-step]").textContent, "2/4")
+  assert.ok(t.toast("n").querySelector("[data-part=status-toast-lead]"), "the water while it works")
+  t.h.handle({op: "update", id: "n", replace: true, kind: "status", color: "success", title: "Authorised"})
+  assert.equal(t.toast("n").querySelector("[data-part=status-toast-step]"), null)
+  assert.ok(t.toast("n").querySelector("[data-part=status-toast-dot]").className.includes("ballok"))
+})
+
+test("steps without a value: the water level follows the step", {skip}, () => {
+  const t = mount()
+  t.h.handle({op: "show", id: "s", title: "Step", kind: "status", status: "run", steps: 4, step: 2})
+  assert.equal(t.toast("s").querySelector("[data-part=status-toast-lead]").style.getPropertyValue("--lu-stp"), "50%")
+  assert.equal(t.toast("s").querySelector("[data-part=status-toast-pct]"), null, "the step, not a %")
 })

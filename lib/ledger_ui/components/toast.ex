@@ -87,14 +87,30 @@ defmodule LedgerUI.Components.Toast do
   ## Queue and updates
 
   Each stack shows `max_visible` toasts (three, the blades of the pile); the rest wait in a queue and
-  come in as the others leave, their time counting from then. A toast sent with an id already on screen
-  (or in the queue) updates that toast. `update_toast/3` changes only the options it is given; with
+  come in as the others leave, their time counting from then. The newest is in front, next to the edge;
+  the ones behind show only a 10px edge on a solid surface (never transparency) and the stack opens
+  under the pointer, the newest next to the edge. A toast sent with an id already on screen
+  (or in the queue) updates that toast in place: it keeps its place in the stack and the new message
+  comes up where the old one was. `update_toast/3` changes only the options it is given; with
   `replace: true` it swaps the whole toast (the way a loading toast turns into its result, even in the
   other format) and starts its time again:
 
       socket |> send_toast("Importing **orders.csv**", id: "imp", status: :run, progress: 10)
       socket |> update_toast("imp", progress: 64)
       socket |> update_toast("imp", replace: true, kind: :status, color: :success, title: "Imported **orders.csv**")
+
+  One toast can carry several messages. The steps of a process go to the same id; in the status pill
+  `steps`/`step` show as `2/4` while it works, the water fills, and the result fills the same ball in
+  its colour (green, yellow, red):
+
+      socket |> send_toast("Validating **NF-e 1234**", id: "nfe", kind: :status, status: :run, steps: 4, step: 1)
+      socket |> update_toast("nfe", title: "Signing **NF-e 1234**", step: 2)
+      socket |> update_toast("nfe", replace: true, kind: :status, color: :success, title: "**NF-e 1234** authorised")
+
+  Repeated events of one kind use `group: true` and one id: each new send shows the latest message and
+  counts it, instead of stacking another toast:
+
+      socket |> send_toast("New order **#2493**", id: "orders", group: true, action: [label: "View", navigate: "/orders"])
 
   The client side is the `LedgerUI.Toaster` hook (`priv/static/ledger_ui/hooks/toaster.js`).
 
@@ -115,7 +131,7 @@ defmodule LedgerUI.Components.Toast do
   @positions ~w(left-top left-bottom center-top center-bottom right-top right-bottom)
 
   @toast_keys ~w(id title description kind status look color position duration close timer template actions
-                 aura aura_size aura_color value progress steps step invert icon message replace action)
+                 aura aura_size aura_color value progress steps step invert icon message replace action group)
   @action_keys ~w(label event value target href navigate patch dismiss variant color js)
   @flash_kinds %{
     "info" => "info",
@@ -142,18 +158,30 @@ defmodule LedgerUI.Components.Toast do
     "left-top" => "top-4 left-4 flex-col items-start"
   }
 
-  # what happens to the toasts of a stack: they enter, stack as blades behind the newest (3 visible)
-  # and open when the pointer is over the stack
-  @stack_kids "w-(--lu-toast-w) max-w-full [&>*]:[transition:transform_.3s_cubic-bezier(.3,.7,.4,1),opacity_.3s,margin_.3s] " <>
+  # what happens to the toasts of a stack: the newest is the first child (the hook prepends), drawn in front
+  # (z 3, 2, 1); with `stack`, the ones behind are blades: only a 10px edge shows, on a solid surface
+  # (the panel mixed with 6% and 12% ink, never opacity), and the stack opens when the pointer is over it
+  @stack_kids "w-(--lu-toast-w) max-w-full [&>*]:[transition:transform_.3s_cubic-bezier(.3,.7,.4,1),margin_.3s] " <>
                 "[&>*]:animate-[lu-tin_.3s_cubic-bezier(.3,.7,.4,1)] " <>
-                "[&:not(:hover)>:nth-child(n+4)]:hidden [&:hover>*+*]:mb-2 " <>
-                "[&:not(:hover)>:nth-child(2)]:[transform:scale(.94)] [&:not(:hover)>:nth-child(2)]:opacity-85 " <>
-                "[&:not(:hover)>:nth-child(3)]:[transform:scale(.88)] [&:not(:hover)>:nth-child(3)]:opacity-60 " <>
+                "[&>:nth-child(1)]:z-3 [&>:nth-child(2)]:z-2 [&>:nth-child(3)]:z-1 " <>
                 "motion-reduce:[&>*]:animate-none motion-reduce:[&>*]:transition-none"
+  # the blade's corner is the card's (12px, `rounded-lg` in midone), not `inherit`: a card with a description sits in a wrapper
+  # with no radius, so `inherit` gave it square corners (the pill is the child itself and has the radius)
+  @stack_blades "[&:not(:hover)>:nth-child(n+4)]:hidden " <>
+                  "[&:not(:hover)>:nth-child(2)]:[transform:scale(.95)] [&:not(:hover)>:nth-child(3)]:[transform:scale(.9)] " <>
+                  "[&:not(:hover)>:nth-child(n+2)]:after:pointer-events-none [&:not(:hover)>:nth-child(n+2)]:after:absolute " <>
+                  "[&:not(:hover)>:nth-child(n+2)]:after:-inset-px [&:not(:hover)>:nth-child(n+2)]:after:z-20 " <>
+                  "[&:not(:hover)>:nth-child(n+2)]:after:rounded-[12px] [&:not(:hover)>:nth-child(n+2)]:after:midone:rounded-lg [&:not(:hover)>:nth-child(n+2)]:after:border " <>
+                  "[&:not(:hover)>:nth-child(n+2)]:after:border-line-strong [&:not(:hover)>:nth-child(n+2)]:after:content-[''] " <>
+                  "[&:not(:hover)>:nth-child(2)]:after:bg-[color-mix(in_oklab,var(--lu-bg-panel)_94%,var(--lu-ink))] " <>
+                  "[&:not(:hover)>:nth-child(3)]:after:bg-[color-mix(in_oklab,var(--lu-bg-panel)_88%,var(--lu-ink))]"
   # the aura ring wraps the 400px card plus 2x its thickness (`--w`), never the container
   @aura_w "box-border w-[calc(var(--lu-toast-w)+2*var(--w))] flex-none max-[432px]:max-w-full"
-  @stack_bottom "[&:not(:hover)>:nth-child(2)]:-mb-[42px] [&:not(:hover)>:nth-child(3)]:-mb-[42px]"
-  @stack_top "[&:not(:hover)>:nth-child(2)]:-mt-[42px] [&:not(:hover)>:nth-child(3)]:-mt-[42px]"
+  # bottom stacks: the blades go up (origin at their top, so the 10px edge stays); top stacks: down. The overlap of a blade is
+  # its own height minus the 10px edge: the hook writes `--lu-h` (the card's `offsetHeight`) on every card; 56px (the title-only
+  # card) is the fallback of a card drawn by the server with no hook
+  @stack_bottom "#{@stack_blades} [&>*]:origin-top [&:not(:hover)>:nth-child(2)]:mb-[calc(10px-var(--lu-h,56px))] [&:not(:hover)>:nth-child(3)]:mb-[calc(10px-var(--lu-h,56px))] [&:hover>*+*]:mb-2"
+  @stack_top "#{@stack_blades} [&>*]:origin-bottom [&:not(:hover)>:nth-child(2)]:mt-[calc(10px-var(--lu-h,56px))] [&:not(:hover)>:nth-child(3)]:mt-[calc(10px-var(--lu-h,56px))] [&:hover>*+*]:mt-2"
 
   # the card
   # Width (Phase 9, addendum B): ALWAYS `--lu-toast-w` (400px). It never follows the text (no `w-max`/`inline-flex`),
@@ -246,6 +274,13 @@ defmodule LedgerUI.Components.Toast do
   @dot_ok "bg-pos shadow-[0_0_0_4px_var(--lu-pos-soft)]"
   @dot_warn "bg-warn shadow-[0_0_0_4px_var(--lu-warn-soft)]"
   @dot_err "bg-neg shadow-[0_0_0_4px_var(--lu-neg-soft)]"
+  # the result of a status toast: the same 18px ball as the water, full, in the colour of the result
+  @ball "box-border size-[18px] flex-none rounded-full border-[1.5px] bg-clip-content p-[2px]"
+  @ball_ok "border-pos bg-pos"
+  @ball_warn "border-warn bg-warn"
+  @ball_err "border-neg bg-neg"
+  # several messages in one toast: the count of grouped events and the step of a process
+  @st_count "box-border h-5 min-w-5 flex-none rounded-full bg-accent-500 px-1.5 text-center text-[11.5px] leading-5 font-semibold tabular-nums text-(--lu-on-accent)"
 
   # The lead of a running status toast is WATER (18px): the rim is the lead's own `::after` (never a box-shadow of the lead, so the
   # water cannot cover it), the water is the `<i data-part="status-toast-liquid">` inside, cut by `clip-path: circle(5.5px)`: a uniform
@@ -362,6 +397,10 @@ defmodule LedgerUI.Components.Toast do
     "dot_ok" => @dot <> " " <> @dot_ok,
     "dot_err" => @dot <> " " <> @dot_err,
     "dot_warn" => @dot <> " " <> @dot_warn,
+    "ball_ok" => @ball <> " " <> @ball_ok,
+    "ball_err" => @ball <> " " <> @ball_err,
+    "ball_warn" => @ball <> " " <> @ball_warn,
+    "st_count" => @st_count,
     "st" => @st,
     "st_auto" => @st <> " " <> @st_auto,
     "st_set" => @st <> " " <> @st_set,
@@ -469,7 +508,8 @@ defmodule LedgerUI.Components.Toast do
           "absolute flex gap-0",
           @stack_pos[assigns.position],
           @stack_kids,
-          if(String.ends_with?(assigns.position, "top"), do: @stack_top, else: @stack_bottom),
+          assigns.stack &&
+            if(String.ends_with?(assigns.position, "top"), do: @stack_top, else: @stack_bottom),
           !assigns.contained && "pointer-events-none"
         ])
       )
@@ -500,7 +540,7 @@ defmodule LedgerUI.Components.Toast do
           :timer
         ],
         root_cls: [:contained],
-        stack_cls: [:position, :contained]
+        stack_cls: [:position, :contained, :stack]
       )
 
     ~H"""
@@ -1397,9 +1437,9 @@ defmodule LedgerUI.Components.Toast do
       |> assign(:lead, lead(assigns.state, assigns.percent))
       |> assign(:liquid, @st_liquid)
       |> assign(:st_pct, @st_pct)
-      |> assign(:dot_ok, @dot <> " " <> @dot_ok)
-      |> assign(:dot_err, @dot <> " " <> @dot_err)
-      |> assign(:dot_warn, @dot <> " " <> @dot_warn)
+      |> assign(:dot_ok, @ball <> " " <> @ball_ok)
+      |> assign(:dot_err, @ball <> " " <> @ball_err)
+      |> assign(:dot_warn, @ball <> " " <> @ball_warn)
 
     # A new message or action text does not send the classes again.
     assigns =

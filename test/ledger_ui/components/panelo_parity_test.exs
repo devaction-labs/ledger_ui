@@ -478,15 +478,16 @@ defmodule LedgerUI.Components.PaneloParityTest do
       refute out =~ "lu-stp"
     end
 
-    test "the dots are 8px with a 4px soft halo" do
+    test "the result fills the 18px ball of the water in its colour (no dot)" do
       ok =
         html(fn ->
           assigns = %{}
           ~H|<.status_toast state="ok" title="Done" />|
         end)
 
-      assert ok =~ "mx-1 size-2"
-      assert ok =~ "bg-pos shadow-[0_0_0_4px_var(--lu-pos-soft)]"
+      assert ok =~ "size-[18px]"
+      assert ok =~ "border-pos bg-pos"
+      refute ok =~ "mx-1 size-2"
 
       err =
         html(fn ->
@@ -494,7 +495,7 @@ defmodule LedgerUI.Components.PaneloParityTest do
           ~H|<.status_toast state="err" title="Failed" />|
         end)
 
-      assert err =~ "bg-neg shadow-[0_0_0_4px_var(--lu-neg-soft)]"
+      assert err =~ "border-neg bg-neg"
 
       warn =
         html(fn ->
@@ -502,9 +503,11 @@ defmodule LedgerUI.Components.PaneloParityTest do
           ~H|<.status_toast state="warn" title="Slow" />|
         end)
 
-      assert warn =~ "mx-1 size-2"
-      assert warn =~ "bg-warn shadow-[0_0_0_4px_var(--lu-warn-soft)]"
-      assert Toast.hook_classes()["dot_warn"] =~ "var(--lu-warn-soft)"
+      assert warn =~ "border-warn bg-warn"
+      assert Toast.hook_classes()["ball_warn"] =~ "border-warn bg-warn"
+
+      assert Toast.hook_classes()["dot_warn"] =~ "var(--lu-warn-soft)",
+             "the board look keeps its dot"
     end
 
     test "the action is the mono xs button, the ghost one is muted text" do

@@ -240,7 +240,8 @@ defmodule LedgerUI.Components.BoardGapsTest do
           ~H|<.select id="s" name="s" options={@opts} value="high" truncate={false} />|
         )
 
-      refute html =~ "flex-1 truncate"
+      [value_span] = Regex.run(~r/<span data-part="select-value"[^>]*>/, html)
+      refute value_span =~ "truncate"
       assert html =~ "min-w-0 flex-1 text-sm leading-5 text-ink data-ph:text-muted"
       assert html =~ "h-auto! min-h-9"
     end

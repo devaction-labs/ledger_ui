@@ -5,6 +5,7 @@
 ### Correções
 
 - **toaster · a pilha:** o toast mais novo passa a ser o primeiro filho do stack (o hook faz `prepend`) e fica na frente, inteiro, junto da borda; antes ficava no fim, encolhido e por cima do mais antigo, e com 4 ou mais sumiam justamente os novos. As lâminas de trás não usam mais opacidade (85% e 60%): só aparece uma borda de 10px, sobre fundo sólido (o painel misturado a 6% e 12% de `ink`), com o conteúdo coberto até a pilha abrir. Aberta sob o ponteiro, o mais novo fica junto da borda. Com `stack={false}` nada disso se aplica.
+- **select / pillbox · rótulos longos na lista:** o rótulo de cada opção fica num `<span data-part="listbox-option-label">` com `min-w-0 flex-1 truncate`. O nome completo aparece no hover só quando o texto está cortado (o hook põe o `title` ao passar o mouse, `scrollWidth > clientWidth`; nada de `title` por linha no HTML), então um rótulo longo ("CENTRO MEDICO SANTA BARBARA LTDA - ME") termina em "…" numa linha só, em vez de quebrar e passar por cima das linhas de baixo (a linha tem 34px fixos). O ícone de check e a contagem à direita não encolhem (`shrink-0`), e o hook lê o rótulo desse span. As opções com `description` e com o slot `:option` não mudam.
 
 ### Novidades
 

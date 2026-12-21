@@ -85,6 +85,22 @@ defmodule LedgerUI.Components.SelectTest do
     end
   end
 
+  describe "long labels" do
+    @long "CENTRO MEDICO SANTA BARBARA LTDA - ME"
+
+    test "the label of a row is one truncated line with an ellipsis" do
+      assigns = %{f: ff(%{"plan" => "x"}), long: @long}
+
+      html =
+        rendered_to_string(~H"""
+        <.select field={@f[:plan]} options={[@long]} />
+        """)
+
+      assert html =~
+               ~r/<span data-part="listbox-option-label" class="min-w-0 flex-1 truncate">\s*#{@long}\s*<\/span>/
+    end
+  end
+
   describe "listbox" do
     test "renders control, list, selected row and hidden select" do
       assigns = %{f: ff()}
@@ -123,7 +139,10 @@ defmodule LedgerUI.Components.SelectTest do
              end)
 
       refute html =~ "data-lu-label"
-      assert html =~ ~r/data-lu-value="Pro"[^>]*>\s*Pro\s*</
+
+      assert html =~
+               ~r/data-lu-value="Pro"[^>]*>\s*<span[^>]*listbox-option-label[^>]*>\s*Pro\s*</
+
       # the classes the hook gives the rows it makes are the panel's too: no `item` in the JSON
       refute html =~ "&quot;item&quot;"
     end
@@ -489,10 +508,10 @@ defmodule LedgerUI.Components.SelectTest do
       html = rendered_to_string(~H|<.select id="s" options={@opts} />|)
 
       assert html =~
-               ~r/listbox-option-dot" class="size-2 shrink-0 rounded-full bg-neg"[^>]*><\/span>\s*Cancelado/
+               ~r/listbox-option-dot" class="size-2 shrink-0 rounded-full bg-neg"[^>]*><\/span>\s*<span[^>]*listbox-option-label[^>]*>\s*Cancelado/
 
       assert html =~
-               ~r/listbox-option-dot" class="size-2 shrink-0 rounded-full bg-warn"[^>]*><\/span>\s*Pendente/
+               ~r/listbox-option-dot" class="size-2 shrink-0 rounded-full bg-warn"[^>]*><\/span>\s*<span[^>]*listbox-option-label[^>]*>\s*Pendente/
     end
 
     test "the midone palette keeps --lu-neg and --lu-warn apart, light and dark" do

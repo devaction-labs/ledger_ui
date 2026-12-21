@@ -10,6 +10,19 @@ defmodule LedgerUI.Components.PillboxTest do
     %{label: "Ana Souza", value: "ana", color: "#8a5cd6"}
   ]
 
+  test "a long label is one truncated line with an ellipsis" do
+    long = "CENTRO MEDICO SANTA BARBARA LTDA - ME"
+    assigns = %{options: [%{label: long, value: "c"}]}
+
+    html =
+      rendered_to_string(~H"""
+      <.pillbox name="orgao" options={@options} />
+      """)
+
+    assert html =~
+             ~r/<span data-part="listbox-option-label" class="min-w-0 flex-1 truncate">\s*#{long}\s*<\/span>/
+  end
+
   test "renders chosen values as pills, name[] and the empty entry" do
     assigns = %{options: @options}
 

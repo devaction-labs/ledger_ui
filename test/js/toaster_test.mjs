@@ -212,6 +212,21 @@ test("a stack shows max_visible toasts and queues the rest; a place freed lets t
   assert.equal(t.h.pending.size, 0)
 })
 
+test("every card carries its own height in --lu-h (the overlap of the pile leaves a 10px edge)", {skip}, () => {
+  // jsdom lays nothing out: the height is faked per card (a pill is 56px, a card with a description 70px).
+  const proto = window.HTMLElement.prototype
+  Object.defineProperty(proto, "offsetHeight", {configurable: true, get() { return this.dataset?.format === "card" ? 70 : this.dataset?.toastId ? 56 : 0 }})
+  try {
+    const t = mount()
+    t.h.handle({op: "show", id: "pill", title: "Pill", kind: "status", status: "ok"})
+    t.h.handle({op: "show", id: "card", title: "Card", description: "With a description"})
+    assert.equal(t.toast("pill").style.getPropertyValue("--lu-h"), "56px")
+    assert.equal(t.toast("card").style.getPropertyValue("--lu-h"), "70px", "the blade's overlap is 10px - 70px, an edge of 10px")
+    t.h.handle({op: "update", id: "pill", replace: true, kind: "card", title: "Pill", description: "now a card"})
+    assert.equal(t.toast("pill").style.getPropertyValue("--lu-h"), "70px", "a replaced toast is measured again")
+  } finally { delete proto.offsetHeight }
+})
+
 test("max_visible is the toaster's, never above the three blades", {skip}, () => {
   const two = mount({luMaxVisible: "2"})
   for (const id of ["1", "2", "3"]) two.h.handle({op: "show", id, title: id})

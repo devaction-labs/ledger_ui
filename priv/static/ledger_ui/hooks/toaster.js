@@ -87,6 +87,7 @@ export default {
     this.toasts = new Map()
     this.seen = new Set()
     this.stacks = new Map()
+    this.sizers = new Map()
     this.pending = new Map()
     this.paused = false
     this.watched = new Set()
@@ -194,6 +195,8 @@ export default {
     this.el.removeEventListener("ledger:toast-more", this.onMore)
     this.mores.forEach((off) => off())
     this.mores.clear()
+    this.sizers.forEach((ro) => ro.disconnect())
+    this.sizers.clear()
     this.aliases.forEach(([name, fn]) => this.el.removeEventListener(name, fn))
     this.pending.clear()
     this.watched.forEach((st) => {
@@ -390,6 +393,7 @@ export default {
     }
     this.pending.delete(d.id)
     if (prev && prev.anim) prev.anim.cancel()
+    if (prev) this.unfit(prev.el)
 
     const duration = this.durationOf(d, cfg, fmt)
     const course = inCourse(d)
@@ -429,10 +433,27 @@ export default {
       anim.onfinish = () => this.dismiss(d.id)
       if (this.paused) { anim.pause(); this.holdWater(el, true) }
     }
+    this.fit(el)
     this.toasts.set(d.id, {el, data: d, anim, stack: st})
     if (prev && this.mores.has(prev.el)) this.mores.get(prev.el)()
     this.mountMore(el)
     if (prev && prev.stack !== st) this.drain(prev.stack)
+  },
+
+  // The collapsed pile overlaps the blades by `10px - var(--lu-h)`, so every blade shows a 10px edge whatever the height of the
+  // card (title only, with a description, a status pill). `--lu-h` is the card's own height; a resize (a "show more", a font) writes it again.
+  fit(el) {
+    const set = () => { const h = el.offsetHeight; if (h > 0) el.style.setProperty("--lu-h", `${h}px`) }
+    set()
+    if (typeof ResizeObserver === "undefined") return
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    this.sizers.set(el, ro)
+  },
+
+  unfit(el) {
+    const ro = this.sizers.get(el)
+    if (ro) { ro.disconnect(); this.sizers.delete(el) }
   },
 
   // What a screen reader gets: an error or a warning interrupts (alert), the rest waits its turn (status).
@@ -681,6 +702,7 @@ export default {
     this.toasts.delete(id)
     if (t.anim) t.anim.cancel()
     const el = t.el
+    this.unfit(el)
     if (this.mores.has(el)) this.mores.get(el)()
     this.holdOpen()
     if (reduced()) el.remove()

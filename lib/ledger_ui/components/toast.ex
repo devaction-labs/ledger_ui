@@ -165,19 +165,23 @@ defmodule LedgerUI.Components.Toast do
                 "[&>*]:animate-[lu-tin_.3s_cubic-bezier(.3,.7,.4,1)] " <>
                 "[&>:nth-child(1)]:z-3 [&>:nth-child(2)]:z-2 [&>:nth-child(3)]:z-1 " <>
                 "motion-reduce:[&>*]:animate-none motion-reduce:[&>*]:transition-none"
+  # the blade's corner is the card's (12px, `rounded-lg` in midone), not `inherit`: a card with a description sits in a wrapper
+  # with no radius, so `inherit` gave it square corners (the pill is the child itself and has the radius)
   @stack_blades "[&:not(:hover)>:nth-child(n+4)]:hidden " <>
                   "[&:not(:hover)>:nth-child(2)]:[transform:scale(.95)] [&:not(:hover)>:nth-child(3)]:[transform:scale(.9)] " <>
                   "[&:not(:hover)>:nth-child(n+2)]:after:pointer-events-none [&:not(:hover)>:nth-child(n+2)]:after:absolute " <>
                   "[&:not(:hover)>:nth-child(n+2)]:after:-inset-px [&:not(:hover)>:nth-child(n+2)]:after:z-20 " <>
-                  "[&:not(:hover)>:nth-child(n+2)]:after:rounded-[inherit] [&:not(:hover)>:nth-child(n+2)]:after:border " <>
+                  "[&:not(:hover)>:nth-child(n+2)]:after:rounded-[12px] [&:not(:hover)>:nth-child(n+2)]:after:midone:rounded-lg [&:not(:hover)>:nth-child(n+2)]:after:border " <>
                   "[&:not(:hover)>:nth-child(n+2)]:after:border-line-strong [&:not(:hover)>:nth-child(n+2)]:after:content-[''] " <>
                   "[&:not(:hover)>:nth-child(2)]:after:bg-[color-mix(in_oklab,var(--lu-bg-panel)_94%,var(--lu-ink))] " <>
                   "[&:not(:hover)>:nth-child(3)]:after:bg-[color-mix(in_oklab,var(--lu-bg-panel)_88%,var(--lu-ink))]"
   # the aura ring wraps the 400px card plus 2x its thickness (`--w`), never the container
   @aura_w "box-border w-[calc(var(--lu-toast-w)+2*var(--w))] flex-none max-[432px]:max-w-full"
-  # bottom stacks: the blades go up (origin at their top, so the 10px edge stays); top stacks: down
-  @stack_bottom "#{@stack_blades} [&>*]:origin-top [&:not(:hover)>:nth-child(2)]:-mb-[46px] [&:not(:hover)>:nth-child(3)]:-mb-[46px] [&:hover>*+*]:mb-2"
-  @stack_top "#{@stack_blades} [&>*]:origin-bottom [&:not(:hover)>:nth-child(2)]:-mt-[46px] [&:not(:hover)>:nth-child(3)]:-mt-[46px] [&:hover>*+*]:mt-2"
+  # bottom stacks: the blades go up (origin at their top, so the 10px edge stays); top stacks: down. The overlap of a blade is
+  # its own height minus the 10px edge: the hook writes `--lu-h` (the card's `offsetHeight`) on every card; 56px (the title-only
+  # card) is the fallback of a card drawn by the server with no hook
+  @stack_bottom "#{@stack_blades} [&>*]:origin-top [&:not(:hover)>:nth-child(2)]:mb-[calc(10px-var(--lu-h,56px))] [&:not(:hover)>:nth-child(3)]:mb-[calc(10px-var(--lu-h,56px))] [&:hover>*+*]:mb-2"
+  @stack_top "#{@stack_blades} [&>*]:origin-bottom [&:not(:hover)>:nth-child(2)]:mt-[calc(10px-var(--lu-h,56px))] [&:not(:hover)>:nth-child(3)]:mt-[calc(10px-var(--lu-h,56px))] [&:hover>*+*]:mt-2"
 
   # the card
   # Width (Phase 9, addendum B): ALWAYS `--lu-toast-w` (400px). It never follows the text (no `w-max`/`inline-flex`),

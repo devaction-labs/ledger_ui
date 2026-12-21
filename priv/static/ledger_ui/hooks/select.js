@@ -74,6 +74,9 @@ const hide = (el, on, show = "") => {
 const labelOf = (n) => {
   const l = n.dataset.luLabel
   if (l !== undefined) return l
+  // the plain row keeps its label in a span (truncated with an ellipsis)
+  const sp = n.querySelector(':scope > [data-part="listbox-option-label"]')
+  if (sp) return sp.textContent.trim()
   let t = ""
   for (const c of n.childNodes) if (c.nodeType === 3) t += c.data
   return t.trim()
@@ -135,7 +138,17 @@ export default {
     this.onReflow = () => this.isOpen && this.position()
     this.onScroll = () => this.more()
 
+    // the full name of a label cut with an ellipsis shows on hover (set on demand, not rendered per row)
+    this.onOver = (e) => {
+      const t = e.target
+      const l = t && t.closest && t.closest('[data-part="listbox-option-label"]')
+      if (!l) return
+      if (l.scrollWidth > l.clientWidth) l.title = l.textContent.trim()
+      else l.removeAttribute("title")
+    }
+
     this.el.addEventListener("click", this.onClick)
+    this.el.addEventListener("pointerover", this.onOver)
     this.el.addEventListener("keydown", this.onKey)
     this.el.addEventListener("input", this.onInput)
     watchReset(this)
@@ -194,6 +207,7 @@ export default {
 
   destroyed() {
     this.el.removeEventListener("click", this.onClick)
+    this.el.removeEventListener("pointerover", this.onOver)
     this.el.removeEventListener("keydown", this.onKey)
     this.el.removeEventListener("input", this.onInput)
     document.removeEventListener("pointerdown", this.onDoc)

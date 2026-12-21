@@ -97,3 +97,19 @@ test("the search of the field shows the chosen label in ink (data-sel), the real
   h.destroyed()
   empty.h.destroyed()
 })
+
+test("a label cut with an ellipsis gets its full name as title on hover; a whole one gets none", {skip}, () => {
+  const {el, h} = mount("a")
+  const r = row(el, "a")
+  r.innerHTML = '<span data-part="listbox-option-label"> Centro Medico Santa Barbara </span>'
+  const l = r.firstChild
+  const over = () => l.dispatchEvent(new window.Event("pointerover", {bubbles: true}))
+  Object.defineProperty(l, "scrollWidth", {value: 300, configurable: true})
+  Object.defineProperty(l, "clientWidth", {value: 100, configurable: true})
+  over()
+  assert.equal(l.title, "Centro Medico Santa Barbara")
+  Object.defineProperty(l, "scrollWidth", {value: 100, configurable: true})
+  over()
+  assert.equal(l.hasAttribute("title"), false)
+  h.destroyed()
+})

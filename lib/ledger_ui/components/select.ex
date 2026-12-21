@@ -1373,7 +1373,7 @@ defmodule LedgerUI.Components.Select do
       
       
       
-        <span data-part="listbox-option-label" title={o.label} class="min-w-0 flex-1 truncate">{o.label}</span>
+        <span data-part="listbox-option-label" class="min-w-0 flex-1 truncate">{o.label}</span>
       
       <span :if={sel} data-part="listbox-option-right" class={Options.right_class()}>
         <.icon name="check" size="sm" class="text-accent-content" />
@@ -1640,7 +1640,7 @@ defmodule LedgerUI.Components.Select do
             </span>
           </span>
         <% true -> %>
-          <span data-part="listbox-option-label" title={@o.label} class="min-w-0 flex-1 truncate">
+          <span data-part="listbox-option-label" class="min-w-0 flex-1 truncate">
             {@o.label}
           </span>
       <% end %>

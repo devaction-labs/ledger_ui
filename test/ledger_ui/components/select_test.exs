@@ -88,7 +88,7 @@ defmodule LedgerUI.Components.SelectTest do
   describe "long labels" do
     @long "CENTRO MEDICO SANTA BARBARA LTDA - ME"
 
-    test "the label of a row is one truncated line with the full name in the title" do
+    test "the label of a row is one truncated line with an ellipsis" do
       assigns = %{f: ff(%{"plan" => "x"}), long: @long}
 
       html =
@@ -97,7 +97,7 @@ defmodule LedgerUI.Components.SelectTest do
         """)
 
       assert html =~
-               ~r/<span data-part="listbox-option-label" title="#{@long}" class="min-w-0 flex-1 truncate">\s*#{@long}\s*<\/span>/
+               ~r/<span data-part="listbox-option-label" class="min-w-0 flex-1 truncate">\s*#{@long}\s*<\/span>/
     end
   end
 

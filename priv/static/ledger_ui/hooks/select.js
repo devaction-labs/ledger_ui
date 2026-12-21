@@ -74,6 +74,9 @@ const hide = (el, on, show = "") => {
 const labelOf = (n) => {
   const l = n.dataset.luLabel
   if (l !== undefined) return l
+  // the plain row keeps its label in a span (truncated with an ellipsis)
+  const sp = n.querySelector(':scope > [data-part="listbox-option-label"]')
+  if (sp) return sp.textContent.trim()
   let t = ""
   for (const c of n.childNodes) if (c.nodeType === 3) t += c.data
   return t.trim()

@@ -289,7 +289,7 @@ defmodule LedgerUI.Components.Select.Options do
   # instead of ~300 characters of class on every row. The tokens are spelled out because Tailwind reads
   # class names from the source; keep it equal to @item.
   @option_class "[&_[data-part=listbox-option]]:flex [&_[data-part=listbox-option]]:h-[34px] [&_[data-part=listbox-option]]:w-full [&_[data-part=listbox-option]]:cursor-pointer [&_[data-part=listbox-option]]:items-center [&_[data-part=listbox-option]]:gap-2.5 [&_[data-part=listbox-option]]:rounded-sm [&_[data-part=listbox-option]]:border-0 [&_[data-part=listbox-option]]:bg-transparent [&_[data-part=listbox-option]]:px-2.5 [&_[data-part=listbox-option]]:text-left [&_[data-part=listbox-option]]:text-sm [&_[data-part=listbox-option]]:text-ink-2 [&_[data-part=listbox-option]]:not-aria-selected:not-aria-disabled:hover:bg-hover/60 [&_[data-part=listbox-option]]:hover:text-ink [&_[data-part=listbox-option]]:data-hl:bg-hover [&_[data-part=listbox-option]]:data-hl:text-ink [&_[data-part=listbox-option]]:data-hl:shadow-focus-inset [&_[data-part=listbox-option]]:data-active:bg-hover [&_[data-part=listbox-option]]:data-active:shadow-focus-inset [&_[data-part=listbox-option]]:aria-selected:bg-hover [&_[data-part=listbox-option]]:aria-selected:font-medium [&_[data-part=listbox-option]]:aria-selected:text-ink [&_[data-part=listbox-option]]:aria-disabled:cursor-not-allowed [&_[data-part=listbox-option]]:aria-disabled:opacity-50 [&_[data-part=listbox-option]]:midone:rounded-sm"
-  @right "ml-auto flex items-center gap-1 text-xs text-muted"
+  @right "ml-auto flex shrink-0 items-center gap-1 text-xs text-muted"
   @group_label "px-2.5 pt-2 pb-1 text-[11.5px] font-medium text-muted"
   # The caption of a group of options: caps, 10.5px, mono.
   @group_head "px-2.5 pt-2 pb-1 font-mono text-[10.5px] font-medium tracking-[.06em] text-muted uppercase"
@@ -1373,7 +1373,7 @@ defmodule LedgerUI.Components.Select do
       
       
       
-        {o.label}
+        <span data-part="listbox-option-label" title={o.label} class="min-w-0 flex-1 truncate">{o.label}</span>
       
       <span :if={sel} data-part="listbox-option-right" class={Options.right_class()}>
         <.icon name="check" size="sm" class="text-accent-content" />
@@ -1640,7 +1640,9 @@ defmodule LedgerUI.Components.Select do
             </span>
           </span>
         <% true -> %>
-          {@o.label}
+          <span data-part="listbox-option-label" title={@o.label} class="min-w-0 flex-1 truncate">
+            {@o.label}
+          </span>
       <% end %>
       <span
         :if={@o.count || @o.hint || (@sel && !@pillbox)}

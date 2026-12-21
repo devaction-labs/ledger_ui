@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **select / pillbox · rótulos longos na lista:** o rótulo de cada opção fica num `<span data-part="listbox-option-label">` com `min-w-0 flex-1 truncate` e `title` com o nome completo, então um rótulo longo ("CENTRO MEDICO SANTA BARBARA LTDA - ME") termina em "…" numa linha só, em vez de quebrar e passar por cima das linhas de baixo (a linha tem 34px fixos). O ícone de check e a contagem à direita não encolhem (`shrink-0`), e o hook lê o rótulo desse span. As opções com `description` e com o slot `:option` não mudam.
+
 ## 0.42.0 — 2026-12-20
 
 ### Novidades

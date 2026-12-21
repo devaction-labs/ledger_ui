@@ -1,5 +1,17 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **toaster · a pilha:** o toast mais novo passa a ser o primeiro filho do stack (o hook faz `prepend`) e fica na frente, inteiro, junto da borda; antes ficava no fim, encolhido e por cima do mais antigo, e com 4 ou mais sumiam justamente os novos. As lâminas de trás não usam mais opacidade (85% e 60%): só aparece uma borda de 10px, sobre fundo sólido (o painel misturado a 6% e 12% de `ink`), com o conteúdo coberto até a pilha abrir. Aberta sob o ponteiro, o mais novo fica junto da borda. Com `stack={false}` nada disso se aplica.
+
+### Novidades
+
+- **status toast · resultado na bola:** ao terminar, o toast de status não troca a água por um ponto: a mesma bola de 18px fica cheia na cor do resultado (`pos`, `warn`, `neg`), também no `status_toast/1` do servidor. O look `board` mantém o ponto. Classes novas no hook: `ball_ok`, `ball_warn`, `ball_err`.
+- **toast · várias mensagens no mesmo toast:** atualizar pelo mesmo `id` troca o texto no lugar, sem mudar a posição na pilha, e a mensagem nova sobe onde estava a anterior (220ms; sem animação com `prefers-reduced-motion`). No toast de status, `steps`/`step` aparecem como `2/4` enquanto trabalha e, sem `value`, a água sobe com a etapa.
+- **toast · `group: true`:** o mesmo `id` enviado de novo com `group` conta mais um evento no toast aberto (contador `status-toast-count`, até `99+`) e mostra a última mensagem, em vez de empilhar outro toast.
+
 ## 0.42.0 — 2026-12-20
 
 ### Novidades

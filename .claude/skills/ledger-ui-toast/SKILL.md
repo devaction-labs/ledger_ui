@@ -112,14 +112,30 @@ nothing changes.
 ## Queue and updates
 
 Each stack shows `max_visible` toasts (three, the blades of the pile); the rest wait in a queue and
-come in as the others leave, their time counting from then. A toast sent with an id already on screen
-(or in the queue) updates that toast. `update_toast/3` changes only the options it is given; with
+come in as the others leave, their time counting from then. The newest is in front, next to the edge;
+the ones behind show only a 10px edge on a solid surface (never transparency) and the stack opens
+under the pointer, the newest next to the edge. A toast sent with an id already on screen
+(or in the queue) updates that toast in place: it keeps its place in the stack and the new message
+comes up where the old one was. `update_toast/3` changes only the options it is given; with
 `replace: true` it swaps the whole toast (the way a loading toast turns into its result, even in the
 other format) and starts its time again:
 
     socket |> send_toast("Importing **orders.csv**", id: "imp", status: :run, progress: 10)
     socket |> update_toast("imp", progress: 64)
     socket |> update_toast("imp", replace: true, kind: :status, color: :success, title: "Imported **orders.csv**")
+
+One toast can carry several messages. The steps of a process go to the same id; in the status pill
+`steps`/`step` show as `2/4` while it works, the water fills, and the result fills the same ball in
+its colour (green, yellow, red):
+
+    socket |> send_toast("Validating **NF-e 1234**", id: "nfe", kind: :status, status: :run, steps: 4, step: 1)
+    socket |> update_toast("nfe", title: "Signing **NF-e 1234**", step: 2)
+    socket |> update_toast("nfe", replace: true, kind: :status, color: :success, title: "**NF-e 1234** authorised")
+
+Repeated events of one kind use `group: true` and one id: each new send shows the latest message and
+counts it, instead of stacking another toast:
+
+    socket |> send_toast("New order **#2493**", id: "orders", group: true, action: [label: "View", navigate: "/orders"])
 
 The client side is the `LedgerUI.Toaster` hook (`priv/static/ledger_ui/hooks/toaster.js`).
 

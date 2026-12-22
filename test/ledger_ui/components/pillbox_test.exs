@@ -87,8 +87,17 @@ defmodule LedgerUI.Components.PillboxTest do
     refute html =~ ~s(name="product_id[]")
     refute html =~ "data-lu-multiple"
     assert html =~ ~s(data-lu-value="ana")
-    assert html =~ "min-width:26rem"
+    assert html =~ "min-width:min(26rem,calc(100vw - 16px))"
     refute html =~ ~s(data-part="listbox-option-check")
+  end
+
+  test "panel_min_width is capped at the window width" do
+    assigns = %{options: [{"Ana", "ana"}]}
+
+    html =
+      rendered_to_string(~H|<.pillbox name="p" options={@options} panel_min_width="420px" />|)
+
+    assert html =~ "min-width:min(420px,calc(100vw - 16px))"
   end
 
   test "create row words and hidden label" do

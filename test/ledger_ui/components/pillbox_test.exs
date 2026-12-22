@@ -23,6 +23,28 @@ defmodule LedgerUI.Components.PillboxTest do
              ~r/<span data-part="listbox-option-label" class="min-w-0 flex-1 truncate">\s*#{long}\s*<\/span>/
   end
 
+  defp esc(c), do: String.replace(c, "&", "&amp;")
+
+  test "option_wrap puts the wrap classes on the panel and leaves the rows alone" do
+    assigns = %{options: @options}
+    off = rendered_to_string(~H|<.pillbox name="o" options={@options} />|)
+    on = rendered_to_string(~H|<.pillbox name="o" options={@options} option_wrap />|)
+
+    for c <-
+          ~w([&_[data-part=listbox-option]]:h-auto! [&_[data-part=listbox-option]]:min-h-[34px] [&_[data-part=listbox-option]]:py-1.5 [&_[data-part=listbox-option-label]]:whitespace-normal [&_[data-part=listbox-option-label]]:[overflow-wrap:anywhere]) do
+      refute off =~ esc(c)
+      assert on =~ esc(c)
+    end
+
+    refute on =~ "option_wrap"
+
+    rows = fn html ->
+      html |> String.split(~s(data-part="listbox-option")) |> tl() |> Enum.join("|")
+    end
+
+    assert rows.(off) == rows.(on)
+  end
+
   test "renders chosen values as pills, name[] and the empty entry" do
     assigns = %{options: @options}
 

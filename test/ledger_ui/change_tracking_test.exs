@@ -484,6 +484,7 @@ defmodule LedgerUI.ChangeTrackingTest do
       placeholder={@placeholder}
       no_results={@no_results}
       no_match={@no_match}
+      option_wrap={@option_wrap}
     />
     """
   end
@@ -510,7 +511,8 @@ defmodule LedgerUI.ChangeTrackingTest do
     overflow: "count",
     placeholder: "Escolha",
     no_results: nil,
-    no_match: nil
+    no_match: nil,
+    option_wrap: false
   }
 
   describe "select" do
@@ -568,7 +570,8 @@ defmodule LedgerUI.ChangeTrackingTest do
         label: nil,
         search: "panel",
         panel_min_width: "300px",
-        id: "outro-id"
+        id: "outro-id",
+        option_wrap: true
       )
 
       multi = %{@select | multiple: true, value: ["a"]}

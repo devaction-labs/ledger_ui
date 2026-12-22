@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Novidades
+
+- **select e pillbox · `option_wrap`:** com `option_wrap`, o rótulo longo de cada opção da lista quebra em mais linhas e a linha cresce (no mínimo 34px) em vez de terminar em reticências, o que distingue nomes que começam iguais num campo estreito. O padrão (`false`) mantém uma linha com reticências e o HTML não muda. As classes ficam no painel (`data-part="select-panel"`), não em cada linha, e valem também para as linhas que o hook cria no cliente. Sem efeito no `native`. Não é o `truncate`, que trata do valor escolhido no campo.
+
 ## 0.42.3 — 2026-12-22
 
 ### Novidades

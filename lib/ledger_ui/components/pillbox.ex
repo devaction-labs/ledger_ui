@@ -106,6 +106,11 @@ defmodule LedgerUI.Components.Pillbox do
       "`@remote.name` of `LedgerUI.Remote.attach/3`: fills `options`, `selected_options`, `on_search`, " <>
         "`on_load_more`, `has_more` and `debounce` (the search is handled by the helper)."
 
+  attr :option_wrap, :boolean,
+    default: false,
+    doc:
+      "`true`: the long label of each option of the list wraps onto more lines and the row grows (at least 34px) instead of ending in an ellipsis."
+
   attr :rest, :global, include: ~w(form required)
 
   attr :locale, :string,

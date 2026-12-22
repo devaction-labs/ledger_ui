@@ -115,6 +115,7 @@ raises an `ArgumentError` for one.
 | `class` | `:any` | `nil` |  |
 | `remote` | `:map` | `nil` | `@remote.name` of `LedgerUI.Remote.attach/3`: fills `options`, `selected_options`, `on_search`, `on_load_more`, `has_more` and `debounce` (the search is handled by the helper). |
 | `truncate` | `:boolean` | `true` | `false`: the chosen text of a single select wraps instead of ending in an ellipsis, and the box grows with it (at least the height of `size`). |
+| `option_wrap` | `:boolean` | `false` | `true`: the long label of each option of the list wraps onto more lines and the row grows (at least 34px) instead of ending in an ellipsis. No effect on `native`. Not the same as `truncate`, which is about the chosen value in the field. |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 
 Any other HTML/phx attribute goes to the root element, including `form`, `autocomplete`, `required`.

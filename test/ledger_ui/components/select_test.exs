@@ -99,6 +99,31 @@ defmodule LedgerUI.Components.SelectTest do
       assert html =~
                ~r/<span data-part="listbox-option-label" class="min-w-0 flex-1 truncate">\s*#{@long}\s*<\/span>/
     end
+
+    @wrap_classes ~w([&_[data-part=listbox-option]]:h-auto! [&_[data-part=listbox-option]]:min-h-[34px] [&_[data-part=listbox-option]]:py-1.5 [&_[data-part=listbox-option-label]]:whitespace-normal [&_[data-part=listbox-option-label]]:[overflow-wrap:anywhere])
+
+    defp esc(c), do: String.replace(c, "&", "&amp;")
+
+    test "option_wrap puts the wrap classes on the panel and leaves the rows alone" do
+      assigns = %{long: @long}
+
+      off = rendered_to_string(~H|<.select id="s" name="s" options={[@long]} />|)
+      on = rendered_to_string(~H|<.select id="s" name="s" options={[@long]} option_wrap />|)
+
+      for c <- @wrap_classes do
+        refute off =~ esc(c)
+        assert on =~ esc(c)
+      end
+
+      refute on =~ "option_wrap"
+      assert on =~ ~s(data-part="select-panel")
+
+      rows = fn html ->
+        html |> String.split(~s(data-part="listbox-option")) |> tl() |> Enum.join("|")
+      end
+
+      assert rows.(off) == rows.(on)
+    end
   end
 
   describe "listbox" do

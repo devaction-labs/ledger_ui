@@ -131,6 +131,44 @@ defmodule LedgerUI.Components.AiTest do
     assert definition =~ "bg-pos-soft"
   end
 
+  test "ai_proposal table: wrap=\"never\" (default) keeps nowrap, wrap=\"auto\" wraps every cell" do
+    assigns = %{}
+
+    default =
+      html(~H"""
+      <.ai_proposal id="w1" title="T" layout="table" headers={["A", "B", "C"]}>
+        <:change label="Linha" from="A" to="B" />
+        <:change label="Fato">texto longo</:change>
+      </.ai_proposal>
+      """)
+
+    for tag <- Regex.scan(~r/<t[hd] [^>]*>/, default) |> List.flatten() do
+      assert tag =~ "whitespace-nowrap"
+      refute tag =~ "whitespace-normal"
+    end
+
+    refute default =~ "whitespace-normal"
+    refute default =~ "overflow-wrap"
+
+    auto =
+      html(~H"""
+      <.ai_proposal id="w2" title="T" layout="table" wrap="auto" headers={["A", "B", "C"]}>
+        <:change label="Linha" from="A" to="B" />
+        <:change label="Fato">texto longo</:change>
+      </.ai_proposal>
+      """)
+
+    ths = Regex.scan(~r/<th [^>]*>/, auto)
+    tds = Regex.scan(~r/<td [^>]*>/, auto)
+    assert length(ths) == 3
+    # 3 cells of the from/to row + label and colspan cell of the content row
+    assert length(tds) == 5
+    assert Enum.all?(ths, fn [t] -> t =~ "whitespace-normal" and not (t =~ "overflow-wrap") end)
+    assert Enum.all?(tds, fn [t] -> t =~ "whitespace-normal [overflow-wrap:anywhere]" end)
+    refute Enum.any?(ths ++ tds, fn [t] -> t =~ "whitespace-nowrap" end)
+    assert auto =~ ~s(colspan="2")
+  end
+
   test "ai_tool_trace loop: each row runs (spinner) and ends (check) on a staggered delay" do
     assigns = %{tools: [%{label: "a"}, %{label: "b"}]}
     out = html(~H|<.ai_tool_trace tools={@tools} loop expanded />|)

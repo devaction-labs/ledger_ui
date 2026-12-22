@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.42.3 — 2026-12-22
+
+### Novidades
+
+- **ai_proposal · `wrap` (#290):** com `layout="table"`, `wrap="auto"` quebra o texto das células (`th` e `td`, nas linhas `from`/`to` e no conteúdo do `<:change>`) em vez de rolar a tabela na horizontal; as células trocam `whitespace-nowrap` por `whitespace-normal` (no `td` também `[overflow-wrap:anywhere]`, que quebra até palavra longa sem espaços). `never` (padrão) mantém uma linha e o HTML não muda. O attr substitui os seletores `[&_td]:break-words [&_td]:whitespace-normal! [&_th]:whitespace-normal!` na `class`, que o `mix ledger_ui.doctor` apontava como `flat_table`.
+
+### Correções
+
+- **date_time_picker · dentro de drawer ou modal (#291):** o clique no campo ou no `[data-trigger]` abre e fecha o painel mesmo quando um ancestral da raiz do hook tem `role="dialog"` (um `<.drawer>`, um modal). O hook ignorava o clique com `!closest("[role=dialog]")`, que sobe além da raiz e achava o diálogo do ancestral, então o painel nunca abria por clique; agora ignora só o clique dentro do próprio painel (`!this.pop().contains(t)`). `date_picker` e `time_picker` não tinham o problema.
+
 ## 0.42.2 — 2026-12-21
 
 ### Correções

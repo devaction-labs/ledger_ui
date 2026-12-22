@@ -916,6 +916,12 @@ defmodule LedgerUI.Components.Ai do
   attr :pending_note, :string, default: nil
   attr :layout, :string, default: "list", values: ~w(list definition table)
 
+  attr :wrap, :string,
+    default: "never",
+    values: ~w(auto never),
+    doc:
+      "Only for the `table` layout. `auto` wraps the text of the cells; `never` keeps one line and the table scrolls."
+
   attr :headers, :list,
     default: nil,
     doc: "Column headers of the `table` layout."
@@ -957,6 +963,12 @@ defmodule LedgerUI.Components.Ai do
 
   @th "border-b border-line px-3 py-[9px] text-left text-[11.5px] leading-4 font-medium tracking-[.07em] whitespace-nowrap text-muted uppercase"
   @td "border-b border-line px-3 py-2 whitespace-nowrap group-last/row:border-b-0"
+  @th_wrap String.replace(@th, "whitespace-nowrap", "whitespace-normal")
+  @td_wrap String.replace(
+             @td,
+             "whitespace-nowrap",
+             "whitespace-normal [overflow-wrap:anywhere]"
+           )
 
   @doc "An action the assistant proposes, which only happens when the user approves."
   attr :locale, :string,
@@ -1000,8 +1012,8 @@ defmodule LedgerUI.Components.Ai do
         body: @tray_body,
         footer: @tray_footer,
         panel: @panel,
-        th: @th,
-        td: @td
+        th: if(assigns.wrap == "auto", do: @th_wrap, else: @th),
+        td: if(assigns.wrap == "auto", do: @td_wrap, else: @td)
       )
 
     # The badge label is a text of the locale: sent every time.
@@ -1016,8 +1028,8 @@ defmodule LedgerUI.Components.Ai do
         body: [],
         footer: [],
         panel: [],
-        th: [],
-        td: []
+        th: [:wrap],
+        td: [:wrap]
       )
 
     ~H"""

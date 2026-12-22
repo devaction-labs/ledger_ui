@@ -179,6 +179,7 @@ An action the assistant proposes, which only happens when the user approves.
 | `pending_label` | `:string` | `nil` |  |
 | `pending_note` | `:string` | `nil` |  |
 | `layout` | `:string` | `"list"` | `list`, `definition`, `table` |
+| `wrap` | `:string` | `"never"` | `auto`, `never` - Only for the `table` layout. `auto` wraps the text of the cells; `never` keeps one line and the table scrolls. |
 | `headers` | `:list` | `nil` | Column headers of the `table` layout. |
 | `editable` | `:boolean` | `false` |  |
 | `approve_label` | `:string` | `nil` | Default: the translated "Approve". |
@@ -332,6 +333,7 @@ Slots:
 
 - Source: `lib/ledger_ui/components/ai.ex`
 - Tests:
+  - `test/ledger_ui/change_tracking_test.exs`
   - `test/ledger_ui/components/ai_test.exs`
   - `test/ledger_ui/components/conversation_list_form_test.exs`
 - Hook files:

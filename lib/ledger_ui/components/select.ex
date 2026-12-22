@@ -289,6 +289,9 @@ defmodule LedgerUI.Components.Select.Options do
   # instead of ~300 characters of class on every row. The tokens are spelled out because Tailwind reads
   # class names from the source; keep it equal to @item.
   @option_class "[&_[data-part=listbox-option]]:flex [&_[data-part=listbox-option]]:h-[34px] [&_[data-part=listbox-option]]:w-full [&_[data-part=listbox-option]]:cursor-pointer [&_[data-part=listbox-option]]:items-center [&_[data-part=listbox-option]]:gap-2.5 [&_[data-part=listbox-option]]:rounded-sm [&_[data-part=listbox-option]]:border-0 [&_[data-part=listbox-option]]:bg-transparent [&_[data-part=listbox-option]]:px-2.5 [&_[data-part=listbox-option]]:text-left [&_[data-part=listbox-option]]:text-sm [&_[data-part=listbox-option]]:text-ink-2 [&_[data-part=listbox-option]]:not-aria-selected:not-aria-disabled:hover:bg-hover/60 [&_[data-part=listbox-option]]:hover:text-ink [&_[data-part=listbox-option]]:data-hl:bg-hover [&_[data-part=listbox-option]]:data-hl:text-ink [&_[data-part=listbox-option]]:data-hl:shadow-focus-inset [&_[data-part=listbox-option]]:data-active:bg-hover [&_[data-part=listbox-option]]:data-active:shadow-focus-inset [&_[data-part=listbox-option]]:aria-selected:bg-hover [&_[data-part=listbox-option]]:aria-selected:font-medium [&_[data-part=listbox-option]]:aria-selected:text-ink [&_[data-part=listbox-option]]:aria-disabled:cursor-not-allowed [&_[data-part=listbox-option]]:aria-disabled:opacity-50 [&_[data-part=listbox-option]]:midone:rounded-sm"
+  # `option_wrap`: the label wraps and the row grows. Spelled out for Tailwind; `h-auto!` because
+  # @option_class sets `h-[34px]` with the same specificity.
+  @option_wrap "[&_[data-part=listbox-option]]:h-auto! [&_[data-part=listbox-option]]:min-h-[34px] [&_[data-part=listbox-option]]:py-1.5 [&_[data-part=listbox-option-label]]:whitespace-normal [&_[data-part=listbox-option-label]]:[overflow-wrap:anywhere]"
   @right "ml-auto flex shrink-0 items-center gap-1 text-xs text-muted"
   @group_label "px-2.5 pt-2 pb-1 text-[11.5px] font-medium text-muted"
   # The caption of a group of options: caps, 10.5px, mono.
@@ -315,6 +318,9 @@ defmodule LedgerUI.Components.Select.Options do
   def item_class, do: @item
   @doc false
   def option_class, do: @option_class
+  @doc false
+  def option_wrap_class(true), do: @option_wrap
+  def option_wrap_class(_), do: nil
   @doc false
   def right_class, do: @right
 
@@ -738,7 +744,13 @@ defmodule LedgerUI.Components.Select do
         "`true` always at the top of the panel; `false` none."
 
   attr :search_placeholder, :string, default: nil
-  attr :panel_min_width, :string, default: nil
+
+  attr :panel_min_width, :string,
+    default: nil,
+    doc:
+      "Minimum width of the list (e.g. `\"420px\"`); by default it is as wide as the field (at least 220px). " <>
+        "It never goes past the window."
+
   attr :panel_class, :any, default: nil
 
   attr :on_search, :string,
@@ -778,6 +790,11 @@ defmodule LedgerUI.Components.Select do
     default: true,
     doc:
       "`false`: the chosen text of a single select wraps instead of ending in an ellipsis, and the box grows with it (at least the height of `size`)."
+
+  attr :option_wrap, :boolean,
+    default: false,
+    doc:
+      "`true`: the long label of each option of the list wraps onto more lines and the row grows (at least 34px) instead of ending in an ellipsis. No effect on `native`. Not the same as `truncate`, which is about the chosen value in the field."
 
   slot :below
   slot :item
@@ -1089,13 +1106,20 @@ defmodule LedgerUI.Components.Select do
         end
       )
       |> assign(:empty_q, empty_q(Map.get(assigns, :no_match), assigns.label))
-      |> assign(:pop_style, assigns.panel_min_width && "min-width:#{assigns.panel_min_width}")
+      |> assign(
+        :pop_style,
+        assigns.panel_min_width && "min-width:min(#{assigns.panel_min_width},calc(100vw - 16px))"
+      )
       |> assign(:total, length(flat))
       |> assign(:pop_id, assigns.id <> "-pop")
       |> assign(:list_id, assigns.id <> "-pop-list")
       |> assign(:cls_json, Options.js_classes(assigns.size, assigns.shape))
       |> assign(:chip_class, FieldBox.chip_class(assigns.size, assigns.shape))
       |> assign(:option_class, Options.option_class())
+      |> assign(
+        :option_wrap_class,
+        Options.option_wrap_class(Map.get(assigns, :option_wrap, false))
+      )
       |> assign(:panel_motion, @panel_motion)
       |> assign(:value_json, value_json(chosen))
       |> assign(:control_class, FieldBox.control_class())
@@ -1145,6 +1169,7 @@ defmodule LedgerUI.Components.Select do
         cls_json: [:size, :shape],
         chip_class: [:size, :shape],
         option_class: [],
+        option_wrap_class: own.(:option_wrap),
         panel_motion: [],
         value_json: [:chosen],
         control_class: [],
@@ -1322,6 +1347,7 @@ defmodule LedgerUI.Components.Select do
             @panel_motion,
             "mt-1.5",
             @option_class,
+            @option_wrap_class,
             @panel_class
           ]}
           {Options.style_attrs(@pop_style)}

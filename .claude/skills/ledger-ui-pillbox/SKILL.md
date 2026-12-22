@@ -57,7 +57,7 @@ Options may carry `:count` (a faint mono number at the right of the row) and `:c
 | `errors` | `:list` | `[]` |  |
 | `multiple` | `:boolean` | `true` |  |
 | `size` | `:string` | `"md"` | `sm`, `md`, `lg` |
-| `panel_min_width` | `:string` | `nil` |  |
+| `panel_min_width` | `:string` | `nil` | Minimum width of the list (e.g. `"420px"`); by default it is as wide as the field (at least 220px). It never goes past the window. |
 | `panel_class` | `:any` | `nil` |  |
 | `placeholder` | `:string` | `nil` |  |
 | `search_placeholder` | `:string` | `nil` |  |
@@ -86,6 +86,7 @@ Options may carry `:count` (a faint mono number at the right of the row) and `:c
 | `open` | `:boolean` | `false` |  |
 | `class` | `:any` | `nil` |  |
 | `remote` | `:map` | `nil` | `@remote.name` of `LedgerUI.Remote.attach/3`: fills `options`, `selected_options`, `on_search`, `on_load_more`, `has_more` and `debounce` (the search is handled by the helper). |
+| `option_wrap` | `:boolean` | `false` | `true`: the long label of each option of the list wraps onto more lines and the row grows (at least 34px) instead of ending in an ellipsis. |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 
 Any other HTML/phx attribute goes to the root element, including `form`, `required`.

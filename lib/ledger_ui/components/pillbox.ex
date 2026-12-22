@@ -33,7 +33,13 @@ defmodule LedgerUI.Components.Pillbox do
   attr :errors, :list, default: []
   attr :multiple, :boolean, default: true
   attr :size, :string, default: "md", values: ~w(sm md lg)
-  attr :panel_min_width, :string, default: nil
+
+  attr :panel_min_width, :string,
+    default: nil,
+    doc:
+      "Minimum width of the list (e.g. `\"420px\"`); by default it is as wide as the field (at least 220px). " <>
+        "It never goes past the window."
+
   attr :panel_class, :any, default: nil
   attr :placeholder, :string, default: nil
   attr :search_placeholder, :string, default: nil
@@ -105,6 +111,11 @@ defmodule LedgerUI.Components.Pillbox do
     doc:
       "`@remote.name` of `LedgerUI.Remote.attach/3`: fills `options`, `selected_options`, `on_search`, " <>
         "`on_load_more`, `has_more` and `debounce` (the search is handled by the helper)."
+
+  attr :option_wrap, :boolean,
+    default: false,
+    doc:
+      "`true`: the long label of each option of the list wraps onto more lines and the row grows (at least 34px) instead of ending in an ellipsis."
 
   attr :rest, :global, include: ~w(form required)
 

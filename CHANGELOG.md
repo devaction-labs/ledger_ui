@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Novidades
+
+- **ai_proposal · `wrap` (#290):** com `layout="table"`, `wrap="auto"` quebra o texto das células (`th` e `td`, nas linhas `from`/`to` e no conteúdo do `<:change>`) em vez de rolar a tabela na horizontal; as células trocam `whitespace-nowrap` por `whitespace-normal` (no `td` também `[overflow-wrap:anywhere]`, que quebra até palavra longa sem espaços). `never` (padrão) mantém uma linha e o HTML não muda. O attr substitui os seletores `[&_td]:break-words [&_td]:whitespace-normal! [&_th]:whitespace-normal!` na `class`, que o `mix ledger_ui.doctor` apontava como `flat_table`.
+
 ## 0.42.2 — 2026-12-21
 
 ### Correções

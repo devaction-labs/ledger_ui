@@ -2509,4 +2509,24 @@ defmodule LedgerUI.ChangeTrackingTest do
 
     assert offenders == []
   end
+
+  defp t_ai_proposal(assigns) do
+    ~H"""
+    <LedgerUI.Components.Ai.ai_proposal
+      id="p"
+      title="T"
+      layout="table"
+      wrap={@wrap}
+      headers={["A", "B", "C"]}
+    >
+      <:change label="Linha" from="A" to="B" />
+    </LedgerUI.Components.Ai.ai_proposal>
+    """
+  end
+
+  describe "ai_proposal/1 th and td" do
+    test "(b) every source of th and td" do
+      each_source(&t_ai_proposal/1, %{wrap: "never"}, wrap: "auto")
+    end
+  end
 end

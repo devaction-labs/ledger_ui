@@ -57,7 +57,7 @@ Options may carry `:count` (a faint mono number at the right of the row) and `:c
 | `errors` | `:list` | `[]` |  |
 | `multiple` | `:boolean` | `true` |  |
 | `size` | `:string` | `"md"` | `sm`, `md`, `lg` |
-| `panel_min_width` | `:string` | `nil` |  |
+| `panel_min_width` | `:string` | `nil` | Minimum width of the list (e.g. `"420px"`); by default it is as wide as the field (at least 220px). It never goes past the window. |
 | `panel_class` | `:any` | `nil` |  |
 | `placeholder` | `:string` | `nil` |  |
 | `search_placeholder` | `:string` | `nil` |  |

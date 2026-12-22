@@ -747,7 +747,9 @@ export default {
     }
   },
 
-  // The panel hangs from the field (6px of gap), as wide as the field and never under 220px. The
+  // The panel hangs from the field (6px of gap), as wide as the field and never under 220px (a
+  // `min-width` of the panel, `panel_min_width`, can make it wider: `left` uses the width it really
+  // has, `offsetWidth`, so it stays inside the window with 8px of margin). The
   // hook never sets `height`: the rows decide it, up to 8 of them (282px, then it scrolls), and
   // `max-height` is the room left on the side it opens to. With no room below and more above it
   // opens upwards (`data-side="top"`, the origin of the entry animation is the field's edge).
@@ -765,7 +767,8 @@ export default {
     s.height = ""
     const w = Math.max(r.width, 220)
     s.width = w + "px"
-    s.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px"
+    const real = pop.offsetWidth || w
+    s.left = Math.max(8, Math.min(r.left, window.innerWidth - real - 8)) + "px"
     const below = window.innerHeight - r.bottom - 14
     const above = r.top - 14
     const want = Math.min(pop.scrollHeight, MAX_PANEL)

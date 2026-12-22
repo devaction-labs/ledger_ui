@@ -33,7 +33,13 @@ defmodule LedgerUI.Components.Pillbox do
   attr :errors, :list, default: []
   attr :multiple, :boolean, default: true
   attr :size, :string, default: "md", values: ~w(sm md lg)
-  attr :panel_min_width, :string, default: nil
+
+  attr :panel_min_width, :string,
+    default: nil,
+    doc:
+      "Minimum width of the list (e.g. `\"420px\"`); by default it is as wide as the field (at least 220px). " <>
+        "It never goes past the window."
+
   attr :panel_class, :any, default: nil
   attr :placeholder, :string, default: nil
   attr :search_placeholder, :string, default: nil

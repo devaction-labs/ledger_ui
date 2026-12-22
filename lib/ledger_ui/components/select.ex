@@ -738,7 +738,13 @@ defmodule LedgerUI.Components.Select do
         "`true` always at the top of the panel; `false` none."
 
   attr :search_placeholder, :string, default: nil
-  attr :panel_min_width, :string, default: nil
+
+  attr :panel_min_width, :string,
+    default: nil,
+    doc:
+      "Minimum width of the list (e.g. `\"420px\"`); by default it is as wide as the field (at least 220px). " <>
+        "It never goes past the window."
+
   attr :panel_class, :any, default: nil
 
   attr :on_search, :string,
@@ -1089,7 +1095,10 @@ defmodule LedgerUI.Components.Select do
         end
       )
       |> assign(:empty_q, empty_q(Map.get(assigns, :no_match), assigns.label))
-      |> assign(:pop_style, assigns.panel_min_width && "min-width:#{assigns.panel_min_width}")
+      |> assign(
+        :pop_style,
+        assigns.panel_min_width && "min-width:min(#{assigns.panel_min_width},calc(100vw - 16px))"
+      )
       |> assign(:total, length(flat))
       |> assign(:pop_id, assigns.id <> "-pop")
       |> assign(:list_id, assigns.id <> "-pop-list")

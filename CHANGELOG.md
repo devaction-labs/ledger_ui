@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **select e pillbox · posição da lista:** com `panel_min_width` (ou um `min-w` em `panel_class`) a lista é mais larga que o campo, mas o hook calculava o `left` com a largura do campo (mínimo de 220px) e, perto da borda direita, a lista saía da janela. O `left` agora usa a largura real do painel (`offsetWidth`), com 8px de margem. O `min-width` de `panel_min_width` passa a `min(<valor>, calc(100vw - 16px))`, então a lista também não passa da janela em telas estreitas; sem o attr, o HTML não muda. O attr ganhou `doc:` em `select` e `pillbox`.
+
 ## 0.42.3 — 2026-12-22
 
 ### Novidades

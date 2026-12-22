@@ -443,6 +443,20 @@ defmodule LedgerUI.Components.SelectTest do
       assert panel =~ "&quot;data-side&quot;"
     end
 
+    test "panel_min_width never passes the window; without it there is no style" do
+      assigns = %{}
+
+      with =
+        panel_tag(
+          rendered_to_string(~H|<.select id="s" options={~w(a b)} panel_min_width="420px" />|)
+        )
+
+      assert with =~ "min-width:min(420px,calc(100vw - 16px))"
+
+      refute panel_tag(rendered_to_string(~H|<.select id="s" options={~w(a b)} />|)) =~
+               "min-width:"
+    end
+
     test "the midone skin keeps its classes" do
       assigns = %{}
       panel = panel_tag(rendered_to_string(~H|<.select id="s" options={~w(a b)} />|))

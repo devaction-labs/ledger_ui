@@ -102,7 +102,7 @@ raises an `ArgumentError` for one.
 | `no_match` | `:string` | `nil` | The empty row while a text is typed: `%{what}` (the `label`, lowercase) and `%{q}` (the text). Not used when `no_results` is given. |
 | `search` | `:any` | `"auto"` | `auto`, `control`, `panel`, `none`, `:auto`, `true`, `false` - Where the filter box is: `"auto"` is `panel` when `multiple` and `control` otherwise. `:auto` puts it at the top of the panel (focused when it opens) only with more than 8 options; `true` always at the top of the panel; `false` none. |
 | `search_placeholder` | `:string` | `nil` |  |
-| `panel_min_width` | `:string` | `nil` |  |
+| `panel_min_width` | `:string` | `nil` | Minimum width of the list (e.g. `"420px"`); by default it is as wide as the field (at least 220px). It never goes past the window. |
 | `panel_class` | `:any` | `nil` |  |
 | `on_search` | `:string` | `nil` | An event name (a `%JS{}` raises: the event carries the text typed). |
 | `debounce` | `:integer` | `300` |  |

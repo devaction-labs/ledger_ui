@@ -28,7 +28,7 @@ if (JSDOM) {
 
 const CLS = {chip: "chip", remove: "rm", icon: "ic", right: "rt", ck: "ck", more: "mr"}
 
-function mount({rect, content = 400, emptyQ} = {}) {
+function mount({rect, content = 400, emptyQ, popWidth} = {}) {
   document.body.innerHTML = ""
   window.innerHeight = 800
   window.innerWidth = 1000
@@ -44,9 +44,10 @@ function mount({rect, content = 400, emptyQ} = {}) {
     `</div><div data-lu-empty hidden></div></div><select name="f[v]" hidden></select>`
   document.body.appendChild(el)
   const ctrl = el.querySelector('[data-part="select-control"]')
-  ctrl.getBoundingClientRect = () => ({left: 40, right: 40 + rect.width, top: rect.top, bottom: rect.top + 36, width: rect.width, height: 36})
+  ctrl.getBoundingClientRect = () => ({left: rect.left ?? 40, right: (rect.left ?? 40) + rect.width, top: rect.top, bottom: rect.top + 36, width: rect.width, height: 36})
   const pop = el.querySelector('[data-part="select-panel"]')
   Object.defineProperty(pop, "scrollHeight", {get: () => content})
+  if (popWidth) Object.defineProperty(pop, "offsetWidth", {get: () => popWidth})
   const h = Object.assign(Object.create(select), {el, pushEvent() {}, pushEventTo() {}})
   h.mounted()
   return {el, h, pop}
@@ -114,4 +115,26 @@ test("the empty row names what was searched; without data-lu-empty-q it is the p
   q2.value = "xyz"
   q2.dispatchEvent(new window.Event("input", {bubbles: true}))
   assert.equal(plain.el.querySelector("[data-lu-empty]").textContent, "No results found")
+})
+
+test("a panel wider than the field (min-width) near the right edge stays inside the window, 8px of margin", {skip}, () => {
+  const {h, pop} = mount({rect: {width: 260, top: 100, left: 800}, popWidth: 420})
+  h.setOpen(true)
+  assert.equal(pop.style.width, "260px")
+  assert.equal(pop.style.left, "572px") // 1000 - 420 - 8
+})
+
+test("a wider panel far from the edge keeps the left of the field", {skip}, () => {
+  const {h, pop} = mount({rect: {width: 260, top: 100, left: 100}, popWidth: 420})
+  h.setOpen(true)
+  assert.equal(pop.style.left, "100px")
+})
+
+test("without min-width the panel is as wide as the width it was given (current behaviour)", {skip}, () => {
+  const near = mount({rect: {width: 300, top: 100, left: 800}})
+  near.h.setOpen(true)
+  assert.equal(near.pop.style.left, "692px") // 1000 - 300 - 8, offsetWidth 0 falls back to w
+  const far = mount({rect: {width: 300, top: 100, left: 100}})
+  far.h.setOpen(true)
+  assert.equal(far.pop.style.left, "100px")
 })

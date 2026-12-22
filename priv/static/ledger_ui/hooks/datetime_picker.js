@@ -233,7 +233,7 @@ export default {
       this.draft = null
       return this.close(true)
     }
-    if ((q("[data-part=input]") || q("[data-trigger]")) && !q("[role=dialog]")) {
+    if ((q("[data-part=input]") || q("[data-trigger]")) && !this.pop().contains(t)) {
       const inp = this.el.querySelector("input[type=text]")
       if (inp && inp.disabled) return
       this.pop().hidden ? this.openPop() : this.close()

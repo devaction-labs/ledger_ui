@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Documentação
+
+- **table · `limit:` com stream (#303):** o moduledoc de `table`, `card_table` e `data_table`, o `doc:` de `row_groups`, o README e o guia `liveview-eficiente` dizem que não se deve usar `limit:` (nem `at:` positivo) no stream de uma tabela com `row_groups` (stream com `:expand`, painel de `details` ou colunas `priority`): o cliente do LiveView aplica o `limit` a todos os filhos do contêiner, e `<thead>`, `<tfoot>` e o `<tbody>` vazio contam como itens, então o cabeçalho e o estado vazio somem ou sobram menos linhas. Sem `row_groups`, a linha `:empty` também conta no `limit`. A alternativa é `at: 0` ou `at: -1` e `stream_delete/3` (ou `stream_delete_by_dom_id/3`) para as linhas antigas. Sem mudança de código.
+
 ## 0.42.4 — 2026-12-22
 
 ### Novidades

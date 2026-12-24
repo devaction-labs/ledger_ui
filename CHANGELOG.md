@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **filter_chip · chevron do `filter_menu` (#301):** o gatilho do `filter_menu` dentro do `filter_chip` mostrava um quadrado cheio de 16px no lugar do chevron. A classe da máscara (`after:[mask:url(...)]`) estava escrita com aspas duplas escapadas (`\"`) no código-fonte e o Tailwind v4, que lê o `.ex`, não a extraía: a regra não saía no CSS e o `mask-image` ficava `none`. A URL do SVG agora não tem aspas (todo percent-encoded, `%27` no lugar de `'`), a classe é extraída e o chevron volta a aparecer. O HTML muda só nessa classe; o ícone inicial escondido e a contagem a partir de 2 continuam iguais.
+
 ## 0.42.4 — 2026-12-22
 
 ### Novidades

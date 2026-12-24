@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **select · `native` em linha de stream (#302):** reenviar uma linha de stream com `<.select native>` fazia o select voltar para a primeira opção, embora o HTML do servidor trouxesse `selected` na certa. Cada `<option>` passava pelo componente privado `native_option`, que tem uma só tag raiz e por isso vira raiz no diff (`"r":1`): o cliente dá um `data-phx-id` novo a cada uma quando a linha é renderizada de novo, e o morphdom trocava as opções em vez de casar as existentes. `<option>` e `<optgroup>` agora são tags simples no template do `<select>` (as linhas dos grupos vêm pré-calculadas), com `:for`/`:key` para continuar reenviando só as opções alteradas. O HTML final não muda (salvo espaço em branco), nem a ordem de opções soltas e grupos misturados.
+
 ## 0.42.4 — 2026-12-22
 
 ### Novidades

@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **ai_proposal · `wrap="auto"` (#300):** o `td` passa de `[overflow-wrap:anywhere]` para `[overflow-wrap:break-word]`. O `anywhere` entra no cálculo da largura mínima da coluna, então, com um texto longo em "Proposto", a coluna vizinha encolhia demais e partia palavras curtas ("sem produto" virava "sem / produt / o"). Com `break-word` a largura mínima é a da palavra mais longa: palavras curtas ficam inteiras e a tabela não estoura. Uma palavra única mais larga que a coluna (uma URL longa) não é mais partida para caber: a coluna cresce até ela e o contêiner da tabela (`data-part="ai-proposal-table"`, `overflow-auto`) rola na horizontal, sem vazar do cartão. Sem `wrap="auto"` o HTML não muda.
+
 ## 0.42.4 — 2026-12-22
 
 ### Novidades

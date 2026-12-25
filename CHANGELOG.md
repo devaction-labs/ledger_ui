@@ -5,6 +5,7 @@
 ### Correções
 
 - **ai_proposal · `wrap="auto"` (#300):** o `td` passa de `[overflow-wrap:anywhere]` para `[overflow-wrap:break-word]`. O `anywhere` entra no cálculo da largura mínima da coluna, então, com um texto longo em "Proposto", a coluna vizinha encolhia demais e partia palavras curtas ("sem produto" virava "sem / produt / o"). Com `break-word` a largura mínima é a da palavra mais longa: palavras curtas ficam inteiras e a tabela não estoura. Uma palavra única mais larga que a coluna (uma URL longa) não é mais partida para caber: a coluna cresce até ela e o contêiner da tabela (`data-part="ai-proposal-table"`, `overflow-auto`) rola na horizontal, sem vazar do cartão. Sem `wrap="auto"` o HTML não muda.
+- **filter_chip · chevron do `filter_menu` (#301):** o gatilho do `filter_menu` dentro do `filter_chip` mostrava um quadrado cheio de 16px no lugar do chevron. A classe da máscara (`after:[mask:url(...)]`) estava escrita com aspas duplas escapadas (`\"`) no código-fonte e o Tailwind v4, que lê o `.ex`, não a extraía: a regra não saía no CSS e o `mask-image` ficava `none`. A URL do SVG agora não tem aspas (todo percent-encoded, `%27` no lugar de `'`), a classe é extraída e o chevron volta a aparecer. O HTML muda só nessa classe; o ícone inicial escondido e a contagem a partir de 2 continuam iguais.
 
 ## 0.42.4 — 2026-12-22
 

@@ -7,6 +7,10 @@
 - **ai_proposal · `wrap="auto"` (#300):** o `td` passa de `[overflow-wrap:anywhere]` para `[overflow-wrap:break-word]`. O `anywhere` entra no cálculo da largura mínima da coluna, então, com um texto longo em "Proposto", a coluna vizinha encolhia demais e partia palavras curtas ("sem produto" virava "sem / produt / o"). Com `break-word` a largura mínima é a da palavra mais longa: palavras curtas ficam inteiras e a tabela não estoura. Uma palavra única mais larga que a coluna (uma URL longa) não é mais partida para caber: a coluna cresce até ela e o contêiner da tabela (`data-part="ai-proposal-table"`, `overflow-auto`) rola na horizontal, sem vazar do cartão. Sem `wrap="auto"` o HTML não muda.
 - **filter_chip · chevron do `filter_menu` (#301):** o gatilho do `filter_menu` dentro do `filter_chip` mostrava um quadrado cheio de 16px no lugar do chevron. A classe da máscara (`after:[mask:url(...)]`) estava escrita com aspas duplas escapadas (`\"`) no código-fonte e o Tailwind v4, que lê o `.ex`, não a extraía: a regra não saía no CSS e o `mask-image` ficava `none`. A URL do SVG agora não tem aspas (todo percent-encoded, `%27` no lugar de `'`), a classe é extraída e o chevron volta a aparecer. O HTML muda só nessa classe; o ícone inicial escondido e a contagem a partir de 2 continuam iguais.
 
+### Documentação
+
+- **table · `limit:` com stream (#303):** o moduledoc de `table`, `card_table` e `data_table`, o `doc:` de `row_groups`, o README e o guia `liveview-eficiente` dizem que não se deve usar `limit:` (nem `at:` positivo) no stream de uma tabela com `row_groups` (stream com `:expand`, painel de `details` ou colunas `priority`): o cliente do LiveView aplica o `limit` a todos os filhos do contêiner, e `<thead>`, `<tfoot>` e o `<tbody>` vazio contam como itens, então o cabeçalho e o estado vazio somem ou sobram menos linhas. Sem `row_groups`, a linha `:empty` também conta no `limit`. A alternativa é `at: 0` ou `at: -1` e `stream_delete/3` (ou `stream_delete_by_dom_id/3`) para as linhas antigas. Sem mudança de código.
+
 ## 0.42.4 — 2026-12-22
 
 ### Novidades

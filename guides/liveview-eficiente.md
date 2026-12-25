@@ -28,7 +28,7 @@ As regras 17, 20, 21 e 24 foram conferidas no código e na documentação inline
 
 9. **`:for` sem `:key` rastreia por índice:** inserir no topo reenvia tudo que vem depois. Use `:key={item.id}`. [G] [C11]
 10. **O corpo do `:for` deve ser um componente** (`<.linha :for={r <- @rows} :key={r.id} row={r} />`) que recebe o item; nada de `Enum.zip` ou `Enum.with_index` dentro do `~H`, calcule antes. [M: `notification_center`, 5 164 B contra 368 B ao inserir um item]
-11. **`:key` guarda estado no servidor.** Para listas grandes ou que crescem use `stream/4` com `limit:` e `stream_insert(at:, limit:)`. [G] [C11]
+11. **`:key` guarda estado no servidor.** Para listas grandes ou que crescem use `stream/4` com `limit:` e `stream_insert(at:, limit:)`, exceto em tabela com `row_groups` ou `:empty`: o `limit:` e o `at:` positivo contam todos os filhos do contêiner, inclusive `<thead>` e o estado vazio; use `at: 0`/`at: -1` e `stream_delete/3`. [G] [C11]
 12. **Lista longa com rolagem:** `phx-viewport-top` e `phx-viewport-bottom` no contêiner do stream (e `phx-viewport-overrun-target` em tabelas), nunca um hook de scroll próprio. [C11, 1.1.18]
 13. **Carga lenta:** `assign_async` com `<.async_result>`, ou `stream_async/4` (1.1.5). Nada de consulta no mount desconectado. [C11]
 

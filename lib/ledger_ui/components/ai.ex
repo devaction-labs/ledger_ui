@@ -967,7 +967,7 @@ defmodule LedgerUI.Components.Ai do
   @td_wrap String.replace(
              @td,
              "whitespace-nowrap",
-             "whitespace-normal [overflow-wrap:anywhere]"
+             "whitespace-normal [overflow-wrap:break-word]"
            )
 
   @doc "An action the assistant proposes, which only happens when the user approves."

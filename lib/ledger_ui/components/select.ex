@@ -1024,7 +1024,10 @@ defmodule LedgerUI.Components.Select do
   # `Options.rows/2` for the native select; the entry of a group carries the rows of its own options
   # (`%{group: label, rows: rows}`), so the template computes nothing.
   defp native_rows(options, selected) do
-    Enum.map(Options.rows(options, selected), fn
+    options
+    |> Enum.flat_map(&unnest/1)
+    |> Options.rows(selected)
+    |> Enum.map(fn
       {k, %{group: group, options: group_options}, sel} ->
         {k, %{group: group, rows: Options.rows(group_options, sel)}, sel}
 
@@ -1032,6 +1035,23 @@ defmodule LedgerUI.Components.Select do
         row
     end)
   end
+
+  # HTML has no `<optgroup>` inside an `<optgroup>` (the browser closes the outer one), so a group
+  # inside a group becomes the next group. The options after it go back under the outer label.
+  defp unnest(%{group: group, options: options}) do
+    options
+    |> Enum.chunk_by(&is_map_key(&1, :group))
+    |> Enum.flat_map(fn
+      [%{group: _} | _] = groups -> Enum.flat_map(groups, &unnest/1)
+      leaves -> [%{group: group, options: leaves}]
+    end)
+    |> case do
+      [%{group: ^group} | _] = groups -> groups
+      groups -> [%{group: group, options: []} | groups]
+    end
+  end
+
+  defp unnest(option), do: [option]
 
   @doc false
   # The listbox shared by `select/1` and `LedgerUI.Components.Pillbox.pillbox/1`.

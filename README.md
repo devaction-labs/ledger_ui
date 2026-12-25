@@ -61,6 +61,15 @@ Sem bundler, sirva `priv/static` (`Plug.Static at: "/ledger_ui", from: {:ledger_
 `LedgerUI.open/2`, `close/2` e `toggle/2` abrem/fecham elementos (classe `open`) via `Phoenix.LiveView.JS`;
 no servidor use `LedgerUI.open(socket, id)`.
 
+`LedgerUI.JS.insert_at_cursor/1` (chamado pelo nome completo, não vem no `use LedgerUI`) insere um texto na posição do cursor de um
+`textarea` ou `input` de texto, sem ida ao servidor (p.ex. uma lista de variáveis num editor de modelos). O texto substitui a seleção,
+o campo recebe o foco e um evento `input` (para o `phx-change`); um campo nunca focado recebe o texto no fim. `maxlength` não limita:
+
+```heex
+<.textarea id="msg" name="msg" tokens />
+<button type="button" phx-click={LedgerUI.JS.insert_at_cursor(to: "#msg", text: "{{cliente.nome}}")}>Nome</button>
+```
+
 ## Performance
 
 O guia [LiveView eficiente](guides/liveview-eficiente.md) reúne 26 regras com as fontes e as decisões analisadas e não recomendadas (colocated hooks, LiveComponents).

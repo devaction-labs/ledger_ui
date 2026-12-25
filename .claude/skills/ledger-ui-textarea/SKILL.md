@@ -40,6 +40,15 @@ character counter, autogrow, `{{token}}` highlighting and optional header/footer
 With `counter`, `maxlength` is a soft limit: the counter warns from 90% and turns red past it,
 and the browser does not refuse the characters (validate on the server).
 
+To insert a text at the cursor from a button (a variable list), with no server round trip,
+use `LedgerUI.JS.insert_at_cursor/1` (the field needs an `id`):
+
+    <button type="button" phx-click={LedgerUI.JS.insert_at_cursor(to: "#msg", text: "{{cliente.nome}}")}>
+      Nome
+    </button>
+
+The text replaces the selection, the field gets the focus and an `input` event (for `phx-change`).
+
 The counter (`counter`), `autogrow` and `tokens` run in the `LedgerUI.Textarea` hook, which
 needs a stable `id` (it comes from `field`, or `name`). The counter updates while typing, without
 the server. A plain textarea needs no hook.

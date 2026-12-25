@@ -151,4 +151,32 @@ defmodule LedgerUI.Components.FilterChipTest do
 
     assert h =~ ~s(id="c1") and h =~ ~s(data-x="1") and h =~ "w-56"
   end
+
+  test "the chevron mask class is written in the source as Tailwind extracts it (no escaped quote)" do
+    assigns = %{groups: [%{name: "f[status]", label: "Status", options: [{"Aberto", "open"}]}]}
+
+    h =
+      html(~H|<.filter_chip label="Status">
+  <.filter_menu id="fm" label="Todos" groups={@groups} />
+</.filter_chip>|)
+
+    [mask] =
+      Regex.run(
+        ~r/\[&_\[data-lu-trigger\]\]:after:\[mask:url\([^"\s]+\)_center\/contain_no-repeat\]/,
+        unescape(h)
+      )
+
+    source = File.read!("lib/ledger_ui/components/filter_chip.ex")
+
+    assert source =~ mask
+    refute source =~ ~S(\")
+    refute mask =~ ~s(")
+  end
+
+  defp unescape(h),
+    do:
+      h
+      |> String.replace("&#39;", "'")
+      |> String.replace("&quot;", ~s("))
+      |> String.replace("&amp;", "&")
 end

@@ -18,7 +18,7 @@ export function onInsert(e) {
   if (typeof text !== "string" || !el || !el.tagName) return
   const tag = el.tagName
   if (tag !== "TEXTAREA" && tag !== "INPUT") return
-  if (el.disabled || el.readOnly) return
+  if (el.matches(":disabled") || el.readOnly) return // `:disabled` also covers a `<fieldset disabled>`
   if (tag === "INPUT" && !["text", "search", "url", "tel", "password", "email", "number"].includes(el.type)) return
 
   const was = focused.has(el) || el.ownerDocument.activeElement === el
@@ -32,7 +32,13 @@ export function onInsert(e) {
   try {
     el.setRangeText(text, start, end, "end")
   } catch (_) {
-    el.value = el.value + text
+    const before = el.value
+    el.value = before + text
+    // a number field empties itself when the result is not a number: keep what was there
+    if (el.value === "" && before + text !== "") {
+      el.value = before
+      return
+    }
   }
   el.focus()
   el.dispatchEvent(new Event("input", {bubbles: true}))

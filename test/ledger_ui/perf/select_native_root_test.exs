@@ -96,5 +96,26 @@ defmodule LedgerUI.Perf.SelectNativeRootTest do
       assert html =~ ~r/<option value="a1" selected/
       refute html =~ ~r/<option value="loose2" selected/
     end
+
+    test "a group inside a group becomes the next group, in order" do
+      tags = fn options, value ->
+        {_, html} = first(&s_flat/1, %{options: options, value: value})
+
+        assert length(Regex.scan(~r/<option [^>]*selected/, html)) == 1
+        assert html =~ ~r/<option value="#{value}" selected/
+        refute html =~ ~r/<optgroup[^>]*>(?:(?!<\/optgroup>).)*<optgroup/s
+
+        ~r/<optgroup label="([^"]+)"|<option value="([^"]*)"/
+        |> Regex.scan(html, capture: :all_but_first)
+        |> Enum.map(fn [a | rest] -> if a == "", do: hd(rest), else: "G:" <> a end)
+      end
+
+      assert tags.([{"Outer", [{"Inner", ["a", "b"]}]}], "b") == ["G:Outer", "G:Inner", "a", "b"]
+
+      nested = [{"O", ["z", {"I", ["a", {"Deep", ["c"]}]}, "y"]}, "x"]
+
+      assert tags.(nested, "c") == ["G:O", "z", "G:I", "a", "G:Deep", "c", "G:O", "y", "x"]
+      each_source(&s_flat/1, %{options: nested, value: "c"}, value: "y", options: ["c", "d"])
+    end
   end
 end

@@ -20,7 +20,8 @@ defmodule LedgerUI.JS do
       the hooks of the field (`Textarea`, `InputMask`) see the new value;
     * a field the person never focused goes at the end of the value (the browser reports the
       cursor at 0 then); once focused, position 0 is respected;
-    * types with no selection (`email`, `number`...) get the text appended;
+    * types with no selection (`email`, `number`...) get the text appended; a `number` field ignores
+      a text that would not leave a number;
     * `disabled` and `readonly` fields, and other elements, are left alone;
     * `maxlength` does not limit the insertion: validate it on the server if needed.
   """

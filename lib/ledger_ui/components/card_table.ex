@@ -112,7 +112,9 @@ defmodule LedgerUI.Components.CardTable do
       page needs a `toaster`): `copy_toast={false}` turns it off, `copy_toast_message="%s copiado"`
       sets the text, and both can be set on one column too.
     * A stream with `<:expand>` or a details panel renders one `<tbody>` per row (`row_groups`), so
-      the detail rows follow their row on a reset, `at: 0` insert and delete (#24).
+      the detail rows follow their row on a reset, `at: 0` insert and delete (#24). Do not use
+      `limit:` or a positive `at:` on that stream: the `<thead>` and the empty `<tbody>` are
+      children of the `<table>` and count as items (see `Table`, "`limit:` and `at:` with a stream").
     * `row_editing` + `<:edit>` swap a row for an inline form; `row_action` drops the action of a
       row.
 

@@ -164,7 +164,8 @@ defmodule LedgerUI.Components.AiTest do
     # 3 cells of the from/to row + label and colspan cell of the content row
     assert length(tds) == 5
     assert Enum.all?(ths, fn [t] -> t =~ "whitespace-normal" and not (t =~ "overflow-wrap") end)
-    assert Enum.all?(tds, fn [t] -> t =~ "whitespace-normal [overflow-wrap:anywhere]" end)
+    assert Enum.all?(tds, fn [t] -> t =~ "whitespace-normal [overflow-wrap:break-word]" end)
+    refute Enum.any?(tds, fn [t] -> t =~ "anywhere" end)
     refute Enum.any?(ths ++ tds, fn [t] -> t =~ "whitespace-nowrap" end)
     assert auto =~ ~s(colspan="2")
   end

@@ -141,7 +141,7 @@ For long lists, or lists that grow, use a stream with `limit:`:
 
     stream(socket, :users, users, limit: -100)
 
-Not with `row_groups` (a stream with `:expand`, a details panel or `priority` columns), and not
+Not with `row_groups` (a stream with `:expand`, or with `details` and a panel or `priority` columns), and not
 with an `:empty` slot either: see "`limit:` and `at:` with a stream" below.
 
 Also turn on websocket compression in the endpoint (diffs compress 30 to 70 times):

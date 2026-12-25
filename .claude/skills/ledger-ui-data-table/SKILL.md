@@ -57,7 +57,7 @@ Rows may be a stream (`rows={@streams.users}`): the body renders with `phx-updat
 `total` drives the footer. `:col`, `:action`, `:expand`, `:empty`, `:foot`, `row_id`, `row_key`,
 `row_item`, `row_click`, selection and columns that leave by `priority` work as in
 `LedgerUI.Components.Table.table/1`, which renders the table. With `row_groups` (on by itself for
-a stream with `:expand`, a details panel or `priority` columns) or an `:empty` slot, do not pass
+a stream with `:expand`, or with `details` and a panel or `priority` columns) or an `:empty` slot, do not pass
 `limit:` or a positive `at:` to the stream: see "`limit:` and `at:` with a stream" in `Table`.
 
 ## Events

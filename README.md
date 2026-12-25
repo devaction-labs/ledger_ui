@@ -93,7 +93,7 @@ socket "/live", Phoenix.LiveView.Socket,
     <:cell>{user.name}</:cell>
   </.table_row>
   ```
-- Listas longas ou que crescem: use streams (o servidor não guarda os itens), com `limit:` para não acumular linhas no DOM (`stream(socket, :users, users, limit: -100)`). Ressalva: não use `limit:` (nem `at:` positivo) com `row_groups` (stream com `:expand`, painel de `details` ou colunas `priority`) nem com o slot `:empty`: o `limit:` conta todos os filhos do contêiner, inclusive `<thead>`, `<tfoot>` e o estado vazio, e a tabela pode perdê-los. Use `at: 0` ou `at: -1` e tire as linhas antigas com `stream_delete/3`.
+- Listas longas ou que crescem: use streams (o servidor não guarda os itens), com `limit:` para não acumular linhas no DOM (`stream(socket, :users, users, limit: -100)`). Ressalva: não use `limit:` (nem `at:` positivo) com `row_groups` (stream com `:expand`, ou com `details` e painel ou colunas `priority`) nem com o slot `:empty`: o `limit:` conta todos os filhos do contêiner, inclusive `<thead>`, `<tfoot>` e o estado vazio, e a tabela pode perdê-los. Use `at: 0` ou `at: -1` e tire as linhas antigas com `stream_delete/3`.
 
 **Classes e ícones.** O kit evita reenviar nos diffs as classes e os ícones que não mudaram (#85); por exemplo, trocar o texto de um botão com ícone passou de 2 180 B para 45 B (sem compressão).
 

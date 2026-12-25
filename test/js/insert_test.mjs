@@ -114,3 +114,19 @@ test("disabled, readonly and other elements are left alone", {skip}, () => {
     assert.notEqual(document.activeElement, el)
   }
 })
+
+test("a field disabled by its fieldset is left alone", {skip}, () => {
+  const {el, inputs} = setup(`<fieldset disabled><textarea id="t">abc</textarea></fieldset>`)
+  insert(el, "Z")
+  assert.equal(el.value, "abc")
+  assert.equal(inputs.length, 0)
+})
+
+test("a number field appends digits and ignores a text that leaves no number", {skip}, () => {
+  const {el, inputs} = setup(`<input id="t" type="number" value="12">`)
+  insert(el, "3")
+  assert.equal(el.value, "123")
+  insert(el, "x")
+  assert.equal(el.value, "123")
+  assert.deepEqual(inputs, ["123"])
+})

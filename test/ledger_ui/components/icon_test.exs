@@ -125,4 +125,29 @@ defmodule LedgerUI.Components.IconTest do
     assert default =~ "rounded-full"
     refute default =~ "rounded-[10px]"
   end
+
+  test "more-h and more-v are filled circles of radius 1, not zero-length strokes (#308)" do
+    assigns = %{}
+
+    h = rendered_to_string(~H|<.icon name="more-h" />|)
+    v = rendered_to_string(~H|<.icon name="more-v" />|)
+    dot = fn x, y -> ~s(<circle cx="#{x}" cy="#{y}" r="1" fill="currentColor"/>) end
+
+    assert h =~ dot.(6, 12) <> dot.(12, 12) <> dot.(18, 12)
+    assert v =~ dot.(12, 6) <> dot.(12, 12) <> dot.(12, 18)
+    refute h =~ "<path"
+    refute v =~ "<path"
+  end
+
+  test "priv/icons.json and ledger.js draw more-h and more-v the same (#308)" do
+    json = "priv/icons.json" |> File.read!() |> Jason.decode!()
+    js = File.read!("priv/static/ledger.js")
+    [_, dict] = Regex.run(~r/var ICONS = (\{.*?\});\n/s, js)
+    icons = Jason.decode!(dict)
+
+    for name <- ["more-h", "more-v"] do
+      assert json[name] == icons[name]
+      assert json[name] =~ "<circle"
+    end
+  end
 end

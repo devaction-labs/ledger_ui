@@ -867,7 +867,8 @@ defmodule LedgerUI.Components.Select do
       assigns
       |> assign(:opts, options)
       |> assign(:selected, selected)
-      |> assign(:rows, Options.rows(options, selected))
+      |> assign(:rows, native_rows(options, selected))
+      |> assign(:grouped?, Enum.any?(options, &is_map_key(&1, :group)))
       |> assign(
         :box_class,
         [
@@ -902,6 +903,7 @@ defmodule LedgerUI.Components.Select do
         opts: [:options],
         selected: [:value],
         rows: [:opts, :selected, :id],
+        grouped?: [:opts],
         box_class: [:variant, :size, :shape, :disabled, :inline, :class],
         select_name: [:name, :multiple],
         select_class: [:disabled]
@@ -937,7 +939,42 @@ defmodule LedgerUI.Components.Select do
           {@rest}
         >
           <option :if={@prompt && !@multiple} value="">{@prompt}</option>
-          <.native_option :for={{k, o, sel} <- @rows} :key={k} o={o} sel={sel} />
+          <%!-- Plain `<option>`/`<optgroup>` tags, never a component per option: a single-root
+               component is a root in the diff and the client gives each one a new `data-phx-id`
+               when the row of a stream is rendered again, so morphdom swaps the options and the
+               choice is lost (#302). --%>
+          <%= if @grouped? do %>
+            <%= for {k, o, sel} <- @rows do %>
+              <%= case o do %>
+                <% %{group: group, rows: group_rows} -> %>
+                  <optgroup label={group}>
+                    <option
+                      :for={{gk, go, gsel} <- group_rows}
+                      :key={gk}
+                      value={go.value}
+                      selected={gsel}
+                      disabled={go.disabled}
+                    >
+                      {go.label}
+                    </option>
+                  </optgroup>
+                <% _ -> %>
+                  <option value={o.value} selected={sel} disabled={o.disabled}>
+                    {o.label}
+                  </option>
+              <% end %>
+            <% end %>
+          <% else %>
+            <option
+              :for={{k, o, sel} <- @rows}
+              :key={k}
+              value={o.value}
+              selected={sel}
+              disabled={o.disabled}
+            >
+              {o.label}
+            </option>
+          <% end %>
         </select>
         {render_slot(@suffix)}
         <.icon
@@ -984,28 +1021,37 @@ defmodule LedgerUI.Components.Select do
     select_listbox(assigns)
   end
 
-  defp native_option(%{o: %{group: group, options: options}} = assigns) do
-    assigns = assign(assigns, group: group, options: options)
+  # `Options.rows/2` for the native select; the entry of a group carries the rows of its own options
+  # (`%{group: label, rows: rows}`), so the template computes nothing.
+  defp native_rows(options, selected) do
+    options
+    |> Enum.flat_map(&unnest/1)
+    |> Options.rows(selected)
+    |> Enum.map(fn
+      {k, %{group: group, options: group_options}, sel} ->
+        {k, %{group: group, rows: Options.rows(group_options, sel)}, sel}
 
-    ~H"""
-    <optgroup label={@group}>
-      <.native_option
-        :for={{k, o, sel} <- Options.rows(@options, @sel)}
-        :key={k}
-        o={o}
-        sel={sel}
-      />
-    </optgroup>
-    """
+      row ->
+        row
+    end)
   end
 
-  defp native_option(assigns) do
-    ~H"""
-    <option value={@o.value} selected={@sel} disabled={@o.disabled}>
-      {@o.label}
-    </option>
-    """
+  # HTML has no `<optgroup>` inside an `<optgroup>` (the browser closes the outer one), so a group
+  # inside a group becomes the next group. The options after it go back under the outer label.
+  defp unnest(%{group: group, options: options}) do
+    options
+    |> Enum.chunk_by(&is_map_key(&1, :group))
+    |> Enum.flat_map(fn
+      [%{group: _} | _] = groups -> Enum.flat_map(groups, &unnest/1)
+      leaves -> [%{group: group, options: leaves}]
+    end)
+    |> case do
+      [%{group: ^group} | _] = groups -> groups
+      groups -> [%{group: group, options: []} | groups]
+    end
   end
+
+  defp unnest(option), do: [option]
 
   @doc false
   # The listbox shared by `select/1` and `LedgerUI.Components.Pillbox.pillbox/1`.

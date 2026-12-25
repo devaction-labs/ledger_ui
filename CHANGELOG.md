@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.42.5 — 2026-12-25
+
+### Novidades
+
+- **js · `LedgerUI.JS.insert_at_cursor/1,2` (#309):** comando de cliente, sem servidor e sem attr novo nos campos, que insere um texto na posição do cursor de um `textarea` ou `input` de texto (`phx-click={LedgerUI.JS.insert_at_cursor(to: "#msg", text: "{{cliente.nome}}")}`), útil para clicar numa variável num editor de modelos. É um `JS.dispatch("lu:insert")` tratado por `priv/static/ledger_ui/insert.js` (carregado pelo bundle do kit). O texto substitui a seleção, o cursor fica depois dele, o foco volta ao campo e sai um único `input` (para o `phx-change` e os hooks `Textarea`/`InputMask`). Tipos sem seleção (`email`, `number`) recebem o texto no fim; um campo que nunca foi focado também (o navegador informa cursor 0), enquanto um campo já focado respeita a posição, inclusive 0. `disabled` (inclusive por `<fieldset disabled>`) e `readonly` são ignorados, um `number` ignora o texto que não resultaria em número e `maxlength` não limita. Não entra no `use LedgerUI`: chame pelo nome completo.
+
+### Correções
+
+- **ai_proposal · `wrap="auto"` (#300):** o `td` passa de `[overflow-wrap:anywhere]` para `[overflow-wrap:break-word]`. O `anywhere` entra no cálculo da largura mínima da coluna, então, com um texto longo em "Proposto", a coluna vizinha encolhia demais e partia palavras curtas ("sem produto" virava "sem / produt / o"). Com `break-word` a largura mínima é a da palavra mais longa: palavras curtas ficam inteiras e a tabela não estoura. Uma palavra única mais larga que a coluna (uma URL longa) não é mais partida para caber: a coluna cresce até ela e o contêiner da tabela (`data-part="ai-proposal-table"`, `overflow-auto`) rola na horizontal, sem vazar do cartão. Sem `wrap="auto"` o HTML não muda.
+- **filter_chip · chevron do `filter_menu` (#301):** o gatilho do `filter_menu` dentro do `filter_chip` mostrava um quadrado cheio de 16px no lugar do chevron. A classe da máscara (`after:[mask:url(...)]`) estava escrita com aspas duplas escapadas (`\"`) no código-fonte e o Tailwind v4, que lê o `.ex`, não a extraía: a regra não saía no CSS e o `mask-image` ficava `none`. A URL do SVG agora não tem aspas (todo percent-encoded, `%27` no lugar de `'`), a classe é extraída e o chevron volta a aparecer. O HTML muda só nessa classe; o ícone inicial escondido e a contagem a partir de 2 continuam iguais.
+- **select · `native` em linha de stream (#302):** reenviar uma linha de stream com `<.select native>` fazia o select voltar para a primeira opção, embora o HTML do servidor trouxesse `selected` na certa. Cada `<option>` passava pelo componente privado `native_option`, que tem uma só tag raiz e por isso vira raiz no diff (`"r":1`): o cliente dá um `data-phx-id` novo a cada uma quando a linha é renderizada de novo, e o morphdom trocava as opções em vez de casar as existentes. `<option>` e `<optgroup>` agora são tags simples no template do `<select>` (as linhas dos grupos vêm pré-calculadas), com `:for`/`:key` para continuar reenviando só as opções alteradas. O HTML final não muda (salvo espaço em branco), nem a ordem de opções soltas e grupos misturados. Um grupo dentro de outro, que o HTML não aceita em `<optgroup>`, sai como o grupo seguinte.
+- **icon · `more-h` e `more-v` (#308):** os três pontos eram traços de comprimento zero (`M11.9959 12H12.0049`) com `stroke` 1.75 num viewBox de 24, cerca de 1px por ponto em 16px, e o ⋯ do gatilho do `dropdown`, do `task_table` e de qualquer botão sumia. Agora são três círculos de raio 1 com `fill="currentColor"` (como o `more-horizontal` do Hugeicons), em `priv/icons.json` e no `ledger.js`; o preenchimento evita o furo no centro em tamanhos grandes. Vale para todo componente que usa os ícones. Os outros ícones com pontos não mudam.
+
+### Documentação
+
+- **table · `limit:` com stream (#303):** o moduledoc de `table`, `card_table` e `data_table`, o `doc:` de `row_groups`, o README e o guia `liveview-eficiente` dizem que não se deve usar `limit:` (nem `at:` positivo) no stream de uma tabela com `row_groups` (stream com `:expand`, ou com `details` e painel ou colunas `priority`): o cliente do LiveView aplica o `limit` a todos os filhos do contêiner, e `<thead>`, `<tfoot>` e o `<tbody>` vazio contam como itens, então o cabeçalho e o estado vazio somem ou sobram menos linhas. Sem `row_groups`, a linha `:empty` também conta no `limit`. A alternativa é `at: 0` ou `at: -1` e `stream_delete/3` (ou `stream_delete_by_dom_id/3`) para as linhas antigas. Sem mudança de código.
+
 ## 0.42.4 — 2026-12-22
 
 ### Novidades

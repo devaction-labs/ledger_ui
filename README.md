@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.42.4"}]
+  [{:ledger_ui, "~> 0.42.5"}]
 end
 ```
 
@@ -61,6 +61,15 @@ Sem bundler, sirva `priv/static` (`Plug.Static at: "/ledger_ui", from: {:ledger_
 `LedgerUI.open/2`, `close/2` e `toggle/2` abrem/fecham elementos (classe `open`) via `Phoenix.LiveView.JS`;
 no servidor use `LedgerUI.open(socket, id)`.
 
+`LedgerUI.JS.insert_at_cursor/1` (chamado pelo nome completo, não vem no `use LedgerUI`) insere um texto na posição do cursor de um
+`textarea` ou `input` de texto, sem ida ao servidor (p.ex. uma lista de variáveis num editor de modelos). O texto substitui a seleção,
+o campo recebe o foco e um evento `input` (para o `phx-change`); um campo nunca focado recebe o texto no fim. `maxlength` não limita:
+
+```heex
+<.textarea id="msg" name="msg" tokens />
+<button type="button" phx-click={LedgerUI.JS.insert_at_cursor(to: "#msg", text: "{{cliente.nome}}")}>Nome</button>
+```
+
 ## Performance
 
 O guia [LiveView eficiente](guides/liveview-eficiente.md) reúne 26 regras com as fontes e as decisões analisadas e não recomendadas (colocated hooks, LiveComponents).
@@ -84,7 +93,7 @@ socket "/live", Phoenix.LiveView.Socket,
     <:cell>{user.name}</:cell>
   </.table_row>
   ```
-- Listas longas ou que crescem: use streams (o servidor não guarda os itens), com `limit:` para não acumular linhas no DOM (`stream(socket, :users, users, limit: -100)`).
+- Listas longas ou que crescem: use streams (o servidor não guarda os itens), com `limit:` para não acumular linhas no DOM (`stream(socket, :users, users, limit: -100)`). Ressalva: não use `limit:` (nem `at:` positivo) com `row_groups` (stream com `:expand`, ou com `details` e painel ou colunas `priority`) nem com o slot `:empty`: o `limit:` conta todos os filhos do contêiner, inclusive `<thead>`, `<tfoot>` e o estado vazio, e a tabela pode perdê-los. Use `at: 0` ou `at: -1` e tire as linhas antigas com `stream_delete/3`.
 
 **Classes e ícones.** O kit evita reenviar nos diffs as classes e os ícones que não mudaram (#85); por exemplo, trocar o texto de um botão com ícone passou de 2 180 B para 45 B (sem compressão).
 

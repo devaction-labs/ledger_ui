@@ -141,6 +141,9 @@ For long lists, or lists that grow, use a stream with `limit:`:
 
     stream(socket, :users, users, limit: -100)
 
+Not with `row_groups` (a stream with `:expand`, or with `details` and a panel or `priority` columns), and not
+with an `:empty` slot either: see "`limit:` and `at:` with a stream" below.
+
 Also turn on websocket compression in the endpoint (diffs compress 30 to 70 times):
 
     socket "/live", Phoenix.LiveView.Socket,
@@ -218,6 +221,10 @@ applied to every item's `<tbody>`, the hook of the panel sits on the `<table>` a
 stripes count items, not `<tr>`s. Without `row_groups` (and without the stream + expand/panel
 case) the markup is the one it always was.
 
+Do not use `limit:` with `row_groups`, and do not trust a positive `at:`: the `<thead>`, the
+`<tfoot>` and the empty `<tbody>` are children of the `<table>`, the container of the stream. See
+"`limit:` and `at:` with a stream" below.
+
 `row_groups` also matters for the speed of a long list (#127). The LiveView skips, on the client,
 a row that did not change only when the row is ONE tag (a `<tr>`, or the `<tbody>` of
 `row_groups`); a row with an `:expand` (or a panel) is a `<tr>` and a detail `<tr>` side by side,
@@ -258,8 +265,9 @@ Three things in the LiveView's infinite scroll need care, and the table does the
     with `row_groups` (the wrapper if `headless`; with `headless` and `wrapper={false}` there is
     no element for it and the last-child fix does not run).
 
-The `limit:` of the stream counts every child of the container, so with `row_groups` the
-`<thead>` (and the `<tfoot>`, the empty-state group) take one place each of the limit.
+The example below uses `limit:` because that table has no `row_groups` and no `:empty` slot,
+so the `<tbody>` holds only rows. See the next section before copying it to a table that has
+either.
 
     <.table id="items" rows={@streams.items} on_viewport_bottom="next-page">
       <:col :let={{_id, item}} label="Name">{item.name}</:col>
@@ -269,6 +277,28 @@ The `limit:` of the stream counts every child of the container, so with `row_gro
     stream(socket, :items, next, at: -1, limit: -200)
     # handle_event("prev-page", _, socket) (with `on_viewport_top`): the previous page at the top
     stream(socket, :items, prev, at: 0, limit: 200)
+
+## `limit:` and `at:` with a stream (#303)
+
+The LiveView client applies `limit:` and a positive `at:` to ALL the children of the element that
+holds the stream, not only to the stream's items. That element is the `<tbody>`, or the `<table>`
+with `row_groups`.
+
+  * With `row_groups`, the `<thead>`, the `<tfoot>` and the empty `<tbody>`
+    (`id="<id>-empty-stream"`) are children of the `<table>` and count as items. A positive
+    `limit` cuts from the end and a negative one from the start, and the fixed children sit before
+    or after the rows depending on how the page arrived, so past the limit the table can lose its
+    header, its footer and its empty state, or keep fewer rows than `limit`. No number of `limit`
+    is reliable. The `<thead>` cannot leave the `<table>`, and a hook of the kit only mounts after
+    the first patch, too late for the first `stream(..., limit: N)`. So do not use `limit:` with
+    `row_groups`.
+  * A positive `at:` (`at: 1`) is a position among all the children, so it is not reliable
+    either: use `at: 0` (first) or `at: -1` (last).
+  * Without `row_groups`, the `:empty` row (`id="<id>-empty-stream"`) is also a child of the
+    `<tbody>` and counts in the `limit`.
+
+To keep the DOM small in these cases, do not pass `limit:`: take the old rows out yourself with
+`Phoenix.LiveView.stream_delete/3` or `Phoenix.LiveView.stream_delete_by_dom_id/3`.
 
 ## Not implemented
 
@@ -325,7 +355,7 @@ Without either the markup does not change.
 | `body_class` | `:any` | `nil` | Classes of the `<tbody>` (of each item's, with `row_groups`). |
 | `copy_toast` | `:boolean` | `false` | A toast (`ledger:toast`, the contract of `clipboard`) after a `copy` column copies. A column's own `copy_toast` wins. |
 | `copy_toast_message` | `:string` | `nil` | The toast text; `%s` is the copied value, shown in bold. Default: `"%s · <copied_label>"`. |
-| `row_groups` | `:boolean` | `nil` | One `<tbody>` per row, holding its `<tr>`, panel and detail rows, so a stream moves them together. `nil` turns it on for a stream with `:expand` or a details panel. |
+| `row_groups` | `:boolean` | `nil` | One `<tbody>` per row, holding its `<tr>`, panel and detail rows, so a stream moves them together. `nil` turns it on for a stream with `:expand` or a details panel. Do not use `limit:` (or a positive `at:`) on its stream: the `<thead>` and the empty `<tbody>` count as items; see "`limit:` and `at:` with a stream" in `Table`. |
 | `grip` | `:boolean` | `false` | A drag handle (six dots, `data-lu-grip`) at the left of the checkbox of each row, visible on hover and on a selected row; `LedgerUI.DataTableReorder` starts the drag from it. Needs `on_select` (the box column). |
 | `grip_label` | `:string` | `nil` | The `title` of the drag handle. `nil` leaves it without. |
 | `select_attrs` | `:any` | `nil` | Function of the row returning extra attributes (`class`, `style`) of its checkbox label. |

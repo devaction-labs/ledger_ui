@@ -11,6 +11,8 @@ defmodule LedgerUI.Components.Input do
   `field={@form[:name]}` fills `id`, `name`, `value` and `errors`. With errors the help line shows
   the messages and the box turns red.
 
+  To insert a text at the cursor from a button, see `LedgerUI.JS.insert_at_cursor/1`.
+
   ## Masks
 
   `mask` formats what is typed (hook `LedgerUI.InputMask`, which needs a stable `id`; it comes

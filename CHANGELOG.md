@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+### Novidades
+
+- **js · `LedgerUI.JS.insert_at_cursor/1,2` (#309):** comando de cliente, sem servidor e sem attr novo nos campos, que insere um texto na posição do cursor de um `textarea` ou `input` de texto (`phx-click={LedgerUI.JS.insert_at_cursor(to: "#msg", text: "{{cliente.nome}}")}`), útil para clicar numa variável num editor de modelos. É um `JS.dispatch("lu:insert")` tratado por `priv/static/ledger_ui/insert.js` (carregado pelo bundle do kit). O texto substitui a seleção, o cursor fica depois dele, o foco volta ao campo e sai um único `input` (para o `phx-change` e os hooks `Textarea`/`InputMask`). Tipos sem seleção (`email`, `number`) recebem o texto no fim; um campo que nunca foi focado também (o navegador informa cursor 0), enquanto um campo já focado respeita a posição, inclusive 0. `disabled` e `readonly` são ignorados e `maxlength` não limita. Não entra no `use LedgerUI`: chame pelo nome completo.
+
 ### Correções
 
 - **ai_proposal · `wrap="auto"` (#300):** o `td` passa de `[overflow-wrap:anywhere]` para `[overflow-wrap:break-word]`. O `anywhere` entra no cálculo da largura mínima da coluna, então, com um texto longo em "Proposto", a coluna vizinha encolhia demais e partia palavras curtas ("sem produto" virava "sem / produt / o"). Com `break-word` a largura mínima é a da palavra mais longa: palavras curtas ficam inteiras e a tabela não estoura. Uma palavra única mais larga que a coluna (uma URL longa) não é mais partida para caber: a coluna cresce até ela e o contêiner da tabela (`data-part="ai-proposal-table"`, `overflow-auto`) rola na horizontal, sem vazar do cartão. Sem `wrap="auto"` o HTML não muda.

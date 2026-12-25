@@ -10,6 +10,9 @@ import "./error_page.js"
 // Global listener of `lu:fullscreen` (the fullscreen button of navbar_cluster/1).
 import "./fullscreen.js"
 
+// Global listener of `lu:insert` (`LedgerUI.JS.insert_at_cursor/1`: text at the cursor of a textarea/input).
+import "./insert.js"
+
 export const DOM = {
   // Legacy, kept so an `app.js` that still installs it (`dom: {onBeforeElUpdated}`) keeps working.
   // Both are no-ops: the hooks keep what the client decided with the LiveView 1.2 API (`ignoreAttributes`

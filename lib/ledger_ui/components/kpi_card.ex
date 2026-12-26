@@ -238,6 +238,56 @@ defmodule LedgerUI.Components.KpiCard do
               "shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-accent-500)_22%,transparent)] " <>
               "animate-[mo-blink_1.4s_ease-in-out_infinite] motion-reduce:animate-none"
   @go "inline-grid size-7 cursor-pointer place-items-center rounded-full border-0"
+  # the back of the card (`:back`): one dark palette in every theme, like the status toast and the code block
+  @flip_show ~w(group-hover/flip group-focus-visible/flip pointer-coarse:group-data-flipped/flip)
+  @flip %{
+    wrap:
+      "group/flip relative grid min-h-[184px] min-w-0 rounded-[18px] perspective-[1100px] outline-none " <>
+        "focus-visible:shadow-focus-control",
+    inner:
+      Enum.join(
+        [
+          "grid h-full transform-3d transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)]"
+        ] ++
+          Enum.map(@flip_show, &(&1 <> ":rotate-y-180")) ++
+          [
+            "group-data-front/flip:rotate-y-0!",
+            "motion-reduce:transform-none! motion-reduce:transition-none"
+          ],
+        " "
+      ),
+    front:
+      Enum.join(
+        [
+          "relative min-w-0 [grid-area:1/1] backface-hidden *:data-[part=kpi-card]:h-full",
+          "motion-reduce:transition-opacity motion-reduce:duration-200"
+        ] ++
+          Enum.map(@flip_show, &("motion-reduce:" <> &1 <> ":opacity-0")) ++
+          ["motion-reduce:group-data-front/flip:opacity-100!"],
+        " "
+      ),
+    back:
+      Enum.join(
+        [
+          "pointer-events-none flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden rounded-[18px] [grid-area:1/1]",
+          "border border-white/10 bg-[#141918] px-[18px] pt-3.5 pb-2.5 text-[#eef2f0] shadow-xs",
+          "backface-hidden rotate-y-180 contain-size",
+          "motion-reduce:rotate-y-0 motion-reduce:opacity-0 motion-reduce:transition-opacity motion-reduce:duration-200"
+        ] ++
+          Enum.map(@flip_show, &("motion-reduce:" <> &1 <> ":opacity-100")) ++
+          ["motion-reduce:group-data-front/flip:opacity-0!"],
+        " "
+      ),
+    hint:
+      "pointer-events-none absolute top-3 right-3 inline-grid size-[22px] place-items-center rounded-full " <>
+        "border border-line bg-panel text-muted [&_svg]:size-3",
+    title:
+      "m-0 flex items-center justify-between gap-3 font-mono text-[11px] leading-[14px] font-medium " <>
+        "tracking-[.08em] whitespace-nowrap text-[#5fd3b4] uppercase",
+    foot:
+      "m-0 mt-auto flex justify-between gap-2.5 border-t border-white/10 pt-2 font-mono text-[11px] " <>
+        "leading-[14px] whitespace-nowrap text-[#eef2f0]/60"
+  }
 
   attr :id, :string, default: nil
   attr :label, :string, default: nil
@@ -404,6 +454,16 @@ defmodule LedgerUI.Components.KpiCard do
     attr :shape, :string, values: ~w(tick dot), doc: "`tick` (default, 3x10px) or `dot` (6px)."
   end
 
+  slot :back,
+    doc:
+      "The back of the card: what the figure means. With it the card turns over (`rotateY`, 500ms) on hover, on keyboard focus and on a tap; `Esc` turns it back. Put `kpi_back_item/1` inside." do
+    attr :title, :string,
+      doc: "The title of the back (default: \"Reading\" / \"Leitura do indicador\")."
+
+    attr :source, :string, doc: "Where the figure comes from, at the bottom left."
+    attr :updated_at, :string, doc: "When it was updated, already formatted, at the bottom right."
+  end
+
   attr :locale, :string,
     default: nil,
     doc:
@@ -438,6 +498,66 @@ defmodule LedgerUI.Components.KpiCard do
         <span data-part="kpi-skeleton" class={@skel} style="width:60%;height:32px"></span>
       </div>
     </section>
+    """
+  end
+
+  def kpi_card(%{back: [back | _]} = assigns) do
+    bid = if assigns.id, do: assigns.id <> "-back", else: "lu-kpi-back-" <> back_hash(assigns)
+
+    assigns =
+      assign(assigns,
+        front: %{assigns | back: [], class: nil, rest: %{}, id: nil},
+        bid: bid,
+        back_title: back[:title] || I18n.t("kpi_card.back_title", assigns.locale),
+        back_source: back[:source],
+        back_updated: back[:updated_at],
+        back_slot: back,
+        hint_label: I18n.t("kpi_card.back_hint", assigns.locale),
+        flip_classes: @flip
+      )
+
+    ~H"""
+    <div
+      id={@id}
+      data-part="kpi-flip"
+      class={cx([@flip_classes.wrap, @class])}
+      tabindex="0"
+      aria-describedby={@bid}
+      phx-click={JS.toggle_attribute({"data-flipped", "true"})}
+      phx-keydown={JS.set_attribute({"data-front", "true"})}
+      phx-key="Escape"
+      phx-blur={JS.remove_attribute("data-front") |> JS.remove_attribute("data-flipped")}
+      {@rest}
+    >
+      <div data-part="kpi-flip-inner" class={@flip_classes.inner}>
+        <div data-part="kpi-front" class={@flip_classes.front}>
+          {kpi_card(@front)}
+          <span
+            data-part="kpi-flip-hint"
+            title={@hint_label}
+            aria-hidden="true"
+            class={@flip_classes.hint}
+          >
+            <.icon name="refresh" size="sm" />
+          </span>
+        </div>
+        <div id={@bid} data-part="kpi-back" class={@flip_classes.back}>
+          <p data-part="kpi-back-title" class={@flip_classes.title}>
+            <span class="flex-none">{@back_title}</span>
+            <span :if={@label} class="min-w-0 truncate text-[#eef2f0]/60">{@label}</span>
+          </p>
+          <dl data-part="kpi-back-items" class="m-0 grid gap-2">{render_slot(@back_slot)}</dl>
+          <p
+            :if={@back_source || @back_updated}
+            data-part="kpi-back-foot"
+            class={@flip_classes.foot}
+          >
+            <span class="min-w-0 truncate">{@back_source}</span>
+            <span class="flex-none">{@back_updated}</span>
+          </p>
+        </div>
+      </div>
+    </div>
     """
   end
 
@@ -994,6 +1114,30 @@ defmodule LedgerUI.Components.KpiCard do
     do: cx([@delta, !tinted? && "text-neg", @tri_down])
 
   defp delta_class(_, "error", tinted?), do: cx([@delta, !tinted? && "text-neg", @tri_up])
+
+  @doc """
+  One block of the back of a `kpi_card/1` (`:back`): a faint label over at most two lines of text.
+
+      <:back source="Preço de venda − custo" updated_at="atualizado 09:40">
+        <.kpi_back_item label="Por que está assim">Desconto acima da tabela em 14 pedidos.</.kpi_back_item>
+        <.kpi_back_item label="O que fazer">Revisar a regra de coeficiente.</.kpi_back_item>
+      </:back>
+  """
+  attr :label, :string, required: true
+  attr :class, :any, default: nil
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  def kpi_back_item(assigns) do
+    ~H"""
+    <div data-part="kpi-back-item" class={@class} {@rest}>
+      <dt class="text-[11.5px] leading-[14px] text-[#eef2f0]/60">{@label}</dt>
+      <dd class="m-0 mt-px line-clamp-2 text-[13px] leading-[17px]">{render_slot(@inner_block)}</dd>
+    </div>
+    """
+  end
+
+  defp back_hash(a), do: Integer.to_string(:erlang.phash2({a.label, a.value}))
 
   defp spark_id(a), do: "lu-kpi-" <> Integer.to_string(:erlang.phash2({a.label, a.value}))
 end

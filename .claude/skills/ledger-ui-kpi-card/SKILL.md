@@ -163,6 +163,7 @@ round button), as the design does.
 | `icon_tone` | `:string` | `"neutral"` | `neutral`, `acc`, `pos`, `neg`, `warn`, `info` - The icon frame: `neutral` is a transparent 36px circle with a 1px `line-strong` ring; the others fill it with the soft tone (only on `tone="default"`). |
 | `tone` | `:string` | `"default"` | `default`, `highlight`, `dark`, `positive` - The card's look: `default` (panel), `highlight` (`bg-highlight`, one per screen), `dark` (`bg-inverse`) or `positive` (`bg-pos-soft`). |
 | `value_id` | `:string` | `nil` | The `id` of the figure element. |
+| `spark_base` | `:string` | `nil` | Internal, set by the card itself when it has `:back`: do not pass it. |
 | `gap` | `:boolean` | `true` |  |
 | `loading` | `:boolean` | `false` |  |
 | `live` | `:boolean` | `false` | A `Live` chip beside the label. |
@@ -177,7 +178,7 @@ Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
-- `<:back>` - attrs: `title`, `source`, `updated_at` - The back of the card: what the figure means. With it the card turns over (`rotateY`, 500ms) on hover, on keyboard focus and on a tap; `Esc` turns it back. Put `kpi_back_item/1` inside.
+- `<:back>` - attrs: `title`, `source`, `updated_at` - The back of the card: what the figure means. With it the card turns over (`rotateY`, 500ms) on hover, on keyboard focus and on a tap; `Esc` turns it back. Put `kpi_back_item/1` inside. Do not combine it with `on_click` (a tap triggers the click and does not turn the card) nor with `footer_action` / `on_open` (the front turns away on hover and hides those controls). Give each card a unique `id` when two can have the same label and value.
 - `<:detail>` - A row between the figure and the mini chart (`Pior  Apex Indústria  2 de 6`).
 - `<:figure>` - (`:value` would clash with the `value` attr.) In place of the figure (a `<.count_up>`); `prefix`, `unit`, `suffix` and the `:status` stay around it.
 - `<:foot>` - `size="canvas"`: the whole footer as free content (delta, legend, badges), in place of `delta`, `compare`, `legend` and `open_label`.

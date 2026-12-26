@@ -239,45 +239,30 @@ defmodule LedgerUI.Components.KpiCard do
               "animate-[mo-blink_1.4s_ease-in-out_infinite] motion-reduce:animate-none"
   @go "inline-grid size-7 cursor-pointer place-items-center rounded-full border-0"
   # the back of the card (`:back`): one dark palette in every theme, like the status toast and the code block
-  @flip_show ~w(group-hover/flip group-focus-visible/flip pointer-coarse:group-data-flipped/flip)
+  # Every class is written whole: Tailwind reads this text and does not see a class built with `<>` or `Enum`.
   @flip %{
     wrap:
       "group/flip relative grid min-h-[184px] min-w-0 rounded-[18px] perspective-[1100px] outline-none " <>
         "focus-visible:shadow-focus-control",
     inner:
-      Enum.join(
-        [
-          "grid h-full transform-3d transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)]"
-        ] ++
-          Enum.map(@flip_show, &(&1 <> ":rotate-y-180")) ++
-          [
-            "group-data-front/flip:rotate-y-0!",
-            "motion-reduce:transform-none! motion-reduce:transition-none"
-          ],
-        " "
-      ),
+      "grid h-full transform-3d transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)] " <>
+        "group-hover/flip:rotate-y-180 group-focus-visible/flip:rotate-y-180 " <>
+        "pointer-coarse:group-data-flipped/flip:rotate-y-180 group-data-front/flip:rotate-y-0! " <>
+        "motion-reduce:transform-none! motion-reduce:transition-none",
     front:
-      Enum.join(
-        [
-          "relative min-w-0 [grid-area:1/1] backface-hidden *:data-[part=kpi-card]:h-full",
-          "motion-reduce:transition-opacity motion-reduce:duration-200"
-        ] ++
-          Enum.map(@flip_show, &("motion-reduce:" <> &1 <> ":opacity-0")) ++
-          ["motion-reduce:group-data-front/flip:opacity-100!"],
-        " "
-      ),
+      "relative min-w-0 [grid-area:1/1] backface-hidden *:data-[part=kpi-card]:h-full " <>
+        "motion-reduce:transition-opacity motion-reduce:duration-200 " <>
+        "motion-reduce:group-hover/flip:opacity-0 motion-reduce:group-focus-visible/flip:opacity-0 " <>
+        "motion-reduce:pointer-coarse:group-data-flipped/flip:opacity-0 " <>
+        "motion-reduce:group-data-front/flip:opacity-100!",
     back:
-      Enum.join(
-        [
-          "pointer-events-none flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden rounded-[18px] [grid-area:1/1]",
-          "border border-white/10 bg-[#141918] px-[18px] pt-3.5 pb-2.5 text-[#eef2f0] shadow-xs",
-          "backface-hidden rotate-y-180 contain-size",
-          "motion-reduce:rotate-y-0 motion-reduce:opacity-0 motion-reduce:transition-opacity motion-reduce:duration-200"
-        ] ++
-          Enum.map(@flip_show, &("motion-reduce:" <> &1 <> ":opacity-100")) ++
-          ["motion-reduce:group-data-front/flip:opacity-0!"],
-        " "
-      ),
+      "pointer-events-none flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden rounded-[18px] [grid-area:1/1] " <>
+        "border border-white/10 bg-[#141918] px-[18px] pt-3.5 pb-2.5 text-[#eef2f0] shadow-xs " <>
+        "backface-hidden rotate-y-180 contain-size " <>
+        "motion-reduce:rotate-y-0 motion-reduce:opacity-0 motion-reduce:transition-opacity motion-reduce:duration-200 " <>
+        "motion-reduce:group-hover/flip:opacity-100 motion-reduce:group-focus-visible/flip:opacity-100 " <>
+        "motion-reduce:pointer-coarse:group-data-flipped/flip:opacity-100 " <>
+        "motion-reduce:group-data-front/flip:opacity-0!",
     hint:
       "pointer-events-none absolute top-3 right-3 inline-grid size-[22px] place-items-center rounded-full " <>
         "border border-line bg-panel text-muted [&_svg]:size-3",
@@ -392,6 +377,11 @@ defmodule LedgerUI.Components.KpiCard do
       "The card's look: `default` (panel), `highlight` (`bg-highlight`, one per screen), `dark` (`bg-inverse`) or `positive` (`bg-pos-soft`)."
 
   attr :value_id, :string, default: nil, doc: "The `id` of the figure element."
+
+  attr :spark_base, :string,
+    default: nil,
+    doc: "Internal, set by the card itself when it has `:back`: do not pass it."
+
   attr :gap, :boolean, default: true
   attr :loading, :boolean, default: false
   attr :live, :boolean, default: false, doc: "A `Live` chip beside the label."
@@ -456,7 +446,7 @@ defmodule LedgerUI.Components.KpiCard do
 
   slot :back,
     doc:
-      "The back of the card: what the figure means. With it the card turns over (`rotateY`, 500ms) on hover, on keyboard focus and on a tap; `Esc` turns it back. Put `kpi_back_item/1` inside." do
+      "The back of the card: what the figure means. With it the card turns over (`rotateY`, 500ms) on hover, on keyboard focus and on a tap; `Esc` turns it back. Put `kpi_back_item/1` inside. Do not combine it with `on_click` (a tap triggers the click and does not turn the card) nor with `footer_action` / `on_open` (the front turns away on hover and hides those controls). Give each card a unique `id` when two can have the same label and value." do
     attr :title, :string,
       doc: "The title of the back (default: \"Reading\" / \"Leitura do indicador\")."
 
@@ -506,7 +496,16 @@ defmodule LedgerUI.Components.KpiCard do
 
     assigns =
       assign(assigns,
-        front: %{assigns | back: [], class: nil, rest: %{}, id: nil},
+        front: %{
+          assigns
+          | back: [],
+            class: nil,
+            rest: %{},
+            id: nil,
+            enter: nil,
+            spark_base: assigns.id
+        },
+        wrap_rest: F.enter_rest(assigns.rest, assigns.enter, assigns.id, "kpi_card"),
         bid: bid,
         back_title: back[:title] || I18n.t("kpi_card.back_title", assigns.locale),
         back_source: back[:source],
@@ -527,7 +526,7 @@ defmodule LedgerUI.Components.KpiCard do
       phx-keydown={JS.set_attribute({"data-front", "true"})}
       phx-key="Escape"
       phx-blur={JS.remove_attribute("data-front") |> JS.remove_attribute("data-flipped")}
-      {@rest}
+      {@wrap_rest}
     >
       <div data-part="kpi-flip-inner" class={@flip_classes.inner}>
         <div data-part="kpi-front" class={@flip_classes.front}>
@@ -692,7 +691,7 @@ defmodule LedgerUI.Components.KpiCard do
         assigns.delta != nil or assigns.compare != nil or assigns.note != nil or
           assigns.open_label != nil or assigns.footer != [] or assigns.legend != []
       )
-      |> assign(:spark_id, (assigns.id && assigns.id <> "-spark") || spark_id(assigns))
+      |> assign(:spark_id, spark_id(assigns))
       |> assign(:spark?, assigns.spark != [] and assigns.progress == nil)
       |> assign(:progress_style, "width:#{assigns.progress || 0}%")
       |> assign(:count_class, @count)
@@ -731,7 +730,7 @@ defmodule LedgerUI.Components.KpiCard do
         legend_items: [:legend],
         affix: [:tone, :size, :frame, :variant],
         footer?: [:delta, :compare, :note, :open_label, :footer, :legend, :foot, :size, :frame],
-        spark_id: [:id, :label, :value],
+        spark_id: [:id, :spark_base, :label, :value],
         spark?: [:spark, :progress],
         progress_style: [:progress],
         count_class: [],
@@ -1139,5 +1138,11 @@ defmodule LedgerUI.Components.KpiCard do
 
   defp back_hash(a), do: Integer.to_string(:erlang.phash2({a.label, a.value}))
 
-  defp spark_id(a), do: "lu-kpi-" <> Integer.to_string(:erlang.phash2({a.label, a.value}))
+  # `spark_base` is the id of the wrapper when the card has `:back` (its front is drawn without an id). Internal: set only by the `:back` clause.
+  defp spark_id(a) do
+    case a.spark_base || a.id do
+      nil -> "lu-kpi-" <> Integer.to_string(:erlang.phash2({a.label, a.value}))
+      id -> id <> "-spark"
+    end
+  end
 end

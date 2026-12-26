@@ -487,7 +487,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-input` | `input` | Single-line text field styled only with Tailwind utilities: `outlined`, `filled` or `plain`, `rounded` or `pill`, three sizes, icon, prefix and suffix, states, masks. |
 | `/ledger-ui-input-group` | `input_group`, `input_group_addon` | Joins inputs, addons, selects and buttons into one row with shared borders. |
 | `/ledger-ui-kanban` | `kanban`, `kanban_column`, `kanban_card`, `kanban_lost` | Kanban board: a row of tinted columns holding cards that are dragged between them. |
-| `/ledger-ui-kpi-card` | `kpi_card` | Indicator card. |
+| `/ledger-ui-kpi-card` | `kpi_card`, `kpi_back_item` | Indicator card. |
 | `/ledger-ui-kpi-strip` | `kpi_strip` | A strip of key figures split by dividers: an icon, the label, a large value and a delta with an arrow (the "general report" row of a dashboard). |
 | `/ledger-ui-kpi-tabs` | `kpi_tabs` | Each key figure is a tab: pick one and the chart beside it changes to that series (the "sales report" block of a dashboard). |
 | `/ledger-ui-landing-nav` | `landing_nav`, `landing_login`, `landing_cta`, `landing_mega`, `landing_product`, `landing_feature`, `landing_mega_side`, `landing_announcement` | The marketing-site top bar: the logo on the left, the links in the center (one may open a mega menu), Entrar and the primary button on the right. |
@@ -1523,6 +1523,17 @@ Indicator card.
 ```heex
 <.kpi_card color="neutral">
   …
+</.kpi_card>
+```
+
+`<.kpi_back_item>`: o verso opcional do card (slot `:back`). Com ele o card vira ao passar o mouse, ao receber foco pelo teclado e num toque; `Esc` volta. Sem o slot o card não muda.
+
+```heex
+<.kpi_card label="Margem média" value="21,4" unit="%" delta="−1,6 p.p." trend="down">
+  <:back source="Preço de venda − custo" updated_at="atualizado 09:40">
+    <.kpi_back_item label="Por que está assim">Desconto acima da tabela em 14 pedidos.</.kpi_back_item>
+    <.kpi_back_item label="O que fazer">Revisar a regra de coeficiente.</.kpi_back_item>
+  </:back>
 </.kpi_card>
 ```
 

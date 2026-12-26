@@ -253,6 +253,8 @@ defmodule LedgerUI.I18n.En do
     "flow.fit" => "Fit to screen",
     "image_input.choose" => "Choose a picture",
     "image_input.remove" => "Remove or revert the picture",
+    "kpi_card.back_title" => "Reading",
+    "kpi_card.back_hint" => "Turns over to show the reading",
     "kpi_card.live" => "Live",
     "landing_nav.menu" => "Menu",
     "landing_nav.main" => "Main",

@@ -1,13 +1,13 @@
 ---
 name: ledger-ui-kpi-card
 description: >-
-  Working on the Ledger UI component kpi_card (kpi_card) in the ledger_ui repo: Indicator card.
+  Working on the Ledger UI component kpi_card (kpi_card, kpi_back_item) in the ledger_ui repo: Indicator card.
 disable-model-invocation: true
 ---
 
 # LedgerUI.Components.KpiCard
 
-Components: `<.kpi_card>`. Source: `lib/ledger_ui/components/kpi_card.ex`.
+Components: `<.kpi_card>`, `<.kpi_back_item>`. Source: `lib/ledger_ui/components/kpi_card.ex`.
 
 ## How it works
 
@@ -177,6 +177,7 @@ Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
+- `<:back>` - attrs: `title`, `source`, `updated_at` - The back of the card: what the figure means. With it the card turns over (`rotateY`, 500ms) on hover, on keyboard focus and on a tap; `Esc` turns it back. Put `kpi_back_item/1` inside.
 - `<:detail>` - A row between the figure and the mini chart (`Pior  Apex Indústria  2 de 6`).
 - `<:figure>` - (`:value` would clash with the `value` attr.) In place of the figure (a `<.count_up>`); `prefix`, `unit`, `suffix` and the `:status` stay around it.
 - `<:foot>` - `size="canvas"`: the whole footer as free content (delta, legend, badges), in place of `delta`, `compare`, `legend` and `open_label`.
@@ -189,10 +190,31 @@ Slots:
 - `<:status>` - Beside the figure (a `<.badge>` such as `Na meta`).
 - `<:viz>` - The mini chart under the figure: `tick_strip`, `target_sparkline`, `segment_bar`, `countdown_bar`.
 
+## `<.kpi_back_item>`
+
+One block of the back of a `kpi_card/1` (`:back`): a faint label over at most two lines of text.
+
+    <:back source="Preço de venda − custo" updated_at="atualizado 09:40">
+      <.kpi_back_item label="Por que está assim">Desconto acima da tabela em 14 pedidos.</.kpi_back_item>
+      <.kpi_back_item label="O que fazer">Revisar a regra de coeficiente.</.kpi_back_item>
+    </:back>
+
+| Attr | Type | Default | Values / notes |
+|---|---|---|---|
+| `label` (required) | `:string` |  |  |
+| `class` | `:any` | `nil` |  |
+
+Any other HTML/phx attribute goes to the root element.
+
+Slots:
+
+- `<:inner_block>` (required)
+
 ## Implement / change
 
 - Source: `lib/ledger_ui/components/kpi_card.ex`
 - Tests:
+  - `test/ledger_ui/components/kpi_card_back_test.exs`
   - `test/ledger_ui/components/kpi_card_test.exs`
 - Hook files: none
 - i18n files:

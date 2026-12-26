@@ -252,6 +252,8 @@ defmodule LedgerUI.I18n.PtBR do
     "flow.fit" => "Ajustar",
     "image_input.choose" => "Escolher uma imagem",
     "image_input.remove" => "Remover ou restaurar a imagem",
+    "kpi_card.back_title" => "Leitura do indicador",
+    "kpi_card.back_hint" => "Vira para mostrar a leitura",
     "kpi_card.live" => "Ao vivo",
     "landing_nav.menu" => "Menu",
     "landing_nav.main" => "Principal",

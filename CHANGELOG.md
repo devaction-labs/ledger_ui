@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.42.6 — 2026-12-26
+
+### Novidades
+
+- **kpi_card · verso (`:back`) e `kpi_back_item/1`:** slot opcional com a leitura do número (título, até dois blocos `kpi_back_item` com rótulo e texto de 2 linhas, e um rodapé com `source` e `updated_at`). Com ele o card fica dentro de um `div data-part="kpi-flip"` focável e vira (`rotateY`, 500 ms) ao passar o mouse, ao receber foco pelo teclado e num toque em tela sem mouse (`pointer: coarse`); `Esc` volta e sair do foco desfaz. Tudo com comandos JS (`data-flipped`, `data-front`), sem ida ao servidor. O verso usa uma paleta escura fixa, igual nos dois temas, e tem a mesma altura da frente (`contain: size`); `aria-describedby` aponta para ele, então leitores de tela leem sem virar. Com `prefers-reduced-motion` troca o giro por esmaecer. O `id` e o `class` do card vão para o invólucro. Sem `:back` o HTML não muda. Textos novos: `kpi_card.back_title` e `kpi_card.back_hint`. Limitações: não combine com `on_click` (o toque aciona o clique e não vira o card) nem com `footer_action` ou `on_open` (a frente se esconde ao passar o mouse, junto com esses controles); dê um `id` único a cada card quando dois podem ter o mesmo `label` e `value`. Com `enter`, o movimento de entrada vai para o invólucro, e o sparkline segue `<id>-spark`.
+
 ## 0.42.5 — 2026-12-25
 
 ### Novidades

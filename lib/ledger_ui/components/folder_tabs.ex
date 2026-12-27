@@ -216,7 +216,7 @@ defmodule LedgerUI.Components.FolderTabs do
   @auto_list_pad %{"md" => "pr-[46px]", "sm" => "pr-[38px]"}
 
   @tab_base "group/ft relative flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 text-left font-medium " <>
-              "text-muted no-underline z-(--z) not-data-[state=on]:hover:text-ink-2 data-[state=on]:z-10 data-[state=on]:text-ink " <>
+              "text-muted no-underline z-(--z) transition-colors duration-150 not-data-[state=on]:hover:text-ink-2 data-[state=on]:z-10 data-[state=on]:text-ink " <>
               "focus-visible:outline-none"
 
   # The tones are mixed where the tab is drawn (not frozen at :root): an app that overrides

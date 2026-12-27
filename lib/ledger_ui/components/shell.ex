@@ -1895,7 +1895,7 @@ defmodule LedgerUI.Components.Shell do
 
   ## Shared look (public for `Sidebar`, `Navbar` and the other shell parts; not part of the API)
 
-  @tbtn "relative grid size-9 cursor-pointer place-items-center rounded-md border border-line-card/70 bg-panel text-ink hover:bg-hover [&_svg]:size-4"
+  @tbtn "relative grid size-9 cursor-pointer place-items-center rounded-md border border-line-card/70 bg-panel text-ink transition-colors duration-150 hover:bg-hover [&_svg]:size-4"
   @tbtn_dot "after:absolute after:top-2 after:right-2 after:size-1.5 after:rounded-full after:shadow-[0_0_0_2px_var(--lu-bg-panel)] after:content-['']"
   # `warn` is the canvas's fixed amber (`.lu-tbtn.dot.warn`), the same as the warning counter
   @tbtn_dot_tone LedgerUI.Helpers.tone_map(%{

@@ -941,7 +941,12 @@ defmodule LedgerUI.Components.LandingNav do
     ~H"""
     <a
       data-part="landing-feature"
-      class={cx(["flex gap-2.5 rounded-md p-2.5 text-[13px] opacity-100 hover:bg-hover", @class])}
+      class={
+        cx([
+          "flex gap-2.5 rounded-md p-2.5 text-[13px] opacity-100 transition-colors duration-150 hover:bg-hover",
+          @class
+        ])
+      }
       {@to}
     >
       <span

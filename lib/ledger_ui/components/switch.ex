@@ -59,7 +59,7 @@ defmodule LedgerUI.Components.Switch do
   # Named: the checkbox is the `peer` of the track (`peer-checked:` draws the on look, no JS needed) and
   # the label has no role. Without a name there is no checkbox: a button is the switch and
   # `aria-checked` (flipped by `JS.toggle_attribute`) draws the on look through `group-aria-checked:`.
-  @label "group relative inline-flex appearance-none items-center gap-2.5 border-0 bg-transparent p-0 text-left font-[inherit] text-ink"
+  @label "group relative before:absolute before:-inset-[3px] before:content-[''] inline-flex appearance-none items-center gap-2.5 border-0 bg-transparent p-0 text-left font-[inherit] text-ink"
   @label_peer "relative inline-flex items-center gap-2.5 text-ink"
 
   @track "[input:focus-visible+&]:outline-2 [input:focus-visible+&]:outline-offset-2 [input:focus-visible+&]:outline-focus-ring relative block h-(--th) w-(--tw) flex-none rounded-(--r) transition-[background-color] duration-150 after:absolute after:top-(--in) after:left-(--in) after:size-[calc(var(--th)-2*var(--in))] after:rounded-[calc(var(--r)-var(--in)+1px)] after:transition-transform after:duration-[180ms] after:ease-[cubic-bezier(.2,.8,.2,1)] after:content-[''] group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-focus-ring group-aria-checked:after:translate-x-[calc(var(--tw)-var(--th))]"

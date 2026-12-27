@@ -793,7 +793,10 @@ defmodule LedgerUI.Components.DatePicker do
         class={
           if @inline,
             do: "absolute top-full left-0 z-50 mt-1",
-            else: "fixed m-0 overflow-visible border-0 bg-transparent p-0"
+            else: [
+              "fixed m-0 overflow-visible border-0 bg-transparent p-0",
+              LedgerUI.Components.Modal.Support.open_class()
+            ]
         }
       >
         <.date_picker_panel

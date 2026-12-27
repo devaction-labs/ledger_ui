@@ -265,7 +265,11 @@ defmodule LedgerUI.Components.FilterMenu do
       <span
         id={@pop_id}
         data-part="filter-popup"
-        class={["absolute z-[4] whitespace-nowrap", @place_class]}
+        class={[
+          "absolute z-[4] whitespace-nowrap",
+          LedgerUI.Components.Modal.Support.open_class(),
+          @place_class
+        ]}
         hidden={!@open}
         phx-mounted={JS.ignore_attributes(["hidden", "style"])}
       >
@@ -361,7 +365,8 @@ defmodule LedgerUI.Components.FilterMenu do
         data-part="filter-sub"
         class={[
           Options.panel_class("min-w-60", "p-3.5"),
-          "absolute top-0 left-[calc(100%+6px)] z-[2]"
+          "absolute top-0 left-[calc(100%+6px)] z-[2]",
+          LedgerUI.Components.Modal.Support.open_fade_class()
         ]}
         role="group"
         aria-label={@g.label}

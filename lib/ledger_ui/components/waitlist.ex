@@ -98,7 +98,7 @@ defmodule LedgerUI.Components.Waitlist do
           phx-target={@target}
           phx-value-tab={t.id}
           class={[
-            "relative flex h-9 cursor-pointer items-center gap-[7px] border-0 bg-transparent p-0 text-[13px] font-medium outline-none focus-visible:shadow-focus-control",
+            "relative flex h-9 cursor-pointer items-center gap-[7px] border-0 bg-transparent p-0 text-[13px] font-medium transition-colors duration-150 outline-none focus-visible:shadow-focus-control",
             if(t.id == @active,
               do:
                 "text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-[1px] after:bg-ink after:content-['']",

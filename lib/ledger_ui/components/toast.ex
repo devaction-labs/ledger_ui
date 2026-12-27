@@ -208,7 +208,7 @@ defmodule LedgerUI.Components.Toast do
   @desc_light "text-[13px] leading-[18px] text-ink/85 [&_b]:font-semibold [&_b]:text-ink"
   @desc_dark "text-[13px] leading-[18px] text-ink/85 [&_b]:font-semibold [&_b]:text-ink"
   # the close button: 24px, round, the x icon (14px, `size-3.5`) in muted
-  @close "relative grid size-6 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-muted hover:bg-hover"
+  @close "relative grid size-6 flex-none cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-muted transition-colors duration-150 hover:bg-hover"
   # With a timer (only the toasts the hook draws, `duration` > 0): the time left is water draining in the button (level = time
   # left, full when it appears, empty when it closes). `::after` is the rim, `::before` the water (a crest of waves over a
   # flat level, `--lu-lvl` goes 100% -> 0% in `--lu-dur`); both sit at `z -1` inside the button (`isolate`), the x above them.
@@ -248,7 +248,7 @@ defmodule LedgerUI.Components.Toast do
     6 => "line-clamp-6 in-data-[expanded]:line-clamp-none"
   }
   # "Show more" = `button variant=ghost size=xs` in muted (h-7 px-2.5 rounded-sm 13px, geometry of `Button`'s `xs`)
-  @more "mt-1 box-border inline-flex h-7 w-fit flex-none cursor-pointer items-center gap-1.5 self-start rounded-sm border-0 bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-muted shadow-none hover:bg-hover hover:text-ink midone:rounded-md [&[hidden]]:hidden"
+  @more "mt-1 box-border inline-flex h-7 w-fit flex-none cursor-pointer items-center gap-1.5 self-start rounded-sm border-0 bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-muted shadow-none hover:bg-hover hover:text-ink transition-colors duration-150 midone:rounded-md [&[hidden]]:hidden"
   @more_chevron "size-3 flex-none transition-transform duration-180 in-data-[expanded]:rotate-180 motion-reduce:transition-none"
   @actions_hide "[[data-clamped]:not([data-expanded])_&]:hidden"
   @actions "flex flex-none items-start gap-3 " <> @actions_hide
@@ -268,7 +268,7 @@ defmodule LedgerUI.Components.Toast do
        |> Enum.reject(&String.starts_with?(&1, "midone:"))
        |> Kernel.++(["midone:rounded-md"])
        |> Enum.join(" ")
-  @act_ghost "box-border inline-flex h-7 flex-none cursor-pointer items-center rounded-sm border-0 bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-muted shadow-none hover:bg-hover hover:text-ink midone:rounded-md"
+  @act_ghost "box-border inline-flex h-7 flex-none cursor-pointer items-center rounded-sm border-0 bg-transparent px-2.5 text-[13px] leading-none font-medium whitespace-nowrap text-muted shadow-none hover:bg-hover hover:text-ink transition-colors duration-150 midone:rounded-md"
   @st_pct "flex-none font-mono text-xs font-medium tabular-nums text-muted"
   @dot "mx-1 size-2 flex-none rounded-full"
   @dot_ok "bg-pos shadow-[0_0_0_4px_var(--lu-pos-soft)]"

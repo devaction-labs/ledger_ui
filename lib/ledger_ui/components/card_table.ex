@@ -544,7 +544,7 @@ defmodule LedgerUI.Components.CardTable do
         :if={@on_retry}
         type="button"
         data-part="card-table-retry"
-        class="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-line-strong bg-panel px-3 text-[13px] font-medium text-ink hover:bg-hover"
+        class="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-line-strong bg-panel px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-hover"
         phx-click={@on_retry}
         phx-target={@target}
       >
@@ -907,7 +907,7 @@ defmodule LedgerUI.Components.CardTable do
         <button
           type="button"
           data-part="card-table-columns-button"
-          class="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-panel px-3 text-[13px] font-medium text-ink hover:bg-hover focus-visible:outline-none focus-visible:shadow-focus-control"
+          class="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-panel px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-hover focus-visible:outline-none focus-visible:shadow-focus-control"
           {aria}
         >
           {@menu_label}
@@ -995,7 +995,7 @@ defmodule LedgerUI.Components.CardTable do
             :if={@on_reset}
             type="button"
             data-part="card-table-columns-reset"
-            class="inline-flex h-7 cursor-pointer items-center rounded-md border-0 bg-transparent px-2 text-[13px] font-medium text-accent-content hover:bg-hover focus-visible:outline-none focus-visible:shadow-focus-control"
+            class="inline-flex h-7 cursor-pointer items-center rounded-md border-0 bg-transparent px-2 text-[13px] font-medium text-accent-content transition-colors duration-150 hover:bg-hover focus-visible:outline-none focus-visible:shadow-focus-control"
             phx-click={@on_reset}
             phx-target={@target}
           >

@@ -1207,7 +1207,7 @@ defmodule LedgerUI.Components.Table do
   # the drag handle: six dots at the left of the box column, visible on the hovered or selected row
   defp grip_class,
     do:
-      "absolute top-1/2 left-1.5 h-3.5 w-[9px] -translate-y-1/2 cursor-grab opacity-0 bg-[radial-gradient(circle,var(--lu-subtle)_1.1px,transparent_1.7px)] [background-size:4.5px_4.7px] [tr:hover_&]:opacity-100 [tr[aria-selected=true]_&]:opacity-100"
+      "absolute top-1/2 left-1.5 z-[1] h-3.5 w-[9px] -translate-y-1/2 cursor-grab opacity-0 bg-[radial-gradient(circle,var(--lu-subtle)_1.1px,transparent_1.7px)] [background-size:4.5px_4.7px] [tr:hover_&]:opacity-100 [tr[aria-selected=true]_&]:opacity-100"
 
   # the label of a header: with `icon`, the type icon before the text
   attr :icon, :string, default: nil
@@ -1930,7 +1930,7 @@ defmodule LedgerUI.Components.Table do
     <button
       type="button"
       data-part="table-copy"
-      class="group/copy relative inline-grid size-[26px] cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 align-middle text-muted hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink"
+      class="group/copy relative inline-grid size-[26px] cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 align-middle text-muted transition-colors duration-150 hover:bg-hover hover:text-ink focus-visible:bg-hover focus-visible:text-ink"
       data-lu-ct-copy={@text}
       data-lu-ct-toast={@toast}
       aria-label={@copy_label}
@@ -2719,7 +2719,7 @@ defmodule LedgerUI.Components.Table do
       id={@id}
       data-part="table-checkbox-input"
       type="checkbox"
-      class="m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:shadow-focus-control focus-visible:outline-none size-4 rounded-[4px] cursor-pointer border-subtle bg-panel hover:border-muted midone:size-4 midone:checked:after:h-[6.5px] midone:checked:after:w-2.5 midone:border midone:not-focus-visible:shadow-xs midone:focus-visible:shadow-[0_0_0_3px_var(--lu-focus-ring)] midone:border-line-strong midone:hover:border-line-strong checked:border-(--c) checked:bg-(--c) checked:after:content-[''] checked:after:border-2 checked:after:border-t-0 checked:after:border-r-0 checked:after:border-(--c-on) checked:after:[transform:rotate(-45deg)_translate(1px,-1px)] checked:after:h-[6.5px] checked:after:w-2.5 indeterminate:relative indeterminate:border-(--c) indeterminate:bg-(--c) indeterminate:after:absolute indeterminate:after:top-1/2 indeterminate:after:left-1/2 indeterminate:after:h-0.5 indeterminate:after:w-2 indeterminate:after:-translate-1/2 indeterminate:after:rounded-[1px] indeterminate:after:bg-(--c-on) indeterminate:after:content-[''] aria-[checked=mixed]:relative aria-[checked=mixed]:border-(--c) aria-[checked=mixed]:bg-(--c) aria-[checked=mixed]:after:absolute aria-[checked=mixed]:after:top-1/2 aria-[checked=mixed]:after:left-1/2 aria-[checked=mixed]:after:h-0.5 aria-[checked=mixed]:after:w-2 aria-[checked=mixed]:after:-translate-1/2 aria-[checked=mixed]:after:rounded-[1px] aria-[checked=mixed]:after:bg-(--c-on) aria-[checked=mixed]:after:content-['']"
+      class="relative before:absolute before:-inset-[5.5px] before:content-[''] m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:shadow-focus-control focus-visible:outline-none size-4 rounded-[4px] cursor-pointer border-subtle bg-panel hover:border-muted midone:size-4 midone:checked:after:h-[6.5px] midone:checked:after:w-2.5 midone:border midone:not-focus-visible:shadow-xs midone:focus-visible:shadow-[0_0_0_3px_var(--lu-focus-ring)] midone:border-line-strong midone:hover:border-line-strong checked:border-(--c) checked:bg-(--c) checked:after:content-[''] checked:after:border-2 checked:after:border-t-0 checked:after:border-r-0 checked:after:border-(--c-on) checked:after:[transform:rotate(-45deg)_translate(1px,-1px)] checked:after:h-[6.5px] checked:after:w-2.5 indeterminate:relative indeterminate:border-(--c) indeterminate:bg-(--c) indeterminate:after:absolute indeterminate:after:top-1/2 indeterminate:after:left-1/2 indeterminate:after:h-0.5 indeterminate:after:w-2 indeterminate:after:-translate-1/2 indeterminate:after:rounded-[1px] indeterminate:after:bg-(--c-on) indeterminate:after:content-[''] aria-[checked=mixed]:relative aria-[checked=mixed]:border-(--c) aria-[checked=mixed]:bg-(--c) aria-[checked=mixed]:after:absolute aria-[checked=mixed]:after:top-1/2 aria-[checked=mixed]:after:left-1/2 aria-[checked=mixed]:after:h-0.5 aria-[checked=mixed]:after:w-2 aria-[checked=mixed]:after:-translate-1/2 aria-[checked=mixed]:after:rounded-[1px] aria-[checked=mixed]:after:bg-(--c-on) aria-[checked=mixed]:after:content-['']"
       aria-label={@label}
       checked={@checked}
       data-ind={@ind}

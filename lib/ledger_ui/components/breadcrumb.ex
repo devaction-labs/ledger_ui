@@ -54,7 +54,7 @@ defmodule LedgerUI.Components.Breadcrumb do
     "bordered" => "px-2.5 py-[3px] rounded-[8px] border border-line-strong"
   }
 
-  @link_base "text-muted no-underline hover:text-ink"
+  @link_base "text-muted no-underline transition-colors duration-150 hover:text-ink"
 
   attr :variant, :string, default: nil, values: [nil, "canvas", "plain", "bordered"]
   attr :label, :string, default: nil

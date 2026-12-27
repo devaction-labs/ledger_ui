@@ -25,6 +25,17 @@ defmodule LedgerUI.Components.Modal.Support do
   @doc "Utilities of the floating box (see `data-lu-placement`)."
   def float_class, do: @float
 
+  # How a panel appears (select, pickers, menus): 120ms of fade and a 2% scale from the side of its
+  # control. `starting:` runs on each opening and never on a patch. It closes at once. The `scale`
+  # property leaves `offsetWidth` alone, so the hooks that place a panel by it are not affected.
+  # Reduced motion: the global rule of the theme covers it.
+  @open_fade "transition-[opacity] duration-120 starting:opacity-0"
+  @open "origin-top transition-[opacity,scale] duration-120 starting:scale-98 starting:opacity-0 data-[side=top]:origin-bottom"
+  @doc "Utilities of the opening of a panel placed under (or over) its control."
+  def open_class, do: @open
+  @doc "The same, only the fade: for a side panel whose hook reads its rectangle to flip it."
+  def open_fade_class, do: @open_fade
+
   @width_re ~r/\A[A-Za-z0-9\s.,%()+*\/-]+\z/
 
   @doc """
@@ -310,8 +321,8 @@ defmodule LedgerUI.Components.Modal do
   @footer_body "flex justify-end gap-2 px-5 pt-2 pb-5 midone:border-t-0 midone:bg-transparent midone:px-6 midone:pt-2 midone:pb-7"
   @footer_between "[&>:first-child]:mr-auto"
   @avatar_class "rounded-[10px]! flex-none"
-  @x "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
-  @x_lg "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
+  @x "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted transition-colors duration-150 hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
+  @x_lg "ml-auto grid size-8 flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted transition-colors duration-150 hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
   @tile [box_size: "40", box_radius: "md", box_icon: "18"]
 
   # `layout="page"`: the dialog of the app templates
@@ -1002,7 +1013,7 @@ defmodule LedgerUI.Components.Modal do
 
   defp corner_class(_),
     do:
-      "absolute top-2.5 right-2.5 m-0 grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
+      "absolute top-2.5 right-2.5 m-0 grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted transition-colors duration-150 hover:bg-hover hover:text-ink"
 
   defp header_class([h | _]), do: h[:class]
   defp header_class(_), do: nil

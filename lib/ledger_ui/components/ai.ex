@@ -1604,7 +1604,8 @@ defmodule LedgerUI.Components.Ai do
       @prompt,
       if(grid?,
         do: "border-transparent bg-sunken",
-        else: "border-line bg-panel hover:border-line-strong hover:bg-hover"
+        else:
+          "border-line bg-panel transition-colors duration-150 hover:border-line-strong hover:bg-hover"
       ),
       tilt? && if(rem(index, 2) == 0, do: "-rotate-[0.6deg]", else: "rotate-[0.6deg]")
     ]
@@ -1984,7 +1985,10 @@ defmodule LedgerUI.Components.Ai do
         :for={s <- @suggestion}
         type="button"
         data-part="prompt-suggestion"
-        class={[@prompt, "border-line bg-panel hover:border-line-strong hover:bg-hover"]}
+        class={[
+          @prompt,
+          "border-line bg-panel transition-colors duration-150 hover:border-line-strong hover:bg-hover"
+        ]}
         phx-click={@on_pick}
         phx-value-value={s[:prompt]}
         phx-value-title={s[:title]}

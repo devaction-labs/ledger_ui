@@ -103,7 +103,7 @@ defmodule LedgerUI.Components.TodoList do
               phx-click={@on_add}
               phx-target={@target}
               phx-value-group={g[:id]}
-              class="inline-flex h-[30px] cursor-pointer items-center gap-2.5 rounded-xs border-0 bg-transparent p-0 text-[13.5px] text-muted outline-none hover:text-ink focus-visible:shadow-focus-control [&_svg]:size-4"
+              class="inline-flex h-[30px] cursor-pointer items-center gap-2.5 rounded-xs border-0 bg-transparent p-0 text-[13.5px] text-muted transition-colors duration-150 outline-none hover:text-ink focus-visible:shadow-focus-control [&_svg]:size-4"
             >
               <.icon name="plus" />{@add_label}
             </button>
@@ -135,7 +135,7 @@ defmodule LedgerUI.Components.TodoList do
       phx-value-group={@group[:id]}
       phx-value-done={to_string(!@done)}
       class={[
-        "grid size-4 flex-none cursor-pointer place-items-center rounded-[4px] border-[1.5px] p-0 text-white outline-none focus-visible:shadow-focus-control disabled:cursor-default [&_svg]:size-2.5",
+        "relative before:absolute before:-inset-[5.5px] before:content-[''] grid size-4 flex-none cursor-pointer place-items-center rounded-[4px] border-[1.5px] p-0 text-white outline-none focus-visible:shadow-focus-control disabled:cursor-default [&_svg]:size-2.5",
         if(@done, do: "border-accent-500 bg-accent-500", else: "border-subtle bg-panel")
       ]}
     ><.icon :if={@done} name="check" /></button>

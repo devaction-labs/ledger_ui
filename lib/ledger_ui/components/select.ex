@@ -836,7 +836,9 @@ defmodule LedgerUI.Components.Select do
   # The panel of the select: up to 8 rows (282px) and then it scrolls (the hook limits the height to the
   # room left; never `h-` or `min-h-`), it enters in 120ms from the edge of the field (`data-side`, set by
   # the hook) and without transition under `prefers-reduced-motion`.
-  @panel_motion "max-h-[282px] overflow-auto origin-top transition-[opacity,scale] duration-120 starting:scale-98 starting:opacity-0 data-[side=top]:origin-bottom motion-reduce:transition-none"
+  @panel_motion "max-h-[282px] overflow-auto " <>
+                  LedgerUI.Components.Modal.Support.open_class() <>
+                  " motion-reduce:transition-none"
 
   attr :locale, :string,
     default: nil,
@@ -1366,7 +1368,7 @@ defmodule LedgerUI.Components.Select do
             type="button"
             data-part="select-clear"
             class={[
-              "inline-grid cursor-pointer border-0 bg-transparent p-0 text-muted",
+              "inline-grid cursor-pointer border-0 bg-transparent p-0 text-muted relative before:absolute before:-inset-[5px] before:content-['']",
               @chips? && "ml-auto"
             ]}
             data-lu-clear

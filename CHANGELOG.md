@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **segmented (e `radio_group variant="segmented"`) · a seleção desliza e os vizinhos ficam parados:** o fundo da opção escolhida sai de onde estava e desliza até a nova (220ms, `cubic-bezier(.2,.8,.2,1)`), como na prancha do canvas, em vez de sumir numa e aparecer na outra. Um clique no meio do caminho parte da posição atual, um patch do LiveView não interrompe o movimento, um `value` novo do servidor também desliza e com `prefers-reduced-motion` a troca é imediata. Em repouso não há elemento a mais. A opção escolhida ganha `tracking-[-.0073em]`, que compensa o que o Inter alarga de 400 para 500: escolher uma opção empurrava as outras em até 1,05px, agora em 0,3px no pior caso medido. Sem attr novo; o visual em repouso muda menos de 1,5px na largura.
+
 ## 0.42.6 — 2026-12-26
 
 ### Novidades

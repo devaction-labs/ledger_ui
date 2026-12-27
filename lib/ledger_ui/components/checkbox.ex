@@ -66,7 +66,9 @@ defmodule LedgerUI.Components.Checkbox do
   # the checked radio: a 1.5px ring in the colour with an 8px dot (61% of the inner box at 16px) one gap away
   @radio_dot "checked:bg-[radial-gradient(circle_closest-side,var(--c)_0_61%,transparent_66%)]"
 
-  @box "relative before:absolute before:-inset-[5.5px] before:content-[''] m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:shadow-focus-control focus-visible:outline-none"
+  # `::before` is the 24px click area. It has no inset and the input is not `relative` on purpose: it is centred
+  # by the grid (its static position), so neither the baseline nor the paint order of the box changes.
+  @box "before:absolute before:size-6 before:content-[''] m-0 mt-px grid shrink-0 appearance-none place-items-center border-[1.5px] transition-[background-color,border-color] duration-[120ms] focus-visible:shadow-focus-control focus-visible:outline-none"
 
   @tick "checked:after:content-[''] checked:after:border-2 checked:after:border-t-0 checked:after:border-r-0 checked:after:border-(--c-on) checked:after:[transform:rotate(-45deg)_translate(1px,-1px)]"
 

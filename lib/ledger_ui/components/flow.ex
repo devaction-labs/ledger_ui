@@ -877,7 +877,7 @@ defmodule LedgerUI.Components.Flow do
 
   defp compact_classes(n, movable?, branch?) do
     [
-      "absolute flex flex-col gap-1.5 rounded-[14px] border bg-panel p-3 shadow-sm",
+      "absolute flex flex-col gap-1.5 rounded-[14px] border bg-panel p-3 shadow-sm transition-[border-color,box-shadow] duration-150",
       @compact_status[n.slot[:status]] ||
         "border-line data-[selected]:border-inverse data-[selected]:shadow-[0_0_0_3px_var(--lu-focus)]",
       branch? && "group/node",
@@ -905,7 +905,7 @@ defmodule LedgerUI.Components.Flow do
   # A selected step takes the accent border and the focus ring; a skipped one fades.
   defp node_classes(n, movable?, branch?) do
     [
-      "absolute flex flex-col items-stretch rounded-lg border border-line-strong bg-panel p-0 shadow-xs",
+      "absolute flex flex-col items-stretch rounded-lg border border-line-strong bg-panel p-0 shadow-xs transition-[border-color,box-shadow] duration-150",
       "data-[selected]:border-accent-500 data-[selected]:shadow-[0_0_0_3px_var(--lu-focus)]",
       branch? && "group/node",
       movable? && "cursor-grab touch-none",
@@ -938,13 +938,13 @@ defmodule LedgerUI.Components.Flow do
   end
 
   # The three `+` of a card (bottom, right, left): they appear on hover and on the selected card.
-  @handle "absolute z-[4] grid size-[22px] scale-[.7] cursor-pointer place-items-center rounded-full border border-line-strong bg-panel p-0 text-ink opacity-0 shadow-[0_2px_6px_rgba(0,0,0,.12)] transition-[opacity,scale,background] duration-150 hover:scale-[1.12] hover:border-accent-500 hover:bg-accent-500 hover:text-accent-foreground group-hover/node:scale-100 group-hover/node:opacity-100 group-data-[selected]/node:scale-100 group-data-[selected]/node:opacity-100 group-data-[ghost]/node:hidden group-data-[grab]/node:hidden"
+  @handle "absolute z-[4] grid size-[22px] scale-[.7] cursor-pointer place-items-center rounded-full border border-line-strong bg-panel p-0 text-ink opacity-0 shadow-[0_2px_6px_rgba(0,0,0,.12)] transition-[opacity,scale,background] duration-150 hover:scale-[1.12] hover:border-accent-500 hover:bg-accent-500 hover:text-accent-foreground focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring group-hover/node:scale-100 group-hover/node:opacity-100 group-data-[selected]/node:scale-100 group-data-[selected]/node:opacity-100 group-data-[ghost]/node:hidden group-data-[grab]/node:hidden"
   @sides %{
     "b" => "bottom-[-11px] left-1/2 -ml-[11px]",
     "r" => "top-1/2 right-[-11px] -mt-[11px]",
     "l" => "top-1/2 left-[-11px] -mt-[11px]"
   }
-  @node_box "absolute flex w-[220px] items-center gap-2.5 rounded-lg border border-line-strong bg-panel px-3 py-2.5 shadow-xs data-[selected]:border-accent-500 data-[selected]:shadow-[0_0_0_3px_var(--lu-focus)] group/node cursor-grab touch-none data-[grab]:z-[3] data-[grab]:cursor-grabbing data-[grab]:shadow-[0_10px_30px_rgba(0,0,0,.25),0_0_0_3px_var(--lu-focus)]"
+  @node_box "absolute flex w-[220px] items-center gap-2.5 rounded-lg border border-line-strong bg-panel px-3 py-2.5 shadow-xs transition-[border-color,box-shadow] duration-150 data-[selected]:border-accent-500 data-[selected]:shadow-[0_0_0_3px_var(--lu-focus)] group/node cursor-grab touch-none data-[grab]:z-[3] data-[grab]:cursor-grabbing data-[grab]:shadow-[0_10px_30px_rgba(0,0,0,.25),0_0_0_3px_var(--lu-focus)]"
 
   attr :label, :string, required: true
 

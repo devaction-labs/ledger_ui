@@ -682,6 +682,23 @@ defmodule LedgerUI.Components.ShellTest do
       assert html =~ "page"
     end
 
+    test "the frame keeps the 0.42.7 shell color in the dark theme without a palette; other layouts do not" do
+      assigns = %{}
+
+      mid =
+        "[--lu-bg-shell:oklch(from_var(--color-gray-900)_0.1999_calc(c_*_1.164)_calc(h_+_5.502))]"
+
+      html = rendered_to_string(~H|<.shell layout="midone"><:sidebar>m</:sidebar>x</.shell>|)
+      assert html =~ "dark:"
+      assert html =~ mid
+      assert html =~ "[data-palette]_*"
+
+      floating = rendered_to_string(~H|<.shell layout="floating"><:rail>r</:rail>x</.shell>|)
+      aurora = rendered_to_string(~H|<.shell layout="aurora"><:rail>r</:rail>x</.shell>|)
+      refute floating =~ "--lu-bg-shell:oklch"
+      refute aurora =~ "--lu-bg-shell:oklch"
+    end
+
     test "full is the viewport and min_height the height" do
       assigns = %{}
 

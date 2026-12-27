@@ -1221,9 +1221,16 @@ defmodule LedgerUI.Components.Shell do
 
   # The frame: `bg-shell` with the text of the frame. `full` is the viewport, otherwise 640px (`min_height` is the height
   # here, through `--lu-shell-min`): the page scrolls inside the panel, so the shell needs a height of its own.
+  # In the dark theme without a `data-palette` (on the frame or above it) the frame keeps the `bg-shell` of 0.42.7 (#151618,
+  # derived from gray-900), because the token became #101113 in 0.42.8 and the frame would merge with the page. It redefines
+  # `--lu-bg-shell` on the frame, so the tab layer of the menu follows. The palettes and the other layouts are not touched.
+  # One literal class (Tailwind reads the source text); `_` stands for a space.
+  @midone_shell_dark "dark:[&:not(:where([data-palette],[data-palette]_*))]:[--lu-bg-shell:oklch(from_var(--color-gray-900)_0.1999_calc(c_*_1.164)_calc(h_+_5.502))]"
+
   defp midone_class(full, menu, class) do
     cx([
       "relative isolate flex flex-col overflow-hidden bg-shell text-on-shell",
+      @midone_shell_dark,
       if(full, do: "h-dvh", else: "h-(--lu-shell-min,640px)"),
       menu == "top" && "px-3 pb-3 xl:px-4 xl:pb-4",
       class

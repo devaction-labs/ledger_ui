@@ -1,5 +1,13 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **`dark:` respeita o tema mais próximo:** a variante `dark` casava também dentro de uma região `data-theme="light"` aninhada em página escura (os slots `:panel` e `:quote` do `auth_split`): os tokens voltavam ao claro, mas as classes `dark:` seguiam ativas (item ativo do menu em `bg-selected`, escolhido do `segmented` em `bg-ink/8`). Agora vale o tema mais próximo (claro dentro de escuro é claro; escuro>claro>escuro é escuro), com especificidade zero. A superfície que desliza do `segmented` (hook) decide pelo `data-theme` mais próximo também.
+- **shell `midone` · a moldura no escuro sem paleta volta a `#151618`:** na 0.42.8 o `bg-shell` escuro passou a `#101113`, igual à página, e a moldura do `midone` se confundia com ela (o changelog dizia que o `midone` não mudava). No escuro e sem `data-palette` (na moldura ou acima), a moldura redefine `--lu-bg-shell` com o valor da 0.42.7, e a aba do menu acompanha. Os outros layouts e as paletas não mudam.
+- **`assets/css/ledger_ui.css` de novo igual ao gerado:** estava fora de sincronia desde a 0.42.8 (milésimos de oklch).
+
 ## 0.42.8 — 2026-12-27
 
 ### Correções

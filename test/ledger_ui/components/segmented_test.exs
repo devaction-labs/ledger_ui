@@ -25,6 +25,14 @@ defmodule LedgerUI.Components.SegmentedTest do
     refute html =~ ~s(type="hidden")
   end
 
+  test "choosing does not push the neighbours, and the track isolates the sliding surface" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.segmented id="s" value="a" options={~w(a b)} />|)
+
+    assert html =~ "aria-pressed:tracking-[-.0073em] aria-selected:tracking-[-.0073em]"
+    assert html =~ ~r/data-part="segmented" class="[^"]*isolate/
+  end
+
   test "options with icon, count and disabled; pill shape" do
     assigns = %{}
 

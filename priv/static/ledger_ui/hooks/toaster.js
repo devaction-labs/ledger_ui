@@ -489,10 +489,10 @@ export default {
     const from = old.querySelector("[data-part=status-toast-msg]")
     const to = el.querySelector("[data-part=status-toast-msg]")
     if (from && to && from.textContent !== to.textContent) {
-      to.animate([{transform: "translateY(60%)", opacity: 0}, {transform: "none", opacity: 1}], {duration: 220, easing: "cubic-bezier(.3,.7,.4,1)"})
+      to.animate([{transform: "translateY(60%)", opacity: 0}, {transform: "none", opacity: 1}], {duration: 220, easing: "cubic-bezier(.2,.8,.2,1)"})
     }
     const ball = el.querySelector("[data-part=status-toast-dot]")
-    if (lead && ball) ball.animate([{transform: "scale(.7)", opacity: .5}, {transform: "none", opacity: 1}], {duration: 260, easing: "cubic-bezier(.3,.7,.4,1)"})
+    if (lead && ball) ball.animate([{transform: "scale(.7)", opacity: .5}, {transform: "none", opacity: 1}], {duration: 260, easing: "cubic-bezier(.2,.8,.2,1)"})
   },
 
   // The lines a text is cut in: `clamp` of the toast (default 2; `false`/`0` never), `null` when there is no text.
@@ -707,7 +707,7 @@ export default {
     this.holdOpen()
     if (reduced()) el.remove()
     else {
-      el.style.transition = "opacity .25s, transform .25s"
+      el.style.transition = "opacity .2s, transform .2s cubic-bezier(.2,.8,.2,1)"
       el.style.opacity = "0"
       el.style.transform = "translateY(8px) scale(.97)"
       setTimeout(() => el.remove(), 250)

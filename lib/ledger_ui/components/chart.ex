@@ -70,7 +70,7 @@ defmodule LedgerUI.Components.Chart do
           "starting:[clip-path:inset(-6px_100%_-6px_0)] motion-reduce:transition-none"
   @fade "transition-opacity delay-[250ms] duration-[900ms] ease-out starting:opacity-0 motion-reduce:transition-none"
   @pop "[transform-box:fill-box] origin-center transition-[scale,opacity] delay-[900ms] duration-[450ms] " <>
-         "ease-[cubic-bezier(.34,1.56,.64,1)] starting:scale-0 starting:opacity-0 motion-reduce:transition-none"
+         "ease-[cubic-bezier(.2,.8,.2,1)] starting:scale-0 starting:opacity-0 motion-reduce:transition-none"
 
   # the tooltip: the server draws the pinned one, the hook builds the others from this config
   @tip "pointer-events-none absolute z-[2] min-w-[170px] rounded-lg border border-line bg-panel px-3 py-2.5 text-[13px] shadow-md"

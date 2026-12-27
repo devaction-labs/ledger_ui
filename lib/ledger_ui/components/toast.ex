@@ -161,8 +161,8 @@ defmodule LedgerUI.Components.Toast do
   # what happens to the toasts of a stack: the newest is the first child (the hook prepends), drawn in front
   # (z 3, 2, 1); with `stack`, the ones behind are blades: only a 10px edge shows, on a solid surface
   # (the panel mixed with 6% and 12% ink, never opacity), and the stack opens when the pointer is over it
-  @stack_kids "w-(--lu-toast-w) max-w-full [&>*]:[transition:transform_.3s_cubic-bezier(.3,.7,.4,1),margin_.3s] " <>
-                "[&>*]:animate-[lu-tin_.3s_cubic-bezier(.3,.7,.4,1)] " <>
+  @stack_kids "w-(--lu-toast-w) max-w-full [&>*]:[transition:transform_.3s_cubic-bezier(.2,.8,.2,1),margin_.3s_cubic-bezier(.2,.8,.2,1)] " <>
+                "[&>*]:animate-[lu-tin_.3s_cubic-bezier(.2,.8,.2,1)] " <>
                 "[&>:nth-child(1)]:z-3 [&>:nth-child(2)]:z-2 [&>:nth-child(3)]:z-1 " <>
                 "motion-reduce:[&>*]:animate-none motion-reduce:[&>*]:transition-none"
   # the blade's corner is the card's (12px, `rounded-lg` in midone), not `inherit`: a card with a description sits in a wrapper

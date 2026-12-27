@@ -514,7 +514,7 @@ defmodule LedgerUI.Components.Ai do
         data-part="ai-greeting-line"
         class={[
           "w-fit bg-clip-text leading-[1.15] tracking-[-.02em] text-transparent",
-          "transition-[opacity,translate] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
+          "transition-[opacity,translate] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
           @line_size,
           @gradient
         ]}
@@ -525,7 +525,7 @@ defmodule LedgerUI.Components.Ai do
         data-part="ai-greeting-tagline"
         class={[
           "leading-[1.2] text-muted",
-          "transition-[opacity,translate] delay-[120ms] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
+          "transition-[opacity,translate] delay-[120ms] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
           @tag_size
         ]}
       >

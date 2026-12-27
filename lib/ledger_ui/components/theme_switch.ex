@@ -50,7 +50,7 @@ defmodule LedgerUI.Components.ThemeSwitch do
     "md" => "[--tw:36px] [--th:22px] [--r:7px] text-[14px]",
     "sm" => "[--tw:30px] [--th:18px] [--r:6px] text-[13px]"
   }
-  @sw_track "relative block h-(--th) w-(--tw) flex-none rounded-(--r) bg-line-strong transition-[background-color] duration-150 after:absolute after:top-(--in) after:left-(--in) after:size-[calc(var(--th)-2*var(--in))] after:rounded-[calc(var(--r)-var(--in)+1px)] after:bg-white after:shadow-[0_1px_2px_rgba(0,0,0,.25)] after:transition-transform after:duration-[180ms] after:ease-[cubic-bezier(.3,.7,.4,1)] after:content-[''] group-aria-checked:bg-accent group-aria-checked:after:translate-x-[calc(var(--tw)-var(--th))]"
+  @sw_track "relative block h-(--th) w-(--tw) flex-none rounded-(--r) bg-line-strong transition-[background-color] duration-150 after:absolute after:top-(--in) after:left-(--in) after:size-[calc(var(--th)-2*var(--in))] after:rounded-[calc(var(--r)-var(--in)+1px)] after:bg-white after:shadow-[0_1px_2px_rgba(0,0,0,.25)] after:transition-transform after:duration-[180ms] after:ease-[cubic-bezier(.2,.8,.2,1)] after:content-[''] group-aria-checked:bg-accent group-aria-checked:after:translate-x-[calc(var(--tw)-var(--th))]"
 
   # the cards (`variant="cards"`): the chosen one gets the accent ring (`aria-checked`, kept by the hook)
   @card "group/card flex w-36 cursor-pointer flex-col gap-2 rounded-xl p-1 text-[13px] text-muted ring-2 ring-transparent outline-none transition-[box-shadow,color] duration-150 aria-checked:text-ink aria-checked:ring-accent focus-visible:shadow-focus-control"

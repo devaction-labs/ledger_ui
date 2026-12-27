@@ -653,6 +653,96 @@ defmodule LedgerUI.Components.ShellTest do
     end
   end
 
+  describe ":panel_tab" do
+    test "aurora and shell_main: a dock around the page, below the topbar" do
+      assigns = %{}
+
+      for html <- [
+            rendered_to_string(~H|<.shell layout="aurora">
+  <:rail>r</:rail><:topbar>TOP</:topbar><:panel_tab>TAB</:panel_tab>x
+</.shell>|),
+            rendered_to_string(~H|<.shell_main id="p">
+  <:topbar>TOP</:topbar><:panel_tab>TAB</:panel_tab>x
+</.shell_main>|)
+          ] do
+        assert html =~
+                 ~r/TOP\s*<main[^>]*data-panel-tab="dock".*>\s*<div data-part="shell-panel-tab"[^>]*>\s*TAB\s*<\/div>/
+
+        refute html =~ "contain:layout_paint"
+
+        refute html =~ "xl:mt-9"
+      end
+    end
+
+    test "with nothing above the page it leaves the room of the tab" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.shell layout="aurora">
+  <:rail>r</:rail><:panel_tab>TAB</:panel_tab>x
+</.shell>|)
+
+      assert html =~ "xl:mt-9"
+
+      floating = rendered_to_string(~H|<.shell layout="floating">
+  <:rail>r</:rail><:topbar>TOP</:topbar><:panel_tab>TAB</:panel_tab>x
+</.shell>|)
+
+      assert floating =~ "xl:mt-9"
+      assert floating =~ ~r/data-panel-tab="dock".*>\s*TAB\s*<main[^>]*>\s*TOP/
+    end
+
+    test "with folder tabs it is a card above them, with no dock" do
+      assigns = %{}
+
+      html = rendered_to_string(~H|<.shell layout="aurora">
+  <:rail>r</:rail><:tabs>FOLDER</:tabs><:panel_tab>TAB</:panel_tab>x
+</.shell>|)
+
+      refute html =~ "data-panel-tab"
+
+      assert html =~
+               ~r/<main[^>]*>\s*<div data-part="shell-panel-tab"[^>]*>\s*TAB\s*<\/div><div data-part="shell-tabs"/
+    end
+
+    test "the other layouts draw it above the topbar" do
+      assigns = %{}
+
+      sidebar =
+        rendered_to_string(~H|<.shell id="s">
+  <:sidebar>m</:sidebar><:topbar>TOP</:topbar><:panel_tab>TAB</:panel_tab>x
+</.shell>|)
+
+      side =
+        rendered_to_string(~H|<.shell layout="midone">
+  <:sidebar>m</:sidebar><:topbar>TOP</:topbar><:panel_tab>TAB</:panel_tab>x
+</.shell>|)
+
+      top =
+        rendered_to_string(~H|<.shell layout="midone" menu="top">
+  <:topbar>TOP</:topbar><:panel_tab>TAB</:panel_tab>x
+</.shell>|)
+
+      for html <- [sidebar, side, top] do
+        assert length(String.split(html, "TAB")) == 2
+        refute html =~ "data-panel-tab"
+      end
+    end
+
+    test "without the slot there is no element of its own" do
+      assigns = %{}
+
+      for html <- [
+            rendered_to_string(~H|<.shell layout="aurora"><:rail>r</:rail>x</.shell>|),
+            rendered_to_string(~H|<.shell layout="floating"><:rail>r</:rail>x</.shell>|),
+            rendered_to_string(~H|<.shell_main id="p">x</.shell_main>|)
+          ] do
+        refute html =~ "panel-tab"
+        refute html =~ "panel-dock"
+      end
+    end
+  end
+
   describe "layout=\"midone\"" do
     test "menu side: the sidebar slot on bg-shell, the page a bg-page panel with a pop-up shadow" do
       assigns = %{}

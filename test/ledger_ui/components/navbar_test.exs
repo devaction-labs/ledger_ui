@@ -398,6 +398,15 @@ defmodule LedgerUI.Components.NavbarTest do
       assert html =~ ~s(phx-target="#x")
     end
 
+    test "variant=\"tab\": a name that occurs in the text around it" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.impersonation_banner variant="tab" name="Vi" locale="en" />|)
+
+      assert html =~ ~r/Viewing as <strong[^>]*>Vi<\/strong>/
+    end
+
     test "the strip has no part of the tab" do
       assigns = %{}
       html = rendered_to_string(~H|<.impersonation_banner name="Ana" />|)

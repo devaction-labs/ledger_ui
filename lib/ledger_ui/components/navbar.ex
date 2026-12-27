@@ -1227,8 +1227,7 @@ defmodule LedgerUI.Components.Navbar do
         <%= if @label do %>
           <strong class="font-semibold text-ink">{@label}</strong>
         <% else %>
-          {impersonation_part(@name, @locale, 0)}<strong class="font-semibold text-ink max-md:block max-md:truncate">{@name}</strong>{impersonation_part(
-            @name,
+          {impersonation_part(@locale, 0)}<strong class="font-semibold text-ink max-md:block max-md:truncate">{@name}</strong>{impersonation_part(
             @locale,
             1
           )}
@@ -1333,9 +1332,10 @@ defmodule LedgerUI.Components.Navbar do
       "relative inline-flex h-7 max-md:h-10 flex-none cursor-pointer items-center gap-1.5 rounded-sm border-0 bg-ink/8 px-2.5 text-[13px] font-medium text-ink outline-none transition-colors duration-150 hover:bg-ink/12 focus-visible:shadow-focus-control xl:in-data-[panel-tab=dock]:mr-7"
 
   # The text around the name ("Viewing as " and what a language puts after it), so the name can be bold.
-  defp impersonation_part(name, locale, index) do
-    I18n.t("navbar.impersonating", locale, name: name)
-    |> String.split(name, parts: 2)
+  # Split at a mark in the place of the name: the name itself may occur in the text ("Vi" in "Viewing").
+  defp impersonation_part(locale, index) do
+    I18n.t("navbar.impersonating", locale, name: "\0")
+    |> String.split("\0", parts: 2)
     |> Enum.at(index)
   end
 

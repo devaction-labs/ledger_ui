@@ -20,7 +20,7 @@ if (JSDOM) {
   Object.assign(globalThis, {window: w, document: w.document, Event: w.Event, getComputedStyle: w.getComputedStyle.bind(w)})
   // jsdom has no layout: a segment is 50px wide, the sliding element is where the test puts it
   w.Element.prototype.getBoundingClientRect = function () {
-    const left = this.tagName === "SPAN" ? (this.at ?? 0) : Number(this.dataset.x)
+    const left = this.tagName === "I" ? (this.at ?? 0) : Number(this.dataset.x)
     return {left, top: 0, width: 50, height: 28}
   }
   w.Element.prototype.animate = function (frames, opts) {
@@ -38,8 +38,8 @@ function mount() {
   const h = Object.assign(Object.create(hook), {el, pushEvent() {}})
   h.mounted()
   const click = (v) => el.querySelector(`[data-lu-value=${v}]`).dispatchEvent(new window.MouseEvent("click", {bubbles: true}))
-  const move = () => h.anims.at(-1)
-  return {el, h, click, move, thumbs: () => el.querySelectorAll("span").length}
+  const move = () => h.sliding.anims.at(-1)
+  return {el, h, click, move, thumbs: () => el.querySelectorAll("i").length}
 }
 
 test("no extra element at rest; a click slides from the old segment to the new one", {skip}, () => {
@@ -50,14 +50,15 @@ test("no extra element at rest; a click slides from the old segment to the new o
   assert.deepEqual(move().frames.map((f) => f.translate), ["0px 0px", "52px 0px"])
   move().onfinish()
   assert.equal(thumbs(), 0)
-  assert.equal(h.thumb, null)
+  assert.equal(h.sliding.thumb, null)
+  assert.equal(h.el.style.isolation, "")
 })
 
 test("a click in the middle starts from where the surface is", {skip}, () => {
   const {h, click, move, thumbs} = mount()
   click("c")
-  const first = [...h.anims]
-  h.thumb.at = 30
+  const first = [...h.sliding.anims]
+  h.sliding.thumb.at = 30
   click("a")
   assert.equal(move().frames[0].translate, "30px 0px")
   assert.ok(first.every((a) => a.cancelled))
@@ -67,11 +68,11 @@ test("a click in the middle starts from where the surface is", {skip}, () => {
 test("a patch that drops the element does not end the slide", {skip}, () => {
   const {h, click} = mount()
   click("b")
-  const {thumb, anims} = h
+  const {thumb, anims} = h.sliding
   thumb.remove()
   h.updated()
   assert.ok(thumb.isConnected)
-  assert.equal(h.anims, anims)
+  assert.equal(h.sliding.anims, anims)
 })
 
 test("a new value from the server slides too; the same value does not", {skip}, () => {

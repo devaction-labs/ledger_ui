@@ -347,8 +347,8 @@ css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py 
    Uso no app:   @import "tailwindcss";  @import "../../deps/ledger_ui/assets/css/ledger_ui.css"; */
 @source "../../lib";
 
-/* dark: vale o tema mais próximo (claro dentro de escuro volta ao claro; escuro>claro>escuro, ao escuro). Especificidade zero. */
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *):not(:where([data-theme=dark] [data-theme=light], [data-theme=dark] [data-theme=light] *):not(:where([data-theme=dark] [data-theme=light] [data-theme=dark], [data-theme=dark] [data-theme=light] [data-theme=dark] *))));
+/* dark: vale o tema mais próximo (claro dentro de escuro volta ao claro; escuro>claro>escuro, ao escuro; vale até quatro níveis alternados). Especificidade zero. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *):not(:where([data-theme=dark] [data-theme=light], [data-theme=dark] [data-theme=light] *):not(:where([data-theme=dark] [data-theme=light] [data-theme=dark], [data-theme=dark] [data-theme=light] [data-theme=dark] *):not(:where([data-theme=dark] [data-theme=light] [data-theme=dark] [data-theme=light], [data-theme=dark] [data-theme=light] [data-theme=dark] [data-theme=light] *)))));
 @custom-variant midone (&:where([data-palette=midone], [data-palette=midone] *));
 
 {chr(10).join(inputs)}

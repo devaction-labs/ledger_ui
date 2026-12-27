@@ -107,12 +107,14 @@ test("the sliding surface has the colour of the chosen segment in each theme", {
   delete document.documentElement.dataset.theme
 })
 
-test("the nearest data-theme decides the sliding surface (light in dark, dark in light, dark > light > dark)", {skip}, () => {
+test("the nearest data-theme decides the sliding surface (light in dark, dark in light, dark > light > dark, four levels)", {skip}, () => {
   const cases = [
     [["dark", "light"], "--lu-bg-panel"],
     [["light", "dark"], "--lu-ink"],
     [["dark", "light", "dark"], "--lu-ink"],
     [["light", "dark", "light"], "--lu-bg-panel"],
+    [["dark", "light", "dark", "light"], "--lu-bg-panel"],
+    [["light", "dark", "light", "dark"], "--lu-ink"],
   ]
   for (const [chain, token] of cases) {
     const {el, h, click} = mount()

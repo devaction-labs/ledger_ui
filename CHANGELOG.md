@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.42.10 — 2026-12-27
+
+### Correções
+
+- **shell `midone` · moldura no escuro com `data-theme="dark"` no próprio shell:** quando o tema escuro vinha no próprio `<.shell>` (sem `data-palette`), a moldura ficava `#101113` em vez de `#151618`. Agora fica `#151618`. Com o tema num elemento acima, nada muda. Nos dois casos o app ainda pode trocar `--lu-bg-shell` na moldura por `style`.
+- **`dark:` com quatro temas alternados:** em escuro>claro>escuro>claro a variante ainda valia como escura, enquanto o `segmented` (hook) já decidia pelo claro. Agora vale o tema mais próximo até quatro níveis.
+
 ## 0.42.9 — 2026-12-27
 
 ### Novidades

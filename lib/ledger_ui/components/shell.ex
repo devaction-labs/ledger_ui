@@ -1238,13 +1238,19 @@ defmodule LedgerUI.Components.Shell do
   # In the dark theme without a `data-palette` (on the frame or above it) the frame keeps the `bg-shell` of 0.42.7 (#151618,
   # derived from gray-900), because the token became #101113 in 0.42.8 and the frame would merge with the page. It redefines
   # `--lu-bg-shell` on the frame, so the tab layer of the menu follows. The palettes and the other layouts are not touched.
-  # One literal class (Tailwind reads the source text); `_` stands for a space.
+  # Two literal classes (Tailwind reads the source text); `_` stands for a space. The first has no `!`: the theme is on an
+  # ancestor, and an app can still redefine `--lu-bg-shell` on the frame (inline style). The second, with `!` at the end,
+  # only matches when the frame itself has `data-theme="dark"` (it arrives through `@rest`): there the unlayered rule
+  # `[data-theme="dark"]{--lu-bg-shell:...}` of ledger_ui.css sits on the same element and would beat the utility layer. It skips a
+  # frame whose inline `style` sets `--lu-bg-shell`, so the app still wins there too.
   @midone_shell_dark "dark:[&:not(:where([data-palette],[data-palette]_*))]:[--lu-bg-shell:oklch(from_var(--color-gray-900)_0.1999_calc(c_*_1.164)_calc(h_+_5.502))]"
+  @midone_shell_dark_own "[&[data-theme=dark]:not([style*=--lu-bg-shell]):not(:where([data-palette],[data-palette]_*))]:[--lu-bg-shell:oklch(from_var(--color-gray-900)_0.1999_calc(c_*_1.164)_calc(h_+_5.502))]!"
 
   defp midone_class(full, menu, class) do
     cx([
       "relative isolate flex flex-col overflow-hidden bg-shell text-on-shell",
       @midone_shell_dark,
+      @midone_shell_dark_own,
       if(full, do: "h-dvh", else: "h-(--lu-shell-min,640px)"),
       menu == "top" && "px-3 pb-3 xl:px-4 xl:pb-4",
       class

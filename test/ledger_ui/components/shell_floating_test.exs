@@ -215,6 +215,35 @@ defmodule LedgerUI.Components.ShellFloatingTest do
       refute h =~ "min-h-dvh"
     end
 
+    test "dark: the page, the status and the aside sit one step above the frame (bg-panel over bg-shell)" do
+      for h <- [render_floating([]), render_floating(height: "screen")] do
+        assert h =~ "border-line bg-page p-0 shadow-sm dark:bg-panel"
+      end
+
+      assigns = %{}
+
+      h =
+        rendered_to_string(~H"""
+        <.shell layout="floating">
+          <:rail>r</:rail>
+          <:status>s</:status>
+          <:aside>a</:aside>
+          p
+        </.shell>
+        """)
+
+      for part <- ~w(shell-main shell-status shell-aside) do
+        [tag] = Regex.run(~r/<[a-z]+ [^>]*data-part="#{part}"[^>]*>/, h)
+        assert tag =~ "bg-page", part
+        assert tag =~ "dark:bg-panel", part
+      end
+    end
+
+    test "dark: the current item of the sub menu is bg-selected" do
+      assert render_floating([]) =~
+               "dark:[&_[data-part=sidebar-nav-link][aria-current=page]]:bg-selected"
+    end
+
     test "sidebar_nav is imported by use LedgerUI (and listed in the imports of Shell)" do
       assert {:sidebar_nav, 1} in LedgerUI.Components.__imports__(LedgerUI.Components.Shell)
       assigns = %{}

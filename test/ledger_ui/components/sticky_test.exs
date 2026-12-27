@@ -12,6 +12,9 @@ defmodule LedgerUI.Components.StickyTest do
     assert html =~ ~s(data-stuck-class="shadow")
     assert html =~ "sticky top-0 z-20 bg-page"
     refute html =~ "data-[stuck]:shadow"
+    # dark: the colour of the page of a shell, except in the midone layout
+    assert html =~ "[data-part=shell-main]:not([data-layout=midone]_*)"
+    assert html =~ "_&amp;]:bg-panel"
   end
 
   test "without a stuck class the stuck state draws the bottom line" do

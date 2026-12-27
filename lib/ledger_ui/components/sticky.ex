@@ -85,7 +85,8 @@ defmodule LedgerUI.Components.Sticky do
       data-stuck-class={@stuck_class}
       class={
         cx([
-          "sticky top-0 z-20 bg-page",
+          # on the page of a shell it takes the colour of that page (`bg-panel` in the dark theme, except in `midone`)
+          "sticky top-0 z-20 bg-page dark:[:where([data-part=shell-main]:not([data-layout=midone]_*))_&]:bg-panel",
           !@stuck_class && "data-[stuck]:shadow-[0_1px_0_var(--lu-line)]",
           @class
         ])

@@ -44,8 +44,9 @@ defmodule LedgerUI.Components.Segmented do
   @track "isolate gap-0.5 bg-tray p-[3px] midone:border midone:border-line midone:bg-transparent"
   @track_sunken "isolate gap-0.5 bg-sunken p-[3px] midone:border midone:border-line"
 
+  # dark: `bg-panel` is darker than the track and equal to the floating page, so the chosen one is `ink` at 8%, lighter than any track
   # the tracking takes back the width Inter gains from 400 to 500, so choosing a segment does not push the others
-  @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-normal text-muted aria-pressed:font-medium aria-selected:font-medium aria-pressed:tracking-[-.0073em] aria-selected:tracking-[-.0073em] transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-xs aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-xs not-disabled:cursor-pointer"
+  @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-normal text-muted aria-pressed:font-medium aria-selected:font-medium aria-pressed:tracking-[-.0073em] aria-selected:tracking-[-.0073em] transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-xs aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-xs dark:aria-pressed:bg-ink/8 dark:aria-selected:bg-ink/8 not-disabled:cursor-pointer"
 
   @count "inline-grid h-5 min-w-5 place-items-center rounded-full bg-line-strong px-1 text-[11.5px] leading-none tracking-normal text-ink-2 tabular-nums"
 

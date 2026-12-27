@@ -546,6 +546,17 @@ defmodule LedgerUI.ThemeCssTest do
 
   @new_color_tokens ~w(on-shell bg-popover warn-2 neutral on-neutral)
 
+  test "dark: the nearest data-theme wins in nested themes" do
+    dark = "[data-theme=dark], [data-theme=dark] *"
+    light = "[data-theme=dark] [data-theme=light], [data-theme=dark] [data-theme=light] *"
+
+    back =
+      "[data-theme=dark] [data-theme=light] [data-theme=dark], [data-theme=dark] [data-theme=light] [data-theme=dark] *"
+
+    assert @css =~
+             "@custom-variant dark (&:where(#{dark}):not(:where(#{light}):not(:where(#{back}))));"
+  end
+
   test "midone: variant, new tokens and utilities exist" do
     assert @css =~
              "@custom-variant midone (&:where([data-palette=midone], [data-palette=midone] *));"

@@ -406,7 +406,7 @@ defmodule LedgerUI.Components.ShellTest do
       float = rendered_to_string(~H|<.shell id="s" float><:sidebar>m</:sidebar>x</.shell>|)
       refute float =~ "max-md"
       assert float =~ "py-2 pr-2"
-      assert float =~ ~s(bg-page p-0 rounded-2xl border border-line shadow-sm")
+      assert float =~ ~s(bg-page p-0 dark:bg-panel rounded-2xl border border-line shadow-sm")
 
       full = rendered_to_string(~H|<.shell id="s" full><:sidebar>m</:sidebar>x</.shell>|)
       refute full =~ "max-md:p-0"
@@ -485,7 +485,9 @@ defmodule LedgerUI.Components.ShellTest do
       full =
         rendered_to_string(~H|<.shell id="s" main_border="full"><:sidebar>m</:sidebar>x</.shell>|)
 
-      assert full =~ ~s(class="flex min-w-0 flex-1 flex-col bg-page p-0 border border-line)
+      assert full =~
+               ~s(class="flex min-w-0 flex-1 flex-col bg-page p-0 dark:bg-panel border border-line)
+
       refute full =~ "border-l border-line"
 
       built_in =

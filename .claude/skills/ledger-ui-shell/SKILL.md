@@ -409,7 +409,7 @@ Attributes always win over the config.
 | `active_style` | `:string` | `"raised"` | `raised`, `flat` - The active item of the built-in menu: `raised` (panel, ring, shadow) or `flat` (`bg-selected`, no shadow, no ring). |
 | `collapsed_style` | `:string` | `"default"` | `default`, `rail` - The collapsed built-in menu: `default` or `rail` (68px, brand with no box, 40px items, counts as dots, group titles as lines; see `sidebar/1`). |
 | `fill` | `:string` | `"screen"` | `screen`, `parent` - How `full` takes its height: `screen` is the viewport (`min-h-screen`); `parent` fills what its parent flex column leaves (`min-h-0 flex-1`), for a page with a banner above the shell. |
-| `surface` | `:string` | `"shell"` | `shell`, `page` - The color behind the menu and around a floating page: `shell` (the tinted `bg-shell`) or `page` (`bg-page`, the same as the page). |
+| `surface` | `:string` | `"shell"` | `shell`, `page` - The color behind the menu and around a floating page: `shell` (the tinted `bg-shell`) or `page` (the same as the page: `bg-page`, `bg-panel` in the dark theme). |
 | `phone` | `:string` | `"default"` | `default`, `topbar` - Below `md`: `topbar` stacks the shell in a column and hides the built-in menu, so only the top bar and the page remain (the menu is then the top bar's). |
 | `min_height` | `:string` | `nil` | The minimum height of the shell, a CSS length ("900px", "40rem"). Default: 520px, or the viewport with `full`. |
 | `sidebar_open` | `:boolean` | `nil` | The open state of the menu (the `open` / `is-sidebar-open` classes). Default: open for the `sidebar` and `sideblock` layouts. |

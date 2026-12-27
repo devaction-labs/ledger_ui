@@ -379,7 +379,7 @@ export default {
       if (payload) this.push(d, payload)
     }
     if (reduced() || !ghost) return done()
-    ghost.style.transition = "transform .18s cubic-bezier(.3,.7,.4,1)"
+    ghost.style.transition = "transform .18s cubic-bezier(.2,.8,.2,1)"
     ghost.style.transform = `translate(${dest.left}px, ${dest.top}px) rotate(0deg)`
     let called = false
     const once = () => { if (!called) { called = true; done() } }

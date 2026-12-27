@@ -775,13 +775,29 @@ defmodule LedgerUI.Components.ShellTest do
     test "the frame keeps the 0.42.7 shell color in the dark theme without a palette; other layouts do not" do
       assigns = %{}
 
-      mid =
+      value =
         "[--lu-bg-shell:oklch(from_var(--color-gray-900)_0.1999_calc(c_*_1.164)_calc(h_+_5.502))]"
 
+      guard = "not(:where([data-palette],[data-palette]_*))"
+      # the theme on an ancestor: no important, so an inline `--lu-bg-shell` of the app still wins
+      normal = "dark:[&amp;:#{guard}]:#{value}"
+
+      # the theme on the frame itself: `!` so it beats the unlayered `[data-theme=dark]` rule on the same element
+      own = "[&amp;[data-theme=dark]:not([style*=--lu-bg-shell]):#{guard}]:#{value}!"
+
       html = rendered_to_string(~H|<.shell layout="midone"><:sidebar>m</:sidebar>x</.shell>|)
-      assert html =~ "dark:"
-      assert html =~ mid
-      assert html =~ "[data-palette]_*"
+      assert html =~ ~s(#{normal} )
+      assert html =~ own
+      refute html =~ "#{normal}!"
+
+      html =
+        rendered_to_string(
+          ~H|<.shell layout="midone" data-theme="dark"><:sidebar>m</:sidebar>x</.shell>|
+        )
+
+      assert html =~ ~s(data-theme="dark")
+      assert html =~ normal
+      assert html =~ own
 
       floating = rendered_to_string(~H|<.shell layout="floating"><:rail>r</:rail>x</.shell>|)
       aurora = rendered_to_string(~H|<.shell layout="aurora"><:rail>r</:rail>x</.shell>|)

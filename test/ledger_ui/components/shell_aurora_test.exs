@@ -202,9 +202,9 @@ defmodule LedgerUI.Components.ShellAuroraTest do
 
   # the markup of 0.28.0, captured before `panel_padded` and `:tabs_end` existed
   @ref_main ~s(<main data-part="shell-main" class="flex min-h-0 min-w-0 flex-1 flex-col">)
-  @ref_panel ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 border border-line-card/70">)
+  @ref_panel ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 dark:bg-panel border border-line-card/70">)
   @ref_tabs ~s(<div data-part="shell-tabs" class="relative min-w-0 max-md:overflow-x-auto">)
-  @ref_panel_tabs ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 rounded-tl-none">)
+  @ref_panel_tabs ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 dark:bg-panel rounded-tl-none">)
 
   describe "without panel_padded and :tabs_end the markup is the one of 0.28.0" do
     test "no tabs: main and panel byte for byte" do
@@ -229,7 +229,7 @@ defmodule LedgerUI.Components.ShellAuroraTest do
       panel = panel_tag(render2(%{padded: false}))
 
       assert panel ==
-               ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page border border-line-card/70">)
+               ~s(<div data-part="shell-panel" class="min-w-0 flex-1 rounded-lg bg-page dark:bg-panel border border-line-card/70">)
 
       refute panel =~ ~r/(^|[\s"])(md:)?p-\d/
     end
@@ -239,7 +239,7 @@ defmodule LedgerUI.Components.ShellAuroraTest do
         panel_tag(render2(%{padded: false, with_tabs: true, main_class: "overflow-hidden"}))
 
       assert panel =~
-               ~s(class="min-w-0 flex-1 rounded-lg bg-page rounded-tl-none overflow-hidden")
+               ~s(class="min-w-0 flex-1 rounded-lg bg-page dark:bg-panel rounded-tl-none overflow-hidden")
     end
 
     test "only the panel changes" do

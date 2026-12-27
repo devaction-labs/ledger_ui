@@ -140,8 +140,8 @@ on in slot mode and off in data mode (the `navbar/1` scrolls with the page there
 
 The icon rail, a sub menu and a floating page on the `bg-shell` background (8px of space above,
 below and to the right). It is one more `layout` of `shell/1`, with the slots `:rail` (required),
-`:submenu`, `:aside` and `:topbar`; the content is the page (`bg-page`, radius 18, border,
-`shadow-sm`). The rail is the 64px `main_sidebar/1`, the sub menu a 236px column with a left border
+`:submenu`, `:aside` and `:topbar`; the content is the page (`bg-page`, `bg-panel`
+in the dark theme, radius 18, border, `shadow-sm`). The rail is the 64px `main_sidebar/1`, the sub menu a 236px column with a left border
 (a `sub_nav/1` or `sidebar_panel/1` fills it), and the `:aside` a 440px panel from `lg` (below it,
 under the page). Below `md` the rail is a row on top and the sub menu goes under it. As in `aurora`,
 `nav`, `format` and the open state of the sidebar do not apply.
@@ -200,7 +200,7 @@ on the flat `bg-app` background of the whole page (`min-h-dvh`), gap 10 and padd
   * `:rail` (required): the `rail/1`. Its column hugs the rail (48px compact, 232px expanded) and
     sticks to the viewport on `md` and up; below `md` the rail is the floating bottom bar and the
     page leaves 96px under the content for it.
-  * `inner_block`: the content of the main panel (`bg-panel`, radius 18, a `line-strong` border,
+  * `inner_block`: the content of the main panel (`bg-page`, `bg-panel` in the dark theme, radius 14, a `line-card` border,
     no shadow), inside the `<main>`. The panel has `p-4 md:p-6`; `panel_padded={false}` takes
     it out, for a page that draws its own padding (a class in `main_class` cannot: `md:p-6` wins
     in the generated CSS).

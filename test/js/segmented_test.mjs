@@ -96,3 +96,13 @@ test("reduced motion changes at once; destroyed cleans up", {skip}, () => {
   h.destroyed()
   assert.equal(thumbs(), 0)
 })
+
+test("the sliding surface has the colour of the chosen segment in each theme", {skip}, () => {
+  for (const [theme, token] of [["light", "--lu-bg-panel"], ["dark", "--lu-ink"]]) {
+    const {h, click} = mount()
+    document.documentElement.dataset.theme = theme
+    click("b")
+    assert.ok(h.sliding.surface.background.includes(`var(${token})`), theme)
+  }
+  delete document.documentElement.dataset.theme
+})

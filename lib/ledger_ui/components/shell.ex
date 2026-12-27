@@ -168,7 +168,7 @@ defmodule LedgerUI.Components.Shell do
     * `:rail` (required): the `rail/1`. Its column hugs the rail (48px compact, 232px expanded) and
       sticks to the viewport on `md` and up; below `md` the rail is the floating bottom bar and the
       page leaves 96px under the content for it.
-    * `inner_block`: the content of the main panel (`bg-panel`, radius 18, a `line-strong` border,
+    * `inner_block`: the content of the main panel (`bg-page`, `bg-panel` in the dark theme, radius 14, a `line-card` border,
       no shadow), inside the `<main>`. The panel has `p-4 md:p-6`; `panel_padded={false}` takes
       it out, for a page that draws its own padding (a class in `main_class` cannot: `md:p-6` wins
       in the generated CSS).
@@ -369,8 +369,8 @@ defmodule LedgerUI.Components.Shell do
   @aurora_nav "flex min-h-0 min-w-0 max-md:contents md:sticky md:top-2.5 md:h-[calc(100dvh-1.25rem)] md:overflow-hidden md:rounded-[18px] md:bg-panel md:shadow-xs md:ring-1 md:ring-line-card/70"
   @aurora_nav_rail "max-md:contents md:w-[52px] md:flex-none md:border-e md:border-line-card/70 md:bg-ink/[2.5%] md:[&_[data-part=rail]]:w-full"
   @aurora_nav_side "flex min-h-0 min-w-0 flex-col max-md:hidden md:w-[220px] md:flex-none md:[&_[data-lu-format=card]]:rounded-none! md:[&_[data-lu-format=card]]:border-0! md:[&_[data-lu-format=card]]:bg-transparent!"
-  @aurora_panel "min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7"
-  @aurora_panel_flush "min-w-0 flex-1 rounded-lg bg-page"
+  @aurora_panel "min-w-0 flex-1 rounded-lg bg-page px-4 py-5 md:px-6 md:py-7 dark:bg-panel"
+  @aurora_panel_flush "min-w-0 flex-1 rounded-lg bg-page dark:bg-panel"
 
   @aurora_cols_motion "md:transition-[grid-template-columns] md:duration-200 md:ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
 

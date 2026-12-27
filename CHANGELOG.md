@@ -4,7 +4,7 @@
 
 ### Correções
 
-- **shell `layout="floating"` · a página volta a ficar acima do fundo no escuro:** o painel da página, o `:status` e o `:aside` usam `bg-panel` no tema escuro (`#161718`; era `bg-page`, `#101113`), e o `bg-shell` escuro da paleta padrão passa de `#151618` para `#101113`. Antes a página era mais escura que o menu em volta. O `bg-shell` (e o `bg-app`, que o segue) é o mesmo token em todos os layouts: no escuro, `sidebar` e `aurora` ficam com o fundo da janela igual ao `bg-page`. No claro nada muda.
+- **shell `floating` e `aurora` · a página volta a ficar acima do fundo no escuro:** o painel da página, o `:status` e o `:aside` usam `bg-panel` no tema escuro (`#161718`; era `bg-page`, `#101113`), e o `bg-shell` escuro da paleta padrão passa de `#151618` para `#101113`. Antes a página era mais escura que o menu em volta. O `bg-shell` (e o `bg-app`, que o segue) é o mesmo token em todos os layouts, então o painel da página do `aurora` (e do `shell_main`) também usa `bg-panel` no escuro; no `sidebar`, o menu fica com a cor da página e a linha entre os dois os separa. No claro nada muda.
 - **Item ativo do menu e `segmented` no escuro:** o item ativo do `sidebar_nav_link` (e dos outros links de menu que usam o mesmo desenho) usa `bg-selected` (`#262729`), e a opção escolhida do `segmented` (e do `radio_group variant="segmented"`) usa `ink` a 8%, mais claro que a trilha `tray` ou `sunken`. Antes os dois usavam `bg-panel`, que sumiria sobre a página nova e já era mais escuro que a trilha do `segmented`. A superfície que desliza acompanha. No claro nada muda.
 
 ## 0.42.7 — 2026-12-27

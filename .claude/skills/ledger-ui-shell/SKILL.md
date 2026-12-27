@@ -200,7 +200,7 @@ on the flat `bg-app` background of the whole page (`min-h-dvh`), gap 10 and padd
   * `:rail` (required): the `rail/1`. Its column hugs the rail (48px compact, 232px expanded) and
     sticks to the viewport on `md` and up; below `md` the rail is the floating bottom bar and the
     page leaves 96px under the content for it.
-  * `inner_block`: the content of the main panel (`bg-panel`, radius 18, a `line-strong` border,
+  * `inner_block`: the content of the main panel (`bg-page`, `bg-panel` in the dark theme, radius 14, a `line-card` border,
     no shadow), inside the `<main>`. The panel has `p-4 md:p-6`; `panel_padded={false}` takes
     it out, for a page that draws its own padding (a class in `main_class` cannot: `md:p-6` wins
     in the generated CSS).

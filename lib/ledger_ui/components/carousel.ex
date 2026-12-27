@@ -37,11 +37,12 @@ defmodule LedgerUI.Components.Carousel do
   # that stretch when current.
   @arrow "absolute z-[2] top-[calc(50%-15px)] midone:top-[calc(50%-18px)] midone:size-9 midone:rounded-full midone:border-line midone:bg-panel midone:shadow-xs midone:hover:bg-hover midone:focus-visible:ring-3 midone:focus-visible:ring-focus-ring midone:[&_svg]:size-4"
   @slide "flex flex-none items-end rounded-[12px] midone:rounded-lg p-3 font-semibold text-white [:where(&)]:h-[130px] [:where(&)]:w-[260px]"
-  @dot "h-1 w-[18px] cursor-pointer rounded-[2px] bg-line-strong aria-[current=true]:bg-ink midone:h-1.5 midone:w-4 midone:rounded-full midone:transition-all midone:aria-[current=true]:w-8 midone:aria-[current=true]:bg-accent"
+  # The `before:` is the bullet's touch area (24px tall, up to the neighbour's), with nothing drawn.
+  @dot "relative h-1 w-[18px] cursor-pointer rounded-[2px] bg-line-strong transition-[width,background-color] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] before:absolute before:-inset-x-[3px] before:-inset-y-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring aria-[current=true]:bg-ink midone:h-1.5 midone:w-4 midone:rounded-full midone:aria-[current=true]:w-8 midone:aria-[current=true]:bg-accent"
   @dot_demo "animate-[mo-cdot_9s_infinite] [animation-delay:var(--dl)]"
   @track_demo "animate-[mo-car_9s_cubic-bezier(.6,0,.2,1)_infinite]"
   @fade_demo "[&>*]:animate-[mo-fade3_9s_infinite] [&>*]:[animation-delay:var(--dl)] [&>*]:[grid-area:1/1] [&>*]:w-full [&>*]:opacity-0"
-  @thumb "size-16 cursor-pointer overflow-hidden rounded-md border-0 p-0 aria-[current=true]:shadow-[0_0_0_2px_var(--lu-bg-page),0_0_0_4px_var(--lu-accent-500)]"
+  @thumb "size-16 cursor-pointer overflow-hidden rounded-md border-0 p-0 transition-shadow duration-150 aria-[current=true]:shadow-[0_0_0_2px_var(--lu-bg-page),0_0_0_4px_var(--lu-accent-500)]"
 
   @effects ~w(slide fade flip cube cards coverflow creative)
 

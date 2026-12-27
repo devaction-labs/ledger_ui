@@ -553,8 +553,11 @@ defmodule LedgerUI.ThemeCssTest do
     back =
       "[data-theme=dark] [data-theme=light] [data-theme=dark], [data-theme=dark] [data-theme=light] [data-theme=dark] *"
 
+    back2 =
+      "[data-theme=dark] [data-theme=light] [data-theme=dark] [data-theme=light], [data-theme=dark] [data-theme=light] [data-theme=dark] [data-theme=light] *"
+
     assert @css =~
-             "@custom-variant dark (&:where(#{dark}):not(:where(#{light}):not(:where(#{back}))));"
+             "@custom-variant dark (&:where(#{dark}):not(:where(#{light}):not(:where(#{back}):not(:where(#{back2})))));"
   end
 
   test "midone: variant, new tokens and utilities exist" do

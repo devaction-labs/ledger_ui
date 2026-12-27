@@ -195,7 +195,7 @@ defmodule LedgerUI.Components.PixelCard do
       :if={@arrow}
       data-part="pixel-card-arrow"
       class={[
-        "absolute right-3.5 bottom-3.5 -translate-x-1 text-(--px) opacity-0 transition-all duration-200 ease-[ease] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-data-[lit]:translate-x-0 group-data-[lit]:opacity-100",
+        "absolute right-3.5 bottom-3.5 -translate-x-1 text-(--px) opacity-0 transition-[translate,opacity] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-data-[lit]:translate-x-0 group-data-[lit]:opacity-100",
         @loop && "animate-[lu-pxarr_4s_ease_infinite]"
       ]}
     ><.icon name="arrow-right" size="md" /></span>

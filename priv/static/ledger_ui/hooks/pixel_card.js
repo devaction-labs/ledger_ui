@@ -28,7 +28,7 @@ function matches(el, selector) {
 
 export default {
   mounted() {
-    this.show = () => this.draw();
+    this.show = () => this.draw(true);
     this.el.addEventListener("pointerenter", this.show);
     this.el.addEventListener("focusin", this.show);
     if (this.always()) this.draw();
@@ -48,7 +48,10 @@ export default {
     return this.el.hasAttribute("data-lit") || this.el.hasAttribute("data-lu-loop");
   },
 
-  draw() {
+  // `fade`: the matrix is born with the card already hovered, so there is no change for its opacity
+  // transition to follow. It starts transparent, and the first time fades in like the others. Not after
+  // a patch, where it was already on show.
+  draw(fade = false) {
     if (this.el.querySelector(':scope > [data-part="pixel-card-grid"]')) return;
     const grid = document.createElement("span");
     grid.setAttribute("data-part", "pixel-card-grid");
@@ -66,6 +69,11 @@ export default {
       html += `<i class="${cell}" style="--o1:${pick()};--o2:${pick()};--o3:${pick()}"></i>`;
     }
     grid.innerHTML = html;
+    if (fade) grid.style.opacity = "0";
     this.el.insertBefore(grid, this.el.firstChild);
+    if (fade) {
+      void getComputedStyle(grid).opacity;
+      grid.style.opacity = "";
+    }
   },
 };

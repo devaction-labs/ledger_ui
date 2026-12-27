@@ -42,11 +42,31 @@ defmodule LedgerUI.Components.RefinementTest do
   end
 
   describe "the click area of a small control is at least 24px" do
-    test "bare checkbox: 24px, and the input stays out of the positioned layer (drag grip of a table)" do
+    test "bare checkbox: 24px, positioned by the input itself (a scroller has to clip it)" do
       assigns = %{}
       html = rendered_to_string(~H|<.checkbox id="x" name="c" aria-label="Row" />|)
-      assert class_of(html, "input[type=checkbox]") =~ "before:size-6"
-      refute "relative" in String.split(class_of(html, "input[type=checkbox]"))
+      classes = String.split(class_of(html, "input[type=checkbox]"))
+      assert "before:size-6" in classes
+      assert "relative" in classes
+    end
+
+    test "table: the box is positioned, and static with no area in a row with a grip" do
+      for grip <- [false, true] do
+        assigns = %{grip: grip}
+
+        html =
+          rendered_to_string(~H"""
+          <.table id="t" rows={[%{id: 1, name: "Ana"}]} on_select="sel" selected={[]} grip={@grip}>
+            <:col :let={r} label="Name">{r.name}</:col>
+          </.table>
+          """)
+
+        assert "relative" in String.split(
+                 class_of(html, "tbody [data-part=table-checkbox-input]")
+               )
+
+        assert html =~ "[&amp;_input]:static [&amp;_input]:before:hidden" == grip
+      end
     end
 
     test "remove button of a chip: 14px + 2 x 5px" do

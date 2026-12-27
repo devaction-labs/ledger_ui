@@ -42,10 +42,11 @@ defmodule LedgerUI.Components.RefinementTest do
   end
 
   describe "the click area of a small control is at least 24px" do
-    test "bare checkbox: 13px inside the border + 2 x 5.5px" do
+    test "bare checkbox: 24px, and the input stays out of the positioned layer (drag grip of a table)" do
       assigns = %{}
       html = rendered_to_string(~H|<.checkbox id="x" name="c" aria-label="Row" />|)
-      assert class_of(html, "input[type=checkbox]") =~ "before:-inset-[5.5px]"
+      assert class_of(html, "input[type=checkbox]") =~ "before:size-6"
+      refute "relative" in String.split(class_of(html, "input[type=checkbox]"))
     end
 
     test "remove button of a chip: 14px + 2 x 5px" do

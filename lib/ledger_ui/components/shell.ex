@@ -492,7 +492,7 @@ defmodule LedgerUI.Components.Shell do
     default: "shell",
     values: ~w(shell page),
     doc:
-      "The color behind the menu and around a floating page: `shell` (the tinted `bg-shell`) or `page` (`bg-page`, the same as the page)."
+      "The color behind the menu and around a floating page: `shell` (the tinted `bg-shell`) or `page` (the same as the page: `bg-page`, `bg-panel` in the dark theme)."
 
   attr :phone, :string,
     default: "default",
@@ -1058,7 +1058,7 @@ defmodule LedgerUI.Components.Shell do
         :main_classes,
         cx([
           # `p-0`: a page stylesheet that styles the bare `main` element must not pad the shell's column
-          "flex min-w-0 flex-1 flex-col bg-page p-0",
+          "flex min-w-0 flex-1 flex-col bg-page p-0 dark:bg-panel",
           cond do
             float? and full? ->
               [
@@ -1410,7 +1410,7 @@ defmodule LedgerUI.Components.Shell do
   defp midone_top_class(true), do: cx([@top_entry, @top_tab_vars, @top_tab])
   defp midone_top_class(_), do: cx([@top_entry, @top_off])
 
-  defp surface_class("page"), do: "bg-page"
+  defp surface_class("page"), do: "bg-page dark:bg-panel"
   defp surface_class(_), do: "bg-shell"
 
   @doc """
@@ -1853,7 +1853,7 @@ defmodule LedgerUI.Components.Shell do
     ~H"""
     <div
       data-part="wire-bar"
-      class="flex h-[22px] items-center gap-1.5 border-b border-line bg-page px-2.5"
+      class="flex h-[22px] items-center gap-1.5 border-b border-line bg-page px-2.5 dark:bg-panel"
     >
       <.wi w="w-[8%]" /><.wi w="w-[8%]" on /><.wi w="w-[8%]" /><.wi w="w-[10%]" class="ml-auto" />
     </div>
@@ -1864,7 +1864,7 @@ defmodule LedgerUI.Components.Shell do
     ~H"""
     <div
       data-part="wire-bar-simple"
-      class="flex h-[22px] items-center gap-1.5 border-b border-line bg-page px-2.5"
+      class="flex h-[22px] items-center gap-1.5 border-b border-line bg-page px-2.5 dark:bg-panel"
     >
       <.wi w="w-[18%]" /><.wi w="w-[10%]" class="ml-auto" />
     </div>
@@ -1878,7 +1878,7 @@ defmodule LedgerUI.Components.Shell do
     <div
       data-part="wire-main"
       class={[
-        "flex flex-1 flex-col gap-[7px] bg-page p-2.5",
+        "flex flex-1 flex-col gap-[7px] bg-page p-2.5 dark:bg-panel",
         @framed && "rounded-md shadow-[0_0_0_1px_var(--lu-line),var(--lu-shadow-sm)]"
       ]}
     >
@@ -1942,8 +1942,8 @@ defmodule LedgerUI.Components.Shell do
 
   # Inside the shell the header sticks to the top (and blurs what scrolls under it).
   @topbar "flex shrink-0 items-center border-b border-line " <>
-            "group-not-[.is-header-not-sticky]/shell:sticky group-not-[.is-header-not-sticky]/shell:top-0 group-not-[.is-header-not-sticky]/shell:z-30 group-not-[.is-header-not-sticky]/shell:bg-page " <>
-            "group-[.is-header-blur:not(.is-header-not-sticky)]/shell:bg-[color-mix(in_srgb,var(--lu-bg-page)_82%,transparent)] group-[.is-header-blur:not(.is-header-not-sticky)]/shell:backdrop-blur-[8px]"
+            "group-not-[.is-header-not-sticky]/shell:sticky group-not-[.is-header-not-sticky]/shell:top-0 group-not-[.is-header-not-sticky]/shell:z-30 group-not-[.is-header-not-sticky]/shell:bg-page dark:group-not-[.is-header-not-sticky]/shell:bg-panel " <>
+            "group-[.is-header-blur:not(.is-header-not-sticky)]/shell:bg-[color-mix(in_srgb,var(--lu-bg-page)_82%,transparent)] dark:group-[.is-header-blur:not(.is-header-not-sticky)]/shell:bg-[color-mix(in_srgb,var(--lu-bg-panel)_82%,transparent)] group-[.is-header-blur:not(.is-header-not-sticky)]/shell:backdrop-blur-[8px]"
 
   @doc false
   def topbar_classes, do: @topbar

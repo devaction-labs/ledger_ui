@@ -250,7 +250,7 @@ defmodule LedgerUI.Components.PhoneInput do
             :if={@clearable}
             type="button"
             data-part="phone-clear"
-            class="-mr-1.5 grid size-7 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-muted hover:bg-hover hover:text-ink"
+            class="-mr-1.5 grid size-7 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-muted transition-colors duration-150 hover:bg-hover hover:text-ink"
             data-lu-phone-clear
             aria-label={@clear_label}
             hidden={shown == ""}
@@ -266,7 +266,8 @@ defmodule LedgerUI.Components.PhoneInput do
           data-part="phone-panel"
           class={[
             Options.panel_class("min-w-[max(100%,16rem)]"),
-            "fixed m-0 max-h-72 overflow-auto"
+            "fixed m-0 max-h-72 overflow-auto",
+            LedgerUI.Components.Modal.Support.open_class()
           ]}
           popover="manual"
           data-lu-placement="bottom-start"

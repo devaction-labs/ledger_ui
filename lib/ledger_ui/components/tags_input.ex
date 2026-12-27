@@ -281,7 +281,11 @@ defmodule LedgerUI.Components.TagsInput do
         <div
           :if={@pop?}
           id={@pop_id}
-          class={[Options.panel_class(), @option_class]}
+          class={[
+            Options.panel_class(),
+            LedgerUI.Components.Modal.Support.open_class(),
+            @option_class
+          ]}
           role="listbox"
           aria-multiselectable="true"
           hidden

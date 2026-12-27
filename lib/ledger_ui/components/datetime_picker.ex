@@ -583,7 +583,10 @@ defmodule LedgerUI.Components.DatetimePicker do
         hidden
         popover="manual"
         data-lu-placement={@pos}
-        class="fixed m-0 overflow-visible border-0 bg-transparent p-0"
+        class={[
+          "fixed m-0 overflow-visible border-0 bg-transparent p-0",
+          LedgerUI.Components.Modal.Support.open_class()
+        ]}
       >
         <.datetime_picker_panel
           :if={not @range?}

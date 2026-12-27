@@ -141,6 +141,7 @@ Slots:
 - Tests:
   - `test/ledger_ui/components/board_gaps_test.exs`
   - `test/ledger_ui/components/modal_test.exs`
+  - `test/ledger_ui/components/refinement_test.exs`
 - Hook files:
   - `priv/static/ledger_ui/hooks/overlay.js`
 - i18n files:

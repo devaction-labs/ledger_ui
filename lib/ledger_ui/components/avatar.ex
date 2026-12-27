@@ -620,7 +620,10 @@ defmodule LedgerUI.Components.Avatar do
             hidden
             popover="manual"
             data-lu-placement="bottom-start"
-            class="fixed m-0 min-w-[180px] rounded-xl border border-line bg-tray p-2"
+            class={[
+              "fixed m-0 min-w-[180px] rounded-xl border border-line bg-tray p-2",
+              LedgerUI.Components.Modal.Support.open_class()
+            ]}
           >
             <span
               :for={person <- @hidden}

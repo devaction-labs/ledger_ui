@@ -324,7 +324,10 @@ defmodule LedgerUI.Components.TimePicker do
           hidden
           popover="manual"
           data-lu-placement="bottom-start"
-          class="fixed m-0 w-[140px] overflow-visible border-0 bg-transparent p-0"
+          class={[
+            "fixed m-0 w-[140px] overflow-visible border-0 bg-transparent p-0",
+            LedgerUI.Components.Modal.Support.open_class()
+          ]}
         >
           <div data-part="time-picker-panel" class={[@pop, "p-1.5"]}>
             <div data-part="time-picker-list" class={@list}></div>

@@ -73,7 +73,7 @@ defmodule LedgerUI.Components.Alert do
   }
 
   # `border-0` of the preflight is undone by the native 1px 6px of the original button
-  @close "cursor-pointer border-0 bg-transparent px-1.5 py-px text-inherit opacity-70 #{@midone_close}"
+  @close "relative before:absolute before:-inset-1 before:content-[''] cursor-pointer border-0 bg-transparent px-1.5 py-px text-inherit opacity-70 transition-[opacity,background-color] duration-150 #{@midone_close}"
 
   attr :id, :string, default: nil
   attr :color, :string, default: "neutral", values: [nil | @colors]

@@ -53,7 +53,7 @@ defmodule LedgerUI.Components.Tag do
                   "neutral" => "text-ink-2",
                   "acc" => "text-accent-content"
                 })
-  @canvas_remove "grid size-[18px] cursor-pointer place-items-center rounded-[4px] border-0 bg-none p-0 text-muted hover:bg-hover hover:text-ink"
+  @canvas_remove "relative before:absolute before:-inset-[3px] before:content-[''] grid size-[18px] cursor-pointer place-items-center rounded-[4px] border-0 bg-none p-0 text-muted transition-colors duration-150 hover:bg-hover hover:text-ink"
   @count "inline-grid h-[18px] min-w-[18px] place-items-center rounded-[5px] bg-neg-count px-[5px] text-[11px] font-semibold text-on-neg-count tabular-nums"
 
   attr :color, :string,
@@ -298,7 +298,7 @@ defmodule LedgerUI.Components.Tag do
     ><.icon name="x" size="sm" /></span><span
       :if={@on_remove}
       data-part="tag-remove"
-      class="inline-grid opacity-60"
+      class="relative inline-grid cursor-pointer opacity-60 transition-opacity duration-150 before:absolute before:-inset-[5px] before:content-[''] hover:opacity-100"
       role="button"
       tabindex="0"
       aria-label={@remove_label}

@@ -58,10 +58,12 @@ export function placeList(pop, r, pad = 0, max = 320, flip = true) {
   const above = r.top - 14
   if (flip && pop.scrollHeight + pad > room && above > room) {
     s.top = "auto"
+    pop.dataset.side = "top"
     s.bottom = window.innerHeight - r.top + 6 + "px"
     s.maxHeight = Math.min(above, max) + "px"
   } else {
     s.bottom = "auto"
+    pop.dataset.side = "bottom"
     s.top = r.bottom + 6 + "px"
     s.maxHeight = Math.min(Math.max(room, 120), max) + "px"
   }

@@ -270,7 +270,7 @@ defmodule LedgerUI.Components.Dropdown do
         if(assigns.toggle_icon == "dots-vertical", do: "more-v", else: "more-h")
       )
       |> assign(:kebab_class, [
-        "inline-grid size-8 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-ink-2 hover:bg-hover aria-expanded:bg-hover",
+        "inline-grid size-8 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-ink-2 transition-colors duration-150 hover:bg-hover aria-expanded:bg-hover",
         assigns.toggle_class
       ])
       |> assign(
@@ -1058,7 +1058,7 @@ defmodule LedgerUI.Components.Dropdown do
       </button>
       <div
         data-part="pop"
-        class={@box_class}
+        class={[@box_class, LedgerUI.Components.Modal.Support.open_fade_class()]}
         data-dd="subpop"
         role="menu"
         hidden

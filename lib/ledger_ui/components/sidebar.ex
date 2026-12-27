@@ -1150,7 +1150,7 @@ defmodule LedgerUI.Components.Sidebar do
         data-lu-sb-toggle
         aria-label={@collapse_label}
         class={[
-          "relative mb-2.5 grid size-8 shrink-0 cursor-pointer place-items-center rounded-md border border-line bg-panel text-ink-2 hover:bg-hover"
+          "relative mb-2.5 grid size-8 shrink-0 cursor-pointer place-items-center rounded-md border border-line bg-panel text-ink-2 transition-colors duration-150 hover:bg-hover"
         ]}
       >
         <.icon name="sidebar" />
@@ -1509,7 +1509,7 @@ defmodule LedgerUI.Components.Sidebar do
               data-lu-sb-toggle
               aria-label={@collapse_label}
               aria-keyshortcuts="Control+B Meta+B"
-              class="mr-0.5 grid size-10 flex-none cursor-pointer place-items-center rounded-md text-ink-2 outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-inset in-data-[collapsed]:not-in-data-[expanded]:mr-0 [&_svg]:size-[18px]"
+              class="mr-0.5 grid size-10 flex-none cursor-pointer place-items-center rounded-md text-ink-2 outline-none transition-colors duration-150 hover:bg-hover hover:text-ink focus-visible:shadow-focus-inset in-data-[collapsed]:not-in-data-[expanded]:mr-0 [&_svg]:size-[18px]"
             >
               <.icon name="sidebar" />
             </button>
@@ -2975,7 +2975,7 @@ defmodule LedgerUI.Components.Sidebar do
 
   defp card_action_class,
     do:
-      "inline-grid size-5 cursor-pointer place-items-center rounded-xs border-0 bg-transparent p-0 text-subtle outline-none hover:bg-hover hover:text-ink focus-visible:shadow-focus-control"
+      "relative before:absolute before:-inset-0.5 before:content-[''] inline-grid size-5 cursor-pointer place-items-center rounded-xs border-0 bg-transparent p-0 text-subtle outline-none transition-colors duration-150 hover:bg-hover hover:text-ink focus-visible:shadow-focus-control"
 
   attr :items, :list, required: true
   attr :id, :string, required: true

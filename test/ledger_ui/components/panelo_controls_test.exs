@@ -266,6 +266,8 @@ defmodule LedgerUI.Components.PaneloControlsTest do
       assert html =~ "h-7"
       assert html =~ "rounded-sm"
       assert html =~ "aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-xs"
+      # dark: `bg-panel` is darker than the track
+      assert html =~ "dark:aria-pressed:bg-ink/8 dark:aria-selected:bg-ink/8"
       refute html =~ "rounded-full"
     end
   end

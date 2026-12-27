@@ -24,7 +24,7 @@ defmodule LedgerUI.PaneloTokensTest do
 
   test "surfaces, lines and text: the board's table, light and dark" do
     for {name, l, d} <- [
-          {"bg-shell", "#f1f2f3", "#151618"},
+          {"bg-shell", "#f1f2f3", "#101113"},
           {"bg-page", "#f9fafb", "#101113"},
           {"line-card", "#e5e5e5", "rgba(255,255,255,.08)"},
           {"bg-panel", "#ffffff", "#161718"},

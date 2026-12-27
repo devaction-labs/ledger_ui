@@ -108,8 +108,8 @@ defmodule LedgerUI.Components.Shell do
 
   The icon rail, a sub menu and a floating page on the `bg-shell` background (8px of space above,
   below and to the right). It is one more `layout` of `shell/1`, with the slots `:rail` (required),
-  `:submenu`, `:aside` and `:topbar`; the content is the page (`bg-page`, radius 18, border,
-  `shadow-sm`). The rail is the 64px `main_sidebar/1`, the sub menu a 236px column with a left border
+  `:submenu`, `:aside` and `:topbar`; the content is the page (`bg-page`, `bg-panel`
+  in the dark theme, radius 18, border, `shadow-sm`). The rail is the 64px `main_sidebar/1`, the sub menu a 236px column with a left border
   (a `sub_nav/1` or `sidebar_panel/1` fills it), and the `:aside` a 440px panel from `lg` (below it,
   under the page). Below `md` the rail is a row on top and the sub menu goes under it. As in `aurora`,
   `nav`, `format` and the open state of the sidebar do not apply.
@@ -974,7 +974,7 @@ defmodule LedgerUI.Components.Shell do
           <div
             :if={@status?}
             data-part="shell-status"
-            class="sticky bottom-0 z-10 mt-auto flex-none bg-page"
+            class="sticky bottom-0 z-10 mt-auto flex-none bg-page dark:bg-panel"
           >
             {render_slot(@status)}
           </div>
@@ -983,7 +983,7 @@ defmodule LedgerUI.Components.Shell do
           :if={@aside?}
           data-part="shell-aside"
           aria-label={@aside_label}
-          class="flex min-h-0 min-w-0 flex-none flex-col overflow-hidden rounded-[18px] border border-line bg-page shadow-sm lg:w-[440px]"
+          class="flex min-h-0 min-w-0 flex-none flex-col overflow-hidden rounded-[18px] border border-line bg-page shadow-sm lg:w-[440px] dark:bg-panel"
         >
           {render_slot(@aside)}
         </aside>
@@ -1574,7 +1574,8 @@ defmodule LedgerUI.Components.Shell do
 
   # `layout="floating"`: the frame on `bg-shell` with 8px of space above, below and to the right (the
   # left is the rail's); the rail (64px) and the sub menu (236px, `border-l`) are bare columns and the
-  # page is a floating panel (`bg-page`, radius 18, border, `shadow-sm`). Below `md` the rail is a row
+  # page is a floating panel (`bg-page`, `bg-panel` in the dark theme so it sits one step above the frame,
+  # radius 18, border, `shadow-sm`). Below `md` the rail is a row
   # on top (the `main_sidebar/1` lies down and scrolls sideways) and the sub menu goes under it.
   defp floating_class("screen"),
     do:
@@ -1641,10 +1642,10 @@ defmodule LedgerUI.Components.Shell do
       height == "screen" && "min-h-0",
       # the canvas title: 16/22, 600
       "[&_[data-part=sub-nav-title]]:text-[16px] [&_[data-part=sub-nav-title]]:leading-[22px] [&_[data-part=sub-nav-title]]:font-semibold [&_[data-part=sidebar-panel-title]]:leading-[22px]",
-      # the canvas item: 36px, 14px, radius 10, ink-2, icon 19 muted; active `bg-panel` + 1px line + `shadow-sm`
+      # the canvas item: 36px, 14px, radius 10, ink-2, icon 19 muted; active `bg-panel` (`bg-selected` in the dark theme) + 1px line + `shadow-sm`
       "[&_[data-part=sidebar-nav-link]]:h-9 [&_[data-part=sidebar-nav-link]]:gap-2.5 [&_[data-part=sidebar-nav-link]]:rounded-[10px] [&_[data-part=sidebar-nav-link]]:pl-2.5 [&_[data-part=sidebar-nav-link]]:text-[14px] [&_[data-part=sidebar-nav-link]]:font-normal [&_[data-part=sidebar-nav-link]_svg]:size-[19px]",
       "[&_[data-part=sidebar-nav-link]:not([aria-current=page])]:text-ink-2 [&_[data-part=sidebar-nav-link]:not([aria-current=page])_svg]:text-muted",
-      "[&_[data-part=sidebar-nav-link][aria-current=page]]:bg-panel [&_[data-part=sidebar-nav-link][aria-current=page]]:text-ink [&_[data-part=sidebar-nav-link][aria-current=page]]:shadow-sm [&_[data-part=sidebar-nav-link][aria-current=page]]:ring-1 [&_[data-part=sidebar-nav-link][aria-current=page]]:ring-line [&_[data-part=sidebar-nav-link][aria-current=page]_svg]:text-ink",
+      "[&_[data-part=sidebar-nav-link][aria-current=page]]:bg-panel dark:[&_[data-part=sidebar-nav-link][aria-current=page]]:bg-selected [&_[data-part=sidebar-nav-link][aria-current=page]]:text-ink [&_[data-part=sidebar-nav-link][aria-current=page]]:shadow-sm [&_[data-part=sidebar-nav-link][aria-current=page]]:ring-1 [&_[data-part=sidebar-nav-link][aria-current=page]]:ring-line [&_[data-part=sidebar-nav-link][aria-current=page]_svg]:text-ink",
       # the group label: 12.5, muted, 16px above
       "[&_[data-part=sub-nav-button]]:pt-4 [&_[data-part=sidebar-nav-heading]]:pt-4",
       @floating_midone_submenu
@@ -1652,11 +1653,11 @@ defmodule LedgerUI.Components.Shell do
 
   defp floating_main_class("screen"),
     do:
-      "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-[18px] border border-line bg-page p-0 shadow-sm"
+      "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-[18px] border border-line bg-page p-0 shadow-sm dark:bg-panel"
 
   defp floating_main_class(_),
     do:
-      "flex min-w-0 flex-1 flex-col overflow-clip rounded-[18px] border border-line bg-page p-0 shadow-sm"
+      "flex min-w-0 flex-1 flex-col overflow-clip rounded-[18px] border border-line bg-page p-0 shadow-sm dark:bg-panel"
 
   # the page: rail | main | aside on `bg-app`; below `md` one column with room under it for the
   # bottom bar of the rail (64px + 14px of margin + air); the aside docks as a column from `lg`
@@ -1955,7 +1956,7 @@ defmodule LedgerUI.Components.Shell do
   @nav_item "flex w-full items-center gap-[11px] rounded-md border-0 pr-2.5 text-left no-underline focus-visible:shadow-focus-control focus-visible:outline-none " <>
               "[&_svg:not([data-part=nav-caret])]:size-[19px] " <>
               "group-data-[collapsed]/side:relative group-data-[collapsed]/side:justify-center group-data-[collapsed]/side:gap-0 group-data-[collapsed]/side:p-0 group-data-[collapsed]/side:text-[0px]"
-  @nav_on "bg-panel text-ink shadow-xs ring-1 ring-line [&_svg]:text-accent-content"
+  @nav_on "bg-panel text-ink shadow-xs ring-1 ring-line [&_svg]:text-accent-content dark:bg-selected"
   # `color`: the active item takes the soft fill and the ink of the color (`LedgerUI.Color`); the icon keeps the accent ink, as in the canvas
   @nav_on_color "bg-(--c-soft) text-(--c-ink) shadow-xs ring-1 ring-line [&_svg]:text-accent-content"
   @nav_off "bg-transparent text-ink-2 hover:bg-hover hover:text-ink [&_svg:not([data-part=nav-caret])]:text-ink-2"

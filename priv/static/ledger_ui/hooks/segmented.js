@@ -9,8 +9,11 @@
 // The chosen surface slides to the new segment (lib/slide.js).
 import {Slide} from "../lib/slide.js"
 
-// the look of `aria-pressed:bg-panel aria-pressed:shadow-xs`
-const SURFACE = {background: "var(--lu-bg-panel)", shadow: "var(--lu-shadow-xs)"}
+// the look of `aria-pressed:bg-panel aria-pressed:shadow-xs dark:aria-pressed:bg-ink/8`
+const surface = (el) => ({
+  background: el.closest("[data-theme=dark]") ? "color-mix(in oklab,var(--lu-ink) 8%,transparent)" : "var(--lu-bg-panel)",
+  shadow: "var(--lu-shadow-xs)",
+})
 
 export default {
   mounted() {
@@ -105,7 +108,7 @@ export default {
   slide(before) {
     const items = this.buttons()
     const of = (v) => items.find((b) => b.dataset.luValue === v)
-    this.sliding.run({host: this.el, items, from: of(before), to: of(this.value), surface: SURFACE})
+    this.sliding.run({host: this.el, items, from: of(before), to: of(this.value), surface: surface(this.el)})
   },
 
   key(e) {

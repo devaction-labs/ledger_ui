@@ -450,7 +450,7 @@ defmodule LedgerUI.Components.SidebarTest do
   test "item_size=md and active_style=flat are descendant utilities on the root" do
     plain = render_sidebar("sections")
     refute plain =~ "h-[38px]"
-    refute plain =~ "bg-selected"
+    refute plain =~ "[&amp;_a[aria-current=page]]:bg-selected"
 
     html = render_sidebar("sections", %{})
     assert html =~ ~s(data-lu-sb-item)

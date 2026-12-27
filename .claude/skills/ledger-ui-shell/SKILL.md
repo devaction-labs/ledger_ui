@@ -140,8 +140,8 @@ on in slot mode and off in data mode (the `navbar/1` scrolls with the page there
 
 The icon rail, a sub menu and a floating page on the `bg-shell` background (8px of space above,
 below and to the right). It is one more `layout` of `shell/1`, with the slots `:rail` (required),
-`:submenu`, `:aside` and `:topbar`; the content is the page (`bg-page`, radius 18, border,
-`shadow-sm`). The rail is the 64px `main_sidebar/1`, the sub menu a 236px column with a left border
+`:submenu`, `:aside` and `:topbar`; the content is the page (`bg-page`, `bg-panel`
+in the dark theme, radius 18, border, `shadow-sm`). The rail is the 64px `main_sidebar/1`, the sub menu a 236px column with a left border
 (a `sub_nav/1` or `sidebar_panel/1` fills it), and the `:aside` a 440px panel from `lg` (below it,
 under the page). Below `md` the rail is a row on top and the sub menu goes under it. As in `aurora`,
 `nav`, `format` and the open state of the sidebar do not apply.

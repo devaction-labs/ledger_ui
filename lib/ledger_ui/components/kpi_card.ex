@@ -245,7 +245,7 @@ defmodule LedgerUI.Components.KpiCard do
       "group/flip relative grid min-h-[184px] min-w-0 rounded-[18px] perspective-[1100px] outline-none " <>
         "focus-visible:shadow-focus-control",
     inner:
-      "grid h-full transform-3d transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)] " <>
+      "grid h-full transform-3d transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] " <>
         "group-hover/flip:rotate-y-180 group-focus-visible/flip:rotate-y-180 " <>
         "pointer-coarse:group-data-flipped/flip:rotate-y-180 group-data-front/flip:rotate-y-0! " <>
         "motion-reduce:transform-none! motion-reduce:transition-none",

@@ -218,7 +218,7 @@ defmodule LedgerUI.Components.Fab do
         tile_size
       ])
       |> assign(:label_class, [
-        "max-w-0 overflow-hidden opacity-0 [transition:max-width_.3s_cubic-bezier(.3,.7,.4,1),opacity_.2s,margin_.3s]",
+        "max-w-0 overflow-hidden opacity-0 [transition:max-width_.3s_cubic-bezier(.2,.8,.2,1),opacity_.2s,margin_.3s_cubic-bezier(.2,.8,.2,1)]",
         "group-data-[state=expanded]/fab:max-w-[220px] group-data-[state=expanded]/fab:opacity-100",
         @reveal_label[assigns.retract],
         assigns.loop && "animate-[lu-fablbl_4.5s_cubic-bezier(.3,.7,.4,1)_infinite]"
@@ -379,7 +379,7 @@ defmodule LedgerUI.Components.Fab do
     attr :class, :any
   end
 
-  @dial_motion "[transition:opacity_.18s,transform_.22s_cubic-bezier(.3,.7,.4,1)]"
+  @dial_motion "[transition:opacity_.18s,transform_.22s_cubic-bezier(.2,.8,.2,1)]"
 
   def fab_dial(assigns) do
     changed0 = assigns.__changed__
@@ -411,7 +411,7 @@ defmodule LedgerUI.Components.Fab do
       ])
       |> assign(:button_class, [
         "grid size-14 cursor-pointer place-items-center border-0 bg-inverse text-on-inverse shadow-[var(--lu-shadow-btn),var(--lu-shadow-lg)]",
-        "[&_svg]:size-6 [&_svg]:[transition:rotate_.25s_cubic-bezier(.3,.7,.4,1)] group-data-[state=open]/dial:[&_svg]:rotate-45",
+        "[&_svg]:size-6 [&_svg]:[transition:rotate_.25s_cubic-bezier(.2,.8,.2,1)] group-data-[state=open]/dial:[&_svg]:rotate-45",
         if(pill?, do: "rounded-full", else: "rounded-xl"),
         assigns.loop && "[&_svg]:animate-[lu-dialrot_4s_cubic-bezier(.3,.7,.4,1)_infinite]"
       ])

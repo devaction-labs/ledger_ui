@@ -2,7 +2,15 @@
 // Reads localStorage["theme"], puts the resolved mode on <html data-theme="light|dark"> (the choice on
 // data-theme-choice), keeps `on` / aria state in step and follows the `ledger:theme` window event.
 // Variants (data-lu-variant): segmented | icons | cards (role=radio spans), switch (.lu-sw), toggle (a button).
+// `segmented` and `icons`: the chosen surface slides to the new choice (lib/slide.js).
+import {Slide} from "../lib/slide.js"
+
 const KEY = "theme"
+// the looks of `@seg_on` and `@icons_on`, as variables: the mode changes in the middle of the slide
+const SURFACES = {
+  segmented: {background: "var(--lu-bg-panel)", shadow: "var(--lu-shadow-xs),0 0 0 1px var(--lu-line)", radius: "7px"},
+  icons: {background: "var(--lu-bg-selected)", shadow: "none", radius: "9999px"},
+}
 const mq = () => window.matchMedia("(prefers-color-scheme: dark)")
 
 // the choice kept by the page: localStorage, then <html data-theme-choice>; null when nothing was chosen yet
@@ -32,6 +40,7 @@ function save(choice) {
 
 export default {
   mounted() {
+    this.sliding = new Slide()
     this.variant = this.el.getAttribute("data-lu-variant") || "segmented"
     this.onClick = (e) => {
       if (this.variant === "switch") return save(this.isDark() ? "light" : "dark")
@@ -66,6 +75,7 @@ export default {
   },
   updated() { this.sync() },
   destroyed() {
+    this.sliding.stop()
     window.removeEventListener("ledger:theme", this.onTheme)
     if (this.mql) this.mql.removeEventListener("change", this.onMq)
   },
@@ -106,5 +116,10 @@ export default {
       item.setAttribute("aria-label", this.label(names[i], names[i]))
       item.setAttribute("tabindex", on ? "0" : "-1")
     })
+    const to = items[ch.indexOf(choice)]
+    const from = this.shown
+    this.shown = to
+    if (from && to && from !== to) this.sliding.run({host: el, items, from, to, surface: SURFACES[this.variant]})
+    else this.sliding.hold()
   },
 }

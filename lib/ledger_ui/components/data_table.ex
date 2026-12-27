@@ -1364,7 +1364,7 @@ defmodule LedgerUI.Components.DataTable do
             aria-label={@remove_label}
             data-lu-remove=""
             type="button"
-            class="grid size-[18px] cursor-pointer place-items-center rounded-[4px] border-0 bg-transparent p-0 text-muted hover:bg-hover hover:text-ink"
+            class="grid size-[18px] cursor-pointer place-items-center rounded-[4px] relative border-0 bg-transparent p-0 text-muted transition-colors duration-150 before:absolute before:-inset-[3px] before:content-[''] hover:bg-hover hover:text-ink"
             phx-click={@on_remove_filter}
             phx-value-id={f.id}
             phx-target={@target}

@@ -40,12 +40,14 @@ defmodule LedgerUI.Components.Segmented do
 
   alias LedgerUI.Components.Select.Options
 
-  @track "gap-0.5 bg-tray p-[3px] midone:border midone:border-line midone:bg-transparent"
-  @track_sunken "gap-0.5 bg-sunken p-[3px] midone:border midone:border-line"
+  # `isolate`: the hook slides the chosen surface behind the labels (`z-index: -1`) without leaving the track
+  @track "isolate gap-0.5 bg-tray p-[3px] midone:border midone:border-line midone:bg-transparent"
+  @track_sunken "isolate gap-0.5 bg-sunken p-[3px] midone:border midone:border-line"
 
-  @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-normal text-muted aria-pressed:font-medium aria-selected:font-medium transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-xs aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-xs not-disabled:cursor-pointer"
+  # the tracking takes back the width Inter gains from 400 to 500, so choosing a segment does not push the others
+  @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-normal text-muted aria-pressed:font-medium aria-selected:font-medium aria-pressed:tracking-[-.0073em] aria-selected:tracking-[-.0073em] transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-xs aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-xs not-disabled:cursor-pointer"
 
-  @count "inline-grid h-5 min-w-5 place-items-center rounded-full bg-line-strong px-1 text-[11.5px] leading-none text-ink-2 tabular-nums"
+  @count "inline-grid h-5 min-w-5 place-items-center rounded-full bg-line-strong px-1 text-[11.5px] leading-none tracking-normal text-ink-2 tabular-nums"
 
   @doc false
   # The track of a segmented control (`lg` has no look of its own: it is `md`).
@@ -89,7 +91,7 @@ defmodule LedgerUI.Components.Segmented do
     ]
   end
 
-  @count_plain "text-xs tabular-nums opacity-70"
+  @count_plain "text-xs tracking-normal tabular-nums opacity-70"
 
   @doc false
   def count_class("plain"), do: @count_plain

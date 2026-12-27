@@ -514,7 +514,7 @@ defmodule LedgerUI.Components.Ai do
         data-part="ai-greeting-line"
         class={[
           "w-fit bg-clip-text leading-[1.15] tracking-[-.02em] text-transparent",
-          "transition-[opacity,translate] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
+          "transition-[opacity,translate] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
           @line_size,
           @gradient
         ]}
@@ -525,7 +525,7 @@ defmodule LedgerUI.Components.Ai do
         data-part="ai-greeting-tagline"
         class={[
           "leading-[1.2] text-muted",
-          "transition-[opacity,translate] delay-[120ms] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
+          "transition-[opacity,translate] delay-[120ms] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
           @tag_size
         ]}
       >
@@ -1604,7 +1604,8 @@ defmodule LedgerUI.Components.Ai do
       @prompt,
       if(grid?,
         do: "border-transparent bg-sunken",
-        else: "border-line bg-panel hover:border-line-strong hover:bg-hover"
+        else:
+          "border-line bg-panel transition-colors duration-150 hover:border-line-strong hover:bg-hover"
       ),
       tilt? && if(rem(index, 2) == 0, do: "-rotate-[0.6deg]", else: "rotate-[0.6deg]")
     ]
@@ -1984,7 +1985,10 @@ defmodule LedgerUI.Components.Ai do
         :for={s <- @suggestion}
         type="button"
         data-part="prompt-suggestion"
-        class={[@prompt, "border-line bg-panel hover:border-line-strong hover:bg-hover"]}
+        class={[
+          @prompt,
+          "border-line bg-panel transition-colors duration-150 hover:border-line-strong hover:bg-hover"
+        ]}
         phx-click={@on_pick}
         phx-value-value={s[:prompt]}
         phx-value-title={s[:title]}

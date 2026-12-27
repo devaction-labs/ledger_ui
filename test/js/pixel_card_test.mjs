@@ -23,7 +23,7 @@ let w
 if (JSDOM) {
   const dom = new JSDOM("<!doctype html><body></body>", {pretendToBeVisual: true, url: "http://localhost/"})
   w = dom.window
-  Object.assign(globalThis, {window: w, document: w.document})
+  Object.assign(globalThis, {window: w, document: w.document, getComputedStyle: w.getComputedStyle.bind(w)})
   const dir = mkdtempSync(join(tmpdir(), "lu-px-"))
   writeFileSync(join(dir, "pixel_card.mjs"), readFileSync(join(here, "../../priv/static/ledger_ui/hooks/pixel_card.js"), "utf8"))
   hook = (await import(pathToFileURL(join(dir, "pixel_card.mjs")))).default
@@ -104,4 +104,20 @@ test("destroyed removes the listeners", {skip}, () => {
   t.el.dispatchEvent(new w.Event("pointerenter"))
   t.el.dispatchEvent(new w.FocusEvent("focusin", {bubbles: true}))
   assert.equal(t.grid(), null)
+})
+
+test("the first show starts transparent so that it fades in; a patch and lit do not", {skip}, () => {
+  const seen = []
+  const real = globalThis.getComputedStyle
+  globalThis.getComputedStyle = (el) => { seen.push(el.style.opacity); return real(el) }
+  try {
+    const t = mount()
+    t.el.dispatchEvent(new w.Event("pointerenter"))
+    assert.deepEqual(seen, ["0"], "the transparent state is computed before it is released")
+    assert.equal(t.grid().style.opacity, "", "and the classes take over")
+    const lit = mount({"data-lit": ""})
+    lit.grid().remove()
+    lit.h.updated()
+    assert.equal(seen.length, 1)
+  } finally { globalThis.getComputedStyle = real }
 })

@@ -46,7 +46,7 @@ defmodule LedgerUI.Components.TextEditor do
   @root "overflow-hidden rounded-lg border border-line-strong bg-panel"
   @root_compact "overflow-hidden rounded-[12px] border border-line-strong bg-panel"
   @body_compact "min-h-[90px] px-3.5 py-3 text-sm leading-[22px] overflow-auto outline-0"
-  @tool_compact "grid h-7 w-[30px] cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 " <>
+  @tool_compact "grid h-7 w-[30px] cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 transition-colors duration-150 " <>
                   "hover:bg-selected hover:text-ink aria-pressed:bg-selected aria-pressed:text-ink"
   @tool_loop "animate-[mo-tbon_6s_infinite] [animation-delay:var(--dl)]"
   @prose "[&_h1]:my-[.67em] [&_h1]:text-[2em] [&_h1]:font-bold [&_h2]:my-[.83em] [&_h2]:text-[1.5em] [&_h2]:font-bold " <>
@@ -61,10 +61,10 @@ defmodule LedgerUI.Components.TextEditor do
   @body "px-4 py-3.5 text-[14.5px] leading-[22px] overflow-auto outline-0"
   @placeholder "pointer-events-none absolute top-0 left-0 px-4 py-3.5 text-[14.5px] leading-[22px] text-muted"
   @toolbar "flex flex-wrap items-center gap-0.5 border-b border-line bg-tray p-1.5"
-  @tool "grid size-[30px] cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 " <>
+  @tool "grid size-[30px] cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent text-ink-2 transition-colors duration-150 " <>
           "hover:bg-selected hover:text-ink aria-pressed:bg-selected aria-pressed:text-ink"
   @footer "flex items-center gap-2 border-t border-line py-2 pr-2 pl-3"
-  @btn_icon "inline-flex size-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent text-ink-2 hover:bg-hover hover:text-ink " <>
+  @btn_icon "inline-flex size-[30px] cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink " <>
               "focus-visible:shadow-focus-control focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-4"
   @pop "fixed z-[60] min-w-[260px] rounded-lg border border-line bg-panel p-3.5 shadow-md"
   @menu "fixed z-[60] max-h-56 min-w-[220px] overflow-auto rounded-lg border border-line bg-panel p-[5px] shadow-md"

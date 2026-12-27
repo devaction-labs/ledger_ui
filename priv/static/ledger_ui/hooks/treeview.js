@@ -8,6 +8,8 @@
 // Cost: the rows, their index and the visible list are cached; a MutationObserver (registered once in
 // `mounted`) records what a patch changed, so `updated` only reapplies the client state to the rows it
 // touched (a patch that touches no node costs O(1)). Our own writes are dropped with `takeRecords`.
+import {enterBody} from "../lib/enter_body.js"
+
 const TREE = "[data-part=tree-item]";
 const MAX_RECORDS = 5000; // beyond this a full pass is cheaper than mapping the records
 
@@ -193,8 +195,10 @@ export default {
         if (listed.has(row.id)) this.open.set(key, true);
         else this.open.set(key, server);
       }
+      // the first drawing, or the server swapped the icon for the open one: placed, not turned
+      const place = this.server.get(key) !== server;
       this.server.set(key, server);
-      this.show(row, this.open.get(key), server);
+      this.show(row, this.open.get(key), server, place);
     });
     this.settle();
   },
@@ -207,14 +211,14 @@ export default {
     }
   },
 
-  show(row, open, serverOpen) {
+  show(row, open, serverOpen, place = false) {
     const kids = this.kids(row);
     if (kids) kids.hidden = !open;
     this._visible = null;
     row.setAttribute("aria-expanded", open ? "true" : "false");
     const icon = this.chevron(row);
     if (icon) {
-      icon.style.transition = "transform .15s";
+      icon.style.transition = place ? "none" : "transform .15s cubic-bezier(.2,.8,.2,1)";
       icon.style.transform = open === serverOpen ? "" : open ? "rotate(90deg)" : "rotate(-90deg)";
     }
   },
@@ -273,6 +277,7 @@ export default {
       const open = !this.open.get(key);
       this.open.set(key, open);
       this.show(row, open, this.server_open(row));
+      if (open) enterBody(this.kids(row));
       this.settle();
       this.emit("onToggle", row, { expanded: open });
     } else {

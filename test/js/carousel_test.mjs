@@ -250,3 +250,82 @@ test("autoplay without loop returns to the first slide after the last", {skip}, 
   assert.ok(seen.has(0) && seen.has(1), "it cycles: " + [...seen])
   t.hook.destroyed()
 })
+
+test("the first placement is not a move: no transition on mount, then every change animates", {skip}, () => {
+  const t = mount({index: "2"})
+  assert.equal(t.track.style.transform, "translateX(-600px)")
+  assert.equal(t.track.style.transition, "none")
+  assert.equal(t.el.querySelector("[data-carousel-bar]").style.transition, "none")
+  t.$("next").click()
+  assert.match(t.track.style.transition, /^transform /)
+  assert.match(t.el.querySelector("[data-carousel-bar]").style.transition, /^width /)
+  t.hook.destroyed()
+  const f = mount({"lu-effect": "fade"})
+  assert.equal(f.$("s1").style.transition, "none")
+  f.$("next").click()
+  assert.match(f.$("s1").style.transition, /opacity/)
+  f.hook.destroyed()
+})
+
+test("a patch leaves the position of the track, the bar and the current bullet to the client", {skip}, () => {
+  const t = mount()
+  const kept = new Map()
+  t.hook.js = () => ({ignoreAttributes: (el, attrs) => kept.set(el, attrs)})
+  t.hook.updated()
+  assert.equal(kept.get(t.track), "style")
+  assert.equal(kept.get(t.el.querySelector("[data-carousel-bar]")), "style")
+  assert.equal(kept.get(t.$("d1")), "aria-current")
+  assert.equal(kept.get(t.$("t1")), "aria-current")
+  assert.equal(kept.has(t.$("s1")), false, "the slides' style may come from the server")
+  t.hook.destroyed()
+})
+
+test("with prefers-reduced-motion the change is immediate", {skip}, () => {
+  const before = window.matchMedia
+  window.matchMedia = () => ({matches: true})
+  try {
+    const t = mount()
+    t.$("next").click()
+    assert.equal(t.track.style.transition, "none")
+    assert.equal(t.track.style.transform, "translateX(-300px)")
+    t.hook.destroyed()
+  } finally { window.matchMedia = before }
+})
+
+test("a resize puts the slide back in place, without a transition, and destroy stops watching", {skip}, () => {
+  let fire, stopped = false
+  globalThis.ResizeObserver = class { constructor(fn) { fire = fn } observe() {} disconnect() { stopped = true } }
+  try {
+    const t = mount()
+    t.$("next").click()
+    fire()
+    assert.match(t.track.style.transition, /^transform /, "same size: a move in progress goes on")
+    Object.defineProperty(t.track, "offsetWidth", {configurable: true, get: () => 120})
+    fire()
+    assert.equal(t.track.style.transform, "translateX(-120px)")
+    assert.equal(t.track.style.transition, "none")
+    t.hook.destroyed()
+    assert.equal(stopped, true)
+  } finally { delete globalThis.ResizeObserver }
+})
+
+test("a patch from slide to a stacked effect, or without gap, drops the kept style of the track", {skip}, () => {
+  let fire
+  globalThis.ResizeObserver = class { constructor(fn) { fire = fn } observe() {} disconnect() {} }
+  try {
+    const t = mount({gap: "40"})
+    t.$("next").click()
+    assert.equal(t.track.style.gap, "40px")
+    delete t.el.dataset.gap
+    t.hook.updated()
+    assert.equal(t.track.style.gap, "")
+    assert.equal(t.track.style.transform, "translateX(-300px)", "same effect: the position stays")
+    t.el.dataset.luEffect = "fade"
+    t.hook.updated()
+    assert.equal(t.track.style.transform, "")
+    assert.equal(t.track.style.display, "grid")
+    fire()
+    assert.equal(t.track.style.transform, "", "a resize does not bring the translation back")
+    t.hook.destroyed()
+  } finally { delete globalThis.ResizeObserver }
+})

@@ -13,10 +13,17 @@
 // A drag costs one update a frame: `pointermove` only keeps the last position, the frame writes it
 // and redraws the connections of that node alone, from boxes measured once (the other cards do not
 // move). The drop applies the last position at once and redraws the whole board.
+//
+// Motion (all through `play`, which `prefers-reduced-motion` turns off): a new card rises in place while its connection is
+// drawn, the cards of a branch follow it, the menu opens from the side of its handle and the zoom glides from the scale on
+// screen. None of it is state: the board is already in its end state when an animation starts.
+import {reduced} from "../lib/motion.js"
 
 const RADIUS = 16
 const GAP = 72
 const INTERACTIVE = "a,button,input,select,textarea,label,[contenteditable],[data-no-drag]"
+const EASE = "cubic-bezier(.2,.8,.2,1)" // --lu-enter-ease
+const BRANCH_DELAY = 80 // ms: the cards of a branch come after the card they hang from
 const SVGNS = "http://www.w3.org/2000/svg"
 
 // The route of a connection added in the browser, from the box `a` to the box `b` on side `side`
@@ -71,6 +78,10 @@ const box = (n) => ({x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.off
 // One update a frame; where there is no `requestAnimationFrame` the work runs at once.
 const frame = (fn) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(fn) : (fn(), null))
 const pair = (from, to) => from + "\u0000" + to
+
+// The animation of `el`, or null when it must not move (or cannot: no Web Animations).
+const play = (el, frames, opts) =>
+  typeof el.animate !== "function" || reduced() ? null : el.animate(frames, {easing: EASE, fill: "backwards", ...opts})
 
 const path = (sx, sy, ex, ey) => {
   const dx = ex - sx
@@ -144,8 +155,14 @@ export default {
   // the offsets of the cards stay in stage pixels and a drag divides the pointer movement by it.
   zoom(kind) {
     const next = kind === "fit" ? 1 : this.scale + (kind === "in" ? ZOOM_STEP : -ZOOM_STEP)
-    this.scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(next * 100) / 100))
+    const scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(next * 100) / 100))
+    if (scale === this.scale) return
+    this.scale = scale
+    const stage = this.stage()
+    const from = stage && getComputedStyle(stage).transform // in the middle of a zoom: where it is now
+    if (this.zooming) this.zooming.cancel()
     this.applyScale()
+    this.zooming = stage && play(stage, [{transform: from || "none"}, {transform: `scale(${scale})`}], {duration: 180})
   },
 
   applyScale() {
@@ -404,6 +421,7 @@ export default {
     let top = r.bottom + 8
     if (top + menu.offsetHeight > window.innerHeight) top = Math.max(8, r.top - 8 - menu.offsetHeight)
     menu.style.top = top + "px"
+    play(menu, [{opacity: 0, translate: `0 ${top < r.top ? 4 : -4}px`}, {opacity: 1, translate: "0 0"}], {duration: 140})
   },
 
   closeMenu() {
@@ -457,7 +475,7 @@ export default {
     n.dataset.y = Math.round(y)
   },
 
-  edge(from, to, side, label) {
+  edge(from, to, side, label, delay = 0) {
     const svg = this.stage().querySelector("svg")
     const p = document.createElementNS(SVGNS, "path")
     p.setAttribute("data-edge", "")
@@ -475,15 +493,16 @@ export default {
         el.dataset.from = from.dataset.node
         el.dataset.to = to.dataset.node
         this.stage().appendChild(el)
+        play(el, [{opacity: 0}, {opacity: 1}], {duration: 150, delay: delay + 120})
       }
     }
     return p
   },
 
-  mount(node) {
+  mount(node, delay = 0) {
     node.dataset.node = this.nextId()
     this.stage().appendChild(node)
-    node.animate([{transform: "scale(.92)", opacity: 0}, {transform: "none", opacity: 1}], {duration: 220, easing: "cubic-bezier(.3,.7,.3,1.2)"})
+    play(node, [{transform: "scale(.96)", opacity: 0}, {transform: "none", opacity: 1}], {duration: 220, delay})
     return node
   },
 
@@ -518,10 +537,10 @@ export default {
     branches.forEach((br, i) => {
       const ghost = this.clone("ghost")
       ghost.querySelector("[data-slot=sub]").textContent = `${this.el.dataset.luBranchLabel || "Path"} ${br.label}`
-      this.mount(ghost)
+      this.mount(ghost, BRANCH_DELAY)
       ghost.setAttribute("data-ghost", "")
       this.place(node, ghost, "b", i, true)
-      this.drawIn(this.edge(node, ghost, "b", br))
+      this.drawIn(this.edge(node, ghost, "b", br, BRANCH_DELAY), BRANCH_DELAY)
     })
     this.grow()
     this.redraw()
@@ -536,11 +555,11 @@ export default {
     }
   },
 
-  drawIn(p) {
+  drawIn(p, delay = 0) {
+    const anim = play(p, [{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: 320, delay})
+    if (!anim) return
     p.setAttribute("pathLength", "1")
     p.style.strokeDasharray = "1"
-    const done = () => { p.style.strokeDasharray = ""; p.removeAttribute("pathLength") }
-    const anim = p.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: 500, easing: "ease-out"})
-    anim.onfinish = done
+    anim.onfinish = () => { p.style.strokeDasharray = ""; p.removeAttribute("pathLength") }
   },
 }

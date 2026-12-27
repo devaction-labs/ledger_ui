@@ -208,7 +208,7 @@ defmodule LedgerUI.Components.Autocomplete do
             :if={@clearable && !@disabled}
             type="button"
             data-part="autocomplete-clear"
-            class="inline-grid cursor-pointer border-0 bg-transparent p-0 text-muted"
+            class="inline-grid cursor-pointer border-0 bg-transparent p-0 text-muted relative before:absolute before:-inset-[5px] before:content-['']"
             data-lu-clear
             hidden={@text == ""}
             aria-label={@clear_label}
@@ -219,7 +219,12 @@ defmodule LedgerUI.Components.Autocomplete do
         </span>
         <div
           id={@list_id}
-          class={[Options.panel_class(), "mt-1.5", @option_class]}
+          class={[
+            Options.panel_class(),
+            "mt-1.5",
+            LedgerUI.Components.Modal.Support.open_class(),
+            @option_class
+          ]}
           role="listbox"
           hidden={!@open}
           data-part="autocomplete-panel"

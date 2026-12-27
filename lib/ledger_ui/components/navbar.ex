@@ -254,7 +254,7 @@ defmodule LedgerUI.Components.Navbar do
     assigns =
       assign(assigns,
         link_cls: [
-          "text-muted no-underline hover:text-ink",
+          "text-muted no-underline transition-colors duration-150 hover:text-ink",
           canvas? &&
             [
               crumb_radius(assigns.radius),
@@ -544,7 +544,7 @@ defmodule LedgerUI.Components.Navbar do
           if(item.active,
             do:
               "text-ink shadow-[inset_0_-2px_0_var(--lu-ink)] after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-[2px] after:bg-ink after:content-['']",
-            else: "text-muted hover:text-ink"
+            else: "text-muted transition-colors duration-150 hover:text-ink"
           )
         ]}
       >
@@ -1407,6 +1407,7 @@ defmodule LedgerUI.Components.Navbar do
           cx([
             Dropdown.pop_classes(),
             "absolute right-0 top-[calc(100%+8px)] z-50 text-left",
+            LedgerUI.Components.Modal.Support.open_class(),
             if(@menu_width == "lg", do: "w-[280px]", else: "w-[260px]")
           ])
         }
@@ -1591,7 +1592,7 @@ defmodule LedgerUI.Components.Navbar do
 
   defp icon_only_classes(size) do
     [
-      "inline-grid flex-none cursor-pointer place-items-center rounded-md border border-transparent text-ink-2 hover:bg-hover",
+      "inline-grid flex-none cursor-pointer place-items-center rounded-md border border-transparent text-ink-2 transition-colors duration-150 hover:bg-hover",
       if(size == "sm", do: "size-8", else: "size-9")
     ]
   end

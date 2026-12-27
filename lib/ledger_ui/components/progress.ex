@@ -160,7 +160,7 @@ defmodule LedgerUI.Components.Progress do
 
   defp bar_classes(a, xl?) do
     [
-      "block h-full rounded-[inherit] transition-[width] duration-500 ease-[cubic-bezier(.3,.7,.4,1)]",
+      "block h-full rounded-[inherit] transition-[width] duration-500 ease-[cubic-bezier(.2,.8,.2,1)]",
       if(a.indeterminate and a.shine, do: "bg-transparent", else: @bar_bg[a.variant]),
       (a.variant != "gradient" and not (a.indeterminate and a.shine)) && @midone_bar,
       cond do

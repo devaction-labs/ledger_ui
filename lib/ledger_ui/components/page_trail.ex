@@ -81,7 +81,7 @@ defmodule LedgerUI.Components.PageTrail do
 
   alias LedgerUI.Components.Dropdown
 
-  @item "group relative inline-flex h-8 items-center rounded-md border text-[13.5px] font-medium whitespace-nowrap"
+  @item "group relative inline-flex h-8 items-center rounded-md border text-[13.5px] font-medium whitespace-nowrap transition-colors duration-150"
   @tone %{
     {:pinned, false} => "border-transparent text-ink-2 hover:bg-hover",
     {:recent, false} => "border-transparent text-muted hover:bg-hover",
@@ -90,11 +90,11 @@ defmodule LedgerUI.Components.PageTrail do
     {:recent, true} =>
       "border-line bg-panel text-ink shadow-xs after:absolute after:inset-x-2.5 after:-bottom-[9px] after:h-0.5 after:rounded-xs after:bg-accent after:content-['']"
   }
-  @action "mr-1 grid size-5 shrink-0 cursor-pointer place-items-center rounded-xs border-0 bg-transparent p-0 text-muted opacity-0 hover:bg-tray hover:text-ink focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
+  @action "relative before:absolute before:-inset-0.5 before:content-[''] mr-1 grid size-5 shrink-0 cursor-pointer place-items-center rounded-xs border-0 bg-transparent p-0 text-muted opacity-0 hover:bg-tray hover:text-ink focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
   @count_class "inline-grid h-[26px] min-w-[26px] place-items-center rounded-[7px] border px-[7px] font-mono text-[12px] font-medium tabular-nums"
-  @menu_row "group flex h-[34px] items-center rounded-md pr-1 text-[13.5px] text-ink hover:bg-hover"
+  @menu_row "group flex h-[34px] items-center rounded-md pr-1 text-[13.5px] text-ink hover:bg-hover has-[a:focus-visible]:bg-hover has-[a:focus-visible]:shadow-focus-control"
   # variant="menu": the button has the surface of navbar_cluster (42px: 32 + 2 x 4 of padding + the border)
-  @trigger "inline-flex h-[42px] cursor-pointer items-center gap-[9px] border border-line bg-panel pr-1.5 pl-3.5 text-[14px] font-medium whitespace-nowrap text-ink shadow-[var(--lu-shadow-xs)] hover:bg-hover aria-expanded:border-line-strong aria-expanded:shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-accent)_14%,transparent)]"
+  @trigger "inline-flex h-[42px] cursor-pointer items-center gap-[9px] border border-line bg-panel pr-1.5 pl-3.5 text-[14px] font-medium whitespace-nowrap text-ink shadow-[var(--lu-shadow-xs)] transition-colors duration-150 hover:bg-hover aria-expanded:border-line-strong aria-expanded:shadow-[0_0_0_3px_color-mix(in_oklab,var(--lu-accent)_14%,transparent)]"
   @page_action "my-0.5 mb-1 flex min-h-9 w-full cursor-pointer items-center gap-[9px] rounded-sm border-0 px-2 py-1.5 text-left text-[13.5px] leading-[18px] font-medium whitespace-normal"
   @menu_head "flex items-center justify-between px-2 pt-2 pb-1 text-[12px] font-medium text-muted"
 
@@ -385,7 +385,7 @@ defmodule LedgerUI.Components.PageTrail do
             role="menuitem"
             data-part="page-trail-clear"
             phx-click={!@demo && "lu:trail:clear"}
-            class="inline-flex cursor-pointer items-center gap-1 rounded-xs border-0 bg-transparent p-0 text-[12px] text-muted hover:text-ink"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-xs border-0 bg-transparent p-0 text-[12px] text-muted transition-colors duration-150 hover:text-ink"
           >
             <.icon name="trash" size="sm" />{@clear_label}
           </button>
@@ -582,7 +582,7 @@ defmodule LedgerUI.Components.PageTrail do
             type="button"
             data-part="page-trail-more"
             aria-label={@more_label}
-            class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border border-line bg-transparent px-2 font-mono text-[12.5px] font-medium text-muted hover:bg-hover aria-expanded:border-line-strong aria-expanded:bg-panel aria-expanded:text-ink"
+            class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border border-line bg-transparent px-2 font-mono text-[12.5px] font-medium text-muted transition-colors duration-150 hover:bg-hover aria-expanded:border-line-strong aria-expanded:bg-panel aria-expanded:text-ink"
             {t}
           >
             +{@overflow}<.icon :if={!@compact?} name="chevron-down" size="sm" />
@@ -619,7 +619,7 @@ defmodule LedgerUI.Components.PageTrail do
             role="menuitem"
             data-part="page-trail-clear"
             phx-click={!@demo && "lu:trail:clear"}
-            class="inline-flex cursor-pointer items-center gap-1 rounded-xs border-0 bg-transparent p-0 text-[12px] text-muted hover:text-ink"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-xs border-0 bg-transparent p-0 text-[12px] text-muted transition-colors duration-150 hover:text-ink"
           >
             <.icon name="trash" size="sm" />{@clear_label}
           </button>
@@ -802,7 +802,7 @@ defmodule LedgerUI.Components.PageTrail do
         phx-click={!@demo && @event}
         phx-value-path={!@demo && @item.path}
         phx-value-max_pinned={!@demo && @kind == :recent && @max_pinned}
-        class="ml-1.5 grid size-[22px] shrink-0 cursor-pointer place-items-center rounded-sm border-0 bg-transparent p-0 text-muted hover:bg-tray hover:text-ink"
+        class="ml-1.5 grid size-[22px] shrink-0 cursor-pointer place-items-center rounded-sm border-0 bg-transparent p-0 text-muted transition-colors duration-150 hover:bg-tray hover:text-ink"
       >
         <.icon name={if @kind == :pinned, do: "x", else: "pin"} size="sm" />
       </button>
@@ -854,7 +854,7 @@ defmodule LedgerUI.Components.PageTrail do
           phx-click={!@demo && "lu:trail:unpin"}
           phx-value-path={!@demo && @item.path}
           class={[
-            "col-start-1 row-start-1 grid size-[22px] cursor-pointer place-items-center rounded-sm border-0 bg-transparent p-0 text-muted hover:bg-tray hover:text-ink",
+            "col-start-1 row-start-1 grid size-[22px] cursor-pointer place-items-center rounded-sm border-0 bg-transparent p-0 text-muted transition-colors duration-150 hover:bg-tray hover:text-ink",
             @index <= 6 &&
               "invisible group-focus-within:visible group-hover:visible pointer-coarse:visible"
           ]}
@@ -907,7 +907,7 @@ defmodule LedgerUI.Components.PageTrail do
         phx-click={!@demo && !@at_limit && "lu:trail:pin"}
         phx-value-path={!@demo && @item.path}
         phx-value-max_pinned={!@demo && @max_pinned}
-        class="ml-1.5 grid size-[22px] shrink-0 cursor-pointer place-items-center rounded-sm border-0 bg-transparent p-0 text-muted hover:bg-tray hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted"
+        class="ml-1.5 grid size-[22px] shrink-0 cursor-pointer place-items-center rounded-sm border-0 bg-transparent p-0 text-muted transition-colors duration-150 hover:bg-tray hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted"
       >
         <.icon name="pin" size="sm" />
       </button>

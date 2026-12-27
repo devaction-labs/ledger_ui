@@ -15,13 +15,19 @@
 // differs from the server's one is chosen again with a click on it: the hook selects it and LiveView pushes
 // what the tab pushes (`phx-click` of `folder_tabs/1`, `data-on-change` of `tabs/1`). A saved tab that no
 // longer exists or is disabled is ignored. Tabs that are links keep their state in the URL: nothing is stored.
+//
+// In `tabs/1` the chosen surface (the fill, or the line of `line`) slides to the tab the person picked (lib/slide.js);
+// a link tab slides when its patch arrives. `folder_tabs/1` has its own movement (a view transition).
 
 import {keep} from "../lib/keep.js"
+import {Slide, surfaceOf} from "../lib/slide.js"
 import {load, save} from "./persist.js"
 
 export default {
   mounted() {
+    this.sliding = new Slide()
     this.onClick = (e) => {
+      if (e.target.closest('a[data-part="tab"]')) this.leaving = this.chosen()
       const tab = e.target.closest('[role="tab"]')
       if (!tab || !this.list.contains(tab) || tab.disabled) return
       this.select(tab, true)
@@ -51,10 +57,17 @@ export default {
       this.current = fromServer
     }
     this.sync()
+    this.sliding.hold()
+    const left = this.leaving
+    if (left && this.chosenTab() !== left.tab) {
+      this.leaving = null
+      this.slide(left)
+    }
     this.remember()
   },
 
   destroyed() {
+    this.sliding.stop()
     this.list.removeEventListener("click", this.onClick)
     this.list.removeEventListener("keydown", this.onKey)
   },
@@ -117,10 +130,31 @@ export default {
   select(tab, report) {
     const name = this.nameOf(tab)
     const changed = name !== this.current
+    const left = changed && report ? this.chosen() : null
     this.current = name
     this.sync()
+    if (left) this.slide(left)
     this.remember()
     if (report && changed) this.report(name)
+  },
+
+  // ---- the slide of the chosen surface
+
+  chosenTab() {
+    return this.list.querySelector(':scope > [data-part="tab"][data-state="on"]')
+  },
+
+  // The chosen tab, its surface and where it is, read before the choice changes. null when there is nothing to slide.
+  chosen() {
+    if (this.list.getAttribute("data-part") !== "tabs-list") return null
+    const tab = this.chosenTab()
+    const surface = tab && (this.sliding.active() ? this.sliding.surface : surfaceOf(tab)) // on its way, the tab has its own off
+    return surface ? {tab, surface, rect: this.sliding.rect(tab, surface)} : null
+  },
+
+  slide({tab, surface, rect}) {
+    const items = Array.from(this.list.querySelectorAll(':scope > [data-part="tab"]'))
+    this.sliding.run({host: this.list, items, from: rect, to: this.chosenTab(), was: tab, surface})
   },
 
   // ---- the chosen tab per route (`data-lu-persist`)

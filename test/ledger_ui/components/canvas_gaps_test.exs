@@ -522,7 +522,7 @@ defmodule LedgerUI.Components.CanvasGapsTest do
       assigns = %{opts: [%{label: "A", value: "a", count: 3}]}
       plain = r(~H|<.segmented id="s" options={@opts} count_style="plain" />|)
       base = r(~H|<.segmented id="s" options={@opts} />|)
-      assert plain =~ "text-xs tabular-nums opacity-70"
+      assert plain =~ "text-xs tracking-normal tabular-nums opacity-70"
       refute plain =~ "bg-line-strong"
       assert base =~ "rounded-full bg-line-strong"
     end

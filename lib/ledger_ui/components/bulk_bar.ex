@@ -129,7 +129,7 @@ defmodule LedgerUI.Components.BulkBar do
   # Automatic loading state of the action buttons (#74): LiveView puts `phx-click-loading` on the
   # clicked button until the server replies.
   @act_loading "[&.phx-click-loading]:pointer-events-none [&.phx-click-loading]:cursor-progress [&.phx-click-loading]:opacity-60"
-  @float_btn "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-2.5 [font:inherit] hover:bg-white/10 dark:hover:bg-black/[.08]"
+  @float_btn "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-2.5 [font:inherit] transition-colors duration-150 hover:bg-white/10 dark:hover:bg-black/[.08]"
   @float_sep "mx-1 h-5 w-px bg-white/[.18] dark:bg-black/15"
   @float_danger "text-[#ff9b8f] dark:text-[#c4321f]"
 

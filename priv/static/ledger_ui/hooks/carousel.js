@@ -4,6 +4,10 @@
 // The hook reads `data-lu-effect` / `data-lu-direction` and writes only `aria-*` (the bullets and thumbnails
 // are styled by the server's utilities from `aria-current`) and the inline transforms of the slides.
 import {reduced} from "../lib/motion.js"
+import {keep} from "../lib/keep.js"
+
+const EASE = "cubic-bezier(.2,.8,.2,1)";
+const MOVE = `.45s ${EASE}`;
 
 const STACKED = {
   fade: (d) => ({ opacity: d === 0 ? 1 : 0 }),
@@ -28,7 +32,9 @@ export default {
     this.timer = null;
     this.setup();
     this.bind();
-    this.go(this.k, false);
+    // The first placement is not a move: a carousel that starts on slide 3 is drawn there.
+    this.go(this.k, false, false);
+    this.watchSize();
     this.autoplay();
     this.handleEvent("ledger:carousel", ({ id, index }) => {
       if (id === this.el.id) this.go(index, true);
@@ -44,6 +50,7 @@ export default {
 
   destroyed() {
     clearInterval(this.timer);
+    this.sizes && this.sizes.disconnect();
     this.unbind && this.unbind();
   },
 
@@ -68,8 +75,25 @@ export default {
     return Array.from(this.track().children);
   },
 
-  // Re-applied after every patch: the server render has none of these inline styles.
+  dots() {
+    return this.el.parentNode.querySelector(`#${CSS.escape(this.el.id)}-dots`);
+  },
+
+  thumbs() {
+    return this.el.parentNode.querySelector(`#${CSS.escape(this.el.id)}-thumbs`);
+  },
+
+  bar() {
+    return this.el.querySelector("[data-carousel-bar]");
+  },
+
+  // The slides' inline styles are re-applied after every patch (the server render has none of them, and
+  // may change its own). The position of the track, the bar and the current bullet stay as the client
+  // has them, so a patch in the middle of a move (`on_change` answers with one) does not restart it.
   setup() {
+    keep(this, this.track(), "style");
+    keep(this, this.bar(), "style");
+    for (const holder of [this.dots(), this.thumbs()]) if (holder) keep(this, holder.children, "aria-current");
     this.lastServer = this.num("index", 0);
     const el = this.el;
     const tr = this.track();
@@ -78,7 +102,7 @@ export default {
     if (this.effect() === "slide") {
       tr.style.display = "flex";
       tr.style.flexDirection = this.vertical() ? "column" : "row";
-      if (gap !== null) tr.style.gap = gap + "px";
+      tr.style.gap = gap === null ? "" : gap + "px"; // the kept style may hold a gap the server dropped
       this.slides().forEach((s) => {
         s.style.flex = "0 0 100%";
         s.style.width = this.vertical() ? "" : "100%";
@@ -86,16 +110,37 @@ export default {
       });
     } else {
       tr.style.display = "grid";
+      // the kept style of a carousel that was a `slide` before this patch
+      for (const p of ["transform", "transition", "gap", "flexDirection"]) tr.style[p] = "";
       el.style.perspective = "1200px";
       this.slides().forEach((s) => {
         s.style.gridArea = "1 / 1";
         s.style.width = "100%";
-        s.style.transition = "transform .5s ease, opacity .5s ease";
       });
     }
   },
 
-  go(index, notify) {
+  // The track's transform for the current slide, in pixels of the current size.
+  offset() {
+    const size = this.vertical() ? this.slides()[0].offsetHeight : this.track().offsetWidth;
+    return `translate${this.vertical() ? "Y" : "X"}(${-this.k * (size + this.num("gap", 0))}px)`;
+  },
+
+  // The offset is in pixels: when the carousel changes size, the slide is put back in place at once.
+  watchSize() {
+    if (this.effect() !== "slide" || typeof ResizeObserver === "undefined") return;
+    this.sizes = new ResizeObserver(() => {
+      if (this.effect() !== "slide" || this.slides().length === 0) return;
+      const at = this.offset();
+      const tr = this.track();
+      if (tr.style.transform === at) return;
+      tr.style.transition = "none";
+      tr.style.transform = at;
+    });
+    this.sizes.observe(this.track());
+  },
+
+  go(index, notify, animate = true) {
     const n = this.slides().length;
     if (n === 0) return;
     const loop = this.el.dataset.loop === "true";
@@ -104,17 +149,16 @@ export default {
     else k = Math.max(0, Math.min(n - 1, k));
     const changed = k !== this.k;
     this.k = k;
-    const tr = this.track();
+    const move = animate && !reduced();
     if (this.effect() === "slide") {
-      const gap = this.num("gap", 0);
-      const size = this.vertical() ? tr.offsetHeight : tr.offsetWidth;
-      const step = this.vertical() ? "Y" : "X";
-      const px = -k * ((this.vertical() ? this.slides()[0].offsetHeight : size) + gap);
-      tr.style.transition = reduced() ? "none" : "transform .45s cubic-bezier(.3,.7,.3,1)";
-      tr.style.transform = `translate${step}(${px}px)`;
+      const tr = this.track();
+      const at = this.offset();
+      tr.style.transition = move ? `transform ${MOVE}` : "none";
+      tr.style.transform = at;
     } else {
       const fx = STACKED[this.effect()] || STACKED.fade;
       this.slides().forEach((s, i) => {
+        s.style.transition = move ? `transform ${MOVE}, opacity ${MOVE}` : "none";
         s.style.transform = "";
         s.style.zIndex = "";
         Object.assign(s.style, fx(i - k));
@@ -122,21 +166,20 @@ export default {
       });
     }
     this.slides().forEach((s, i) => s.setAttribute("aria-hidden", i === k ? "false" : "true"));
-    this.sync();
+    this.sync(move);
     if (notify && changed) this.notify();
   },
 
-  sync() {
+  sync(move) {
     const k = this.k;
     const n = this.slides().length;
-    const root = this.el.parentNode;
-    const dots = root.querySelector(`#${CSS.escape(this.el.id)}-dots`);
+    const dots = this.dots();
     if (dots) {
       Array.from(dots.children).forEach((d, i) => {
         d.setAttribute("aria-current", i === k ? "true" : "false");
       });
     }
-    const thumbs = root.querySelector(`#${CSS.escape(this.el.id)}-thumbs`);
+    const thumbs = this.thumbs();
     if (thumbs) {
       Array.from(thumbs.children).forEach((t, i) => {
         t.setAttribute("aria-current", i === k ? "true" : "false");
@@ -144,8 +187,11 @@ export default {
     }
     const frac = this.el.querySelector("[data-carousel-fraction]");
     if (frac) frac.textContent = `${k + 1}/${n}`;
-    const bar = this.el.querySelector("[data-carousel-bar]");
-    if (bar) bar.style.width = ((k + 1) / n) * 100 + "%";
+    const bar = this.bar();
+    if (bar) {
+      bar.style.transition = move ? `width ${MOVE}` : "none";
+      bar.style.width = ((k + 1) / n) * 100 + "%";
+    }
   },
 
   // The index a bullet or thumbnail stands for, or null.
@@ -216,7 +262,7 @@ export default {
       const child = this.slides()[this.k] && this.slides()[this.k].firstElementChild;
       if (!ratio || !child) return;
       const on = child.style.transform.startsWith("scale");
-      child.style.transition = "transform .3s";
+      child.style.transition = `transform .26s ${EASE}`;
       child.style.transform = on ? "" : `scale(${ratio})`;
     };
     root.addEventListener("click", onClick);

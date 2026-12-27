@@ -5,9 +5,16 @@
 // `input` event runs the form's `phx-change`. A value rendered by the server wins; a patch that
 // does not change it keeps the person's choice. The chosen look is drawn from `aria-pressed`
 // (Tailwind `aria-pressed:`/`aria-selected:` utilities), so the hook only has to keep that attribute in step.
+//
+// The chosen surface slides to the new segment (lib/slide.js).
+import {Slide} from "../lib/slide.js"
+
+// the look of `aria-pressed:bg-panel aria-pressed:shadow-xs`
+const SURFACE = {background: "var(--lu-bg-panel)", shadow: "var(--lu-shadow-xs)"}
 
 export default {
   mounted() {
+    this.sliding = new Slide()
     this.srv = this.serverValue()
     this.value = this.srv
     this.onClick = (e) => {
@@ -20,15 +27,19 @@ export default {
   },
 
   updated() {
+    const before = this.value
     const sv = this.serverValue()
     if (sv !== this.srv) {
       this.srv = sv
       this.value = sv
     }
     this.apply()
+    if (this.value !== before) this.slide(before)
+    else this.sliding.hold()
   },
 
   destroyed() {
+    this.sliding.stop()
     this.el.removeEventListener("click", this.onClick)
     this.el.removeEventListener("keydown", this.onKey)
   },
@@ -67,8 +78,10 @@ export default {
 
   choose(value, user) {
     if (value === this.value) return
+    const before = this.value
     this.value = value
     this.apply()
+    this.slide(before)
     if (!user) return
     const h = this.el.querySelector("input[data-lu-v]")
     const radio = this.buttons().map((b) => this.radio(b)).find((r) => r && r.checked)
@@ -86,6 +99,13 @@ export default {
         target ? this.pushEventTo(target, on, payload) : this.pushEvent(on, payload)
       }
     }
+  },
+
+  // slides the chosen surface from the segment of `before` (or from where it is now) to the chosen one
+  slide(before) {
+    const items = this.buttons()
+    const of = (v) => items.find((b) => b.dataset.luValue === v)
+    this.sliding.run({host: this.el, items, from: of(before), to: of(this.value), surface: SURFACE})
   },
 
   key(e) {

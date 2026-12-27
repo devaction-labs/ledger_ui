@@ -243,7 +243,7 @@ defmodule LedgerUI.Components.Badge do
     <button
       type="button"
       data-part="badge-remove"
-      class="-mr-0.5 inline-grid size-3.5 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-current opacity-70 hover:opacity-100"
+      class="-mr-0.5 inline-grid size-3.5 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-current opacity-70 transition-opacity duration-150 relative before:absolute before:-inset-[5px] before:content-[''] hover:opacity-100"
       aria-label={@label}
       phx-click={@on_remove}
       phx-target={@target}

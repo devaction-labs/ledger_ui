@@ -4,6 +4,9 @@
 // class `open`, so LedgerUI.open/close/toggle("id") work; the server's `open` wins when it changes.
 
 import {keep, stickAttr, stickClass} from "../lib/keep.js"
+import {enterBody} from "../lib/enter_body.js"
+
+const TURN = "transform .2s cubic-bezier(.2,.8,.2,1)"
 
 const clampStyle = (lines) =>
   `display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${lines};overflow:hidden`
@@ -95,7 +98,8 @@ export default {
     const kind = this.attr("chevron")
     const icon = this.el.querySelector(":scope > summary [data-lu-chevron-el]")
     if (!icon || !kind) return
-    icon.style.transition = "transform .2s"
+    icon.style.transition = this.placed ? TURN : "none" // the first position is not a turn
+    this.placed = true
     icon.style.transform = this.el.open ? (kind === "right" ? "rotate(90deg)" : "rotate(180deg)") : ""
   },
 
@@ -148,11 +152,13 @@ export default {
       stickAttr(this, this.hd, "aria-expanded", String(next))
       const ch = this.hd.querySelector("[data-part='accordion-chevron']")
       if (ch) {
-        ch.style.transition = "transform .2s"
+        ch.style.transition = this.placed ? TURN : "none" // the first position is not a turn
+        this.placed = true
         ch.style.transform = next ? "rotate(180deg)" : ""
       }
     }
     if (!changed || initial) return
+    if (next) enterBody(this.bd)
     if (next && this.parentMultiple() === false) {
       for (const sib of this.el.parentElement.children) {
         if (sib !== this.el && sib.getAttribute("data-part") === "accordion-item") {

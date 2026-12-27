@@ -35,6 +35,8 @@ defmodule LedgerUI.Components.Chip do
   @sizes %{"xs" => "h-[22px]", "sm" => "h-6", "md" => "h-[30px]", "lg" => "h-8"}
 
   @remove "inline-grid cursor-pointer border-0 bg-transparent p-0 text-inherit"
+  # the click area around the 14px glyph: 24px
+  @remove_area "relative before:absolute before:-inset-[5px] before:content-['']"
 
   @doc false
   # The class list of a chip. `size` is the height (`md` 30px, `sm` 24px for chips inside a field, `lg` 32px).
@@ -158,7 +160,7 @@ defmodule LedgerUI.Components.Chip do
       |> assign(:tone_class, assigns.avatar && Options.avatar_tone(assigns.avatar))
       |> assign(:initials, assigns.avatar && Options.initials(assigns.avatar))
       |> assign(:removable?, !link? && (assigns.on_remove != nil || assigns.remove_patch != nil))
-      |> assign(:remove_cls, @remove)
+      |> assign(:remove_cls, [@remove, @remove_area])
       |> assign(:count_cls, count_class(assigns.density))
       |> assign(
         :link_attrs,

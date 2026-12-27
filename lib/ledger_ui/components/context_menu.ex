@@ -66,7 +66,10 @@ defmodule LedgerUI.Components.ContextMenu do
     assigns =
       assigns
       |> assign(:items, Enum.map(assigns.item, &prepare/1))
-      |> assign(:box_class, Dropdown.pop_classes())
+      |> assign(:box_class, [
+        Dropdown.pop_classes(),
+        LedgerUI.Components.Modal.Support.open_class()
+      ])
       |> assign(:sep_class, Dropdown.separator_classes())
       |> assign(:end_cls, Dropdown.item_end_classes())
       |> assign(:kbd_cls, Dropdown.kbd_classes())

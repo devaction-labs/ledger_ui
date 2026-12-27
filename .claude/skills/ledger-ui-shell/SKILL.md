@@ -440,6 +440,7 @@ Slots:
 - `<:inner_block>`
 - `<:mobile_drawer>`
 - `<:overlay>` - `layout="floating"`: content over the shell, out of the flow (a wrapper with `contents`, so it has no box): a floating button of an assistant, a toast area. The app positions it (`fixed`, `absolute`). Without the slot nothing is rendered.
+- `<:panel_tab>` - A tab on top of the panel of the page: an `impersonation_banner variant="tab"`. With `layout="aurora"` it rises over the row of the `:topbar`; with `layout="floating"` (where the `:topbar` is inside the page) the page leaves 36px for it. In the other layouts it is a card at the top of the page, and with `:tabs` or `:tabs_end` a card above them. Without the slot the markup is the same as before.
 - `<:rail>` - `layout="aurora"` (required there): the `rail/1` (48px, flat). `layout="floating"` (required there): the 64px icon rail (`main_sidebar/1`).
 - `<:sidebar>` - Slot mode: your own menu (the main sidebar and its panel, the sideblock...). With it `nav` and `format` are ignored. With `layout="aurora"`: the card column of 240px beside the rail, a `sidebar format="card"` (from `md`; below it the rail bar is the navigation).
 - `<:sidebar_footer>`
@@ -504,6 +505,7 @@ Slots:
 - `<:aside>` - The right column (440px, a card) from `lg`; below it, under the panel.
 - `<:banner>` - A strip above the `:topbar` (an `impersonation_banner/1`).
 - `<:inner_block>` (required)
+- `<:panel_tab>` - A tab on top of the panel of the page: an `impersonation_banner variant="tab"`. As in `shell layout="aurora"`; with it the `<main>` has no `contain`. Without the slot the markup is the same as before.
 - `<:tabs>` - A `folder_tabs/1` without `:content`, at the top of the panel.
 - `<:tabs_end>` - Tools on the same row as `:tabs`, against the right edge; below `md` a row of their own above the tabs. As in `shell layout="aurora"`.
 - `<:topbar>` - A row above the tabs, in the column of the panel.

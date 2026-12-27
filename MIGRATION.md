@@ -544,7 +544,7 @@ Onde o pedido e o site do Panelo divergiam, o kit passou a seguir o site (as exc
 | o quê | antes | agora |
 |---|---|---|
 | `bg-page` (o main) | claro `#ffffff`, escuro `#161718` | claro `#f9fafb`, escuro `#101113`; os cards dentro dele seguem em `bg-panel` (`#fff` / `#161718`) |
-| `bg-shell` / `bg-app` (a janela) | escuro `#101113` | escuro `#151618` (claro igual, `#f1f2f3`); depois da 0.42.7 volta a `#101113`, e a página do `shell` (menos no `midone`) usa `bg-panel` no escuro |
+| `bg-shell` / `bg-app` (a janela) | escuro `#101113` | escuro `#151618` (claro igual, `#f1f2f3`); a partir da 0.42.8 volta a `#101113`, e a página do `shell` (menos no `midone`) usa `bg-panel` no escuro |
 | anel dos cards | `border-line-strong/70` | `ring-line-card/70` ou `border-line-card/70`, com o token novo `line-card` (claro `#e5e5e5`, escuro `rgba(255,255,255,.08)`): a 70% compõe `#1d1e20` sobre o main, `#222325` sobre a janela e `#232425` no comando |
 | `shell layout="aurora"` com `:sidebar` | rail de 48 + card de 240, três colunas, cada um com seu card | um card só (`data-part="shell-nav"`, raio 18, anel, `shadow-xs`) com o rail de 52 (`border-e`, ink 2,5%) e o painel de 220 (272 no total); a página é a segunda coluna. Sem `:sidebar` nada muda |
 | main (`shell-panel`) | raio 18, `bg-panel` | raio 14 (`rounded-lg`), `bg-page`; o aside da direita e o card da barra seguem em 18 |

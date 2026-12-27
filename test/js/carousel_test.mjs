@@ -308,3 +308,24 @@ test("a resize puts the slide back in place, without a transition, and destroy s
     assert.equal(stopped, true)
   } finally { delete globalThis.ResizeObserver }
 })
+
+test("a patch from slide to a stacked effect, or without gap, drops the kept style of the track", {skip}, () => {
+  let fire
+  globalThis.ResizeObserver = class { constructor(fn) { fire = fn } observe() {} disconnect() {} }
+  try {
+    const t = mount({gap: "40"})
+    t.$("next").click()
+    assert.equal(t.track.style.gap, "40px")
+    delete t.el.dataset.gap
+    t.hook.updated()
+    assert.equal(t.track.style.gap, "")
+    assert.equal(t.track.style.transform, "translateX(-300px)", "same effect: the position stays")
+    t.el.dataset.luEffect = "fade"
+    t.hook.updated()
+    assert.equal(t.track.style.transform, "")
+    assert.equal(t.track.style.display, "grid")
+    fire()
+    assert.equal(t.track.style.transform, "", "a resize does not bring the translation back")
+    t.hook.destroyed()
+  } finally { delete globalThis.ResizeObserver }
+})

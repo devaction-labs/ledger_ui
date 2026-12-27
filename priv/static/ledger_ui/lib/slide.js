@@ -51,8 +51,14 @@ export class Slide {
     this.surface = surface
     this.thumb = thumb
     this.hold()
-    const o = thumb.getBoundingClientRect() // its static position: the host needs no `relative`
-    const frame = (r) => ({translate: `${r.left - o.left}px ${r.top - o.top}px`, width: `${r.width}px`, height: `${r.height}px`})
+    // Its static position (the host needs no `relative`) moves with its size in a centred or end-aligned host, so it is
+    // measured at the size of each frame.
+    const frame = (r) => {
+      const size = {width: `${r.width}px`, height: `${r.height}px`}
+      Object.assign(thumb.style, size)
+      const o = thumb.getBoundingClientRect()
+      return {translate: `${r.left - o.left}px ${r.top - o.top}px`, ...size}
+    }
 
     this.anims = surface.line
       ? [to.animate({opacity: [0, 0]}, {duration: SLIDE.duration, pseudoElement: "::after"})]
@@ -61,7 +67,8 @@ export class Slide {
       const off = getComputedStyle(was).color
       this.anims.push(to.animate({color: [off, surface.text]}, SLIDE), was.animate({color: [surface.text, off]}, SLIDE))
     }
-    const move = thumb.animate([frame(a), frame(b)], SLIDE)
+    const frames = [frame(a), frame(b)]
+    const move = thumb.animate(frames, SLIDE)
     move.onfinish = () => this.stop()
     this.anims.push(move)
   }

@@ -113,3 +113,18 @@ test("theme_switch: the choice slides, not on mount, and the choices stay three"
   h.destroyed()
   assert.equal(el.querySelectorAll("i").length, 0)
 })
+
+test("tabs: in a centred list each frame is measured at its own size", {skip}, () => {
+  const {click, move} = mount()
+  const real = window.Element.prototype.getBoundingClientRect
+  const W = {"t-tab-a": 50, "t-tab-c": 90}
+  window.Element.prototype.getBoundingClientRect = function () {
+    if (this.tagName !== "I") return {left: Number(this.dataset.x), top: 0, width: W[this.id] ?? 50, height: 28}
+    const width = parseFloat(this.style.width) || 0
+    return {left: 100 - width / 2, top: 0, width, height: 28} // justify-center: the static position follows the width
+  }
+  try {
+    click("c")
+    assert.deepEqual(move().frames.map((f) => [f.translate, f.width]), [["-75px 0px", "50px"], ["49px 0px", "90px"]])
+  } finally { window.Element.prototype.getBoundingClientRect = real }
+})

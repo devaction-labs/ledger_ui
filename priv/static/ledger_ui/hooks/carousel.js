@@ -102,7 +102,7 @@ export default {
     if (this.effect() === "slide") {
       tr.style.display = "flex";
       tr.style.flexDirection = this.vertical() ? "column" : "row";
-      if (gap !== null) tr.style.gap = gap + "px";
+      tr.style.gap = gap === null ? "" : gap + "px"; // the kept style may hold a gap the server dropped
       this.slides().forEach((s) => {
         s.style.flex = "0 0 100%";
         s.style.width = this.vertical() ? "" : "100%";
@@ -110,6 +110,8 @@ export default {
       });
     } else {
       tr.style.display = "grid";
+      // the kept style of a carousel that was a `slide` before this patch
+      for (const p of ["transform", "transition", "gap", "flexDirection"]) tr.style[p] = "";
       el.style.perspective = "1200px";
       this.slides().forEach((s) => {
         s.style.gridArea = "1 / 1";
@@ -128,7 +130,7 @@ export default {
   watchSize() {
     if (this.effect() !== "slide" || typeof ResizeObserver === "undefined") return;
     this.sizes = new ResizeObserver(() => {
-      if (this.slides().length === 0) return;
+      if (this.effect() !== "slide" || this.slides().length === 0) return;
       const at = this.offset();
       const tr = this.track();
       if (tr.style.transform === at) return;

@@ -331,10 +331,36 @@ The warning strip of an admin viewing the app as another user. Put it in the `:b
       ...
     </.shell>
 
+## A tab on the panel: `variant="tab"`
+
+The notice as a tab that grows out of the panel of the page, with one amber outline around both. In the
+`:panel_tab` slot of the shell it rises over the row of the `:topbar`, so it takes no height:
+
+    <.shell layout="aurora">
+      <:panel_tab :if={@impersonating}>
+        <.impersonation_banner variant="tab" name={@viewing_as.name} href={~p"/admin/impersonation"} method="delete" />
+      </:panel_tab>
+      ...
+    </.shell>
+
+With a panel of your own, make it the first child of the panel and give the panel `data-panel-tab="dock"`,
+`relative`, a 1px border and no `overflow-hidden` (the tab is drawn outside its box):
+
+    <section data-panel-tab="dock" class="relative rounded-xl border border-line bg-page dark:bg-panel">
+      <.impersonation_banner variant="tab" name="Ana" on_exit="stop" />
+      ...
+    </section>
+
+The tab needs room beside the breadcrumb, so it rises from `xl`; below it is a row at the top of the panel,
+inside the same outline. Outside a panel (no `data-panel-tab="dock"` above it) it is a card with the
+outline. A long name is truncated.
+
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `name` (required) | `:string` |  | Who is being viewed (the user the admin acts as). |
 | `label` | `:string` | `nil` | Replaces the default "Viewing as <name>". |
+| `variant` | `:string` | `"strip"` | `strip`, `tab` - `strip` is the amber strip. `tab` is a tab on top of the panel of the page, with an amber outline around the panel: put it in the `:panel_tab` slot of `shell/1` or `shell_main/1`. |
+| `avatar` | `:string` | `nil` | `variant="tab"`: the picture (URL) of who is being viewed; without it, the initials of `name`. |
 | `exit_label` | `:string` | `nil` | The text of the exit link (default "Back to my account"). |
 | `href` | `:string` | `nil` | Where the exit link goes (with `method` for a `delete`). |
 | `method` | `:string` | `nil` | `nil`, `get`, `post`, `put`, `patch`, `delete` |

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.42.9 — 2026-12-27
+
+### Novidades
+
+- **impersonation_banner · `variant="tab"`:** o aviso de que um admin está vendo o app como outra pessoa vira uma aba que sai do painel da página, com um contorno âmbar único em volta dos dois, no lugar da faixa colorida. Mostra o avatar (`avatar`, ou as iniciais de `name`), "Vendo como **Nome**" e o botão de voltar. A partir de `xl` a aba sobe sobre a linha do `:topbar`; abaixo disso é uma linha no topo do painel, dentro do mesmo contorno. Fora de um painel é um cartão. Nome comprido é truncado. O padrão continua `variant="strip"`, com o HTML de antes.
+- **shell e shell_main · slot `:panel_tab`:** o lugar da aba. No `aurora` (e no `shell_main`) ela não ocupa altura quando há `:topbar`; sem ele, e no `floating`, a página abre 36px. Com `:tabs` ou `:tabs_end`, e nos outros layouts, vira um cartão. No `shell_main`, o `<main>` fica sem `contain` enquanto o slot é usado. Num painel próprio do app, use `data-panel-tab="dock"` com `relative`, borda de 1px e sem `overflow-hidden`. Sem o slot, o HTML não muda.
+
+### Correções
+
+- **`dark:` respeita o tema mais próximo:** a variante `dark` casava também dentro de uma região `data-theme="light"` aninhada em página escura (os slots `:panel` e `:quote` do `auth_split`): os tokens voltavam ao claro, mas as classes `dark:` seguiam ativas (item ativo do menu em `bg-selected`, escolhido do `segmented` em `bg-ink/8`). Agora vale o tema mais próximo (claro dentro de escuro é claro; escuro>claro>escuro é escuro), com especificidade zero. A superfície que desliza do `segmented` (hook) decide pelo `data-theme` mais próximo também.
+- **shell `midone` · a moldura no escuro sem paleta volta a `#151618`:** na 0.42.8 o `bg-shell` escuro passou a `#101113`, igual à página, e a moldura do `midone` se confundia com ela (o changelog dizia que o `midone` não mudava). No escuro e sem `data-palette` (na moldura ou acima), a moldura redefine `--lu-bg-shell` com o valor da 0.42.7, e a aba do menu acompanha. Os outros layouts e as paletas não mudam.
+- **`assets/css/ledger_ui.css` de novo igual ao gerado:** estava fora de sincronia desde a 0.42.8 (milésimos de oklch).
+
 ## 0.42.8 — 2026-12-27
 
 ### Correções

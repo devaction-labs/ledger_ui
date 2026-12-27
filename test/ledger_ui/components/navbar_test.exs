@@ -356,5 +356,62 @@ defmodule LedgerUI.Components.NavbarTest do
       refute html =~ "Viewing as"
       assert html =~ "Sair"
     end
+
+    test "variant=\"tab\": the outline, the avatar and the name in bold" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.impersonation_banner
+  variant="tab"
+  name="Ana Lima"
+  locale="pt_BR"
+  href="/admin/stop"
+  method="delete"
+/>|)
+
+      assert html =~ ~s(data-part="impersonation-outline")
+      assert html =~ ~s(data-variant="tab")
+      assert html =~ ~s(role="status")
+      assert html =~ ~r/Vendo como <strong[^>]*>Ana Lima<\/strong>/
+      assert html =~ ~r/data-part="avatar"[^>]*>\s*AL/
+      assert html =~ "Voltar à minha conta"
+      assert html =~ ~s(data-method="delete")
+    end
+
+    test "variant=\"tab\": an event, a picture and a label" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.impersonation_banner
+  variant="tab"
+  name="Ana"
+  label="Modo suporte"
+  avatar="/ana.png"
+  on_exit="stop"
+  target="#x"
+/>|)
+
+      assert html =~ ~s(src="/ana.png")
+      assert html =~ ~r/<strong[^>]*>Modo suporte<\/strong>/
+      refute html =~ "Viewing as"
+      assert html =~ ~s(phx-click="stop")
+      assert html =~ ~s(phx-target="#x")
+    end
+
+    test "variant=\"tab\": a name that occurs in the text around it" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<.impersonation_banner variant="tab" name="Vi" locale="en" />|)
+
+      assert html =~ ~r/Viewing as <strong[^>]*>Vi<\/strong>/
+    end
+
+    test "the strip has no part of the tab" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.impersonation_banner name="Ana" />|)
+      refute html =~ "data-variant"
+      refute html =~ "impersonation-outline"
+    end
   end
 end

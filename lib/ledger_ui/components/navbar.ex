@@ -1100,6 +1100,17 @@ defmodule LedgerUI.Components.Navbar do
   attr :name, :string, required: true, doc: "Who is being viewed (the user the admin acts as)."
   attr :label, :string, default: nil, doc: "Replaces the default \"Viewing as <name>\"."
 
+  attr :variant, :string,
+    default: "strip",
+    values: ~w(strip tab),
+    doc:
+      "`strip` is the amber strip. `tab` is a tab on top of the panel of the page, with an amber outline around the panel: put it in the `:panel_tab` slot of `shell/1` or `shell_main/1`."
+
+  attr :avatar, :string,
+    default: nil,
+    doc:
+      "`variant=\"tab\"`: the picture (URL) of who is being viewed; without it, the initials of `name`."
+
   attr :exit_label, :string,
     default: nil,
     doc: "The text of the exit link (default \"Back to my account\")."
@@ -1133,7 +1144,118 @@ defmodule LedgerUI.Components.Navbar do
         </:banner>
         ...
       </.shell>
+
+  ## A tab on the panel: `variant="tab"`
+
+  The notice as a tab that grows out of the panel of the page, with one amber outline around both. In the
+  `:panel_tab` slot of the shell it rises over the row of the `:topbar`, so it takes no height:
+
+      <.shell layout="aurora">
+        <:panel_tab :if={@impersonating}>
+          <.impersonation_banner variant="tab" name={@viewing_as.name} href={~p"/admin/impersonation"} method="delete" />
+        </:panel_tab>
+        ...
+      </.shell>
+
+  With a panel of your own, make it the first child of the panel and give the panel `data-panel-tab="dock"`,
+  `relative`, a 1px border and no `overflow-hidden` (the tab is drawn outside its box):
+
+      <section data-panel-tab="dock" class="relative rounded-xl border border-line bg-page dark:bg-panel">
+        <.impersonation_banner variant="tab" name="Ana" on_exit="stop" />
+        ...
+      </section>
+
+  The tab needs room beside the breadcrumb, so it rises from `xl`; below it is a row at the top of the panel,
+  inside the same outline. Outside a panel (no `data-panel-tab="dock"` above it) it is a card with the
+  outline. A long name is truncated.
   """
+  def impersonation_banner(%{variant: "tab"} = assigns) do
+    assigns = I18n.texts(assigns, exit_label: "navbar.impersonation_exit")
+
+    ~H"""
+    <span
+      data-part="impersonation-outline"
+      aria-hidden="true"
+      class={[
+        "pointer-events-none absolute inset-(--lu-panel-tab-inset,-1px) z-10 hidden rounded-[inherit] border in-data-[panel-tab=dock]:block",
+        impersonation_line()
+      ]}
+    ></span>
+    <div
+      data-part="impersonation-banner"
+      data-variant="tab"
+      role="status"
+      class={
+        cx([
+          "relative z-20 m-2 flex flex-none items-center gap-3 rounded-lg border py-1.5 pr-1.5 pl-3.5 text-[13px] leading-5 text-muted",
+          # outside a panel: a card with the outline
+          "not-in-data-[panel-tab=dock]:border-tone-yellow-solid not-in-data-[panel-tab=dock]:bg-page dark:not-in-data-[panel-tab=dock]:border-tone-yellow-solid/60 dark:not-in-data-[panel-tab=dock]:bg-panel",
+          # in a panel, below `xl`: a row at its top
+          "in-data-[panel-tab=dock]:m-0 in-data-[panel-tab=dock]:rounded-none in-data-[panel-tab=dock]:border-0 in-data-[panel-tab=dock]:border-b in-data-[panel-tab=dock]:border-line",
+          # in a panel, from `xl`: the tab, 40px, on the top line of the panel
+          "xl:in-data-[panel-tab=dock]:absolute xl:in-data-[panel-tab=dock]:bottom-[calc(100%-1px-var(--lu-panel-tab-inset,-1px))] xl:in-data-[panel-tab=dock]:left-1/2 xl:in-data-[panel-tab=dock]:h-10 xl:in-data-[panel-tab=dock]:max-w-[46%] xl:in-data-[panel-tab=dock]:-translate-x-1/2 xl:in-data-[panel-tab=dock]:border-b-0 xl:in-data-[panel-tab=dock]:p-0",
+          @class
+        ])
+      }
+      {@rest}
+    >
+      <span
+        data-part="impersonation-shape"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 hidden xl:in-data-[panel-tab=dock]:flex"
+      >
+        <.impersonation_shoulder />
+        <span class={[
+          "min-w-0 flex-1 border-t bg-page dark:bg-panel",
+          impersonation_line()
+        ]}></span>
+        <.impersonation_shoulder class="-scale-x-100" />
+      </span>
+      <.avatar
+        src={@avatar}
+        name={@name}
+        size={22}
+        shape="circle"
+        aria-hidden="true"
+        class="relative ring-2 ring-tone-yellow-solid ring-offset-2 ring-offset-page xl:in-data-[panel-tab=dock]:ml-8 dark:ring-offset-panel"
+      />
+      <span
+        data-part="impersonation-text"
+        class="relative min-w-0 flex-1 truncate"
+        title={@label || @name}
+      >
+        <%= if @label do %>
+          <strong class="font-semibold text-ink">{@label}</strong>
+        <% else %>
+          {impersonation_part(@locale, 0)}<strong class="font-semibold text-ink max-md:block max-md:truncate">{@name}</strong>{impersonation_part(
+            @locale,
+            1
+          )}
+        <% end %>
+      </span>
+      <.link
+        :if={@href}
+        href={@href}
+        method={@method}
+        data-part="impersonation-exit"
+        class={impersonation_exit()}
+      >
+        <.icon name="logout" size="sm" />{@exit_label}
+      </.link>
+      <button
+        :if={!@href and @on_exit}
+        type="button"
+        data-part="impersonation-exit"
+        phx-click={@on_exit}
+        phx-target={@target}
+        class={impersonation_exit()}
+      >
+        <.icon name="logout" size="sm" />{@exit_label}
+      </button>
+    </div>
+    """
+  end
+
   def impersonation_banner(assigns) do
     assigns =
       I18n.texts(assigns,
@@ -1177,6 +1299,44 @@ defmodule LedgerUI.Components.Navbar do
       </button>
     </div>
     """
+  end
+
+  attr :class, :any, default: nil
+
+  # The left side of the tab, 24x40: the foot that curves out of the line of the panel and the round shoulder.
+  # The right side is this one mirrored.
+  defp impersonation_shoulder(assigns) do
+    ~H"""
+    <svg
+      width="24"
+      height="40"
+      viewBox="0 0 24 40"
+      class={[
+        "flex-none fill-page stroke-tone-yellow-solid dark:fill-panel dark:stroke-tone-yellow-solid/60",
+        @class
+      ]}
+    >
+      <path
+        stroke="none"
+        d="M0 39.5C7.2 39.5 12 35.2 12 28V12.5C12 5.4 17.4 .5 24 .5V40H0Z"
+      /><path fill="none" d="M0 39.5C7.2 39.5 12 35.2 12 28V12.5C12 5.4 17.4 .5 24 .5" />
+    </svg>
+    """
+  end
+
+  defp impersonation_line,
+    do: "border-tone-yellow-solid dark:border-tone-yellow-solid/60"
+
+  defp impersonation_exit,
+    do:
+      "relative inline-flex h-7 max-md:h-10 flex-none cursor-pointer items-center gap-1.5 rounded-sm border-0 bg-ink/8 px-2.5 text-[13px] font-medium text-ink outline-none transition-colors duration-150 hover:bg-ink/12 focus-visible:shadow-focus-control xl:in-data-[panel-tab=dock]:mr-7"
+
+  # The text around the name ("Viewing as " and what a language puts after it), so the name can be bold.
+  # Split at a mark in the place of the name: the name itself may occur in the text ("Vi" in "Viewing").
+  defp impersonation_part(locale, index) do
+    I18n.t("navbar.impersonating", locale, name: "\0")
+    |> String.split("\0", parts: 2)
+    |> Enum.at(index)
   end
 
   defp impersonation_text(%{label: label}) when is_binary(label), do: label

@@ -597,6 +597,10 @@ defmodule LedgerUI.Components.Shell do
     doc:
       "A strip above the `:topbar`, in the column of the page (an `impersonation_banner/1`, a `connection_banner/1`). Empty, nothing is rendered."
 
+  slot :panel_tab,
+    doc:
+      "A tab on top of the panel of the page: an `impersonation_banner variant=\"tab\"`. With `layout=\"aurora\"` it rises over the row of the `:topbar`; with `layout=\"floating\"` (where the `:topbar` is inside the page) the page leaves 36px for it. In the other layouts it is a card at the top of the page, and with `:tabs` or `:tabs_end` a card above them. Without the slot the markup is the same as before."
+
   slot :status,
     doc:
       "`layout=\"floating\"`: a footer of the page, inside `shell-main`: sticky at the bottom (`sticky bottom-0 mt-auto`) so it stays in view when the page scrolls (see `height`). A status bar, shortcuts. Without the slot nothing is rendered."
@@ -713,6 +717,7 @@ defmodule LedgerUI.Components.Shell do
         :panel_class,
         aurora_panel_class(assigns.tabs?, assigns.main_class, edge?, assigns.panel_padded)
       )
+      |> assign(:dock?, panel_dock?(assigns.panel_tab, assigns.tabs, assigns.tabs_end))
       |> assign(:nav_class, @aurora_nav)
       |> assign(:nav_rail_class, @aurora_nav_rail)
       |> assign(:nav_side_class, @aurora_nav_side)
@@ -728,6 +733,7 @@ defmodule LedgerUI.Components.Shell do
         nav_rail_class: [],
         nav_side_class: [],
         tabs?: [:tabs],
+        dock?: [:panel_tab, :tabs, :tabs_end],
         aside?: [:aside],
         aurora_class: [:aside, :sidebar, :class, :full, :float],
         panel_class: [:tabs, :main_class, :full, :float, :panel_padded],
@@ -762,8 +768,14 @@ defmodule LedgerUI.Components.Shell do
       <div data-part="shell-column" class="flex min-h-0 min-w-0 flex-col">
         {render_slot(@banner)}
         {render_slot(@topbar)}
-        <main data-part="shell-main" class="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div
+        <main
+          data-part="shell-main"
+          data-panel-tab={@dock? && "dock"}
+          class={aurora_main_class(@dock?, @topbar == [])}
+        >
+          <div :if={@panel_tab != []} data-part="shell-panel-tab" class="contents rounded-[inherit]">
+            {render_slot(@panel_tab)}
+          </div><div
             :if={@tabs? and @tabs_end == []}
             data-part="shell-tabs"
             class="relative min-w-0 max-md:overflow-x-auto"
@@ -869,6 +881,7 @@ defmodule LedgerUI.Components.Shell do
         </header>
         <main data-part="shell-main" id={"#{@id}-main"} class={@midone_main}>
           {render_slot(@banner)}
+          {render_slot(@panel_tab)}
           <div data-part="shell-content" class="flex-1 px-4 pt-5 pb-6 md:px-6">
             {render_slot(@inner_block)}
           </div>
@@ -910,6 +923,7 @@ defmodule LedgerUI.Components.Shell do
           <div data-part="shell-column" class="relative flex min-w-0 flex-1 flex-col max-md:mt-3">
             <main data-part="shell-main" id={"#{@id}-main"} class={@midone_main}>
               {render_slot(@banner)}
+              {render_slot(@panel_tab)}
               <header
                 :if={@topbar != []}
                 data-part="shell-topbar"
@@ -967,18 +981,17 @@ defmodule LedgerUI.Components.Shell do
         </div>
       </div>
       <div data-part="shell-column" class="flex min-h-0 min-w-0 flex-1 gap-2 max-lg:flex-col">
-        <main data-part="shell-main" class={cx([floating_main_class(@height), @main_class])}>
-          {render_slot(@banner)}
-          {render_slot(@topbar)}
-          {render_slot(@inner_block)}
+        <%= if @panel_tab == [] do %>
+          {floating_main(assigns)}
+        <% else %>
           <div
-            :if={@status?}
-            data-part="shell-status"
-            class="sticky bottom-0 z-10 mt-auto flex-none bg-page dark:bg-panel"
+            data-part="shell-panel-dock"
+            data-panel-tab="dock"
+            class="relative flex min-h-0 min-w-0 flex-1 flex-col rounded-[18px] bg-page [--lu-panel-tab-inset:0px] xl:mt-9 dark:bg-panel max-xl:[&>[data-part=shell-main]]:rounded-t-none max-xl:[&>[data-part=shell-main]]:border-t-0"
           >
-            {render_slot(@status)}
+            {render_slot(@panel_tab)}{floating_main(assigns)}
           </div>
-        </main>
+        <% end %>
         <aside
           :if={@aside?}
           data-part="shell-aside"
@@ -1192,6 +1205,7 @@ defmodule LedgerUI.Components.Shell do
       <% end %>
       <main data-part="shell-main" class={@main_classes}>
         {render_slot(@banner)}
+        {render_slot(@panel_tab)}
         {render_slot(@topbar)}
         {render_slot(@inner_block)}
       </main>
@@ -1221,9 +1235,16 @@ defmodule LedgerUI.Components.Shell do
 
   # The frame: `bg-shell` with the text of the frame. `full` is the viewport, otherwise 640px (`min_height` is the height
   # here, through `--lu-shell-min`): the page scrolls inside the panel, so the shell needs a height of its own.
+  # In the dark theme without a `data-palette` (on the frame or above it) the frame keeps the `bg-shell` of 0.42.7 (#151618,
+  # derived from gray-900), because the token became #101113 in 0.42.8 and the frame would merge with the page. It redefines
+  # `--lu-bg-shell` on the frame, so the tab layer of the menu follows. The palettes and the other layouts are not touched.
+  # One literal class (Tailwind reads the source text); `_` stands for a space.
+  @midone_shell_dark "dark:[&:not(:where([data-palette],[data-palette]_*))]:[--lu-bg-shell:oklch(from_var(--color-gray-900)_0.1999_calc(c_*_1.164)_calc(h_+_5.502))]"
+
   defp midone_class(full, menu, class) do
     cx([
       "relative isolate flex flex-col overflow-hidden bg-shell text-on-shell",
+      @midone_shell_dark,
       if(full, do: "h-dvh", else: "h-(--lu-shell-min,640px)"),
       menu == "top" && "px-3 pb-3 xl:px-4 xl:pb-4",
       class
@@ -1485,6 +1506,11 @@ defmodule LedgerUI.Components.Shell do
 
   slot :topbar, doc: "A row above the tabs, in the column of the panel."
   slot :banner, doc: "A strip above the `:topbar` (an `impersonation_banner/1`)."
+
+  slot :panel_tab,
+    doc:
+      "A tab on top of the panel of the page: an `impersonation_banner variant=\"tab\"`. As in `shell layout=\"aurora\"`; with it the `<main>` has no `contain`. Without the slot the markup is the same as before."
+
   slot :tabs, doc: "A `folder_tabs/1` without `:content`, at the top of the panel."
 
   slot :tabs_end,
@@ -1513,9 +1539,18 @@ defmodule LedgerUI.Components.Shell do
           id={"#{@id}-main"}
           data-part="shell-main"
           phx-hook={@scroll_memory && "LedgerUI.ScrollMemory"}
-          class={shell_main_class(@contain)}
+          data-panel-tab={panel_dock?(@panel_tab, @tabs, @tabs_end) && "dock"}
+          class={
+            shell_main_class(
+              @contain and @panel_tab == [],
+              panel_dock?(@panel_tab, @tabs, @tabs_end),
+              @topbar == []
+            )
+          }
         >
-          <div
+          <div :if={@panel_tab != []} data-part="shell-panel-tab" class="contents rounded-[inherit]">
+            {render_slot(@panel_tab)}
+          </div><div
             :if={@tabs != [] and @tabs_end == []}
             data-part="shell-tabs"
             class="relative min-w-0 max-md:overflow-x-auto"
@@ -1709,15 +1744,51 @@ defmodule LedgerUI.Components.Shell do
   # `contain: layout paint`: what happens inside the panel (and the panel growing when the rail
   # collapses) is laid out and painted inside it. Paint containment clips at the padding box, so
   # 3px of padding with the same negative margin keep the panel where it was and its shadow whole.
-  defp shell_main_class(contain?) do
+  # A `:panel_tab` rises above the `<main>`, where the paint containment would clip it: with it there is none.
+  defp shell_main_class(contain?, dock?, room?) do
     cx([
-      "flex min-h-0 min-w-0 flex-1 flex-col",
+      aurora_main_class(dock?, room?),
       contain? && "-m-[3px] p-[3px] [contain:layout_paint]"
     ])
   end
 
   defp shell_main_panel_class(tabs?, focus?, main_class, padded?) do
     cx([aurora_panel_class(tabs?, nil, false, padded?), focus? && "outline-none", main_class])
+  end
+
+  # A `:panel_tab`: the box of the page carries the tab and its outline (`data-panel-tab="dock"`, read by
+  # `impersonation_banner/1`), unless folder tabs are on the panel already (then it is a card above them).
+  # `room?`: nothing above the page to rise over, so it leaves 36px. Below `xl` the tab is a row at the top of
+  # the box, so the panel under it loses its top corners and line.
+  @panel_dock "relative rounded-lg bg-page dark:bg-panel [--lu-panel-tab-inset:0px] max-xl:[&>[data-part=shell-panel]]:rounded-t-none max-xl:[&>[data-part=shell-panel]]:border-t-0"
+
+  defp panel_dock?(panel_tab, tabs, tabs_end),
+    do: panel_tab != [] and tabs == [] and tabs_end == []
+
+  defp aurora_main_class(dock?, room?) do
+    cx([
+      "flex min-h-0 min-w-0 flex-1 flex-col",
+      dock? && [@panel_dock, room? && "xl:mt-9"]
+    ])
+  end
+
+  # The page of `layout="floating"`, apart because a `:panel_tab` needs a box around it: `<main>` clips
+  # (or scrolls) what is inside.
+  defp floating_main(assigns) do
+    ~H"""
+    <main data-part="shell-main" class={cx([floating_main_class(@height), @main_class])}>
+      {render_slot(@banner)}
+      {render_slot(@topbar)}
+      {render_slot(@inner_block)}
+      <div
+        :if={@status?}
+        data-part="shell-status"
+        class="sticky bottom-0 z-10 mt-auto flex-none bg-page dark:bg-panel"
+      >
+        {render_slot(@status)}
+      </div>
+    </main>
+    """
   end
 
   # the panel: radius 24 on the four corners; with tabs it loses the top-left corner and the

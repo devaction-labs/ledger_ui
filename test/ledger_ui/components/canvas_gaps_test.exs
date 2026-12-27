@@ -459,6 +459,9 @@ defmodule LedgerUI.Components.CanvasGapsTest do
       refute default =~ "max-md:[&>[data-part=sidebar]]:hidden"
       assert page =~ "bg-page"
       refute page =~ "overflow-clip bg-shell"
+      # dark: the page is one step above the frame, and `surface="page"` follows it
+      assert default =~ "bg-page p-0 dark:bg-panel"
+      assert page =~ "overflow-clip bg-page dark:bg-panel"
       assert page =~ "max-md:flex-col"
       assert page =~ "max-md:[&>[data-part=sidebar]]:hidden"
     end

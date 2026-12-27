@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.42.7 — 2026-12-27
 
 ### Correções
 

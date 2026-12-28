@@ -176,6 +176,39 @@ defmodule LedgerUI.Perf.CardTableSettleTest do
     end
   end
 
+  describe "kpi_card :back without the locale attr follows the process locale" do
+    alias Phoenix.LiveView.Diff
+
+    test "a later change of the process locale shows in the patch of another assign" do
+      on_exit(fn -> LedgerUI.put_locale(nil) end)
+      LedgerUI.put_locale("en")
+      {full, prints, comps} = LedgerUI.DiffCase.full_render(&kpi_back/1, @kpi)
+      before_html = LedgerUI.DiffCase.html(&kpi_back/1, %{@kpi | bt: nil})
+
+      LedgerUI.put_locale("pt_BR")
+      next = %{@kpi | bt: nil, v: "2"}
+
+      {patch, _, _} =
+        Diff.render(
+          %Phoenix.LiveView.Socket{},
+          kpi_back(Map.put(next, :__changed__, %{v: true, bt: true})),
+          prints,
+          comps
+        )
+
+      merged =
+        full
+        |> Phoenix.LiveViewTest.Diff.merge_diff(patch)
+        |> Diff.to_iodata()
+        |> IO.iodata_to_binary()
+
+      assert merged == LedgerUI.DiffCase.html(&kpi_back/1, next)
+      assert merged =~ LedgerUI.I18n.t("kpi_card.back_hint", "pt_BR")
+      refute merged =~ LedgerUI.I18n.t("kpi_card.back_hint", "en")
+      refute before_html == merged
+    end
+  end
+
   describe "bytes of the patch" do
     test "meta, toolbar, foot and description send only themselves" do
       for {key, value} <- [meta: "3", q: "x", foot: "g", desc: "e"] do

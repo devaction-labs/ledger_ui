@@ -125,8 +125,7 @@ defmodule LedgerUI.Components.OpsFormat do
   def number(value, locale, decimals \\ 1, opts \\ []) do
     loc = LedgerUI.I18n.locale(locale)
 
-    {dsep, tsep} =
-      {LedgerUI.I18n.t("format.decimal_sep", loc), LedgerUI.I18n.t("format.thousands_sep", loc)}
+    {dsep, tsep} = LedgerUI.I18n.separators(loc)
 
     v = value * 1.0
     rounded = Float.round(abs(v), decimals)

@@ -102,6 +102,7 @@ Slots:
 - Tests:
   - `test/ledger_ui/components/filter_chip_test.exs`
   - `test/ledger_ui/components/filter_menu_test.exs`
+  - `test/ledger_ui/i18n_formats_test.exs`
 - Hook files:
   - `priv/static/ledger_ui/hooks/filter_menu.js`
 - i18n files:

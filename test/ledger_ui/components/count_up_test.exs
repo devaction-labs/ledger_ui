@@ -70,6 +70,16 @@ defmodule LedgerUI.Components.CountUpTest do
     assert r(~H|<.count_up id="a" value={1} decimals={0} locale="en" />|) =~ ~s(data-decimals="0")
   end
 
+  test "no data-dec/data-thou for the built-in separators" do
+    assigns = %{}
+
+    for l <- ["en", "pt_BR", "es"] do
+      html = r(~H|<.count_up id="a" value={40_852} locale={l} />|)
+      refute html =~ "data-dec="
+      refute html =~ "data-thou="
+    end
+  end
+
   test "the locale falls back to the process locale" do
     assigns = %{}
     LedgerUI.I18n.put_locale("pt_BR")

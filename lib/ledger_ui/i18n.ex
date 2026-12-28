@@ -199,28 +199,43 @@ defmodule LedgerUI.I18n do
     end
   end
 
-  # (`String.to_atom`: the names come from the kit's own English texts, a closed set.)
+  # (`String.to_atom`: the names come from the kit's own English texts, a closed set; a binding key the
+  # caller wrote as a string is only matched against those names, never turned into an atom.)
   # A placeholder the caller does not bind stays as written (`%{total}`), as `t/3` always did: bound to
   # itself, Gettext does not answer `:missing_bindings` (which would hide "not translated").
   defp keep_placeholders(msgid, bindings) do
+    base = atom_bindings(bindings)
+
     if :binary.match(msgid, "%{") == :nomatch do
-      bindings
+      base
     else
       ~r/%\{(\w+)\}/
       |> Regex.scan(msgid, capture: :all_but_first)
-      |> Enum.reduce(bindings, fn [name], acc ->
-        key = String.to_atom(name)
-        Map.put_new(acc, key, "%{" <> name <> "}")
+      |> Enum.reduce(base, fn [name], acc ->
+        value =
+          Enum.find_value(bindings, "%{" <> name <> "}", fn {k, v} ->
+            if to_string(k) == name, do: v
+          end)
+
+        Map.put_new(acc, String.to_atom(name), value)
       end)
     end
   end
 
+  # The bindings with atom keys; a string key whose atom does not exist is left out.
   defp atom_bindings(bindings) when bindings in [[], %{}], do: %{}
 
   defp atom_bindings(bindings) do
-    Map.new(bindings, fn
-      {k, v} when is_atom(k) -> {k, v}
-      {k, v} -> {String.to_existing_atom(to_string(k)), v}
+    Enum.reduce(bindings, %{}, fn
+      {k, v}, acc when is_atom(k) ->
+        Map.put(acc, k, v)
+
+      {k, v}, acc ->
+        try do
+          Map.put(acc, String.to_existing_atom(to_string(k)), v)
+        rescue
+          ArgumentError -> acc
+        end
     end)
   end
 
@@ -250,8 +265,12 @@ defmodule LedgerUI.I18n do
   @spec reset_cache() :: :ok
   def reset_cache do
     case backend() do
-      nil -> :ok
-      b -> :persistent_term.erase({__MODULE__, b}) && :ok
+      nil ->
+        :ok
+
+      b ->
+        :persistent_term.erase({__MODULE__, b})
+        :ok
     end
   end
 
@@ -296,7 +315,7 @@ defmodule LedgerUI.I18n do
     b = backend()
     loc = locale(locale, "en", b)
 
-    case b && po_text(b, loc, key, nil, atom_bindings(bindings)) do
+    case b && po_text(b, loc, key, nil, bindings) do
       text when is_binary(text) ->
         text
 
@@ -305,6 +324,31 @@ defmodule LedgerUI.I18n do
         interpolate(text, bindings)
     end
   end
+
+  @doc """
+  The `{decimal, thousands}` separators of `locale`, as a pair. When the translations leave both with
+  the same character (a partial `.po` that sets one of them and not the other), the pair of the built-in
+  language of the locale is used, so `1.234,5` can never be written, or read back, as something else.
+  """
+  @spec separators(term()) :: {String.t(), String.t()}
+  def separators(locale \\ nil) do
+    loc = locale(locale)
+    {t("format.decimal_sep", loc), t("format.thousands_sep", loc)} |> consistent(loc)
+  end
+
+  defp consistent({same, same}, loc), do: builtin_separators(loc)
+  defp consistent(pair, _loc), do: pair
+
+  @doc false
+  # The pair of the built-in language of `loc` (`"en"`, `"pt_BR"`, `"es"`; any other starts from English).
+  def builtin_separators(loc) do
+    m = builtin_messages(loc)
+    {m["format.decimal_sep"], m["format.thousands_sep"]}
+  end
+
+  @doc false
+  # The built-in text of `key` for the language of `loc` (no Gettext): to tell what a `.po` changed.
+  def builtin(key, loc), do: Map.get(builtin_messages(loc), key)
 
   @doc """
   Like `t/3` for the texts that are Portuguese by default (their pre-i18n default was Portuguese):
@@ -404,7 +448,7 @@ defmodule LedgerUI.I18n do
 
   # A locale of the backend with no built-in texts (`"es_MX"`, `"pt_PT"`) starts from its language.
   defp builtin_messages(loc) do
-    case base(loc |> String.downcase()) do
+    case base(loc |> String.replace("-", "_") |> String.downcase()) do
       "es" -> LedgerUI.I18n.Es.messages()
       "pt" -> LedgerUI.I18n.PtBR.messages()
       _ -> LedgerUI.I18n.En.messages()

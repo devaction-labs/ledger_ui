@@ -35,7 +35,9 @@ renders `<span id phx-hook="LedgerUI.CountUp" data-part="count-up" data-value="9
 data-locale="en" data-suffix="%" class="tabular-nums">96.3%</span>`. The text is `prefix` + the number +
 `suffix`, formatted as `new Intl.NumberFormat(locale, {minimumFractionDigits: d, maximumFractionDigits: d})`
 does it: `40.852` and `96,3` in `pt_BR`, `40,852` and `96.3` in `en`. `data-value` (and `data-from`) use
-the decimal point; the hook formats again in the browser with the same options.
+the decimal point; the hook formats again in the browser with the same options. When the separators
+of the locale are not the built-in ones (a Gettext `.po` that changes `format.decimal_sep` and
+`format.thousands_sep`) the span also carries `data-dec` and `data-thou`, and the hook writes those.
 
 `from` is where the count starts (default 0). When `value` changes in a patch the hook counts from the
 old value to the new one. Inside a `kpi_card`, give it as the `:figure` slot (`:value` would clash with the `value` attr):
@@ -64,6 +66,7 @@ Any other HTML/phx attribute goes to the root element.
 - Source: `lib/ledger_ui/components/count_up.ex`
 - Tests:
   - `test/ledger_ui/components/count_up_test.exs`
+  - `test/ledger_ui/i18n_formats_test.exs`
 - Hook files:
   - `priv/static/ledger_ui/hooks/count_up.js`
 - i18n files:

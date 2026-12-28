@@ -5,6 +5,14 @@ const hhmm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`
 const toMin = (s) => { const m = /^(\d{2}):(\d{2})/.exec(s || ""); return m ? +m[1] * 60 + +m[2] : null }
 // "2026-10-14T10:30" -> {d: Date, m: 630}
 const moment = (s) => { const d = parse(s); return d ? {d, m: toMin((s || "").slice(11))} : null }
+// The date part of a display format: everything before the first time token (H G h i K), without the
+// separator left at the end ("d/m/Y H:i" -> "d/m/Y", "M j, Y, h:i K" -> "M j, Y"). A format with no
+// time token, or one that starts with the time, stays as it is.
+const dayFormat = (f) => {
+  const i = f.search(/[HGhiK]/)
+  const day = i < 0 ? f : f.slice(0, i).replace(/[^YymndjFMlD]+$/, "")
+  return day || f
+}
 const stamp = (d, m) => `${iso(d)}T${hhmm(m)}`
 
 // <.datetime_picker>: hidden inputs hold the value (wall-clock text, no time zone).
@@ -61,7 +69,7 @@ export default {
     if (t) t.value = text
     this.el.querySelectorAll("[data-lu-text]").forEach((n) => { n.textContent = text || n.dataset.luEmpty || "" })
     const d = this.el.querySelector("[data-field=date]"), tm = this.el.querySelector("[data-field=time]")
-    if (d && v[0]) d.value = fmt(v[0].d, c.labels.datetime_title ? (c.format.split(",").slice(0, 2).join(",")) : "Y-m-d", c.months, c.weekdays)
+    if (d && v[0]) d.value = fmt(v[0].d, c.labels.datetime_title ? dayFormat(c.format) : "Y-m-d", c.months, c.weekdays)
     if (tm && v[0]) tm.value = this.timeText(v[0].m || 0)
     if (d && !v[0]) d.value = ""
     if (tm && !v[0]) tm.value = ""
@@ -151,7 +159,7 @@ export default {
     const n = this.months()
     const cals = Array.from({length: n}, (_, i) => this.cal(addMonths(this.view, i), null, {range: [dr.a, dr.b], noPrev: i > 0, noNext: i < n - 1})).join("")
     const row = (key, label, day, t) =>
-      `<div class="${k.range_row}"><span class="${k.range_label}">${esc(label)}</span><span class="${k.range_day}">${day ? esc(fmt(day, c.format.split(",").slice(0, 2).join(","), c.months, c.weekdays)) : "—"}</span><span data-part="input" class="${k.box} w-[110px]"><input class="${k.input}" type="time" data-range-time="${key}" value="${hhmm(t)}" aria-label="${esc(label)}"></span></div>`
+      `<div class="${k.range_row}"><span class="${k.range_label}">${esc(label)}</span><span class="${k.range_day}">${day ? esc(fmt(day, dayFormat(c.format), c.months, c.weekdays)) : "—"}</span><span data-part="input" class="${k.box} w-[110px]"><input class="${k.input}" type="time" data-range-time="${key}" value="${hhmm(t)}" aria-label="${esc(label)}"></span></div>`
     pop.innerHTML = `<div data-part="datetime-picker-panel" class="${k.pop}"><div class="flex">${cals}</div><div class="${k.range_foot}">${row("a", this.lbl("datetime_start"), dr.a, dr.ta)}${row("b", this.lbl("datetime_end"), dr.b, dr.tb)}<div class="${k.range_actions}"><button type="button" class="${k.btn_ghost}" data-cancel>${esc(this.lbl("datetime_cancel"))}</button><button type="button" class="${k.btn_primary}" data-apply${dr.a && dr.b ? "" : " disabled"}>${esc(this.lbl("datetime_select_range"))}</button></div></div></div>`
     floatPlace(this)
   },

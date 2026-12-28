@@ -1,0 +1,12 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "format.decimal_sep"
+msgid "."
+msgstr ","
+
+msgctxt "date.display_format"
+msgid "M j, Y"
+msgstr "d.m.Y"

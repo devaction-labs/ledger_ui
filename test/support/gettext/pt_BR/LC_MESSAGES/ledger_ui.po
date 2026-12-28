@@ -1,0 +1,12 @@
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "format.decimal_sep"
+msgid "."
+msgstr "."
+
+msgctxt "format.thousands_sep"
+msgid ","
+msgstr ","

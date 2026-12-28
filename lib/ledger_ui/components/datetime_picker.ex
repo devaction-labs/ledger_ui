@@ -333,6 +333,8 @@ defmodule LedgerUI.Components.DatetimePicker do
         {"24", _} -> true
         {"12", _} -> false
         {_, true} -> true
+        # omitted (`nil`) follows the language; an explicit `false` is 12 h in any language
+        {_, false} -> false
         _ -> I18n.t("datetime.h24", lang) == "true"
       end
 

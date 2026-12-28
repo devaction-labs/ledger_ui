@@ -1,0 +1,8 @@
+msgid ""
+msgstr ""
+"Language: pt-AO\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "common.close"
+msgid "Close"
+msgstr "Fechar já"

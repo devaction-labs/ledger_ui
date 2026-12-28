@@ -332,9 +332,40 @@ export default {
   },
 
   fmt(iso) {
-    if (this.d().luLocale !== "pt_BR") return iso
+    const loc = this.d().luLocale
+    if (!loc) return iso
     const [y, m, d] = iso.split("-")
-    return `${d}/${m}/${y}`
+    // The `date.display_format` of the app's Gettext (only sent when it is not the built-in one).
+    const custom = this.d().luDateFormat
+    // `Date.UTC` turns the years 0-99 into 1900-1999: set the full year.
+    const date = new Date(0)
+    date.setUTCFullYear(+y, +m - 1, +d)
+    const tag = loc.replace(/_/g, "-")
+    if (custom) {
+      const name = (opts) => {
+        try { return new Intl.DateTimeFormat(tag, {...opts, timeZone: "UTC"}).format(date) } catch (_e) { return "" }
+      }
+      return custom.split("").map((c) => {
+        switch (c) {
+          case "Y": return String(+y)
+          case "y": return y.slice(-2).padStart(2, "0")
+          case "m": return m
+          case "n": return String(+m)
+          case "d": return d
+          case "j": return String(+d)
+          case "F": return name({month: "long"})
+          case "M": return name({month: "short"})
+          case "l": return name({weekday: "long"})
+          case "D": return name({weekday: "short"})
+          default: return c
+        }
+      }).join("")
+    }
+    if (loc === "pt_BR") return `${d}/${m}/${y}`
+    // Any other registered locale: the browser's numeric date for that language (BCP 47 tag).
+    try {
+      return new Intl.DateTimeFormat(tag, {year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC"}).format(date)
+    } catch (_e) { return iso }
   },
 
   customText(group, from, to) {

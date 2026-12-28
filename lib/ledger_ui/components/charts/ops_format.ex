@@ -124,7 +124,9 @@ defmodule LedgerUI.Components.OpsFormat do
   """
   def number(value, locale, decimals \\ 1, opts \\ []) do
     loc = LedgerUI.I18n.locale(locale)
-    {dsep, tsep} = if loc == "pt_BR", do: {",", "."}, else: {".", ","}
+
+    {dsep, tsep} = LedgerUI.I18n.separators(loc)
+
     v = value * 1.0
     rounded = Float.round(abs(v), decimals)
     neg? = v < 0 and rounded > 0

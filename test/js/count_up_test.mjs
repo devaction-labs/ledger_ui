@@ -195,3 +195,25 @@ test("destroyed clears the count, the timers and the listener", {skip}, () => {
   enter(m.card, false)
   assert.equal(timers.length, 0)
 })
+
+test("data-dec and data-thou (the server's separators) win over what Intl writes for the tag", {skip}, () => {
+  reset()
+  // Intl writes "1,234.5" for es-MX; the server says "1 234,5"
+  let m = mount(span('data-value="1234.5" data-decimals="1" data-locale="es-MX" data-dec="," data-thou=" "', "1 234,5"))
+  enter(m.card, false); advance(1500)
+  assert.equal(m.el.textContent, "1 234,5")
+  m.h.destroyed()
+  // negative numbers and no grouping digits
+  m = mount(span('data-value="-1234567" data-locale="fr" data-dec="," data-thou="."', "-1.234.567"))
+  enter(m.card, false); advance(1500)
+  assert.equal(m.el.textContent, "-1.234.567")
+  m.h.destroyed()
+  // an update re-reads the separators
+  m = mount(span('data-value="1000" data-locale="en" data-dec="," data-thou="."', "1.000"))
+  enter(m.card, false); advance(1500)
+  m.el.setAttribute("data-dec", "."); m.el.setAttribute("data-thou", "'")
+  patch(m.h, 2000, "2'000")
+  advance(1500)
+  assert.equal(m.el.textContent, "2'000")
+  m.h.destroyed()
+})

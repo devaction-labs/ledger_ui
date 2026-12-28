@@ -1428,7 +1428,7 @@ defmodule LedgerUI.Components.Chart do
     r = a.size / 2 - a.thickness / 2 - 13
     c = 2 * :math.pi() * r
     gap = a.thickness / 2
-    comma? = I18n.locale(a.locale) == "pt_BR"
+    sep = I18n.t("format.decimal_sep", a.locale)
 
     {segs, _} =
       a.segments
@@ -1442,7 +1442,7 @@ defmodule LedgerUI.Components.Chart do
           name: s.name,
           color: tok(s[:color]) || Enum.at(@chart_colors, rem(i, length(@chart_colors))),
           display: s[:display] || a.value_format.(s.value),
-          percent: percent(share * 100, a.percent_precision, comma?),
+          percent: percent(share * 100, a.percent_precision, sep),
           dash: "#{num(Float.round(len, 3))} #{num(Float.round(c - len, 3))}",
           offset: num(Float.round(-off, 3))
         }
@@ -1453,9 +1453,9 @@ defmodule LedgerUI.Components.Chart do
     segs
   end
 
-  defp percent(v, precision, comma?) do
+  defp percent(v, precision, sep) do
     text = num(Float.round(v * 1.0, precision))
-    if comma?, do: String.replace(text, ".", ","), else: text
+    String.replace(text, ".", sep)
   end
 
   # -- waterfall chart --------------------------------------------------------------------------

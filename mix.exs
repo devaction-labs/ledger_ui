@@ -1,7 +1,7 @@
 defmodule LedgerUI.MixProject do
   use Mix.Project
 
-  @version "0.42.10"
+  @version "0.43.0"
   @source_url "https://github.com/devaction-labs/ledger_ui"
 
   def project do
@@ -33,6 +33,7 @@ defmodule LedgerUI.MixProject do
       lv_dep(),
       {:phoenix_html, "~> 4.1"},
       {:jason, "~> 1.4"},
+      {:gettext, "~> 0.26 or ~> 1.0", optional: true},
       {:lazy_html, ">= 0.1.0", only: :test},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false}
     ]

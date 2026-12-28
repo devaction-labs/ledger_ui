@@ -226,6 +226,7 @@ defmodule LedgerUI.Components.FilterMenu do
       data-open={@open && ""}
       data-lu-mode={@mode != "apply" && @mode}
       data-lu-locale={@locale != "en" && @locale}
+      data-lu-date-format={date_format(@locale)}
       data-lu-results={@results}
       data-lu-on-change={@on_change}
       data-lu-on-apply={@on_apply}
@@ -513,6 +514,13 @@ defmodule LedgerUI.Components.FilterMenu do
       selected: if(custom_value, do: [custom_value | selected], else: selected),
       content: content && content != [] && content
     }
+  end
+
+  # The `date.display_format` of the locale when a `.po` changed it (the hook writes the custom period
+  # with it); `nil` for the built-in ones, which the hook already writes.
+  defp date_format(locale) do
+    fmt = I18n.t("date.display_format", locale)
+    if fmt != I18n.builtin("date.display_format", locale), do: fmt
   end
 
   defp multi_name(name), do: if(String.ends_with?(name, "[]"), do: name, else: name <> "[]")

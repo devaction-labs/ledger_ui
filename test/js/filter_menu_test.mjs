@@ -69,3 +69,36 @@ test("show_count=\"multi\": the trigger count stays hidden with 1 applied value"
   assert.equal(c.dataset.luN, "1")
   assert.ok(c.hidden)
 })
+
+test("fmt: the translated date.display_format (data-lu-date-format) writes the custom period", {skip}, () => {
+  const el = mount('data-lu-locale="fr" data-lu-date-format="d.m.Y"')
+  const hook = Object.assign({el, pushEvent() {}, pushEventTo() {}}, FilterMenu)
+  assert.equal(hook.fmt("2026-03-05"), "05.03.2026")
+  el.dataset.luDateFormat = "j/n/y"
+  assert.equal(hook.fmt("2026-03-05"), "5/3/26")
+  el.dataset.luDateFormat = "j M Y"
+  assert.match(hook.fmt("2026-03-05"), /^5 mars 2026$|^5 mars\.? 2026$/)
+})
+
+test("fmt: without data-lu-date-format pt_BR and Intl are as before", {skip}, () => {
+  const el = mount('data-lu-locale="pt_BR"')
+  const hook = Object.assign({el, pushEvent() {}, pushEventTo() {}}, FilterMenu)
+  assert.equal(hook.fmt("2026-03-05"), "05/03/2026")
+  el.dataset.luLocale = "es"
+  assert.equal(hook.fmt("2026-03-05"), "05/03/2026")
+  el.dataset.luLocale = "en-US"
+  assert.equal(hook.fmt("2026-03-05"), "03/05/2026")
+  el.removeAttribute("data-lu-locale")
+  assert.equal(hook.fmt("2026-03-05"), "2026-03-05")
+})
+
+test("fmt: a year below 100 is not turned into 19xx", {skip}, () => {
+  const el = mount('data-lu-locale="en-US"')
+  const hook = Object.assign({el, pushEvent() {}, pushEventTo() {}}, FilterMenu)
+  assert.doesNotMatch(hook.fmt("0050-03-05"), /19/)
+  assert.match(hook.fmt("0050-03-05"), /^03\/05\/(00)?50$/)
+  el.dataset.luDateFormat = "d/m/Y"
+  assert.equal(hook.fmt("0050-03-05"), "05/03/50")
+  const dm = new Date(0); dm.setUTCFullYear(50, 2, 5)
+  assert.equal(dm.getUTCFullYear(), 50)
+})

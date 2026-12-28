@@ -25,12 +25,6 @@ defmodule LedgerUI.Components.NumberInput do
 
   alias LedgerUI.Components.Form
 
-  @seps %{
-    "pt-BR" => {".", ","},
-    "pt_BR" => {".", ","},
-    "en" => {",", "."}
-  }
-
   @doc false
   # Machine text ("-1234.5") of a number, numeric string, float or Decimal; `nil` otherwise.
   def machine(nil), do: nil
@@ -113,8 +107,21 @@ defmodule LedgerUI.Components.NumberInput do
 
   @doc false
   def separators(opts) do
-    {d, t} = Map.get(@seps, opts[:locale] || "pt-BR", {".", ","}) |> then(fn {t, d} -> {d, t} end)
-    {opts[:decimal_separator] || d, opts[:thousands_separator] || t}
+    loc = opts[:locale] || "pt_BR"
+
+    case {opts[:decimal_separator], opts[:thousands_separator]} do
+      {nil, nil} -> I18n.separators(loc)
+      {dec, nil} -> {dec, other_separator("format.thousands_sep", loc, dec)}
+      {nil, thou} -> {other_separator("format.decimal_sep", loc, thou), thou}
+      pair -> pair
+    end
+  end
+
+  # The separator the caller did not give: the one of the locale, unless it is the character the caller
+  # gave for the other. The two must differ, or the hook reads `1.234.5` back as 12345.
+  defp other_separator(key, loc, given) do
+    fallback = if given == ".", do: ",", else: "."
+    Enum.find([I18n.t(key, loc), I18n.builtin(key, loc)], fallback, &(&1 != given))
   end
 
   defp group(int, ""), do: int
@@ -225,7 +232,7 @@ defmodule LedgerUI.Components.NumberInput do
   attr :locale, :string,
     default: nil,
     doc:
-      "`\"en\"` or `\"pt_BR\"`: the separators and the labels. Default: the process locale, the app config, `\"pt_BR\"`."
+      "`\"en\"`, `\"pt_BR\"`, `\"es\"` or a locale of the app's Gettext: the separators and the labels. Default: the process locale, the app config, `\"pt_BR\"`."
 
   attr :decimal_separator, :string, default: nil
   attr :thousands_separator, :string, default: nil
@@ -527,7 +534,7 @@ defmodule LedgerUI.Components.NumberInput do
   attr :locale, :string,
     default: nil,
     doc:
-      "`\"en\"` or `\"pt_BR\"`: the separators and the labels. Default: the process locale, the app config, `\"pt_BR\"`."
+      "`\"en\"`, `\"pt_BR\"`, `\"es\"` or a locale of the app's Gettext: the separators and the labels. Default: the process locale, the app config, `\"pt_BR\"`."
 
   attr :decimal_separator, :string, default: nil
   attr :thousands_separator, :string, default: nil

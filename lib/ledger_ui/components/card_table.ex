@@ -430,22 +430,24 @@ defmodule LedgerUI.Components.CardTable do
       |> assign(:title_class, if(assigns.size == "canvas", do: @title_canvas, else: @title))
       |> assign(:body_class_tray, @body)
       |> assign(:foot_class, if(assigns.size == "canvas", do: @foot_canvas, else: @foot))
-      |> Table.settle(changed0, [
-        :toolbar_class,
-        :selection_class,
-        :selection_badge_class,
-        :state_class,
-        :cell_class,
-        :flat?,
-        :card?,
-        :head?,
-        :canvas?,
-        :tray_class,
-        :head_class,
-        :title_class,
-        :body_class_tray,
-        :foot_class
-      ])
+      # Each value follows only what it reads, so a new `meta`, `toolbar`, `foot` or `description`
+      # (or a selection) resends none of them. A constant has no source.
+      |> settle(changed0,
+        toolbar_class: [],
+        selection_class: [],
+        selection_badge_class: [],
+        state_class: [],
+        cell_class: [],
+        flat?: [:variant],
+        card?: [:variant, :title, :top, :actions, :foot],
+        head?: [:title, :actions, :top],
+        canvas?: [:size],
+        tray_class: [:size, :shape, :bordered],
+        head_class: [:size],
+        title_class: [:size],
+        body_class_tray: [],
+        foot_class: [:size]
+      )
 
     ~H"""
     <%= if @card? do %>
@@ -658,8 +660,10 @@ defmodule LedgerUI.Components.CardTable do
   # out; the selection, the rows and the sort go through (the table reads the sort only in its header); `title` only reaches the `ctx` of `:empty`. Any
   # other key (or none known: the first render) means everything changed (`nil`). So a new
   # description sends nothing of the table, and a new selection sends the checkboxes and the rows
-  # put back, but not the header, the classes or the structure.
-  @card_only ~w(description class meta toolbar selection foot actions top rest ctx count title size shape head canvas?
+  # put back, but not the header, the classes or the structure. `size` and `head` are not here: the
+  # header of the table is `head`, or the one `size` asks for (`table_assigns/1`). `card?` is (the
+  # table's `bleed`): when it flips, the card's own branch is swapped and the table is drawn anew.
+  @card_only ~w(description class meta toolbar selection foot actions top rest ctx count title shape canvas?
     toolbar_class selection_class selection_badge_class state_class cell_class flat? card? head?
     tray_class head_class title_class body_class_tray foot_class)a
   @table_inputs [:selected, :all_selected, :rows, :sort_by, :sort_dir, :sort_patch]

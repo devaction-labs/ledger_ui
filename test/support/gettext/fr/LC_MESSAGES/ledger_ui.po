@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "common.close"
+msgid "Close"
+msgstr "Fermer"
+
+msgctxt "common.cancel"
+msgid "Cancel"
+msgstr "Annuler"
+
+msgctxt "common.ok"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "pagination.prev"
+msgid "Previous"
+msgstr "Précédent"
+
+msgctxt "pagination.next"
+msgid "Next"
+msgstr "Suivant"
+
+msgctxt "pagination.summary"
+msgid "Showing %{first}–%{last} of %{total}"
+msgstr "Affichage de %{first}–%{last} sur %{total}"
+
+msgctxt "pagination.page"
+msgid "Page %{page}"
+msgstr ""
+
+msgctxt "number_input.decrease"
+msgid "Decrease"
+msgstr "Diminuer"
+
+msgctxt "number_input.increase"
+msgid "Increase"
+msgstr "Augmenter"
+
+msgctxt "format.decimal_sep"
+msgid "."
+msgstr ","
+
+msgctxt "format.thousands_sep"
+msgid ","
+msgstr " "
+
+msgctxt "date.format"
+msgid "Y-m-d"
+msgstr "d/m/Y"
+
+msgctxt "date.sep"
+msgid " to "
+msgstr " au "
+
+msgctxt "date.display_format"
+msgid "M j, Y"
+msgstr "d/m/Y"
+
+msgctxt "datetime.display_format"
+msgid "M j, Y, h:i K"
+msgstr "d/m/Y H:i"
+
+msgctxt "datetime.h24"
+msgid "false"
+msgstr "true"
+
+msgctxt "date.months.0"
+msgid "January"
+msgstr "janvier"
+
+msgctxt "date.months.1"
+msgid "February"
+msgstr "février"
+
+msgctxt "date.months.2"
+msgid "March"
+msgstr "mars"
+
+msgctxt "date.weekdays.0"
+msgid "Sunday"
+msgstr "dimanche"
+
+msgctxt "date.weekdays.1"
+msgid "Monday"
+msgstr "lundi"
+
+msgctxt "labels.calendar.calendar_today"
+msgid "Today"
+msgstr "Aujourd'hui"
+
+msgctxt "labels.calendar.calendar_more"
+msgid "+%{count} more"
+msgstr "+%{count} de plus"
+
+msgctxt "calendar_heat.months.0"
+msgid "January"
+msgstr "janvier"
+
+msgctxt "calendar_heat.weekdays.0"
+msgid "Sun"
+msgstr "dim"
+
+msgctxt "clipboard.label"
+msgid "Copy"
+msgstr "Copier"
+

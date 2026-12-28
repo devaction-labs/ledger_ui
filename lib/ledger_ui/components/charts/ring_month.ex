@@ -823,7 +823,11 @@ defmodule LedgerUI.Components.RingMonth do
     end)
   end
 
-  defp default_format("pt_BR"), do: &Chart.format_thousands_br/1
+  # (the pt-BR text has the decimal comma only: the translated `format.decimal_sep` replaces it)
+  defp default_format("pt_BR") do
+    sep = I18n.t("format.decimal_sep", "pt_BR")
+    fn v -> String.replace(Chart.format_thousands_br(v), ",", sep) end
+  end
 
   defp default_format(loc) do
     sep = I18n.t("format.decimal_sep", loc)

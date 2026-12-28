@@ -1,7 +1,8 @@
 // LedgerUI.CountUp: a number that counts up to its value. The server writes the FINAL text (prefix + number + suffix), so
 // without JS, or with prefers-reduced-motion, the number is right on the first paint.
 //   data-value     the target; data-decimals (default 0), data-locale (default: the browser's), data-from (default 0),
-//                  data-prefix, data-suffix
+//                  data-prefix, data-suffix, data-dec and data-thou (the server's separators, when they are not the ones
+//                  of the built-in language: they win over what Intl writes for data-locale)
 // Inside a card (`[data-lu-enter]`, see LedgerUI.Enter) it waits for the card's `lu:enter` event: with {replay: true} it does
 // not count. Out of a card it counts on mount. After the count the card gets `lu-after-count` (sticky): the CSS shows the status
 // seal then. In `updated`, a new data-value counts from the old one in 400ms and the card gets `lu-changed` and
@@ -81,7 +82,8 @@ export default {
     this.from = num(d.from)
     this.prefix = d.prefix || ""
     this.suffix = d.suffix || ""
-    const key = `${d.locale || ""}|${this.decimals}`
+    const sep = d.dec != null && d.thou != null ? [d.dec, d.thou] : null
+    const key = `${d.locale || ""}|${this.decimals}|${sep ? sep.join("|") : ""}`
     if (this.fmt && this.fmtKey === key) return // cached per (locale, decimals)
     // useGrouping "always": the server groups 4-digit numbers in every locale, but Intl "es" and "pt-PT"
     // do not (minimum grouping digits 2): `1234,5` here against `1.234,5` there.
@@ -91,6 +93,11 @@ export default {
       fmt = new Intl.NumberFormat(d.locale || undefined, opts)
     } catch (_e) { // unknown locale
       fmt = new Intl.NumberFormat(undefined, opts)
+    }
+    // the server's separators: format as "en-US" (digits, "," and ".") and put its own in their place
+    if (sep) {
+      const us = new Intl.NumberFormat("en-US", opts)
+      fmt = {format: (n) => us.format(n).replace(/[.,]/g, (c) => (c === "." ? sep[0] : sep[1]))}
     }
     this.fmt = fmt
     this.fmtKey = key

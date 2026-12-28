@@ -516,17 +516,24 @@ defmodule LedgerUI.Components.KpiCard do
         flip_classes: @flip
       )
 
-    # `front` is the whole card, so it stays changed; the back follows what it reads.
+    # `front` is the whole card, so it stays changed; the back follows what it reads. The two texts
+    # read the locale: without the `locale` attr that is the process locale (`put_locale/1`), which
+    # the assigns do not show, so they are not settled then and go every time (a few bytes).
+    by_locale =
+      if assigns.locale, do: [back_title: [:back, :locale], hint_label: [:locale]], else: []
+
     assigns =
-      settle(assigns, changed0,
-        wrap_rest: [:rest, :enter, :id],
-        bid: [:id, :label, :value],
-        back_title: [:back, :locale],
-        back_source: [:back],
-        back_updated: [:back],
-        back_slot: [:back],
-        hint_label: [:locale],
-        flip_classes: []
+      settle(
+        assigns,
+        changed0,
+        [
+          wrap_rest: [:rest, :enter, :id],
+          bid: [:id, :label, :value],
+          back_source: [:back],
+          back_updated: [:back],
+          back_slot: [:back],
+          flip_classes: []
+        ] ++ by_locale
       )
 
     ~H"""

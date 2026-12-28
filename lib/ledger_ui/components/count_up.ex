@@ -11,7 +11,9 @@ defmodule LedgerUI.Components.CountUp do
   data-locale="en" data-suffix="%" class="tabular-nums">96.3%</span>`. The text is `prefix` + the number +
   `suffix`, formatted as `new Intl.NumberFormat(locale, {minimumFractionDigits: d, maximumFractionDigits: d})`
   does it: `40.852` and `96,3` in `pt_BR`, `40,852` and `96.3` in `en`. `data-value` (and `data-from`) use
-  the decimal point; the hook formats again in the browser with the same options.
+  the decimal point; the hook formats again in the browser with the same options. When the separators
+  of the locale are not the built-in ones (a Gettext `.po` that changes `format.decimal_sep` and
+  `format.thousands_sep`) the span also carries `data-dec` and `data-thou`, and the hook writes those.
 
   `from` is where the count starts (default 0). When `value` changes in a patch the hook counts from the
   old value to the new one. Inside a `kpi_card`, give it as the `:figure` slot (`:value` would clash with the `value` attr):
@@ -52,6 +54,8 @@ defmodule LedgerUI.Components.CountUp do
       data-value={plain(@value)}
       data-decimals={@decimals}
       data-locale={tag(@locale)}
+      data-dec={custom_seps(@locale) && elem(custom_seps(@locale), 0)}
+      data-thou={custom_seps(@locale) && elem(custom_seps(@locale), 1)}
       data-from={@from != nil && plain(@from)}
       data-prefix={@prefix}
       data-suffix={@suffix}
@@ -90,6 +94,14 @@ defmodule LedgerUI.Components.CountUp do
   end
 
   def plain(v), do: to_string(v)
+
+  # The separators the hook must write when they are not the ones `Intl` gives the built-in language
+  # (`nil` for `en`, `pt_BR`, `es` as shipped): a `.po` that changed them, or a Gettext language.
+  defp custom_seps(locale) do
+    loc = LedgerUI.I18n.locale(locale)
+    pair = LedgerUI.I18n.separators(loc)
+    if pair != LedgerUI.I18n.builtin_separators(loc), do: pair
+  end
 
   defp tag(locale), do: locale |> LedgerUI.I18n.locale() |> String.replace("_", "-")
 end

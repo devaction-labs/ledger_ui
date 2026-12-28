@@ -58,7 +58,7 @@ Renders the number input.
 | `help` | `:string` | `nil` |  |
 | `errors` | `:list` | `[]` |  |
 | `disabled` | `:boolean` | `false` |  |
-| `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`: the separators and the labels. Default: the process locale, the app config, `"pt_BR"`. |
+| `locale` | `:string` | `nil` | `"en"`, `"pt_BR"`, `"es"` or a locale of the app's Gettext: the separators and the labels. Default: the process locale, the app config, `"pt_BR"`. |
 | `decimal_separator` | `:string` | `nil` |  |
 | `thousands_separator` | `:string` | `nil` |  |
 | `decimals` | `:integer` | `nil` |  |
@@ -98,7 +98,7 @@ Same as `number_input/1` (same attributes and slots), under the name the design 
 | `help` | `:string` | `nil` |  |
 | `errors` | `:list` | `[]` |  |
 | `disabled` | `:boolean` | `false` |  |
-| `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`: the separators and the labels. Default: the process locale, the app config, `"pt_BR"`. |
+| `locale` | `:string` | `nil` | `"en"`, `"pt_BR"`, `"es"` or a locale of the app's Gettext: the separators and the labels. Default: the process locale, the app config, `"pt_BR"`. |
 | `decimal_separator` | `:string` | `nil` |  |
 | `thousands_separator` | `:string` | `nil` |  |
 | `decimals` | `:integer` | `nil` |  |

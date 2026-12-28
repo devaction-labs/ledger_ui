@@ -107,10 +107,8 @@ defmodule LedgerUI.Components.NumberInput do
 
   @doc false
   def separators(opts) do
-    loc = opts[:locale] || "pt_BR"
-
-    {opts[:decimal_separator] || I18n.t("format.decimal_sep", loc),
-     opts[:thousands_separator] || I18n.t("format.thousands_sep", loc)}
+    {dec, thou} = I18n.separators(opts[:locale] || "pt_BR")
+    {opts[:decimal_separator] || dec, opts[:thousands_separator] || thou}
   end
 
   defp group(int, ""), do: int
@@ -221,7 +219,7 @@ defmodule LedgerUI.Components.NumberInput do
   attr :locale, :string,
     default: nil,
     doc:
-      "`\"en\"` or `\"pt_BR\"`: the separators and the labels. Default: the process locale, the app config, `\"pt_BR\"`."
+      "`\"en\"`, `\"pt_BR\"`, `\"es\"` or a locale of the app's Gettext: the separators and the labels. Default: the process locale, the app config, `\"pt_BR\"`."
 
   attr :decimal_separator, :string, default: nil
   attr :thousands_separator, :string, default: nil
@@ -523,7 +521,7 @@ defmodule LedgerUI.Components.NumberInput do
   attr :locale, :string,
     default: nil,
     doc:
-      "`\"en\"` or `\"pt_BR\"`: the separators and the labels. Default: the process locale, the app config, `\"pt_BR\"`."
+      "`\"en\"`, `\"pt_BR\"`, `\"es\"` or a locale of the app's Gettext: the separators and the labels. Default: the process locale, the app config, `\"pt_BR\"`."
 
   attr :decimal_separator, :string, default: nil
   attr :thousands_separator, :string, default: nil

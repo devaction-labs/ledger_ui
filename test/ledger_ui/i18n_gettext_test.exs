@@ -118,7 +118,7 @@ defmodule LedgerUI.I18nGettextTest do
       assert I18n.normalize("es-AR") == "es"
       assert I18n.normalize("pt-PT") == "pt_BR"
       assert I18n.normalize("zz") == "en"
-      assert Enum.sort(I18n.locales()) == Enum.sort(~w(en pt_BR es fr es_MX de))
+      assert Enum.sort(I18n.locales()) == Enum.sort(~w(en pt_BR es fr es_MX de es-CO pt-AO it))
     end
 
     test "precedence: attr > process > Gettext > app config > en" do
@@ -159,6 +159,36 @@ defmodule LedgerUI.I18nGettextTest do
                "Mostrando 1–2 de 3"
 
       assert I18n.t("pagination.summary", "es_MX") == "Mostrando %{first}–%{last} de %{total}"
+    end
+
+    test "string-key bindings never raise nor create atoms" do
+      unknown = "no_such_atom_" <> Integer.to_string(System.unique_integer([:positive]))
+      b = %{"first" => 1, "last" => 15, "total" => 128, unknown => 1}
+
+      assert I18n.t("pagination.summary", "fr", b) == "Affichage de 1–15 sur 128"
+      assert I18n.t("pagination.summary", "en", b) == "Showing 1–15 of 128"
+      assert I18n.t("common.close", "fr", %{unknown => 1}) == "Fermer"
+
+      assert_raise ArgumentError, fn -> String.to_existing_atom(unknown) end
+    end
+
+    test "reset_cache/0 always returns :ok" do
+      I18n.normalize("fr")
+      assert I18n.reset_cache() == :ok
+      # nothing cached any more
+      assert I18n.reset_cache() == :ok
+      Application.delete_env(:ledger_ui, :gettext)
+      assert I18n.reset_cache() == :ok
+    end
+
+    test "a backend locale written with a hyphen starts from its language, not English" do
+      assert I18n.normalize("es-CO") == "es-CO"
+      assert I18n.t("common.close", "es-CO") == "Cerrar ya"
+      assert I18n.t("common.cancel", "es-CO") == "Cancelar"
+      assert I18n.t("format.decimal_sep", "es-CO") == ","
+      assert I18n.t("common.cancel", "pt-AO") == "Cancelar"
+      assert I18n.t("common.loading", "pt-AO") == LedgerUI.I18n.PtBR.messages()["common.loading"]
+      assert I18n.list("date.months", "es-CO") |> hd() == "enero"
     end
 
     test "the Gettext locale drives the components, also while it changes" do

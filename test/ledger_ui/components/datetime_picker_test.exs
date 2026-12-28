@@ -137,6 +137,36 @@ defmodule LedgerUI.Components.DatetimePickerTest do
     assert cfg["h24"] == true and cfg["interval"] == 10 and cfg["defaultStart"] == 540
   end
 
+  test "an explicit time_24hr={false} is 12 h in a 24 h language; omitted follows the language" do
+    assigns = %{}
+
+    h24 = fn html ->
+      [_, config] = Regex.run(~r/data-lu-config="([^"]*)"/, html)
+      config |> String.replace("&quot;", "\"") |> Jason.decode!() |> Map.fetch!("h24")
+    end
+
+    for loc <- ["pt_BR", "es"] do
+      omitted =
+        rendered_to_string(
+          ~H|<.datetime_picker id="d" name="a" locale={loc} value="2026-10-14T15:45" />|
+        )
+
+      off =
+        rendered_to_string(
+          ~H|<.datetime_picker id="d" name="a" locale={loc} time_24hr={false} value="2026-10-14T15:45" />|
+        )
+
+      on =
+        rendered_to_string(
+          ~H|<.datetime_picker id="d" name="a" locale={loc} time_24hr={true} value="2026-10-14T15:45" />|
+        )
+
+      assert h24.(omitted) == true
+      assert h24.(off) == false
+      assert h24.(on) == true
+    end
+  end
+
   test "panel shows the calendar, the time zone caption and the list" do
     assigns = %{}
 

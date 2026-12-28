@@ -107,8 +107,21 @@ defmodule LedgerUI.Components.NumberInput do
 
   @doc false
   def separators(opts) do
-    {dec, thou} = I18n.separators(opts[:locale] || "pt_BR")
-    {opts[:decimal_separator] || dec, opts[:thousands_separator] || thou}
+    loc = opts[:locale] || "pt_BR"
+
+    case {opts[:decimal_separator], opts[:thousands_separator]} do
+      {nil, nil} -> I18n.separators(loc)
+      {dec, nil} -> {dec, other_separator("format.thousands_sep", loc, dec)}
+      {nil, thou} -> {other_separator("format.decimal_sep", loc, thou), thou}
+      pair -> pair
+    end
+  end
+
+  # The separator the caller did not give: the one of the locale, unless it is the character the caller
+  # gave for the other. The two must differ, or the hook reads `1.234.5` back as 12345.
+  defp other_separator(key, loc, given) do
+    fallback = if given == ".", do: ",", else: "."
+    Enum.find([I18n.t(key, loc), I18n.builtin(key, loc)], fallback, &(&1 != given))
   end
 
   defp group(int, ""), do: int

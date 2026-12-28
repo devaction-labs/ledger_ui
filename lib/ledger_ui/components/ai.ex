@@ -139,7 +139,7 @@ defmodule LedgerUI.Components.Ai do
 
   defp seconds(ms, locale) do
     text = "#{Float.round(ms / 1000, 1)}s"
-    if I18n.locale(locale, "pt_BR") == "pt_BR", do: String.replace(text, ".", ","), else: text
+    String.replace(text, ".", I18n.t("format.decimal_sep", I18n.locale(locale, "pt_BR")))
   end
 
   defp prop_status(status), do: key(status) |> to_string()

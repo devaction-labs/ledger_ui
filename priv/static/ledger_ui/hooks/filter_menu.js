@@ -332,9 +332,15 @@ export default {
   },
 
   fmt(iso) {
-    if (this.d().luLocale !== "pt_BR") return iso
+    const loc = this.d().luLocale
+    if (!loc) return iso
     const [y, m, d] = iso.split("-")
-    return `${d}/${m}/${y}`
+    if (loc === "pt_BR") return `${d}/${m}/${y}`
+    // Any other registered locale: the browser's numeric date for that language (BCP 47 tag).
+    try {
+      return new Intl.DateTimeFormat(loc.replace(/_/g, "-"), {year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC"})
+        .format(new Date(Date.UTC(+y, +m - 1, +d)))
+    } catch (_e) { return iso }
   },
 
   customText(group, from, to) {

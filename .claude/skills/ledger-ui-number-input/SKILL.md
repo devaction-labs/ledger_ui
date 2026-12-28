@@ -127,6 +127,7 @@ Any other HTML/phx attribute goes to the root element.
 
 - Source: `lib/ledger_ui/components/number_input.ex`
 - Tests:
+  - `test/ledger_ui/i18n_gettext_test.exs`
   - `test/ledger_ui/vitrine_api_test.exs`
 - Hook files:
   - `priv/static/ledger_ui/hooks/number_input.js`

@@ -576,7 +576,7 @@ defmodule LedgerUI.Components.Email do
 
     assigns
     |> Map.put(:locale, locale)
-    |> Map.update!(:lang, &(&1 || if(locale == "pt_BR", do: "pt-BR", else: "en")))
+    |> Map.update!(:lang, &(&1 || String.replace(locale, "_", "-")))
     |> Map.update!(:alt_text, fn
       :default -> I18n.t("email.alt", locale)
       other -> other

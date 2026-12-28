@@ -612,7 +612,7 @@ defmodule LedgerUI.Components.RingMonth do
 
   defp decimal(v, loc) do
     s = :erlang.float_to_binary(Float.round(v * 1.0, 1), decimals: 1)
-    if loc == "pt_BR", do: String.replace(s, ".", ","), else: s
+    String.replace(s, ".", I18n.t("format.decimal_sep", loc))
   end
 
   defp date_label(nil, d, t, _loc), do: t.("day_n", day: d)
@@ -625,7 +625,7 @@ defmodule LedgerUI.Components.RingMonth do
         wd = abbr(wd, loc)
         mo = abbr(mo, loc)
 
-        if loc == "pt_BR", do: "#{wd}, #{d} #{mo}", else: "#{wd}, #{mo} #{d}"
+        I18n.t("ring_month.date", loc, weekday: wd, day: d, month: mo)
 
       _ ->
         t.("day_n", day: d)
@@ -634,8 +634,10 @@ defmodule LedgerUI.Components.RingMonth do
 
   defp date_label(_other, d, t, _loc), do: t.("day_n", day: d)
 
-  defp abbr(name, "pt_BR"), do: name |> String.slice(0, 3) |> String.downcase()
-  defp abbr(name, _), do: String.slice(name, 0, 3)
+  defp abbr(name, loc) do
+    short = String.slice(name, 0, 3)
+    if I18n.t("ring_month.abbr_lower", loc) == "true", do: String.downcase(short), else: short
+  end
 
   defp day_labels(days) do
     for d <- [1, 8, 15, 22, 29], d <= days do
@@ -823,11 +825,16 @@ defmodule LedgerUI.Components.RingMonth do
 
   defp default_format("pt_BR"), do: &Chart.format_thousands_br/1
 
-  defp default_format(_) do
+  defp default_format(loc) do
+    sep = I18n.t("format.decimal_sep", loc)
+
     fn v ->
-      if abs(v) >= 1000,
-        do: Chart.num(Float.round(v / 1000, 1)) <> "k",
-        else: Chart.num(Float.round(v * 1.0, 1))
+      text =
+        if abs(v) >= 1000,
+          do: Chart.num(Float.round(v / 1000, 1)) <> "k",
+          else: Chart.num(Float.round(v * 1.0, 1))
+
+      String.replace(text, ".", sep)
     end
   end
 end

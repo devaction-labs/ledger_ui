@@ -1,0 +1,13 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "common.ok"
+msgid "OK"
+msgstr "Okay"
+
+msgctxt "pagination.prev"
+msgid "Previous"
+msgstr "Back"
+

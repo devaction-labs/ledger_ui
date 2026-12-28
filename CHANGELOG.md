@@ -1,5 +1,17 @@
 # Changelog
 
+## Não lançado
+
+### Novidades
+
+- **Espanhol embutido (`"es"`):** todo texto padrão dos componentes também existe em espanhol neutro (Espanha e América Latina). `locale="es"` funciona sem configurar nada, e `"es-MX"`, `"es_AR"`, `"es-419"`... valem como `"es"`. Milhar com `.` e decimal com `,` (`1.234,56`), datas `dd/mm/aaaa`, meses e dias em minúscula. Não passou por revisão de uma pessoa nativa.
+- **Qualquer idioma pelo Gettext do app:** `config :ledger_ui, :gettext, MyAppWeb.Gettext` faz o kit seguir `Gettext.get_locale/1` e ler o domínio `ledger_ui` do backend (`msgctxt` = chave do texto, `msgid` = o inglês). `mix ledger_ui.gettext` grava `priv/gettext/ledger_ui.pot`; `mix gettext.merge priv/gettext --locale fr` cria o `.po`. O `.po` também troca palavras de `en`, `pt_BR` e `es`. `msgstr` vazio cai no texto do kit. Sem a config nada muda (o `gettext` é dependência opcional). Detalhes e cuidados em "Idioma / Locale" do README e em `LedgerUI.I18n`.
+- **Separadores e formatos de data são entradas de idioma:** `format.decimal_sep`, `format.thousands_sep`, `date.display_format`, `datetime.display_format`, `datetime.h24` e `ring_month.date` deixam de ser `if pt_BR` espalhados (`number_input`, `pagination`, `calendar`, `chart`, `ring_month`, `datetime_picker`, `ai`, `email`). A saída de `en` e `pt_BR` é a mesma de antes.
+
+### Correções
+
+- **Hooks `count_up`, `filter_menu` e `clock` com outros idiomas:** `count_up` agrupa o milhar sempre (`useGrouping: "always"`), como o servidor, porque o `Intl` de `es` não separa números de 4 dígitos; `filter_menu` escreve a data pelo `Intl` do idioma quando não é `pt_BR`; `clock` troca `_` por `-` na tag do idioma.
+
 ## 0.42.10 — 2026-12-27
 
 ### Correções

@@ -333,7 +333,7 @@ defmodule LedgerUI.Components.DatetimePicker do
         {"24", _} -> true
         {"12", _} -> false
         {_, true} -> true
-        _ -> lang == "pt_BR"
+        _ -> I18n.t("datetime.h24", lang) == "true"
       end
 
     interval = max(assigns.minute_step || assigns.interval, 1)
@@ -349,7 +349,7 @@ defmodule LedgerUI.Components.DatetimePicker do
       end
 
     picked = picked(assigns, range?)
-    fmt = assigns.display_format || if(lang == "pt_BR", do: "d/m/Y H:i", else: "M j, Y, h:i K")
+    fmt = assigns.display_format || I18n.t("datetime.display_format", lang)
 
     show = fn {d, m} -> format(d, fmt, months, weekdays, m || 0) end
 
@@ -633,8 +633,7 @@ defmodule LedgerUI.Components.DatetimePicker do
   defp hidden(a, true, picked),
     do: [{"#{a.name}[]", ""} | Enum.map(picked, &{"#{a.name}[]", moment_text(&1, 0)})]
 
-  defp split_date("pt_BR"), do: "d/m/Y"
-  defp split_date(_), do: "M j, Y"
+  defp split_date(lang), do: I18n.t("date.display_format", lang)
 
   # "bottom" (no alignment) aligns to the start, as before.
   defp placement_attr(p), do: if(String.contains?(p, "-"), do: p, else: p <> "-start")

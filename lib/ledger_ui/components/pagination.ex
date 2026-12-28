@@ -977,9 +977,9 @@ defmodule LedgerUI.Components.Pagination do
 
   defp current_text(_, _, _), do: nil
 
-  # the integer with the thousands separator of the locale: `.` in pt_BR, `,` otherwise
+  # the integer with the thousands separator of the locale: from the locale (`format.thousands_sep`)
   defp fmt(n, locale) do
-    sep = if locale == "pt_BR", do: ".", else: ","
+    sep = I18n.t("format.thousands_sep", locale)
 
     n
     |> Integer.to_string()

@@ -90,12 +90,31 @@ function mount({attrs = 'data-lu-move-event="moved"', edges = "", labels = ""} =
 
 test("the mount draws every connection and its label from the boxes", {skip}, () => {
   const t = mount()
-  // a is 300..500 x 0..80, b is 100..300 at 200: from under a's centre (x 400) to b's top centre (200, 200); the
-  // line starts 72px above its end when the gap is longer than that
-  assert.equal(t.edge("a", "b").getAttribute("d"), "M400 128 V148 Q400 164 384 164 H216 Q200 164 200 180 V200")
-  assert.equal(t.edge("c", "d").getAttribute("d"), "M600 328 V400")
+  // a is 300..500 x 0..80, b is 100..300 at 200: from under a's centre (400, 80) to b's top centre (200, 200); the
+  // gap is longer than 72px: the line turns in the last 72px above its end
+  assert.equal(t.edge("a", "b").getAttribute("d"), "M400 80 V148 Q400 164 384 164 H216 Q200 164 200 180 V200")
+  assert.equal(t.edge("c", "d").getAttribute("d"), "M600 280 V400")
   assert.deepEqual([t.$("l-ab").style.left, t.$("l-ab").style.top], ["300px", "164px"])
   assert.deepEqual([t.$("l-cd").style.left, t.$("l-cd").style.top], ["600px", "364px"])
+  t.hook.destroyed()
+})
+
+test("a connection that skips rows leaves its card, unless another card stands in the way", {skip}, () => {
+  const edges = '<path data-edge data-from="a" data-to="d"></path>'
+  const t = mount({edges})
+  // a's centre is x 400: b ends at 300 and c starts at 500, so the way down to d's row is free
+  assert.equal(t.edge("a", "d").getAttribute("d"), "M400 80 V348 Q400 364 416 364 H584 Q600 364 600 380 V400")
+  t.$("n-b").style.left = "300px"
+  t.hook.updated()
+  assert.equal(t.edge("a", "d").getAttribute("d"), "M400 328 V348 Q400 364 416 364 H584 Q600 364 600 380 V400", "b is under a: only the last 72px")
+
+  // a drag decides it too, from the boxes of the last full redraw
+  t.down(t.$("n-a"), 350, 20)
+  t.move(350, 20); t.move(550, 20)
+  frame()
+  assert.equal(t.edge("a", "d").getAttribute("d"), "M600 328 V400", "now under c")
+  t.up(550, 20)
+  assert.equal(t.edge("a", "d").getAttribute("d"), "M600 328 V400", "the drop draws the same")
   t.hook.destroyed()
 })
 

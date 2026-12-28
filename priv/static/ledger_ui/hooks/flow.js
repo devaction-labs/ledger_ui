@@ -83,10 +83,9 @@ const pair = (from, to) => from + "\u0000" + to
 const play = (el, frames, opts) =>
   typeof el.animate !== "function" || reduced() ? null : el.animate(frames, {easing: EASE, fill: "backwards", ...opts})
 
-const path = (sx, sy, ex, ey) => {
+const path = (sx, sy, ex, ey, mid = sy + Math.max(ey - sy, 2) / 2) => {
   const dx = ex - sx
   if (Math.abs(dx) < 1) return `M${sx} ${sy} V${ey}`
-  const mid = sy + Math.max(ey - sy, 2) / 2
   const r = Math.max(0, Math.min(RADIUS, Math.abs(dx) / 2, mid - sy, ey - mid))
   const dir = dx > 0 ? 1 : -1
   return `M${sx} ${sy} V${mid - r} Q${sx} ${mid} ${sx + dir * r} ${mid} H${ex - dir * r} Q${ex} ${mid} ${ex} ${mid + r} V${ey}`
@@ -94,17 +93,22 @@ const path = (sx, sy, ex, ey) => {
 
 // The path of a connection between the boxes `a` and `b`, and where its label goes (`lx`/`ly`; a
 // connection added in the browser has `side` and its label is measured on the path instead).
-const shape = (a, b, side, curve) => {
+// A gap taller than `GAP` (a card shorter than the row the server reserved, or an edge that skips
+// rows) keeps the turn in the last `GAP` px above the target. The line still leaves the card
+// `a`, unless one of the `cards` stands in the way: then only that last stretch is drawn.
+const shape = (a, b, side, curve, cards) => {
   if (side) return {d: route(a, b, side)}
   const sx = a.x + a.w / 2
-  let sy = a.y + a.h
+  const top = a.y + a.h
+  let sy = top
   const ex = b.x + b.w / 2
   const ey = b.y
   let d
   if (curve === "bezier") d = bezier(sx, sy, ex, ey)
   else {
     if (ey - sy > GAP + 8) sy = ey - GAP
-    d = path(sx, sy, ex, ey)
+    const free = sy > top && !cards.some((c) => sx > c.x - 8 && sx < c.x + c.w + 8 && c.y < sy && c.y + c.h > top)
+    d = path(sx, free ? top : sy, ex, ey, sy + Math.max(ey - sy, 2) / 2)
   }
   return {d, lx: (sx + ex) / 2, ly: sy + Math.max(ey - sy, 2) / 2}
 }
@@ -202,6 +206,7 @@ export default {
       if (!boxes.has(n)) boxes.set(n, box(n))
       return boxes.get(n)
     }
+    const cards = Array.from(nodes.values(), boxOf)
     const index = new Map()
     const jobs = []
     const gone = []
@@ -220,9 +225,10 @@ export default {
         if (index.has(n)) index.get(n).push(e)
         else index.set(n, [e])
       }
-      jobs.push({e, s: shape(boxOf(a), boxOf(b), side, curve)})
+      jobs.push({e, s: shape(boxOf(a), boxOf(b), side, curve, cards)})
     })
     this.edges = index
+    this.boxes = boxes
     if (this.drag) this.drag.geo = null
     gone.forEach((el) => el.remove())
     this.write(jobs)
@@ -267,6 +273,8 @@ export default {
     for (const e of this.edges.get(d.node) || []) {
       for (const n of [e.a, e.b]) if (n !== d.node && !g.boxes.has(n)) g.boxes.set(n, box(n))
     }
+    g.cards = []
+    this.boxes.forEach((b, n) => { if (n !== d.node) g.cards.push(b) }) // as the last `redraw` measured them
     if (g.grow) {
       this.nodes().forEach((n) => {
         if (n === d.node) return
@@ -294,7 +302,7 @@ export default {
     for (const e of this.edges.get(d.node) || []) {
       const a = e.a === d.node ? self : g.boxes.get(e.a)
       const b = e.b === d.node ? self : g.boxes.get(e.b)
-      if (a && b && e.p.isConnected) jobs.push({e, s: shape(a, b, e.side, curve)})
+      if (a && b && e.p.isConnected) jobs.push({e, s: shape(a, b, e.side, curve, g.cards)})
     }
 
     d.node.style.left = d.x + "px"

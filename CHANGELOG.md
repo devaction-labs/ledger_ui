@@ -10,6 +10,7 @@
 
 ### Correções
 
+- **`flow` · linha solta embaixo do nó:** o servidor reserva 200px por nó, e um cartão mais baixo deixava um vão entre ele e a conexão, porque o hook desenhava só os últimos 72px. Agora a linha sai do cartão e faz a curva no mesmo lugar de antes. Quando outro cartão está no caminho (conexão que pula linhas), continua só o trecho final. Rótulos e `variant="compact"` não mudam.
 - **Hooks `count_up`, `filter_menu` e `clock` com outros idiomas:** `count_up` agrupa o milhar sempre (`useGrouping: "always"`), como o servidor, porque o `Intl` de `es` não separa números de 4 dígitos; `filter_menu` escreve a data pelo `Intl` do idioma quando não é `pt_BR`; `clock` troca `_` por `-` na tag do idioma.
 
 ## 0.42.10 — 2026-12-27

@@ -492,6 +492,7 @@ defmodule LedgerUI.Components.KpiCard do
   end
 
   def kpi_card(%{back: [back | _]} = assigns) do
+    changed0 = Map.get(assigns, :__changed__)
     bid = if assigns.id, do: assigns.id <> "-back", else: "lu-kpi-back-" <> back_hash(assigns)
 
     assigns =
@@ -513,6 +514,19 @@ defmodule LedgerUI.Components.KpiCard do
         back_slot: back,
         hint_label: I18n.t("kpi_card.back_hint", assigns.locale),
         flip_classes: @flip
+      )
+
+    # `front` is the whole card, so it stays changed; the back follows what it reads.
+    assigns =
+      settle(assigns, changed0,
+        wrap_rest: [:rest, :enter, :id],
+        bid: [:id, :label, :value],
+        back_title: [:back, :locale],
+        back_source: [:back],
+        back_updated: [:back],
+        back_slot: [:back],
+        hint_label: [:locale],
+        flip_classes: []
       )
 
     ~H"""

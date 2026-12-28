@@ -1117,10 +1117,30 @@ defmodule LedgerUI.Components.Table do
       # so the client skips the rows that did not change instead of building and morphing every
       # one of them (#127). Only a row with a panel or a detail row, outside `row_groups`, is
       # several `<tr>` side by side and has no single root.
+      ctx.lean? -> trow_lean(assigns)
       ctx.group? -> trow_group(assigns)
       panel or ctx.expand? -> trow_rows(assigns)
       true -> trow_single(assigns)
     end
+  end
+
+  # The row of a table with nothing beyond `<tr>` + one `<td class>` per column (see `lean?` in
+  # `row_ctx/1`): the cells are inline instead of a nested `trow_cells/1` with its seven branches,
+  # so the first render sends one dynamic per cell and no per-row component for them. The `<tr>`
+  # attributes (`@tr`, `@extra`) come from the same functions as in `trow_single/1`.
+  defp trow_lean(assigns) do
+    ~H"""
+    <tr
+      id={@rid}
+      data-part="table-row"
+      {@tr}
+      {@extra}
+    >
+      <td :for={cell <- @ctx.cells} data-part="table-cell" class={cell.class}>
+        {LedgerUI.Helpers.render_slot_full(cell.col, @item)}
+      </td>
+    </tr>
+    """
   end
 
   defp trow_single(assigns) do
@@ -1541,7 +1561,13 @@ defmodule LedgerUI.Components.Table do
       ncols: a.ncols,
       copy_toast: a.copy_toast,
       copy_toast_message: a.copy_toast_message,
-      locale: a.locale
+      locale: a.locale,
+      # Every other piece of `trow_cells/1` (checkbox, edit cell, peek, action, expand toggle,
+      # copy, `style`, `role` of the card layout) makes `trow_lean/1` wrong, so any of them is off.
+      lean?:
+        not a.group? and not a.select? and not a.edit? and not a.panel? and not a.expand? and
+          not a.card? and not a.peek? and a.action_cells == [] and
+          Enum.all?(a.cells, &(&1.style == [] and !&1.col[:copy]))
     }
   end
 

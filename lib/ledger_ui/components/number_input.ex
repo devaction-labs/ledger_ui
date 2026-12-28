@@ -25,12 +25,6 @@ defmodule LedgerUI.Components.NumberInput do
 
   alias LedgerUI.Components.Form
 
-  @seps %{
-    "pt-BR" => {".", ","},
-    "pt_BR" => {".", ","},
-    "en" => {",", "."}
-  }
-
   @doc false
   # Machine text ("-1234.5") of a number, numeric string, float or Decimal; `nil` otherwise.
   def machine(nil), do: nil
@@ -113,8 +107,10 @@ defmodule LedgerUI.Components.NumberInput do
 
   @doc false
   def separators(opts) do
-    {d, t} = Map.get(@seps, opts[:locale] || "pt-BR", {".", ","}) |> then(fn {t, d} -> {d, t} end)
-    {opts[:decimal_separator] || d, opts[:thousands_separator] || t}
+    loc = opts[:locale] || "pt_BR"
+
+    {opts[:decimal_separator] || I18n.t("format.decimal_sep", loc),
+     opts[:thousands_separator] || I18n.t("format.thousands_sep", loc)}
   end
 
   defp group(int, ""), do: int

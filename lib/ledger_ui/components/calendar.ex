@@ -1240,7 +1240,8 @@ defmodule LedgerUI.Components.Calendar do
   defp amount(v, _, _) when is_binary(v), do: v
 
   defp amount(v, currency, lang) when is_number(v) do
-    {thousands, decimal} = if lang == "pt_BR", do: {".", ","}, else: {",", "."}
+    thousands = I18n.t("format.thousands_sep", lang)
+    decimal = I18n.t("format.decimal_sep", lang)
     cents = round(abs(v) * 100)
     int = div(cents, 100)
     frac = rem(cents, 100)

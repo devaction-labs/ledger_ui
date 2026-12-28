@@ -273,12 +273,13 @@ A vitrine (página **Temas**) tem o gerador de tema com o CSS pronto para colar.
 
 ## Idioma / Locale
 
-Todo texto padrão dos componentes (rótulos, `aria-label`, `title`, placeholders, textos só para leitores de tela, estados vazios, paginação, nomes de meses e dias da semana, toasts, upload, paleta de comandos, IA...) existe em inglês (`"en"`) e português do Brasil (`"pt_BR"`, também aceito como `"pt"`, `"pt-BR"` e `:pt_BR`). As traduções ficam em um só lugar, `LedgerUI.I18n`. O locale vale na seguinte ordem, do mais forte ao mais fraco:
+Todo texto padrão dos componentes (rótulos, `aria-label`, `title`, placeholders, textos só para leitores de tela, estados vazios, paginação, nomes de meses e dias da semana, toasts, upload, paleta de comandos, IA...) existe em inglês (`"en"`), português do Brasil (`"pt_BR"`, também aceito como `"pt"`, `"pt-BR"` e `:pt_BR`) e espanhol neutro (`"es"`, também `"es-MX"`, `"es_AR"`, `"es-419"`...). O espanhol não passou por revisão de uma pessoa nativa: corrija o que achar estranho (veja "Qualquer outro idioma: Gettext" abaixo). Os números e as datas seguem o idioma: em `"es"` o milhar é `.` e o decimal `,` (`1.234,56`). As traduções ficam em um só lugar, `LedgerUI.I18n`. O locale vale na seguinte ordem, do mais forte ao mais fraco:
 
 1. o attr `locale` do componente: `<.pagination locale="pt_BR" ... />`;
 2. o locale do processo: `LedgerUI.put_locale("pt_BR")`;
-3. a config da aplicação: `config :ledger_ui, locale: "pt_BR"`;
-4. `"en"` (o padrão: sem nada configurado nada muda).
+3. o locale do Gettext do app (só se você configurar o backend, veja abaixo);
+4. a config da aplicação: `config :ledger_ui, locale: "pt_BR"`;
+5. `"en"` (o padrão: sem nada configurado nada muda).
 
 Um texto passado pelo chamador (`label="Fechar"`, `close_label="Fechar"`...) vence qualquer tradução.
 
@@ -300,6 +301,30 @@ on_mount {LedgerUI.I18n, {:locale, "pt_BR"}}    # ou um fixo
 ```heex
 <.pagination page={3} total_pages={10} locale="pt_BR" />
 ```
+
+### Qualquer outro idioma: Gettext
+
+Para francês, alemão, italiano... (ou para mudar uma palavra de `en`, `pt_BR` ou `es`) use o Gettext do seu app, o mesmo do `gettext("...")` de sempre. O pacote não traz esses idiomas prontos. São três passos:
+
+1. **Configure o backend** (uma linha; sem ela nada muda):
+
+   ```elixir
+   # config/config.exs
+   config :ledger_ui, :gettext, MyAppWeb.Gettext
+   ```
+
+2. **Gere o modelo e crie o arquivo do idioma:**
+
+   ```sh
+   mix ledger_ui.gettext                          # grava priv/gettext/ledger_ui.pot
+   mix gettext.merge priv/gettext --locale fr     # cria priv/gettext/fr/LC_MESSAGES/ledger_ui.po
+   ```
+
+3. **Traduza o `ledger_ui.po`:** cada entrada tem o `msgctxt` (a chave do texto), o `msgid` (o texto em inglês) e o `msgstr` (o seu). `msgstr` vazio não é traduzido: o kit usa o texto dele (`es`, `pt_BR`) ou o inglês.
+
+Pronto: o kit passa a seguir o idioma do Gettext, o mesmo que o app já usa (`Gettext.put_locale(MyAppWeb.Gettext, "fr")` num plug ou `on_mount`). Nada de `locale="fr"` em cada componente (o attr continua valendo e é o mais forte). Dois cuidados: o Gettext devolve `"en"` quando o app nunca escolheu um idioma, e com o backend configurado esse idioma vem antes do `config :ledger_ui, locale:`; coloque o idioma do app no Gettext. E o kit só consulta o backend para idiomas que têm `ledger_ui.po`, então um backend sem o arquivo não é perguntado.
+
+Meses e dias são uma entrada por item (`date.months.0`...), grupos de rótulos uma por rótulo, e o jeito de escrever números e datas também é entrada (`format.decimal_sep`, `format.thousands_sep`, `date.format`...). Os `%{nome}` são os mesmos do Gettext. Textos que o app passa ao componente continuam do app: `<.input label={gettext("Name")} />`.
 
 O `on_mount` é necessário porque a LiveView conectada é outro processo, e o locale do processo da primeira renderização não passa para ele. Trocar o locale com a página aberta funciona pelo attr `locale` (que muda com um assign); mudar só o locale do processo vale a partir da próxima renderização completa do componente.
 

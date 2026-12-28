@@ -83,11 +83,14 @@ export default {
     this.suffix = d.suffix || ""
     const key = `${d.locale || ""}|${this.decimals}`
     if (this.fmt && this.fmtKey === key) return // cached per (locale, decimals)
+    // useGrouping "always": the server groups 4-digit numbers in every locale, but Intl "es" and "pt-PT"
+    // do not (minimum grouping digits 2): `1234,5` here against `1.234,5` there.
+    const opts = {minimumFractionDigits: this.decimals, maximumFractionDigits: this.decimals, useGrouping: "always"}
     let fmt
     try {
-      fmt = new Intl.NumberFormat(d.locale || undefined, {minimumFractionDigits: this.decimals, maximumFractionDigits: this.decimals})
+      fmt = new Intl.NumberFormat(d.locale || undefined, opts)
     } catch (_e) { // unknown locale
-      fmt = new Intl.NumberFormat(undefined, {minimumFractionDigits: this.decimals, maximumFractionDigits: this.decimals})
+      fmt = new Intl.NumberFormat(undefined, opts)
     }
     this.fmt = fmt
     this.fmtKey = key

@@ -5,7 +5,9 @@ export default {
   updated() { this.tick() },
   destroyed() { clearInterval(this.timer) },
   tick() {
-    const locale = this.el.getAttribute("data-lu-locale") || undefined
+    // "pt_BR" -> "pt-BR": an underscore is not a BCP 47 tag; one the browser rejects falls back to its own.
+    let locale = (this.el.getAttribute("data-lu-locale") || "").replace(/_/g, "-") || undefined
+    try { if (locale) Intl.getCanonicalLocales(locale) } catch (_e) { locale = undefined }
     const now = new Date()
     const d = now.toLocaleDateString(locale, {weekday: "short", day: "numeric", month: "short"})
     const t = now.toLocaleTimeString(locale, {hour: "2-digit", minute: "2-digit"})

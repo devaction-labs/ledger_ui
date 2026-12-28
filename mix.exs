@@ -33,6 +33,7 @@ defmodule LedgerUI.MixProject do
       lv_dep(),
       {:phoenix_html, "~> 4.1"},
       {:jason, "~> 1.4"},
+      {:gettext, "~> 0.26 or ~> 1.0", optional: true},
       {:lazy_html, ">= 0.1.0", only: :test},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false}
     ]

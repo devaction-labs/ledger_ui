@@ -64,9 +64,10 @@ defmodule LedgerUI do
   ## Language
 
   Every default text of the components (labels, `aria-label`s, placeholders, empty states, month and
-  weekday names...) is in English and Brazilian Portuguese. From the highest to the lowest
-  precedence: the component's `locale` attr, the locale of the process (`put_locale/1`), the app
-  config `config :ledger_ui, locale: "pt_BR"` and `"en"`. A text given by the caller always wins.
+  weekday names...) is in English, Brazilian Portuguese and Spanish; any other language comes from Gettext. From the highest to the lowest
+  precedence: the component's `locale` attr, the locale of the process (`put_locale/1`), the Gettext
+  locale (when `config :ledger_ui, :gettext` is set), the app config `config :ledger_ui, locale: "pt_BR"`
+  and `"en"`. A text given by the caller always wins.
   See `LedgerUI.I18n`.
 
   ## Scrolling
@@ -140,7 +141,7 @@ defmodule LedgerUI do
   defp match_fun?(_, _), do: false
 
   @doc """
-  Sets the locale (`"en"` or `"pt_BR"`) of the current process: the components rendered by it use it
+  Sets the locale (`"en"`, `"pt_BR"`, `"es"`, or a locale of the Gettext backend, see `LedgerUI.I18n`) of the current process: the components rendered by it use it
   unless they have their own `locale` attr. See `LedgerUI.I18n`.
   """
   defdelegate put_locale(locale), to: LedgerUI.I18n

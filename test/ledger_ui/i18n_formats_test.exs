@@ -71,6 +71,26 @@ defmodule LedgerUI.I18nFormatsTest do
       assert NumberInput.format_number(1234.5, locale: "it", max_decimals: 2) == "1,234.5"
     end
 
+    test "a separator the caller gives never meets the same character on the other side" do
+      seps = &NumberInput.separators/1
+      # the translated decimal comma stays: only the thousands separator of `it` was ambiguous
+      assert seps.(locale: "it", thousands_separator: ".") == {",", "."}
+
+      assert NumberInput.format_number(1234.5,
+               locale: "it",
+               thousands_separator: ".",
+               max_decimals: 2
+             ) == "1.234,5"
+
+      assert seps.(locale: "it", decimal_separator: ",") == {",", "."}
+      assert seps.(locale: "en", decimal_separator: ",") == {",", "."}
+      assert seps.(locale: "es", thousands_separator: ",") == {".", ","}
+      # no collision: the locale's own; both given: the caller's
+      assert seps.(locale: "es", thousands_separator: "") == {",", ""}
+      assert seps.(locale: "en", thousands_separator: " ") == {".", " "}
+      assert seps.(locale: "en", decimal_separator: ",", thousands_separator: " ") == {",", " "}
+    end
+
     test "a consistent catalog is used as it is" do
       assert I18n.separators("fr") == {",", " "}
       assert I18n.separators("es") == {",", "."}

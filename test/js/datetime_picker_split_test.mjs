@@ -45,7 +45,8 @@ const mount = (format, mode, values) => {
 }
 
 test("the split date field has no time, with or without a comma in the format", {skip}, () => {
-  for (const [format, date] of [["d/m/Y H:i", "05/03/2026"], ["M j, Y, h:i K", "Mar 5, 2026"], ["Y-m-d H:i", "2026-03-05"], ["d/m/Y", "05/03/2026"]]) {
+  for (const [format, date] of [["d/m/Y H:i", "05/03/2026"], ["M j, Y, h:i K", "Mar 5, 2026"], ["Y-m-d H:i", "2026-03-05"], ["d/m/Y", "05/03/2026"],
+    ["(M j, Y), H:i", "(Mar 5, 2026)"], ["d.m.Y. H:i", "05.03.2026."], ["H:i d/m/Y", "05/03/2026"], ["h:i K, M j, Y", "Mar 5, 2026"]]) {
     const c = mount(format, "single", ["2026-03-05T14:30"])
     assert.equal(c.el.querySelector("[data-field=date]").value, date, format)
   }

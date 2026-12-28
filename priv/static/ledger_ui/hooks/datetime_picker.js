@@ -5,13 +5,16 @@ const hhmm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`
 const toMin = (s) => { const m = /^(\d{2}):(\d{2})/.exec(s || ""); return m ? +m[1] * 60 + +m[2] : null }
 // "2026-10-14T10:30" -> {d: Date, m: 630}
 const moment = (s) => { const d = parse(s); return d ? {d, m: toMin((s || "").slice(11))} : null }
-// The date part of a display format: everything before the first time token (H G h i K), without the
-// separator left at the end ("d/m/Y H:i" -> "d/m/Y", "M j, Y, h:i K" -> "M j, Y"). A format with no
-// time token, or one that starts with the time, stays as it is.
+// The date part of a display format: what comes before the time tokens (H G h i K), or after them when
+// the format starts with the time, without the separator between the two ("d/m/Y H:i" -> "d/m/Y",
+// "(M j, Y), H:i" -> "(M j, Y)", "H:i d/m/Y" -> "d/m/Y"). A format with no date stays as it is.
 const dayFormat = (f) => {
   const i = f.search(/[HGhiK]/)
-  const day = i < 0 ? f : f.slice(0, i).replace(/[^YymndjFMlD]+$/, "")
-  return day || f
+  if (i < 0) return f
+  const before = f.slice(0, i).replace(/[^YymndjFMlD)\]}.]+$/, "")
+  if (/[YymndjFMlD]/.test(before)) return before
+  const after = f.slice(f.search(/[HGhiK][^HGhiK]*$/) + 1).replace(/^[^YymndjFMlD(\[{]+/, "")
+  return /[YymndjFMlD]/.test(after) ? after : f
 }
 const stamp = (d, m) => `${iso(d)}T${hhmm(m)}`
 

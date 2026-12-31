@@ -345,3 +345,98 @@ test("`@myself` as target reaches LiveView as a number", {skip}, async () => {
   assert.deepEqual(pushed, [[7, "pick", {id: "a"}]])
   h.destroyed()
 })
+
+// ── fixes of the drawn vehicles ──
+test("a route with one point, or only equal ones, keeps a vehicle with `progress` on that point", {skip}, async () => {
+  for (const points of [[[5, 6]], [[5, 6], [5, 6]]]) {
+    const {h, at} = await mountVehicle(V({route: "r", progress: 0.5}), {points})
+    assert.deepEqual(at(), [5, 6])
+    h.destroyed()
+  }
+})
+
+test("the measured path stays when only the look of the route changes", {skip}, async () => {
+  const {el, h} = await mountVehicle(V({route: "r", progress: 0.25}), {travelled: true})
+  const path = h.routes.get("r").path
+  assert.ok(path)
+  const route = (extra) => JSON.stringify([{id: "r", points: ROAD, style: "solid", tone: "accent", travelled: true, ...extra}])
+  el.setAttribute("data-lu-routes", route({tone: "chart-2", style: "dashed"}))
+  h.updated()
+  assert.equal(h.routes.get("r").path, path)
+  assert.equal(h.markers.get("v").shown.path, path)
+  assert.equal(h.routes.get("r").done.pts.length, 2) // the covered stretch is still drawn
+  // other points: measured again
+  el.setAttribute("data-lu-routes", route({points: [[0, 0], [0.02, 0]]}))
+  h.updated()
+  assert.notEqual(h.routes.get("r").path, path)
+  h.destroyed()
+})
+
+test("a MultiLineString keeps its parts: the jump is no road and the covered stretch has no line across it", {skip}, async () => {
+  const parts = [[[0, 0], [0.01, 0]], [[0, 0.02], [0.01, 0.02]]]
+  const {h, at} = await mountVehicle(V({route: "r", progress: 0.75}), {points: parts, travelled: true})
+  assert.ok(Math.abs(at()[0] - 0.005) < 1e-4 && Math.abs(at()[1] - 0.02) < 1e-9, String(at()))
+  const {done} = h.routes.get("r")
+  assert.equal(done.pts.length, 2)
+  assert.deepEqual(done.pts[0], parts[0])
+  assert.equal(h.markers.get("v").shown.path.total < 2300, true)
+  h.destroyed()
+})
+
+test("an explicit `heading` is kept while it drives, whatever the road does", {skip}, async () => {
+  const {h, set, deg} = await mountVehicle(V({route: "r", progress: 0.25, heading: 90}))
+  set(V({route: "r", progress: 0.75, heading: 90}))
+  const have = h.markers.get("v")
+  have.ms = 1000
+  for (const k of [0.2, 0.5, 0.8]) {
+    have.t0 = performance.now() - 1000 * k
+    h.glide()
+    assert.ok(Math.abs(deg() - 90) < 1, `${k}: ${deg()}`)
+  }
+  // a drive that starts in the middle of another one
+  have.t0 = performance.now() - 500
+  h.glide()
+  set(V({route: "r", progress: 0.9, heading: 90}))
+  have.ms = 1000
+  have.t0 = performance.now() - 300
+  h.glide()
+  assert.ok(Math.abs(deg() - 90) < 1, String(deg()))
+  h.destroyed()
+})
+
+test("from an explicit heading to the road's, the turn is smooth", {skip}, async () => {
+  const {h, set, deg} = await mountVehicle(V({route: "r", progress: 0.25, heading: 90}))
+  set(V({route: "r", progress: 0.1}))
+  const have = h.markers.get("v")
+  have.ms = 1000
+  have.t0 = performance.now() - 500
+  h.glide()
+  assert.ok(deg() > 10 && deg() < 80, String(deg()))
+  settle(h)
+  assert.equal(deg(), 0)
+  h.destroyed()
+})
+
+test("the vehicle that arrives always gets its last stretch, even inside the limit of the others", {skip}, async () => {
+  globalThis.requestAnimationFrame = () => 1
+  globalThis.cancelAnimationFrame = () => {}
+  const routes = ["r", "s"].map((id) => ({id, points: ROAD, style: "solid", tone: "accent", travelled: true}))
+  const W = (extra) => V({id: "w", route: "s", ...extra})
+  const {el, h} = mount({markers: [V({route: "r", progress: 0.1}), W({progress: 0.1})], routes}, drawn)
+  await tick()
+  el.setAttribute("data-lu-markers", JSON.stringify([V({route: "r", progress: 0.9}), W({progress: 0.9})]))
+  h.updated()
+  const [v, w] = [h.markers.get("v"), h.markers.get("w")]
+  h.trailed = performance.now() + 10000 // the limit of the ones on the move is on
+  v.ms = w.ms = 1000
+  v.t0 = performance.now() - 2000 // v arrives, w goes on
+  w.t0 = performance.now() - 100
+  const before = h.routes.get("s").done.pts
+  h.glide()
+  const end = h.routes.get("r").done.pts
+  assert.equal(end.length, 3, JSON.stringify(end)) // the corner and the point it arrived at
+  assert.ok(Math.abs(end[2][1] - 0.008) < 1e-4)
+  assert.equal(h.routes.get("s").done.pts, before) // w stays inside the limit
+  assert.equal(h.trailed > performance.now() + 5000, true) // and the arrival did not restart it
+  h.destroyed()
+})

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.43.1 — 2026-12-31
+
+### Correções
+
+- **`flow` · linha solta embaixo do nó:** o servidor reserva 200px por nó, e um cartão mais baixo deixava um vão entre ele e a conexão, porque o hook desenhava só os últimos 72px. Agora a linha sai do cartão e faz a curva no mesmo lugar de antes. Quando outro cartão está no caminho (conexão que pula linhas), continua só o trecho final. Rótulos e `variant="compact"` não mudam.
+
 ## 0.43.0 — 2026-12-28
 
 ### Novidades
@@ -17,7 +23,6 @@
 - **`datetime_picker` com `split` ou `mode="range"` · a data não mostra mais a hora:** com o formato `d/m/Y H:i` (`pt_BR`, `es`), que não tem vírgula, o campo de data e a linha de cada dia do período passavam a mostrar `05/03/2026 14:30` depois de uma escolha. Agora mostram só a data, qualquer que seja o formato.
 - **Hooks `count_up`, `filter_menu` e `clock` com outros idiomas:** `count_up` agrupa o milhar sempre (`useGrouping: "always"`), como o servidor, porque o `Intl` de `es` não separa números de 4 dígitos, e escreve os separadores do servidor (`data-dec`, `data-thou`) quando um `.po` os mudou; `filter_menu` escreve a data pelo `date.display_format` traduzido (`data-lu-date-format`) ou, sem ele, pelo `Intl` do idioma quando não é `pt_BR`, e não transforma mais anos abaixo de 100 em 19xx; `clock` troca `_` por `-` na tag do idioma.
 - **`card_table` · trocar `size` em tempo de execução deixava o cabeçalho da tabela velho:** de `md` para `canvas` (ou o contrário), e também ao mudar `head`, o cabeçalho de dentro do cartão não era refeito, porque `size` e `head` estavam na lista do que "só vale para o cartão". Agora chegam à tabela. O mesmo teste cobre `title`, `top`, `actions` e `foot` no `variant="flat"`: esses já estavam certos.
-- **`flow` · linha solta embaixo do nó:** o servidor reserva 200px por nó, e um cartão mais baixo deixava um vão entre ele e a conexão, porque o hook desenhava só os últimos 72px. Agora a linha sai do cartão e faz a curva no mesmo lugar de antes. Quando outro cartão está no caminho (conexão que pula linhas), continua só o trecho final. Rótulos e `variant="compact"` não mudam.
 
 ## 0.42.10 — 2026-12-27
 

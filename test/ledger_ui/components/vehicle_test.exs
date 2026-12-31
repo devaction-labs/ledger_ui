@@ -77,6 +77,13 @@ defmodule LedgerUI.Components.VehicleTest do
       assert html =~ "go" and html =~ "A2"
     end
 
+    test "without `selected` no bay is selected, not even one with an empty id" do
+      assigns = %{bays: [%{id: "", weight: "1 kg"}, %{id: "A1"}]}
+      html = rendered_to_string(~H|<.vehicle_load id="l" bays={@bays} on_select="pick" />|)
+      refute html =~ "data-selected"
+      refute html =~ ~s(aria-pressed="true")
+    end
+
     test "an empty load and more than three rows still render; a bad state raises" do
       assigns = %{
         bays: for(n <- 1..8, do: %{id: "b#{n}", detail: "HIDDEN"}),

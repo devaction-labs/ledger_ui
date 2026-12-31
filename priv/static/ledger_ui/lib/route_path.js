@@ -16,49 +16,71 @@ export const bearing = (a, b) => {
 // the shortest turn from one heading to another, -180 to 180
 export const turn = (from, to) => ((((to - from) % 360) + 540) % 360) - 180
 
-// {pts, cum, total}: the points without repetitions and the distance from the start to each one
+// {pts, cum, total, first, last}: the points without repetitions and the distance from the start to each one. `points`
+// is a list of points or a list of lists (the parts of a MultiLineString): the jump from one part to the next is no
+// road, it adds no distance. `first` and `last` give, for each point, the indexes of the ends of its part.
 export function measure(points) {
+  const parts = points.length && Array.isArray(points[0][0]) ? points : [points]
   const pts = []
   const cum = []
+  const starts = []
   let total = 0
-  for (const p of points) {
-    const last = pts[pts.length - 1]
-    if (last) {
-      const step = distance(last, p)
-      if (step === 0) continue
-      total += step
+  for (const part of parts) {
+    let open = false // false until the part has a point of its own
+    for (const p of part) {
+      const prev = pts[pts.length - 1]
+      const step = prev ? distance(prev, p) : 0
+      if (prev && step === 0) {
+        open = true // a repeated point, or a part that starts where the last one ended
+        continue
+      }
+      if (!open) {
+        starts.push(pts.length)
+        open = true
+      } else total += step
+      pts.push(p)
+      cum.push(total)
     }
-    pts.push(p)
-    cum.push(total)
   }
-  return {pts, cum, total}
+  const first = []
+  const last = []
+  starts.forEach((s, k) => {
+    const e = (k + 1 < starts.length ? starts[k + 1] : pts.length) - 1
+    for (let i = s; i <= e; i++) [first[i], last[i]] = [s, e]
+  })
+  return {pts, cum, total, first, last}
 }
 
-// index of the segment that holds the distance `d`
-function segment(path, d) {
-  let lo = 0
-  let hi = path.pts.length - 2
+// index of the segment that holds the distance `d`, within the points `a` to `b` (a part, by default all of them)
+function segment(path, d, a = 0, b = path.pts.length - 1) {
+  let lo = a
+  let hi = b - 1
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1
     if (path.cum[mid] <= d) lo = mid
     else hi = mid - 1
   }
+  // a segment of no length is the jump between two parts: the road is the one before it
+  while (lo > a && path.cum[lo + 1] === path.cum[lo]) lo--
   return lo
 }
 
-function place(path, d) {
-  const i = segment(path, d)
-  const [a, b] = [path.pts[i], path.pts[i + 1]]
-  const k = Math.min(1, Math.max(0, (d - path.cum[i]) / (path.cum[i + 1] - path.cum[i])))
-  return {i, at: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]}
+function place(path, d, a, b) {
+  const i = segment(path, d, a, b)
+  const [p, q] = [path.pts[i], path.pts[i + 1] || path.pts[i]]
+  const len = path.pts[i + 1] ? path.cum[i + 1] - path.cum[i] : 0
+  const k = len > 0 ? Math.min(1, Math.max(0, (d - path.cum[i]) / len)) : 0
+  return {i, at: [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]}
 }
 
 // The point at `d` metres and the direction there. The direction is taken between a point `look` metres behind and one
 // ahead, so the vehicle turns through a corner instead of snapping from one segment to the next.
 export function pointAt(path, d, look = 12) {
   const {i, at} = place(path, d)
-  const back = place(path, Math.max(0, d - look)).at
-  const front = place(path, Math.min(path.total, d + look)).at
+  // the direction never looks across the jump between two parts
+  const [a, b] = [path.first[i], path.last[i]]
+  const back = place(path, Math.max(path.cum[a], d - look), a, b).at
+  const front = place(path, Math.min(path.cum[b], d + look), a, b).at
   const flat = distance(back, front) < look / 4 // a U-turn: both ends meet, keep the segment's direction
   return {at, heading: flat ? bearing(path.pts[i], path.pts[i + 1]) : bearing(back, front)}
 }
@@ -69,6 +91,7 @@ export function project(path, at, near = null) {
   let best = {d: 0, off: Infinity}
   let cost = Infinity
   for (let i = 0; i < path.pts.length - 1; i++) {
+    if (path.cum[i + 1] === path.cum[i]) continue // the jump between two parts is not road
     const [px, py] = delta(path.pts[i], at)
     const [sx, sy] = delta(path.pts[i], path.pts[i + 1])
     const len2 = sx * sx + sy * sy
@@ -84,9 +107,14 @@ export function project(path, at, near = null) {
   return best
 }
 
-// the points from the start to `d`
+// the points from the start to `d`; a route of several parts gives a list of lists, with no line between the parts
 export function before(path, d) {
   if (d <= 0) return []
   const {i, at} = place(path, d)
-  return [...path.pts.slice(0, i + 1), at]
+  const from = path.first[i]
+  const now = [...path.pts.slice(from, i + 1), at]
+  if (from === 0 && path.last[0] === path.pts.length - 1) return now
+  const done = []
+  for (let j = 0; j < from; j = path.last[j] + 1) if (path.last[j] > j) done.push(path.pts.slice(j, path.last[j] + 1))
+  return [...done, now]
 }

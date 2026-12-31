@@ -331,6 +331,30 @@ defmodule LedgerUI.Components.MapTrackerTest do
                [["semi:chart-2"], ["van:accent"]]
     end
 
+    test "the example of the docs: a vehicle on a second route, by progress" do
+      html =
+        mt(
+          [%{id: "FT-307", kind: "vehicle", vehicle: "van", route: "r2", progress: 0.4}],
+          [@route, %{id: "r2", polyline: "_p~iF~ps|U_ulLnnqC_mqNvxq`@", tone: "chart-2"}]
+        )
+
+      assert [%{"route" => "r2", "at" => nil}] = data(html, "markers")
+    end
+
+    test "a vehicle with `progress` on a route without points raises, with `at` it does not" do
+      empty = %{id: "r1", points: []}
+      vehicle = %{id: "a", kind: "vehicle", vehicle: "van", route: "r1", progress: 0.5}
+
+      for route <- [
+            empty,
+            %{id: "r1", geojson: %{type: "MultiLineString", coordinates: [[]]}}
+          ] do
+        assert_raise ArgumentError, ~r/needs `at/, fn -> mt([vehicle], [route]) end
+      end
+
+      assert [%{"at" => [1, 2]}] = data(mt([Map.put(vehicle, :at, {1, 2})], [empty]), "markers")
+    end
+
     test "a marker without the new keys keeps its data as it was" do
       [m] = data(mt([%{id: "a", at: {1, 2}, kind: "vehicle"}]), "markers")
       assert Map.keys(m) == ~w(at icon id kind label)

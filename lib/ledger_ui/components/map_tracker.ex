@@ -100,7 +100,10 @@ defmodule LedgerUI.Components.MapTracker do
 
   With `vehicle:` a marker is the vehicle itself, seen from above and turned to the direction of the road:
 
-      routes={[%{id: "r1", polyline: @polyline, travelled: true}]}
+      routes={[
+        %{id: "r1", polyline: @polyline, travelled: true},
+        %{id: "r2", polyline: @other_route, tone: "chart-2"}
+      ]}
       markers={[
         %{id: "FT-204", kind: "vehicle", vehicle: "semi", route: "r1", at: @position},
         %{id: "FT-307", kind: "vehicle", vehicle: "van", route: "r2", progress: 0.4, tone: "chart-2"},
@@ -280,7 +283,7 @@ defmodule LedgerUI.Components.MapTracker do
       )
 
     routes = Enum.map(assigns.routes, &normalize_route/1)
-    route_ids = MapSet.new(routes, & &1["id"])
+    route_ids = Map.new(routes, &{&1["id"], &1["points"]})
     markers = Enum.map(assigns.markers, &normalize_marker(&1, route_ids, assigns.locale))
 
     assigns =
@@ -400,13 +403,14 @@ defmodule LedgerUI.Components.MapTracker do
   defp marker_point!(nil, marker, route_ids) do
     route = get(marker, :route)
 
+    # a route without a single point has no place to give `progress`
     if get(marker, :vehicle) && is_number(get(marker, :progress)) &&
-         to_string(route) in route_ids do
+         route != nil && List.flatten(Map.get(route_ids, to_string(route), [])) != [] do
       nil
     else
       raise ArgumentError,
             "map_tracker: marker #{inspect(get(marker, :id))} needs `at: {lat, lng}`, or `vehicle` with the `route` " <>
-              "(the id of one of the routes) and the `progress`"
+              "(the id of one of the routes, with points) and the `progress`"
     end
   end
 

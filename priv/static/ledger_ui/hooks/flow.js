@@ -11,8 +11,9 @@
 // connections follow the node while it moves. Pointer events, clean-up in `destroyed`.
 //
 // A drag costs one update a frame: `pointermove` only keeps the last position, the frame writes it
-// and redraws the connections of that node alone, from boxes measured once (the other cards do not
-// move). The drop applies the last position at once and redraws the whole board.
+// and redraws the connections of that node, and those it may cross or stop crossing, from boxes
+// measured once (the other cards do not move). The drop applies the last position at once and
+// redraws the whole board.
 //
 // Motion (all through `play`, which `prefers-reduced-motion` turns off): a new card rises in place while its connection is
 // drawn, the cards of a branch follow it, the menu opens from the side of its handle and the zoom glides from the scale on
@@ -91,6 +92,9 @@ const path = (sx, sy, ex, ey, mid = sy + Math.max(ey - sy, 2) / 2) => {
   return `M${sx} ${sy} V${mid - r} Q${sx} ${mid} ${sx + dir * r} ${mid} H${ex - dir * r} Q${ex} ${mid} ${ex} ${mid + r} V${ey}`
 }
 
+// Whether the card `c` stands on the way down from `sx` (from `top` to `sy`) of a connection.
+const blocks = (c, sx, top, sy) => sx > c.x - 8 && sx < c.x + c.w + 8 && c.y < sy && c.y + c.h > top
+
 // The path of a connection between the boxes `a` and `b`, and where its label goes (`lx`/`ly`; a
 // connection added in the browser has `side` and its label is measured on the path instead).
 // A gap taller than `GAP` (a card shorter than the row the server reserved, or an edge that skips
@@ -107,7 +111,7 @@ const shape = (a, b, side, curve, cards) => {
   if (curve === "bezier") d = bezier(sx, sy, ex, ey)
   else {
     if (ey - sy > GAP + 8) sy = ey - GAP
-    const free = sy > top && !cards.some((c) => sx > c.x - 8 && sx < c.x + c.w + 8 && c.y < sy && c.y + c.h > top)
+    const free = sy > top && !cards.some((c) => blocks(c, sx, top, sy))
     d = path(sx, free ? top : sy, ex, ey, sy + Math.max(ey - sy, 2) / 2)
   }
   return {d, lx: (sx + ex) / 2, ly: sy + Math.max(ey - sy, 2) / 2}
@@ -266,8 +270,9 @@ export default {
     if (h > stage.offsetHeight) stage.style.height = h + "px"
   },
 
-  // What a drag reads once: the size of the dragged card, the boxes of the cards it is connected to
-  // and, when the stage grows, how far the other cards reach. `redraw` clears it (`drag.geo`).
+  // What a drag reads once: the size of the dragged card, the boxes of the cards it is connected to,
+  // the other connections the dragged card can block or free (`far`: free of every other card, so
+  // only it decides) and, when the stage grows, how far the other cards reach. `redraw` clears it (`drag.geo`).
   measure(d) {
     const g = {w: d.node.offsetWidth, h: d.node.offsetHeight, boxes: new Map(), grow: this.branching(), stage: this.stage(), ow: 0, oh: 0, sw: null, sh: null}
     for (const e of this.edges.get(d.node) || []) {
@@ -275,6 +280,22 @@ export default {
     }
     g.cards = []
     this.boxes.forEach((b, n) => { if (n !== d.node) g.cards.push(b) }) // as the last `redraw` measured them
+    g.far = []
+    const curve = this.el.dataset.luCurve
+    const seen = new Set()
+    for (const list of this.edges.values()) {
+      for (const e of list) {
+        if (seen.has(e) || e.side || curve === "bezier" || e.a === d.node || e.b === d.node) continue
+        seen.add(e)
+        const a = this.boxes.get(e.a)
+        const b = this.boxes.get(e.b)
+        if (!a || !b) continue
+        const sx = a.x + a.w / 2
+        const top = a.y + a.h
+        const sy = b.y - GAP
+        if (b.y - top > GAP + 8 && !g.cards.some((c) => blocks(c, sx, top, sy))) g.far.push({e, a, b, d: e.p.getAttribute("d")})
+      }
+    }
     if (g.grow) {
       this.nodes().forEach((n) => {
         if (n === d.node) return
@@ -286,7 +307,8 @@ export default {
   },
 
   // One step of a drag: the card goes to the last position of the pointer, the stage grows to the
-  // farthest point the card reached and the connections of that card follow. Reads, then writes.
+  // farthest point the card reached and the connections of that card follow, and so do the ones it
+  // may cross, written only when their path changed. Reads, then writes.
   step(d) {
     d.dirty = false
     if (!this.edges) this.redraw()
@@ -303,6 +325,14 @@ export default {
       const a = e.a === d.node ? self : g.boxes.get(e.a)
       const b = e.b === d.node ? self : g.boxes.get(e.b)
       if (a && b && e.p.isConnected) jobs.push({e, s: shape(a, b, e.side, curve, g.cards)})
+    }
+
+    for (const f of g.far) {
+      if (!f.e.p.isConnected) continue
+      const s = shape(f.a, f.b, f.e.side, curve, [self])
+      if (s.d === f.d) continue
+      f.d = s.d
+      jobs.push({e: f.e, s})
     }
 
     d.node.style.left = d.x + "px"

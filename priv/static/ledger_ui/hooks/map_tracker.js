@@ -154,10 +154,18 @@ export default {
     }).addTo(this.map)
     this.tile.__lu = this.tileUrl()
     this.watchTheme()
-    this.syncRoutes(true)
+    this.syncRoutes()
     this.syncMarkers()
     this.trails()
     this.setView(true)
+    // Leaflet gives a layer its element only once the map has a view, so what needs the element waits for it
+    for (const m of this.data.markers) {
+      const have = this.markers.get(m.id)
+      if (!have) continue
+      this.decorate(have.layer, m)
+      if (have.shown) this.face(have)
+    }
+    for (const [, have] of this.routes) if (!have.dashed) this.drawIn(have.layer)
     this.place = () => this.placePopover()
     this.map.on("move zoom viewreset resize", this.place)
     // Leaflet animates the markers itself while it zooms: a frame of ours in the middle would make them jump
@@ -209,7 +217,7 @@ export default {
   },
 
   // ── routes ──
-  syncRoutes(initial) {
+  syncRoutes() {
     const L = this.L
     const seen = new Set()
     for (const r of this.data.routes) {
@@ -232,8 +240,7 @@ export default {
       }).addTo(this.map)
       const layer = line(r.points, r.travelled ? "ahead" : dashed ? "dashed" : "solid", dashed)
       const done = r.travelled ? line([], "solid", false) : null
-      this.routes.set(r.id, {layer, sig, done, points: r.points, path: null})
-      if (initial && !dashed) this.drawIn(layer)
+      this.routes.set(r.id, {layer, sig, done, points: r.points, path: null, dashed})
     }
     for (const [id, have] of this.routes) {
       if (seen.has(id)) continue

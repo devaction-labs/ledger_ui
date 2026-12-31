@@ -17,7 +17,7 @@ for (const p of [process.env.JSDOM_PATH, "jsdom"].filter(Boolean)) {
 const skip = JSDOM ? false : (process.env.CI === "true" || process.env.CI === "1" ? (() => { throw new Error("jsdom not found and CI is set: run `npm install` (or set JSDOM_PATH)") })() : "jsdom not found (run `npm install` or set JSDOM_PATH)")
 
 let hook, w
-const log = {maps: 0, tiles: [], views: [], bounds: [], removed: 0}
+const log = {ready: false, maps: 0, tiles: [], views: [], bounds: [], removed: 0}
 
 // A Leaflet with only what the hook calls; markers get a real element.
 function fakeLeaflet() {
@@ -28,7 +28,8 @@ function fakeLeaflet() {
       on(ev, fn) { l.handlers[ev] = fn; return l },
       addTo() { return l },
       remove() { l.removed = true; return l },
-      getElement() { return l.el },
+      // like Leaflet: a layer only has its element once the map has a view
+      getElement() { return log.ready ? l.el : undefined },
       ...extra,
     }
     return l
@@ -40,8 +41,8 @@ function fakeLeaflet() {
       const m = {
         el, handlers,
         attributionControl: {setPosition(p) { log.attr = p }},
-        setView(c, z) { log.views.push([c, z]) },
-        fitBounds(b, o) { log.bounds.push([b, o]) },
+        setView(c, z) { log.ready = true; log.views.push([c, z]) },
+        fitBounds(b, o) { log.ready = true; log.bounds.push([b, o]) },
         setZoom() {}, zoomIn() { log.zoom = "in" }, zoomOut() { log.zoom = "out" },
         on(ev, fn) { handlers[ev] = fn }, invalidateSize() {},
         latLngToContainerPoint: () => ({x: 100, y: 80}),
@@ -54,7 +55,9 @@ function fakeLeaflet() {
       return t
     },
     polyline: (pts, o) => {
-      const l = layer({pts, o, getElement: () => null, setLatLngs(p) { l.pts = p }})
+      const l = layer({pts, o, setLatLngs(p) { l.pts = p }})
+      l.el = w.document.createElement("div")
+      l.el.getTotalLength = () => 100
       return l
     },
     divIcon: (o) => ({o}),
@@ -94,7 +97,7 @@ function render({markers = [M("a"), M("b", [3, 4], "stop")], selected = null, ce
 }
 
 function mount(opts, prepare) {
-  Object.assign(log, {maps: 0, tiles: [], views: [], bounds: [], removed: 0, zoom: null})
+  Object.assign(log, {ready: false, maps: 0, tiles: [], views: [], bounds: [], removed: 0, zoom: null})
   const el = render(opts)
   if (prepare) prepare(el)
   const pushed = []
@@ -291,6 +294,46 @@ test("a numbered stop carries its number, state and accessible name", {skip}, as
   assert.equal(el.textContent, "3")
   assert.equal(el.getAttribute("aria-label"), "3, Padaria, Done")
   h.destroyed()
+})
+
+test("on the first load the vehicles are already turned, before any updated()", {skip}, async () => {
+  const {h} = await mountVehicle(V({heading: 90}))
+  const turn = (id) => h.markers.get(id).layer.el.querySelector("[data-lu-turn]").style.transform
+  assert.equal(turn("v"), "rotate(90deg)")
+  h.destroyed()
+  const east = await mountVehicle(V({route: "r", progress: 0.75}))
+  assert.equal(east.deg(), 90)
+  east.h.destroyed()
+})
+
+test("on the first load the markers have their accessible name", {skip}, async () => {
+  const stop = {id: "s", at: [1, 1], kind: "stop", number: "3", state: "done", tone: "accent", label: "Padaria", name: "3, Padaria, Done"}
+  const {h} = mount({markers: [stop, M("a", [2, 2], "place")], routes: []})
+  await tick()
+  const label = (id) => h.markers.get(id).layer.el
+  assert.equal(label("s").getAttribute("aria-label"), "3, Padaria, Done")
+  assert.equal(label("s").getAttribute("role"), "button")
+  assert.equal(label("a").getAttribute("aria-label"), "a")
+  h.destroyed()
+})
+
+test("the solid route is drawn in on mount, the dashed one is not, nor with reduced motion", {skip}, async () => {
+  const routes = [
+    {id: "s", points: [[1, 2], [3, 4]], style: "solid", tone: "accent"},
+    {id: "d", points: [[1, 2], [3, 4]], style: "dashed", tone: "accent"},
+  ]
+  const run = async () => { const m = mount({routes}); await tick(); return m }
+  const a = await run()
+  assert.equal(a.h.routes.get("s").layer.el.style.strokeDasharray, "100")
+  assert.equal(a.h.routes.get("s").layer.el.style.strokeDashoffset, "100") // starts undrawn; the frame is ours to run
+  assert.equal(a.h.routes.get("d").layer.el.style.strokeDasharray, "")
+  a.h.destroyed()
+  w.matchMedia = () => ({matches: true})
+  try {
+    const b = await run()
+    assert.equal(b.h.routes.get("s").layer.el.style.strokeDasharray, "")
+    b.h.destroyed()
+  } finally { delete w.matchMedia }
 })
 
 test("`@myself` as target reaches LiveView as a number", {skip}, async () => {

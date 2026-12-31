@@ -291,4 +291,102 @@ defmodule LedgerUI.Components.MapTrackerTest do
     do: chunks(Bitwise.bsr(v, 5), acc <> <<Bitwise.bor(0x20, Bitwise.band(v, 0x1F)) + 63>>)
 
   defp chunks(v, acc), do: acc <> <<v + 63>>
+
+  describe "vehicles, numbered stops and depot" do
+    defp mt(markers, routes \\ []) do
+      assigns = %{markers: markers, routes: routes}
+
+      rendered_to_string(
+        ~H|<.map_tracker id="m" markers={@markers} routes={@routes} locale="pt_BR" />|
+      )
+    end
+
+    @route %{id: "r1", points: [{0, 0}, {1, 1}], tone: "chart-2", travelled: true}
+
+    test "a vehicle carries its type, its place on the route and the drawing seen from above" do
+      html =
+        mt(
+          [
+            %{
+              id: "a",
+              kind: "vehicle",
+              vehicle: "semi",
+              route: "r1",
+              progress: 0.4,
+              tone: "chart-2"
+            },
+            %{id: "b", kind: "vehicle", vehicle: "van", at: {1, 2}, heading: 90},
+            %{id: "c", kind: "vehicle", vehicle: "van", at: {3, 4}}
+          ],
+          [@route]
+        )
+
+      assert [a, b, c] = data(html, "markers")
+      assert %{"vehicle" => "semi", "route" => "r1", "progress" => 0.4, "at" => nil} = a
+      assert %{"tone" => "accent", "heading" => 90, "at" => [1, 2]} = b
+      refute Map.has_key?(c, "heading")
+      assert [%{"travelled" => true, "tone" => "chart-2"}] = data(html, "routes")
+      # one template per type and colour, not per marker
+      assert Regex.scan(~r/<template data-vehicle="([^"]+)"/, html, capture: :all_but_first) ==
+               [["semi:chart-2"], ["van:accent"]]
+    end
+
+    test "the example of the docs: a vehicle on a second route, by progress" do
+      html =
+        mt(
+          [%{id: "FT-307", kind: "vehicle", vehicle: "van", route: "r2", progress: 0.4}],
+          [@route, %{id: "r2", polyline: "_p~iF~ps|U_ulLnnqC_mqNvxq`@", tone: "chart-2"}]
+        )
+
+      assert [%{"route" => "r2", "at" => nil}] = data(html, "markers")
+    end
+
+    test "a vehicle with `progress` on a route without points raises, with `at` it does not" do
+      empty = %{id: "r1", points: []}
+      vehicle = %{id: "a", kind: "vehicle", vehicle: "van", route: "r1", progress: 0.5}
+
+      for route <- [
+            empty,
+            %{id: "r1", geojson: %{type: "MultiLineString", coordinates: [[]]}}
+          ] do
+        assert_raise ArgumentError, ~r/needs `at/, fn -> mt([vehicle], [route]) end
+      end
+
+      assert [%{"at" => [1, 2]}] = data(mt([Map.put(vehicle, :at, {1, 2})], [empty]), "markers")
+    end
+
+    test "a marker without the new keys keeps its data as it was" do
+      [m] = data(mt([%{id: "a", at: {1, 2}, kind: "vehicle"}]), "markers")
+      assert Map.keys(m) == ~w(at icon id kind label)
+      assert m["icon"] == "truck"
+    end
+
+    test "numbered stops have an accessible name with the state; the depot has its icon" do
+      html =
+        mt([
+          %{id: "s", at: {1, 2}, kind: "stop", number: 3, state: "done", label: "Padaria"},
+          %{id: "d", at: {1, 2}, kind: "depot", label: "CD"}
+        ])
+
+      assert [%{"number" => "3", "name" => "3, Padaria, Concluída"}, %{"icon" => "building"}] =
+               data(html, "markers")
+    end
+
+    test "bad data says what is wrong" do
+      for {marker, message} <- [
+            {%{id: "a", kind: "vehicle", vehicle: "boat", at: {1, 2}},
+             ~r/vehicle must be one of/},
+            {%{id: "a", kind: "vehicle", vehicle: "van", at: {1, 2}, tone: "pink"},
+             ~r/vehicle tone/},
+            {%{id: "a", kind: "vehicle", vehicle: "van", route: "x", progress: 0.1},
+             ~r/needs `at/},
+            {%{id: "a", kind: "vehicle", vehicle: "van", route: "r1"}, ~r/needs `at/},
+            {%{id: "a", kind: "vehicle", vehicle: "van", at: {1, 2}, heading: "N"},
+             ~r/heading must be a number/},
+            {%{id: "a", kind: "stop", at: {1, 2}, number: 1, state: "late"}, ~r/stop state/}
+          ] do
+        assert_raise ArgumentError, message, fn -> mt([marker], [@route]) end
+      end
+    end
+  end
 end

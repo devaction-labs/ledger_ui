@@ -93,7 +93,9 @@ Each route has exactly one of three keys, otherwise `ArgumentError`:
 
 Other keys: `id`, `style` (`"solid"`, the default, drawn on mount, or `"dashed"`), `tone`
 (`"accent"`, the default, `"pos"`, `"neg"`, `"warn"`, `"info"`, `"neutral"`) and `label`, `eta` and
-`distance`, which are only carried in the data (`data-lu-routes`) for your own use.
+`distance`, which are only carried in the data (`data-lu-routes`) for your own use. `tone` also takes
+`"chart-1"` to `"chart-5"`, for a map with several routes at once. `travelled: true` draws the stretch already
+covered in the full colour and the rest faded, up to the first marker that names the route (see "Vehicles").
 
     # Google Routes API: routes[0].polyline.encodedPolyline
     %{id: "r1", polyline: route["polyline"]["encodedPolyline"]}
@@ -114,6 +116,36 @@ the selected marker as the map moves and zooms. Without `center` and `zoom` the 
 markers. `height` is in pixels. Two icon buttons at the top left zoom in and out (Leaflet's own control
 is off). With `prefers-reduced-motion` the solid route is not drawn in.
 
+A `"stop"` with a `number` is a numbered square in the colour of its `tone`, filled when `state` is `"done"`,
+dark with a halo when `"current"` and outlined when `"pending"` (the default). `kind: "depot"` is the dark square
+with a building and its `label` under it, where the routes start.
+
+## Vehicles
+
+With `vehicle:` a marker is the vehicle itself, seen from above and turned to the direction of the road:
+
+    routes={[
+      %{id: "r1", polyline: @polyline, travelled: true},
+      %{id: "r2", polyline: @other_route, tone: "chart-2"}
+    ]}
+    markers={[
+      %{id: "FT-204", kind: "vehicle", vehicle: "semi", route: "r1", at: @position},
+      %{id: "FT-307", kind: "vehicle", vehicle: "van", route: "r2", progress: 0.4, tone: "chart-2"},
+      %{id: "FT-118", kind: "vehicle", vehicle: "motorcycle", at: @other, heading: 90}
+    ]}
+
+`vehicle` is a type of `<.vehicle>` (`semi truck van pickup car motorcycle bus`) and `tone` its colour (any of
+`<.vehicle>`; the default is `"accent"`). Where it is and where it points:
+
+  * `route` and `at` (a GPS reading): up to 50 m from the route the vehicle is put on it and follows its
+    curves. Farther than that it is drawn where the reading says, so a driver off the route is seen off the route.
+  * `route` and `progress` (`0.0` to `1.0`, by distance): the point of the route, with no GPS.
+  * `at` alone: it points to where it last moved.
+  * `heading` (degrees, clockwise, `0` is north) wins over the calculated direction.
+
+When a patch moves the vehicle it drives there along the route instead of jumping, in the time between the last two
+readings (at most 5 seconds). With `prefers-reduced-motion`, or in a hidden tab, it goes straight to the place.
+
 ## `<.map_tracker>`
 
 | Attr | Type | Default | Values / notes |
@@ -122,7 +154,7 @@ is off). With `prefers-reduced-motion` the solid route is not drawn in.
 | `center` | `:any` | `nil` | `{lat, lng}`. Without it (or without `zoom`) the map fits routes and markers. |
 | `zoom` | `:integer` | `nil` |  |
 | `routes` | `:list` | `[]` | See "Routes": `points`, `polyline` or `geojson`. |
-| `markers` | `:list` | `[]` | `%{id, at: {lat, lng}, kind: "vehicle" \| "stop" \| "place", label, icon}`. |
+| `markers` | `:list` | `[]` | `%{id, at: {lat, lng}, kind: "vehicle" \| "stop" \| "place" \| "depot", label, icon}`; a vehicle also takes `vehicle, tone, route, progress, heading` and a stop `number, state, tone`. |
 | `selected` | `:string` | `nil` | The `id` of the selected marker. |
 | `height` | `:integer` | `560` | In pixels. |
 | `on_select` | `:string` | `nil` | Event sent with `%{"id" => id}` when a marker is clicked. |

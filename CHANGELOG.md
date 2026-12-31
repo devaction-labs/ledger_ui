@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.43.1 — 2026-12-31
+
+### Correções
+
+- **`flow` · linha solta embaixo do nó:** o servidor reserva 200px por nó, e um cartão mais baixo deixava um vão entre ele e a conexão, porque o hook desenhava só os últimos 72px. Agora a linha sai do cartão e faz a curva no mesmo lugar de antes. Quando outro cartão está no caminho (conexão que pula linhas), continua só o trecho final. Rótulos e `variant="compact"` não mudam.
+
 ## 0.43.0 — 2026-12-28
 
 ### Novidades

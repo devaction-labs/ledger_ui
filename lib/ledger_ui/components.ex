@@ -165,6 +165,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.Treeview,
     LedgerUI.Components.Typography,
     LedgerUI.Components.Upload,
+    LedgerUI.Components.Vehicle,
     LedgerUI.Components.ViewSwitcher,
     LedgerUI.Components.Waitlist,
     LedgerUI.Components.WorkspaceSwitcher

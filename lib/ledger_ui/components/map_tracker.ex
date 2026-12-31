@@ -69,7 +69,9 @@ defmodule LedgerUI.Components.MapTracker do
 
   Other keys: `id`, `style` (`"solid"`, the default, drawn on mount, or `"dashed"`), `tone`
   (`"accent"`, the default, `"pos"`, `"neg"`, `"warn"`, `"info"`, `"neutral"`) and `label`, `eta` and
-  `distance`, which are only carried in the data (`data-lu-routes`) for your own use.
+  `distance`, which are only carried in the data (`data-lu-routes`) for your own use. `tone` also takes
+  `"chart-1"` to `"chart-5"`, for a map with several routes at once. `travelled: true` draws the stretch already
+  covered in the full colour and the rest faded, up to the first marker that names the route (see "Vehicles").
 
       # Google Routes API: routes[0].polyline.encodedPolyline
       %{id: "r1", polyline: route["polyline"]["encodedPolyline"]}
@@ -89,14 +91,51 @@ defmodule LedgerUI.Components.MapTracker do
   the selected marker as the map moves and zooms. Without `center` and `zoom` the map fits routes and
   markers. `height` is in pixels. Two icon buttons at the top left zoom in and out (Leaflet's own control
   is off). With `prefers-reduced-motion` the solid route is not drawn in.
+
+  A `"stop"` with a `number` is a numbered square in the colour of its `tone`, filled when `state` is `"done"`,
+  dark with a halo when `"current"` and outlined when `"pending"` (the default). `kind: "depot"` is the dark square
+  with a building and its `label` under it, where the routes start.
+
+  ## Vehicles
+
+  With `vehicle:` a marker is the vehicle itself, seen from above and turned to the direction of the road:
+
+      routes={[%{id: "r1", polyline: @polyline, travelled: true}]}
+      markers={[
+        %{id: "FT-204", kind: "vehicle", vehicle: "semi", route: "r1", at: @position},
+        %{id: "FT-307", kind: "vehicle", vehicle: "van", route: "r2", progress: 0.4, tone: "chart-2"},
+        %{id: "FT-118", kind: "vehicle", vehicle: "motorcycle", at: @other, heading: 90}
+      ]}
+
+  `vehicle` is a type of `<.vehicle>` (`semi truck van pickup car motorcycle bus`) and `tone` its colour (any of
+  `<.vehicle>`; the default is `"accent"`). Where it is and where it points:
+
+    * `route` and `at` (a GPS reading): up to 50 m from the route the vehicle is put on it and follows its
+      curves. Farther than that it is drawn where the reading says, so a driver off the route is seen off the route.
+    * `route` and `progress` (`0.0` to `1.0`, by distance): the point of the route, with no GPS.
+    * `at` alone: it points to where it last moved.
+    * `heading` (degrees, clockwise, `0` is north) wins over the calculated direction.
+
+  When a patch moves the vehicle it drives there along the route instead of jumping, in the time between the last two
+  readings (at most 5 seconds). With `prefers-reduced-motion`, or in a hidden tab, it goes straight to the place.
   """
   use LedgerUI.Component
   import LedgerUI.Components.Button, only: [button: 1]
+  import LedgerUI.Components.Vehicle, only: [vehicle: 1]
 
+  alias LedgerUI.Components.Vehicle
   alias LedgerUI.I18n
 
-  @kinds ~w(vehicle stop place)
-  @tones ~w(accent pos neg warn info neutral)
+  @kinds ~w(vehicle stop place depot)
+  @states ~w(done current pending)
+  @state_texts %{
+    "done" => "map_tracker.stop_done",
+    "current" => "map_tracker.stop_current",
+    "pending" => "map_tracker.stop_pending"
+  }
+  @tones ~w(accent pos neg warn info neutral chart-1 chart-2 chart-3 chart-4 chart-5)
+  @vehicle_types Vehicle.types()
+  @vehicle_tones Vehicle.tone_names()
   @default_tiles %{
     "light" =>
       "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
@@ -119,13 +158,48 @@ defmodule LedgerUI.Components.MapTracker do
     "label" =>
       "absolute left-full top-1/2 ml-2 -translate-y-1/2 whitespace-nowrap text-[11px] tracking-[2px] uppercase text-muted",
     "wrap" => "border-0 bg-transparent",
+    "depot" =>
+      "relative flex size-10 cursor-pointer items-center justify-center rounded-[11px] border-[3px] border-panel bg-inverse text-on-inverse data-[selected]:shadow-md data-[selected]:scale-110 transition-transform motion-reduce:transition-none",
+    "depot_label" =>
+      "absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-xs bg-panel/85 px-1.5 py-0.5 text-[11px] leading-none font-semibold text-ink",
+    # a vehicle drawn from above: the hook turns the inner element
+    "drawn" =>
+      "relative flex size-10 cursor-pointer items-center justify-center before:absolute before:-inset-1 before:rounded-full before:bg-accent/15 before:opacity-0 before:shadow-[inset_0_0_0_1.5px_var(--lu-accent-500)] before:transition-opacity before:duration-150 motion-reduce:before:transition-none data-[selected]:before:opacity-100",
+    "turn" =>
+      "relative block flex-none [filter:drop-shadow(0_1px_2px_rgb(0_0_0/.35))] dark:[filter:drop-shadow(0_0_1.5px_rgb(255_255_255/.35))]",
+    "number" =>
+      "relative flex size-6 cursor-pointer items-center justify-center rounded-[8px] border-2 border-(--t) text-[11.5px] leading-none font-semibold tabular-nums before:absolute before:-inset-2 before:content-[''] data-[selected]:scale-115 transition-transform motion-reduce:transition-none",
+    "number_state" => %{
+      "done" => "bg-(--t) text-(--lu-on-accent)",
+      "current" =>
+        "bg-inverse text-on-inverse border-inverse! shadow-[0_0_0_6px_color-mix(in_oklab,var(--t)_22%,transparent)]",
+      "pending" => "bg-panel text-ink"
+    },
+    "number_tone" => %{
+      "accent" => "[--t:var(--lu-accent-500)]",
+      "pos" => "[--t:var(--lu-pos)]",
+      "neg" => "[--t:var(--lu-neg)]",
+      "warn" => "[--t:var(--lu-warn)]",
+      "info" => "[--t:var(--lu-info)]",
+      "neutral" => "[--t:var(--lu-ink)]",
+      "chart-1" => "[--t:var(--lu-chart-1)]",
+      "chart-2" => "[--t:var(--lu-chart-2)]",
+      "chart-3" => "[--t:var(--lu-chart-3)]",
+      "chart-4" => "[--t:var(--lu-chart-4)]",
+      "chart-5" => "[--t:var(--lu-chart-5)]"
+    },
     "solid" => %{
       "accent" => "stroke-accent",
       "pos" => "stroke-pos",
       "neg" => "stroke-neg",
       "warn" => "stroke-warn",
       "info" => "stroke-info",
-      "neutral" => "stroke-ink"
+      "neutral" => "stroke-ink",
+      "chart-1" => "stroke-chart-1",
+      "chart-2" => "stroke-chart-2",
+      "chart-3" => "stroke-chart-3",
+      "chart-4" => "stroke-chart-4",
+      "chart-5" => "stroke-chart-5"
     },
     "dashed" => %{
       "accent" => "stroke-accent/55",
@@ -133,7 +207,26 @@ defmodule LedgerUI.Components.MapTracker do
       "neg" => "stroke-neg/55",
       "warn" => "stroke-warn/55",
       "info" => "stroke-info/55",
-      "neutral" => "stroke-ink/55"
+      "neutral" => "stroke-ink/55",
+      "chart-1" => "stroke-chart-1/55",
+      "chart-2" => "stroke-chart-2/55",
+      "chart-3" => "stroke-chart-3/55",
+      "chart-4" => "stroke-chart-4/55",
+      "chart-5" => "stroke-chart-5/55"
+    },
+    # what is ahead of the vehicle on a `travelled` route
+    "ahead" => %{
+      "accent" => "stroke-accent/30",
+      "pos" => "stroke-pos/30",
+      "neg" => "stroke-neg/30",
+      "warn" => "stroke-warn/30",
+      "info" => "stroke-info/30",
+      "neutral" => "stroke-ink/30",
+      "chart-1" => "stroke-chart-1/30",
+      "chart-2" => "stroke-chart-2/30",
+      "chart-3" => "stroke-chart-3/30",
+      "chart-4" => "stroke-chart-4/30",
+      "chart-5" => "stroke-chart-5/30"
     }
   }
 
@@ -148,7 +241,9 @@ defmodule LedgerUI.Components.MapTracker do
 
   attr :markers, :list,
     default: [],
-    doc: "`%{id, at: {lat, lng}, kind: \"vehicle\" | \"stop\" | \"place\", label, icon}`."
+    doc:
+      "`%{id, at: {lat, lng}, kind: \"vehicle\" | \"stop\" | \"place\" | \"depot\", label, icon}`; a vehicle also takes " <>
+        "`vehicle, tone, route, progress, heading` and a stop `number, state, tone`."
 
   attr :selected, :string, default: nil, doc: "The `id` of the selected marker."
   attr :height, :integer, default: 560, doc: "In pixels."
@@ -184,8 +279,9 @@ defmodule LedgerUI.Components.MapTracker do
         zoom_out_label: "map_tracker.zoom_out"
       )
 
-    markers = Enum.map(assigns.markers, &normalize_marker/1)
     routes = Enum.map(assigns.routes, &normalize_route/1)
+    route_ids = MapSet.new(routes, & &1["id"])
+    markers = Enum.map(assigns.markers, &normalize_marker(&1, route_ids, assigns.locale))
 
     assigns =
       assigns
@@ -198,6 +294,7 @@ defmodule LedgerUI.Components.MapTracker do
       )
       |> assign(:center_json, assigns.center && Jason.encode!(point!(assigns.center)))
       |> assign(:icons, icon_names(markers))
+      |> assign(:vehicles, vehicle_names(markers))
       |> assign(:style, "height:#{assigns.height}px")
 
     ~H"""
@@ -224,10 +321,16 @@ defmodule LedgerUI.Components.MapTracker do
         id={@id <> "-map"}
         data-part="map-tracker-map"
         phx-update="ignore"
-        class="absolute inset-0 isolate bg-sunken! font-sans [&_.leaflet-control-attribution]:bg-panel/80 [&_.leaflet-control-attribution]:text-muted [&_.leaflet-control-attribution_a]:text-accent-ink"
+        class="absolute inset-0 isolate bg-sunken! font-sans [&_.leaflet-control-attribution]:bg-panel/80! [&_.leaflet-control-attribution]:text-muted! [&_.leaflet-control-attribution_a]:text-accent-content!"
       >
       </div>
       <template :for={name <- @icons} data-icon={name}><.icon name={name} size="lg" /></template>
+      <template :for={{type, tone} <- @vehicles} data-vehicle={type <> ":" <> tone}><.vehicle
+        type={type}
+        view="top"
+        tone={tone}
+        width={20}
+      /></template>
       <div
         :if={@overlay != []}
         data-part="map-tracker-overlay"
@@ -278,28 +381,114 @@ defmodule LedgerUI.Components.MapTracker do
 
   # ── markers ──
 
-  defp normalize_marker(marker) do
+  defp normalize_marker(marker, route_ids, locale) do
     kind = to_string(get(marker, :kind) || "stop")
-
-    kind in @kinds or
-      raise ArgumentError,
-            "map_tracker: marker kind must be one of #{inspect(@kinds)}, got #{inspect(kind)}"
+    one_of!(kind, @kinds, "marker kind")
 
     %{
       "id" => id!(marker, "marker"),
-      "at" => marker |> get(:at) |> point!(),
+      "at" => marker |> get(:at) |> marker_point!(marker, route_ids),
       "kind" => kind,
       "label" => get(marker, :label),
       "icon" => get(marker, :icon) || default_icon(kind)
     }
+    |> put_vehicle(marker, kind)
+    |> put_number(marker, kind, locale)
+  end
+
+  # a vehicle on a route may come without `at`: its place is the `progress`
+  defp marker_point!(nil, marker, route_ids) do
+    route = get(marker, :route)
+
+    if get(marker, :vehicle) && is_number(get(marker, :progress)) &&
+         to_string(route) in route_ids do
+      nil
+    else
+      raise ArgumentError,
+            "map_tracker: marker #{inspect(get(marker, :id))} needs `at: {lat, lng}`, or `vehicle` with the `route` " <>
+              "(the id of one of the routes) and the `progress`"
+    end
+  end
+
+  defp marker_point!(at, _marker, _route_ids), do: point!(at)
+
+  defp put_vehicle(out, marker, "vehicle") do
+    case get(marker, :vehicle) do
+      nil ->
+        out
+
+      type ->
+        type = to_string(type)
+        tone = to_string(get(marker, :tone) || "accent")
+        one_of!(type, @vehicle_types, "vehicle")
+        one_of!(tone, @vehicle_tones, "vehicle tone")
+
+        out
+        |> Map.merge(%{"vehicle" => type, "tone" => tone, "icon" => nil})
+        |> put_some("route", marker |> get(:route) |> to_id())
+        |> put_some("progress", marker |> get(:progress) |> number!("progress"))
+        |> put_some("heading", marker |> get(:heading) |> number!("heading"))
+    end
+  end
+
+  defp put_vehicle(out, _marker, _kind), do: out
+
+  defp put_number(out, marker, "stop", locale) do
+    case get(marker, :number) do
+      nil ->
+        out
+
+      number ->
+        state = to_string(get(marker, :state) || "pending")
+        tone = to_string(get(marker, :tone) || "accent")
+        one_of!(state, @states, "stop state")
+        one_of!(tone, @tones, "stop tone")
+
+        name =
+          [to_string(number), out["label"], I18n.t(@state_texts[state], locale)]
+          |> Enum.reject(&(&1 in [nil, ""]))
+          |> Enum.join(", ")
+
+        Map.merge(out, %{
+          "number" => to_string(number),
+          "state" => state,
+          "tone" => tone,
+          "name" => name
+        })
+    end
+  end
+
+  defp put_number(out, _marker, _kind, _locale), do: out
+
+  defp put_some(map, _key, nil), do: map
+  defp put_some(map, key, value), do: Map.put(map, key, value)
+
+  defp to_id(nil), do: nil
+  defp to_id(id), do: to_string(id)
+
+  defp number!(nil, _what), do: nil
+  defp number!(value, _what) when is_number(value), do: value
+
+  defp number!(value, what),
+    do: raise(ArgumentError, "map_tracker: #{what} must be a number, got #{inspect(value)}")
+
+  defp one_of!(value, allowed, what) do
+    value in allowed or
+      raise ArgumentError,
+            "map_tracker: #{what} must be one of #{inspect(allowed)}, got #{inspect(value)}"
   end
 
   defp default_icon("vehicle"), do: "truck"
   defp default_icon("place"), do: "pin"
+  defp default_icon("depot"), do: "building"
   defp default_icon(_), do: nil
 
   defp icon_names(markers) do
     markers |> Enum.map(& &1["icon"]) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+  end
+
+  defp vehicle_names(markers) do
+    for(%{"vehicle" => type, "tone" => tone} <- markers, do: {type, tone}) |> Enum.uniq()
   end
 
   # ── routes ──
@@ -312,9 +501,7 @@ defmodule LedgerUI.Components.MapTracker do
       raise ArgumentError,
             "map_tracker: route style must be \"solid\" or \"dashed\", got #{inspect(style)}"
 
-    tone in @tones or
-      raise ArgumentError,
-            "map_tracker: route tone must be one of #{inspect(@tones)}, got #{inspect(tone)}"
+    one_of!(tone, @tones, "route tone")
 
     %{
       "id" => id!(route, "route"),
@@ -325,6 +512,7 @@ defmodule LedgerUI.Components.MapTracker do
       "eta" => get(route, :eta),
       "distance" => get(route, :distance)
     }
+    |> put_some("travelled", if(get(route, :travelled), do: true))
   end
 
   defp route_points!(route) do

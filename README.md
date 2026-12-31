@@ -599,6 +599,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-treeview` | `treeview`, `tree_item`, `tree` | A tree view: a hierarchical list whose branches expand and collapse. |
 | `/ledger-ui-typography` | `heading`, `text`, `text_link`, `inline_code`, `kbd`, `typography` | Ledger UI's type scale: headings, running text, text links, inline code and keyboard keys. |
 | `/ledger-ui-upload` | `upload_drop`, `upload_zone`, `upload_file`, `upload_thumbs`, `upload_button`, `upload` | File uploads built on LiveView uploads: the drop panel with each file's progress, errors and cancel button (shown on finished entries too, so a sent file can be removed before submitting), and the styled "Choose File" button. |
+| `/ledger-ui-vehicle` | `vehicle`, `vehicle_load`, `vehicle_card` | A vehicle drawn by its type (`vehicle/1`), the truck with its load bays (`vehicle_load/1`) and the card of a vehicle on a trip (`vehicle_card/1`). |
 | `/ledger-ui-view-switcher` | `view_switcher` | The views of a collection (List, Board, Table...) as a segmented control, with an optional "+ View" menu to add one and a menu of saved views. |
 | `/ledger-ui-waitlist` | `waitlist` | Waitlist: the side panel of the booking calendar, with counted tabs and one card per person. |
 | `/ledger-ui-workspace-switcher` | `workspace_switcher` | Workspace switcher: the head of a sidebar card, the black logo of the workspace, its name, the up-down chevron and the avatar of the person. |
@@ -4023,6 +4024,33 @@ To-do list: tasks in colored groups that fold, each with a checkbox and a "+ To 
 
 ```heex
 <.todo_list groups={@groups} id="id" />
+```
+
+#### Vehicle
+
+A vehicle drawn by its type (`vehicle/1`), the truck with its load bays (`vehicle_load/1`) and the card of a vehicle on a trip (`vehicle_card/1`).
+
+`<.vehicle>`
+
+```heex
+<.vehicle type="semi" tone="green" width={220} label="Carreta" />
+```
+
+`<.vehicle_card>`
+
+```heex
+<.vehicle_card title="FT-204" from="Salvador" to="Feira de Santana" type="semi" status="Em rota" live progress={64} />
+```
+
+`<.vehicle_load>`
+
+```heex
+<.vehicle_load
+  id="carga"
+  cols={2}
+  selected="A1"
+  bays={[%{id: "A1", weight: "480 kg", detail: "SSA-FEC"}, %{id: "A2", state: "available"}]}
+/>
 ```
 
 #### ViewSwitcher

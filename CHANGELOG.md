@@ -1,5 +1,20 @@
 # Changelog
 
+## Não lançado
+
+### Novidades
+
+- **`vehicle` (novo):** o veículo desenhado pelo tipo (`semi`, `truck`, `van`, `pickup`, `car`, `motorcycle`, `bus`), de perfil ou visto de cima (`view="top"`), com a carroceria na cor do `tone`. SVG no servidor, sem imagem e sem hook.
+- **`vehicle_load` (novo):** a carreta ou o caminhão com as baias de carga dentro do baú. A grade sai dos dados (`bays`, `cols`); cada baia é `filled`, `available` ou `blocked` e, com `on_select`, um botão.
+- **`vehicle_card` (novo):** o card de um veículo em viagem, com status, trajeto, desenho e progresso.
+- **`map_tracker` · o veículo no sentido da via:** um marcador com `vehicle` é o próprio veículo visto de cima, virado para onde a via vai. Com `route` ele fica sobre a rota e, quando a posição muda (`at` do GPS ou `progress`), anda por ela em vez de pular; a mais de 50 m da rota aparece onde o GPS diz. `heading` define a direção à mão.
+- **`map_tracker` · roteirização:** paradas numeradas (`number`, `state`), depósito (`kind: "depot"`), rotas e paradas nas cores `chart-1` a `chart-5`, e `travelled: true`, que esmaece o trecho que falta. Sem os atributos novos nada muda.
+
+### Correções
+
+- **`map_tracker` · `target={@myself}`:** o clique num marcador dentro de um LiveComponent não chegava ao componente. Agora chega.
+- **`map_tracker` · atribuição no escuro:** a faixa com o crédito do mapa ficava branca no tema escuro, porque o CSS do Leaflet vencia o do kit. Agora segue o tema.
+
 ## 0.43.2 — 2026-12-31
 
 ### Correções

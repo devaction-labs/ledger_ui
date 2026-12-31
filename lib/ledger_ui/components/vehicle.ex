@@ -215,7 +215,7 @@ defmodule LedgerUI.Components.Vehicle do
           <li :for={bay <- bays(@bays)} class="min-h-0 min-w-0">
             <.bay
               bay={bay}
-              selected={to_string(@selected) == bay.id}
+              selected={@selected != nil and to_string(@selected) == bay.id}
               on_select={@on_select}
               target={@target}
               detail={length(@bays) <= @cols * 3}

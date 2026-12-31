@@ -124,7 +124,10 @@ with a building and its `label` under it, where the routes start.
 
 With `vehicle:` a marker is the vehicle itself, seen from above and turned to the direction of the road:
 
-    routes={[%{id: "r1", polyline: @polyline, travelled: true}]}
+    routes={[
+      %{id: "r1", polyline: @polyline, travelled: true},
+      %{id: "r2", polyline: @other_route, tone: "chart-2"}
+    ]}
     markers={[
       %{id: "FT-204", kind: "vehicle", vehicle: "semi", route: "r1", at: @position},
       %{id: "FT-307", kind: "vehicle", vehicle: "van", route: "r2", progress: 0.4, tone: "chart-2"},

@@ -225,6 +225,9 @@ export default {
       const sig = JSON.stringify([r.points, r.style, r.tone, r.travelled])
       const have = this.routes.get(r.id)
       if (have && have.sig === sig) continue
+      // only the look of the route changed: its measured path stays, so a vehicle keeps following the curve
+      const pts = JSON.stringify(r.points)
+      const path = have && have.pts === pts ? have.path : null
       if (have) this.dropRoute(have)
       const dashed = r.style === "dashed"
       const line = (points, look, dash) => L.polyline(points, {
@@ -240,7 +243,7 @@ export default {
       }).addTo(this.map)
       const layer = line(r.points, r.travelled ? "ahead" : dashed ? "dashed" : "solid", dashed)
       const done = r.travelled ? line([], "solid", false) : null
-      this.routes.set(r.id, {layer, sig, done, points: r.points, path: null, dashed})
+      this.routes.set(r.id, {layer, sig, done, points: r.points, pts, path, dashed})
     }
     for (const [id, have] of this.routes) {
       if (seen.has(id)) continue
@@ -258,8 +261,14 @@ export default {
   pathOf(id) {
     const have = this.routes.get(id)
     if (!have) return null
-    if (!have.path) have.path = measure(flat(have.points))
+    if (!have.path) have.path = measure(have.points)
     return have.path.total > 0 ? have.path : null
+  },
+
+  // the first point of a route: where a vehicle stays when the route has no length
+  spot(id) {
+    const have = id == null ? null : this.routes.get(id)
+    return have ? flat(have.points)[0] || null : null
   },
 
   // the stretch already covered, up to the first vehicle of the route
@@ -346,13 +355,13 @@ export default {
     }
     if (d != null) {
       const p = pointAt(path, d)
-      return {at: p.at, heading: m.heading == null ? p.heading : m.heading, path, d}
+      return {at: p.at, heading: m.heading == null ? p.heading : m.heading, path, d, explicit: m.heading != null}
     }
     // the route left the page before the marker did, and there is no reading: it stays where it was
-    const at = m.at || (last ? last.at : [0, 0])
+    const at = m.at || this.spot(m.route) || (last ? last.at : [0, 0])
     const moved = last && distance(last.at, at) > 2
     const heading = m.heading != null ? m.heading : moved ? bearing(last.at, at) : last ? last.heading : 0
-    return {at, heading, path: null, d: null}
+    return {at, heading, path: null, d: null, explicit: m.heading != null}
   },
 
   drive(have, m) {
@@ -382,7 +391,8 @@ export default {
     this.frame = null
     if (this.dead || !this.map) return
     const t = now()
-    const trails = new Set()
+    const moving = new Set() // routes of the vehicles still on the move
+    const ended = new Set() // routes of the ones that arrived in this frame
     if (!this.zooming) {
       for (const have of this.gliding) {
         const k = Math.min(1, (t - have.t0) / have.ms)
@@ -391,29 +401,35 @@ export default {
           have.shown = to
           this.gliding.delete(have)
         } else if (to.path && from.path === to.path) {
-          // along the road: the heading is the road's, plus what an explicit heading adds
+          // along the road: the heading is the road's, plus what the readings add to it; an explicit heading
+          // at the destination goes straight from one heading to the other, whatever the road does
           const d = from.d + (to.d - from.d) * k
           const p = pointAt(to.path, d)
-          const start = pointAt(to.path, from.d).heading
-          const end = pointAt(to.path, to.d).heading
-          const extra = turn(start, from.heading) * (1 - k) + turn(end, to.heading) * k
-          have.shown = {at: p.at, heading: p.heading + extra, path: to.path, d}
+          let heading = from.heading + turn(from.heading, to.heading) * k
+          if (!to.explicit) {
+            const start = pointAt(to.path, from.d).heading
+            const end = pointAt(to.path, to.d).heading
+            heading = p.heading + turn(start, from.heading) * (1 - k) + turn(end, to.heading) * k
+          }
+          have.shown = {at: p.at, heading, path: to.path, d, explicit: to.explicit}
         } else {
           have.shown = {
             at: [from.at[0] + (to.at[0] - from.at[0]) * k, from.at[1] + (to.at[1] - from.at[1]) * k],
             heading: from.heading + turn(from.heading, to.heading) * Math.min(1, k * 4),
             path: null,
             d: null,
+            explicit: to.explicit,
           }
         }
         have.layer.setLatLng(have.shown.at)
         this.face(have)
-        if (have.route != null) trails.add(have.route)
+        if (have.route != null) (k >= 1 ? ended : moving).add(have.route)
       }
-      if (trails.size && (!this.gliding.size || t - (this.trailed || 0) > TRAIL_MS)) {
-        this.trailed = t
-        this.trails(trails)
-      }
+      // the end of a drive always draws its last stretch; the limit is for the ones on the move, and an arrival
+      // does not restart it
+      const due = moving.size > 0 && t - (this.trailed || 0) > TRAIL_MS
+      if (due) this.trailed = t
+      if (due || ended.size) this.trails(due ? new Set([...moving, ...ended]) : ended)
       this.placePopover()
     }
     if (this.gliding.size) this.frame = requestAnimationFrame(() => this.glide())

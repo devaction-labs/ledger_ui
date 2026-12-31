@@ -118,6 +118,83 @@ test("a connection that skips rows leaves its card, unless another card stands i
   t.hook.destroyed()
 })
 
+const FREE = "M400 80 V348 Q400 364 416 364 H584 Q600 364 600 380 V400"
+const BLOCKED = "M400 328 V348 Q400 364 416 364 H584 Q600 364 600 380 V400"
+const skipping = '<path data-edge data-from="a" data-to="d"></path>'
+
+test("a card dragged over the line of two other cards blocks it during the drag, and frees it when it leaves", {skip}, () => {
+  const t = mount({edges: skipping})
+  assert.equal(t.edge("a", "d").getAttribute("d"), FREE)
+  t.down(t.$("n-b"), 150, 220)
+  t.move(350, 220)
+  frame()
+  assert.equal(t.$("n-b").style.left, "300px")
+  assert.equal(t.edge("a", "d").getAttribute("d"), BLOCKED, "b is in the way before the drop")
+  t.move(150, 220)
+  frame()
+  assert.equal(t.edge("a", "d").getAttribute("d"), FREE, "b left: the whole line is back in the frame")
+  t.move(350, 220)
+  frame()
+  t.up(350, 220)
+  assert.equal(t.edge("a", "d").getAttribute("d"), BLOCKED, "the drop draws the same")
+  t.hook.destroyed()
+})
+
+test("a card that was blocking a line and is dragged away frees it in the frame", {skip}, () => {
+  const t = mount({edges: skipping})
+  t.$("n-b").style.left = "300px"
+  t.hook.updated()
+  assert.equal(t.edge("a", "d").getAttribute("d"), BLOCKED)
+  t.down(t.$("n-b"), 350, 220)
+  t.move(150, 220)
+  frame()
+  assert.equal(t.$("n-b").style.left, "100px")
+  assert.equal(t.edge("a", "d").getAttribute("d"), FREE)
+  t.up(150, 220)
+  assert.equal(t.edge("a", "d").getAttribute("d"), FREE)
+  t.hook.destroyed()
+})
+
+test("a line the dragged card does not change is not written, and its frames read no layout", {skip}, () => {
+  const t = mount({edges: skipping})
+  t.watch()
+  t.down(t.$("n-b"), 150, 220)
+  t.move(170, 220)
+  frame()
+  assert.deepEqual(t.drawn.filter((d) => d === "a>d"), [], "b is still out of the way")
+  t.drawn.length = 0
+  reads = 0
+  t.move(190, 230)
+  frame()
+  assert.equal(reads, 0, "a later frame reads no layout")
+  assert.ok(!t.drawn.includes("a>d"))
+  t.move(350, 230)
+  frame()
+  assert.equal(t.drawn.filter((d) => d === "a>d").length, 1, "written when b gets in the way")
+  t.drawn.length = 0
+  t.move(360, 240)
+  frame()
+  assert.ok(!t.drawn.includes("a>d"), "still in the way: not written again")
+  t.up(360, 240)
+  t.hook.destroyed()
+})
+
+test("another card in the way keeps the line short when the dragged card leaves", {skip}, () => {
+  const t = mount({edges: skipping})
+  t.$("n-c").style.left = "300px"
+  t.$("n-b").style.left = "300px"
+  t.hook.updated()
+  assert.equal(t.edge("a", "d").getAttribute("d"), BLOCKED)
+  t.down(t.$("n-b"), 350, 220)
+  t.move(150, 220)
+  frame()
+  assert.equal(t.$("n-b").style.left, "100px")
+  assert.equal(t.edge("a", "d").getAttribute("d"), BLOCKED, "c is still in the way")
+  t.up(150, 220)
+  assert.equal(t.edge("a", "d").getAttribute("d"), BLOCKED)
+  t.hook.destroyed()
+})
+
 test("many pointermoves in one frame are one update, and only the connections of the dragged card are redrawn", {skip}, () => {
   const t = mount()
   t.watch()

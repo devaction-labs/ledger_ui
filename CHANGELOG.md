@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.43.2 — 2026-12-31
+
+### Correções
+
+- **`flow` · linha atrás do cartão arrastado:** ao arrastar um cartão por cima da linha que liga outros dois, ela agora se ajusta durante o arraste, e não só ao soltar. O mesmo vale quando o cartão sai do caminho: a linha volta inteira na hora.
+
 ## 0.43.1 — 2026-12-31
 
 ### Correções

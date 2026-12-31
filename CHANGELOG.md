@@ -12,6 +12,7 @@
 
 ### Correções
 
+- **`map_tracker` · primeira carga:** os marcadores ficavam sem nome para leitores de tela e a rota sólida não era desenhada aos poucos ao abrir o mapa, porque o elemento ainda não existia. Agora os dois funcionam.
 - **`map_tracker` · `target={@myself}`:** o clique num marcador dentro de um LiveComponent não chegava ao componente. Agora chega.
 - **`map_tracker` · atribuição no escuro:** a faixa com o crédito do mapa ficava branca no tema escuro, porque o CSS do Leaflet vencia o do kit. Agora segue o tema.
 

@@ -273,7 +273,7 @@ A vitrine (página **Temas**) tem o gerador de tema com o CSS pronto para colar.
 `stroke: "brand"` no `line_chart`. No seu HEEx: `bg-fill-brand text-on-fill-brand`. Para outro gradiente, redefina as pontas no CSS do app:
 
 ```css
-:root {
+:root, [data-theme], [data-palette] {
   --lu-fill-brand-from: #1a1033;
   --lu-fill-brand-to: #6d2b93;      /* com o texto em --lu-on-fill-brand (#fafafa): confira 4,5:1 */
 }

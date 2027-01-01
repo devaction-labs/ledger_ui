@@ -150,8 +150,73 @@ defmodule LedgerUI.Components.BrandPiecesTest do
     assert parts(html, "bar-chart-reference") == 1
     assert html =~ "Average 15"
 
+    # the top of the scale is 100 (the highest value is lower)
+    assert html =~ "bottom:15%"
+
     two = [%{value: 15, label: "A"}, %{value: 5, label: "B"}]
     assert parts(render(&t_columns/1, %{@columns | reference: two}), "bar-chart-reference") == 2
+  end
+
+  test "bar_chart: a reference stretches the scale, and is left out of a scale the caller fixed" do
+    assigns = %{}
+
+    free =
+      rendered_to_string(
+        ~H|<.bar_chart values={[100, 200]} reference={%{value: 400, label: "T"}} />|
+      )
+
+    assert free =~ "bottom:100%"
+    assert free =~ "height:50%"
+
+    fixed =
+      rendered_to_string(
+        ~H|<.bar_chart values={[10, 20]} max={100} reference={%{value: 150, label: "T"}} />|
+      )
+
+    refute fixed =~ "bar-chart-reference"
+  end
+
+  test "progress_stack: an empty segment has no mark, the first with a value has it" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.progress_stack marker>
+        <:segment value={0} marker />
+        <:segment value={40} />
+      </.progress_stack>
+      """)
+
+    only_empty =
+      rendered_to_string(~H"""
+      <.progress_stack marker>
+        <:segment value={0} marker />
+      </.progress_stack>
+      """)
+
+    assert html =~ "min-w-3"
+    refute only_empty =~ "min-w-3"
+  end
+
+  test "line_chart: with the box, a label with no room stays in the SVG, hidden" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.line_chart
+        id="n"
+        width={120}
+        axis_width={46}
+        x_focus="box"
+        pin={0}
+        labels={["January 2026", "February 2026", "March 2026"]}
+        series={[%{label: "A", values: [1, 2, 3]}]}
+      />
+      """)
+
+    assert parts(html, "line-chart-x-label") == 3
+    assert length(String.split(html, "display:none")) - 1 >= 2
+    assert html =~ ~r/data-state="on"[^>]*data-i="0"/
   end
 
   test "bar_chart: every new attribute is a source" do

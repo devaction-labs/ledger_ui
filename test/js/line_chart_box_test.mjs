@@ -39,7 +39,7 @@ function mount(width, labels = LABELS) {
     <g ${p("hover")} style="display:none"><line ${p("guide")}/><circle ${p("dot", 'data-s="0"')}/></g><rect ${p("hit")}/>
     </svg><div ${p("tip")} style="display:none"></div></div>`
   const el = document.getElementById("lc")
-  Object.defineProperty(el, "clientWidth", {value: width})
+  Object.defineProperty(el, "clientWidth", {value: width, configurable: true})
   const h = Object.assign(Object.create(hook), {el})
   h.mounted()
   const svg = el.querySelector("svg")
@@ -67,6 +67,17 @@ test("the box goes to the label of the period and leaves with the pointer", {ski
   t.key("Escape")
   assert.equal(t.box.style.display, "none")
   assert.deepEqual(t.on(), [])
+  t.h.destroyed()
+})
+
+test("a new width moves the box with its label", {skip}, () => {
+  const t = mount(400)
+  t.svg.dispatchEvent(new w.Event("focus")); t.key("Home"); t.key("ArrowRight"); t.key("ArrowRight")
+  Object.defineProperty(t.el, "clientWidth", {value: 600, configurable: true})
+  t.h.layout()
+  const label = t.el.querySelector('[data-i="2"]')
+  const mid = +t.box.getAttribute("x") + +t.box.getAttribute("width") / 2
+  assert.ok(Math.abs(mid - +label.getAttribute("x")) < 0.2, `${mid} on ${label.getAttribute("x")}`)
   t.h.destroyed()
 })
 

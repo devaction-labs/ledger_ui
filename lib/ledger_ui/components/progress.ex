@@ -358,6 +358,8 @@ defmodule LedgerUI.Components.Progress do
     changed0 = assigns.__changed__
 
     hatched? = assigns.pattern == "hatched"
+    # the mark has a width of its own: an empty segment never has it
+    first = Enum.find_index(assigns.segment, &(&1.value > 0))
 
     segments =
       assigns.segment
@@ -368,7 +370,8 @@ defmodule LedgerUI.Components.Progress do
           class: [
             @tone_bg[seg[:tone]] || @chart[chart(seg[:color], i)] || @chart["1"],
             hatched? && BarLook.hatch(if(seg[:tone] == "neutral", do: :quiet, else: :fill)),
-            Map.get(seg, :marker, assigns.marker and i == 1) && BarLook.marker()
+            (seg.value > 0 and Map.get(seg, :marker, assigns.marker and i - 1 == first)) &&
+              BarLook.marker()
           ],
           style: "width:#{percent(seg.value, assigns.max)}%"
         }

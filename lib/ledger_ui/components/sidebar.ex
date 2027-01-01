@@ -856,11 +856,13 @@ defmodule LedgerUI.Components.Sidebar do
   end
 
   # `group_style="card"`: the menu is a sunken box and its groups are the cards
-  defp root_classes(_, {:cards, variant}, class) do
+  # (`nested` does not scroll by itself, as without the cards: its menus open beside it)
+  defp root_classes(format, {:cards, variant}, class) do
     cx([
       @root,
-      "relative w-[288px] flex-col gap-2.5 overflow-y-auto rounded-[20px] border border-line-strong bg-sunken p-2.5",
+      "relative w-[288px] flex-col gap-2.5 rounded-[20px] border border-line-strong bg-sunken p-2.5",
       "data-[collapsed]:w-(--lu-rail-collapsed,62px) data-[collapsed]:overflow-visible data-[collapsed]:px-1.5",
+      format != "nested" && "not-data-[collapsed]:overflow-y-auto",
       variant == "floating" && "m-2.5",
       class
     ])

@@ -83,7 +83,8 @@ export default {
       if (e.target.closest && e.target.closest('[data-part="map-tracker-close"]')) {
         const have = this.markers.get(this.data.selected)
         const marker = have && have.layer.getElement && have.layer.getElement()
-        if (marker) marker.focus({preventScroll: true})
+        // closed with Escape from the list: the focus stays on the place
+        if (marker && !inList(document.activeElement)) marker.focus({preventScroll: true})
         return
       }
       const btn = e.target.closest && e.target.closest("[data-lu-zoom]")
@@ -95,13 +96,21 @@ export default {
     this.el.addEventListener("lu:map-fit", this.onFit)
     // Escape closes the card, through the same button (and event) as a click
     this.onKey = (e) => {
-      if (e.key !== "Escape" || !this.pop || this.pop.hasAttribute("hidden")) return
+      if (e.key !== "Escape" || e.defaultPrevented || !this.pop || this.pop.hasAttribute("hidden")) return
       const close = this.pop.querySelector('[data-part="map-tracker-close"]')
       if (!close) return
       e.stopPropagation()
       close.click()
     }
     this.el.addEventListener("keydown", this.onKey)
+    // and from the `map_places/1` that shows the same place as selected: it is outside the map
+    this.onListKey = (e) => {
+      const list = e.key === "Escape" && inList(e.target)
+      if (!list || this.el.contains(list)) return
+      const on = list.querySelector('[data-part="map-place"][aria-pressed="true"]')
+      if (on && on.getAttribute("phx-value-id") === this.data.selected) this.onKey(e)
+    }
+    document.addEventListener("keydown", this.onListKey, true)
     this.read()
     loadLeaflet()
       .then((L) => {
@@ -131,6 +140,7 @@ export default {
     this.el.removeEventListener("click", this.onClick)
     this.el.removeEventListener("lu:map-fit", this.onFit)
     this.el.removeEventListener("keydown", this.onKey)
+    document.removeEventListener("keydown", this.onListKey, true)
     this.theme && this.theme.disconnect()
     this.ro && this.ro.disconnect()
     clearTimeout(this.drawTimer)
@@ -183,12 +193,7 @@ export default {
     this.map = L.map(this.mapEl, {zoomControl: false, attributionControl: true, scrollWheelZoom: this.el.dataset.luScrollZoom !== "false"})
     this.map.attributionControl.setPosition(d.cfg.attribution_position || "bottomright")
     this.dark = isDark(this.el)
-    this.tile = L.tileLayer(this.tileUrl(), {
-      attribution: d.tiles.attribution,
-      subdomains: d.tiles.subdomains,
-      maxZoom: d.tiles.max_zoom,
-    }).addTo(this.map)
-    this.tile.__lu = this.tileUrl()
+    this.addTiles()
     this.watchTheme()
     this.syncAreas()
     this.syncRoutes()
@@ -206,7 +211,9 @@ export default {
     this.place = () => this.placePopover()
     this.map.on("move zoom viewreset resize", this.place)
     // Leaflet animates the markers itself while it zooms: a frame of ours in the middle would make them jump
-    this.map.on("zoomstart", () => (this.zooming = true))
+    // (`zoomanim`, not `zoomstart`: a flight moves the markers frame by frame, and one that the reader interrupts by
+    // dragging the map never gets its `zoomend`)
+    this.map.on("zoomanim", () => (this.zooming = true))
     this.map.on("zoomend", () => (this.zooming = false))
     if (typeof ResizeObserver === "function") {
       this.ro = new ResizeObserver(() => this.map && this.map.invalidateSize())
@@ -214,6 +221,13 @@ export default {
     }
     stickAttr(this, this.zoomBox, "hidden", false)
     this.selection()
+  },
+
+  addTiles() {
+    const {attribution, subdomains, max_zoom: maxZoom} = this.data.tiles
+    this.tile = this.L.tileLayer(this.tileUrl(), {attribution, subdomains, maxZoom}).addTo(this.map)
+    this.tile.__lu = this.tileUrl()
+    this.tile.__luOpts = JSON.stringify([attribution, subdomains, maxZoom])
   },
 
   tileUrl() {
@@ -231,6 +245,13 @@ export default {
 
   syncTiles() {
     const dark = isDark(this.el)
+    const {attribution, subdomains, max_zoom: maxZoom} = this.data.tiles
+    // another map (`basemap`, `tiles`): its credit and its closest zoom come with it
+    if (this.tile.__luOpts !== JSON.stringify([attribution, subdomains, maxZoom])) {
+      this.dark = dark
+      this.tile.remove()
+      return this.addTiles()
+    }
     const url = dark ? this.data.tiles.dark : this.data.tiles.light
     if (dark === this.dark && this.tile.__lu === url) return
     this.dark = dark
@@ -629,6 +650,9 @@ export default {
     pop.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`
   },
 }
+
+// the `map_places/1` around an element, if any
+const inList = (el) => (el && el.closest ? el.closest('[data-part="map-places"]') : null)
 
 // the north, south, east and west ends of a circle of `radius` metres
 function around([lat, lng], radius) {

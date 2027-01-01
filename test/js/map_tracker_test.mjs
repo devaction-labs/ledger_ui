@@ -55,6 +55,7 @@ function fakeLeaflet() {
     },
     tileLayer: (url, o) => {
       const t = layer({url, o, setUrl(u) { log.tiles.push(u); t.url = u }})
+      log.layers.push(t)
       return t
     },
     polyline: (pts, o) => {
@@ -101,7 +102,7 @@ function render({markers = [M("a"), M("b", [3, 4], "stop")], selected = null, ce
 }
 
 function mount(opts, prepare) {
-  Object.assign(log, {ready: false, maps: 0, tiles: [], views: [], bounds: [], flights: [], back: 0, at: null, removed: 0, zoom: null})
+  Object.assign(log, {ready: false, maps: 0, tiles: [], views: [], bounds: [], flights: [], back: 0, at: null, layers: [], removed: 0, zoom: null})
   const el = render(opts)
   if (prepare) prepare(el)
   const pushed = []
@@ -583,4 +584,62 @@ test("a card that is only rendered with the selection is found after the patch",
   assert.equal(card.hasAttribute("hidden"), false)
   assert.match(card.style.transform, /translate/)
   h.destroyed()
+})
+
+test("another basemap on an open map brings its credit and its closest zoom", {skip}, async () => {
+  const {el, h} = mount({markers: PINS, routes: []})
+  await tick()
+  h.updated()
+  assert.equal(log.layers.length, 1)
+  el.dataset.luTiles = JSON.stringify({light: "S/{z}", dark: "S/{z}", attribution: "osm", subdomains: "", max_zoom: 19})
+  h.updated()
+  assert.equal(log.layers.length, 2)
+  assert.ok(log.layers[0].removed)
+  assert.equal(log.layers[1].url, "S/{z}")
+  assert.deepEqual(log.layers[1].o, {attribution: "osm", subdomains: "", maxZoom: 19})
+  h.updated()
+  assert.equal(log.layers.length, 2)
+  h.destroyed()
+})
+
+test("a flight does not hold the vehicles: only an animated zoom does", {skip}, async () => {
+  const {h} = mount()
+  await tick()
+  // a flight that is interrupted fires `zoomstart` and never `zoomend`
+  if (h.map.handlers.zoomstart) h.map.handlers.zoomstart()
+  assert.ok(!h.zooming)
+  h.map.handlers.zoomanim()
+  assert.equal(h.zooming, true)
+  h.map.handlers.zoomend()
+  assert.equal(h.zooming, false)
+  h.destroyed()
+})
+
+test("Escape in the list of places closes the card of its place, and the focus stays there", {skip}, async () => {
+  const {el, h} = mount({markers: PINS, routes: [], selected: "a"})
+  await tick()
+  const list = (id) => {
+    const ul = document.createElement("ul")
+    ul.dataset.part = "map-places"
+    ul.innerHTML = `<button data-part="map-place" aria-pressed="true" phx-value-id="${id}"></button>`
+    document.body.appendChild(ul)
+    return ul.firstElementChild
+  }
+  const [mine, other] = [list("a"), list("z")]
+  let closed = 0
+  const btn = document.createElement("button")
+  btn.dataset.part = "map-tracker-close"
+  btn.addEventListener("click", () => closed++)
+  el.querySelector("[data-part=map-tracker-popover]").appendChild(btn)
+  const esc = (at) => at.dispatchEvent(new w.KeyboardEvent("keydown", {key: "Escape", bubbles: true}))
+  esc(document.body)
+  esc(other) // the list of another map
+  assert.equal(closed, 0)
+  mine.focus()
+  esc(mine)
+  assert.equal(closed, 1)
+  assert.equal(document.activeElement, mine)
+  h.destroyed()
+  esc(mine)
+  assert.equal(closed, 1)
 })

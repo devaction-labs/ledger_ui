@@ -453,7 +453,10 @@ defmodule LedgerUI.Components.MapTrackerTest do
       assert tiles["dark"] == tiles["light"]
       assert tiles["max_zoom"] == 19
       assert tiles["attribution"] =~ "OpenStreetMap"
-      assert html =~ "leaflet-tile-pane"
+      # on the root, which a patch reaches: the node of the map is ignored
+      [root, map] = String.split(html, ~s(phx-update="ignore"), parts: 2)
+      assert root =~ "leaflet-tile-pane"
+      refute map =~ "leaflet-tile-pane"
 
       html =
         html(fn assigns -> ~H|<.map_tracker id="m" basemap="streets" tiles={%{dark: "D"}} />| end)

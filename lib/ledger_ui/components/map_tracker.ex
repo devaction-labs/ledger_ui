@@ -146,7 +146,7 @@ defmodule LedgerUI.Components.MapTracker do
 
     * `focus_zoom`: when `selected` changes the map flies to that marker, at this zoom or closer. Without it the
       selection does not move the map. With `prefers-reduced-motion` it goes there at once.
-    * `on_close`: puts a close button on the card (Escape works too) and sends this event; the app answers with
+    * `on_close`: puts a close button on the card (Escape works too, in the map and in its `map_places/1`) and sends this event; the app answers with
       `selected={nil}`.
     * `fit_map/2`: shows all the routes, markers and areas again.
     * `areas`: circles of `radius` metres around `at`. `style` is `"solid"` (filled, the default) or `"dashed"` (only
@@ -221,7 +221,8 @@ defmodule LedgerUI.Components.MapTracker do
       "max_zoom" => 19
     }
   }
-  # one set of tiles for both themes: the dark one is the light one inverted, with the hues put back
+  # one set of tiles for both themes: the dark one is the light one inverted, with the hues put back (on the root: the
+  # node of the map is `phx-update="ignore"`, where a patch would not change it)
   @dim "dark:[&_.leaflet-tile-pane]:[filter:invert(1)_hue-rotate(180deg)_brightness(.92)_contrast(.88)_saturate(.65)]"
 
   # Classes the hook puts on what it draws: written here so Tailwind sees them.
@@ -470,19 +471,14 @@ defmodule LedgerUI.Components.MapTracker do
       data-lu-on-select={@on_select}
       data-lu-target={@target}
       style={@style}
-      class={["relative isolate overflow-hidden rounded-[14px] bg-sunken", @class]}
+      class={["relative isolate overflow-hidden rounded-[14px] bg-sunken", @dim, @class]}
       {@rest}
     >
       <div
         id={@id <> "-map"}
         data-part="map-tracker-map"
         phx-update="ignore"
-        class={
-          cx([
-            "absolute inset-0 isolate bg-sunken! font-sans [&_.leaflet-control-attribution]:bg-panel/80! [&_.leaflet-control-attribution]:text-muted! [&_.leaflet-control-attribution_a]:text-accent-content!",
-            @dim
-          ])
-        }
+        class="absolute inset-0 isolate bg-sunken! font-sans [&_.leaflet-control-attribution]:bg-panel/80! [&_.leaflet-control-attribution]:text-muted! [&_.leaflet-control-attribution_a]:text-accent-content!"
       >
       </div>
       <template :for={name <- @icons} data-icon={name}><.icon name={name} size="lg" /></template>

@@ -170,7 +170,7 @@ Stores on a street map, with a list that leads to each of them:
 
   * `focus_zoom`: when `selected` changes the map flies to that marker, at this zoom or closer. Without it the
     selection does not move the map. With `prefers-reduced-motion` it goes there at once.
-  * `on_close`: puts a close button on the card (Escape works too) and sends this event; the app answers with
+  * `on_close`: puts a close button on the card (Escape works too, in the map and in its `map_places/1`) and sends this event; the app answers with
     `selected={nil}`.
   * `fit_map/2`: shows all the routes, markers and areas again.
   * `areas`: circles of `radius` metres around `at`. `style` is `"solid"` (filled, the default) or `"dashed"` (only

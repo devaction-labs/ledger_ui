@@ -359,7 +359,7 @@ Vale para todo componente que lê um `field` (`input`, `textarea`, `number_input
 
 ## Ícones
 
-`<.icon>` desenha no servidor os 143 ícones do dicionário embutido (`LedgerUI.Components.Icon.names/0`).
+`<.icon>` desenha no servidor os 145 ícones do dicionário embutido (`LedgerUI.Components.Icon.names/0`).
 Qualquer outro ícone do [Hugeicons Stroke Rounded](https://hugeicons.com/icons/stroke-rounded) (set gratuito, MIT)
 vem para a sua app com `mix ledger_ui.icons`, sem dependência extra:
 
@@ -531,7 +531,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-landing-nav` | `landing_nav`, `landing_login`, `landing_cta`, `landing_mega`, `landing_product`, `landing_feature`, `landing_mega_side`, `landing_announcement` | The marketing-site top bar: the logo on the left, the links in the center (one may open a mega menu), Entrar and the primary button on the right. |
 | `/ledger-ui-live-badge` | `live_badge` | Live badge: the small red tag with a pulsing dot that says a page or a block is live. |
 | `/ledger-ui-logo` | `logo` | The Ledger UI mark. |
-| `/ledger-ui-map-tracker` | `map_tracker` | A map with routes, markers and a card for the selected item (`<.map_tracker>`), for tracking vehicles, deliveries and stops. |
+| `/ledger-ui-map-tracker` | `map_tracker`, `map_places`, `map_legend` | A map with routes, markers and a card for the selected item (`<.map_tracker>`), for tracking vehicles, deliveries and stops, or for showing places: stores, pickup points, delivery areas. |
 | `/ledger-ui-mask` | `mask` | Crops its content to one of nine mask shapes: `squircle`, `reuleaux-triangle`, `diamond`, `hexagon`, `hexagon-2`, `octagon`, `star`, `star-2` and `heart`. |
 | `/ledger-ui-menu-list` | `menu_list`, `menu_item`, `menu_row`, `menu` | Menu lists: a vertical list of links with one active entry, plus `menu_item` and `menu_row`. |
 | `/ledger-ui-mini-card` | `mini_card` | The canvas's mini card: a small card for a shortcut (an icon box over a bold label) or for a short figure (a faint label over a mono value). |
@@ -3648,12 +3648,24 @@ Live badge: the small red tag with a pulsing dot that says a page or a block is 
 
 #### MapTracker
 
-A map with routes, markers and a card for the selected item (`<.map_tracker>`), for tracking vehicles, deliveries and stops.
+A map with routes, markers and a card for the selected item (`<.map_tracker>`), for tracking vehicles, deliveries and stops, or for showing places: stores, pickup points, delivery areas.
 
 `<.map_tracker>`
 
 ```heex
 <.map_tracker id="id" />
+```
+
+`<.map_places>`
+
+```heex
+<.map_places items={[%{id: "centro", title: "Loja Centro", icon: "store"}]} />
+```
+
+`<.map_legend>`
+
+```heex
+<.map_legend items={[%{label: "Loja"}]} />
 ```
 
 #### Mask

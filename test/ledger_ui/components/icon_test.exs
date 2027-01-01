@@ -106,7 +106,7 @@ defmodule LedgerUI.Components.IconTest do
   end
 
   test "icon dictionary is complete" do
-    assert length(names()) == 143
+    assert length(names()) == 145
   end
 
   test "boxed canvas tile: 32px, 10px corners, 18px icon; default radius unchanged" do

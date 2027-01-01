@@ -155,7 +155,7 @@ defmodule LedgerUI.Components.MapTracker do
 
   ## Vehicles
 
-  With `vehicle:` a marker is the vehicle itself, seen from above and turned to the direction of the road:
+  With `vehicle:` a marker (`kind: "vehicle"`, which may be left out) is the vehicle itself, seen from above and turned to the direction of the road:
 
       routes={[
         %{id: "r1", polyline: @polyline, travelled: true},
@@ -740,12 +740,13 @@ defmodule LedgerUI.Components.MapTracker do
   # ── markers ──
 
   defp normalize_marker(marker, route_ids, locale) do
-    kind = to_string(get(marker, :kind) || "stop")
+    # `vehicle:` is the vehicle itself: it needs no `kind`
+    kind = to_string(get(marker, :kind) || if(get(marker, :vehicle), do: "vehicle", else: "stop"))
     one_of!(kind, @kinds, "marker kind")
 
     %{
       "id" => id!(marker, "marker"),
-      "at" => marker |> get(:at) |> marker_point!(marker, route_ids),
+      "at" => marker |> get(:at) |> marker_point!(marker, kind, route_ids),
       "kind" => kind,
       "label" => get(marker, :label),
       "icon" => get(marker, :icon) || default_icon(kind)
@@ -756,11 +757,11 @@ defmodule LedgerUI.Components.MapTracker do
   end
 
   # a vehicle on a route may come without `at`: its place is the `progress`
-  defp marker_point!(nil, marker, route_ids) do
+  defp marker_point!(nil, marker, kind, route_ids) do
     route = get(marker, :route)
 
     # a route without a single point has no place to give `progress`
-    if get(marker, :vehicle) && is_number(get(marker, :progress)) &&
+    if kind == "vehicle" && get(marker, :vehicle) && is_number(get(marker, :progress)) &&
          route != nil && List.flatten(Map.get(route_ids, to_string(route), [])) != [] do
       nil
     else
@@ -770,7 +771,7 @@ defmodule LedgerUI.Components.MapTracker do
     end
   end
 
-  defp marker_point!(at, _marker, _route_ids), do: point!(at)
+  defp marker_point!(at, _marker, _kind, _route_ids), do: point!(at)
 
   defp put_vehicle(out, marker, "vehicle") do
     case get(marker, :vehicle) do

@@ -321,6 +321,19 @@ defmodule LedgerUI.Components.Select.Options do
   @doc false
   def option_wrap_class(true), do: @option_wrap
   def option_wrap_class(_), do: nil
+
+  # The same for `autocomplete`, whose label is the span the hook marks (`data-lu-lbl`): one line with an
+  # ellipsis, or wrapped with `option_wrap`.
+  @doc false
+  def option_wrap_class(true, :autocomplete),
+    do: [
+      @option_wrap,
+      "[&_[data-lu-lbl]]:min-w-0 [&_[data-lu-lbl]]:flex-1 [&_[data-lu-lbl]]:whitespace-normal [&_[data-lu-lbl]]:[overflow-wrap:anywhere]"
+    ]
+
+  def option_wrap_class(_, :autocomplete),
+    do: "[&_[data-lu-lbl]]:min-w-0 [&_[data-lu-lbl]]:flex-1 [&_[data-lu-lbl]]:truncate"
+
   @doc false
   def right_class, do: @right
 

@@ -425,6 +425,23 @@ defmodule LedgerUI.ThemeCssTest do
     end
   end
 
+  test "status marks follow pos, warn and neg in every palette; ledger keeps its bright series colours" do
+    for t <- ~w(pos warn neg), do: assert(@css =~ "--color-mark-#{t}: var(--lu-mark-#{t});")
+
+    for set <-
+          ~w(light dark crepusculo_light crepusculo_dark classic_light classic_dark midone_light midone_dark)a,
+        t <- ~w(pos warn neg) do
+      assert decls(Map.fetch!(rules(), set))["mark-#{t}"] == "var(--lu-#{t})", "#{set} #{t}"
+    end
+
+    for set <- [:ledger_light, :ledger_dark] do
+      d = decls(Map.fetch!(rules(), set))
+
+      assert {d["mark-pos"], d["mark-warn"], d["mark-neg"]} ==
+               {"var(--lu-series-1)", "var(--lu-series-3)", "var(--lu-series-4)"}
+    end
+  end
+
   test "utilities bg-app, bg-highlight, text-highlight-ink and bg-tip exist" do
     assert @css =~ "@utility bg-app { background: var(--lu-bg-app); }"
     assert @css =~ "--color-highlight: var(--lu-highlight);"

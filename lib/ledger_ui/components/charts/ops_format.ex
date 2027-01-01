@@ -3,9 +3,10 @@ defmodule LedgerUI.Components.OpsFormat do
   # Shared by the operation components (`tick_strip`, `target_sparkline`, `segment_bar`, `countdown_bar`,
   # `breakdown_list`, `rank_list`): the locale-aware number format and the tone vocabulary.
   #
-  # Marks (bars, strokes, dots) of `pos`, `warn` and `neg` use the bright series colours (`series-1` mint,
-  # `series-3` yellow, `series-4` pink), as the board does: the `pos`/`warn`/`neg` tokens are dark text
-  # colours. The status tags and the icon frames keep the tokens `pos`, `warn`, `neg` (text on soft).
+  # Marks (bars, strokes, dots) of `pos`, `warn` and `neg` use the `mark-*` tokens: the status colour in every
+  # palette, and the bright mint, yellow and pink of its board in `ledger` (whose `pos`/`warn`/`neg` are dark
+  # text colours). Never a series colour: `series-3` is a yellow in `ledger` and a purple in the default palette.
+  # The status tags and the icon frames keep the tokens `pos`, `warn`, `neg` (text on soft).
   #
   # A tone is `pos`, `warn`, `neg`, `info`, `neutral` or a series colour `c1`..`c5` (the series tokens;
   # the series palette `--lu-series-*`). The long
@@ -15,9 +16,9 @@ defmodule LedgerUI.Components.OpsFormat do
 
   @bg %{
     "ink" => "bg-ink-2",
-    "pos" => "bg-series-1",
-    "warn" => "bg-series-3",
-    "neg" => "bg-series-4",
+    "pos" => "bg-mark-pos",
+    "warn" => "bg-mark-warn",
+    "neg" => "bg-mark-neg",
     "info" => "bg-info",
     "neutral" => "bg-line-strong",
     "c1" => "bg-series-1",
@@ -28,9 +29,9 @@ defmodule LedgerUI.Components.OpsFormat do
   }
   @stroke %{
     "ink" => "stroke-ink-2",
-    "pos" => "stroke-series-1",
-    "warn" => "stroke-series-3",
-    "neg" => "stroke-series-4",
+    "pos" => "stroke-mark-pos",
+    "warn" => "stroke-mark-warn",
+    "neg" => "stroke-mark-neg",
     "info" => "stroke-info",
     "neutral" => "stroke-line-strong",
     "c1" => "stroke-series-1",
@@ -41,9 +42,9 @@ defmodule LedgerUI.Components.OpsFormat do
   }
   @fill %{
     "ink" => "fill-ink-2",
-    "pos" => "fill-series-1",
-    "warn" => "fill-series-3",
-    "neg" => "fill-series-4",
+    "pos" => "fill-mark-pos",
+    "warn" => "fill-mark-warn",
+    "neg" => "fill-mark-neg",
     "info" => "fill-info",
     "neutral" => "fill-line-strong",
     "c1" => "fill-series-1",

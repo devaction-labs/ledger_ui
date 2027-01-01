@@ -81,7 +81,8 @@ jobs:
 
       # jsdom is a devDependency of package.json (the package is private: it never reaches npm or Hex).
       # The tests find it by normal resolution in node_modules; JSDOM_PATH is only for a jsdom installed elsewhere.
-      - run: npm install
+      # `npm ci` installs the exact versions of package-lock.json: a dependency published minutes ago cannot break the job.
+      - run: npm ci
 
       # CI=true is set by GitHub Actions: a missing jsdom fails the tests instead of skipping them.
       - name: npm test

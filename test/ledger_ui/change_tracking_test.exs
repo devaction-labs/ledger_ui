@@ -617,6 +617,7 @@ defmodule LedgerUI.ChangeTrackingTest do
       on_create={@on_create}
       no_results={@no_results}
       label={@label}
+      option_wrap={@option_wrap}
       on_search="search"
     />
     """
@@ -635,7 +636,8 @@ defmodule LedgerUI.ChangeTrackingTest do
     class: nil,
     on_create: nil,
     no_results: "Nada",
-    label: "Cliente"
+    label: "Cliente",
+    option_wrap: false
   }
 
   describe "autocomplete" do
@@ -678,6 +680,7 @@ defmodule LedgerUI.ChangeTrackingTest do
         size: "lg",
         errors: ["ruim"],
         disabled: true,
+        option_wrap: true,
         class: "w-40",
         options: [{"Z", "z"} | @auto.options],
         value: "p3",

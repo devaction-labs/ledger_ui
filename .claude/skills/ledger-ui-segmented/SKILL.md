@@ -78,6 +78,7 @@ form's `phx-change` runs. `on_change` is an event name (pushed with
 | `radius` | `:string` | `"default"` | `default`, `tight` - `tight`: 7px corners on the segments (default 8px). |
 | `pad` | `:string` | `"default"` | `default`, `roomy` - `roomy`: 10px side padding on the `sm` segments (default 9px). |
 | `surface` | `:string` | `"tray"` | `tray`, `sunken` - The track's background: `tray` (default) or `sunken` (the canvas control). |
+| `selected_style` | `:string` | `"default"` | `default`, `brand` - The chosen segment: `default` is the light panel, `brand` the brand gradient (`--lu-fill-brand`), the fill of `button variant="brand"`. It slides to the new choice either way. |
 | `nowrap` | `:boolean` | `false` | `whitespace-nowrap` on the segments: a label never wraps in a narrow container. |
 | `count_style` | `:string` | `"badge"` | `badge`, `plain` - The `count` of an option: a `badge` (a gray pill) or `plain` text at 70% opacity. |
 | `icons` | `:boolean` | `false` | Icons-only control: square buttons (width = height of `size`), a centred icon, no text. |

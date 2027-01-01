@@ -1450,6 +1450,14 @@ defmodule LedgerUI.Components.ChartTest do
       assert looped =~ "motion-reduce:animate-none"
     end
 
+    test "the overlay has a width of its own, from the middle of the first bar to the middle of the last" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.bar_chart values={[10, 20, 30]} overlay={[10, 30, 20]} />|)
+
+      # two gaps of 10px; without the width an `svg` keeps the one of its viewBox
+      assert html =~ "left:calc((100% - 20px) / 6);width:calc(100% - (100% - 20px) / 3)"
+    end
+
     test "an overlay with less than two values draws nothing" do
       assigns = %{}
       refute rendered_to_string(~H|<.bar_chart values={[1, 2]} overlay={[5]} />|) =~ "overlay"

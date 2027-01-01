@@ -560,7 +560,7 @@ defmodule LedgerUI.Components.TopCard do
             tone: r.tone,
             bg: r.bg,
             dim: r.dim,
-            style: "flex:#{F.num(r.flex * 1.0)} 1 0"
+            style: "flex:#{F.num(r.flex / sum * 100)} 1 0"
           }
         end
       end
@@ -804,7 +804,7 @@ defmodule LedgerUI.Components.TopCard do
     nums = Enum.map(columns, &to_number(&1[:value]))
     max = nums |> Enum.max(fn -> 0.0 end) |> max(0.0)
     top = Enum.find_index(nums, &(&1 == max))
-    act = active != nil && Enum.find_index(columns, &(to_string(&1[:key]) == to_string(active)))
+    act = active != nil && Enum.find_index(columns, &(column_key(&1) == to_string(active)))
     focus = if is_integer(act), do: act, else: top
 
     columns
@@ -817,7 +817,7 @@ defmodule LedgerUI.Components.TopCard do
       %{
         i: i,
         edge: edge(i, length(columns)),
-        key: to_string(col[:key] || label),
+        key: column_key(col),
         label: label,
         short: col[:short] && to_string(col[:short]),
         text: to_string(text),
@@ -828,6 +828,8 @@ defmodule LedgerUI.Components.TopCard do
       }
     end)
   end
+
+  defp column_key(col), do: to_string(col[:key] || col[:label])
 
   defp edge(0, n) when n > 1, do: :first
   defp edge(i, n) when n > 1 and i == n - 1, do: :last

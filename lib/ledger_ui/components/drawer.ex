@@ -49,6 +49,23 @@ defmodule LedgerUI.Components.Drawer do
         </:footer>
       </.drawer>
 
+  ## Footer of actions
+
+  `footer_align="actions"` (also `align="actions"` of `sheet_footer/1`, and with `layout="page"`) is the footer of a
+  decision: the `[data-part=button]` children are all 40px tall with 10px corners, in one line whatever the width
+  (they shrink; put the text in a `<span>` and it ends in an ellipsis). The child with `data-role="danger"` goes to
+  the left, the others to the right; without one, all go right. Write the destructive one as a text button
+  (`variant="ghost"` in the error colour):
+
+      <.drawer id="rule" title="Rule" footer_align="actions">
+        ...
+        <:footer>
+          <.button variant="ghost" color="error" data-role="danger"><span>End</span></.button>
+          <.button variant="outline"><span>Simulate</span></.button>
+          <.button variant="solid"><span>Change rule</span></.button>
+        </:footer>
+      </.drawer>
+
   ## Width
 
   `size` picks a fixed width (`sm` 400 px, `md`, `lg`, `wide` 800 px, `xl` 1080 px). Two ways to take another:
@@ -110,6 +127,13 @@ defmodule LedgerUI.Components.Drawer do
   @footer_body "flex justify-end gap-2 border-t border-line px-5 py-3.5"
   @footer_midone "midone:border-t-0 midone:bg-transparent midone:px-6 midone:pt-2 midone:pb-7"
   @footer_between "[&>:first-child]:mr-auto"
+  # `footer_align="actions"`: the buttons of one size, in one line; a `data-role="danger"` one goes left
+  @footer_actions_kids "[&>[data-part=button]]:h-10 [&>[data-part=button]]:min-w-0 [&>[data-part=button]]:shrink [&>[data-part=button]]:overflow-hidden " <>
+                         "[&>[data-part=button]]:rounded-[10px] [&>[data-part=button]]:text-sm [&>[data-part=button]>span]:overflow-hidden [&>[data-part=button]>span]:leading-5 [&>[data-part=button]>span]:text-ellipsis " <>
+                         "[&>[data-role=danger]]:mr-auto [&>[data-role=danger]]:-ml-3 [&>[data-role=danger]]:px-3"
+  @footer_actions "flex flex-nowrap items-center justify-end gap-2 border-t border-line-strong bg-tray px-4 py-3.5 sm:px-5"
+  @footer_actions_body "flex flex-nowrap items-center justify-end gap-2 border-t border-line-strong px-4 py-3.5 sm:px-5"
+  @page_footer_actions "flex flex-nowrap items-center justify-end gap-2 border-t border-line-strong bg-panel px-4 py-3.5 sm:px-5"
   @avatar_class "rounded-[10px]! flex-none"
   @x "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted transition-colors duration-150 hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
   @x_lg "grid size-8 ml-auto flex-none cursor-pointer place-items-center rounded-[9px] border-0 bg-transparent text-muted transition-colors duration-150 hover:bg-hover hover:text-ink midone:absolute midone:-top-2 midone:-right-2 midone:z-[1] midone:rounded-full midone:border midone:border-line midone:bg-popover midone:shadow-xs"
@@ -232,9 +256,11 @@ defmodule LedgerUI.Components.Drawer do
 
   attr :footer_align, :string,
     default: "end",
-    values: ~w(end between),
+    values: ~w(end between actions),
     doc:
-      "`between`: the first child of the footer goes to the left, the others to the right (\"Cancel\" left, \"Save\" right). Default `end`."
+      "`between`: the first child of the footer goes to the left, the others to the right (\"Cancel\" left, \"Save\" right). " <>
+        "`actions`: every `[data-part=button]` child 40px tall with 10px corners, in one line (they shrink, the text ends in an ellipsis " <>
+        "when it is in a `<span>`); the child with `data-role=\"danger\"` goes to the left, the others to the right. Default `end`."
 
   attr :footer_tone, :string,
     default: "tray",
@@ -413,7 +439,7 @@ defmodule LedgerUI.Components.Drawer do
       |> assign(:rest, Support.merge_width(assigns.rest, assigns.width))
       |> assign(:header_class, @page_header)
       |> assign(:body_class_s, cx([@page_body, assigns.body_class]))
-      |> assign(:footer_class, @page_footer)
+      |> assign(:footer_class, page_footer_class(assigns.footer_align))
       |> assign(:x_class, @x)
       |> assign(:overlay_enter, JS.transition({@fade, "opacity-0", "opacity-100"}, time: 220))
       |> assign(
@@ -438,7 +464,7 @@ defmodule LedgerUI.Components.Drawer do
         panel_class: [:size, :width, :radius, :class],
         header_class: [],
         body_class_s: [:body_class],
-        footer_class: [],
+        footer_class: [:footer_align],
         x_class: [],
         overlay_enter: [],
         overlay_leave: [],
@@ -798,9 +824,11 @@ defmodule LedgerUI.Components.Drawer do
 
   attr :footer_align, :string,
     default: "end",
-    values: ~w(end between),
+    values: ~w(end between actions),
     doc:
-      "`between`: the first child of the footer goes to the left, the others to the right (\"Cancel\" left, \"Save\" right). Default `end`."
+      "`between`: the first child of the footer goes to the left, the others to the right (\"Cancel\" left, \"Save\" right). " <>
+        "`actions`: every `[data-part=button]` child 40px tall with 10px corners, in one line (they shrink, the text ends in an ellipsis " <>
+        "when it is in a `<span>`); the child with `data-role=\"danger\"` goes to the left, the others to the right. Default `end`."
 
   attr :footer_tone, :string,
     default: "tray",
@@ -995,8 +1023,10 @@ defmodule LedgerUI.Components.Drawer do
 
   attr :align, :string,
     default: "end",
-    values: ~w(end between),
-    doc: "`between`: the first child to the left, the others to the right."
+    values: ~w(end between actions),
+    doc:
+      "`between`: the first child to the left, the others to the right. `actions`: the buttons 40px tall with 10px corners in one line, " <>
+        "the one with `data-role=\"danger\"` to the left (see `footer_align` of `drawer/1`)."
 
   attr :tone, :string,
     default: "tray",
@@ -1022,6 +1052,16 @@ defmodule LedgerUI.Components.Drawer do
     </div>
     """
   end
+
+  defp page_footer_class("actions"), do: cx([@page_footer_actions, @footer_actions_kids])
+  defp page_footer_class(_), do: @page_footer
+
+  defp footer_class(tone, "actions"),
+    do:
+      cx([
+        if(tone == "body", do: @footer_actions_body, else: @footer_actions),
+        @footer_actions_kids
+      ])
 
   defp footer_class(tone, align),
     do:

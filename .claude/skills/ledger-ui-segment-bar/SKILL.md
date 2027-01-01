@@ -33,18 +33,25 @@ how many items of a KPI are out of stock, on order... Rounded segments with a sm
     ]} />
 
 A segment is `%{value: number, tone: tone, label: text, title: text}`. `tone` is `pos`, `warn`,
-`neg`, `info`, `neutral` or `c1`..`c5` (the long names `success`, `warning`, `error` work too);
+`neg`, `info`, `neutral`, `c1`..`c5` or `brand`, the brand gradient (the long names `success`, `warning`, `error` work too);
 a segment of value 0 is left out. The bar is `role="img"` with an `aria-label` made from the
 segments (`3 sem estoque, 3 em encomenda`; without a `label` the tone word, translated); `label`
 replaces it.
+
+`pattern="hatched"`, `marker` and `track="framed"` are the finish of `progress/1`: still stripes
+over the segments, a light mark at the end of the first one (or of the ones with `marker: true`) and
+a bordered track with 3px of room.
 
 ## `<.segment_bar>`
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `id` | `:string` | `nil` |  |
-| `segments` (required) | `:list` |  | `[%{value: number, tone: tone, label: text, title: text}]`. |
+| `segments` (required) | `:list` |  | `[%{value: number, tone: tone, label: text, title: text, marker: boolean}]`. |
 | `label` | `:string` | `nil` | The `aria-label`; default: made from the segments. |
+| `pattern` | `:string` | `nil` | `nil`, `hatched` - `hatched`: still diagonal stripes over every segment. |
+| `marker` | `:boolean` | `false` | A light mark at the end of the first segment (a segment takes `marker:` too). |
+| `track` | `:string` | `"plain"` | `plain`, `framed` - `framed`: an 18px `bg-panel` track with a border and 3px of room around the segments, which become 12px pills. |
 | `class` | `:any` | `nil` |  |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 

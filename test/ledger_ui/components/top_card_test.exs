@@ -255,7 +255,7 @@ defmodule LedgerUI.Components.TopCardTest do
 
     test "long names truncate, with a title" do
       h = html(fn assigns -> ~H|<.split_card id="s" title="D" value="1" bands={bands()} />| end)
-      assert h =~ "min-w-0 flex-1 truncate"
+      assert h =~ "min-w-0 flex-[1_1_6rem] truncate"
       assert h =~ ~s(title="Not due")
       assert h =~ "whitespace-nowrap"
     end
@@ -405,5 +405,24 @@ defmodule LedgerUI.Components.TopCardTest do
 
     assert html =~ ~r/id="t-col-1"[^>]*aria-pressed="true"/
     assert html =~ ~r/id="t-col-0"[^>]*aria-pressed="false"/
+  end
+
+  test "in a narrow card the figures of a band and the button of a row go to a second line" do
+    assigns = %{}
+
+    split =
+      rendered_to_string(
+        ~H|<.split_card id="s" title="T" value="1" bands={[%{key: "a", label: "A", value: 1, text: "R$ 1"}]} />|
+      )
+
+    assert split =~ ~r/data-part="split-card-band" class="[^"]*flex-wrap/
+    assert split =~ ~r/flex-\[1_1_6rem\][^>]*>A</
+    assert split =~ ~r/data-part="split-card-figures".*R\$ 1.*100[.,]0%/s
+
+    count = rendered_to_string(~H|<.count_card id="c" label="L" count={1}>
+  <:row title="T">b</:row>
+</.count_card>|)
+    assert count =~ ~r/<li[^>]*flex-wrap/
+    assert count =~ "flex-[1_1_8rem]"
   end
 end

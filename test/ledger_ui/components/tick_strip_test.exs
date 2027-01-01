@@ -14,9 +14,9 @@ defmodule LedgerUI.Components.TickStripTest do
     assigns = %{skus: @skus}
     html = r(~H|<.tick_strip items={@skus} by={& &1.status} />|)
     assert length(Regex.scan(~r/data-part="tick"/, html)) == 6
-    assert length(Regex.scan(~r/stroke-series-1/, html)) == 3
-    assert length(Regex.scan(~r/stroke-series-3/, html)) == 2
-    assert length(Regex.scan(~r/stroke-series-4/, html)) == 1
+    assert length(Regex.scan(~r/stroke-mark-pos/, html)) == 3
+    assert length(Regex.scan(~r/stroke-mark-warn/, html)) == 2
+    assert length(Regex.scan(~r/stroke-mark-neg/, html)) == 1
     refute html =~ "#"
   end
 
@@ -34,8 +34,8 @@ defmodule LedgerUI.Components.TickStripTest do
   test "an item is its own tone, or has :tone/:status; long names and unknown tones are read" do
     assigns = %{}
     html = r(~H|<.tick_strip items={["success", "error", "weird", %{tone: "c2"}]} />|)
-    assert html =~ "stroke-series-1"
-    assert html =~ "stroke-series-4"
+    assert html =~ "stroke-mark-pos"
+    assert html =~ "stroke-mark-neg"
     assert html =~ "stroke-line-strong"
     assert html =~ "stroke-series-2"
   end
@@ -58,6 +58,6 @@ defmodule LedgerUI.Components.TickStripTest do
   test "items and label are tracked and only the changed one travels" do
     each_source(&t/1, %{items: ~w(pos neg), l: "a"}, items: ~w(pos pos), l: "b")
     p = patch(&t/1, %{items: ~w(pos neg), l: "a"}, l: "b")
-    refute p =~ "stroke-series-1"
+    refute p =~ "stroke-mark-pos"
   end
 end

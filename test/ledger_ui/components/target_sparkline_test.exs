@@ -29,7 +29,7 @@ defmodule LedgerUI.Components.TargetSparklineTest do
     assigns = %{taxa: @taxa}
     html = r(~H|<.target_sparkline id="t" values={@taxa} target={95.0} />|)
     assert length(Regex.scan(~r/target-sparkline-dot/, html)) == 3
-    assert html =~ "bg-series-3"
+    assert html =~ "bg-mark-warn"
     low = r(~H|<.target_sparkline id="t" values={@taxa} target={95.0} better="lower" />|)
     assert length(Regex.scan(~r/target-sparkline-dot/, low)) == 5
   end

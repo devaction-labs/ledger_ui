@@ -22,16 +22,16 @@ defmodule LedgerUI.Components.SegmentBarTest do
     assert length(Regex.scan(~r/data-part="bar-fill"/, html)) == 2
     assert html =~ "flex:3"
     assert html =~ "flex:1"
-    assert html =~ "bg-series-4"
-    assert html =~ "bg-series-3"
-    refute html =~ "bg-series-1"
+    assert html =~ "bg-mark-neg"
+    assert html =~ "bg-mark-warn"
+    refute html =~ "bg-mark-pos"
   end
 
   test "series colours and long tone names" do
     assigns = %{segs: [%{value: 1, tone: "c3"}, %{value: 1, tone: "error"}]}
     html = r(~H|<.segment_bar segments={@segs} />|)
     assert html =~ "bg-series-3"
-    assert html =~ "bg-series-4"
+    assert html =~ "bg-mark-neg"
   end
 
   test "a11y: image whose label lists the segments" do
@@ -48,6 +48,6 @@ defmodule LedgerUI.Components.SegmentBarTest do
 
   test "tracking" do
     each_source(&t/1, %{s: @segs, l: "a"}, s: [%{value: 1, tone: "pos"}], l: "b")
-    refute patch(&t/1, %{s: @segs, l: "a"}, l: "b") =~ "bg-series-4"
+    refute patch(&t/1, %{s: @segs, l: "a"}, l: "b") =~ "bg-mark-neg"
   end
 end

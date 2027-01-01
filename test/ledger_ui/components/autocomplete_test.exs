@@ -130,6 +130,26 @@ defmodule LedgerUI.Components.AutocompleteTest do
     assert html =~ "bg-[#e3e6fb]"
   end
 
+  test "option_wrap puts the wrap classes on the panel and leaves the field and the rows alone" do
+    assigns = %{long: "FUNDO MUNICIPAL DE SAÚDE DE SÃO JOÃO DA BOA VISTA"}
+    off = rendered_to_string(~H|<.autocomplete id="a" name="a" options={[@long]} />|)
+    on = rendered_to_string(~H|<.autocomplete id="a" name="a" options={[@long]} option_wrap />|)
+
+    for c <-
+          ~w([&amp;_[data-part=listbox-option]]:h-auto! [&amp;_[data-part=listbox-option]]:min-h-[34px] [&amp;_[data-lu-lbl]]:whitespace-normal [&amp;_[data-lu-lbl]]:[overflow-wrap:anywhere]) do
+      refute off =~ c
+      assert on =~ c
+    end
+
+    assert off =~ "[&amp;_[data-lu-lbl]]:truncate"
+    refute on =~ "[&amp;_[data-lu-lbl]]:truncate"
+    refute on =~ "option_wrap"
+    strip = &String.replace(&1, ~r/class="[^"]*"/, "")
+    assert strip.(on) == strip.(off)
+    field = &(&1 |> String.split(~s(id="a-list")) |> hd())
+    assert field.(on) == field.(off)
+  end
+
   test "label_hint sits beside the label, muted, as in input" do
     assigns = %{}
 

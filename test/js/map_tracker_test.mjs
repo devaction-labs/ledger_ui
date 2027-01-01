@@ -43,6 +43,9 @@ function fakeLeaflet() {
         attributionControl: {setPosition(p) { log.attr = p }},
         setView(c, z) { log.ready = true; log.views.push([c, z]) },
         fitBounds(b, o) { log.ready = true; log.bounds.push([b, o]) },
+        getZoom: () => log.at || 12,
+        flyTo(c, z, o) { log.flights.push([c, z, o]) },
+        flyToBounds(b, o) { log.flights.push([b, o]) },
         setZoom() {}, zoomIn() { log.zoom = "in" }, zoomOut() { log.zoom = "out" },
         on(ev, fn) { handlers[ev] = fn }, invalidateSize() {},
         latLngToContainerPoint: () => ({x: 100, y: 80}),
@@ -60,6 +63,7 @@ function fakeLeaflet() {
       l.el.getTotalLength = () => 100
       return l
     },
+    circle: (at, o) => layer({at, o, bringToBack() { log.back++ }}),
     divIcon: (o) => ({o}),
     marker: (at, o) => {
       const m = layer({at, o, latlng: at,
@@ -97,7 +101,7 @@ function render({markers = [M("a"), M("b", [3, 4], "stop")], selected = null, ce
 }
 
 function mount(opts, prepare) {
-  Object.assign(log, {ready: false, maps: 0, tiles: [], views: [], bounds: [], removed: 0, zoom: null})
+  Object.assign(log, {ready: false, maps: 0, tiles: [], views: [], bounds: [], flights: [], back: 0, at: null, removed: 0, zoom: null})
   const el = render(opts)
   if (prepare) prepare(el)
   const pushed = []
@@ -438,5 +442,145 @@ test("the vehicle that arrives always gets its last stretch, even inside the lim
   assert.ok(Math.abs(end[2][1] - 0.008) < 1e-4)
   assert.equal(h.routes.get("s").done.pts, before) // w stays inside the limit
   assert.equal(h.trailed > performance.now() + 5000, true) // and the arrival did not restart it
+  h.destroyed()
+})
+
+// ── places: pins, areas, flying to the selected one ──
+const PINS = [
+  {id: "a", at: [1, 2], kind: "pin", label: "a", icon: "truck", tone: "info"},
+  {id: "b", at: [3, 4], kind: "pin", label: "b", icon: "truck", tone: "accent"},
+]
+const extra = (values) => (el) => {
+  for (const [k, v] of Object.entries(values)) el.dataset[k] = typeof v === "string" ? v : JSON.stringify(v)
+}
+
+test("a pin has its tone, its icon and its tip on the place", {skip}, async () => {
+  const cfg = {...CFG, pin: "pin", pin_tone: {info: "t-info", accent: "t-acc"}}
+  const {h} = mount({markers: PINS, routes: []}, extra({luConfig: cfg}))
+  await tick()
+  const {layer} = h.markers.get("a")
+  assert.equal(layer.el.firstElementChild.className, "pin t-info")
+  assert.ok(layer.el.querySelector("svg"))
+  assert.deepEqual(layer.o.icon.o.iconAnchor, [16, 39])
+  h.destroyed()
+})
+
+test("the card of a pin opens above it", {skip}, async () => {
+  const {el, h} = mount({markers: PINS, routes: [], selected: "a"})
+  await tick()
+  const pop = el.querySelector("[data-part=map-tracker-popover]")
+  Object.defineProperty(pop, "offsetHeight", {value: 20})
+  h.placePopover()
+  // the fake map puts every marker at 100, 80: 80 - 39 (the pin) - 12 - 20
+  assert.equal(pop.style.transform, "translate(-10px, 9px)")
+  h.destroyed()
+})
+
+test("areas are circles in metres, updated, removed and part of what the map fits", {skip}, async () => {
+  const area = {id: "z", at: [0, 0], radius: 111320, tone: "accent", style: "dashed"}
+  const cfg = {...CFG, area: {dashed: {accent: "a-dash"}, solid: {accent: "a-solid"}}}
+  const {el, h} = mount({markers: [], routes: []}, extra({luAreas: [area], luConfig: cfg}))
+  await tick()
+  const first = h.areas.get("z").layer
+  assert.equal(first.o.radius, 111320)
+  assert.equal(first.o.className, "a-dash")
+  assert.deepEqual(log.bounds[0][0].map((p) => p.map((n) => Math.round(n) + 0)), [[1, 0], [-1, 0], [0, 1], [0, -1]])
+  h.updated()
+  assert.equal(h.areas.get("z").layer, first)
+  el.dataset.luAreas = JSON.stringify([{...area, style: "solid"}])
+  h.updated()
+  assert.ok(first.removed)
+  assert.equal(h.areas.get("z").layer.o.className, "a-solid")
+  el.dataset.luAreas = "[]"
+  h.updated()
+  assert.equal(h.areas.size, 0)
+  h.destroyed()
+})
+
+test("focus_zoom flies to the marker that becomes selected, and only then", {skip}, async () => {
+  const {el, h} = mount({markers: PINS, routes: []}, extra({luFocusZoom: "15"}))
+  await tick()
+  el.dataset.luSelected = "b"
+  h.updated()
+  assert.deepEqual(log.flights.map((f) => f.slice(0, 2)), [[[3, 4], 15]])
+  h.updated()
+  assert.equal(log.flights.length, 1)
+  log.at = 17 // closer already: it does not move away
+  el.dataset.luSelected = "a"
+  h.updated()
+  assert.equal(log.flights[1][1], 17)
+  delete el.dataset.luSelected
+  h.updated()
+  assert.equal(log.flights.length, 2)
+  h.destroyed()
+})
+
+test("without focus_zoom the selection does not move the map", {skip}, async () => {
+  const {el, h} = mount({markers: PINS, routes: []})
+  await tick()
+  el.dataset.luSelected = "b"
+  h.updated()
+  assert.equal(log.flights.length, 0)
+  h.destroyed()
+})
+
+test("focus_zoom opens the map on the marker that is already selected", {skip}, async () => {
+  const {h} = mount({markers: PINS, routes: [], selected: "b"}, extra({luFocusZoom: "15"}))
+  await tick()
+  assert.deepEqual(log.views[0], [[3, 4], 15])
+  h.destroyed()
+})
+
+test("lu:map-fit shows everything again, and stops with the hook", {skip}, async () => {
+  const {el, h} = mount({markers: PINS, routes: []})
+  await tick()
+  const fit = () => el.dispatchEvent(new w.CustomEvent("lu:map-fit"))
+  fit()
+  assert.deepEqual(log.flights[0][0], [[1, 2], [3, 4]])
+  h.destroyed()
+  fit()
+  assert.equal(log.flights.length, 1)
+})
+
+test("Escape presses the close button of an open card", {skip}, async () => {
+  const {el, h} = mount({markers: PINS, routes: [], selected: "a"})
+  await tick()
+  let closed = 0
+  const btn = document.createElement("button")
+  btn.dataset.part = "map-tracker-close"
+  btn.addEventListener("click", () => closed++)
+  el.querySelector("[data-part=map-tracker-popover]").appendChild(btn)
+  const esc = () => el.dispatchEvent(new w.KeyboardEvent("keydown", {key: "Escape", bubbles: true}))
+  esc()
+  assert.equal(closed, 1)
+  delete el.dataset.luSelected
+  h.updated()
+  esc()
+  assert.equal(closed, 1)
+  h.destroyed()
+})
+
+test("scroll_zoom=false leaves the wheel to the page", {skip}, async () => {
+  const one = mount()
+  await tick()
+  assert.equal(log.mapOpts.scrollWheelZoom, true)
+  one.h.destroyed()
+  const two = mount({}, extra({luScrollZoom: "false"}))
+  await tick()
+  assert.equal(log.mapOpts.scrollWheelZoom, false)
+  two.h.destroyed()
+})
+
+test("a card that is only rendered with the selection is found after the patch", {skip}, async () => {
+  const {el, h} = mount({markers: PINS, routes: []}, (el) => el.querySelector("[data-part=map-tracker-popover]").remove())
+  await tick()
+  const card = document.createElement("div")
+  card.dataset.part = "map-tracker-popover"
+  card.hidden = true
+  el.appendChild(card)
+  el.dataset.luSelected = "a"
+  h.updated()
+  assert.equal(card.hasAttribute("hidden"), false)
+  assert.match(card.style.transform, /translate/)
   h.destroyed()
 })

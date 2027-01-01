@@ -389,4 +389,132 @@ defmodule LedgerUI.Components.MapTrackerTest do
       end
     end
   end
+
+  describe "places" do
+    test "without the new attrs the element has none of their data" do
+      html = html(fn assigns -> ~H|<.map_tracker id="m">
+  <:popover>x</:popover>
+</.map_tracker>| end)
+
+      for name <- ~w(areas focus-zoom scroll-zoom), do: refute(html =~ "data-lu-#{name}=")
+      refute html =~ "map-tracker-close"
+      refute html =~ "leaflet-tile-pane"
+    end
+
+    test "a pin carries its icon and tone" do
+      html =
+        html(fn assigns ->
+          ~H|<.map_tracker
+  id="m"
+  markers={[
+    %{id: "a", at: {1, 2}, kind: "pin", icon: "store", tone: "info"},
+    %{id: "b", at: {1, 2}, kind: "pin"}
+  ]}
+/>|
+        end)
+
+      assert [%{"icon" => "store", "tone" => "info"}, %{"icon" => "pin", "tone" => "accent"}] =
+               data(html, "markers")
+
+      assert html =~ ~s(data-icon="store")
+
+      assert_raise ArgumentError, ~r/pin tone/, fn ->
+        html(fn assigns ->
+          ~H|<.map_tracker id="m" markers={[%{id: "a", at: {1, 2}, kind: "pin", tone: "x"}]} />|
+        end)
+      end
+    end
+
+    test "areas: defaults, and a radius is required" do
+      html =
+        html(fn assigns ->
+          ~H|<.map_tracker id="m" areas={[%{id: "z", at: {1, 2}, radius: 800}]} />|
+        end)
+
+      assert data(html, "areas") == [
+               %{
+                 "id" => "z",
+                 "at" => [1, 2],
+                 "radius" => 800,
+                 "tone" => "accent",
+                 "style" => "solid"
+               }
+             ]
+
+      assert_raise ArgumentError, ~r/radius/, fn ->
+        html(fn assigns -> ~H|<.map_tracker id="m" areas={[%{id: "z", at: {1, 2}}]} />| end)
+      end
+    end
+
+    test "basemap streets is OpenStreetMap, dimmed in the dark; own dark tiles are not dimmed" do
+      html = html(fn assigns -> ~H|<.map_tracker id="m" basemap="streets" />| end)
+      tiles = data(html, "tiles")
+      assert tiles["light"] == "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+      assert tiles["dark"] == tiles["light"]
+      assert tiles["max_zoom"] == 19
+      assert tiles["attribution"] =~ "OpenStreetMap"
+      assert html =~ "leaflet-tile-pane"
+
+      html =
+        html(fn assigns -> ~H|<.map_tracker id="m" basemap="streets" tiles={%{dark: "D"}} />| end)
+
+      assert data(html, "tiles")["dark"] == "D"
+      refute html =~ "leaflet-tile-pane"
+    end
+
+    test "on_close, focus_zoom and scroll_zoom" do
+      html =
+        html(fn assigns ->
+          ~H|<.map_tracker id="m" on_close="bye" focus_zoom={15} scroll_zoom={false} locale="pt_BR">
+  <:popover>x</:popover>
+</.map_tracker>|
+        end)
+
+      assert html =~ ~s(data-part="map-tracker-close")
+      assert html =~ ~s(phx-click="bye")
+      assert html =~ ~s(aria-label="Fechar")
+      assert html =~ ~s(data-lu-focus-zoom="15")
+      assert html =~ ~s(data-lu-scroll-zoom="false")
+    end
+
+    test "map_places: a button per place, the selected one pressed" do
+      html =
+        html(fn assigns ->
+          ~H|<.map_places
+  selected="b"
+  on_select="pick"
+  items={[
+    %{id: "a", title: "Loja A", description: "Rua 1", icon: "store"},
+    %{id: "b", title: "CD", tone: "info", status: "Aberto", status_color: "success"}
+  ]}
+/>|
+        end)
+
+      assert length(Regex.scan(~r/data-part="map-place"/, html)) == 2
+      assert html =~ ~r/aria-pressed="false"[^>]*phx-click="pick"[^>]*phx-value-id="a"/
+      assert html =~ ~r/aria-pressed="true"[^>]*phx-click="pick"[^>]*phx-value-id="b"/
+      assert html =~ "Rua 1" and html =~ "Aberto"
+      assert html =~ "bg-info-soft"
+    end
+
+    test "map_legend: one entry per item, unknown shapes raise" do
+      html =
+        html(fn assigns ->
+          ~H|<.map_legend items={[%{label: "Loja"}, %{label: "8 km", shape: "dashed", tone: "info"}]} />|
+        end)
+
+      assert html =~ "Loja" and html =~ "8 km"
+      assert html =~ "border-dashed"
+      assert html =~ "text-info"
+
+      assert_raise ArgumentError, ~r/legend shape/, fn ->
+        html(fn assigns -> ~H|<.map_legend items={[%{label: "x", shape: "star"}]} />| end)
+      end
+    end
+
+    test "fit_map dispatches to the map, after the given commands" do
+      assert %{ops: [["dispatch", %{event: "lu:map-fit", to: "#m"}]]} = fit_map("m")
+      assert %{ops: [["push", _], ["dispatch", _]]} = fit_map(Phoenix.LiveView.JS.push("x"), "m")
+    end
+  end
 end

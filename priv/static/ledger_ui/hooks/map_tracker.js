@@ -20,6 +20,8 @@ const DRAW_MS = 900
 const SNAP_M = 50 // a reading farther than this from its route is drawn where it is
 const GLIDE = [400, 5000] // ms, shortest and longest drive between two readings
 const TRAIL_MS = 100 // how often the travelled stretch follows a moving vehicle
+const FLY_S = 0.9
+const PIN = [32, 39] // the pin's box: its tip is the middle of the bottom
 const now = () => performance.now()
 
 let loading = null
@@ -71,17 +73,35 @@ export default {
     this.map = null
     this.markers = new Map() // id -> {layer, sig}
     this.routes = new Map() // id -> {layer, sig, path, done}
+    this.areas = new Map() // id -> {layer, sig}
     this.gliding = new Set() // the drawn vehicles on the move
     this.mapEl = this.el.querySelector('[data-part="map-tracker-map"]')
     this.zoomBox = this.el.querySelector('[data-part="map-tracker-zoom"]')
-    this.pop = this.el.querySelector('[data-part="map-tracker-popover"]')
-    keep(this, this.pop, ["style"])
+    this.findCard()
     this.onClick = (e) => {
+      // the button goes away with the card: the focus goes back to the marker
+      if (e.target.closest && e.target.closest('[data-part="map-tracker-close"]')) {
+        const have = this.markers.get(this.data.selected)
+        const marker = have && have.layer.getElement && have.layer.getElement()
+        if (marker) marker.focus({preventScroll: true})
+        return
+      }
       const btn = e.target.closest && e.target.closest("[data-lu-zoom]")
       if (!btn || !this.map || !this.el.contains(btn)) return
       btn.getAttribute("data-lu-zoom") === "in" ? this.map.zoomIn() : this.map.zoomOut()
     }
     this.el.addEventListener("click", this.onClick)
+    this.onFit = (e) => { if (e.target === this.el && this.map) this.fit(true) }
+    this.el.addEventListener("lu:map-fit", this.onFit)
+    // Escape closes the card, through the same button (and event) as a click
+    this.onKey = (e) => {
+      if (e.key !== "Escape" || !this.pop || this.pop.hasAttribute("hidden")) return
+      const close = this.pop.querySelector('[data-part="map-tracker-close"]')
+      if (!close) return
+      e.stopPropagation()
+      close.click()
+    }
+    this.el.addEventListener("keydown", this.onKey)
     this.read()
     loadLeaflet()
       .then((L) => {
@@ -93,18 +113,24 @@ export default {
   updated() {
     const before = this.data
     this.read()
+    this.findCard()
     if (!this.map) return
     this.syncTiles()
+    this.syncAreas()
     this.syncRoutes()
     this.syncMarkers()
     this.trails()
-    if (before.view !== this.data.view) this.setView(false)
+    const moved = before.view !== this.data.view
+    if (moved) this.setView(false)
     this.selection()
+    if (!moved && before.selected !== this.data.selected) this.focus()
   },
 
   destroyed() {
     this.dead = true
     this.el.removeEventListener("click", this.onClick)
+    this.el.removeEventListener("lu:map-fit", this.onFit)
+    this.el.removeEventListener("keydown", this.onKey)
     this.theme && this.theme.disconnect()
     this.ro && this.ro.disconnect()
     clearTimeout(this.drawTimer)
@@ -118,10 +144,12 @@ export default {
     this.data = {
       markers: json(d.luMarkers, []),
       routes: json(d.luRoutes, []),
+      areas: json(d.luAreas, []),
       tiles: json(d.luTiles, {}),
       cfg: json(d.luConfig, {}),
       center: json(d.luCenter, null),
       zoom: d.luZoom ? Number(d.luZoom) : null,
+      focusZoom: d.luFocusZoom ? Number(d.luFocusZoom) : null,
       selected: d.luSelected || null,
       onSelect: d.luOnSelect || null,
       target: d.luTarget || null,
@@ -129,6 +157,14 @@ export default {
     this.data.view = JSON.stringify([this.data.center, this.data.zoom])
     this.icons = this.templates("data-icon")
     this.vehicles = this.templates("data-vehicle")
+  },
+
+  // the card comes and goes with the patches (`<:popover :if={@selected}>`)
+  findCard() {
+    const pop = this.el.querySelector('[data-part="map-tracker-popover"]')
+    if (pop === this.pop) return
+    this.pop = pop
+    keep(this, pop, ["style"])
   },
 
   templates(attr) {
@@ -144,7 +180,7 @@ export default {
   build(L) {
     this.L = L
     const d = this.data
-    this.map = L.map(this.mapEl, {zoomControl: false, attributionControl: true})
+    this.map = L.map(this.mapEl, {zoomControl: false, attributionControl: true, scrollWheelZoom: this.el.dataset.luScrollZoom !== "false"})
     this.map.attributionControl.setPosition(d.cfg.attribution_position || "bottomright")
     this.dark = isDark(this.el)
     this.tile = L.tileLayer(this.tileUrl(), {
@@ -154,6 +190,7 @@ export default {
     }).addTo(this.map)
     this.tile.__lu = this.tileUrl()
     this.watchTheme()
+    this.syncAreas()
     this.syncRoutes()
     this.syncMarkers()
     this.trails()
@@ -204,16 +241,73 @@ export default {
   setView(initial) {
     const {center, zoom} = this.data
     if (center) return void this.map.setView(center, zoom == null ? 13 : zoom)
+    const chosen = initial && this.data.focusZoom != null && this.markers.get(this.data.selected)
+    if (chosen) return void this.map.setView(chosen.layer.getLatLng(), this.data.focusZoom)
+    if (this.fit(false)) {
+      if (zoom != null && !initial) this.map.setZoom(zoom)
+    } else if (initial) this.map.setView([0, 0], zoom == null ? 2 : zoom)
+  },
+
+  // everything on the map in view; false when there is nothing
+  fit(animate) {
     const pts = []
     for (const r of this.data.routes) pts.push(...flat(r.points))
     for (const m of this.data.markers) {
       const have = m.vehicle && this.markers.get(m.id)
       pts.push(have ? have.target.at : m.at)
     }
-    if (pts.length) {
-      this.map.fitBounds(pts, {padding: [40, 40]})
-      if (zoom != null && !initial) this.map.setZoom(zoom)
-    } else if (initial) this.map.setView([0, 0], zoom == null ? 2 : zoom)
+    for (const a of this.data.areas) pts.push(...around(a.at, a.radius))
+    if (!pts.length) return false
+    const opts = {padding: [40, 40]}
+    // a pin stands above its point
+    if (this.data.markers.some((m) => m.kind === "pin")) opts.paddingTopLeft = [40, 60]
+    // one point alone has no size to fit: a street, not the closest zoom there is
+    if (pts.every((p) => p[0] === pts[0][0] && p[1] === pts[0][1])) opts.maxZoom = 16
+    if (!animate) this.map.fitBounds(pts, opts)
+    else if (reducedMotion()) this.map.fitBounds(pts, {...opts, animate: false})
+    else this.map.flyToBounds(pts, {...opts, duration: FLY_S})
+    return true
+  },
+
+  // `focus_zoom`: the map goes to the marker that was just selected, never farther than it is now
+  focus() {
+    const have = this.data.focusZoom != null && this.markers.get(this.data.selected)
+    if (!have) return
+    const at = have.target ? have.target.at : have.layer.getLatLng()
+    const zoom = Math.max(this.map.getZoom(), this.data.focusZoom)
+    if (reducedMotion()) this.map.setView(at, zoom, {animate: false})
+    else this.map.flyTo(at, zoom, {duration: FLY_S})
+  },
+
+  // ── areas ──
+  syncAreas() {
+    const seen = new Set()
+    for (const a of this.data.areas) {
+      seen.add(a.id)
+      const sig = JSON.stringify(a)
+      const have = this.areas.get(a.id)
+      if (have && have.sig === sig) continue
+      if (have) have.layer.remove()
+      const dashed = a.style === "dashed"
+      const layer = this.L.circle(a.at, {
+        radius: a.radius,
+        color: "currentColor",
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 1,
+        dashArray: dashed ? "7 7" : null,
+        className: (((this.data.cfg.area || {})[a.style]) || {})[a.tone] || "",
+        interactive: false,
+      }).addTo(this.map)
+      // under the routes, also when it arrives after them
+      if (this.routes.size) layer.bringToBack()
+      this.areas.set(a.id, {layer, sig})
+    }
+    for (const [id, have] of this.areas) {
+      if (seen.has(id)) continue
+      have.layer.remove()
+      this.areas.delete(id)
+    }
   },
 
   // ── routes ──
@@ -320,6 +414,7 @@ export default {
           have.layer.setIcon(this.icon(m))
           have.layer.options.title = m.label || ""
           have.sig = sig
+          have.pin = m.kind === "pin"
           this.decorate(have.layer, m)
           if (have.shown) this.face(have)
         }
@@ -330,7 +425,7 @@ export default {
       layer.on("click", () => this.choose(m.id))
       layer.addTo(this.map)
       this.decorate(layer, m)
-      const made = {layer, sig, target: pose, shown: pose, seen: now()}
+      const made = {layer, sig, pin: m.kind === "pin", target: pose, shown: pose, seen: now()}
       this.markers.set(m.id, made)
       if (pose) this.face(made)
     }
@@ -459,6 +554,7 @@ export default {
       node.className = [number, (number_state || {})[m.state], (number_tone || {})[m.tone]].filter(Boolean).join(" ")
       node.textContent = m.number
     }
+    if (m.kind === "pin") node.className = [cls, (this.data.cfg.pin_tone || {})[m.tone]].filter(Boolean).join(" ")
     if (m.icon && this.icons[m.icon]) node.innerHTML = this.icons[m.icon]
     if (m.kind === "place" && m.label) {
       node.classList.add("relative")
@@ -473,8 +569,10 @@ export default {
       label.textContent = m.label
       node.appendChild(label)
     }
+    const wrap = this.data.cfg.wrap || ""
+    if (m.kind === "pin") return this.L.divIcon({html: node, className: wrap, iconSize: PIN, iconAnchor: [PIN[0] / 2, PIN[1]]})
     const size = m.kind === "vehicle" || m.kind === "depot" ? 40 : m.number ? 24 : m.kind === "place" ? 32 : 16
-    return this.L.divIcon({html: node, className: this.data.cfg.wrap || "", iconSize: [size, size], iconAnchor: [size / 2, size / 2]})
+    return this.L.divIcon({html: node, className: wrap, iconSize: [size, size], iconAnchor: [size / 2, size / 2]})
   },
 
   decorate(layer, m) {
@@ -505,7 +603,7 @@ export default {
     requestAnimationFrame(() => this.placePopover())
   },
 
-  // the card sits to the right of the selected marker (to the left when there is no room)
+  // the card sits to the right of the selected marker (to the left when there is no room); over a pin, or under it
   placePopover() {
     const pop = this.pop
     if (!pop || !this.map) return
@@ -521,9 +619,22 @@ export default {
     if (room && x + w > room - 8) x = Math.max(8, pt.x - gap - w)
     let y = pt.y - 20
     const tall = this.el.clientHeight || 0
+    if (have.pin) {
+      x = pt.x - w / 2
+      if (room) x = Math.min(Math.max(8, x), Math.max(8, room - w - 8))
+      y = pt.y - PIN[1] - 12 - h
+      if (y < 8) y = pt.y + 12
+    }
     if (tall) y = Math.min(Math.max(8, y), Math.max(8, tall - h - 8))
     pop.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`
   },
+}
+
+// the north, south, east and west ends of a circle of `radius` metres
+function around([lat, lng], radius) {
+  const up = radius / 111320
+  const side = up / Math.max(0.01, Math.cos((lat * Math.PI) / 180))
+  return [[lat + up, lng], [lat - up, lng], [lat, lng + side], [lat, lng - side]]
 }
 
 // points of a route: a list of [lat, lng], or a list of lists (MultiLineString)

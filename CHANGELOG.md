@@ -1,5 +1,20 @@
 # Changelog
 
+## Não lançado
+
+### Novidades
+
+- **`map_tracker` · pinos:** `kind: "pin"` é o pino em gota, com `icon` e `tone`; o card do selecionado abre acima dele.
+- **`map_tracker` · mapa de ruas:** `basemap="streets"` usa o OpenStreetMap (prédios, nomes de rua, zoom até 19), escurecido por filtro no tema escuro. O padrão segue o cinza da Esri. O servidor do OpenStreetMap não dá garantia de serviço: em produto com tráfego, aponte `tiles` para um provedor contratado.
+- **`map_tracker` · áreas:** `areas` desenha círculos por raio em metros, `solid` ou `dashed`, e o mapa os enquadra.
+- **`map_tracker` · lista ligada ao mapa:** `focus_zoom` voa até o marcador que passa a `selected`, `on_close` põe o botão de fechar no card (Esc também fecha) e `fit_map/2` enquadra tudo de novo. `scroll_zoom={false}` deixa a roda do mouse para a página.
+- **`map_places` e `map_legend` (novos):** a lista de locais que divide o `selected` com o mapa, e a legenda dos pinos e das áreas.
+- **`icon` · `store` e `warehouse`:** dois ícones novos do Hugeicons.
+
+### Correções
+
+- **`map_tracker` · card com `:if`:** um `<:popover :if={@selected}>`, como na documentação, não aparecia quando o mapa abria sem seleção. Agora aparece.
+
 ## 0.45.0 — 2027-01-01
 
 Sem os atributos novos nada muda: as peças abaixo são todas opcionais.

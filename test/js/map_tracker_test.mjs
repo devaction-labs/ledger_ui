@@ -618,14 +618,14 @@ test("a flight does not hold the vehicles: only an animated zoom does", {skip}, 
 test("Escape in the list of places closes the card of its place, and the focus stays there", {skip}, async () => {
   const {el, h} = mount({markers: PINS, routes: [], selected: "a"})
   await tick()
-  const list = (id) => {
+  const list = (id, target = "") => {
     const ul = document.createElement("ul")
     ul.dataset.part = "map-places"
-    ul.innerHTML = `<button data-part="map-place" aria-pressed="true" phx-value-id="${id}"></button>`
+    ul.innerHTML = `<button data-part="map-place" aria-pressed="true" phx-click="pick" phx-value-id="${id}" ${target}></button>`
     document.body.appendChild(ul)
     return ul.firstElementChild
   }
-  const [mine, other] = [list("a"), list("z")]
+  const [mine, other, twin] = [list("a"), list("z"), list("a", 'phx-target="7"')]
   let closed = 0
   const btn = document.createElement("button")
   btn.dataset.part = "map-tracker-close"
@@ -634,6 +634,7 @@ test("Escape in the list of places closes the card of its place, and the focus s
   const esc = (at) => at.dispatchEvent(new w.KeyboardEvent("keydown", {key: "Escape", bubbles: true}))
   esc(document.body)
   esc(other) // the list of another map
+  esc(twin) // and of one in another component, with the same id selected
   assert.equal(closed, 0)
   mine.focus()
   esc(mine)

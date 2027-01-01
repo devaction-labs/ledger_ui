@@ -17,6 +17,7 @@ Sem os atributos novos nada muda: as peças abaixo são todas opcionais.
 ### Correções
 
 - **`line_chart` · rótulos vazios no eixo X:** uma lista como `["jul", "", "", "ago"]` perdia rótulos em telas estreitas, porque os vazios também ocupavam espaço. Agora só os que têm texto contam.
+- **`bar_chart` · curva do `overlay`:** ela ficava espremida à esquerda, com a largura igual à altura do gráfico, e podia passar da borda no celular. Agora vai do meio da primeira coluna ao meio da última.
 
 ## 0.44.0 — 2026-12-31
 

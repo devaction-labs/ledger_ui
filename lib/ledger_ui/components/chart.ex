@@ -2380,8 +2380,14 @@ defmodule LedgerUI.Components.Chart do
     if length(pts) < 2 do
       nil
     else
-      inset = "calc((100% - #{(n - 1) * Map.fetch!(@bar_gap_px, gap)}px) / #{2 * n})"
-      %{d: smooth(pts), style: "left:#{inset};right:#{inset}"}
+      # from the middle of the first column to the middle of the last one. The width is explicit: an `svg` with only
+      # `left` and `right` keeps the width of its `viewBox`
+      columns = "(100% - #{(n - 1) * Map.fetch!(@bar_gap_px, gap)}px)"
+
+      %{
+        d: smooth(pts),
+        style: "left:calc(#{columns} / #{2 * n});width:calc(100% - #{columns} / #{n})"
+      }
     end
   end
 

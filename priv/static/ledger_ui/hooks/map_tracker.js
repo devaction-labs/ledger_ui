@@ -108,7 +108,11 @@ export default {
       const list = e.key === "Escape" && inList(e.target)
       if (!list || this.el.contains(list)) return
       const on = list.querySelector('[data-part="map-place"][aria-pressed="true"]')
-      if (on && on.getAttribute("phx-value-id") === this.data.selected) this.onKey(e)
+      if (!on || on.getAttribute("phx-value-id") !== this.data.selected) return
+      // the list of this map, and not of another one with the same id selected: both send the same event to the same place
+      const {onSelect, target} = this.data
+      if (onSelect && (on.getAttribute("phx-click") !== onSelect || (on.getAttribute("phx-target") || null) !== target)) return
+      this.onKey(e)
     }
     document.addEventListener("keydown", this.onListKey, true)
     this.read()

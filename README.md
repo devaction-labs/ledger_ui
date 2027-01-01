@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.47.0"}]
+  [{:ledger_ui, "~> 0.48.0"}]
 end
 ```
 
@@ -608,6 +608,7 @@ Tabela de todas as skills (a coluna "Para quê" é a primeira frase do `@moduled
 | `/ledger-ui-todo-list` | `todo_list` | To-do list: tasks in colored groups that fold, each with a checkbox and a "+ To do" row. |
 | `/ledger-ui-tool` | `tool`, `tool_approval` | A tool call an agent makes (running a command, reading a file), from input to output, as a line of a `LedgerUI.Components.Trace.trace/1`: a plain line while it runs, a step that opens on its output once it has one, red when it fails. |
 | `/ledger-ui-tooltip` | `tooltip`, `tip`, `tip_host`, `tooltip_tip` | A short hint around a trigger (`<.tooltip>`). |
+| `/ledger-ui-top-card` | `top_card`, `count_card`, `split_card`, `total_chart` | The cards at the top of a board: `top_card/1`, the frame the other three share, and on it `count_card/1` (a count with the rows that make it up), `split_card/1` (a value split in bands, each a button) and `total_chart/1` (a value and its columns). |
 | `/ledger-ui-trace` | `trace`, `trace_line`, `trace_step` | What an agent did, one line per step: an icon, a title that truncates, an optional description (a count, a duration, a diff) and a status. |
 | `/ledger-ui-treeview` | `treeview`, `tree_item`, `tree` | A tree view: a hierarchical list whose branches expand and collapse. |
 | `/ledger-ui-typography` | `heading`, `text`, `text_link`, `inline_code`, `kbd`, `typography` | Ledger UI's type scale: headings, running text, text links, inline code and keyboard keys. |
@@ -4049,6 +4050,34 @@ To-do list: tasks in colored groups that fold, each with a checkbox and a "+ To 
 
 ```heex
 <.todo_list groups={@groups} id="id" />
+```
+
+#### TopCard
+
+The cards at the top of a board: `top_card/1`, the frame the other three share, and on it `count_card/1` (a count with the rows that make it up),…
+
+`<.count_card>` — A count with the rows that make it up.
+
+```heex
+<.count_card count={@count} id="id" label="label" />
+```
+
+`<.split_card>` — A value split in bands.
+
+```heex
+<.split_card bands={@bands} id="id" title="title" value={@value} />
+```
+
+`<.top_card>` — The frame of the top cards.
+
+```heex
+<.top_card id="id" title="title" />
+```
+
+`<.total_chart>` — A value and its columns.
+
+```heex
+<.total_chart id="id" label="label" value={@value} />
 ```
 
 #### Vehicle

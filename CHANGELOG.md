@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.48.0 — 2027-01-01
+
+### Novidades
+
+- **`top_card`, `count_card`, `split_card` e `total_chart` (novos):** os cartões do topo de um quadro, no visual do canvas de design. `top_card` é a moldura (título, etiqueta, valor grande, selo de status, legenda e um espaço à direita do cabeçalho); os outros três a usam. `count_card` mostra uma contagem e as linhas que a formam, cada uma com um botão, e um texto com um "ok" quando não há nada. `split_card` divide um valor em faixas numa barra lisa: cada faixa é um botão que escolhe a faixa (as outras esmaecem), com o percentual em uma casa decimal no formato do idioma. `total_chart` mostra o valor e as colunas de cada período; o valor da coluna aparece ao passar o mouse ou focar. Os quatro aceitam `size` (`lg`, o padrão, ou `md`, o compacto do canvas), `heading`, `loading` (esqueleto com `aria-busy`) e funcionam com número ou `Decimal` (#377).
+- **`drawer` · `footer_align="actions"` e `sheet_footer` · `align="actions"`:** o rodapé de uma decisão. Os botões ficam todos com 40px de altura e canto de 10px, sempre em uma linha (encolhem, com reticências se o texto estiver num `<span>`), e o botão com `data-role="danger"` vai para a esquerda, escrito como texto. Vale também em `layout="page"`. O padrão não muda (#377).
+
 ## 0.47.0 — 2027-01-01
 
 ### Novidades

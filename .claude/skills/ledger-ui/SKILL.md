@@ -194,6 +194,7 @@ Component skills are not listed automatically (`disable-model-invocation`): read
 - `.claude/skills/ledger-ui-todo-list/SKILL.md`: todo_list - To-do list: tasks in colored groups that fold, each with a checkbox and a "+ To do" row.
 - `.claude/skills/ledger-ui-tool/SKILL.md`: tool - A tool call an agent makes (running a command, reading a file), from input to output, as a line of a `LedgerUI.Components.Trace.trace/1`: a plain line while it runs, a step that opens on its output once it has one, red when it fails. A call that waits for the user is a `tool_approval/1` card with Deny and Approve.
 - `.claude/skills/ledger-ui-tooltip/SKILL.md`: tooltip - A short hint around a trigger (`<.tooltip>`).
+- `.claude/skills/ledger-ui-top-card/SKILL.md`: top_card - The cards at the top of a board: `top_card/1`, the frame the other three share, and on it `count_card/1` (a count with the rows that make it up), `split_card/1` (a value split in bands, each a button) and `total_chart/1` (a value and its columns).
 - `.claude/skills/ledger-ui-trace/SKILL.md`: trace - What an agent did, one line per step: an icon, a title that truncates, an optional description (a count, a duration, a diff) and a status. A step can open to show its output, link somewhere, or group the steps under it.
 - `.claude/skills/ledger-ui-treeview/SKILL.md`: treeview - A tree view: a hierarchical list whose branches expand and collapse.
 - `.claude/skills/ledger-ui-typography/SKILL.md`: typography - Ledger UI's type scale: headings, running text, text links, inline code and keyboard keys.

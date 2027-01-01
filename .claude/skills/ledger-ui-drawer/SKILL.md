@@ -73,6 +73,23 @@ initials in a 40px square (10px corners) before the title, as an alternative to 
       </:footer>
     </.drawer>
 
+## Footer of actions
+
+`footer_align="actions"` (also `align="actions"` of `sheet_footer/1`, and with `layout="page"`) is the footer of a
+decision: the `[data-part=button]` children are all 40px tall with 10px corners, in one line whatever the width
+(they shrink; put the text in a `<span>` and it ends in an ellipsis). The child with `data-role="danger"` goes to
+the left, the others to the right; without one, all go right. Write it first, so the Tab order follows what is seen. Write the destructive one as a text button
+(`variant="ghost"` in the error colour):
+
+    <.drawer id="rule" title="Rule" footer_align="actions">
+      ...
+      <:footer>
+        <.button variant="ghost" color="error" data-role="danger"><span>End</span></.button>
+        <.button variant="outline"><span>Simulate</span></.button>
+        <.button variant="solid"><span>Change rule</span></.button>
+      </:footer>
+    </.drawer>
+
 ## Width
 
 `size` picks a fixed width (`sm` 400 px, `md`, `lg`, `wide` 800 px, `xl` 1080 px). Two ways to take another:
@@ -126,7 +143,7 @@ to `layout="page"`. `sheet/1` takes the same; note that its `placement` is `bott
 | `icon_style` | `:string` | `"circle"` | `circle`, `tile` - `tile`: a 40px box with 12px corners and an 18px icon (default: a 36px circle). |
 | `header_rule` | `:boolean` | `false` | Opt-in: a `border-b border-line` rule under the header with `pb-3.5` (the canvas' flush drawer). Default: no rule. |
 | `avatar` | `:string` | `nil` | Initials in a 40px square with 10px corners before the title, as an alternative to `icon` (`icon` wins when both are given). |
-| `footer_align` | `:string` | `"end"` | `end`, `between` - `between`: the first child of the footer goes to the left, the others to the right ("Cancel" left, "Save" right). Default `end`. |
+| `footer_align` | `:string` | `"end"` | `end`, `between`, `actions` - `between`: the first child of the footer goes to the left, the others to the right ("Cancel" left, "Save" right). `actions`: every `[data-part=button]` child 40px tall with 10px corners, in one line (they shrink, the text ends in an ellipsis when it is in a `<span>`); the child with `data-role="danger"` goes to the left, the others to the right. Default `end`. |
 | `footer_tone` | `:string` | `"tray"` | `tray`, `body` - `body`: the footer without the `bg-tray` band, on the background of the body. Default `tray`. |
 | `class` | `:any` | `nil` | Merged into the sliding frame. |
 | `panel_class` | `:any` | `nil` |  |
@@ -179,7 +196,7 @@ Same as `drawer/1` (same attributes and slots), under the name the design vitrin
 | `icon_style` | `:string` | `"circle"` | `circle`, `tile` - `tile`: a 40px box with 12px corners and an 18px icon (default: a 36px circle). |
 | `header_rule` | `:boolean` | `false` | Opt-in: a `border-b border-line` rule under the header with `pb-3.5` (the canvas' flush drawer). Default: no rule. |
 | `avatar` | `:string` | `nil` | Initials in a 40px square with 10px corners before the title, as an alternative to `icon` (`icon` wins when both are given). |
-| `footer_align` | `:string` | `"end"` | `end`, `between` - `between`: the first child of the footer goes to the left, the others to the right ("Cancel" left, "Save" right). Default `end`. |
+| `footer_align` | `:string` | `"end"` | `end`, `between`, `actions` - `between`: the first child of the footer goes to the left, the others to the right ("Cancel" left, "Save" right). `actions`: every `[data-part=button]` child 40px tall with 10px corners, in one line (they shrink, the text ends in an ellipsis when it is in a `<span>`); the child with `data-role="danger"` goes to the left, the others to the right. Default `end`. |
 | `footer_tone` | `:string` | `"tray"` | `tray`, `body` - `body`: the footer without the `bg-tray` band, on the background of the body. Default `tray`. |
 | `class` | `:any` | `nil` | Merged into the sliding frame. |
 | `panel_class` | `:any` | `nil` |  |
@@ -251,7 +268,7 @@ The footer of a sheet: the buttons, aligned to the end on a tinted bar (`tone="b
 
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
-| `align` | `:string` | `"end"` | `end`, `between` - `between`: the first child to the left, the others to the right. |
+| `align` | `:string` | `"end"` | `end`, `between`, `actions` - `between`: the first child to the left, the others to the right. `actions`: the buttons 40px tall with 10px corners in one line, the one with `data-role="danger"` to the left (see `footer_align` of `drawer/1`). |
 | `tone` | `:string` | `"tray"` | `tray`, `body` - `body`: no `bg-tray` band (the background of the body). |
 | `class` | `:any` | `nil` |  |
 

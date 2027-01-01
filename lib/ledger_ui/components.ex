@@ -161,6 +161,7 @@ defmodule LedgerUI.Components do
     LedgerUI.Components.Toast,
     LedgerUI.Components.Tool,
     LedgerUI.Components.Tooltip,
+    LedgerUI.Components.TopCard,
     LedgerUI.Components.Trace,
     LedgerUI.Components.Treeview,
     LedgerUI.Components.Typography,

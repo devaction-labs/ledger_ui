@@ -310,9 +310,9 @@ defmodule LedgerUI.Components.TopCard do
         <li
           :for={r <- @row}
           id={r[:id]}
-          class="flex min-h-14 items-center justify-between gap-3 py-2 last:min-h-12 last:pb-0"
+          class="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2 last:min-h-12 last:pb-0"
         >
-          <div class="flex min-w-0 flex-1 flex-col gap-px">
+          <div class="flex min-w-0 flex-[1_1_8rem] flex-col gap-px">
             <p class="m-0 text-sm font-medium [overflow-wrap:anywhere]">{r.title}</p>
             <p :if={r[:note]} class="m-0 text-[13px] text-muted">{r.note}</p>
           </div>
@@ -450,7 +450,9 @@ defmodule LedgerUI.Components.TopCard do
     """
   end
 
-  @band "flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-2 text-left text-sm sm:min-h-10"
+  # The name asks for 6rem: where it does not have them (a card under some 320px) the value and the share go to a
+  # second line, instead of the name vanishing and the share leaving the card.
+  @band "flex min-h-11 w-full flex-wrap items-center gap-x-2.5 rounded-[10px] px-2 py-1.5 text-left text-sm sm:min-h-10"
 
   @band_button @band <>
                  " group cursor-pointer border-0 bg-transparent font-[inherit] text-inherit transition-colors duration-100 " <>
@@ -500,10 +502,12 @@ defmodule LedgerUI.Components.TopCard do
       data-tone={@b.tone}
       class={["size-2.5 flex-none rounded-[3px]", @b.bg]}
     ></i>
-    <span class="min-w-0 flex-1 truncate" title={@b.label}>{@b.label}</span>
-    <span class="shrink-0 whitespace-nowrap tabular-nums">{@b.text}</span>
-    <span class="flex w-12 shrink-0 justify-end text-[13px] whitespace-nowrap text-muted tabular-nums group-aria-pressed:text-ink-2">
-      {@b.percent}
+    <span class="min-w-0 flex-[1_1_6rem] truncate" title={@b.label}>{@b.label}</span>
+    <span data-part="split-card-figures" class="ml-auto flex shrink-0 items-center gap-2.5">
+      <span class="whitespace-nowrap tabular-nums">{@b.text}</span>
+      <span class="flex w-12 justify-end text-[13px] whitespace-nowrap text-muted tabular-nums group-aria-pressed:text-ink-2">
+        {@b.percent}
+      </span>
     </span>
     """
   end

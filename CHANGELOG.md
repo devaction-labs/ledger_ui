@@ -1,5 +1,12 @@
 # Changelog
 
+## Não lançado
+
+### Correções
+
+- **`split_card` · cartão estreito:** com menos de uns 320px de largura, o nome da faixa sumia e o percentual passava da borda. Agora o valor e o percentual descem para uma segunda linha.
+- **`count_card` · cartão estreito:** o botão desce para baixo do título, em vez de espremê-lo e quebrar as palavras no meio.
+
 ## 0.48.0 — 2027-01-01
 
 ### Novidades

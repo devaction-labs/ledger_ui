@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.48.0 — 2027-01-01
 
 ### Novidades
 

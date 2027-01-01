@@ -78,7 +78,7 @@ initials in a 40px square (10px corners) before the title, as an alternative to 
 `footer_align="actions"` (also `align="actions"` of `sheet_footer/1`, and with `layout="page"`) is the footer of a
 decision: the `[data-part=button]` children are all 40px tall with 10px corners, in one line whatever the width
 (they shrink; put the text in a `<span>` and it ends in an ellipsis). The child with `data-role="danger"` goes to
-the left, the others to the right; without one, all go right. Write the destructive one as a text button
+the left, the others to the right; without one, all go right. Write it first, so the Tab order follows what is seen. Write the destructive one as a text button
 (`variant="ghost"` in the error colour):
 
     <.drawer id="rule" title="Rule" footer_align="actions">

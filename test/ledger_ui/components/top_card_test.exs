@@ -381,4 +381,29 @@ defmodule LedgerUI.Components.TopCardTest do
     assert html =~ ~r/left-1\/2 -translate-x-1\/2[^>]*>\s*T2</
     assert html =~ ~r/right-0 min-w-full[^>]*>\s*T3</
   end
+
+  test "the segments fill the bar with fractional values" do
+    assigns = %{
+      bands: [
+        %{key: "a", label: "A", value: 0.001, text: "a"},
+        %{key: "b", label: "B", value: 0.003, text: "b"}
+      ]
+    }
+
+    html = rendered_to_string(~H|<.split_card id="s" title="T" value="1" bands={@bands} />|)
+    assert html =~ "flex:25 1 0"
+    assert html =~ "flex:75 1 0"
+  end
+
+  test "a column without a key is selected by its label" do
+    assigns = %{cols: [%{label: "A", value: 10}, %{label: "B", value: 5}]}
+
+    html =
+      rendered_to_string(
+        ~H|<.total_chart id="t" label="L" value="1" columns={@cols} active="B" on_select="x" />|
+      )
+
+    assert html =~ ~r/id="t-col-1"[^>]*aria-pressed="true"/
+    assert html =~ ~r/id="t-col-0"[^>]*aria-pressed="false"/
+  end
 end

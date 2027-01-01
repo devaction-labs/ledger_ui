@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.45.0 — 2027-01-01
+
+Sem os atributos novos nada muda: as peças abaixo são todas opcionais.
+
+### Novidades
+
+- **Gradiente da marca (`--lu-fill-brand`, `--lu-on-fill-brand`):** do tom escuro do kit até o `accent`, no claro e no escuro. A luminosidade da ponta colorida é limitada, então o texto passa de 4,5:1 com qualquer `accent`. Trocar o `--color-accent` recolore tudo; para outro gradiente, redefina `--lu-fill-brand-from` e `--lu-fill-brand-to` (ou o token inteiro) no `:root` do app. Utilitários `bg-fill-brand`, `bg-fill-brand-y`, `text-on-fill-brand` e `ring-fill-brand`. Entra em `button variant="brand"`, `segmented selected_style="brand"` (o deslize continua) e `sidebar active_style="brand"` (#358).
+- **`progress`, `progress_stack` e `segment_bar` · hachura, marcador e trilha:** `pattern="hatched"` põe listras paradas sobre qualquer cor, `marker` desenha o traço claro na ponta e `track="framed"` dá borda e respiro à trilha. A cor nova é a `brand`, o gradiente (#359).
+- **`bar_chart` · colunas em cápsula:** `shape="capsule"`, `pattern="hatched"`, `marker`, `highlight_tone`, `rest_tone`, `highlight_wide` e `reference={%{value: 34, label: "Média"}}`, a linha tracejada na escala das colunas (uma ou várias). Tons novos: `brand` e `ghost` (#360).
+- **`line_chart` · eixo à direita, mês em destaque e linha em gradiente:** `axis_side="end"`, `x_focus="box"` (a caixa em volta do rótulo do ponto; um dia sem rótulo marca o mês dele) e `stroke: "brand"` na série (#361).
+- **`sidebar` · grupos em cartões:** `group_style="card"` nos formatos `sections`, `tree`, `nested` e `aurora`, com a linha vertical e a marca ao lado do item ativo. O slot `:brand_card` é o cartão da marca no topo (nome, etiqueta e um valor), `badge_tone` (`pos`, `warn`, `neg`, `neutral`) faz etiqueta do contador ou do texto do `badge`, e `item_size="lg"` são itens de 40px. Recolher, teclado, `persist_groups`, `active_link` e o menu do celular seguem iguais (#362).
+- **`button` · ícone em círculo:** `trailing_style="circle"` e `leading_style="circle"`, com `circle_tone` (`auto`, `brand`, `white`) e `justify="between"`, em todas as variantes (#363).
+- **`kpi_strip` · variação em etiqueta:** `delta_position="label"` leva a variação para a linha do nome, `delta_style="pill"` a desenha como etiqueta (com seta só quando o item tem `:trend`), `delta_tone` ganha `warn` e `neutral`, e `surface="sunken"` é a faixa que fica dentro de um cartão (#364).
+
+### Correções
+
+- **`line_chart` · rótulos vazios no eixo X:** uma lista como `["jul", "", "", "ago"]` perdia rótulos em telas estreitas, porque os vazios também ocupavam espaço. Agora só os que têm texto contam.
+
 ## 0.44.0 — 2026-12-31
 
 ### Novidades

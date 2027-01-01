@@ -14,6 +14,7 @@
 ### Correções
 
 - **`map_tracker` · card com `:if`:** um `<:popover :if={@selected}>`, como na documentação, não aparecia quando o mapa abria sem seleção. Agora aparece.
+- **`map_tracker` · um ponto só:** sem `zoom`, um mapa com um único ponto abria no zoom máximo do provedor. Agora abre no 16.
 
 ## 0.45.0 — 2027-01-01
 
@@ -32,6 +33,7 @@ Sem os atributos novos nada muda: as peças abaixo são todas opcionais.
 ### Correções
 
 - **`line_chart` · rótulos vazios no eixo X:** uma lista como `["jul", "", "", "ago"]` perdia rótulos em telas estreitas, porque os vazios também ocupavam espaço. Agora só os que têm texto contam.
+- **`bar_chart` · curva do `overlay`:** ela ficava espremida à esquerda, com a largura igual à altura do gráfico, e podia passar da borda no celular. Agora vai do meio da primeira coluna ao meio da última.
 
 ## 0.44.0 — 2026-12-31
 

@@ -76,6 +76,7 @@ answers by re-rendering `options`. Options may carry `:hint` (a dimmed note at t
 | `open` | `:boolean` | `false` | Renders the list open (static previews). |
 | `class` | `:any` | `nil` |  |
 | `remote` | `:map` | `nil` | `@remote.name` of `LedgerUI.Remote.attach/3`: fills `options`, `on_search`, `debounce` and, for a value no longer in the options, `display_value`. |
+| `option_wrap` | `:boolean` | `false` | `true`: the long label of each option of the list wraps onto more lines and the row grows (at least 34px), as in `select` and `pillbox`. The field keeps its size. |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
 
 Any other HTML/phx attribute goes to the root element, including `autofocus`, `form`, `required`.

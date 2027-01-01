@@ -179,7 +179,7 @@ Stores on a street map, with a list that leads to each of them:
 
 ## Vehicles
 
-With `vehicle:` a marker is the vehicle itself, seen from above and turned to the direction of the road:
+With `vehicle:` a marker (`kind: "vehicle"`, which may be left out) is the vehicle itself, seen from above and turned to the direction of the road:
 
     routes={[
       %{id: "r1", polyline: @polyline, travelled: true},

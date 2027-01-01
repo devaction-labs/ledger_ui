@@ -160,12 +160,12 @@ defmodule LedgerUI.Components.KpiCardOpsTest do
       """)
 
     assert html =~ ~s(data-part="kpi-footer")
-    assert html =~ ~r/data-tone="pos" class="[^"]*bg-series-1[^"]*"><\/i>15 em estoque/
+    assert html =~ ~r/data-tone="pos" class="[^"]*bg-mark-pos[^"]*"><\/i>15 em estoque/
 
     assert html =~
-             ~r/data-tone="warn" class="[^"]*size-1\.5 rounded-full bg-series-3[^"]*"><\/i>8 baixos/
+             ~r/data-tone="warn" class="[^"]*size-1\.5 rounded-full bg-mark-warn[^"]*"><\/i>8 baixos/
 
-    assert html =~ ~r/data-tone="neg" class="[^"]*bg-series-4[^"]*"><\/i>6 zerados/
+    assert html =~ ~r/data-tone="neg" class="[^"]*bg-mark-neg[^"]*"><\/i>6 zerados/
     assert html =~ ~r/data-tone="c3" class="[^"]*bg-series-3[^"]*"><\/i>3 em encomenda/
     assert html =~ "h-2.5 w-[3px]"
   end

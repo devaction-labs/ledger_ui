@@ -341,6 +341,18 @@ defmodule LedgerUI.Components.MapTrackerTest do
       assert [%{"route" => "r2", "at" => nil}] = data(html, "markers")
     end
 
+    test "`vehicle:` needs no `kind`; with another kind a marker without `at` raises" do
+      route = %{id: "r1", points: [{0, 0}, {0, 1}]}
+      marker = %{id: "a", vehicle: "van", route: "r1", progress: 0.5}
+
+      assert [%{"kind" => "vehicle", "vehicle" => "van", "progress" => 0.5}] =
+               data(mt([marker], [route]), "markers")
+
+      assert_raise ArgumentError, ~r/needs `at/, fn ->
+        mt([Map.put(marker, :kind, "stop")], [route])
+      end
+    end
+
     test "a vehicle with `progress` on a route without points raises, with `at` it does not" do
       empty = %{id: "r1", points: []}
       vehicle = %{id: "a", kind: "vehicle", vehicle: "van", route: "r1", progress: 0.5}

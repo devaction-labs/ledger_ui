@@ -14,7 +14,7 @@ defmodule LedgerUI.Components.CountdownBarTest do
     assert html =~ "width:70%"
     assert html =~ "bg-ink-2"
     assert html =~ "bg-line"
-    assert r(~H|<.countdown_bar value={0.2} tone="warn" />|) =~ "bg-series-3"
+    assert r(~H|<.countdown_bar value={0.2} tone="warn" />|) =~ "bg-mark-warn"
   end
 
   test "values out of range are clamped; junk is zero" do

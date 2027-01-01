@@ -25,7 +25,7 @@ defmodule LedgerUI.Components.TargetSparkline do
   @bottom 14
 
   @box "relative h-[46px] w-full"
-  @dot "absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-panel bg-series-3"
+  @dot "absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-panel bg-mark-warn"
 
   attr :id, :string, required: true, doc: "Names the gradient of the fill, so it must be unique."
   attr :values, :list, required: true, doc: "Numbers for the line."

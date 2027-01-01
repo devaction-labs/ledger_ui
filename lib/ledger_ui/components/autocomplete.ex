@@ -71,6 +71,11 @@ defmodule LedgerUI.Components.Autocomplete do
       "`@remote.name` of `LedgerUI.Remote.attach/3`: fills `options`, `on_search`, `debounce` and, " <>
         "for a value no longer in the options, `display_value`."
 
+  attr :option_wrap, :boolean,
+    default: false,
+    doc:
+      "`true`: the long label of each option of the list wraps onto more lines and the row grows (at least 34px), as in `select` and `pillbox`. The field keeps its size."
+
   attr :rest, :global, include: ~w(autofocus form required)
 
   slot :option
@@ -129,6 +134,7 @@ defmodule LedgerUI.Components.Autocomplete do
       )
       |> assign(:root_class, ["w-full", assigns.class])
       |> assign(:option_class, Options.option_class())
+      |> assign(:option_wrap_class, Options.option_wrap_class(assigns.option_wrap, :autocomplete))
       |> assign(:label_class, Options.group_label_class())
       |> assign(:list_id, assigns.id <> "-list")
       |> assign(:on_create_js, on_create(assigns.on_create))
@@ -151,6 +157,7 @@ defmodule LedgerUI.Components.Autocomplete do
         box_class: [:size, :errors, :disabled],
         root_class: [:class],
         option_class: [],
+        option_wrap_class: [:option_wrap],
         label_class: [],
         list_id: [:id],
         on_create_js: [:on_create],
@@ -223,7 +230,8 @@ defmodule LedgerUI.Components.Autocomplete do
             Options.panel_class(),
             "mt-1.5",
             LedgerUI.Components.Modal.Support.open_class(),
-            @option_class
+            @option_class,
+            @option_wrap_class
           ]}
           role="listbox"
           hidden={!@open}

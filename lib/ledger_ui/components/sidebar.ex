@@ -182,6 +182,25 @@ defmodule LedgerUI.Components.Sidebar do
     * Foot: `search` is the "Comando /" button (`label`, `kbd`, `click` or `navigate`) under the brand; `plan` is
       `%{name:, text:, value:}`, drawn as "Plano Pro · 62% do limite" over a 4px bar (`value` 0..100).
 
+  ## Groups in cards
+
+  `group_style="card"` puts each group in a card of its own, `active_style="brand"` fills the active item with the
+  brand gradient (`--lu-fill-brand`) and the `:brand_card` slot draws the card of the brand on top. `badge_tone` (`pos`,
+  `warn`, `neg`, `neutral`) makes a tag of the `count` or of the text of the `badge`:
+
+      <.sidebar id="menu" group_style="card" active_style="brand" persist_groups current={@path} nav={[
+        %{group: "Overview", collapsible: true, keep_open: true, items: [
+          %{label: "Finance", icon: "home", navigate: ~p"/finance"},
+          %{label: "Boards", icon: "grid", navigate: ~p"/boards", count: 6}]},
+        %{group: "Money", collapsible: true, keep_open: true, items: [
+          %{label: "Entries", icon: "invoice", navigate: ~p"/entries", count: 5, badge_tone: "warn"},
+          %{label: "Investments", icon: "trend-up", navigate: ~p"/invest", badge: "+1.5%", badge_tone: "pos"}]}
+      ]}>
+        <:brand_card name="Casa Nativa" icon="home" tag="Finance" label="Available cash" value="$84,120.50" />
+      </.sidebar>
+
+  The collapse, the keyboard, `persist_groups`, `active_link` and the phone menu are the ones of the format.
+
   ## The midone format
 
   The menu of the Midone template (`<.shell layout="midone">`). It sits on the frame, `bg-shell` with the text in `on-shell`
@@ -420,9 +439,9 @@ defmodule LedgerUI.Components.Sidebar do
 
   attr :item_size, :string,
     default: "sm",
-    values: ~w(sm md),
+    values: ~w(sm md lg),
     doc:
-      "Height of the menu items: `sm` is 36px, `md` is 38px. The children and the collapsed rail keep their own."
+      "Height of the menu items: `sm` is 36px, `md` is 38px, `lg` is 40px. The children and the collapsed rail keep their own."
 
   attr :brand_radius, :string,
     default: "default",
@@ -431,9 +450,15 @@ defmodule LedgerUI.Components.Sidebar do
 
   attr :active_style, :string,
     default: "raised",
-    values: ~w(raised flat),
+    values: ~w(raised flat brand),
     doc:
-      "The active item: `raised` is the panel with a hairline ring and a shadow; `flat` is the quiet `bg-selected` fill, no shadow and no ring. Works for the server's mark and for `active_link`."
+      "The active item: `raised` is the panel with a hairline ring and a shadow; `flat` is the quiet `bg-selected` fill, no shadow and no ring; `brand` is the brand gradient (`--lu-fill-brand`) with the text in `on-fill-brand` (not for `midone`, whose active item is a tab). Works for the server's mark and for `active_link`."
+
+  attr :group_style, :string,
+    default: "plain",
+    values: ~w(plain card),
+    doc:
+      "`card`: each group in a bordered card of its own (radius 14) on a sunken menu, its items along a vertical line with an accent mark beside the active one. For `sections`, `tree`, `nested` and `aurora`; the other formats raise. The menu is 288px wide (in `aurora` the width stays in `--lu-sidebar-open-w`). See \"Groups in cards\"."
 
   attr :collapsed_style, :string,
     default: "default",
@@ -467,6 +492,11 @@ defmodule LedgerUI.Components.Sidebar do
       doc:
         "`neg`, `pos`, `warn`, `info`: the colour of the badge (`error`, `success` and `warning` are aliases)."
 
+    attr :badge_tone, :string,
+      values: ~w(pos warn neg neutral),
+      doc:
+        "Draws the `badge` text (or the `count`) as a tag of this tone; collapsed, it is a dot at the corner of the item."
+
     attr :active, :boolean
 
     attr :hotkey, :string,
@@ -490,6 +520,23 @@ defmodule LedgerUI.Components.Sidebar do
   end
 
   slot :brand_mark, doc: "Replaces the logo and the name of the brand."
+
+  slot :brand_card,
+    doc:
+      "A card in the brand gradient at the top, in place of the brand (`sections`, `tree`, `nested`, `aurora`); its content, if any, goes at the end of the card. Collapsed, it is the 40px tile of the logo." do
+    attr :name, :string, required: true
+
+    attr :tag, :string,
+      doc:
+        "A small tag at the end of the line of the name (a line under it in the formats with the collapse button: `tree` and `aurora`)."
+
+    attr :logo, :string, doc: "The letters of the logo; default: the first of the name."
+    attr :icon, :string, doc: "An icon of the kit in place of the letters."
+    attr :src, :string, doc: "The URL of the logo image."
+    attr :label, :string, doc: "The label of the line under the name (\"Available cash\")."
+    attr :value, :string, doc: "Its value."
+  end
+
   slot :mobile_drawer, doc: "Content of the menu body shown only below 768px."
   slot :sidebar_footer, doc: "At the end of the foot of the menu."
 
@@ -524,6 +571,12 @@ defmodule LedgerUI.Components.Sidebar do
               ~s|format="#{format}"; the menu is marked by the server (`current`)|
     end
 
+    if assigns.group_style == "card" and format in ["rail", "card", "midone"] do
+      raise ArgumentError,
+            "LedgerUI.Components.Sidebar.sidebar/1: `group_style=\"card\"` does not work with " <>
+              ~s|format="#{format}"; use `sections`, `tree`, `nested` or `aurora`|
+    end
+
     # the card is a fixed 240px column: it neither collapses nor remembers a collapse
     assigns = if format == "card", do: assign(assigns, :collapsed, false), else: assigns
 
@@ -534,7 +587,10 @@ defmodule LedgerUI.Components.Sidebar do
         :classes,
         root_classes(
           format,
-          assigns.variant,
+          if(assigns.group_style == "card" and format != "aurora",
+            do: {:cards, assigns.variant},
+            else: assigns.variant
+          ),
           cx([
             assigns.class,
             item_look(assigns.item_size, assigns.active_style),
@@ -573,6 +629,7 @@ defmodule LedgerUI.Components.Sidebar do
               :class,
               :item_size,
               :active_style,
+              :group_style,
               :brand_radius,
               :collapsed_style
             ],
@@ -623,6 +680,8 @@ defmodule LedgerUI.Components.Sidebar do
         brand={@brand}
         workspace={@workspace}
         brand_mark={@brand_mark}
+        brand_card={@brand_card}
+        group_style={@group_style}
         user={@user}
         footer={@footer}
         show_user={@show_user}
@@ -721,11 +780,18 @@ defmodule LedgerUI.Components.Sidebar do
   # The item height and the active look are set from the root, as descendant utilities (they have
   # more specificity than the item's own `h-9` / `bg-panel`), so every format and the `active_link`
   # hook share them without threading an attr through each private piece.
-  @item_sizes %{"sm" => nil, "md" => "[&_[data-lu-sb-item]]:h-[38px]"}
+  @item_sizes %{
+    "sm" => nil,
+    "md" => "[&_[data-lu-sb-item]]:h-[38px]",
+    "lg" => "[&_[data-lu-sb-item]]:h-10"
+  }
   @active_styles %{
     "raised" => nil,
     "flat" =>
-      "[&_a[aria-current=page]]:bg-selected [&_a[aria-current=page]]:shadow-none [&_a[aria-current=page]]:ring-0"
+      "[&_a[aria-current=page]]:bg-selected [&_a[aria-current=page]]:shadow-none [&_a[aria-current=page]]:ring-0",
+    "brand" =>
+      "[&_a[aria-current=page]]:bg-fill-brand [&_a[aria-current=page]]:text-on-fill-brand [&_a[aria-current=page]]:ring-fill-brand " <>
+        "[&_a[aria-current=page]_svg]:text-on-fill-brand [&_a[aria-current=page]_[data-part=sidebar-item-count]:not([data-tone])]:text-on-fill-brand"
   }
 
   @collapsed_looks %{
@@ -789,6 +855,19 @@ defmodule LedgerUI.Components.Sidebar do
     ])
   end
 
+  # `group_style="card"`: the menu is a sunken box and its groups are the cards
+  # (`nested` does not scroll by itself, as without the cards: its menus open beside it)
+  defp root_classes(format, {:cards, variant}, class) do
+    cx([
+      @root,
+      "relative w-[288px] flex-col gap-2.5 rounded-[20px] border border-line-strong bg-sunken p-2.5",
+      "data-[collapsed]:w-(--lu-rail-collapsed,62px) data-[collapsed]:overflow-visible data-[collapsed]:px-1.5",
+      format != "nested" && "not-data-[collapsed]:overflow-y-auto",
+      variant == "floating" && "m-2.5",
+      class
+    ])
+  end
+
   defp root_classes(_, variant, class),
     do: cx([@root, "w-[260px] flex-col gap-0.5 p-3", @collapsible, @looks[variant], class])
 
@@ -830,10 +909,12 @@ defmodule LedgerUI.Components.Sidebar do
 
   defp sb_sections(assigns) do
     ~H"""
-    <.sb_brand brand={@brand_map} brand_mark={@brand_mark} />
+    <.sb_brand :if={@brand_card == []} brand={@brand_map} brand_mark={@brand_mark} />
+    <.sb_brand_card :for={card <- @brand_card} card={card} />
     <.sb_entries
       entries={@entries}
       format="sections"
+      group_style={@group_style}
       id={@id}
       nav_class={@nav_class}
       flat={@flat}
@@ -1136,7 +1217,7 @@ defmodule LedgerUI.Components.Sidebar do
   defp sb_tree(assigns) do
     ~H"""
     <div
-      :if={@brand_map != %{} or @brand_mark != [] or @collapsible}
+      :if={@brand_card == [] and (@brand_map != %{} or @brand_mark != [] or @collapsible)}
       data-part="sidebar-tree-head"
       class="flex items-center gap-2"
     >
@@ -1156,9 +1237,11 @@ defmodule LedgerUI.Components.Sidebar do
         <.icon name="sidebar" />
       </button>
     </div>
+    <.sb_brand_card :for={card <- @brand_card} card={card} toggle={@collapsible && @collapse_label} />
     <.sb_entries
       entries={@entries}
       format="tree"
+      group_style={@group_style}
       id={@id}
       nav_class={@nav_class}
       flat={@flat}
@@ -1177,10 +1260,12 @@ defmodule LedgerUI.Components.Sidebar do
 
   defp sb_nested(assigns) do
     ~H"""
-    <.sb_team brand={@brand_map} id={@id} />
+    <.sb_team :if={@brand_card == []} brand={@brand_map} id={@id} />
+    <.sb_brand_card :for={card <- @brand_card} card={card} />
     <.sb_entries
       entries={@entries}
       format="nested"
+      group_style={@group_style}
       id={@id}
       nav_class={@nav_class}
       flat={@flat}
@@ -1324,6 +1409,7 @@ defmodule LedgerUI.Components.Sidebar do
   # (`@au_card`, radius 18, 56px wide with the rail padding).
   @au_card "flex flex-col gap-1 border border-transparent in-data-[collapsed]:not-in-data-[expanded]:rounded-[18px] in-data-[collapsed]:not-in-data-[expanded]:border-glass-line in-data-[collapsed]:not-in-data-[expanded]:bg-glass in-data-[collapsed]:not-in-data-[expanded]:p-[7px] in-data-[collapsed]:not-in-data-[expanded]:shadow-xs in-data-[collapsed]:not-in-data-[expanded]:backdrop-blur-[14px]"
   @au_shell "flex h-full min-h-0 flex-col gap-2 rounded-[20px] border border-glass-line bg-glass p-2.5 shadow-xs backdrop-blur-[14px] in-data-[collapsed]:not-in-data-[expanded]:contents"
+  @au_shell_cards "flex h-full min-h-0 flex-col gap-2.5 rounded-[20px] border border-line-strong bg-sunken p-2.5 in-data-[collapsed]:not-in-data-[expanded]:contents"
   # The column of the icons: 10px from the edge of the item (the 20px icon centres in the 40px item).
   @au_col "pl-2.5"
   # What leaves in the first half of the change (100ms) and comes back in the second: with opacity and
@@ -1450,9 +1536,15 @@ defmodule LedgerUI.Components.Sidebar do
       data-part="sidebar-aurora"
       class="group/aurora relative flex h-full min-h-0 flex-col gap-3 transition-[width,padding] duration-200 group-data-[peek]/side:absolute group-data-[peek]/side:inset-y-0 group-data-[peek]/side:-left-2 group-data-[peek]/side:z-40 group-data-[peek]/side:w-[calc(var(--lu-sidebar-open-w,248px)_+_16px)] group-data-[peek]/side:rounded-2xl group-data-[peek]/side:bg-app group-data-[peek]/side:p-2 group-data-[peek]/side:shadow-popover"
     >
-      <div data-part="sidebar-aurora-card" class={au_shell()}>
-        <div data-part="sidebar-aurora-top" class={au_card()}>
+      <div data-part="sidebar-aurora-card" class={au_shell(@group_style)}>
+        <.sb_brand_card
+          :for={card <- @brand_card}
+          card={card}
+          toggle={@collapsible && @collapse_label}
+        />
+        <div :if={@brand_card == [] or @search} data-part="sidebar-aurora-top" class={au_card()}>
           <div
+            :if={@brand_card == []}
             data-part="sidebar-aurora-head"
             class="flex min-w-0 items-center in-data-[collapsed]:not-in-data-[expanded]:flex-col in-data-[collapsed]:not-in-data-[expanded]:items-start"
           >
@@ -1548,12 +1640,13 @@ defmodule LedgerUI.Components.Sidebar do
             data-part="sidebar-aurora-nav"
             class={[
               au_card(),
+              @group_style == "card" && "not-in-data-[collapsed]:gap-2.5 in-data-[expanded]:gap-2.5",
               "min-h-0 overflow-x-hidden overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--lu-line-strong)_transparent]",
               "in-data-[collapsed]:not-in-data-[expanded]:[scrollbar-width:none] in-data-[collapsed]:not-in-data-[expanded]:[&::-webkit-scrollbar]:hidden",
               @nav_class
             ]}
           >
-            <.au_run :for={r <- @runs} :key={r.key} run={r} id={@id} />
+            <.au_run :for={r <- @runs} :key={r.key} run={r} id={@id} group_style={@group_style} />
           </div>
           <.au_preview :for={p <- @previews} :key={p.id} id={p.id} preview={p.preview} />
           <.au_menu :for={m <- @menus} :key={m.id} menu={m} />
@@ -1573,7 +1666,8 @@ defmodule LedgerUI.Components.Sidebar do
   end
 
   defp au_card, do: @au_card
-  defp au_shell, do: @au_shell
+  defp au_shell("card"), do: @au_shell_cards
+  defp au_shell(_), do: @au_shell
   defp au_fade, do: @au_fade
 
   defp au_search_click(nil), do: nil
@@ -1581,8 +1675,25 @@ defmodule LedgerUI.Components.Sidebar do
   defp au_search_click(%{navigate: to}) when is_binary(to), do: JS.navigate(to)
   defp au_search_click(_), do: nil
 
+  # `group_style="card"`: the look of a group, set from its box as descendant utilities (they win over the ones of
+  # the heading and of the items). Collapsed, the line and the mark go; `aurora` also drops the box.
+  @group_card "rounded-[14px] border border-line-strong bg-panel p-2 [&>[data-part=sidebar-group-heading]]:mt-0 [&>[data-part=sidebar-group-heading]]:h-8 [&>[data-part=sidebar-group-heading]]:rounded-sm [&>[data-part=sidebar-group-heading]]:px-2 [&>[data-part=sidebar-group-heading]]:py-0 [&>[data-part=sidebar-group-heading]]:font-sans [&>[data-part=sidebar-group-heading]]:text-[13px] [&>[data-part=sidebar-group-heading]]:font-medium [&>[data-part=sidebar-group-heading]]:normal-case [&>[data-part=sidebar-group-heading]]:tracking-normal [&>[data-part=sidebar-group-heading]]:text-ink-2 " <>
+                "[&>[aria-expanded]:hover]:bg-hover [&_[data-part=sidebar-group-items]]:mt-1 [&_[data-part=sidebar-group-items]]:ml-2 [&_[data-part=sidebar-group-items]]:border-l [&_[data-part=sidebar-group-items]]:border-line-strong [&_[data-part=sidebar-group-items]]:pl-2.5 " <>
+                "[&_[data-part=sidebar-group-items]>a[aria-current=page]]:relative [&_[data-part=sidebar-group-items]>a[aria-current=page]]:overflow-visible [&_[data-part=sidebar-group-items]>a[aria-current=page]]:before:absolute [&_[data-part=sidebar-group-items]>a[aria-current=page]]:before:inset-y-2 [&_[data-part=sidebar-group-items]>a[aria-current=page]]:before:-left-3 [&_[data-part=sidebar-group-items]>a[aria-current=page]]:before:w-[3px] [&_[data-part=sidebar-group-items]>a[aria-current=page]]:before:rounded-[2px] [&_[data-part=sidebar-group-items]>a[aria-current=page]]:before:bg-accent-500 [&_[data-part=sidebar-group-items]>a[aria-current=page]]:before:content-[''] " <>
+                "in-data-[collapsed]:not-in-data-[expanded]:[&_[data-part=sidebar-group-items]]:mt-0 in-data-[collapsed]:not-in-data-[expanded]:[&_[data-part=sidebar-group-items]]:ml-0 in-data-[collapsed]:not-in-data-[expanded]:[&_[data-part=sidebar-group-items]]:border-l-0 in-data-[collapsed]:not-in-data-[expanded]:[&_[data-part=sidebar-group-items]]:pl-0 in-data-[collapsed]:not-in-data-[expanded]:[&_[data-part=sidebar-group-items]>a[aria-current=page]]:before:hidden"
+  # a closed group of a collapsed menu has nothing to show: no empty box
+  @sb_group_card @group_card <>
+                   " in-data-[collapsed]:not-in-data-[expanded]:rounded-[13px] in-data-[collapsed]:not-in-data-[expanded]:p-[3px] in-data-[collapsed]:not-in-data-[expanded]:has-[>[hidden]]:hidden"
+  @au_group_card "flex flex-none flex-col " <>
+                   @group_card <>
+                   " in-data-[collapsed]:not-in-data-[expanded]:rounded-none in-data-[collapsed]:not-in-data-[expanded]:border-0 in-data-[collapsed]:not-in-data-[expanded]:bg-transparent in-data-[collapsed]:not-in-data-[expanded]:p-0 in-data-[collapsed]:not-in-data-[expanded]:[&>[data-part=sidebar-group-heading]]:h-0"
+
+  defp au_group_card, do: @au_group_card
+  defp sb_group_card, do: @sb_group_card
+
   attr :run, :map, required: true
   attr :id, :string, required: true
+  attr :group_style, :string, default: "plain"
 
   defp au_run(%{run: %{kind: :items}} = assigns) do
     ~H"""
@@ -1606,12 +1717,13 @@ defmodule LedgerUI.Components.Sidebar do
 
   defp au_run(assigns) do
     ~H"""
-    <.au_group group={@run.group} id={@id} />
+    <.au_group group={@run.group} id={@id} group_style={@group_style} />
     """
   end
 
   attr :group, :map, required: true
   attr :id, :string, required: true
+  attr :group_style, :string, default: "plain"
 
   defp au_group(assigns) do
     g = assigns.group
@@ -1627,7 +1739,10 @@ defmodule LedgerUI.Components.Sidebar do
       )
 
     ~H"""
-    <section data-part="sidebar-aurora-group" class="flex flex-col">
+    <section
+      data-part="sidebar-aurora-group"
+      class={if(@group_style == "card", do: au_group_card(), else: "flex flex-col")}
+    >
       <%= for h <- @heads do %>
         <button
           :if={h.collapsible}
@@ -1802,8 +1917,9 @@ defmodule LedgerUI.Components.Sidebar do
       data-lu-au-label
       class={["min-w-0 flex-1 truncate", au_fade()]}
     >{@item[:label]}</span>
+    <.sb_tone_badge :if={@item[:badge_tone]} item={@item} />
     <span
-      :if={@item[:count] != nil}
+      :if={@item[:count] != nil and !tone_count?(@item)}
       data-part="sidebar-item-count"
       class={["text-[12px] font-normal text-muted tabular-nums", au_fade()]}
     >{@item[:count]}</span>
@@ -1818,7 +1934,7 @@ defmodule LedgerUI.Components.Sidebar do
       ]}
     />
     <span
-      :if={@item[:alert] || @item[:badge]}
+      :if={@item[:alert] || (@item[:badge] && !@item[:badge_tone])}
       data-part="sidebar-aurora-alert"
       role={is_binary(@item[:badge]) && "img"}
       aria-label={is_binary(@item[:badge]) && @item[:badge]}
@@ -2529,6 +2645,127 @@ defmodule LedgerUI.Components.Sidebar do
 
   ## Pieces
 
+  attr :card, :map, required: true
+  attr :toggle, :any, default: nil, doc: "The label of the collapse button, when there is one."
+
+  # The brand card: the gradient, the logo on white, the name, the tag and the line of a figure. Collapsed, only the
+  # logo, on the gradient, in a 40px tile; the button goes under it.
+  defp sb_brand_card(assigns) do
+    ~H"""
+    <div
+      data-part="sidebar-brand-card"
+      class="relative flex-none max-md:mr-12 max-md:block! in-data-[collapsed]:not-in-data-[expanded]:flex in-data-[collapsed]:not-in-data-[expanded]:flex-col in-data-[collapsed]:not-in-data-[expanded]:items-center in-data-[collapsed]:not-in-data-[expanded]:gap-1"
+    >
+      <div class="flex flex-col gap-3.5 rounded-[14px] bg-fill-brand p-3.5 text-on-fill-brand ring-fill-brand in-data-[collapsed]:not-in-data-[expanded]:size-10 in-data-[collapsed]:not-in-data-[expanded]:rounded-[12px] in-data-[collapsed]:not-in-data-[expanded]:p-0">
+        <div class={[
+          "flex min-w-0 items-center gap-2.5",
+          @toggle && "pr-8 in-data-[collapsed]:not-in-data-[expanded]:pr-0"
+        ]}>
+          <span
+            data-part="sidebar-brand-card-logo"
+            class="relative grid size-9 flex-none place-items-center overflow-hidden rounded-[10px] bg-white text-sm font-semibold text-[#17181a] in-data-[collapsed]:not-in-data-[expanded]:size-10 in-data-[collapsed]:not-in-data-[expanded]:rounded-[12px] in-data-[collapsed]:not-in-data-[expanded]:bg-transparent in-data-[collapsed]:not-in-data-[expanded]:text-on-fill-brand [&_svg]:size-[18px]"
+          >
+            <img
+              :if={@card[:src]}
+              src={@card[:src]}
+              alt=""
+              class="absolute inset-0 size-full object-cover"
+            />
+            <.icon :if={!@card[:src] && @card[:icon]} name={sb_icon(@card[:icon])} />
+            <%= if !@card[:src] and !@card[:icon] do %>
+              {@card[:logo] || first_letter(@card[:name])}
+            <% end %>
+          </span>
+          <span class="flex min-w-0 flex-1 flex-col in-data-[collapsed]:not-in-data-[expanded]:sr-only">
+            <b data-part="sidebar-brand-name" class="truncate text-base leading-5 font-semibold">
+              {@card[:name]}
+            </b>
+            <span
+              :if={@card[:tag] && @toggle}
+              data-part="sidebar-brand-card-tag"
+              class="truncate text-xs leading-4 opacity-80"
+            >{@card[:tag]}</span>
+          </span>
+          <span
+            :if={@card[:tag] && !@toggle}
+            data-part="sidebar-brand-card-tag"
+            class="flex-none rounded-[7px] bg-white/14 px-2 py-0.5 text-xs font-medium inset-ring inset-ring-white/22 in-data-[collapsed]:not-in-data-[expanded]:hidden"
+          >{@card[:tag]}</span>
+        </div>
+        <div
+          :if={@card[:label] || @card[:value]}
+          data-part="sidebar-brand-card-line"
+          class="flex items-center justify-between gap-2 rounded-[10px] bg-black/30 px-3 py-2.5 text-[13px] leading-5 whitespace-nowrap inset-ring inset-ring-white/12 in-data-[collapsed]:not-in-data-[expanded]:hidden"
+        >
+          <span class="min-w-0 truncate">{@card[:label]}</span>
+          <b class="font-semibold tabular-nums">{@card[:value]}</b>
+        </div>
+        <div :if={@card[:inner_block]} class="in-data-[collapsed]:not-in-data-[expanded]:hidden">
+          {LedgerUI.Helpers.render_slot_full([@card])}
+        </div>
+      </div>
+      <button
+        :if={@toggle}
+        type="button"
+        data-part="sidebar-brand-card-toggle"
+        data-lu-sb-toggle
+        aria-label={@toggle}
+        aria-keyshortcuts="Control+B Meta+B"
+        class="absolute top-4 right-2 grid size-8 cursor-pointer place-items-center rounded-md text-on-fill-brand outline-none transition-colors duration-150 hover:bg-white/14 focus-visible:ring-2 focus-visible:ring-white/70 max-md:hidden in-data-[collapsed]:not-in-data-[expanded]:static in-data-[collapsed]:not-in-data-[expanded]:size-10 in-data-[collapsed]:not-in-data-[expanded]:text-ink-2 in-data-[collapsed]:not-in-data-[expanded]:hover:bg-hover in-data-[collapsed]:not-in-data-[expanded]:focus-visible:ring-ink [&_svg]:size-[18px]"
+      >
+        <.icon name="sidebar" />
+      </button>
+    </div>
+    """
+  end
+
+  @badge_tones %{
+    "pos" => "bg-pos-soft text-pos",
+    "neg" => "bg-neg-soft text-neg",
+    "warn" => "bg-warn-soft text-warn",
+    "neutral" => "bg-panel text-ink-2 inset-ring inset-ring-line-strong"
+  }
+  @badge_dots %{
+    "pos" => "in-data-[collapsed]:not-in-data-[expanded]:bg-pos",
+    "neg" => "in-data-[collapsed]:not-in-data-[expanded]:bg-neg",
+    "warn" => "in-data-[collapsed]:not-in-data-[expanded]:bg-warn",
+    "neutral" => "in-data-[collapsed]:not-in-data-[expanded]:bg-muted"
+  }
+
+  attr :item, :map, required: true
+
+  # `badge_tone`: the text of the badge (or the count) as a tag; a dot at the corner of the collapsed item
+  defp sb_tone_badge(assigns) do
+    tone = to_string(assigns.item[:badge_tone])
+    tone = if is_map_key(@badge_tones, tone), do: tone, else: "neutral"
+    text = tone_text(assigns.item)
+
+    assigns =
+      assign(assigns, tone: tone, text: text, look: [@badge_tones[tone], @badge_dots[tone]])
+
+    ~H"""
+    <span
+      :if={@text}
+      data-part="sidebar-item-tag"
+      data-tone={@tone}
+      class={[
+        "ml-auto inline-flex h-6 min-w-6 flex-none items-center justify-center rounded-[7px] px-1.5 text-xs leading-none font-semibold tabular-nums",
+        "in-data-[collapsed]:not-in-data-[expanded]:absolute in-data-[collapsed]:not-in-data-[expanded]:top-1.5 in-data-[collapsed]:not-in-data-[expanded]:right-1.5 in-data-[collapsed]:not-in-data-[expanded]:size-[7px] in-data-[collapsed]:not-in-data-[expanded]:min-w-0 in-data-[collapsed]:not-in-data-[expanded]:overflow-hidden in-data-[collapsed]:not-in-data-[expanded]:rounded-full in-data-[collapsed]:not-in-data-[expanded]:p-0 in-data-[collapsed]:not-in-data-[expanded]:indent-[99px] in-data-[collapsed]:not-in-data-[expanded]:text-[0px] in-data-[collapsed]:not-in-data-[expanded]:inset-ring-0",
+        @look
+      ]}
+    >{@text}</span>
+    """
+  end
+
+  defp tone_text(%{badge: b}) when is_binary(b) or is_number(b), do: b
+  defp tone_text(item), do: item[:count]
+
+  # the count is the tag itself
+  defp tone_count?(%{badge_tone: t} = item) when t not in [nil, false],
+    do: not (is_binary(item[:badge]) or is_number(item[:badge]))
+
+  defp tone_count?(_), do: false
+
   attr :brand, :map, required: true
   attr :brand_mark, :list, default: []
   attr :switch, :boolean, default: true
@@ -2776,6 +3013,7 @@ defmodule LedgerUI.Components.Sidebar do
   attr :nav_class, :any, default: nil
   attr :flat, :boolean, default: false
   attr :active_link, :boolean, default: false
+  attr :group_style, :string, default: "plain"
 
   # With `active_link` the items sit in one column that is the `LedgerUI.ActiveLink` hook (#105); the
   # column holds the same entries that are drawn without it.
@@ -2784,7 +3022,7 @@ defmodule LedgerUI.Components.Sidebar do
     <div
       id={"#{@id}-active-link"}
       data-part="sidebar-active-link"
-      class="flex flex-col gap-0.5"
+      class={["flex flex-col", if(@group_style == "card", do: "gap-2.5", else: "gap-0.5")]}
       {LedgerUI.Components.Shell.active_link_attrs(true, :nav)}
     >
       <.sb_entries
@@ -2794,6 +3032,7 @@ defmodule LedgerUI.Components.Sidebar do
         nav_class={@nav_class}
         flat={@flat}
         active_link={false}
+        group_style={@group_style}
       />
     </div>
     """
@@ -2821,7 +3060,13 @@ defmodule LedgerUI.Components.Sidebar do
       >
       </div>
       <.sb_item :if={match?({:loose, _}, run)} item={elem(run, 1)} format={@format} id={@id} />
-      <.sb_group :if={match?({:group, _}, run)} group={elem(run, 1)} format={@format} id={@id} />
+      <.sb_group
+        :if={match?({:group, _}, run)}
+        group={elem(run, 1)}
+        format={@format}
+        id={@id}
+        group_style={@group_style}
+      />
     <% end %>
     """
   end
@@ -2829,8 +3074,17 @@ defmodule LedgerUI.Components.Sidebar do
   attr :group, :map, required: true
   attr :format, :string, required: true
   attr :id, :string, required: true
+  attr :group_style, :string, default: "plain"
 
   defp sb_group(%{group: %{footer: true}} = assigns), do: ~H""
+
+  defp sb_group(%{group_style: "card"} = assigns) do
+    ~H"""
+    <section data-part="sidebar-group-card" class={sb_group_card()}>
+      <.sb_group group={@group} format={@format} id={@id} />
+    </section>
+    """
+  end
 
   defp sb_group(%{format: "card"} = assigns) do
     g = assigns.group
@@ -3231,13 +3485,14 @@ defmodule LedgerUI.Components.Sidebar do
       <.icon name={sb_icon(@item[:icon])} />
     <% end %>
     {if @item[:content], do: LedgerUI.Helpers.render_slot_full(@item[:content]), else: @item[:label]}
+    <.sb_tone_badge :if={@item[:badge_tone]} item={@item} />
     <span
-      :if={@item[:count] != nil and @item[:count_style] != "dot"}
+      :if={@item[:count] != nil and @item[:count_style] != "dot" and !tone_count?(@item)}
       data-part="sidebar-item-count"
       class={if @format == "card", do: card_count_class(), else: nav_r_classes(@item[:alert])}
     >{@item[:count]}</span>
     <span
-      :if={@item[:count] != nil and @item[:count_style] == "dot"}
+      :if={@item[:count] != nil and @item[:count_style] == "dot" and !tone_count?(@item)}
       data-part="sidebar-item-count"
       data-count-style="dot"
       class={nav_dot_classes()}
@@ -3246,7 +3501,7 @@ defmodule LedgerUI.Components.Sidebar do
       {@item[:kbd]}
     </.kbd></span>
     <span
-      :if={@item[:badge]}
+      :if={@item[:badge] && !@item[:badge_tone]}
       data-part="sidebar-item-badge"
       class={nav_r_classes(true)}
       role={is_binary(@item[:badge]) && "img"}
@@ -3529,6 +3784,7 @@ defmodule LedgerUI.Components.Sidebar do
       href: slot[:href],
       count: slot[:count],
       badge: slot[:badge],
+      badge_tone: slot[:badge_tone],
       match_path: slot[:match_path],
       hotkey: slot[:hotkey],
       color: @tones[slot[:tone]],

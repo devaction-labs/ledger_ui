@@ -99,20 +99,25 @@ export default {
       g.setAttribute("x1", pl); g.setAttribute("x2", W - pr)
       g.setAttribute("y1", f(yy)); g.setAttribute("y2", f(yy))
       const l = labels[t]
-      if (l) { l.setAttribute("x", pl - 8); l.setAttribute("y", f(yy + 4)) }
+      if (l) { l.setAttribute("x", d.axis_end ? W : pl - 8); l.setAttribute("y", f(yy + 4)) }
     })
 
     // X labels: from the last to the first, one that would touch the one kept after it is not drawn
     // (measured text widths, `MIN_LABEL_GAP` px of air). The last label always stays.
     const xl = [...parts(svg, "x-label")]
+    this.swapped = null
     xl.forEach((t) => { t.setAttribute("x", f(xs[+t.dataset.i])); t.style.display = "" })
     let edge = Infinity
     for (let k = xl.length - 1; k >= 0; k--) {
       const t = xl[k], cx = xs[+t.dataset.i]
+      if (t.textContent.trim() === "") continue
       const half = this.textWidth(t) / 2
       if (cx + half + MIN_LABEL_GAP > edge) { t.style.display = "none"; continue }
       edge = cx - half
     }
+    // `stroke: "brand"`: the gradient runs over the plot, in the units of the SVG
+    const brand = part(svg, "brand-stroke")
+    if (brand) { brand.setAttribute("x1", pl); brand.setAttribute("x2", pl + iw) }
     // the container is measured: the texts and end points of a fluid chart can show now
     this.el.removeAttribute("data-lu-fluid")
 
@@ -177,6 +182,8 @@ export default {
     guide.setAttribute("y1", pt); guide.setAttribute("y2", pt + ih)
 
     if (this.pinned) this.show(d.pin, true)
+    // the width changed under the pointer or the keyboard: the point in focus follows
+    else if (this.shown != null && this.shown < n && part(this.el, "hover").style.display !== "none") this.show(this.shown, true)
   },
 
   textWidth(t) {
@@ -255,9 +262,13 @@ export default {
       c.style.display = yy == null ? "none" : ""
       if (yy != null) { c.setAttribute("cx", f(gx)); c.setAttribute("cy", f(yy)) }
     })
-    parts(this.el, "x-label").forEach((t) => {
-      if (+t.dataset.i === i) t.setAttribute("data-state", "on"); else t.removeAttribute("data-state")
-    })
+    const xl = [...parts(this.el, "x-label")]
+    if (this.data.x_box) this.unboxLabel()
+    const at = this.data.x_box ? this.periodLabel(xl, i) : xl.find((t) => +t.dataset.i === i)
+    for (const t of xl) {
+      if (t === at) t.setAttribute("data-state", "on"); else t.removeAttribute("data-state")
+    }
+    this.boxLabel(at)
 
     const t = this.data.tips[i]
     tip.replaceChildren()
@@ -293,10 +304,47 @@ export default {
     tip.style.top = Math.max(0, y0 * sc - tip.offsetHeight - 8) + "px"
   },
 
+  // `x_focus="box"`: the label of the point or, when it has none, the last one before it (its month, its week).
+  periodLabel(labels, i) {
+    const named = labels.filter((t) => t.textContent.trim() !== "")
+    return named.filter((t) => +t.dataset.i <= i).at(-1) || named[0]
+  },
+
+  // The bordered box around the label in focus. A label that had no room is drawn while it is in focus, in the
+  // place of the ones it would touch (`unboxLabel` puts them back).
+  boxLabel(t) {
+    const box = part(this.el, "x-box")
+    if (!box || !t) return
+    const span = (l, pad) => { const x = +l.getAttribute("x"), h = this.textWidth(l) / 2 + pad; return [x - h, x + h] }
+    const [from, to] = span(t, 10)
+    this.swapped = []
+    const swap = (l, to) => { this.swapped.push([l, l.style.display]); l.style.display = to }
+    if (t.style.display === "none") swap(t, "")
+    parts(this.el, "x-label").forEach((l) => {
+      if (l === t || l.style.display === "none" || l.textContent.trim() === "") return
+      const [a, b] = span(l, 0)
+      if (b > from && a < to) swap(l, "none")
+    })
+    box.setAttribute("x", f(from))
+    box.setAttribute("width", f(to - from))
+    box.style.display = ""
+  },
+
+  unboxLabel() {
+    (this.swapped || []).forEach(([l, display]) => { l.style.display = display })
+    this.swapped = null
+    const box = part(this.el, "x-box")
+    if (box) box.style.display = "none"
+  },
+
   leave() {
     // pinned: the guide and the tooltip go back to the pinned point
     if (this.pinned) return this.show(this.data.pin)
     this.shown = null
+    if (this.data.x_box) {
+      parts(this.el, "x-label").forEach((t) => t.removeAttribute("data-state"))
+      this.unboxLabel()
+    }
     part(this.el, "hover").style.display = "none"
     part(this.el, "tip").style.display = "none"
   }

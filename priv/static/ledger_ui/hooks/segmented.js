@@ -11,10 +11,14 @@ import {Slide} from "../lib/slide.js"
 
 // (the nearest data-theme decides: a light region inside a dark page is light)
 // the look of `aria-pressed:bg-panel aria-pressed:shadow-xs dark:aria-pressed:bg-ink/8`
-const surface = (el) => ({
+// (`data-lu-selected="brand"`: the look of `aria-pressed:bg-fill-brand aria-pressed:ring-fill-brand`)
+const surface = (el) => el.dataset.luSelected === "brand" ? {
+  background: "var(--lu-fill-brand)",
+  shadow: "inset 0 0 0 1px var(--lu-fill-brand-edge)",
+} : {
   background: el.closest("[data-theme]")?.dataset.theme === "dark" ? "color-mix(in oklab,var(--lu-ink) 8%,transparent)" : "var(--lu-bg-panel)",
   shadow: "var(--lu-shadow-xs)",
-})
+}
 
 export default {
   mounted() {

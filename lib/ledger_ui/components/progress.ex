@@ -21,8 +21,20 @@ defmodule LedgerUI.Components.Progress do
   (`role="progressbar"`, with `aria-valuenow`); with `size="xl"` it is drawn inside the bar
   instead. `active` runs stripes over the bar, `indeterminate` slides it, with `shine` it is a
   light that passes; `loop` fills the bar and empties it again (`mo-fillw`, CSS only).
+
+  `variant="brand"` fills the bar with the brand gradient (`--lu-fill-brand`). `pattern="hatched"` lays
+  still stripes over the fill, `marker` draws a light mark at its end and `track="framed"` puts the bar
+  in a bordered track with 3px of room; the three work alone or together, and in `progress_stack/1` too:
+
+      <.progress value={34} size="lg" variant="brand" pattern="hatched" marker track="framed" label="Limit" />
+      <.progress_stack pattern="hatched" marker track="framed" label="Revenue by source">
+        <:segment value={58} tone="brand" label="Services" />
+        <:segment value={28} tone="violet" label="Products" />
+      </.progress_stack>
   """
   use LedgerUI.Component
+
+  alias LedgerUI.Components.BarLook
 
   @colors ~w(neutral primary secondary info success warning error white)
 
@@ -63,7 +75,8 @@ defmodule LedgerUI.Components.Progress do
     nil => "bg-(--c)",
     "solid" => "bg-(--c)",
     "soft" => "bg-[color-mix(in_oklab,var(--c)_55%,var(--lu-bg-panel))]",
-    "gradient" => "bg-transparent"
+    "gradient" => "bg-transparent",
+    "brand" => "bg-fill-brand"
   }
 
   @bar_image %{
@@ -84,7 +97,27 @@ defmodule LedgerUI.Components.Progress do
     values: [nil | @colors],
     doc: "`nil` (default): the accent fill on a `bg-sunken` track (Panelo)."
 
-  attr :variant, :string, default: nil, values: [nil, "solid", "soft", "gradient"]
+  attr :variant, :string,
+    default: nil,
+    values: [nil, "solid", "soft", "gradient", "brand"],
+    doc:
+      "`gradient` goes from a light accent to `color`; `brand` is the brand gradient (`--lu-fill-brand`), whatever the `color`."
+
+  attr :pattern, :string,
+    default: nil,
+    values: [nil, "hatched"],
+    doc:
+      "`hatched`: still diagonal stripes over the fill, in any `color` and `variant` (`active` is the moving ones and wins)."
+
+  attr :marker, :boolean,
+    default: false,
+    doc: "A light mark at the end of the fill (not on an empty or `indeterminate` bar)."
+
+  attr :track, :string,
+    default: "plain",
+    values: ~w(plain framed),
+    doc:
+      "`framed`: a `bg-panel` track with a border and 3px of room around the fill (the bar keeps the height of `size`, the track is 6px taller)."
 
   attr :size, :string,
     default: nil,
@@ -110,6 +143,7 @@ defmodule LedgerUI.Components.Progress do
     changed0 = assigns.__changed__
     pct = percent(assigns.value, assigns.max)
     xl? = assigns.size == "xl"
+    framed? = assigns.track == "framed"
     aria? = assigns.label != nil and not xl? and not assigns.indeterminate
 
     assigns =
@@ -117,15 +151,22 @@ defmodule LedgerUI.Components.Progress do
       |> assign(
         :classes,
         cx([
-          "overflow-hidden rounded-full h-(--hgt)",
+          "overflow-hidden",
+          if(framed?,
+            do: [BarLook.framed(), "h-[calc(var(--hgt)+6px)]"],
+            else: "rounded-full h-(--hgt)"
+          ),
           if(assigns.color == nil,
-            do: "bg-sunken [--c:var(--lu-accent-500)] [--c-on:var(--lu-bg-panel)]",
+            do: [
+              !framed? && "bg-sunken",
+              "[--c:var(--lu-accent-500)] [--c-on:var(--lu-bg-panel)]"
+            ],
             else: [
-              "bg-[color-mix(in_oklab,var(--c)_14%,var(--lu-bg-sunken))]",
+              !framed? && "bg-[color-mix(in_oklab,var(--c)_14%,var(--lu-bg-sunken))]",
               LedgerUI.Color.vars(assigns.color)
             ]
           ),
-          @midone_track,
+          !framed? && @midone_track,
           if(assigns.color in [nil, "neutral"],
             do: @midone_accent,
             else: LedgerUI.Midone.vars(assigns.color)
@@ -133,15 +174,15 @@ defmodule LedgerUI.Components.Progress do
           @hgt[height_px(assigns)]
         ])
       )
-      |> assign(:bar_classes, bar_classes(assigns, xl?))
+      |> assign(:bar_classes, bar_classes(assigns, xl?, pct != "0"))
       |> assign(:bar_style, bar_style(assigns, pct))
       |> assign(:attrs, root_attrs(assigns, aria?))
       |> assign(:inner_label, if(xl?, do: assigns.label))
 
     assigns =
       settle(assigns, changed0,
-        classes: [:color, :height, :size],
-        bar_classes: [:indeterminate, :shine, :variant, :loop, :active, :size],
+        classes: [:color, :height, :size, :track],
+        bar_classes: bar_sources(assigns),
         bar_style: [:loop, :indeterminate, :shine, :value, :max],
         attrs: [:rest, :label, :size, :indeterminate, :max, :value],
         inner_label: [:size, :label]
@@ -158,11 +199,18 @@ defmodule LedgerUI.Components.Progress do
   defp height_px(%{size: size}) when is_map_key(@size_px, size), do: @size_px[size]
   defp height_px(_), do: 6
 
-  defp bar_classes(a, xl?) do
+  # with a marker the classes also read the value (an empty bar has no mark)
+  defp bar_sources(%{marker: true}), do: [:value, :max | bar_sources(nil)]
+
+  defp bar_sources(_),
+    do: [:indeterminate, :shine, :variant, :loop, :active, :size, :pattern, :marker, :color]
+
+  defp bar_classes(a, xl?, filled?) do
     [
       "block h-full rounded-[inherit] transition-[width] duration-500 ease-[cubic-bezier(.2,.8,.2,1)]",
       if(a.indeterminate and a.shine, do: "bg-transparent", else: @bar_bg[a.variant]),
-      (a.variant != "gradient" and not (a.indeterminate and a.shine)) && @midone_bar,
+      (a.variant not in ["gradient", "brand"] and not (a.indeterminate and a.shine)) &&
+        @midone_bar,
       cond do
         a.loop and not a.indeterminate -> @fill_loop
         a.indeterminate and a.shine -> @shine
@@ -170,8 +218,14 @@ defmodule LedgerUI.Components.Progress do
         a.active -> @stripes
         true -> @bar_image[a.variant]
       end,
-      xl? &&
-        "flex items-center justify-end pr-2 text-[11px] font-semibold not-italic text-(--c-on)"
+      (a.pattern == "hatched" and not a.active and not a.indeterminate) &&
+        BarLook.hatch(
+          if(a.color in ["neutral", "white"] and a.variant != "brand", do: :on, else: :fill)
+        ),
+      (a.marker and filled? and not a.indeterminate) && BarLook.marker(),
+      xl? && "flex items-center justify-end text-[11px] font-semibold not-italic",
+      xl? && if(a.marker, do: "pr-3.5", else: "pr-2"),
+      xl? && if(a.variant == "brand", do: "text-on-fill-brand", else: "text-(--c-on)")
     ]
   end
 
@@ -261,12 +315,29 @@ defmodule LedgerUI.Components.Progress do
     "cyan" => "bg-tone-cyan-solid",
     "red" => "bg-tone-red-solid",
     "gray" => "bg-tone-gray-solid",
-    "neutral" => "bg-ink/20"
+    "neutral" => "bg-ink/20",
+    "brand" => "bg-fill-brand"
   }
-  @tones ~w(blue green yellow orange violet cyan red gray neutral)
+  @tones ~w(blue green yellow orange violet cyan red gray neutral brand)
 
   attr :max, :any, default: 100
   attr :label, :string, default: nil
+
+  attr :pattern, :string,
+    default: nil,
+    values: [nil, "hatched"],
+    doc: "`hatched`: still diagonal stripes over every segment."
+
+  attr :marker, :boolean,
+    default: false,
+    doc: "A light mark at the end of the first segment (a segment takes `marker` too)."
+
+  attr :track, :string,
+    default: "plain",
+    values: ~w(plain framed),
+    doc:
+      "`framed`: an 18px `bg-panel` track with a border and 3px of room around the segments, which become 12px pills."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -275,14 +346,20 @@ defmodule LedgerUI.Components.Progress do
 
     attr :tone, :string,
       values: @tones,
-      doc: "The solid tone of the segment (`blue`..`gray`, or `neutral` for `ink` at 20%)."
+      doc:
+        "The solid tone of the segment (`blue`..`gray`, `neutral` for `ink` at 20%, or `brand` for the brand gradient)."
 
     attr :color, :string, doc: "`c1`..`c5` or `1`..`5` (the chart colours); `tone` wins."
     attr :label, :string
+    attr :marker, :boolean, doc: "The light mark at the end of this segment."
   end
 
   def progress_stack(assigns) do
     changed0 = assigns.__changed__
+
+    hatched? = assigns.pattern == "hatched"
+    # the mark has a width of its own: an empty segment never has it
+    first = Enum.find_index(assigns.segment, &(&1.value > 0))
 
     segments =
       assigns.segment
@@ -290,7 +367,12 @@ defmodule LedgerUI.Components.Progress do
       |> Enum.map(fn {seg, i} ->
         %{
           title: seg[:label],
-          class: @tone_bg[seg[:tone]] || @chart[chart(seg[:color], i)] || @chart["1"],
+          class: [
+            @tone_bg[seg[:tone]] || @chart[chart(seg[:color], i)] || @chart["1"],
+            hatched? && BarLook.hatch(if(seg[:tone] == "neutral", do: :quiet, else: :fill)),
+            (seg.value > 0 and Map.get(seg, :marker, assigns.marker and i - 1 == first)) &&
+              BarLook.marker()
+          ],
           style: "width:#{percent(seg.value, assigns.max)}%"
         }
       end)
@@ -299,19 +381,36 @@ defmodule LedgerUI.Components.Progress do
       assigns
       |> assign(:segments, segments)
       |> assign(:attrs, stack_attrs(assigns))
+      |> assign(
+        :root_cls,
+        if(assigns.track == "framed",
+          do: [BarLook.framed(), "flex h-[18px] gap-[3px] overflow-hidden"],
+          else: "flex h-1.5 gap-0.5 overflow-hidden rounded-[3px]"
+        )
+      )
+      |> assign(
+        :seg_radius,
+        if(assigns.track == "framed", do: "rounded-full", else: "rounded-[3px]")
+      )
 
-    assigns = settle(assigns, changed0, segments: [:segment, :max], attrs: [:label, :rest])
+    assigns =
+      settle(assigns, changed0,
+        segments: [:segment, :max, :pattern, :marker],
+        attrs: [:label, :rest],
+        root_cls: [:track],
+        seg_radius: [:track]
+      )
 
     ~H"""
     <div
       data-part="progress-stack"
-      class={["flex h-1.5 gap-0.5 overflow-hidden rounded-[3px]", @class]}
+      class={[@root_cls, @class]}
       {@attrs}
     >
       <i
         :for={seg <- @segments}
         data-part="progress-segment"
-        class={["block h-full rounded-[3px]", seg.class]}
+        class={["block h-full", @seg_radius, seg.class]}
         title={seg.title}
         style={seg.style}
       ></i>
@@ -321,6 +420,22 @@ defmodule LedgerUI.Components.Progress do
 
   attr :max, :any, default: 100
   attr :label, :string, default: nil
+
+  attr :pattern, :string,
+    default: nil,
+    values: [nil, "hatched"],
+    doc: "`hatched`: still diagonal stripes over every segment."
+
+  attr :marker, :boolean,
+    default: false,
+    doc: "A light mark at the end of the first segment (a segment takes `marker` too)."
+
+  attr :track, :string,
+    default: "plain",
+    values: ~w(plain framed),
+    doc:
+      "`framed`: an 18px `bg-panel` track with a border and 3px of room around the segments, which become 12px pills."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -329,6 +444,7 @@ defmodule LedgerUI.Components.Progress do
     attr :tone, :string, values: @tones
     attr :color, :string
     attr :label, :string
+    attr :marker, :boolean, doc: "The light mark at the end of this segment."
   end
 
   @doc """
@@ -407,7 +523,10 @@ defmodule LedgerUI.Components.Progress do
   attr :value, :any, default: 0, doc: "A number between 0 and `max`."
   attr :max, :any, default: 100
   attr :color, :string, default: nil, values: [nil | @colors]
-  attr :variant, :string, default: nil, values: [nil, "solid", "soft", "gradient"]
+  attr :variant, :string, default: nil, values: [nil, "solid", "soft", "gradient", "brand"]
+  attr :pattern, :string, default: nil, values: [nil, "hatched"]
+  attr :marker, :boolean, default: false
+  attr :track, :string, default: "plain", values: ~w(plain framed)
   attr :size, :string, default: nil, values: [nil, "sm", "md", "lg", "xl"]
   attr :height, :string, default: nil, values: [nil, "", "1", "1.5", "2", "3", "4"]
   attr :active, :boolean, default: false

@@ -55,6 +55,17 @@ With `href`, `navigate` or `patch` a link is rendered that looks the same. Witho
 `icon`, the button is icon-only (`shape="square"`); `icon` also accepts `true` (square button whose
 content is the slot, e.g. an inline SVG).
 
+`variant="brand"` is the brand fill, for the main action of a screen: the gradient of the tokens
+`--lu-fill-brand` / `--lu-on-fill-brand` (from `inverse` to the accent, light and dark), the one `segmented
+selected_style="brand"` and `sidebar active_style="brand"` use. `color` does not apply to it. An app changes the
+ends (`--lu-fill-brand-from`, `--lu-fill-brand-to`) or the whole fill.
+
+`trailing_style="circle"` (and `leading_style="circle"`) puts the icon in a circle at the end of the
+button; `justify="between"` sends it to the far side when the button is wider than its content:
+
+    <.button variant="brand" shape="pill" class="w-full" justify="between"
+      trailing_icon="arrow-up-right" trailing_style="circle">Transfer</.button>
+
 `loading` blocks the button (no double submit) with `disabled` (links: `aria-disabled`) plus
 `aria-busy`, hides the label keeping the width and shows a spinner on top. It is not `inert`, so the
 spinner's `role="status"` is announced. `pip` puts the notification dot on the corner.
@@ -74,12 +85,16 @@ class list are resolved by the stylesheet, never by their order, so `class` is f
 | Attr | Type | Default | Values / notes |
 |---|---|---|---|
 | `color` | `:string` | `"neutral"` | `current`, `dark`, `error`, `info`, `light`, `lime`, `mono`, `neutral`, `primary`, `secondary`, `success`, `warning`, `white`, `highlight`, `accent`, `danger`, `warn-2`, `ghost` - `current` takes the parent's text colour. `neutral` + `solid` is the inverse (black/white) button; `mono` is the same look, the main action of the Panelo direction. `accent` is `primary` (blue, for the "selection" action of a screen) and `danger` is `error`. `highlight` is the Aurora yellow (`bg-highlight`, `text-highlight-ink`): use one per screen. |
-| `variant` | `:string` | `"solid"` | `bordered`, `dim`, `flat`, `ghost`, `glass`, `glow`, `link`, `outline`, `soft`, `solid`, `tint` - `tint` is the soft outline: a 30% `--c` border over a 40% `--c-soft` fill, `--c-ink` text, semibold (with `color="primary"`: `border-accent-500/30 bg-accent-soft/40 text-accent-content`). |
+| `variant` | `:string` | `"solid"` | `bordered`, `brand`, `dim`, `flat`, `ghost`, `glass`, `glow`, `link`, `outline`, `soft`, `solid`, `tint` - `brand` is the brand gradient (`--lu-fill-brand`), for the main action; `color` does not apply. `tint` is the soft outline: a 30% `--c` border over a 40% `--c-soft` fill, `--c-ink` text, semibold (with `color="primary"`: `border-accent-500/30 bg-accent-soft/40 text-accent-content`). |
 | `weight` | `:string` | `"medium"` | `medium`, `semibold` - Font weight of the label; `semibold` also on the `link` variant. `variant="tint"` is always semibold. |
 | `size` | `:string` | `"md"` | `lg`, `md`, `sm`, `xl`, `xs` |
 | `shape` | `:string` | `nil` | `nil`, `rounded`, `pill`, `square`, `aurora` - `square` is the icon-only button; without `shape` it is chosen from `icon` and the content. `aurora` only applies to `canvas`: radius 12 on every size (the default canvas `sm` is 8). |
 | `icon` | `:any` | `nil` | An icon name (`"huge-plus"`, `"plus"`): that icon before the label; without content the button is icon-only. `true`: a square button holding only the slot (pass `aria-label`). |
 | `trailing_icon` | `:string` | `nil` | An icon name after the label. |
+| `trailing_style` | `:string` | `"plain"` | `plain`, `circle` - `circle`: `trailing_icon` sits in a circle that stands out from the button, close to its edge. Every `variant`; not the `canvas` button. |
+| `leading_style` | `:string` | `"plain"` | `plain`, `circle` - The same circle for `icon`, before the label (not in an icon-only button). |
+| `circle_tone` | `:string` | `"auto"` | `auto`, `brand`, `white` - The fill of the circles: `auto` follows the variant (a veil of the text colour on a filled button, `sunken` or `panel` on the others), `brand` is the brand gradient (on an `outline` button) and `white` is solid white (on a `brand` one). |
+| `justify` | `:string` | `"center"` | `center`, `between` - `between`: in a button wider than its content (`class="w-full"`), the label stays at the start and the trailing icon goes to the far end (with only a leading circle, the label goes). |
 | `canvas` | `:boolean` | `false` | The compact toolbar button of the canvas: `size` (`sm`/`lg`) and `appearance` apply, and so does `shape="aurora"`; `color`, `variant` and the other shapes do not. |
 | `appearance` | `:string` | `"default"` | `default`, `primary`, `accent`, `soft`, `ghost`, `link`, `danger-soft`, `topbar`, `go` - Look of the `canvas` button: `default` (panel with a border), `primary` (the inverse, black button), `accent` (the Aurora yellow, `highlight`: one per screen), `soft`, `ghost` (no box), `link` (accent text, no box, underlined on hover), `danger-soft`, `topbar` (the 36x36 top bar button) or `go` (the 30px round accent arrow). `topbar` and `go` have a fixed size: `size` is ignored. |
 | `part` | `:string` | `"button"` | The `data-part` of the element (`"icon-button"` for the canvas icon buttons). |

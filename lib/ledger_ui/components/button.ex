@@ -31,6 +31,17 @@ defmodule LedgerUI.Components.Button do
   `icon`, the button is icon-only (`shape="square"`); `icon` also accepts `true` (square button whose
   content is the slot, e.g. an inline SVG).
 
+  `variant="brand"` is the brand fill, for the main action of a screen: the gradient of the tokens
+  `--lu-fill-brand` / `--lu-on-fill-brand` (from `inverse` to the accent, light and dark), the one `segmented
+  selected_style="brand"` and `sidebar active_style="brand"` use. `color` does not apply to it. An app changes the
+  ends (`--lu-fill-brand-from`, `--lu-fill-brand-to`) or the whole fill.
+
+  `trailing_style="circle"` (and `leading_style="circle"`) puts the icon in a circle at the end of the
+  button; `justify="between"` sends it to the far side when the button is wider than its content:
+
+      <.button variant="brand" shape="pill" class="w-full" justify="between"
+        trailing_icon="arrow-up-right" trailing_style="circle">Transfer</.button>
+
   `loading` blocks the button (no double submit) with `disabled` (links: `aria-disabled`) plus
   `aria-busy`, hides the label keeping the width and shows a spinner on top. It is not `inert`, so the
   spinner's `role="status"` is announced. `pip` puts the notification dot on the corner.
@@ -94,6 +105,10 @@ defmodule LedgerUI.Components.Button do
       "border-[color-mix(in_oklab,var(--c)_30%,transparent)] bg-[color-mix(in_oklab,var(--c-soft)_40%,transparent)] text-(--c-ink) hover:bg-(--c-soft)",
     "ghost" => "border-transparent bg-transparent text-(--c-ink) hover:bg-(--c-soft)",
     "link" => "border-transparent bg-transparent shadow-none underline-offset-2 hover:underline",
+    # the hover slides the stops of the gradient (more of the accent): a brightness filter would lower the contrast
+    "brand" =>
+      "border-transparent bg-fill-brand text-(--c-on) inset-shadow-[0_0_0_1px_var(--lu-fill-brand-edge)] " <>
+        "not-disabled:not-aria-disabled:hover:bg-[length:160%_100%]",
     "dim" =>
       "border-transparent bg-[color-mix(in_oklab,var(--c)_82%,var(--lu-bg-page))] text-(--c-on) opacity-90"
   }
@@ -132,7 +147,41 @@ defmodule LedgerUI.Components.Button do
           "transition-[background,box-shadow,transform,filter] duration-150 not-disabled:active:translate-y-[.5px] " <>
           "focus-visible:outline-none focus-visible:shadow-focus-control [&_svg]:size-[15px]"
 
-  @spinner_tone %{"solid" => "text-(--c-on)", "glow" => "text-(--c-on)", "dim" => "text-(--c-on)"}
+  # `brand` has a fill of its own: the local colours are the ones of the token, whatever the `color`
+  @brand_vars "[--c:var(--lu-fill-brand-to)] [--c-on:var(--lu-on-fill-brand)]"
+
+  # the icon in a circle: its box and icon by button size, and the padding that leaves the same room on its three sides
+  @circles %{
+    "xs" => %{box: "size-5 [&>svg]:size-3!", start: "pl-[3px]", end: "pr-[3px]"},
+    "sm" => %{box: "size-6 [&>svg]:size-3.5!", start: "pl-[3px]", end: "pr-[3px]"},
+    "md" => %{box: "size-[26px]", start: "pl-1", end: "pr-1"},
+    "lg" => %{box: "size-[30px]", start: "pl-1", end: "pr-1"},
+    "xl" => %{box: "size-9 [&>svg]:size-4!", start: "pl-[5px]", end: "pr-[5px]"}
+  }
+  @one_side %{
+    "px-2.5" => {"pl-2.5", "pr-2.5"},
+    "px-3" => {"pl-3", "pr-3"},
+    "px-3.5" => {"pl-3.5", "pr-3.5"},
+    "px-4" => {"pl-4", "pr-4"},
+    "px-[22px]" => {"pl-[22px]", "pr-[22px]"},
+    "px-2" => {"pl-2", "pr-2"}
+  }
+
+  # it leaves with the label while the button loads
+  @circle "grid flex-none place-items-center rounded-full [[aria-busy=true]>&]:opacity-0 [.phx-click-loading>&]:opacity-0 [.phx-submit-loading>&]:opacity-0"
+  # a filled button takes a veil of its own text colour, the others a quiet box
+  @circle_filled "bg-[color-mix(in_oklab,currentColor_18%,transparent)] inset-ring inset-ring-[color-mix(in_oklab,currentColor_26%,transparent)]"
+  @circle_soft "bg-panel"
+  @circle_plain "bg-sunken inset-ring inset-ring-line-strong"
+  @circle_brand "bg-fill-brand text-on-fill-brand inset-ring inset-ring-(--lu-fill-brand-edge)"
+  @circle_white "bg-white text-[#17181a]"
+
+  @spinner_tone %{
+    "brand" => "text-(--c-on)",
+    "solid" => "text-(--c-on)",
+    "glow" => "text-(--c-on)",
+    "dim" => "text-(--c-on)"
+  }
 
   @link_attrs ~w(href navigate patch)a
 
@@ -191,16 +240,20 @@ defmodule LedgerUI.Components.Button do
   def classes(color, variant, size, shape, opts \\ []) do
     {h, px, w, text, r} = @sizes[size]
     color = @color_aliases[color] || color
-    neutral? = color in @mono_colors
+    neutral? = variant != "brand" and color in @mono_colors
+    px = if(variant == "link", do: "px-2", else: px)
 
     [
-      base(variant, opts[:weight]),
-      color_vars(color),
+      base(variant, opts[:weight]) |> justify(opts[:justify]),
+      if(variant == "brand", do: @brand_vars, else: color_vars(color)),
       neutral_look(neutral?, variant, shape) || @variants[variant],
       variant == "link" && !neutral? && "text-(--c-ink)",
       h,
       text,
-      if(shape == "square", do: [w, "px-0"], else: if(variant == "link", do: "px-2", else: px)),
+      if(shape == "square",
+        do: [w, "px-0"],
+        else: padding(px, size, opts[:leading], opts[:trailing])
+      ),
       if(shape == "pill", do: "rounded-full", else: r),
       midone(color, variant, size, shape),
       if(opts[:loading],
@@ -210,6 +263,37 @@ defmodule LedgerUI.Components.Button do
       )
     ]
   end
+
+  defp justify(base, "between"), do: String.replace(base, "justify-center", "justify-start")
+  defp justify(base, _), do: base
+
+  # a side with a circle is as tight as the room over and under the circle
+  defp padding(px, _size, false, false), do: px
+  defp padding(px, _size, nil, nil), do: px
+
+  defp padding(px, size, leading, trailing) do
+    {left, right} = @one_side[px]
+    c = @circles[size]
+    [if(leading, do: c.start, else: left), if(trailing, do: c.end, else: right)]
+  end
+
+  # The class of the circle of an icon, `nil` when the icon has none. `end?`: the last thing of the button.
+  defp circle_class("circle", %{canvas: false} = a, end?) do
+    [
+      @circle,
+      @circles[a.size].box,
+      circle_look(a.circle_tone, a.variant),
+      a.justify == "between" && if(end?, do: "ml-auto", else: a.trailing_icon == nil && "mr-auto")
+    ]
+  end
+
+  defp circle_class(_style, _assigns, _end?), do: nil
+
+  defp circle_look("brand", _variant), do: @circle_brand
+  defp circle_look("white", _variant), do: @circle_white
+  defp circle_look(_, variant) when variant in ~w(brand solid glow dim), do: @circle_filled
+  defp circle_look(_, variant) when variant in ~w(soft bordered flat tint), do: @circle_soft
+  defp circle_look(_, _variant), do: @circle_plain
 
   defp neutral_look(false, _variant, _shape), do: nil
   defp neutral_look(true, "ghost", "square"), do: @neutral_icon_ghost
@@ -229,7 +313,8 @@ defmodule LedgerUI.Components.Button do
     default: "solid",
     values: Map.keys(@variants),
     doc:
-      "`tint` is the soft outline: a 30% `--c` border over a 40% `--c-soft` fill, `--c-ink` text, semibold (with `color=\"primary\"`: `border-accent-500/30 bg-accent-soft/40 text-accent-content`)."
+      "`brand` is the brand gradient (`--lu-fill-brand`), for the main action; `color` does not apply. " <>
+        "`tint` is the soft outline: a 30% `--c` border over a 40% `--c-soft` fill, `--c-ink` text, semibold (with `color=\"primary\"`: `border-accent-500/30 bg-accent-soft/40 text-accent-content`)."
 
   attr :weight, :string,
     default: "medium",
@@ -253,6 +338,29 @@ defmodule LedgerUI.Components.Button do
         "button is icon-only. `true`: a square button holding only the slot (pass `aria-label`)."
 
   attr :trailing_icon, :string, default: nil, doc: "An icon name after the label."
+
+  attr :trailing_style, :string,
+    default: "plain",
+    values: ~w(plain circle),
+    doc:
+      "`circle`: `trailing_icon` sits in a circle that stands out from the button, close to its edge. Every `variant`; not the `canvas` button."
+
+  attr :leading_style, :string,
+    default: "plain",
+    values: ~w(plain circle),
+    doc: "The same circle for `icon`, before the label (not in an icon-only button)."
+
+  attr :circle_tone, :string,
+    default: "auto",
+    values: ~w(auto brand white),
+    doc:
+      "The fill of the circles: `auto` follows the variant (a veil of the text colour on a filled button, `sunken` or `panel` on the others), `brand` is the brand gradient (on an `outline` button) and `white` is solid white (on a `brand` one)."
+
+  attr :justify, :string,
+    default: "center",
+    values: ~w(center between),
+    doc:
+      "`between`: in a button wider than its content (`class=\"w-full\"`), the label stays at the start and the trailing icon goes to the far end (with only a leading circle, the label goes)."
 
   attr :canvas, :boolean,
     default: false,
@@ -324,6 +432,13 @@ defmodule LedgerUI.Components.Button do
       |> assign(:icon_only?, icon_only?)
       |> assign(:icon_size, if(assigns.canvas and assigns.appearance == "go", do: "md"))
       |> assign(:cls, button_classes(assigns, shape, icon_only?))
+      |> assign(
+        :leading_cls,
+        if(!icon_only? and is_binary(assigns.icon),
+          do: circle_class(assigns.leading_style, assigns, false)
+        )
+      )
+      |> assign(:trailing_cls, trailing_class(assigns))
       |> assign(:link?, Enum.any?(@link_attrs, &Map.has_key?(assigns.rest, &1)))
       |> assign(:link_rest, link_rest(assigns.rest))
       |> assign(:auto_cls, @auto_loading)
@@ -353,7 +468,31 @@ defmodule LedgerUI.Components.Button do
           :weight,
           :shape,
           :icon_only?,
-          :loading
+          :loading,
+          :icon,
+          :trailing_icon,
+          :leading_style,
+          :trailing_style,
+          :justify
+        ],
+        leading_cls: [
+          :leading_style,
+          :icon,
+          :trailing_icon,
+          :canvas,
+          :size,
+          :circle_tone,
+          :variant,
+          :justify
+        ],
+        trailing_cls: [
+          :trailing_style,
+          :trailing_icon,
+          :canvas,
+          :size,
+          :circle_tone,
+          :variant,
+          :justify
         ],
         kbd_cls: [:variant],
         link?: [:rest],
@@ -375,6 +514,9 @@ defmodule LedgerUI.Components.Button do
       icon={@icon}
       icon_size={@icon_size}
       trailing_icon={@trailing_icon}
+      leading_cls={@leading_cls}
+      trailing_cls={@trailing_cls}
+      trailing_style={@trailing_style}
       inner_block={@inner_block}
       loading={@loading}
       loading_label={@loading_label}
@@ -398,6 +540,9 @@ defmodule LedgerUI.Components.Button do
       icon={@icon}
       icon_size={@icon_size}
       trailing_icon={@trailing_icon}
+      leading_cls={@leading_cls}
+      trailing_cls={@trailing_cls}
+      trailing_style={@trailing_style}
       inner_block={@inner_block}
       loading={@loading}
       loading_label={@loading_label}
@@ -427,24 +572,46 @@ defmodule LedgerUI.Components.Button do
       (a.pip or a.dot) && a.appearance != "topbar" && "relative"
     ]
 
-  defp button_classes(a, shape, _icon_only?),
-    do: classes(a.color, a.variant, a.size, shape, loading: a.loading, weight: a.weight)
+  defp button_classes(a, shape, icon_only?),
+    do:
+      classes(a.color, a.variant, a.size, shape,
+        loading: a.loading,
+        weight: a.weight,
+        justify: a.justify,
+        leading: a.leading_style == "circle" and is_binary(a.icon) and not icon_only?,
+        trailing: a.trailing_style == "circle" and a.trailing_icon != nil
+      )
+
+  # a plain trailing icon keeps no wrapper; with `between` it still goes to the far end
+  defp trailing_class(%{trailing_icon: nil}), do: nil
+  defp trailing_class(%{canvas: true}), do: nil
+  defp trailing_class(%{trailing_style: "circle"} = a), do: circle_class("circle", a, true)
+  defp trailing_class(%{justify: "between"}), do: "ml-auto grid flex-none place-items-center"
+  defp trailing_class(_), do: nil
 
   # the shortcut key: on a filled button it is a translucent chip of the text colour, elsewhere a sunken one
   @kbd "ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] px-[5px] text-[11px] font-medium"
   @kbd_filled @kbd <> " bg-[color-mix(in_oklab,var(--c-on)_15%,transparent)] text-(--c-on)"
   @kbd_plain @kbd <> " bg-sunken text-muted"
 
-  defp kbd_class(variant) when variant in ["solid", "glow", "dim"], do: @kbd_filled
+  defp kbd_class(variant) when variant in ["solid", "glow", "dim", "brand"], do: @kbd_filled
   defp kbd_class(_variant), do: @kbd_plain
 
   # no whitespace around the content: a flex container would see it as an item and add a gap
   defp button_content(assigns) do
     ~H"""
-    <.icon :if={is_binary(@icon)} name={@icon} size={@icon_size} />{render_slot(@inner_block)}<.icon
-      :if={@trailing_icon}
+    <.icon :if={is_binary(@icon) and !@leading_cls} name={@icon} size={@icon_size} /><span
+      :if={@leading_cls}
+      data-part="button-circle"
+      class={@leading_cls}
+    ><.icon name={@icon} /></span>{render_slot(@inner_block)}<.icon
+      :if={@trailing_icon && !@trailing_cls}
       name={@trailing_icon}
-    /><kbd :if={@kbd} data-part="button-kbd" class={@kbd_cls}>{@kbd}</kbd><span
+    /><span
+      :if={@trailing_cls}
+      data-part={if @trailing_style == "circle", do: "button-circle", else: "button-trailing"}
+      class={@trailing_cls}
+    ><.icon name={@trailing_icon} /></span><kbd :if={@kbd} data-part="button-kbd" class={@kbd_cls}>{@kbd}</kbd><span
       :if={@loading}
       data-part="button-spinner"
       role="status"

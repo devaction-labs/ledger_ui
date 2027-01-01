@@ -46,6 +46,16 @@ only with Tailwind utilities (the colour enters as `--c`/`--c-on`, see `LedgerUI
 instead. `active` runs stripes over the bar, `indeterminate` slides it, with `shine` it is a
 light that passes; `loop` fills the bar and empties it again (`mo-fillw`, CSS only).
 
+`variant="brand"` fills the bar with the brand gradient (`--lu-fill-brand`). `pattern="hatched"` lays
+still stripes over the fill, `marker` draws a light mark at its end and `track="framed"` puts the bar
+in a bordered track with 3px of room; the three work alone or together, and in `progress_stack/1` too:
+
+    <.progress value={34} size="lg" variant="brand" pattern="hatched" marker track="framed" label="Limit" />
+    <.progress_stack pattern="hatched" marker track="framed" label="Revenue by source">
+      <:segment value={58} tone="brand" label="Services" />
+      <:segment value={28} tone="violet" label="Products" />
+    </.progress_stack>
+
 ## `<.progress>`
 
 | Attr | Type | Default | Values / notes |
@@ -53,7 +63,10 @@ light that passes; `loop` fills the bar and empties it again (`mo-fillw`, CSS on
 | `value` | `:any` | `0` | A number between 0 and `max`. |
 | `max` | `:any` | `100` |  |
 | `color` | `:string` | `nil` | `nil`, `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`, `white` - `nil` (default): the accent fill on a `bg-sunken` track (Panelo). |
-| `variant` | `:string` | `nil` | `nil`, `solid`, `soft`, `gradient` |
+| `variant` | `:string` | `nil` | `nil`, `solid`, `soft`, `gradient`, `brand` - `gradient` goes from a light accent to `color`; `brand` is the brand gradient (`--lu-fill-brand`), whatever the `color`. |
+| `pattern` | `:string` | `nil` | `nil`, `hatched` - `hatched`: still diagonal stripes over the fill, in any `color` and `variant` (`active` is the moving ones and wins). |
+| `marker` | `:boolean` | `false` | A light mark at the end of the fill (not on an empty or `indeterminate` bar). |
+| `track` | `:string` | `"plain"` | `plain`, `framed` - `framed`: a `bg-panel` track with a border and 3px of room around the fill (the bar keeps the height of `size`, the track is 6px taller). |
 | `size` | `:string` | `nil` | `nil`, `sm`, `md`, `lg`, `xl` - `nil` is the 6px bar; `sm` 4px, `md` 8px, `lg` 12px, `xl` 18px. |
 | `height` | `:string` | `nil` | `nil`, ``, `1`, `1.5`, `2`, `3`, `4` |
 | `active` | `:boolean` | `false` |  |
@@ -72,13 +85,16 @@ Any other HTML/phx attribute goes to the root element.
 |---|---|---|---|
 | `max` | `:any` | `100` |  |
 | `label` | `:string` | `nil` |  |
+| `pattern` | `:string` | `nil` | `nil`, `hatched` - `hatched`: still diagonal stripes over every segment. |
+| `marker` | `:boolean` | `false` | A light mark at the end of the first segment (a segment takes `marker` too). |
+| `track` | `:string` | `"plain"` | `plain`, `framed` - `framed`: an 18px `bg-panel` track with a border and 3px of room around the segments, which become 12px pills. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
-- `<:segment>` (required) - attrs: `value` (required), `tone`, `color`, `label`
+- `<:segment>` (required) - attrs: `value` (required), `tone`, `color`, `label`, `marker`
 
 ## `<.stacked_bar>`
 
@@ -97,13 +113,16 @@ the name of the board).
 |---|---|---|---|
 | `max` | `:any` | `100` |  |
 | `label` | `:string` | `nil` |  |
+| `pattern` | `:string` | `nil` | `nil`, `hatched` - `hatched`: still diagonal stripes over every segment. |
+| `marker` | `:boolean` | `false` | A light mark at the end of the first segment (a segment takes `marker` too). |
+| `track` | `:string` | `"plain"` | `plain`, `framed` - `framed`: an 18px `bg-panel` track with a border and 3px of room around the segments, which become 12px pills. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
-- `<:segment>` (required) - attrs: `value` (required), `tone`, `color`, `label`
+- `<:segment>` (required) - attrs: `value` (required), `tone`, `color`, `label`, `marker`
 
 ## `<.progress_row>`
 
@@ -137,7 +156,10 @@ Same as `progress/1` (same attributes and slots), under the name the design vitr
 | `value` | `:any` | `0` | A number between 0 and `max`. |
 | `max` | `:any` | `100` |  |
 | `color` | `:string` | `nil` | `nil`, `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`, `white` |
-| `variant` | `:string` | `nil` | `nil`, `solid`, `soft`, `gradient` |
+| `variant` | `:string` | `nil` | `nil`, `solid`, `soft`, `gradient`, `brand` |
+| `pattern` | `:string` | `nil` | `nil`, `hatched` |
+| `marker` | `:boolean` | `false` |  |
+| `track` | `:string` | `"plain"` | `plain`, `framed` |
 | `size` | `:string` | `nil` | `nil`, `sm`, `md`, `lg`, `xl` |
 | `height` | `:string` | `nil` | `nil`, ``, `1`, `1.5`, `2`, `3`, `4` |
 | `active` | `:boolean` | `false` |  |

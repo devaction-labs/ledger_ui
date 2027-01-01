@@ -107,6 +107,16 @@ test("the sliding surface has the colour of the chosen segment in each theme", {
   delete document.documentElement.dataset.theme
 })
 
+test("selected_style=brand: the sliding surface is the brand gradient, and the segment under it has no image", {skip}, () => {
+  const {el, h, click, move} = mount()
+  el.dataset.luSelected = "brand"
+  click("b")
+  assert.equal(h.sliding.surface.background, "var(--lu-fill-brand)")
+  const chosen = h.sliding.anims.find((a) => a.el === el.querySelector("[data-lu-value=b]"))
+  assert.deepEqual(chosen.frames.backgroundImage, ["none", "none"], "the chosen segment is transparent while the surface slides")
+  move().onfinish?.()
+})
+
 test("the nearest data-theme decides the sliding surface (light in dark, dark in light, dark > light > dark, four levels)", {skip}, () => {
   const cases = [
     [["dark", "light"], "--lu-bg-panel"],

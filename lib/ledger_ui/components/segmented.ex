@@ -46,7 +46,15 @@ defmodule LedgerUI.Components.Segmented do
 
   # dark: `bg-panel` is darker than the track and equal to the floating page, so the chosen one is `ink` at 8%, lighter than any track
   # the tracking takes back the width Inter gains from 400 to 500, so choosing a segment does not push the others
-  @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-normal text-muted aria-pressed:font-medium aria-selected:font-medium aria-pressed:tracking-[-.0073em] aria-selected:tracking-[-.0073em] transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-xs aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-xs dark:aria-pressed:bg-ink/8 dark:aria-selected:bg-ink/8 not-disabled:cursor-pointer"
+  @button "inline-flex items-center gap-1.5 border-0 bg-transparent font-normal text-muted aria-pressed:font-medium aria-selected:font-medium aria-pressed:tracking-[-.0073em] aria-selected:tracking-[-.0073em] transition-[color,background-color] duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-45 not-disabled:cursor-pointer"
+
+  # the chosen segment (the hook slides the same surface: `data-lu-selected` in hooks/segmented.js)
+  @chosen %{
+    "default" =>
+      "aria-pressed:bg-panel aria-pressed:text-ink aria-pressed:shadow-xs aria-selected:bg-panel aria-selected:text-ink aria-selected:shadow-xs dark:aria-pressed:bg-ink/8 dark:aria-selected:bg-ink/8",
+    "brand" =>
+      "aria-pressed:bg-fill-brand aria-pressed:text-on-fill-brand aria-pressed:ring-fill-brand aria-selected:bg-fill-brand aria-selected:text-on-fill-brand aria-selected:ring-fill-brand"
+  }
 
   @count "inline-grid h-5 min-w-5 place-items-center rounded-full bg-line-strong px-1 text-[11.5px] leading-none tracking-normal text-ink-2 tabular-nums"
 
@@ -70,6 +78,7 @@ defmodule LedgerUI.Components.Segmented do
 
     [
       @button,
+      @chosen[opts[:selected_style] || "default"],
       opts[:nowrap] && "whitespace-nowrap",
       if(size == "sm",
         do: [
@@ -131,6 +140,12 @@ defmodule LedgerUI.Components.Segmented do
     default: "tray",
     values: ~w(tray sunken),
     doc: "The track's background: `tray` (default) or `sunken` (the canvas control)."
+
+  attr :selected_style, :string,
+    default: "default",
+    values: ~w(default brand),
+    doc:
+      "The chosen segment: `default` is the light panel, `brand` the brand gradient (`--lu-fill-brand`), the fill of `button variant=\"brand\"`. It slides to the new choice either way."
 
   attr :nowrap, :boolean,
     default: false,
@@ -217,7 +232,8 @@ defmodule LedgerUI.Components.Segmented do
         button_class(assigns.size, pill?, assigns.full, assigns.stretch, assigns.icons,
           radius: assigns.radius,
           pad: assigns.pad,
-          nowrap: assigns.nowrap
+          nowrap: assigns.nowrap,
+          selected_style: assigns.selected_style
         )
       )
       |> assign(:count_cls, count_class(assigns.count_style))
@@ -232,7 +248,17 @@ defmodule LedgerUI.Components.Segmented do
         id: [:field, :name, :options, :option],
         pill?: [:shape],
         seg_class: [:shape, :full, :stretch, :class, :surface],
-        btn_class: [:size, :shape, :full, :stretch, :icons, :radius, :pad, :nowrap],
+        btn_class: [
+          :size,
+          :shape,
+          :full,
+          :stretch,
+          :icons,
+          :radius,
+          :pad,
+          :nowrap,
+          :selected_style
+        ],
         count_cls: [:count_style],
         tab?: [:role],
         on_change_attr: [:on_change],
@@ -260,6 +286,7 @@ defmodule LedgerUI.Components.Segmented do
         data-lu-on-change={@on_change_attr}
         data-lu-target={@target && to_string(@target)}
         data-lu-name={@name}
+        data-lu-selected={@selected_style != "default" && @selected_style}
         {@rest}
       >
         <button

@@ -17,7 +17,7 @@ Sem `lu-*`; o visual vem das utilitárias que o Tailwind do **seu** app gera a p
 ```elixir
 # mix.exs
 def deps do
-  [{:ledger_ui, "~> 0.44.0"}]
+  [{:ledger_ui, "~> 0.45.0"}]
 end
 ```
 
@@ -265,6 +265,19 @@ Utilitários do kit para o seu próprio HEEx: `bg-accent`, `text-accent-content`
 `bg-accent-soft`, `bg-page|shell|tray|panel|sunken|hover|selected`, `border-line`, `text-ink|ink-2|muted|subtle`, `bg-inverse text-on-inverse`,
 `bg-pos|neg|warn|info|lime|violet` (+ `-soft`), `shadow-xs…lg|btn`, `rounded-xs…2xl`, `font-sans|display|mono`.
 A vitrine (página **Temas**) tem o gerador de tema com o CSS pronto para colar.
+
+### Gradiente da marca
+
+`--lu-fill-brand` vai do tom escuro do kit ao accent e segue o tema e o `--color-accent`. É opcional, peça a peça: `button variant="brand"`,
+`segmented selected_style="brand"`, `sidebar active_style="brand"`, `progress variant="brand"`, `tone="brand"` nas barras e colunas e
+`stroke: "brand"` no `line_chart`. No seu HEEx: `bg-fill-brand text-on-fill-brand`. Para outro gradiente, redefina as pontas no CSS do app:
+
+```css
+:root {
+  --lu-fill-brand-from: #1a1033;
+  --lu-fill-brand-to: #6d2b93;      /* com o texto em --lu-on-fill-brand (#fafafa): confira 4,5:1 */
+}
+```
 
 ### Cores semânticas (`color=`)
 

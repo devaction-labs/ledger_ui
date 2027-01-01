@@ -207,6 +207,25 @@ column of `shell layout="aurora"`. Never collapsed (the shortcut and the saved c
   * Foot: `search` is the "Comando /" button (`label`, `kbd`, `click` or `navigate`) under the brand; `plan` is
     `%{name:, text:, value:}`, drawn as "Plano Pro · 62% do limite" over a 4px bar (`value` 0..100).
 
+## Groups in cards
+
+`group_style="card"` puts each group in a card of its own, `active_style="brand"` fills the active item with the
+brand gradient (`--lu-fill-brand`) and the `:brand_card` slot draws the card of the brand on top. `badge_tone` (`pos`,
+`warn`, `neg`, `neutral`) makes a tag of the `count` or of the text of the `badge`:
+
+    <.sidebar id="menu" group_style="card" active_style="brand" persist_groups current={@path} nav={[
+      %{group: "Overview", collapsible: true, keep_open: true, items: [
+        %{label: "Finance", icon: "home", navigate: ~p"/finance"},
+        %{label: "Boards", icon: "grid", navigate: ~p"/boards", count: 6}]},
+      %{group: "Money", collapsible: true, keep_open: true, items: [
+        %{label: "Entries", icon: "invoice", navigate: ~p"/entries", count: 5, badge_tone: "warn"},
+        %{label: "Investments", icon: "trend-up", navigate: ~p"/invest", badge: "+1.5%", badge_tone: "pos"}]}
+    ]}>
+      <:brand_card name="Casa Nativa" icon="home" tag="Finance" label="Available cash" value="$84,120.50" />
+    </.sidebar>
+
+The collapse, the keyboard, `persist_groups`, `active_link` and the phone menu are the ones of the format.
+
 ## The midone format
 
 The menu of the Midone template (`<.shell layout="midone">`). It sits on the frame, `bg-shell` with the text in `on-shell`
@@ -304,9 +323,10 @@ Below 768px the menu is a top bar with a hamburger.
 | `mobile_label` | `:string` | `nil` |  |
 | `nav_class` | `:any` | `nil` | Classes of the column that holds the items (an `animate-[…]` utility can highlight them in turn). |
 | `flat` | `:boolean` | `false` | Draws the items straight in the menu, without the column that wraps a run of them. |
-| `item_size` | `:string` | `"sm"` | `sm`, `md` - Height of the menu items: `sm` is 36px, `md` is 38px. The children and the collapsed rail keep their own. |
+| `item_size` | `:string` | `"sm"` | `sm`, `md`, `lg` - Height of the menu items: `sm` is 36px, `md` is 38px, `lg` is 40px. The children and the collapsed rail keep their own. |
 | `brand_radius` | `:string` | `"default"` | `default`, `lg` - The corners of the brand block: `lg` is 14px. |
-| `active_style` | `:string` | `"raised"` | `raised`, `flat` - The active item: `raised` is the panel with a hairline ring and a shadow; `flat` is the quiet `bg-selected` fill, no shadow and no ring. Works for the server's mark and for `active_link`. |
+| `active_style` | `:string` | `"raised"` | `raised`, `flat`, `brand` - The active item: `raised` is the panel with a hairline ring and a shadow; `flat` is the quiet `bg-selected` fill, no shadow and no ring; `brand` is the brand gradient (`--lu-fill-brand`) with the text in `on-fill-brand` (not for `midone`, whose active item is a tab). Works for the server's mark and for `active_link`. |
+| `group_style` | `:string` | `"plain"` | `plain`, `card` - `card`: each group in a bordered card of its own (radius 14) on a sunken menu, its items along a vertical line with an accent mark beside the active one. For `sections`, `tree`, `nested` and `aurora`; the other formats raise. The menu is 288px wide (in `aurora` the width stays in `--lu-sidebar-open-w`). See "Groups in cards". |
 | `collapsed_style` | `:string` | `"default"` | `default`, `rail` - The collapsed menu: `default` keeps the boxed brand and the wide items; `rail` is the slim rail of the DevAction board: 68px wide (unless `collapsed_width`), brand with no box, 40px square items, each count as a 7px accent dot at the corner of its item, each group title as a short line, and the `sidebar_collapse` button as a 40px square. |
 | `class` | `:any` | `nil` |  |
 | `locale` | `:string` | `nil` | `"en"` or `"pt_BR"`; default: the process locale, the app config, `"en"` (see `LedgerUI.I18n`). |
@@ -315,8 +335,9 @@ Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
+- `<:brand_card>` - attrs: `name` (required), `tag`, `logo`, `icon`, `src`, `label`, `value` - A card in the brand gradient at the top, in place of the brand (`sections`, `tree`, `nested`, `aurora`); its content, if any, goes at the end of the card. Collapsed, it is the 40px tile of the logo.
 - `<:brand_mark>` - Replaces the logo and the name of the brand.
-- `<:item>` - attrs: `icon`, `name`, `navigate`, `patch`, `href`, `badge`, `count`, `count_style`, `match_path`, `tone`, `active`, `hotkey`, `label` - A link of the menu, its content the label, instead of `nav` (the same keys as an item of `nav`).
+- `<:item>` - attrs: `icon`, `name`, `navigate`, `patch`, `href`, `badge`, `count`, `count_style`, `match_path`, `tone`, `badge_tone`, `active`, `hotkey`, `label` - A link of the menu, its content the label, instead of `nav` (the same keys as an item of `nav`).
 - `<:mobile_drawer>` - Content of the menu body shown only below 768px.
 - `<:sidebar_footer>` - At the end of the foot of the menu.
 - `<:view>` - attrs: `icon`, `name`, `navigate`, `patch`, `href`, `count`, `label`, `match_path`, `hotkey` - A saved view: an item of the group `views_label` after the `<:item>`s.

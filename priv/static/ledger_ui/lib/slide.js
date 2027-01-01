@@ -6,7 +6,7 @@
 import {reduced} from "./motion.js"
 
 const SLIDE = {duration: 220, easing: "cubic-bezier(.2,.8,.2,1)"} // the pace of the `lu-tab` view transition
-const NO_FILL = {backgroundColor: ["transparent", "transparent"], boxShadow: ["none", "none"]}
+const NO_FILL = {backgroundColor: ["transparent", "transparent"], backgroundImage: ["none", "none"], boxShadow: ["none", "none"]}
 
 // What a chosen element looks like: its fill, or the line drawn by its `::after`. Read it while the element is still
 // chosen (a transition would give the colours of the old state). null when it has neither, or when nothing will slide.

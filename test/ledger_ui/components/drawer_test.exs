@@ -298,6 +298,64 @@ defmodule LedgerUI.Components.DrawerTest do
     end
   end
 
+  describe "footer_align=\"actions\"" do
+    @kids "[data-part=button]]:h-10"
+
+    test "the buttons of one size in one line, the danger one to the left" do
+      h =
+        html(fn assigns ->
+          ~H"""
+          <.drawer id="d" title="T" footer_align="actions">
+            x
+            <:footer><button data-part="button" data-role="danger">End</button></:footer>
+          </.drawer>
+          """
+        end)
+
+      assert h =~ @kids
+
+      assert h =~ "[&amp;&gt;[data-part=button]]:rounded-[10px]" or
+               h =~ "[&>[data-part=button]]:rounded-[10px]"
+
+      assert h =~ "[&amp;&gt;[data-role=danger]]:mr-auto" or h =~ "[&>[data-role=danger]]:mr-auto"
+      assert h =~ "flex-nowrap"
+      refute h =~ "flex-wrap"
+      refute h =~ "[&amp;&gt;:first-child]:mr-auto"
+    end
+
+    test "tone body drops the tray band; sheet_footer and the page layout take it too" do
+      h = html(fn assigns -> ~H|<.sheet_footer align="actions" tone="body">x</.sheet_footer>| end)
+      assert h =~ "[data-part=button]]:h-10"
+      refute h =~ "bg-tray"
+
+      h = html(fn assigns -> ~H|<.sheet_footer align="actions">x</.sheet_footer>| end)
+      assert h =~ "bg-tray"
+
+      h =
+        html(fn assigns ->
+          ~H"""
+          <.drawer id="d" layout="page" open footer_align="actions">
+            x
+            <:footer><button data-part="button">Save</button></:footer>
+          </.drawer>
+          """
+        end)
+
+      assert h =~ "[data-part=button]]:h-10"
+      assert h =~ "flex-nowrap"
+    end
+
+    test "the default footers do not change" do
+      h = html(fn assigns -> ~H|<.sheet_footer>x</.sheet_footer>| end)
+      refute h =~ "data-part=button"
+      h = html(fn assigns -> ~H|<.drawer id="d" layout="page" open>
+  <:footer>x</:footer>
+</.drawer>| end)
+      refute h =~ "data-part=button"
+      assert h =~ "justify-end gap-2 border-t border-line bg-panel px-[22px] py-3.5"
+    end
+  end
+
   describe "midone skin" do
     test "the panel sits on bg-popover and the backdrop blurs" do
       html = html(fn assigns -> ~H|<.drawer id="d">x</.drawer>| end)

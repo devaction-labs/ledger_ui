@@ -2535,4 +2535,81 @@ defmodule LedgerUI.ChangeTrackingTest do
       each_source(&t_ai_proposal/1, %{wrap: "never"}, wrap: "auto")
     end
   end
+
+  # -- top cards (#377) ----------------------------------------------------------------------
+
+  defp t_split(assigns) do
+    ~H"""
+    <.split_card
+      id="s"
+      title={@title}
+      value="R$ 100"
+      bands={@bands}
+      selected={@selected}
+      locale={@locale}
+    />
+    """
+  end
+
+  @split %{
+    title: "Due",
+    bands: [
+      %{key: "a", label: "A", value: 60, text: "60", tone: "pos"},
+      %{key: "b", label: "B", value: 40, text: "40", tone: "warn"}
+    ],
+    selected: nil,
+    locale: nil
+  }
+
+  defp t_total(assigns) do
+    ~H"""
+    <.total_chart
+      id="t"
+      label={@label}
+      value="1"
+      columns={@columns}
+      active={@active}
+      locale={@locale}
+    />
+    """
+  end
+
+  @total %{
+    label: "Total",
+    columns: [
+      %{key: "a", label: "A", value: 1234.5},
+      %{key: "b", label: "B", value: 5}
+    ],
+    active: nil,
+    locale: nil
+  }
+
+  describe "top cards (#377)" do
+    test "split_card: every source of the view (bands, selected, locale)" do
+      each_source(&t_split/1, @split,
+        bands: [%{key: "a", label: "A", value: 10, text: "10", tone: "neg"}],
+        selected: "b",
+        locale: "pt_BR"
+      )
+    end
+
+    test "split_card: a new title does not send the bar and the bands again" do
+      patch = patch(&t_split/1, @split, title: "Other")
+      assert patch =~ "Other"
+      refute patch =~ "flex:60"
+    end
+
+    test "total_chart: every source of the columns (columns, active, locale)" do
+      each_source(&t_total/1, @total,
+        columns: [%{key: "a", label: "A", value: 3}],
+        active: "b",
+        locale: "pt_BR"
+      )
+    end
+
+    test "total_chart: a new label does not send the columns again" do
+      patch = patch(&t_total/1, @total, label: "Other")
+      refute patch =~ "calc("
+    end
+  end
 end

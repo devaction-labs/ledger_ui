@@ -54,7 +54,7 @@ defmodule LedgerUI.Components.Drawer do
   `footer_align="actions"` (also `align="actions"` of `sheet_footer/1`, and with `layout="page"`) is the footer of a
   decision: the `[data-part=button]` children are all 40px tall with 10px corners, in one line whatever the width
   (they shrink; put the text in a `<span>` and it ends in an ellipsis). The child with `data-role="danger"` goes to
-  the left, the others to the right; without one, all go right. Write the destructive one as a text button
+  the left, the others to the right; without one, all go right. Write it first, so the Tab order follows what is seen. Write the destructive one as a text button
   (`variant="ghost"` in the error colour):
 
       <.drawer id="rule" title="Rule" footer_align="actions">
@@ -130,7 +130,7 @@ defmodule LedgerUI.Components.Drawer do
   # `footer_align="actions"`: the buttons of one size, in one line; a `data-role="danger"` one goes left
   @footer_actions_kids "[&>[data-part=button]]:h-10 [&>[data-part=button]]:min-w-0 [&>[data-part=button]]:shrink [&>[data-part=button]]:overflow-hidden " <>
                          "[&>[data-part=button]]:rounded-[10px] [&>[data-part=button]]:text-sm [&>[data-part=button]>span]:overflow-hidden [&>[data-part=button]>span]:leading-5 [&>[data-part=button]>span]:text-ellipsis " <>
-                         "[&>[data-role=danger]]:mr-auto [&>[data-role=danger]]:-ml-3 [&>[data-role=danger]]:px-3"
+                         "[&>[data-role=danger]]:order-first [&>[data-role=danger]]:mr-auto [&>[data-role=danger]]:-ml-3 [&>[data-role=danger]]:px-3"
   @footer_actions "flex flex-nowrap items-center justify-end gap-2 border-t border-line-strong bg-tray px-4 py-3.5 sm:px-5"
   @footer_actions_body "flex flex-nowrap items-center justify-end gap-2 border-t border-line-strong px-4 py-3.5 sm:px-5"
   @page_footer_actions "flex flex-nowrap items-center justify-end gap-2 border-t border-line-strong bg-panel px-4 py-3.5 sm:px-5"

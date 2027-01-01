@@ -112,8 +112,8 @@ test("selected_style=brand: the sliding surface is the brand gradient, and the s
   el.dataset.luSelected = "brand"
   click("b")
   assert.equal(h.sliding.surface.background, "var(--lu-fill-brand)")
-  const hidden = h.sliding.anims.find((a) => a.frames.backgroundImage)
-  assert.ok(hidden, "the chosen segment is transparent while the surface slides")
+  const chosen = h.sliding.anims.find((a) => a.el === el.querySelector("[data-lu-value=b]"))
+  assert.deepEqual(chosen.frames.backgroundImage, ["none", "none"], "the chosen segment is transparent while the surface slides")
   move().onfinish?.()
 })
 

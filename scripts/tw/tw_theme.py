@@ -382,9 +382,9 @@ css = f"""/* Ledger UI · Tailwind CSS v4 — GERADO por scripts/tw/tw_theme.py 
 /* preenchimento de marca: um gradiente do tom escuro da página ao accent, com o texto legível em toda a extensão. A ponta tem a luminosidade
    limitada a .5 (4,5:1 com o texto em qualquer accent); no escuro começa num tom quase preto da cor da marca, porque ali o inverse é claro.
    O app troca as pontas (-from, -to) ou o preenchimento inteiro; :where() não sobe a especificidade, então `:root {{ … }}` do app vence. */
-:where(:root, [data-theme], [data-palette]) {{ --lu-fill-brand-from: var(--lu-inverse); --lu-fill-brand-edge: transparent; }}
-:where([data-theme="dark"], [data-theme="dark"] [data-palette]) {{ --lu-fill-brand-from: color-mix(in oklab, var(--lu-on-inverse) 80%, var(--lu-accent)); --lu-fill-brand-edge: rgba(255,255,255,.14); }}
-:where([data-theme="dark"] [data-theme="light"], [data-theme="dark"] [data-theme="light"] [data-palette]) {{ --lu-fill-brand-from: var(--lu-inverse); --lu-fill-brand-edge: transparent; }}
+:where(:root, [data-theme="light"]) {{ --lu-on-light: initial; --lu-on-dark: ; }}
+:where([data-theme="dark"]) {{ --lu-on-light: ; --lu-on-dark: initial; }}
+:where(:root, [data-theme], [data-palette]) {{ --lu-fill-brand-from: var(--lu-on-light, var(--lu-inverse)) var(--lu-on-dark, color-mix(in oklab, var(--lu-on-inverse) 80%, var(--lu-accent))); --lu-fill-brand-edge: var(--lu-on-light, transparent) var(--lu-on-dark, rgba(255,255,255,.14)); }}
 :where(:root, [data-theme], [data-palette]) {{ --lu-fill-brand-to: oklch(from var(--lu-accent) min(l, .5) c h); --lu-on-fill-brand: #fafafa; --lu-fill-brand: linear-gradient(100deg in oklab, var(--lu-fill-brand-from) 38%, var(--lu-fill-brand-to) 100%); --lu-fill-brand-y: linear-gradient(180deg in oklab, var(--lu-fill-brand-from) 25%, var(--lu-fill-brand-to) 100%); }}
 
 @layer base {{

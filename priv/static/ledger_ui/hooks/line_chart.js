@@ -182,6 +182,8 @@ export default {
     guide.setAttribute("y1", pt); guide.setAttribute("y2", pt + ih)
 
     if (this.pinned) this.show(d.pin, true)
+    // the width changed under the pointer or the keyboard: the point in focus follows
+    else if (this.shown != null && this.shown < n && part(this.el, "hover").style.display !== "none") this.show(this.shown, true)
   },
 
   textWidth(t) {

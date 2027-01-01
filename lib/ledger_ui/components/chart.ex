@@ -528,6 +528,7 @@ defmodule LedgerUI.Components.Chart do
           x={l.x}
           y={l.y}
           text-anchor="middle"
+          {st(l.hidden && "display:none")}
         >
           {l.text}
         </text>
@@ -783,12 +784,19 @@ defmodule LedgerUI.Components.Chart do
       a.labels
       |> Enum.with_index()
       |> Enum.filter(fn {_, i} -> rem(i, a.label_every) == 0 or i == n - 1 end)
-      |> prune_xlabels(x)
+      |> then(&if(box?, do: &1, else: prune_xlabels(&1, x)))
       |> Enum.map(fn {l, i} ->
-        %{i: i, x: num(x.(i) * 1.0), y: h - if(box?, do: 10, else: 6), text: l, on: a.pin == i}
+        %{
+          i: i,
+          x: num(x.(i) * 1.0),
+          y: h - if(box?, do: 10, else: 6),
+          text: l,
+          on: a.pin == i,
+          hidden: false
+        }
       end)
 
-    xlabels = if box?, do: mark_period(xlabels, a.pin), else: xlabels
+    xlabels = if box?, do: xlabels |> mark_period(a.pin) |> hide_xlabels(x), else: xlabels
     xbox = if box?, do: x_box(Enum.find(xlabels, & &1.on), h)
 
     brand =
@@ -1033,7 +1041,32 @@ defmodule LedgerUI.Components.Chart do
 
   # X labels from the last to the first: one that would touch the one kept after it is not drawn
   # (about 6.4px a character plus 8px of air; the hook redoes this with the measured text widths).
+  # A label with no text takes no room.
   defp prune_xlabels(labels, x) do
+    {blank, named} = Enum.split_with(labels, fn {l, _} -> to_string(l) == "" end)
+    Enum.sort_by(blank ++ prune_named(named, x), &elem(&1, 1))
+  end
+
+  # With `x_focus="box"` every label is in the SVG, because any of them can come into focus: the ones with no room are
+  # hidden (the label in focus stays, and the ones it would touch go).
+  defp hide_xlabels(labels, x) do
+    kept = labels |> Enum.map(&{&1.text, &1.i}) |> prune_xlabels(x) |> MapSet.new(&elem(&1, 1))
+    on = Enum.find(labels, & &1.on)
+
+    Enum.map(labels, fn l ->
+      %{l | hidden: !l.on and (!MapSet.member?(kept, l.i) or touches?(l, on, x))}
+    end)
+  end
+
+  defp touches?(_label, nil, _x), do: false
+
+  defp touches?(l, on, x),
+    do:
+      to_string(l.text) != "" and
+        abs(x.(l.i) - x.(on.i)) <
+          (String.length(to_string(l.text)) + String.length(to_string(on.text))) * 3.2 + 10
+
+  defp prune_named(labels, x) do
     labels
     |> Enum.reverse()
     |> Enum.reduce([], fn {l, i} = item, kept ->
@@ -1823,7 +1856,7 @@ defmodule LedgerUI.Components.Chart do
     default: nil,
     doc:
       "A dashed horizontal line on the scale of the bars: `%{value: 367, label: \"Average R$ 367\"}`, or a list of them. " <>
-        "The label is a tag over the chart. A value over the bars stretches the scale."
+        "The label is a tag over the chart. A value over the bars stretches the scale; one outside a scale you fixed (`max`, `y_ticks`) is not drawn."
 
   attr :gap, :string,
     default: "2.5",
@@ -1926,6 +1959,7 @@ defmodule LedgerUI.Components.Chart do
       end
 
     top = if ticks == [], do: assigns.max || bar_max(scale), else: Enum.max([1.0e-9 | ticks])
+    references = Enum.filter(references, &(&1.value >= 0 and &1.value <= top))
     capsule? = assigns.shape == "capsule"
 
     # a bar in a column of its own: it can be narrower or wider than the column, and its value lies over the reference
@@ -2000,7 +2034,7 @@ defmodule LedgerUI.Components.Chart do
       |> assign(:capsule, capsule?)
       |> assign(
         :references,
-        Enum.map(references, &%{label: &1.label, at: num(min(&1.value / top, 1) * 100)})
+        Enum.map(references, &%{label: &1.label, at: num(&1.value / top * 100)})
       )
       |> assign(
         :label_items,

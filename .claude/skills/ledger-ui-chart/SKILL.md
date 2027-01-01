@@ -161,7 +161,7 @@ Any other HTML/phx attribute goes to the root element.
 | `highlight_tone` | `:string` | `nil` | Tone of the highlight bar, any of `tones` (default `accent`): `"brand"` is the brand gradient. |
 | `rest_tone` | `:string` | `nil` | Tone of the bars outside the highlight, any of `tones` (default: `line-strong`), e.g. `"ghost"`. |
 | `highlight_wide` | `:boolean` | `false` | The highlight bar is a little wider than the others (42px in a `capsule`, 6px more otherwise). |
-| `reference` | `:any` | `nil` | A dashed horizontal line on the scale of the bars: `%{value: 367, label: "Average R$ 367"}`, or a list of them. The label is a tag over the chart. A value over the bars stretches the scale. |
+| `reference` | `:any` | `nil` | A dashed horizontal line on the scale of the bars: `%{value: 367, label: "Average R$ 367"}`, or a list of them. The label is a tag over the chart. A value over the bars stretches the scale; one outside a scale you fixed (`max`, `y_ticks`) is not drawn. |
 | `gap` | `:string` | `"2.5"` | `1`, `1.5`, `2`, `2.5`, `3`, `4` - Space between the bars, in Tailwind steps (`2.5` is 10px, `2` is 8px). |
 | `labels_under` | `:boolean` | `false` | Puts each label in a column of the same grid as the bars (centred under its bar) instead of spreading them with `justify-between`. |
 | `loop` | `:boolean` | `false` | The canvas loop: the bars grow from the baseline in turn (`mo-bar`, 6s, 80ms apart). |

@@ -349,7 +349,7 @@ defmodule LedgerUI.Components.Card do
         <div
           :if={@lead != []}
           data-part="card-actions"
-          class="flex h-(--card-line) shrink-0 items-center gap-1.5 [&:has(>[data-part=button]:first-child,>:first-child_[data-part=button])]:[margin-inline-start:calc(var(--card-py)-var(--card-p)-(var(--card-btn)-var(--card-line))/2)]"
+          class="flex h-(--card-line) shrink-0 items-center gap-1.5 [&:has(>:is([data-part=button],[data-part=icon-button]):first-child,>:first-child_:is([data-part=button],[data-part=icon-button]))]:[margin-inline-start:calc(var(--card-py)-var(--card-p)-(var(--card-btn)-var(--card-line))/2)]"
         >
           {render_slot(@lead)}
         </div>
@@ -376,7 +376,7 @@ defmodule LedgerUI.Components.Card do
         <div
           :if={@trail != []}
           data-part="card-actions"
-          class="ml-auto flex h-(--card-line) shrink-0 items-center gap-1.5 [&:has(>[data-part=button]:last-child,>:last-child_[data-part=button])]:[margin-inline-end:calc(var(--card-py)-var(--card-p)-(var(--card-btn)-var(--card-line))/2)]"
+          class="ml-auto flex h-(--card-line) shrink-0 items-center gap-1.5 [&:has(>:is([data-part=button],[data-part=icon-button]):last-child,>:last-child_:is([data-part=button],[data-part=icon-button]))]:[margin-inline-end:calc(var(--card-py)-var(--card-p)-(var(--card-btn)-var(--card-line))/2)]"
         >
           {render_slot(@trail)}
         </div>
@@ -624,7 +624,7 @@ defmodule LedgerUI.Components.Card do
 
   # what the canvas size changes on top of the standard parts (the header is 52px and centred, the
   # title is 500, a button at the end of the actions hangs -4px, the footer is 10px high)
-  @composed_canvas "[&>[data-part=card-header]]:min-h-[52px] [&>[data-part=card-header]]:items-center [&_[data-part=card-heading]]:font-medium [&_[data-part=card-heading]]:tracking-[-.005em] [&_[data-part=card-meta]]:text-[12.5px] [&>[data-part=card-header]>[data-part=card-actions]:not(.ml-auto):has(>[data-part=button]:first-child,>:first-child_[data-part=button])]:[margin-inline-start:-4px] [&>[data-part=card-header]>[data-part=card-actions].ml-auto:has(>[data-part=button]:last-child,>:last-child_[data-part=button])]:[margin-inline-end:-4px]"
+  @composed_canvas "[&>[data-part=card-header]>[data-part=card-actions]]:h-(--card-line) [&>[data-part=card-header]]:min-h-[52px] [&>[data-part=card-header]]:items-center [&_[data-part=card-heading]]:font-medium [&_[data-part=card-heading]]:tracking-[-.005em] [&_[data-part=card-meta]]:text-[12.5px] [&>[data-part=card-header]>[data-part=card-actions]:not(.ml-auto):has(>:is([data-part=button],[data-part=icon-button]):first-child,>:first-child_:is([data-part=button],[data-part=icon-button]))]:[margin-inline-start:-4px] [&>[data-part=card-header]>[data-part=card-actions].ml-auto:has(>:is([data-part=button],[data-part=icon-button]):last-child,>:last-child_:is([data-part=button],[data-part=icon-button]))]:[margin-inline-end:-4px]"
 
   # what every body mode shares: the paddings follow the size
   @composed_common "[&>[data-part=card-header]]:min-h-0 [&>[data-part=card-body].p-4]:p-(--card-p) [&>[data-part=card-bleed]]:overflow-hidden"

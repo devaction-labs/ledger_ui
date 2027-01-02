@@ -549,4 +549,10 @@ defmodule LedgerUI.Components.DrawerTest do
       refute html =~ "drawer-description"
     end
   end
+
+  test "a bottom sheet is a column, so its body scrolls between the header and the footer" do
+    assigns = %{}
+    html = rendered_to_string(~H|<.drawer id="d" placement="bottom" title="T">x</.drawer>|)
+    assert html =~ "inset-x-2 bottom-2 flex flex-col"
+  end
 end

@@ -12,6 +12,8 @@
 
 ### Correções
 
+- **`tabs` e `segmented` · contagem longa (#398):** a pílula de `count` tem respiro lateral com números como "210.788" e continua redonda com um dígito.
+- **`drawer` e `sheet` · `placement="bottom"`:** o corpo mais alto que o painel agora rola, com o cabeçalho e o rodapé parados; antes o conteúdo passava do painel.
 - **`card` · `<:actions>` com `switch` ou `segmented` (#391):** no card composto (com `body`), as margens de `card-actions` supunham a altura de um botão: um `switch` ou um `segmented` passava da margem direita e ficava acima da linha do título. Agora a área tem a altura da linha do título, centralizada, e o recuo para fora (`margin-inline`) só vale quando o controle da ponta é um botão do kit. Em `size="canvas"` também. O cabeçalho com botão não muda.
 
 ## 0.49.0 — 2027-01-01

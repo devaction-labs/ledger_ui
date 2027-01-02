@@ -70,8 +70,7 @@ defmodule LedgerUI.Components.Drawer do
 
   An open sheet never starts on a button: an Enter right after it opens must not run an action ("Cancel the
   order"). The focus goes to the element with `autofocus`, else to the first field of the panel, else to the panel
-  itself (the next Tab takes the first button). A bare drawer (a menu, with no header or footer) starts on its first
-  link. `initial_focus` picks another place: `"title"`, `"close"`, `"panel"` or a CSS selector:
+  itself (the next Tab takes the first button). A bare drawer (a menu, not a sheet) starts on its first link. `initial_focus` picks another place: `"title"`, `"close"`, `"panel"` or a CSS selector:
 
       <.drawer id="order" title="Order" initial_focus="title">...</.drawer>
       <.drawer id="order" title="Order" initial_focus="#order-note">...</.drawer>
@@ -130,11 +129,12 @@ defmodule LedgerUI.Components.Drawer do
   }
 
   # sheet header / body / footer (the canvas' modal parts)
-  @header "flex items-start gap-3 px-5 pt-5 pb-1.5 midone:px-6 midone:pt-6"
-  @title "m-0 text-[16px]/6 font-semibold midone:text-lg midone:font-medium"
+  # (an action of the header keeps its width: it would shrink under its own text and run over the ×; the title wraps)
+  @header "flex items-start gap-3 px-5 pt-5 pb-1.5 midone:px-6 midone:pt-6 [&>[data-part=button]]:flex-none [&>[data-part=drawer-heading]]:min-w-0"
+  @title "m-0 outline-none text-[16px]/6 font-semibold midone:text-lg midone:font-medium"
   @desc "mt-1 mb-0 text-[13.5px]/5 text-muted"
   @body "flex flex-1 flex-col gap-3.5 overflow-auto px-5 py-3.5 midone:px-6"
-  @header_rule "flex items-start gap-3 border-b border-line px-5 pt-5 pb-3.5"
+  @header_rule "flex items-start gap-3 border-b border-line px-5 pt-5 pb-3.5 [&>[data-part=button]]:flex-none [&>[data-part=drawer-heading]]:min-w-0"
   @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5"
   @footer_body "flex justify-end gap-2 border-t border-line px-5 py-3.5"
   @footer_midone "midone:border-t-0 midone:bg-transparent midone:px-6 midone:pt-2 midone:pb-7"
@@ -165,7 +165,7 @@ defmodule LedgerUI.Components.Drawer do
   @overlay "absolute inset-0 z-40 bg-[rgba(12,14,14,.38)] backdrop-blur-[2px] dark:bg-[rgba(0,0,0,.55)] midone:bg-overlay midone:backdrop-blur-xs"
   @page_panel "absolute top-3 right-3 bottom-3 z-[41] flex w-[500px] max-w-[80%] flex-col overflow-hidden rounded-lg border border-line bg-nest midone:bg-popover " <>
                 "shadow-lg [&>[data-part=drawer-body]>*]:shrink-0"
-  @page_header "flex items-start gap-3 px-[22px] pt-5 pb-3.5 [&_h3]:m-0 [&_h3]:font-display [&_h3]:text-[18px] [&_h3]:font-[650] [&_h3]:tracking-[-.02em] " <>
+  @page_header "flex items-start gap-3 px-[22px] pt-5 pb-3.5 [&_h3]:m-0 [&_h3]:font-display [&_h3]:outline-none [&_h3]:text-[18px] [&_h3]:font-[650] [&_h3]:tracking-[-.02em] " <>
                  "[&_p]:mt-[3px] [&_p]:mb-0 [&_p]:text-[13.5px] [&_p]:text-muted"
   @page_body "flex flex-1 flex-col gap-[18px] overflow-auto px-[22px] pt-1 pb-5"
   @page_footer "flex items-center justify-end gap-2 border-t border-line bg-panel px-[22px] py-3.5"

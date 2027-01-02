@@ -201,4 +201,15 @@ defmodule LedgerUI.Components.FilterChipTest do
     assert h =~ "[&amp;_[data-part=date-picker]]:gap-0!"
     assert h =~ "[data-part=autocomplete-control]"
   end
+
+  test "an autocomplete with errors is aria-invalid, which is what paints the border of the chip" do
+    for {errors, invalid?} <- [{["Invalid"], true}, {[], false}] do
+      assigns = %{errors: errors}
+      h = html(~H|<.filter_chip label="A">
+  <LedgerUI.Components.Autocomplete.autocomplete id="a" name="a" options={[]} errors={@errors} />
+</.filter_chip>|)
+      assert h =~ "has-[[aria-invalid=true]]:border-neg"
+      assert h =~ ~s(aria-invalid="true") == invalid?
+    end
+  end
 end

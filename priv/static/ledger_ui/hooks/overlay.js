@@ -18,7 +18,7 @@ let listening = false
 
 const FOCUSABLE =
   "a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled])," +
-  "textarea:not([disabled]),[tabindex]:not([tabindex='-1']),summary"
+  "textarea:not([disabled]),[tabindex]:not([tabindex='-1']),summary,[contenteditable='true']"
 
 // what an Enter does not "press"
 const FIELD =
@@ -359,7 +359,9 @@ export default {
       const list = this.focusables()
       target = list.find((el) => !(el.getAttribute("data-part") || "").endsWith("close")) || list[0] || this.panel
     }
-    target && target.focus && target.focus({preventScroll: true})
+    target.focus({preventScroll: true})
+    // the place asked for can be there and not take the focus (a disabled field): the dialog has to have it
+    if (!this.panel.contains(document.activeElement)) this.panel.focus({preventScroll: true})
   },
 
   // A sheet must not open on an action of its header (an Enter would run it): the place asked for in
@@ -375,7 +377,7 @@ export default {
     } else if (ask === "close") el = this.panel.querySelector("[data-part$='-close']")
     else if (ask) el = this.panel.querySelector(ask)
     if (el) return el
-    if (!this.panel.querySelector("[data-part='drawer-header'],[data-part='drawer-footer']")) return null
+    if (!this.panel.querySelector("[data-part='drawer-header'],[data-part='drawer-body'],[data-part='drawer-footer']")) return null
     return this.panel.querySelector("[autofocus]") || this.focusables().find((f) => f.matches(FIELD)) || this.panel
   },
 

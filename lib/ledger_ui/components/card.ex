@@ -81,6 +81,17 @@ defmodule LedgerUI.Components.Card do
       `flush`, which since the refinement are the standard surface: header with `border-b`, footer with
       `border-t`, a body without border (the inner-panel "tray" look is gone; `flush` is kept as an
       alias of `inset`). `divided` no longer tints the header.
+    * `body="inset_panel"`: the body is a panel of its own, a small gap in from the card's edges
+      (`--card-gap`), with a corner concentric with the card's. `body="flush_panel"`: the same panel
+      running to the card's sides. On a tinted card (`soft`, `muted`, `filled`) the panel is raised; on
+      `default` and `flat` it is a recessed well; on `outline` it is a light tint. Header and footer sit on
+      the card, without rules, and their text lines up with the text of the panel.
+
+          <.card body="inset_panel" variant="soft">
+            <:title>Notifications</:title>
+            <:description>Choose what you hear about</:description>
+            <.switch name="updates" label="Product updates" />
+          </.card>
     * `size` (`xs`, `sm`, `md`, `lg`) sets, through the variables `--card-p` (horizontal padding),
       `--card-py`, `--card-r` (8/12/18/20px), `--card-gap` and the type
       scale, the padding, radius, gap and typography.
@@ -106,6 +117,20 @@ defmodule LedgerUI.Components.Card do
       `<:actions placement="start">` puts them before the heading.
     * `<:bleed>` is content that fills the body edge to edge (an image) up to the rounded corners
       up to the card's rounded corners; the footer keeps its padding.
+      With `body="inset_panel"` the image is the panel: the same small gap and its own corner. The caption
+      goes in the footer:
+
+          <.card body="inset_panel">
+            <:bleed><img src="/images/forest.jpg" alt="Forest path" /></:bleed>
+            <:footer>
+              <div>
+                <.card_heading level={3}>Forest path</.card_heading>
+                <.card_subheading>woodscape.png</.card_subheading>
+              </div>
+              <.button size="sm" variant="ghost" icon="huge-download-01" aria-label="Download" />
+            </:footer>
+          </.card>
+
       `<.table bleed wrapper={false}>` inside a `card_body padded={false}` bleeds a table.
     * `canvas` with `body` keeps the parts (`card_header/1`, `card_body/1`, `card_footer/1`) as the content:
       the card applies the same treatments to them. `card_header` and `card_footer` take `padded={false}` to be
@@ -224,9 +249,10 @@ defmodule LedgerUI.Components.Card do
 
   attr :body, :string,
     default: nil,
-    values: [nil | ~w(seamless divided separated inset flush)],
+    values: [nil | ~w(seamless divided separated inset flush inset_panel flush_panel)],
     doc:
-      "Turns on the composed card (see the moduledoc): how header, body and footer relate. `nil` is the card of old."
+      "Turns on the composed card (see the moduledoc): how header, body and footer relate. " <>
+        "`inset_panel` and `flush_panel` put the body in a panel of its own. `nil` is the card of old."
 
   attr :divider, :string, default: "full", values: ~w(full inset), doc: "Reserved (see `body`)."
   attr :highlight, :boolean, default: true, doc: "Reserved (see `body`)."
@@ -613,6 +639,17 @@ defmodule LedgerUI.Components.Card do
   # the standard surface (`inset`/`flush`): header border-b, footer border-t, a bare body
   @composed_surface "[&>[data-part=card-header]]:border-b [&>[data-part=card-header]]:border-line [&>[data-part=card-footer]]:border-t [&>[data-part=card-footer]]:border-line [&>[data-part=card-body]]:rounded-none [&>[data-part=card-body]]:border-0 [&>[data-part=card-body]]:bg-(--card-panel) [&>[data-part=card-body]:last-child]:rounded-b-[calc(var(--card-r)-1px)] [&>[data-part=card-header]:first-child]:rounded-t-[calc(var(--card-r)-1px)] [&>[data-part=card-bleed]:first-child]:rounded-t-[calc(var(--card-r)-1px)] [&>[data-part=card-bleed]:last-child]:rounded-b-[calc(var(--card-r)-1px)]"
 
+  # the inner panel (`inset_panel`/`flush_panel`): the body (or the `:bleed`, or both as one panel) is a
+  # box of its own on the card. `--card-edge` is the padding of header and footer, so their text starts
+  # where the text of the panel starts; `--card-ir` is the radius of the panel, concentric with the card.
+  @composed_panel "[&>[data-part=card-header]]:[--card-p:var(--card-edge)] [&>[data-part=card-footer]]:[--card-p:var(--card-edge)] [&>[data-part=card-body]]:border [&>[data-part=card-body]]:border-line [&>[data-part=card-body]]:bg-(--card-inner) [&>[data-part=card-body]]:rounded-(--card-ir) [&>[data-part=card-body]:not(.p-4)]:overflow-hidden [&>[data-part=card-body]>[data-part=card-bleed]]:rounded-[calc(var(--card-ir)-1px)] [&>[data-part=card-footer]>[data-part=button]:last-child]:me-[calc(var(--card-py)-var(--card-p))] [&>[data-part=card-bleed]]:relative [&>[data-part=card-bleed]]:rounded-(--card-ir) [&>[data-part=card-bleed]]:after:pointer-events-none [&>[data-part=card-bleed]]:after:absolute [&>[data-part=card-bleed]]:after:inset-0 [&>[data-part=card-bleed]]:after:rounded-[inherit] [&>[data-part=card-bleed]]:after:inset-ring [&>[data-part=card-bleed]]:after:inset-ring-ink/10 [&>[data-part=card-bleed]]:after:content-[''] [&>[data-part=card-bleed]:has(+[data-part=card-body])]:rounded-b-none [&>[data-part=card-bleed]+[data-part=card-body]]:rounded-t-none [&>[data-part=card-bleed]+[data-part=card-body]]:border-t-0"
+
+  # a gap (`--card-gap`) between the panel and the card
+  @composed_panel_inset "[--card-edge:calc(var(--card-p)+var(--card-gap)+1px)] [--card-ir:calc(var(--card-r)-var(--card-gap)-1px)] [&>[data-part=card-body]]:mx-(--card-gap) [&>[data-part=card-body]:first-child]:mt-(--card-gap) [&>[data-part=card-body]:last-child]:mb-(--card-gap) [&>[data-part=card-bleed]]:mx-(--card-gap) [&>[data-part=card-bleed]:first-child]:mt-(--card-gap) [&>[data-part=card-bleed]:last-child]:mb-(--card-gap)"
+
+  # the panel lies over the card's own border, so the two edges are one line
+  @composed_panel_flush "[--card-edge:var(--card-p)] [--card-ir:var(--card-r)] [&>[data-part=card-body]]:-mx-px [&>[data-part=card-body]:first-child]:-mt-px [&>[data-part=card-body]:last-child]:-mb-px [&>[data-part=card-bleed]]:-mx-px [&>[data-part=card-bleed]:first-child]:-mt-px [&>[data-part=card-bleed]:last-child]:-mb-px"
+
   @composed_bodies %{
     "seamless" =>
       "[&>[data-part=card-header]]:pb-0 [&>[data-part=card-body]]:rounded-none [&>[data-part=card-body]]:border-0 [&>[data-part=card-body]]:bg-transparent [&>[data-part=card-body].p-4]:pt-(--card-py) [&>[data-part=card-header]+[data-part=card-bleed]]:mt-(--card-py) [&>[data-part=card-bleed]:first-child]:rounded-t-[calc(var(--card-r)-1px)] [&>[data-part=card-bleed]:last-child]:rounded-b-[calc(var(--card-r)-1px)]",
@@ -621,7 +658,26 @@ defmodule LedgerUI.Components.Card do
     "separated" =>
       "[&>[data-part=card-header]]:rounded-t-[calc(var(--card-r)-1px)] [&>[data-part=card-header]]:border-b [&>[data-part=card-header]]:border-line [&>[data-part=card-header]]:bg-(--card-band) [&>[data-part=card-footer]]:rounded-b-[calc(var(--card-r)-1px)] [&>[data-part=card-footer]]:border-t [&>[data-part=card-footer]]:border-line [&>[data-part=card-footer]]:bg-(--card-band) [&>[data-part=card-body]]:rounded-none [&>[data-part=card-body]]:border-0 [&>[data-part=card-body]]:bg-(--card-panel) [&>[data-part=card-bleed]:first-child]:rounded-t-[calc(var(--card-r)-1px)] [&>[data-part=card-bleed]:last-child]:rounded-b-[calc(var(--card-r)-1px)]",
     "inset" => @composed_surface,
-    "flush" => @composed_surface
+    "flush" => @composed_surface,
+    "inset_panel" => @composed_panel <> " " <> @composed_panel_inset,
+    "flush_panel" => @composed_panel <> " " <> @composed_panel_flush
+  }
+
+  # the fill of the inner panel, by variant: a tinted card raises it, a card that is already the panel
+  # sinks it (a well), and `outline`, which has no fill, tints it
+  @panel_raised "[--card-inner:var(--lu-bg-panel)] dark:[--card-inner:color-mix(in_oklab,var(--lu-bg-panel),white_6%)] in-data-[surface=nest]:[--card-inner:var(--lu-bg-raised)] in-data-[surface=nest]:dark:[--card-inner:color-mix(in_oklab,var(--lu-bg-raised),white_4%)] [&>[data-part=card-body]]:shadow-xs dark:[&>[data-part=card-body]]:border-line-strong"
+  # the stronger tints need a lighter panel to stay above them in dark (written out: Tailwind scans this file)
+  @panel_raised_strong "[--card-inner:var(--lu-bg-panel)] dark:[--card-inner:color-mix(in_oklab,var(--lu-bg-panel),white_12%)] in-data-[surface=nest]:[--card-inner:var(--lu-bg-raised)] in-data-[surface=nest]:dark:[--card-inner:color-mix(in_oklab,var(--lu-bg-raised),white_9%)] [&>[data-part=card-body]]:shadow-xs dark:[&>[data-part=card-body]]:border-line-strong"
+  @panel_well "[--card-inner:color-mix(in_oklab,var(--lu-ink)_2%,var(--card-panel))] dark:[--card-inner:color-mix(in_oklab,var(--lu-bg-page)_70%,var(--card-panel))]"
+
+  @panel_fills %{
+    "default" => @panel_well,
+    "flat" => @panel_well,
+    "outline" =>
+      "[--card-inner:color-mix(in_oklab,var(--lu-ink)_2%,transparent)] dark:[--card-inner:var(--card-band)]",
+    "muted" => @panel_raised_strong,
+    "soft" => @panel_raised,
+    "filled" => @panel_raised_strong
   }
 
   defp composed_classes(%{size: "canvas"} = a, variant) do
@@ -633,6 +689,7 @@ defmodule LedgerUI.Components.Card do
       String.replace(@composed_common, "[&>[data-part=card-header]]:min-h-0 ", ""),
       @composed_pad_canvas,
       @composed_bodies[a.body],
+      panel_fill(a.body, variant),
       @composed_canvas,
       raised_classes(a.raised)
     ]
@@ -646,9 +703,15 @@ defmodule LedgerUI.Components.Card do
       @composed_common,
       @composed_pad,
       @composed_bodies[a.body],
+      panel_fill(a.body, variant),
       raised_classes(a.raised)
     ]
   end
+
+  defp panel_fill(body, variant) when body in ~w(inset_panel flush_panel),
+    do: @panel_fills[variant]
+
+  defp panel_fill(_body, _variant), do: nil
 
   defp canvas_variant("default"),
     do:

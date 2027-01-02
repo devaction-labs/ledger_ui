@@ -52,6 +52,8 @@ Variants:
 CSS only): the notice fades in, stays and leaves, forever. `inline_empty/1` (the one-line notice of
 a panel or a table cell) takes `loop` too.
 
+`text_width` (`sm`, `md`, `lg`, `full`) sets how wide the reason may get, for a notice in a wide area.
+
 `level` (2, 3 or 4) marks the title of a `card` as a heading (`aria-level`); without it the
 title is a plain bold line.
 
@@ -67,6 +69,7 @@ title is a plain bold line.
 | `color` | `:string` | `"neutral"` | `neutral`, `success`, `error` |
 | `level` | `:integer` | `nil` | `nil`, `2`, `3`, `4` |
 | `loop` | `:boolean` | `false` | The canvas loop (`mo-stg`): it fades in, stays, leaves, forever. |
+| `text_width` | `:string` | `nil` | `nil`, `sm`, `md`, `lg`, `full` - The widest the reason gets: `sm` 320px, `md` 480px, `lg` 640px, `full` the whole area. Default: 320px in `canvas`, 44ch in `tile`, no limit in `card` and `table`. Not for `inline` and `plain`. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.
@@ -92,6 +95,7 @@ Same as `empty_state/1` (same attributes and slots), under the name the design v
 | `color` | `:string` | `"neutral"` | `neutral`, `success`, `error` |
 | `level` | `:integer` | `nil` | `nil`, `2`, `3`, `4` |
 | `loop` | `:boolean` | `false` | The canvas loop (`mo-stg`): it fades in, stays, leaves, forever. |
+| `text_width` | `:string` | `nil` | `nil`, `sm`, `md`, `lg`, `full` - The widest the reason gets: `sm` 320px, `md` 480px, `lg` 640px, `full` the whole area. Default: 320px in `canvas`, 44ch in `tile`, no limit in `card` and `table`. Not for `inline` and `plain`. |
 | `class` | `:any` | `nil` |  |
 
 Any other HTML/phx attribute goes to the root element.

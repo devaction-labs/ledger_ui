@@ -146,6 +146,7 @@ Slots:
 - Source: `lib/ledger_ui/components/date_picker.ex`
 - Tests:
   - `test/ledger_ui/components/date_picker_test.exs`
+  - `test/ledger_ui/components/filter_chip_test.exs`
 - Hook files:
   - `priv/static/ledger_ui/hooks/date_picker.js`
 - i18n files:

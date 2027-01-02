@@ -90,6 +90,17 @@ the left, the others to the right; without one, all go right. Write it first, so
       </:footer>
     </.drawer>
 
+## Initial focus
+
+An open sheet never starts on a button: an Enter right after it opens must not run an action ("Cancel the
+order"). The focus goes to the element with `autofocus`, else to the first field of the panel, else to the panel
+itself (the next Tab takes the first button). A bare drawer (a menu, not a sheet) starts on its first link. `initial_focus` picks another place: `"title"`, `"close"`, `"panel"` or a CSS selector:
+
+    <.drawer id="order" title="Order" initial_focus="title">...</.drawer>
+    <.drawer id="order" title="Order" initial_focus="#order-note">...</.drawer>
+
+With `layout="page"` (no hook) the default is the panel.
+
 ## Width
 
 `size` picks a fixed width (`sm` 400 px, `md`, `lg`, `wide` 800 px, `xl` 1080 px). Two ways to take another:
@@ -131,6 +142,7 @@ to `layout="page"`. `sheet/1` takes the same; note that its `placement` is `bott
 | `overlay` | `:boolean` | `true` |  |
 | `lock_scroll` | `:boolean` | `false` |  |
 | `prevent_close` | `:boolean` | `false` |  |
+| `initial_focus` | `:string` | `nil` | Where the focus starts: `"title"`, `"close"`, `"panel"` or a CSS selector inside the panel (`"#order-note"`). Default: see "Initial focus". |
 | `on_open` | `:any` | `nil` |  |
 | `on_close` | `:any` | `nil` |  |
 | `target` | `:any` | `nil` |  |
@@ -184,6 +196,7 @@ Same as `drawer/1` (same attributes and slots), under the name the design vitrin
 | `overlay` | `:boolean` | `true` |  |
 | `lock_scroll` | `:boolean` | `false` |  |
 | `prevent_close` | `:boolean` | `false` |  |
+| `initial_focus` | `:string` | `nil` | Where the focus starts: `"title"`, `"close"`, `"panel"` or a CSS selector inside the panel (`"#order-note"`). Default: see "Initial focus". |
 | `on_open` | `:any` | `nil` |  |
 | `on_close` | `:any` | `nil` |  |
 | `target` | `:any` | `nil` |  |

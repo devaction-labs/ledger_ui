@@ -91,6 +91,7 @@ Slots:
 - Source: `lib/ledger_ui/components/autocomplete.ex`
 - Tests:
   - `test/ledger_ui/components/autocomplete_test.exs`
+  - `test/ledger_ui/components/filter_chip_test.exs`
   - `test/ledger_ui/components/listbox_aria_test.exs`
   - `test/ledger_ui/components/option_class_test.exs`
 - Hook files:

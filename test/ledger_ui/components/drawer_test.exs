@@ -395,4 +395,158 @@ defmodule LedgerUI.Components.DrawerTest do
 
     assert h =~ "[data-part=drawer-close]"
   end
+
+  describe "subheader (#392)" do
+    test "a fixed area between the header and the body; it makes a bare drawer a sheet" do
+      html =
+        html(fn assigns ->
+          ~H"""
+          <.drawer id="d" placement="right">
+            <:subheader class="pt-2">tabs</:subheader>
+            corpo
+          </.drawer>
+          """
+        end)
+
+      assert html =~ ~s(data-part="drawer-subheader")
+      assert html =~ "flex-none px-5 midone:px-6"
+      assert html =~ "pt-2"
+      assert html =~ "drawer-body"
+
+      {sub, _} = :binary.match(html, "drawer-subheader")
+      {body, _} = :binary.match(html, "drawer-body")
+      assert sub < body
+    end
+
+    test "a bottom drawer has it too, after the header" do
+      html =
+        html(fn assigns ->
+          ~H"""
+          <.sheet id="d" title="Order">
+            <:subheader>tabs</:subheader>
+            corpo
+          </.sheet>
+          """
+        end)
+
+      {head, _} = :binary.match(html, "drawer-header")
+      {sub, _} = :binary.match(html, "drawer-subheader")
+      {body, _} = :binary.match(html, "drawer-body")
+      assert head < sub and sub < body
+    end
+
+    test "header_rule puts the line under the fixed area, not under the header" do
+      ruled =
+        html(fn assigns ->
+          ~H"""
+          <.drawer id="d" title="Order" header_rule>
+            <:subheader>tabs</:subheader>
+            corpo
+          </.drawer>
+          """
+        end)
+
+      [_, header_and_sub] = String.split(ruled, ~s(data-part="drawer-header"), parts: 2)
+      [header, sub] = String.split(header_and_sub, ~s(data-part="drawer-subheader"), parts: 2)
+      refute header =~ "border-b"
+      assert sub =~ "border-b border-line"
+
+      plain =
+        html(fn assigns ->
+          ~H"""
+          <.drawer id="d" title="Order">
+            <:subheader>tabs</:subheader>
+            corpo
+          </.drawer>
+          """
+        end)
+
+      refute plain =~ "border-b border-line px-5"
+      [_, sub_plain] = String.split(plain, ~s(data-part="drawer-subheader"), parts: 2)
+      [sub_plain | _] = String.split(sub_plain, ~s(data-part="drawer-body"), parts: 2)
+      refute sub_plain =~ "border-b"
+
+      # without a subheader the rule is where it was
+      bare =
+        html(fn assigns -> ~H|<.drawer id="d" title="Order" header_rule>corpo</.drawer>| end)
+
+      assert bare =~ "border-b border-line px-5 pt-5 pb-3.5"
+    end
+
+    test "layout page: between the header and the body, the padding of that body" do
+      html =
+        html(fn assigns ->
+          ~H"""
+          <.drawer id="d" layout="page" open>
+            <:header>
+              <h3>Pedido</h3>
+            </:header>
+            <:subheader class="mb-1">tabs</:subheader>
+            corpo
+          </.drawer>
+          """
+        end)
+
+      assert html =~ ~s(data-part="drawer-subheader")
+      assert html =~ "flex-none px-[22px]"
+      assert html =~ "mb-1"
+      {head, _} = :binary.match(html, ~s(data-part="drawer-header"))
+      {sub, _} = :binary.match(html, ~s(data-part="drawer-subheader"))
+      {body, _} = :binary.match(html, ~s(data-part="drawer-body"))
+      assert head < sub and sub < body
+    end
+  end
+
+  describe "description_short (#392)" do
+    test "without it the description is the same as before" do
+      html =
+        html(fn assigns -> ~H|<.drawer id="d" title="T" description="Full text">x</.drawer>| end)
+
+      assert html =~ ~r/<p data-part="drawer-description" class="[^"]*">Full text<\/p>/
+      refute html =~ "sm:hidden"
+    end
+
+    test "with it: two spans, the short one under 640px, in every path that draws it" do
+      cases = [
+        fn assigns ->
+          ~H|<.drawer id="d" title="T" description="Full text" description_short="Short">x</.drawer>|
+        end,
+        fn assigns ->
+          ~H"""
+          <.drawer id="d" description="Full text" description_short="Short">
+            <:title>T</:title>
+            x
+          </.drawer>
+          """
+        end,
+        fn assigns ->
+          ~H|<.drawer id="d" layout="page" open description="Full text" description_short="Short">
+  <:title>T</:title>x
+</.drawer>|
+        end,
+        fn assigns ->
+          ~H|<.sheet id="d" title="T" description="Full text" description_short="Short">x</.sheet>|
+        end,
+        fn assigns ->
+          ~H|<.sheet_header id="d-title" title="T" description="Full text" description_short="Short" />|
+        end
+      ]
+
+      for fun <- cases do
+        html = html(fun)
+
+        assert html =~
+                 ~r/<p data-part="drawer-description" class="[^"]*"><span class="sm:hidden">Short<\/span><span class="max-sm:hidden">Full text<\/span><\/p>/
+      end
+    end
+
+    test "a short text without a description draws nothing" do
+      html =
+        html(fn assigns ->
+          ~H|<.drawer id="d" title="T" description_short="Short">x</.drawer>|
+        end)
+
+      refute html =~ "drawer-description"
+    end
+  end
 end

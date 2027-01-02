@@ -49,6 +49,33 @@ defmodule LedgerUI.Components.Drawer do
         </:footer>
       </.drawer>
 
+  ## Fixed area under the header
+
+  `<:subheader>` (in `drawer/1` and `sheet/1`, and with `layout="page"`) is a fixed area between the
+  header and the body: tabs of a form, a filter, a summary. It does not scroll (`flex-none`), has the
+  side padding of the body of that layout and no vertical padding (the content sets its own), and
+  takes `class`. Having it makes a bare drawer a sheet; a `placement="bottom"` one has it too.
+
+  With `header_rule` the rule is drawn under the fixed area (`border-b border-line` on it), not between
+  the header and it, and the header loses its own `pb-3.5` rule. Tabs of the `line` kind in there use
+  `divider={false}`: the tab's own mark then sits on the rule. Without `header_rule` there is no rule.
+
+      <.drawer id="customer" placement="right" title="New customer" description="Who buys from you."
+               description_short="Who buys" header_rule>
+        <:subheader>
+          <.tabs id="customer-tabs" selected="data" variant="line" divider={false}>
+            <:tab name="data">Data</:tab>
+            <:tab name="address">Address</:tab>
+            <:tab name="contacts">Contacts</:tab>
+          </.tabs>
+        </:subheader>
+        ...the form of the selected tab, it scrolls...
+      </.drawer>
+
+  `description_short` (`drawer/1`, `sheet/1`, `sheet_header/1`) is the description under 640px: with both,
+  the `<p data-part="drawer-description">` has two `<span>`, the short one `sm:hidden` and the full one
+  `max-sm:hidden`. Without it the HTML is the same as before.
+
   ## Footer of actions
 
   `footer_align="actions"` (also `align="actions"` of `sheet_footer/1`, and with `layout="page"`) is the footer of a
@@ -135,6 +162,9 @@ defmodule LedgerUI.Components.Drawer do
   @desc "mt-1 mb-0 text-[13.5px]/5 text-muted"
   @body "flex flex-1 flex-col gap-3.5 overflow-auto px-5 py-3.5 midone:px-6"
   @header_rule "flex items-start gap-3 border-b border-line px-5 pt-5 pb-3.5 [&>[data-part=button]]:flex-none [&>[data-part=drawer-heading]]:min-w-0"
+  # the fixed area under the header: the side padding of the body, none above or below (the caller's tabs set it)
+  @subheader "flex-none px-5 midone:px-6"
+  @subheader_rule "flex-none border-b border-line px-5 midone:px-6"
   @footer "flex justify-end gap-2 border-t border-line bg-tray px-5 py-3.5"
   @footer_body "flex justify-end gap-2 border-t border-line px-5 py-3.5"
   @footer_midone "midone:border-t-0 midone:bg-transparent midone:px-6 midone:pt-2 midone:pb-7"
@@ -168,6 +198,8 @@ defmodule LedgerUI.Components.Drawer do
   @page_header "flex items-start gap-3 px-[22px] pt-5 pb-3.5 [&_h3]:m-0 [&_h3]:font-display [&_h3]:outline-none [&_h3]:text-[18px] [&_h3]:font-[650] [&_h3]:tracking-[-.02em] " <>
                  "[&_p]:mt-[3px] [&_p]:mb-0 [&_p]:text-[13.5px] [&_p]:text-muted"
   @page_body "flex flex-1 flex-col gap-[18px] overflow-auto px-[22px] pt-1 pb-5"
+  @page_subheader "flex-none px-[22px]"
+  @page_subheader_rule "flex-none border-b border-line px-[22px]"
   @page_footer "flex items-center justify-end gap-2 border-t border-line bg-panel px-[22px] py-3.5"
 
   # the backdrop fades .22s; the drawer comes in in .42s, on a curve that starts slower (the other one does most of
@@ -208,6 +240,12 @@ defmodule LedgerUI.Components.Drawer do
 
   attr :variant, :string, default: nil, values: [nil, "", "float", "flush"]
   attr :description, :string, default: nil
+
+  attr :description_short, :string,
+    default: nil,
+    doc:
+      "The description under 640px (`sm:hidden`); `description` then shows from 640px up. Without it the description is the same at every width."
+
   attr :close_button, :boolean, default: true
   attr :close_label, :string, default: nil
 
@@ -315,6 +353,13 @@ defmodule LedgerUI.Components.Drawer do
     attr :class, :any
   end
 
+  slot :subheader,
+    doc:
+      "A fixed area between the header and the body (tabs, a filter): it does not scroll, has the side padding of the body " <>
+        "and no vertical padding. Makes a bare drawer a sheet. See \"Fixed area under the header\"." do
+    attr :class, :any
+  end
+
   slot :header do
     attr :class, :any
     attr :style, :string
@@ -363,6 +408,7 @@ defmodule LedgerUI.Components.Drawer do
   attr :title, :list, default: []
   attr :text, :string, default: nil
   attr :description, :string, default: nil
+  attr :description_short, :string, default: nil
   attr :h_class, :string, default: nil
   attr :p_class, :string, default: nil
   attr :tag, :string, default: "h3"
@@ -382,10 +428,37 @@ defmodule LedgerUI.Components.Drawer do
       >
         {if @title != [], do: render_slot(@title), else: @text}
       </.dynamic_tag>
-      <p :if={@description} data-part="drawer-description" class={@p_class}>{@description}</p>
+      <.description_p
+        :if={@description}
+        class={@p_class}
+        description={@description}
+        short={@description_short}
+      />
     </div>
     """
   end
+
+  # the description: the short text under 640px and the full one from there up; without a short one, the text alone
+  attr :description, :string, required: true
+  attr :short, :string, default: nil
+  attr :class, :string, default: nil
+
+  defp description_p(%{short: short} = assigns) when is_binary(short) do
+    ~H"""
+    <p data-part="drawer-description" class={@class}>{both_texts(assigns)}</p>
+    """
+  end
+
+  defp description_p(assigns) do
+    ~H"""
+    <p data-part="drawer-description" class={@class}>{@description}</p>
+    """
+  end
+
+  # one line, so the markup has no whitespace between the two spans
+  defp both_texts(assigns),
+    do:
+      ~H|<span class="sm:hidden">{@short}</span><span class="max-sm:hidden">{@description}</span>|
 
   defp drawer_radius(classes, "lg") when is_binary(classes),
     do: String.replace(classes, "rounded-lg", "rounded-[18px]")
@@ -473,6 +546,10 @@ defmodule LedgerUI.Components.Drawer do
       )
       |> assign(:rest, Support.merge_width(assigns.rest, assigns.width))
       |> assign(:header_class, @page_header)
+      |> assign(
+        :subheader_class,
+        if(assigns.header_rule, do: @page_subheader_rule, else: @page_subheader)
+      )
       |> assign(:body_class_s, cx([@page_body, assigns.body_class]))
       |> assign(:footer_class, page_footer_class(assigns.footer_align))
       |> assign(:x_class, @x)
@@ -500,6 +577,7 @@ defmodule LedgerUI.Components.Drawer do
         overlay_class: [],
         panel_class: [:size, :width, :radius, :class],
         header_class: [],
+        subheader_class: [:header_rule],
         body_class_s: [:body_class],
         footer_class: [:footer_align],
         x_class: [],
@@ -545,6 +623,7 @@ defmodule LedgerUI.Components.Drawer do
             title={@title}
             text={@title_text}
             description={@description}
+            description_short={@description_short}
             tag={@title_tag}
           />
         <% else %>
@@ -562,6 +641,13 @@ defmodule LedgerUI.Components.Drawer do
           <.icon name="x" />
         </button>
       </header>
+      <div
+        :for={s <- @subheader}
+        data-part="drawer-subheader"
+        class={cx([@subheader_class, s[:class]])}
+      >
+        {render_slot(s)}
+      </div>
       <div data-part="drawer-body" class={@body_class_s}>{render_slot(@inner_block)}</div>
       <footer :for={f <- @footer} data-part="drawer-footer" class={@footer_class}>
         {render_slot(f)}
@@ -577,7 +663,8 @@ defmodule LedgerUI.Components.Drawer do
 
     sheet? =
       assigns.titled? or assigns.header != [] or assigns.footer != [] or assigns.floating or
-        assigns.variant not in [nil, ""] or assigns.back != [] or assigns.actions != []
+        assigns.variant not in [nil, ""] or assigns.back != [] or assigns.actions != [] or
+        assigns.subheader != []
 
     panel_class =
       cond do
@@ -649,6 +736,7 @@ defmodule LedgerUI.Components.Drawer do
           assigns.actions != []
       )
       |> assign(:header_slot, List.first(assigns.header))
+      |> assign(:subheader_class, if(assigns.header_rule, do: @subheader_rule, else: @subheader))
       |> assign(:title_class, @title)
       |> assign(:desc_class, @desc)
       |> assign(:body_class_s, cx([@body, assigns.body_class]))
@@ -695,9 +783,10 @@ defmodule LedgerUI.Components.Drawer do
         ],
         hook: [:inline],
         bottom?: [:side],
-        sheet?: [:titled?, :header, :footer, :floating, :variant, :back, :actions],
+        sheet?: [:titled?, :header, :footer, :floating, :variant, :back, :actions, :subheader],
         header?: [:titled?, :header, :back, :actions],
         header_slot: [:header],
+        subheader_class: [:header_rule],
         title_class: [],
         desc_class: [],
         body_class_s: [:body_class]
@@ -736,13 +825,14 @@ defmodule LedgerUI.Components.Drawer do
           title={@title_text}
           title_tag={@title_tag}
           description={@description}
+          description_short={@description_short}
           close_button={@close_button}
           close_label={@close_label}
           close_size={@close_size}
           icon={@icon}
           icon_tone={@icon_tone_s}
           icon_style={@icon_style}
-          header_rule={@header_rule}
+          header_rule={@header_rule and @subheader == []}
           avatar={@avatar}
           class={@header_slot && @header_slot[:class]}
           style={@header_slot && @header_slot[:style]}
@@ -755,12 +845,21 @@ defmodule LedgerUI.Components.Drawer do
               id={@id <> "-title"}
               title={@title}
               description={@description}
+              description_short={@description_short}
               h_class={@title_class}
               p_class={@desc_class}
               tag={@title_tag}
             />
           </:content>
         </.sheet_header>
+        <div
+          :for={s <- @subheader}
+          :if={@sheet?}
+          data-part="drawer-subheader"
+          class={cx([@subheader_class, s[:class]])}
+        >
+          {render_slot(s)}
+        </div>
         <.sheet_body :if={@sheet?} class={@body_class}>{render_slot(@inner_block)}</.sheet_body>
         <%= if !@sheet? do %>
           {render_slot(@inner_block)}
@@ -802,6 +901,12 @@ defmodule LedgerUI.Components.Drawer do
 
   attr :variant, :string, default: nil, values: [nil, "", "float", "flush"]
   attr :description, :string, default: nil
+
+  attr :description_short, :string,
+    default: nil,
+    doc:
+      "The description under 640px (`sm:hidden`); `description` then shows from 640px up. Without it the description is the same at every width."
+
   attr :close_button, :boolean, default: true
   attr :close_label, :string, default: nil
 
@@ -908,6 +1013,13 @@ defmodule LedgerUI.Components.Drawer do
     attr :class, :any
   end
 
+  slot :subheader,
+    doc:
+      "A fixed area between the header and the body (tabs, a filter): it does not scroll, has the side padding of the body " <>
+        "and no vertical padding. Makes a bare drawer a sheet. See \"Fixed area under the header\"." do
+    attr :class, :any
+  end
+
   slot :header do
     attr :class, :any
     attr :style, :string
@@ -935,6 +1047,7 @@ defmodule LedgerUI.Components.Drawer do
 
   attr :title, :string, default: nil
   attr :description, :string, default: nil
+  attr :description_short, :string, default: nil, doc: "The description under 640px."
   attr :close_button, :boolean, default: true
   attr :close_label, :string, default: nil
   attr :close_size, :string, default: "md", values: ~w(md lg)
@@ -1030,7 +1143,12 @@ defmodule LedgerUI.Components.Drawer do
           >
             {@title}
           </.dynamic_tag>
-          <p :if={@description} data-part="drawer-description" class={@desc_class}>{@description}</p>
+          <.description_p
+            :if={@description}
+            class={@desc_class}
+            description={@description}
+            short={@description_short}
+          />
         </div>
       <% else %>
         {render_slot(@content)}

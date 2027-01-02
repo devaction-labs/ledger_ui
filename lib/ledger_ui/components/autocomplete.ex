@@ -119,6 +119,7 @@ defmodule LedgerUI.Components.Autocomplete do
       |> assign(:rows, for({k, o} <- Options.keyed(flat), do: {k, o, o.value == value}))
       |> assign(:plain?, assigns.option == [] and Enum.all?(flat, &plain_option?/1))
       |> assign(:text, text)
+      |> assign(:required, Options.required?(assigns.rest))
       |> assign(
         :box_class,
         [
@@ -154,6 +155,7 @@ defmodule LedgerUI.Components.Autocomplete do
         rows: [:opts, :val],
         plain?: [:option, :opts],
         text: [:value, :options, :display_value, :free_text],
+        required: [:rest],
         box_class: [:size, :errors, :disabled],
         root_class: [:class],
         option_class: [],
@@ -169,6 +171,7 @@ defmodule LedgerUI.Components.Autocomplete do
       tag="div"
       label={@label}
       label_hint={@label_hint}
+      required={@required}
       help={@help}
       errors={@errors}
       for={@id}

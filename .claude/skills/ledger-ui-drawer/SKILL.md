@@ -73,6 +73,33 @@ initials in a 40px square (10px corners) before the title, as an alternative to 
       </:footer>
     </.drawer>
 
+## Fixed area under the header
+
+`<:subheader>` (in `drawer/1` and `sheet/1`, and with `layout="page"`) is a fixed area between the
+header and the body: tabs of a form, a filter, a summary. It does not scroll (`flex-none`), has the
+side padding of the body of that layout and no vertical padding (the content sets its own), and
+takes `class`. Having it makes a bare drawer a sheet; a `placement="bottom"` one has it too.
+
+With `header_rule` the rule is drawn under the fixed area (`border-b border-line` on it), not between
+the header and it, and the header loses its own `pb-3.5` rule. Tabs of the `line` kind in there use
+`divider={false}`: the tab's own mark then sits on the rule. Without `header_rule` there is no rule.
+
+    <.drawer id="customer" placement="right" title="New customer" description="Who buys from you."
+             description_short="Who buys" header_rule>
+      <:subheader>
+        <.tabs id="customer-tabs" selected="data" variant="line" divider={false}>
+          <:tab name="data">Data</:tab>
+          <:tab name="address">Address</:tab>
+          <:tab name="contacts">Contacts</:tab>
+        </.tabs>
+      </:subheader>
+      ...the form of the selected tab, it scrolls...
+    </.drawer>
+
+`description_short` (`drawer/1`, `sheet/1`, `sheet_header/1`) is the description under 640px: with both,
+the `<p data-part="drawer-description">` has two `<span>`, the short one `sm:hidden` and the full one
+`max-sm:hidden`. Without it the HTML is the same as before.
+
 ## Footer of actions
 
 `footer_align="actions"` (also `align="actions"` of `sheet_footer/1`, and with `layout="page"`) is the footer of a
@@ -136,6 +163,7 @@ to `layout="page"`. `sheet/1` takes the same; note that its `placement` is `bott
 | `width` | `:any` | `nil` | A width: an integer (px) or a CSS value (`"56rem"`), limited to the screen; wins over `size`. Ignored when not a CSS value. |
 | `variant` | `:string` | `nil` | `nil`, ``, `float`, `flush` |
 | `description` | `:string` | `nil` |  |
+| `description_short` | `:string` | `nil` | The description under 640px (`sm:hidden`); `description` then shows from 640px up. Without it the description is the same at every width. |
 | `close_button` | `:boolean` | `true` |  |
 | `close_label` | `:string` | `nil` |  |
 | `floating` | `:boolean` | `false` | A sheet that floats with margins around it, the look of `variant="float"`; makes a bare drawer a sheet. |
@@ -173,6 +201,7 @@ Slots:
 - `<:footer>` - attrs: `class`
 - `<:header>` - attrs: `class`, `style`
 - `<:inner_block>` (required)
+- `<:subheader>` - attrs: `class` - A fixed area between the header and the body (tabs, a filter): it does not scroll, has the side padding of the body and no vertical padding. Makes a bare drawer a sheet. See "Fixed area under the header".
 - `<:title>` - The sheet's title (the `title="..."` attribute, a plain string, does the same); draws the header.
 
 ## `<.sheet>`
@@ -190,6 +219,7 @@ Same as `drawer/1` (same attributes and slots), under the name the design vitrin
 | `width` | `:any` | `nil` | A width: an integer (px) or a CSS value (`"56rem"`), limited to the screen; wins over `size`. Ignored when not a CSS value. |
 | `variant` | `:string` | `nil` | `nil`, ``, `float`, `flush` |
 | `description` | `:string` | `nil` |  |
+| `description_short` | `:string` | `nil` | The description under 640px (`sm:hidden`); `description` then shows from 640px up. Without it the description is the same at every width. |
 | `close_button` | `:boolean` | `true` |  |
 | `close_label` | `:string` | `nil` |  |
 | `floating` | `:boolean` | `false` | A sheet that floats with margins around it, the look of `variant="float"`; makes a bare drawer a sheet. |
@@ -227,6 +257,7 @@ Slots:
 - `<:footer>` - attrs: `class`
 - `<:header>` - attrs: `class`, `style`
 - `<:inner_block>` (required)
+- `<:subheader>` - attrs: `class` - A fixed area between the header and the body (tabs, a filter): it does not scroll, has the side padding of the body and no vertical padding. Makes a bare drawer a sheet. See "Fixed area under the header".
 - `<:title>` - The sheet's title (the `title="..."` attribute, a plain string, does the same); draws the header.
 
 ## `<.sheet_header>`
@@ -240,6 +271,7 @@ The header of a sheet: title and description (or `:content`), a back arrow, butt
 | `drawer` | `:string` | `nil` | The id of the drawer the close button closes; the closest one when not given. |
 | `title` | `:string` | `nil` |  |
 | `description` | `:string` | `nil` |  |
+| `description_short` | `:string` | `nil` | The description under 640px. |
 | `close_button` | `:boolean` | `true` |  |
 | `close_label` | `:string` | `nil` |  |
 | `close_size` | `:string` | `"md"` | `md`, `lg` |

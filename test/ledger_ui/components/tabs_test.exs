@@ -265,4 +265,50 @@ defmodule LedgerUI.Components.TabsTest do
       end
     end
   end
+
+  describe "covers (#393)" do
+    test "a button tab carries data-lu-covers: a name or a list of names" do
+      assigns = %{}
+
+      one = norm(~H|<.tabs id="t">
+  <:tab name="a" covers="b">A</:tab><:tab name="b">B</:tab>
+</.tabs>|)
+      many = norm(~H|<.tabs id="t">
+  <:tab name="a" covers={["b", "c"]}>A</:tab><:tab name="b">B</:tab>
+</.tabs>|)
+
+      assert tag(one, "tab", 0) =~ ~s(data-lu-covers="b")
+      assert tag(many, "tab", 0) =~ ~s(data-lu-covers="b c")
+      refute tag(one, "tab", 1) =~ "data-lu-covers"
+      # a button tab has its id: no data-lu-name
+      refute one =~ "data-lu-name"
+    end
+
+    test "a link tab carries it too, and every link tab is named for the hook" do
+      assigns = %{}
+
+      html =
+        norm(~H"""
+        <.tabs id="t" selected="b">
+          <:tab name="a" patch="/x?tab=a" covers="b">A</:tab>
+          <:tab name="b" patch="/x?tab=b">B</:tab>
+        </.tabs>
+        """)
+
+      assert tag(html, "tab", 0) =~ ~s(data-lu-covers="b")
+      assert tag(html, "tab", 0) =~ ~s(data-lu-name="a")
+      assert tag(html, "tab", 1) =~ ~s(data-lu-name="b")
+      assert tag(html, "tab", 1) =~ ~s(aria-current="page")
+    end
+
+    test "without covers nothing is added to a link tab" do
+      assigns = %{}
+
+      html = norm(~H|<.tabs id="t">
+  <:tab name="a" patch="/x">A</:tab>
+</.tabs>|)
+      refute html =~ "data-lu-name"
+      refute html =~ "data-lu-covers"
+    end
+  end
 end

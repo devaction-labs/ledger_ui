@@ -16,12 +16,29 @@
 // what the tab pushes (`phx-click` of `folder_tabs/1`, `data-on-change` of `tabs/1`). A saved tab that no
 // longer exists or is disabled is ignored. Tabs that are links keep their state in the URL: nothing is stored.
 //
+// `data-lu-covers="b c"` on a tab (`covers` of the `:tab` slot): the app hides tab `b` by CSS (a media query) and shows the
+// content of both. While the chosen tab is `display: none` and a visible tab covers it, that tab is painted as the chosen
+// one (`data-state="on"`, `aria-selected="true"`, or `aria-current="page"` on a link, `tabindex="0"`, `data-lu-covering`)
+// and the hidden one gets `tabindex="-1"`; the chosen name (`this.current`, the saved one, the server's) stays the hidden
+// tab's, so a taller screen goes back to it. The panels of the group show together. Looked at again on mount, on every
+// patch, on a selection and when the window or the list changes size. Without `covers` none of it runs.
+//
 // In `tabs/1` the chosen surface (the fill, or the line of `line`) slides to the tab the person picked (lib/slide.js);
 // a link tab slides when its patch arrives. `folder_tabs/1` has its own movement (a view transition).
 
 import {keep} from "../lib/keep.js"
 import {Slide, surfaceOf} from "../lib/slide.js"
 import {load, save} from "./persist.js"
+
+const PAINTED = ["data-state", "aria-selected", "aria-current", "tabindex", "aria-controls"]
+
+const snap = (el, names) => names.map((n) => [n, el.getAttribute(n)])
+
+const restore = (el, saved) => {
+  for (const [n, v] of saved) v === null ? el.removeAttribute(n) : el.setAttribute(n, v)
+}
+
+const shown = (el) => window.getComputedStyle(el).display !== "none"
 
 export default {
   mounted() {
@@ -39,6 +56,7 @@ export default {
     this.serverSel = this.selectedName()
     this.current = this.serverSel
     this.sync()
+    this.watch()
     if (!this.restore()) this.remember()
   },
 
@@ -50,6 +68,7 @@ export default {
       this.list = list
       this.list.addEventListener("click", this.onClick)
       this.list.addEventListener("keydown", this.onKey)
+      this.unwatch()
     }
     const fromServer = this.selectedName()
     if (fromServer !== this.serverSel) {
@@ -57,6 +76,7 @@ export default {
       this.current = fromServer
     }
     this.sync()
+    this.watch()
     this.sliding.hold()
     const left = this.leaving
     if (left && this.chosenTab() !== left.tab) {
@@ -67,6 +87,8 @@ export default {
   },
 
   destroyed() {
+    this.unwatch()
+    this.uncover()
     this.sliding.stop()
     this.list.removeEventListener("click", this.onClick)
     this.list.removeEventListener("keydown", this.onKey)
@@ -91,11 +113,13 @@ export default {
   },
 
   nameOf(tab) {
+    const named = tab.getAttribute("data-lu-name") // a link tab has no id: the server names it when a tab covers another
+    if (named !== null) return named
     return tab.id.startsWith(this.prefix()) ? tab.id.slice(this.prefix().length) : tab.id
   },
 
   selectedName() {
-    const tab = this.tabs().find((t) => t.getAttribute("data-state") === "on")
+    const tab = this.tabs().find((t) => t.getAttribute("data-state") === "on" && !t.hasAttribute("data-lu-covering"))
     return tab ? this.nameOf(tab) : null
   },
 
@@ -105,6 +129,7 @@ export default {
 
   // Paints `this.current` into the DOM (classes, ARIA, panels).
   sync() {
+    this.uncover()
     const tabs = this.tabs()
     let current = this.current
     // A link tab (no `role="tab"`) carries the selection in the URL: while one is `on`, no button tab
@@ -125,6 +150,95 @@ export default {
         panel.hidden = !on
       }
     }
+    this.cover()
+  },
+
+  // ---- a tab that stands for a hidden one (`data-lu-covers`)
+
+  allTabs() {
+    return Array.from(this.list.querySelectorAll(':scope > [data-part="tab"]'))
+  },
+
+  hasCovers() {
+    return !!this.list.querySelector(':scope > [data-part="tab"][data-lu-covers]')
+  },
+
+  // Looks at the screen: the chosen tab is hidden and a visible one covers it -> that one is painted; the panels of the group show together.
+  cover() {
+    this.cov = null
+    const all = this.allTabs()
+    const covers = all.filter((t) => t.hasAttribute("data-lu-covers"))
+    if (!covers.length) return
+    const chosen = all.find((t) => t.getAttribute("data-state") === "on")
+    if (!chosen) return
+    for (const x of covers) {
+      if (!shown(x)) continue
+      const names = x.getAttribute("data-lu-covers").split(/\s+/).filter(Boolean)
+      const hidden = all.filter((t) => t !== x && names.includes(this.nameOf(t)) && !shown(t))
+      const group = [x, ...hidden]
+      if (!hidden.length || !group.includes(chosen)) continue
+      const cov = {cover: x, snap: null, covered: null, coveredSnap: null}
+      if (chosen !== x) {
+        cov.snap = snap(x, PAINTED)
+        cov.covered = chosen
+        cov.coveredSnap = snap(chosen, ["tabindex"])
+        x.setAttribute("data-state", "on")
+        x.setAttribute(x.getAttribute("role") === "tab" ? "aria-selected" : "aria-current", x.getAttribute("role") === "tab" ? "true" : "page")
+        x.setAttribute("tabindex", "0")
+        x.setAttribute("data-lu-covering", "")
+        chosen.setAttribute("tabindex", "-1")
+      }
+      this.cov = cov
+      this.showGroup(x, group)
+      return
+    }
+  },
+
+  // The panels of the group show together; the tab that covers controls all of them.
+  showGroup(x, group) {
+    const ids = []
+    for (const t of group) {
+      const panel = this.panel(this.nameOf(t))
+      if (!panel) continue
+      keep(this, panel, ["hidden"])
+      panel.hidden = false
+      ids.push(panel.id)
+    }
+    if (ids.length && x.getAttribute("role") === "tab") {
+      if (!this.cov.snap) this.cov.snap = snap(x, ["aria-controls"])
+      x.setAttribute("aria-controls", ids.join(" "))
+    }
+  },
+
+  // Undoes what `cover()` painted (when a patch did not rewrite the tab already).
+  uncover() {
+    const cov = this.cov
+    this.cov = null
+    if (!cov || !cov.snap) return
+    if (cov.covered && !cov.cover.hasAttribute("data-lu-covering")) return
+    restore(cov.cover, cov.snap)
+    cov.cover.removeAttribute("data-lu-covering")
+    if (cov.covered) restore(cov.covered, cov.coveredSnap)
+  },
+
+  // The window and the list change size: a tab may have been hidden or shown by the app's CSS.
+  watch() {
+    if (!this.hasCovers()) return this.unwatch()
+    if (this.onSize) return
+    this.onSize = () => this.sync()
+    window.addEventListener("resize", this.onSize)
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObs = new ResizeObserver(this.onSize)
+      this.resizeObs.observe(this.list)
+    }
+  },
+
+  unwatch() {
+    if (!this.onSize) return
+    window.removeEventListener("resize", this.onSize)
+    if (this.resizeObs) this.resizeObs.disconnect()
+    this.resizeObs = null
+    this.onSize = null
   },
 
   select(tab, report) {
@@ -141,6 +255,8 @@ export default {
   // ---- the slide of the chosen surface
 
   chosenTab() {
+    const covering = this.list.querySelector(':scope > [data-part="tab"][data-lu-covering]')
+    if (covering) return covering
     return this.list.querySelector(':scope > [data-part="tab"][data-state="on"]')
   },
 
@@ -210,7 +326,8 @@ export default {
     const vertical = this.list.getAttribute("aria-orientation") === "vertical"
     const prev = vertical ? "ArrowUp" : "ArrowLeft"
     const next = vertical ? "ArrowDown" : "ArrowRight"
-    const tabs = this.tabs().filter((t) => !t.disabled && !t.hidden)
+    const covers = this.hasCovers()
+    const tabs = this.tabs().filter((t) => !t.disabled && !t.hidden && (!covers || shown(t)))
     const i = tabs.indexOf(document.activeElement)
     let target = null
     if (e.key === next) target = tabs[(i + 1) % tabs.length]

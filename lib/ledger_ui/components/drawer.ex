@@ -66,6 +66,18 @@ defmodule LedgerUI.Components.Drawer do
         </:footer>
       </.drawer>
 
+  ## Initial focus
+
+  An open sheet never starts on a button: an Enter right after it opens must not run an action ("Cancel the
+  order"). The focus goes to the element with `autofocus`, else to the first field of the panel, else to the panel
+  itself (the next Tab takes the first button). A bare drawer (a menu, with no header or footer) starts on its first
+  link. `initial_focus` picks another place: `"title"`, `"close"`, `"panel"` or a CSS selector:
+
+      <.drawer id="order" title="Order" initial_focus="title">...</.drawer>
+      <.drawer id="order" title="Order" initial_focus="#order-note">...</.drawer>
+
+  With `layout="page"` (no hook) the default is the panel.
+
   ## Width
 
   `size` picks a fixed width (`sm` 400 px, `md`, `lg`, `wide` 800 px, `xl` 1080 px). Two ways to take another:
@@ -158,9 +170,10 @@ defmodule LedgerUI.Components.Drawer do
   @page_body "flex flex-1 flex-col gap-[18px] overflow-auto px-[22px] pt-1 pb-5"
   @page_footer "flex items-center justify-end gap-2 border-t border-line bg-panel px-[22px] py-3.5"
 
-  # the vitrine's timings: the backdrop fades .22s, the drawer slides .32s on cubic-bezier(.2,.8,.2,1);
-  # leaving mirrors entering
+  # the backdrop fades .22s; the drawer comes in in .42s, on a curve that starts slower (the other one does most of
+  # the way at once and the panel seems to appear), and leaves in .32s. The same as hooks/overlay.js.
   @fade "transition-opacity duration-[220ms] ease"
+  @slide_in "transition-transform duration-[420ms] ease-[cubic-bezier(.35,.2,.1,1)]"
   @slide "transition-transform duration-[320ms] ease-[cubic-bezier(.2,.8,.2,1)]"
   @off "[transform:translateX(calc(100%+24px))]"
   @on "[transform:translateX(0)]"
@@ -206,6 +219,12 @@ defmodule LedgerUI.Components.Drawer do
   attr :overlay, :boolean, default: true
   attr :lock_scroll, :boolean, default: false
   attr :prevent_close, :boolean, default: false
+
+  attr :initial_focus, :string,
+    default: nil,
+    doc:
+      "Where the focus starts: `\"title\"`, `\"close\"`, `\"panel\"` or a CSS selector inside the panel (`\"#order-note\"`). Default: see \"Initial focus\"."
+
   attr :on_open, :any, default: nil
   attr :on_close, :any, default: nil
   attr :target, :any, default: nil
@@ -428,6 +447,22 @@ defmodule LedgerUI.Components.Drawer do
     end
   end
 
+  # `layout="page"` has no hook: the panel takes the focus first, so there is always somewhere safe when the place
+  # asked for is not there
+  defp page_focus(id, where) when where in [nil, "", "panel"], do: JS.focus(to: "#" <> id)
+
+  defp page_focus(id, "title") do
+    title = "#" <> id <> "-title"
+
+    id
+    |> page_focus(nil)
+    |> JS.set_attribute({"tabindex", "-1"}, to: title)
+    |> JS.focus(to: title)
+  end
+
+  defp page_focus(id, "close"), do: page_focus(id, "[data-part=drawer-close]")
+  defp page_focus(id, sel), do: id |> page_focus(nil) |> JS.focus(to: {:inner, sel})
+
   defp render_drawer(%{layout: "page"} = assigns, changed0) do
     assigns =
       assigns
@@ -448,7 +483,9 @@ defmodule LedgerUI.Components.Drawer do
       )
       |> assign(
         :enter,
-        JS.transition(JS.focus_first(to: "#" <> assigns.id), {@slide, @off, @on}, time: 320)
+        JS.transition(page_focus(assigns.id, assigns.initial_focus), {@slide_in, @off, @on},
+          time: 420
+        )
       )
       |> assign(:leave, JS.hide(transition: {@slide, @on, @off}, time: 320))
 
@@ -468,7 +505,7 @@ defmodule LedgerUI.Components.Drawer do
         x_class: [],
         overlay_enter: [],
         overlay_leave: [],
-        enter: [:id],
+        enter: [:id, :initial_focus],
         leave: []
       )
 
@@ -564,6 +601,7 @@ defmodule LedgerUI.Components.Drawer do
             overlay: Support.flag(assigns.overlay),
             "prevent-close": Support.flag(assigns.prevent_close),
             "lock-scroll": Support.flag(assigns.lock_scroll),
+            "initial-focus": assigns.initial_focus,
             "on-open": Support.handler(assigns.on_open),
             "on-close": Support.handler(assigns.on_close),
             target: assigns.target
@@ -650,6 +688,7 @@ defmodule LedgerUI.Components.Drawer do
           :overlay,
           :prevent_close,
           :lock_scroll,
+          :initial_focus,
           :on_open,
           :on_close,
           :target
@@ -774,6 +813,12 @@ defmodule LedgerUI.Components.Drawer do
   attr :overlay, :boolean, default: true
   attr :lock_scroll, :boolean, default: false
   attr :prevent_close, :boolean, default: false
+
+  attr :initial_focus, :string,
+    default: nil,
+    doc:
+      "Where the focus starts: `\"title\"`, `\"close\"`, `\"panel\"` or a CSS selector inside the panel (`\"#order-note\"`). Default: see \"Initial focus\"."
+
   attr :on_open, :any, default: nil
   attr :on_close, :any, default: nil
   attr :target, :any, default: nil

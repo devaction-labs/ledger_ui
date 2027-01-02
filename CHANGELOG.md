@@ -1,10 +1,20 @@
 # Changelog
 
-## 0.48.1 — 2027-01-01
+## Não lançado
 
 ### Novidades
 
 - **`card` · `body="inset_panel"` e `body="flush_panel"`:** o corpo num painel próprio. `inset_panel` deixa uma folga fina até a borda do card, com canto concêntrico; `flush_panel` leva o painel até as laterais. Em `soft`, `muted` e `filled` o painel fica elevado; em `default` e `flat`, afundado; em `outline`, com uma tinta leve. Com o slot `<:bleed>`, a imagem é o painel: mesma folga e canto próprio. `inset` e `flush` não mudam.
+- **`drawer` e `sheet` · `initial_focus`:** escolhe onde o foco começa ao abrir: `"title"`, `"close"`, `"panel"` ou um seletor de dentro do painel (`"#observacao"`) (#385).
+- **`empty_state` · `text_width`:** largura do texto, `sm` (320px), `md` (480px), `lg` (640px) ou `full`. Sem ele, nada muda (#386).
+
+### Correções
+
+- **`drawer` e `sheet` · foco inicial seguro:** ao abrir, o foco não cai mais num botão, como uma ação do cabeçalho, em que um Enter executaria a ação. Vai para o elemento com `autofocus`, senão para o primeiro campo, senão para o painel. Um drawer sem cabeçalho nem rodapé (um menu) continua começando no primeiro link (#385).
+- **`drawer`, `sheet` e `modal` · entrada suave:** um painel que o servidor coloca já aberto na tela (`:if={@pedido} open`) surgia de uma vez, só o fechamento tinha animação. Agora ele entra animado. No carregamento da página, continua já no lugar. O drawer também desliza de forma mais gradual: antes fazia dois terços do caminho nos primeiros 65ms.
+- **`filter_chip` · `autocomplete` e `date_picker`:** seguem a regra dos outros controles: sem moldura própria, com 30px de altura, alinhados ao rótulo e sem passar da largura do chip (#383).
+
+## 0.48.1 — 2027-01-01
 
 ### Correções
 

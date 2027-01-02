@@ -11,7 +11,7 @@ Components: `<.filter_chip>`. Source: `lib/ledger_ui/components/filter_chip.ex`.
 
 ## How it works
 
-A filter chip with its label inside: "Status  Todos ▾". A 32px box with an 8px corner (`rounded-sm`), the label at the left in 13px `muted` and, after it, the control that picks the value (an `<.input>`, a `<.select>`, a date picker or a `<.filter_menu>`) with no frame of its own.
+A filter chip with its label inside: "Status  Todos ▾". A 32px box with an 8px corner (`rounded-sm`), the label at the left in 13px `muted` and, after it, the control that picks the value (an `<.input>`, a `<.select>`, an `<.autocomplete>`, a `<.date_picker>` or a `<.filter_menu>`) with no frame of its own.
 
 - Source: `lib/ledger_ui/components/filter_chip.ex`
 - Hooks: none (JS commands only).
@@ -26,7 +26,7 @@ A filter chip with its label inside: "Status  Todos ▾". A 32px box with an 8px
 
 A filter chip with its label inside: "Status  Todos ▾". A 32px box with an 8px corner (`rounded-sm`), the
 label at the left in 13px `muted` and, after it, the control that picks the value (an `<.input>`, a `<.select>`,
-a date picker or a `<.filter_menu>`) with no frame of its own.
+an `<.autocomplete>`, a `<.date_picker>` or a `<.filter_menu>`) with no frame of its own.
 
     <.filter_chip label="Status">
       <.filter_menu id="status-filter" label="Todos" groups={@groups} />
@@ -36,7 +36,7 @@ a date picker or a `<.filter_menu>`) with no frame of its own.
 
 The chip draws the only border, surface and focus ring (`focus-within`, and `border-neg` when the control
 inside is `aria-invalid`). The control is stripped by selectors on its `data-part`
-(`input`, `select-control`, native `select`) or on the trigger of the `filter_menu` (`data-lu-trigger`): height 30px,
+(`input`, `autocomplete-control`, `select-control`, native `select`) or on the trigger of the `filter_menu` (`data-lu-trigger`): height 30px,
 no border, no background, no shadow, no horizontal padding, no radius, 13px text. They are `!` utilities, so they
 win over the size, variant and state classes of the control, whichever the order of the CSS. The control keeps
 its own width (`class="w-40"` on the control, or `class` on the chip to give the box a width).
@@ -69,7 +69,7 @@ Any other HTML/phx attribute goes to the root element.
 
 Slots:
 
-- `<:inner_block>` (required) - The control: `<.input>`, `<.select>`, a date picker or `<.filter_menu>`.
+- `<:inner_block>` (required) - The control: `<.input>`, `<.select>`, `<.autocomplete>`, `<.date_picker>` or `<.filter_menu>`.
 
 ## Implement / change
 

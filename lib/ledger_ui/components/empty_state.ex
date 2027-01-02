@@ -28,6 +28,8 @@ defmodule LedgerUI.Components.EmptyState do
   CSS only): the notice fades in, stays and leaves, forever. `inline_empty/1` (the one-line notice of
   a panel or a table cell) takes `loop` too.
 
+  `text_width` (`sm`, `md`, `lg`, `full`) sets how wide the reason may get, for a notice in a wide area.
+
   `level` (2, 3 or 4) marks the title of a `card` as a heading (`aria-level`); without it the
   title is a plain bold line.
   """
@@ -61,6 +63,12 @@ defmodule LedgerUI.Components.EmptyState do
   attr :loop, :boolean,
     default: false,
     doc: "The canvas loop (`mo-stg`): it fades in, stays, leaves, forever."
+
+  attr :text_width, :string,
+    default: nil,
+    values: [nil, "sm", "md", "lg", "full"],
+    doc:
+      "The widest the reason gets: `sm` 320px, `md` 480px, `lg` 640px, `full` the whole area. Default: 320px in `canvas`, 44ch in `tile`, no limit in `card` and `table`. Not for `inline` and `plain`."
 
   attr :class, :any, default: nil
   attr :rest, :global
@@ -108,7 +116,7 @@ defmodule LedgerUI.Components.EmptyState do
       <p
         :if={!blank?(@inner_block)}
         data-part="empty-state-text"
-        class="m-0 max-w-[320px] text-[13px] text-muted"
+        class={["m-0", text_max(@text_width, "max-w-[320px]"), "text-[13px] text-muted"]}
       >
         {render_slot(@inner_block)}
       </p>
@@ -144,7 +152,7 @@ defmodule LedgerUI.Components.EmptyState do
       <p
         :if={!blank?(@inner_block)}
         data-part="empty-state-text"
-        class="m-0 max-w-[44ch] text-[14px] leading-[21px] text-muted"
+        class={["m-0", text_max(@text_width, "max-w-[44ch]"), "text-[14px] leading-[21px] text-muted"]}
       >
         {render_slot(@inner_block)}
       </p>
@@ -190,7 +198,7 @@ defmodule LedgerUI.Components.EmptyState do
       <span
         :if={!blank?(@inner_block)}
         data-part="empty-state-text"
-        class="text-[13px] leading-[18px] text-muted"
+        class={["text-[13px] leading-[18px] text-muted", text_max(@text_width, nil)]}
       >{render_slot(@inner_block)}</span>
       {render_slot(@action)}
     </div>
@@ -267,12 +275,18 @@ defmodule LedgerUI.Components.EmptyState do
       <span
         :if={!blank?(@inner_block)}
         data-part="empty-state-text"
-        class="text-[13px] leading-[18px] text-muted"
+        class={["text-[13px] leading-[18px] text-muted", text_max(@text_width, nil)]}
       >{render_slot(@inner_block)}</span>
       {render_slot(@action)}
     </div>
     """
   end
+
+  defp text_max(nil, default), do: default
+  defp text_max("sm", _), do: "max-w-[320px]"
+  defp text_max("md", _), do: "max-w-[480px]"
+  defp text_max("lg", _), do: "max-w-[640px]"
+  defp text_max("full", _), do: "max-w-none"
 
   defp blank?(slot), do: LedgerUI.Components.Modal.Support.blank?(slot)
 
@@ -297,6 +311,12 @@ defmodule LedgerUI.Components.EmptyState do
   attr :loop, :boolean,
     default: false,
     doc: "The canvas loop (`mo-stg`): it fades in, stays, leaves, forever."
+
+  attr :text_width, :string,
+    default: nil,
+    values: [nil, "sm", "md", "lg", "full"],
+    doc:
+      "The widest the reason gets: `sm` 320px, `md` 480px, `lg` 640px, `full` the whole area. Default: 320px in `canvas`, 44ch in `tile`, no limit in `card` and `table`. Not for `inline` and `plain`."
 
   attr :class, :any, default: nil
   attr :rest, :global

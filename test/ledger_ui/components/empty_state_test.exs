@@ -172,4 +172,24 @@ defmodule LedgerUI.Components.EmptyStateTest do
     assert html =~ "max-w-[320px] text-[13px] text-muted"
     assert html =~ "Nenhuma tarefa para hoje"
   end
+
+  test "text_width sets how wide the reason gets, in every variant with a reason of its own" do
+    for v <- ~w(canvas card table tile),
+        {w, class} <- [
+          {"sm", "max-w-[320px]"},
+          {"md", "max-w-[480px]"},
+          {"lg", "max-w-[640px]"},
+          {"full", "max-w-none"}
+        ] do
+      assigns = %{v: v, w: w}
+
+      h =
+        rendered_to_string(
+          ~H|<.empty_state variant={@v} text_width={@w} title="T">Why</.empty_state>|
+        )
+
+      assert [[_, text]] = Regex.scan(~r/data-part="empty-state-text"\s+class="([^"]*)"/, h)
+      assert Regex.scan(~r/max-w-\S+/, text) == [[class]]
+    end
+  end
 end

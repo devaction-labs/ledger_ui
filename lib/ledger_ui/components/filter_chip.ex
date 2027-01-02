@@ -2,7 +2,7 @@ defmodule LedgerUI.Components.FilterChip do
   @moduledoc """
   A filter chip with its label inside: "Status  Todos ▾". A 32px box with an 8px corner (`rounded-sm`), the
   label at the left in 13px `muted` and, after it, the control that picks the value (an `<.input>`, a `<.select>`,
-  a date picker or a `<.filter_menu>`) with no frame of its own.
+  an `<.autocomplete>`, a `<.date_picker>` or a `<.filter_menu>`) with no frame of its own.
 
       <.filter_chip label="Status">
         <.filter_menu id="status-filter" label="Todos" groups={@groups} />
@@ -12,7 +12,7 @@ defmodule LedgerUI.Components.FilterChip do
 
   The chip draws the only border, surface and focus ring (`focus-within`, and `border-neg` when the control
   inside is `aria-invalid`). The control is stripped by selectors on its `data-part`
-  (`input`, `select-control`, native `select`) or on the trigger of the `filter_menu` (`data-lu-trigger`): height 30px,
+  (`input`, `autocomplete-control`, `select-control`, native `select`) or on the trigger of the `filter_menu` (`data-lu-trigger`): height 30px,
   no border, no background, no shadow, no horizontal padding, no radius, 13px text. They are `!` utilities, so they
   win over the size, variant and state classes of the control, whichever the order of the CSS. The control keeps
   its own width (`class="w-40"` on the control, or `class` on the chip to give the box a width).
@@ -39,7 +39,11 @@ defmodule LedgerUI.Components.FilterChip do
   @chip "inline-flex h-8 items-center gap-1.5 rounded-sm border border-line-strong bg-panel pr-2 pl-2.5 text-[13px] text-ink focus-within:border-focus-ring focus-within:shadow-focus-control has-[[aria-invalid=true]]:border-neg has-[[data-part=filter-menu]]:flex-none"
 
   # the control inside (the box of an input, the box of a select, the trigger of a filter_menu); `!` so the frame of the control never comes back (size, variant, state and hover classes of the kit)
-  @inner "[&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:h-[30px]! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:min-h-0! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:border-0! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:bg-transparent! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:px-0! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:shadow-none! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:rounded-none! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:text-[13px]! [&_:is([data-part=input],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:text-ink!"
+  @inner "[&_:is([data-part=input],[data-part=autocomplete-control],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:h-[30px]! [&_:is([data-part=input],[data-part=autocomplete-control],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:min-h-0! [&_:is([data-part=input],[data-part=autocomplete-control],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:border-0! [&_:is([data-part=input],[data-part=autocomplete-control],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:bg-transparent! [&_:is([data-part=input],[data-part=autocomplete-control],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:px-0! [&_:is([data-part=input],[data-part=autocomplete-control],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:shadow-none! [&_:is([data-part=input],[data-part=autocomplete-control],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:rounded-none! [&_:is([data-part=input],[data-part=autocomplete-control],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:text-[13px]! [&_:is([data-part=input],[data-part=autocomplete-control],[data-part=select-control],[data-part=select]:not(div),[data-lu-trigger])]:text-ink!"
+
+  # what is around the box: an autocomplete shrinks with the chip, a date_picker has no gap for its (hidden) values,
+  # and a value that does not fit ends in an ellipsis
+  @around "[&_[data-part=autocomplete]]:min-w-0! [&_[data-part=date-picker]]:gap-0! [&_input]:text-ellipsis"
 
   # the filter_menu trigger (the mask `url()` has no quotes: an escaped quote in this source keeps Tailwind from extracting the class): no icon before the value, one chevron after it, the count only from 2 values
   @menu "[&_[data-lu-trigger]>svg:first-child]:hidden! [&_[data-lu-trigger]_[data-part=filter-count][data-lu-n='1']]:hidden! [&_[data-lu-trigger]]:after:content-[''] [&_[data-lu-trigger]]:after:size-4 [&_[data-lu-trigger]]:after:shrink-0 [&_[data-lu-trigger]]:after:bg-current [&_[data-lu-trigger]]:after:[mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E)_center/contain_no-repeat]"
@@ -57,7 +61,8 @@ defmodule LedgerUI.Components.FilterChip do
 
   slot :inner_block,
     required: true,
-    doc: "The control: `<.input>`, `<.select>`, a date picker or `<.filter_menu>`."
+    doc:
+      "The control: `<.input>`, `<.select>`, `<.autocomplete>`, `<.date_picker>` or `<.filter_menu>`."
 
   def filter_chip(assigns) do
     ~H"""
@@ -80,5 +85,5 @@ defmodule LedgerUI.Components.FilterChip do
     """
   end
 
-  defp chip_class, do: cx([@chip, @inner, @menu])
+  defp chip_class, do: cx([@chip, @inner, @around, @menu])
 end

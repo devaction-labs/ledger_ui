@@ -20,6 +20,11 @@ const FOCUSABLE =
   "a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled])," +
   "textarea:not([disabled]),[tabindex]:not([tabindex='-1']),summary"
 
+// what an Enter does not "press"
+const FIELD =
+  "input:not([type=button]):not([type=submit]):not([type=reset]):not([type=image]),select,textarea," +
+  "[contenteditable='true'],[role=combobox]"
+
 
 function lock() {
   if (locks++ === 0) {
@@ -58,9 +63,13 @@ const visible = (el) => el.offsetParent !== null || el === document.activeElemen
 // (compositor friendly, and they compose with the panel's own `transform`, e.g. the page modal's
 // translate(-50%, -50%)); the backdrop fades.
 // The values are the vitrine's (design/vitrine/assets/live.css): the backdrop fades in .22s; the
-// drawer slides in .32s; the modal's opacity takes .2s (ease) and its transform .28s, on the same
+// drawer leaves in .32s; the modal's opacity takes .2s (ease) and its transform .28s, on the same
 // curve in both directions (leaving mirrors entering).
 const EASE_OUT = "cubic-bezier(.2,.8,.2,1)"
+// A drawer coming in: EASE_OUT does two thirds of a 500px way in the first 60ms, so the panel seems to appear instead
+// of sliding. This curve starts slower and lands as softly.
+const EASE_DRAWER = "cubic-bezier(.35,.2,.1,1)"
+const DRAWER_IN_MS = 420
 const BACKDROP_MS = 220
 const FADE_MS = 200
 const REST = {translate: "0 0", scale: "1", opacity: 1}
@@ -88,6 +97,9 @@ export default {
     }
     this.el.addEventListener("click", this.onClick)
     if (this.kind === "palette") this.paletteInit()
+    // Open on mount: drawn in place when it came with the page, but one the server has just put on a page that was
+    // already there (`:if={@order} open`) comes in like any other.
+    this.enters = this.onLivePage()
     if (this.el.classList.contains("open")) {
       this.sync(true)
     } else if (this.attr("open") === "true" || this.state() === "open") {
@@ -118,6 +130,13 @@ export default {
     this.el.removeEventListener("click", this.onClick)
     if (this.isOpen) this.release()
     if (this.kind === "palette") this.paletteDestroyed()
+  },
+
+  // LiveView sets `phx-connected` on a view after its first patch, hooks included: a hook that mounts and finds it
+  // there came later. An overlay in a portal is outside its view: the page's main view answers for it.
+  onLivePage() {
+    const view = this.el.closest("[data-phx-session]") || document.querySelector("[data-phx-main]")
+    return !!view && view.classList.contains("phx-connected")
   },
 
   attr(name) {
@@ -182,7 +201,7 @@ export default {
     stack.push(this)
     listen()
     this.controls(true)
-    if (!initial) this.animate(snap)
+    if (!initial || this.enters) this.animate(snap)
     this.focusInitial()
     if (this.kind === "palette") this.paletteOpened()
     if (!initial) this.fire("on-open")
@@ -214,7 +233,7 @@ export default {
     if (this.kind === "drawer") {
       const side = this.panel.getAttribute("data-lu-side") || "right"
       const from = {left: "calc(-100% - 24px) 0", right: "calc(100% + 24px) 0", bottom: "0 105%"}[side]
-      return {from: {translate: from}, enter: 320, leave: 320}
+      return {from: {translate: from}, enter: DRAWER_IN_MS, leave: 320, ease: EASE_DRAWER}
     }
     const spec = (CARD_ANIM[this.attr("animation")] || CARD_ANIM.fade)(this.attr("origin") || "center", this.panel)
     if (spec.origin) this.panel.style.transformOrigin = spec.origin
@@ -248,10 +267,10 @@ export default {
 
   // The panel's frames: the opacity (`m.fade` ms, default ease) and the translate / scale (`ms`,
   // EASE_OUT) are separate animations, as the vitrine's `transition: opacity .2s, transform .28s`.
-  movePanel(a, b, m, ms, fill) {
+  movePanel(a, b, m, ms, fill, ease = EASE_OUT) {
     const opts = (duration, easing) => ({duration, easing, ...(fill ? {fill} : {})})
     const pick = (o, keys) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]))
-    if (!m.fade || !("opacity" in a && "opacity" in b)) return [this.panel.animate([a, b], opts(ms, EASE_OUT))]
+    if (!m.fade || !("opacity" in a && "opacity" in b)) return [this.panel.animate([a, b], opts(ms, ease))]
     const out = [this.panel.animate([{opacity: a.opacity}, {opacity: b.opacity}], opts(m.fade, "ease"))]
     const [ta, tb] = [pick(a, ["translate", "scale"]), pick(b, ["translate", "scale"])]
     if (Object.keys(ta).length && Object.keys(tb).length) out.push(this.panel.animate([ta, tb], opts(ms, EASE_OUT)))
@@ -271,7 +290,7 @@ export default {
     const m = this.panelMotion()
     if (m) {
       const from = snap ? {translate: snap.translate, scale: snap.scale, opacity: snap.opacity} : m.from
-      anims.push(...this.movePanel(from, REST, m, m.enter))
+      anims.push(...this.movePanel(from, REST, m, m.enter, null, m.ease))
     }
     this.inAnims = anims
   },
@@ -334,12 +353,30 @@ export default {
   focusInitial() {
     let target = null
     if (this.kind === "palette") target = this.panel.querySelector("[data-part='palette-input']")
+    if (this.kind === "drawer") target = this.drawerFocus()
     target = target || this.panel.querySelector("[autofocus]")
     if (!target) {
       const list = this.focusables()
       target = list.find((el) => !(el.getAttribute("data-part") || "").endsWith("close")) || list[0] || this.panel
     }
     target && target.focus && target.focus({preventScroll: true})
+  },
+
+  // A sheet must not open on an action of its header (an Enter would run it): the place asked for in
+  // `initial_focus`, else `autofocus`, else the first field, else the panel. A bare drawer (a menu) has none of it
+  // and goes on to its first link.
+  drawerFocus() {
+    const ask = this.el.getAttribute("data-lu-initial-focus")
+    let el = null
+    if (ask === "panel") return this.panel
+    if (ask === "title") {
+      el = document.getElementById(this.el.id + "-title")
+      if (el && !el.hasAttribute("tabindex")) stickAttr(this, el, "tabindex", "-1")
+    } else if (ask === "close") el = this.panel.querySelector("[data-part$='-close']")
+    else if (ask) el = this.panel.querySelector(ask)
+    if (el) return el
+    if (!this.panel.querySelector("[data-part='drawer-header'],[data-part='drawer-footer']")) return null
+    return this.panel.querySelector("[autofocus]") || this.focusables().find((f) => f.matches(FIELD)) || this.panel
   },
 
   trap(e) {

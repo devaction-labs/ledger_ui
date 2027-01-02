@@ -363,4 +363,36 @@ defmodule LedgerUI.Components.DrawerTest do
       assert html =~ "midone:backdrop-blur-xs"
     end
   end
+
+  test "initial_focus goes to the hook, and is not there by default" do
+    assigns = %{}
+    h = rendered_to_string(~H|<.drawer id="d" title="T" initial_focus="title">x</.drawer>|)
+    assert h =~ ~s(data-lu-initial-focus="title")
+    refute rendered_to_string(~H|<.drawer id="d" title="T">x</.drawer>|) =~ "initial-focus"
+
+    assert rendered_to_string(~H|<.sheet id="d" title="T" initial_focus="#note">x</.sheet>|) =~
+             ~s(data-lu-initial-focus="#note")
+  end
+
+  test "layout=page: the focus starts on the panel, or where initial_focus says, never on the first button" do
+    assigns = %{}
+    h = rendered_to_string(~H|<.drawer id="d" layout="page" open title="T">x</.drawer>|)
+    refute h =~ "focus_first"
+    assert h =~ ~s([&quot;focus&quot;,{&quot;to&quot;:&quot;#d&quot;}])
+
+    h =
+      rendered_to_string(
+        ~H|<.drawer id="d" layout="page" open title="T" initial_focus="title">x</.drawer>|
+      )
+
+    assert h =~ ~s([&quot;focus&quot;,{&quot;to&quot;:&quot;#d-title&quot;}])
+    assert h =~ "tabindex&quot;,&quot;-1"
+
+    h =
+      rendered_to_string(
+        ~H|<.drawer id="d" layout="page" open title="T" initial_focus="close">x</.drawer>|
+      )
+
+    assert h =~ "[data-part=drawer-close]"
+  end
 end

@@ -252,6 +252,17 @@ defmodule LedgerUI.Components.DatetimePicker do
   attr :value, :any
   attr :field, Phoenix.HTML.FormField, default: nil
   attr :label, :string, default: nil
+
+  attr :label_hint, :string,
+    default: nil,
+    doc: "Text beside the label (\"optional\"), as in `input/1`; needs `label`."
+
+  attr :hint_align, :string,
+    default: "end",
+    values: ~w(end inline),
+    doc:
+      "Where `label_hint` goes: `end` (pushed to the right) or `inline` (right after the label)."
+
   attr :help, :string, default: nil
   attr :timezone, :string, default: nil
   attr :errors, :list, default: []
@@ -507,7 +518,13 @@ defmodule LedgerUI.Components.DatetimePicker do
       class="relative flex min-w-0 flex-col gap-1.5"
       {@rest}
     >
-      <Form.label :if={@label} id={@id <> "-label"} for={@trigger == [] && @id}>{@label}</Form.label>
+      <Form.label :if={@label} id={@id <> "-label"} for={@trigger == [] && @id}>
+        {@label}<span
+          :if={@label_hint}
+          data-part="label-hint"
+          class={Form.hint_class(@hint_align)}
+        >{@label_hint}</span>
+      </Form.label>
       <span data-values>
         <input :for={{n, v} <- @hidden} type="hidden" name={n} value={v} disabled={@disabled} />
       </span>
@@ -645,6 +662,17 @@ defmodule LedgerUI.Components.DatetimePicker do
   attr :value, :any
   attr :field, Phoenix.HTML.FormField, default: nil
   attr :label, :string, default: nil
+
+  attr :label_hint, :string,
+    default: nil,
+    doc: "Text beside the label (\"optional\"), as in `input/1`; needs `label`."
+
+  attr :hint_align, :string,
+    default: "end",
+    values: ~w(end inline),
+    doc:
+      "Where `label_hint` goes: `end` (pushed to the right) or `inline` (right after the label)."
+
   attr :help, :string, default: nil
   attr :timezone, :string, default: nil
   attr :errors, :list, default: []

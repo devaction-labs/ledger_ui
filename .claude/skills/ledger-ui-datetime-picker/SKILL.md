@@ -70,6 +70,8 @@ Renders the date and time input with its panel.
 | `value` | `:any` |  |  |
 | `field` | `{:struct, Phoenix.HTML.FormField}` | `nil` |  |
 | `label` | `:string` | `nil` |  |
+| `label_hint` | `:string` | `nil` | Text beside the label ("optional"), as in `input/1`; needs `label`. |
+| `hint_align` | `:string` | `"end"` | `end`, `inline` - Where `label_hint` goes: `end` (pushed to the right) or `inline` (right after the label). |
 | `help` | `:string` | `nil` |  |
 | `timezone` | `:string` | `nil` |  |
 | `errors` | `:list` | `[]` |  |
@@ -130,6 +132,8 @@ Same as `datetime_picker/1` (same attributes and slots), under the name the desi
 | `value` | `:any` |  |  |
 | `field` | `{:struct, Phoenix.HTML.FormField}` | `nil` |  |
 | `label` | `:string` | `nil` |  |
+| `label_hint` | `:string` | `nil` | Text beside the label ("optional"), as in `input/1`; needs `label`. |
+| `hint_align` | `:string` | `"end"` | `end`, `inline` - Where `label_hint` goes: `end` (pushed to the right) or `inline` (right after the label). |
 | `help` | `:string` | `nil` |  |
 | `timezone` | `:string` | `nil` |  |
 | `errors` | `:list` | `[]` |  |

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.50.0 — 2027-01-02
+
+### Novidades
+
+- **`drawer` e `sheet` · `<:subheader>` (#392):** uma área fixa entre o cabeçalho e o corpo (abas de um cadastro, um filtro). Não rola, tem o recuo lateral do corpo do layout e aceita `class`; com ela o drawer vira sheet, também o `bottom` e o `layout="page"`. Com `header_rule`, a linha passa a ficar embaixo da área fixa (abas `line` ali usam `divider={false}`); sem `header_rule`, sem linha.
+- **`drawer`, `sheet` e `sheet_header` · `description_short` (#392):** a descrição para telas abaixo de 640px. Com `description` e `description_short`, o `<p data-part="drawer-description">` tem dois `<span>` (`sm:hidden` e `max-sm:hidden`). Sem ele, o HTML é o de antes.
+- **`tabs` · `covers` (#393):** uma aba que representa outra que o app esconde por CSS (`covers="b"` ou uma lista de nomes, `data-lu-covers`, também em abas `patch`/`navigate`/`href`). Quando a aba escolhida está escondida (`display: none`) e uma visível a cobre, a que cobre aparece marcada (`data-state="on"`, `aria-selected` ou `aria-current="page"`, `tabindex="0"`); a escolha continua sendo a escondida, e voltando a tela baixa ela é marcada de novo. Os painéis do grupo aparecem juntos e as setas, Home e End pulam abas escondidas. O hook reavalia ao redimensionar a janela ou a lista. Sem `covers`, nada muda.
+- **`date_picker`, `time_picker` e `datetime_picker` · `label_hint` e `hint_align` (#395):** a dica ao lado do rótulo ("opcional"), igual à do `input`: à direita (`end`, padrão) ou logo depois do rótulo (`inline`).
+- **`select`, `autocomplete` e `pillbox` · asterisco de `required` (#394):** com `label` e `required`, o rótulo ganha o `*` vermelho, como o `input`. No `select` customizado o `required` deixa de sair solto na `<div>` e o `role="combobox"` ganha `aria-required="true"`; o nativo, o `autocomplete` e o `pillbox` mantêm o `required` onde já saía. Sem `label`, sem asterisco.
+
+### Correções
+
+- **`tabs` e `segmented` · contagem longa (#398):** a pílula de `count` tem respiro lateral com números como "210.788" e continua redonda com um dígito.
+- **`drawer` e `sheet` · `placement="bottom"`:** o corpo mais alto que o painel agora rola, com o cabeçalho e o rodapé parados; antes o conteúdo passava do painel.
+- **`card` · `<:actions>` com `switch` ou `segmented` (#391):** no card composto (com `body`), as margens de `card-actions` supunham a altura de um botão: um `switch` ou um `segmented` passava da margem direita e ficava acima da linha do título. Agora a área tem a altura da linha do título, centralizada, e o recuo para fora (`margin-inline`) só vale quando o controle da ponta é um botão do kit. Em `size="canvas"` também. O cabeçalho com botão não muda.
+
 ## 0.49.0 — 2027-01-01
 
 ### Novidades

@@ -267,4 +267,23 @@ defmodule LedgerUI.Components.PillboxTest do
       assert on =~ ~s(data-lu-search="panel")
     end
   end
+
+  test "required: the asterisk after the label and `required` where it was (#394)" do
+    assigns = %{options: @options}
+
+    html =
+      rendered_to_string(
+        ~H|<.pillbox id="p" name="n" options={@options} label="Tags" required />|
+      )
+
+    assert html =~ ~s(Tags<span data-part="label-required" class="text-neg">*</span>)
+    [root] = Regex.run(~r/<div[^>]*phx-hook="LedgerUI.Select"[^>]*>/, html)
+    assert root =~ " required"
+
+    plain = rendered_to_string(~H|<.pillbox id="p" name="n" options={@options} label="Tags" />|)
+    refute plain =~ "label-required"
+
+    nolabel = rendered_to_string(~H|<.pillbox id="p" name="n" options={@options} required />|)
+    refute nolabel =~ "label-required"
+  end
 end

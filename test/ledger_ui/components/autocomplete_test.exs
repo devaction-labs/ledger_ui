@@ -166,4 +166,26 @@ defmodule LedgerUI.Components.AutocompleteTest do
 
     refute plain =~ "label-hint"
   end
+
+  test "required: the asterisk after the label, `required` stays on the input (#394)" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(
+        ~H|<.autocomplete id="a" name="n" options={~w(a b)} label="City" required />|
+      )
+
+    assert html =~ ~s(City<span data-part="label-required" class="text-neg">*</span>)
+
+    assert html =~ ~r/<input[^>]*data-part="autocomplete-input"[^>]*\srequired/ or
+             html =~ ~r/<input[^>]*\srequired[^>]*data-part="autocomplete-input"/
+
+    plain =
+      rendered_to_string(~H|<.autocomplete id="a" name="n" options={~w(a b)} label="City" />|)
+
+    refute plain =~ "label-required"
+
+    nolabel = rendered_to_string(~H|<.autocomplete id="a" name="n" options={~w(a b)} required />|)
+    refute nolabel =~ "label-required"
+  end
 end

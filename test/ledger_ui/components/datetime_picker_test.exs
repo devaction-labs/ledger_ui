@@ -198,4 +198,26 @@ defmodule LedgerUI.Components.DatetimePickerTest do
     end_ = rendered_to_string(~H|<.datetime_picker id="dt" name="dt" placement="bottom-end" />|)
     assert end_ =~ ~s(data-lu-placement="bottom-end")
   end
+
+  test "label_hint sits in the label as in the input, hint_align inline right after it" do
+    for {align, pushed?} <- [{"end", true}, {"inline", false}] do
+      assigns = %{align: align}
+
+      html =
+        rendered_to_string(
+          ~H|<.datetime_picker id="d" name="d" label="When" label_hint="optional" hint_align={@align} />|
+        )
+
+      assert [hint] = Regex.run(~r/<span[^>]*data-part="label-hint"[^>]*>optional/, html)
+      assert hint =~ "ml-auto" == pushed?
+    end
+
+    assigns = %{}
+
+    refute rendered_to_string(~H|<.datetime_picker id="d" name="d" label="When" />|) =~
+             "label-hint"
+
+    refute rendered_to_string(~H|<.datetime_picker id="d" name="d" label_hint="optional" />|) =~
+             "label-hint"
+  end
 end

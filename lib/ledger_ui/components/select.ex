@@ -526,6 +526,11 @@ defmodule LedgerUI.Components.Select.Options do
   attr :label, :string, default: nil
   attr :label_hint, :string, default: nil
   attr :label_size, :string, default: nil
+
+  attr :required, :boolean,
+    default: false,
+    doc: "The red asterisk after the label (nothing without a `label`)."
+
   attr :help, :string, default: nil
   attr :errors, :list, default: []
   attr :tag, :string, default: "div"
@@ -570,7 +575,7 @@ defmodule LedgerUI.Components.Select.Options do
           class="flex flex-wrap items-center justify-between gap-2.5"
         >
           <span id={@for && @for <> "-label"} class={label_class(@label_size)}>
-            {@label}<span
+            {@label}<span :if={@required} data-part="label-required" class="text-neg">*</span><span
               :if={@label_hint}
               data-part="label-hint"
               class="ml-auto text-[12.5px] font-normal text-muted"
@@ -584,7 +589,7 @@ defmodule LedgerUI.Components.Select.Options do
           id={@for && @for <> "-label"}
           class={label_class(@label_size)}
         >
-          {@label}<span
+          {@label}<span :if={@required} data-part="label-required" class="text-neg">*</span><span
             :if={@label_hint}
             data-part="label-hint"
             class="ml-auto text-[12.5px] font-normal text-muted"
@@ -613,7 +618,7 @@ defmodule LedgerUI.Components.Select.Options do
           class="flex flex-wrap items-center justify-between gap-2.5"
         >
           <span id={@for && @for <> "-label"} class={label_class(@label_size)}>
-            {@label}<span
+            {@label}<span :if={@required} data-part="label-required" class="text-neg">*</span><span
               :if={@label_hint}
               data-part="label-hint"
               class="ml-auto text-[12.5px] font-normal text-muted"
@@ -627,7 +632,7 @@ defmodule LedgerUI.Components.Select.Options do
           id={@for && @for <> "-label"}
           class={label_class(@label_size)}
         >
-          {@label}<span
+          {@label}<span :if={@required} data-part="label-required" class="text-neg">*</span><span
             :if={@label_hint}
             data-part="label-hint"
             class="ml-auto text-[12.5px] font-normal text-muted"
@@ -642,6 +647,10 @@ defmodule LedgerUI.Components.Select.Options do
     <% end %>
     """
   end
+
+  @doc false
+  # `required` of the global attributes, read as the input reads it.
+  def required?(rest), do: rest[:required] in [true, "true", "required", ""]
 
   defp label_class("canvas"),
     do: "flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2 midone:text-sm"
@@ -900,6 +909,7 @@ defmodule LedgerUI.Components.Select do
         ]
       )
       |> assign(:select_name, assigns.name && assigns.multiple && assigns.name <> "[]")
+      |> assign(:required, Options.required?(assigns.rest))
       |> assign(
         :select_class,
         [
@@ -921,6 +931,7 @@ defmodule LedgerUI.Components.Select do
         grouped?: [:opts],
         box_class: [:variant, :size, :shape, :disabled, :inline, :class],
         select_name: [:name, :multiple],
+        required: [:rest],
         select_class: [:disabled]
       )
 
@@ -930,6 +941,7 @@ defmodule LedgerUI.Components.Select do
       label={@label}
       label_hint={@label_hint}
       label_size={@size == "canvas" && "canvas"}
+      required={@required}
       help={@help}
       errors={@errors}
       for={@id}
@@ -1128,6 +1140,8 @@ defmodule LedgerUI.Components.Select do
       |> assign(:rows, Options.rows(opts, selected, assigns.id <> "-pop"))
       |> assign(:plain?, assigns.option == [] and !pillbox? and Options.plain_rows?(opts))
       |> assign(:chosen, chosen)
+      |> assign(:required, Options.required?(assigns.rest))
+      |> assign(:rest, if(pillbox?, do: assigns.rest, else: Map.delete(assigns.rest, :required)))
       |> assign(:search_mode, search)
       |> assign(:pillbox?, pillbox?)
       |> assign(:chips?, chips?)
@@ -1201,6 +1215,8 @@ defmodule LedgerUI.Components.Select do
         selected: [:value, :multiple],
         rows: [:opts, :selected, :id],
         chosen: [:selected, :options] ++ own.(:selected_options),
+        required: [:rest],
+        rest: [:rest],
         search_mode: [:search, :multiple, :options] ++ own.(:pillbox),
         pillbox?: own.(:pillbox),
         plain?: [:option, :opts, :pillbox?],
@@ -1244,6 +1260,7 @@ defmodule LedgerUI.Components.Select do
       tag="div"
       label={@label}
       label_size={@size == "canvas" && "canvas"}
+      required={@required}
       help={@help}
       errors={@errors}
       for={id}
@@ -1292,6 +1309,7 @@ defmodule LedgerUI.Components.Select do
           aria-controls={pop_id}
           aria-labelledby={@label && id <> "-label"}
           aria-invalid={@errors != [] && "true"}
+          aria-required={@required && !@pillbox? && "true"}
           data-part="select-control"
           data-one={@one_line? && @chips?}
           phx-mounted={JS.ignore_attributes(["aria-expanded"])}

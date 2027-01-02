@@ -485,6 +485,7 @@ defmodule LedgerUI.ChangeTrackingTest do
       no_results={@no_results}
       no_match={@no_match}
       option_wrap={@option_wrap}
+      required={@required}
     />
     """
   end
@@ -512,7 +513,8 @@ defmodule LedgerUI.ChangeTrackingTest do
     placeholder: "Escolha",
     no_results: nil,
     no_match: nil,
-    option_wrap: false
+    option_wrap: false,
+    required: false
   }
 
   describe "select" do
@@ -547,7 +549,8 @@ defmodule LedgerUI.ChangeTrackingTest do
         options: [{"Z", "z"} | @options],
         value: "b",
         name: "outro",
-        label: nil
+        label: nil,
+        required: true
       )
     end
 
@@ -571,7 +574,8 @@ defmodule LedgerUI.ChangeTrackingTest do
         search: "panel",
         panel_min_width: "300px",
         id: "outro-id",
-        option_wrap: true
+        option_wrap: true,
+        required: true
       )
 
       multi = %{@select | multiple: true, value: ["a"]}
@@ -618,6 +622,7 @@ defmodule LedgerUI.ChangeTrackingTest do
       no_results={@no_results}
       label={@label}
       option_wrap={@option_wrap}
+      required={@required}
       on_search="search"
     />
     """
@@ -637,7 +642,8 @@ defmodule LedgerUI.ChangeTrackingTest do
     on_create: nil,
     no_results: "Nada",
     label: "Cliente",
-    option_wrap: false
+    option_wrap: false,
+    required: false
   }
 
   describe "autocomplete" do
@@ -690,7 +696,8 @@ defmodule LedgerUI.ChangeTrackingTest do
         on_create: "mk",
         no_results: "Nenhum",
         label: nil,
-        name: "outro"
+        name: "outro",
+        required: true
       )
 
       each_source(
@@ -704,6 +711,25 @@ defmodule LedgerUI.ChangeTrackingTest do
     test "options with the same value render" do
       base = %{@auto | options: [{"A", "x"}, {"B", "x"}, {"C", "y"}]}
       assert is_binary(patch(&t_auto/1, base, value: "y"))
+    end
+  end
+
+  # -- drawer: the fixed area under the header (#392) ---------------------------------------
+
+  defp t_drawer(assigns) do
+    ~H"""
+    <.drawer id="d" title="T" description="Full" header_rule={@header_rule} layout={@layout} open>
+      <:subheader>tabs</:subheader>
+      corpo
+    </.drawer>
+    """
+  end
+
+  describe "drawer subheader" do
+    test "(b) every source of the classes of the fixed area" do
+      # subheader_class: header_rule (both layouts)
+      each_source(&t_drawer/1, %{header_rule: false, layout: nil}, header_rule: true)
+      each_source(&t_drawer/1, %{header_rule: false, layout: "page"}, header_rule: true)
     end
   end
 

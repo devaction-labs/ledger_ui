@@ -144,6 +144,10 @@ defmodule LedgerUI.Components.Form do
     """
   end
 
+  @doc false
+  # The classes of the hint beside a caption (`label_hint` of the controls that draw their own label).
+  def hint_class(align), do: @hint[align]
+
   # ---------------------------------------------------------------------------------------------
   # <.error>
   # ---------------------------------------------------------------------------------------------

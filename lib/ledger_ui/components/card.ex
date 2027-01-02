@@ -99,7 +99,7 @@ defmodule LedgerUI.Components.Card do
     * `size="canvas"` is the metric of the Aurora canvas (`lu-card` of the Nexus Pro boards), opt-in: radius
       20px, no shadow, one `bg-panel` surface in light and dark (no banded panel), header `min-h-[52px]`
       with `py-3 px-4` and a bottom border, title 14px weight 500 (`tracking-[-.005em]`), `<:meta>` and
-      description 12.5px, header actions with a -4px margin, footer `py-2.5 px-4` at 12.5px with a top
+      description 12.5px, header actions with a -4px margin when a button is at the end, footer `py-2.5 px-4` at 12.5px with a top
       border. `shape="plain"` gives the canvas radius without Aurora (14px).
 
           <.card body="inset" size="canvas">
@@ -112,7 +112,9 @@ defmodule LedgerUI.Components.Card do
 
     * `<:description>` goes under the title. `<:actions>` hang into the header padding: the buttons
       are vertically centred on the first line of the heading without making the header taller and
-      their distance to the top and to the side edge is the same. Use `size="xs"` buttons in `xs`/`sm`
+      their distance to the top and to the side edge is the same. The hang to the side only applies when
+      the control at the end is a kit button (alone or inside a wrapper); a `switch` or `segmented`
+      stays aligned to the content of the card and centred on the heading line. Use `size="xs"` buttons in `xs`/`sm`
       cards and `size="sm"` buttons in `md`/`lg` cards (the sizes the hang is computed for);
       `<:actions placement="start">` puts them before the heading.
     * `<:bleed>` is content that fills the body edge to edge (an image) up to the rounded corners
@@ -347,7 +349,7 @@ defmodule LedgerUI.Components.Card do
         <div
           :if={@lead != []}
           data-part="card-actions"
-          class="flex shrink-0 items-center gap-1.5 [margin-block:calc((var(--card-line)-var(--card-btn))/2)] [margin-inline-start:calc(var(--card-py)-var(--card-p)-(var(--card-btn)-var(--card-line))/2)]"
+          class="flex h-(--card-line) shrink-0 items-center gap-1.5 [&:has(>:is([data-part=button],[data-part=icon-button]):first-child,>:first-child_:is([data-part=button],[data-part=icon-button]))]:[margin-inline-start:calc(var(--card-py)-var(--card-p)-(var(--card-btn)-var(--card-line))/2)]"
         >
           {render_slot(@lead)}
         </div>
@@ -374,7 +376,7 @@ defmodule LedgerUI.Components.Card do
         <div
           :if={@trail != []}
           data-part="card-actions"
-          class="ml-auto flex shrink-0 items-center gap-1.5 [margin-block:calc((var(--card-line)-var(--card-btn))/2)] [margin-inline-end:calc(var(--card-py)-var(--card-p)-(var(--card-btn)-var(--card-line))/2)]"
+          class="ml-auto flex h-(--card-line) shrink-0 items-center gap-1.5 [&:has(>:is([data-part=button],[data-part=icon-button]):last-child,>:last-child_:is([data-part=button],[data-part=icon-button]))]:[margin-inline-end:calc(var(--card-py)-var(--card-p)-(var(--card-btn)-var(--card-line))/2)]"
         >
           {render_slot(@trail)}
         </div>
@@ -621,8 +623,8 @@ defmodule LedgerUI.Components.Card do
   }
 
   # what the canvas size changes on top of the standard parts (the header is 52px and centred, the
-  # title is 500, the actions hang -4px, the footer is 10px high)
-  @composed_canvas "[&>[data-part=card-header]]:min-h-[52px] [&>[data-part=card-header]]:items-center [&_[data-part=card-heading]]:font-medium [&_[data-part=card-heading]]:tracking-[-.005em] [&_[data-part=card-meta]]:text-[12.5px] [&>[data-part=card-header]>[data-part=card-actions]]:[margin-block:-4px] [&>[data-part=card-header]>[data-part=card-actions]:not(.ml-auto)]:[margin-inline-start:-4px] [&>[data-part=card-header]>[data-part=card-actions].ml-auto]:[margin-inline-end:-4px]"
+  # title is 500, a button at the end of the actions hangs -4px, the footer is 10px high)
+  @composed_canvas "[&>[data-part=card-header]>[data-part=card-actions]]:h-(--card-line) [&>[data-part=card-header]]:min-h-[52px] [&>[data-part=card-header]]:items-center [&_[data-part=card-heading]]:font-medium [&_[data-part=card-heading]]:tracking-[-.005em] [&_[data-part=card-meta]]:text-[12.5px] [&>[data-part=card-header]>[data-part=card-actions]:not(.ml-auto):has(>:is([data-part=button],[data-part=icon-button]):first-child,>:first-child_:is([data-part=button],[data-part=icon-button]))]:[margin-inline-start:-4px] [&>[data-part=card-header]>[data-part=card-actions].ml-auto:has(>:is([data-part=button],[data-part=icon-button]):last-child,>:last-child_:is([data-part=button],[data-part=icon-button]))]:[margin-inline-end:-4px]"
 
   # what every body mode shares: the paddings follow the size
   @composed_common "[&>[data-part=card-header]]:min-h-0 [&>[data-part=card-body].p-4]:p-(--card-p) [&>[data-part=card-bleed]]:overflow-hidden"

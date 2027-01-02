@@ -102,6 +102,7 @@ Slots:
 - Tests:
   - `test/ledger_ui/components/board_gaps_test.exs`
   - `test/ledger_ui/components/canvas_gaps_test.exs`
+  - `test/ledger_ui/components/card_test.exs`
   - `test/ledger_ui/components/midone_skin_test.exs`
   - `test/ledger_ui/components/segmented_test.exs`
 - Hook files:

@@ -679,4 +679,67 @@ defmodule LedgerUI.Components.SelectTest do
       refute html =~ "w-fit"
     end
   end
+
+  describe "required asterisk (#394)" do
+    @star ~s(<span data-part="label-required" class="text-neg">*</span>)
+
+    test "native: the asterisk after the label, and `required` stays on the <select>" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.select id="s" name="n" native options={~w(a b)} label="Plan" required />|
+        )
+
+      assert html =~ "Plan" <> @star
+      assert html =~ ~r/<select[^>]*\srequired/
+    end
+
+    test "custom: the asterisk, aria-required on the combobox and no `required` on the div" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<.select id="s" name="n" options={~w(a b)} label="Plan" required />|
+        )
+
+      assert html =~ "Plan" <> @star
+      assert html =~ ~r/role="combobox"[^>]*aria-required="true"/
+      [root | _] = Regex.run(~r/<div[^>]*phx-hook="LedgerUI.Select"[^>]*>/, html)
+      refute root =~ "required"
+    end
+
+    test "true, \"true\", \"required\" and \"\" all count" do
+      assigns = %{}
+
+      for html <- [
+            rendered_to_string(~H|<.select id="s" options={~w(a)} label="P" required />|),
+            rendered_to_string(~H|<.select id="s" options={~w(a)} label="P" required="true" />|),
+            rendered_to_string(
+              ~H|<.select id="s" options={~w(a)} label="P" required="required" />|
+            ),
+            rendered_to_string(~H|<.select id="s" options={~w(a)} label="P" required="" />|),
+            rendered_to_string(
+              ~H|<.select id="s" native options={~w(a)} label="P" required="true" />|
+            )
+          ] do
+        assert html =~ "P" <> @star
+      end
+    end
+
+    test "without required or without a label there is no asterisk" do
+      assigns = %{}
+
+      plain = rendered_to_string(~H|<.select id="s" options={~w(a)} label="P" />|)
+      refute plain =~ "label-required"
+      refute plain =~ "aria-required"
+
+      for html <- [
+            rendered_to_string(~H|<.select id="s" options={~w(a)} required />|),
+            rendered_to_string(~H|<.select id="s" native options={~w(a)} required />|)
+          ] do
+        refute html =~ "label-required"
+      end
+    end
+  end
 end

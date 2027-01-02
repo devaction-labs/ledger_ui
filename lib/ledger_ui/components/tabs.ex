@@ -44,6 +44,27 @@ defmodule LedgerUI.Components.Tabs do
   Under the Midone palette (`data-palette="midone"`) the `boxed` tabs are the Midone tabs: a bordered
   list with no fill (`p-[3px]`), the chosen tab the white panel with the item radius (`rounded-sm`).
 
+  ## A tab that stands for a hidden one
+
+  On a tall screen an app may hide a tab by CSS (`class="[@media(min-height:900px)]:hidden"`) and show the content
+  of two tabs together. When the hidden tab is the chosen one, no tab would look chosen. `covers` on a visible tab
+  names the tabs it stands for (`covers="b"` or `covers={["b", "c"]}`, names have no space; it is
+  `data-lu-covers="b c"`, on link tabs too):
+
+      <.tabs id="t" selected="b">
+        <:tab name="a" covers="b">A</:tab>
+        <:tab name="b" class="[@media(min-height:900px)]:hidden">B</:tab>
+        <:panel name="a">...</:panel>
+        <:panel name="b">...</:panel>
+      </.tabs>
+
+  While the chosen tab is `display: none` and a visible tab covers it, the hook marks the one that covers it
+  (`data-state="on"`, `aria-selected="true"` or `aria-current="page"` on a link, `tabindex="0"`, `data-lu-covering`);
+  the hidden one keeps `tabindex="-1"`, and the chosen name (the server's, the saved one, the one reported) is still
+  `b`: back on a low screen `b` is marked again. The panels of the group show together, and `aria-controls` of the
+  tab that covers lists them. The hook looks again when the window (or the list) changes size. Without `covers`
+  nothing changes. The arrows, Home and End skip a tab with `display: none`.
+
   Every part carries `data-part`: `tabs`, `tabs-list`, `tab`, `tab-count`, `tabs-panels`, `tabs-panel`.
 
   Additive tab attrs: `role` (pass `nil` to drop it) and `count_tone` (`acc`, `neg`...).
@@ -205,6 +226,11 @@ defmodule LedgerUI.Components.Tabs do
     attr :href, :string
     attr :replace, :boolean
     attr :soon, :boolean
+
+    attr :covers, :any,
+      doc:
+        "A name (or a list of names) of tabs that this one stands for while the app hides them by CSS (`data-lu-covers`). See \"A tab that stands for a hidden one\"."
+
     attr :role, :any
     attr :"aria-selected", :string
     attr :title, :string
@@ -236,6 +262,9 @@ defmodule LedgerUI.Components.Tabs do
 
     classic? = assigns.variant == "classic"
 
+    # a link tab has no id: when a tab covers another, the hook reads the names from `data-lu-name`
+    covers? = Enum.any?(tabs, &(covers_names(&1[:covers]) != ""))
+
     # `underline` is the `line` variant under the name of the Panelo direction
     assigns =
       if assigns.variant == "underline", do: Map.put(assigns, :variant, "line"), else: assigns
@@ -247,7 +276,7 @@ defmodule LedgerUI.Components.Tabs do
         :tabs,
         tabs
         |> Enum.with_index(1)
-        |> Enum.map(fn {t, i} -> tab_attrs(t, assigns, selected, i) end)
+        |> Enum.map(fn {t, i} -> tab_attrs(t, assigns, selected, i, covers?) end)
       )
       |> assign(:count_size, if(classic?, do: "sm", else: "md"))
       |> assign(:count_opts, %{
@@ -486,7 +515,7 @@ defmodule LedgerUI.Components.Tabs do
         (@opts[:classic] && "rounded-[10px] px-1.5") || (@opts.shape == "rounded" && "rounded-lg") ||
           "rounded-full",
         "bg-line-strong text-[11.5px] leading-none font-medium text-ink-2 tabular-nums",
-        !@opts[:classic] && "px-1"
+        !@opts[:classic] && "px-1.5"
       ]}
     >{@count}</span>
     """
@@ -662,15 +691,24 @@ defmodule LedgerUI.Components.Tabs do
 
   defp put_if(map, cond, key, value), do: if(cond, do: Map.put(map, key, value), else: map)
 
+  # `covers` as the value of `data-lu-covers`: the names, separated by a space
+  defp covers_names(nil), do: ""
+
+  defp covers_names(names) when is_list(names),
+    do: names |> Enum.map(&to_string/1) |> Enum.join(" ")
+
+  defp covers_names(name), do: to_string(name)
+
   defp count_color(nil), do: "neutral"
   defp count_color(false), do: "neutral"
   defp count_color(tone), do: @count_tones[tone] || tone
 
-  defp tab_attrs(tab, a, selected, index) do
+  defp tab_attrs(tab, a, selected, index, covers?) do
     name = tab[:name]
     link? = Enum.any?([:patch, :navigate, :href], &tab[&1])
     on? = name != nil and name == selected
     soon_or_disabled = tab[:disabled] == true or tab[:soon] == true
+    covers = covers_names(tab[:covers])
 
     role =
       case Map.fetch(tab, :role) do
@@ -687,6 +725,7 @@ defmodule LedgerUI.Components.Tabs do
       :overdue,
       :count_tone,
       :soon,
+      :covers,
       :role,
       :title,
       :id,
@@ -700,6 +739,8 @@ defmodule LedgerUI.Components.Tabs do
         if link?, do: r, else: Map.drop(r, [:patch, :navigate, :href, :replace])
       end)
       |> then(fn r -> if role, do: Map.put(r, :role, role), else: r end)
+      |> put_if(covers != "", :"data-lu-covers", covers)
+      |> put_if(link? and covers?, :"data-lu-name", name)
       |> then(fn r ->
         if role == "tab" and not link? do
           panel? = Enum.any?(a.panel, &(&1.name == name))

@@ -103,6 +103,8 @@ Renders a date input with its calendar.
 | `value` | `:any` |  |  |
 | `field` | `{:struct, Phoenix.HTML.FormField}` | `nil` |  |
 | `label` | `:string` | `nil` |  |
+| `label_hint` | `:string` | `nil` | Text beside the label ("optional"), as in `input/1`; needs `label`. |
+| `hint_align` | `:string` | `"end"` | `end`, `inline` - Where `label_hint` goes: `end` (pushed to the right) or `inline` (right after the label). |
 | `help` | `:string` | `nil` |  |
 | `errors` | `:list` | `[]` |  |
 | `placeholder` | `:string` | `nil` |  |

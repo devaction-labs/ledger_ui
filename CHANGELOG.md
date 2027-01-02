@@ -4,6 +4,7 @@
 
 ### Novidades
 
+- **`card` · `body="inset_panel"` e `body="flush_panel"`:** o corpo num painel próprio. `inset_panel` deixa uma folga fina até a borda do card, com canto concêntrico; `flush_panel` leva o painel até as laterais. Em `soft`, `muted` e `filled` o painel fica elevado; em `default` e `flat`, afundado; em `outline`, com uma tinta leve. Com o slot `<:bleed>`, a imagem é o painel: mesma folga e canto próprio. `inset` e `flush` não mudam.
 - **`drawer` e `sheet` · `initial_focus`:** escolhe onde o foco começa ao abrir: `"title"`, `"close"`, `"panel"` ou um seletor de dentro do painel (`"#observacao"`) (#385).
 - **`empty_state` · `text_width`:** largura do texto, `sm` (320px), `md` (480px), `lg` (640px) ou `full`. Sem ele, nada muda (#386).
 
@@ -14,10 +15,6 @@
 - **`filter_chip` · `autocomplete` e `date_picker`:** seguem a regra dos outros controles: sem moldura própria, com 30px de altura, alinhados ao rótulo e sem passar da largura do chip (#383).
 
 ## 0.48.1 — 2027-01-01
-
-### Novidades
-
-- **`card` · `body="inset_panel"` e `body="flush_panel"`:** o corpo num painel próprio. `inset_panel` deixa uma folga fina até a borda do card, com canto concêntrico; `flush_panel` leva o painel até as laterais. Em `soft`, `muted` e `filled` o painel fica elevado; em `default` e `flat`, afundado; em `outline`, com uma tinta leve. Com o slot `<:bleed>`, a imagem é o painel: mesma folga e canto próprio. `inset` e `flush` não mudam.
 
 ### Correções
 

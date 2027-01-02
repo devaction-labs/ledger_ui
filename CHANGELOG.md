@@ -2,6 +2,10 @@
 
 ## 0.48.1 — 2027-01-01
 
+### Novidades
+
+- **`card` · `body="inset_panel"` e `body="flush_panel"`:** o corpo num painel próprio. `inset_panel` deixa uma folga fina até a borda do card, com canto concêntrico; `flush_panel` leva o painel até as laterais. Em `soft`, `muted` e `filled` o painel fica elevado; em `default` e `flat`, afundado; em `outline`, com uma tinta leve. Com o slot `<:bleed>`, a imagem é o painel: mesma folga e canto próprio. `inset` e `flush` não mudam.
+
 ### Correções
 
 - **`split_card` · cartão estreito:** com menos de uns 320px de largura, o nome da faixa sumia e o percentual passava da borda. Agora o valor e o percentual descem para uma segunda linha.

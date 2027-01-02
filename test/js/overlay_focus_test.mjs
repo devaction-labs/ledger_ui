@@ -80,6 +80,18 @@ test("a bare drawer (a menu) still starts on its first link", {skip}, () => {
   assert.equal(opened('<a id="home" href="#">Home</a><input id="q">', {header: ""}), "home")
 })
 
+test("a place that cannot take the focus (a disabled field): the panel has it", {skip}, () => {
+  assert.equal(opened('<input id="note" disabled>', {ask: "#note"}), "panel")
+})
+
+test("an editable element is a field", {skip}, () => {
+  assert.equal(opened('<button id="b">B</button><div id="rich" contenteditable="true" tabindex="0"></div>'), "rich")
+})
+
+test("a sheet with no header or footer (floating, flush) is as safe as the others", {skip}, () => {
+  assert.equal(opened('<div data-part="drawer-body"><button id="pay">Pay</button></div>', {header: ""}), "panel")
+})
+
 // ---- the entrance of an overlay that mounts open (`:if={@order} open`)
 
 function mountedOpen({connected, kind = "drawer", portal = false}) {

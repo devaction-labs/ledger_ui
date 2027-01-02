@@ -204,6 +204,7 @@ defmodule LedgerUI.Components.Autocomplete do
             aria-expanded={to_string(@open)}
             aria-controls={@list_id}
             aria-labelledby={@label && @id <> "-label"}
+            aria-invalid={@errors != [] && "true"}
             autocomplete="off"
             value={@text}
             placeholder={@placeholder}

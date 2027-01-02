@@ -400,6 +400,94 @@ defmodule LedgerUI.Components.CardTest do
     end
   end
 
+  describe "inner panel (inset_panel, flush_panel)" do
+    test "inset_panel: a gap, a concentric corner and no rules on header and footer" do
+      assigns = %{}
+
+      html =
+        unesc(~H"""
+        <.card body="inset_panel" variant="soft">
+          <:title>T</:title>
+          x
+          <:footer>f</:footer>
+        </.card>
+        """)
+
+      assert html =~ ~s(data-lu-body="inset_panel")
+      assert html =~ "[--card-ir:calc(var(--card-r)-var(--card-gap)-1px)]"
+      assert html =~ "[&>[data-part=card-body]]:mx-(--card-gap)"
+      assert html =~ "[&>[data-part=card-body]]:rounded-(--card-ir)"
+      refute html =~ "[&>[data-part=card-header]]:border-b"
+      refute html =~ "[&>[data-part=card-footer]]:border-t"
+    end
+
+    test "flush_panel: no gap, the panel lies over the border of the card" do
+      assigns = %{}
+      html = unesc(~H|<.card body="flush_panel" variant="soft"><:title>T</:title>x</.card>|)
+
+      assert html =~ "[--card-ir:var(--card-r)]"
+      assert html =~ "[&>[data-part=card-body]]:-mx-px"
+      refute html =~ "mx-(--card-gap)"
+    end
+
+    test "the panel is raised on a tinted card and a well on a panel card" do
+      for body <- ~w(inset_panel flush_panel) do
+        for variant <- ~w(soft muted filled) do
+          assigns = %{body: body, variant: variant}
+          html = unesc(~H|<.card body={@body} variant={@variant}>x</.card>|)
+          assert html =~ "[&>[data-part=card-body]]:shadow-xs"
+        end
+
+        for variant <- ~w(default flat outline) do
+          assigns = %{body: body, variant: variant}
+          html = unesc(~H|<.card body={@body} variant={@variant}>x</.card>|)
+          assert html =~ "[--card-inner:"
+          refute html =~ "[&>[data-part=card-body]]:shadow-xs"
+        end
+      end
+    end
+
+    test "muted and filled have a lighter panel in dark, written out for the Tailwind scanner" do
+      assigns = %{}
+      html = unesc(~H|<.card body="inset_panel" variant="filled">x</.card>|)
+      class = "dark:[--card-inner:color-mix(in_oklab,var(--lu-bg-panel),white_12%)]"
+      assert html =~ class
+      assert File.read!("lib/ledger_ui/components/card.ex") =~ class
+    end
+
+    test "the image of the bleed slot is the panel" do
+      assigns = %{}
+
+      html =
+        unesc(~H"""
+        <.card body="inset_panel">
+          <:bleed><img src="/a.png" alt="" /></:bleed>
+          <:footer>Forest path</:footer>
+        </.card>
+        """)
+
+      refute html =~ ~s(data-part="card-body")
+      assert html =~ "[&>[data-part=card-bleed]]:mx-(--card-gap)"
+      assert html =~ "[&>[data-part=card-bleed]]:rounded-(--card-ir)"
+    end
+
+    test "size canvas takes the panel too" do
+      assigns = %{}
+      html = unesc(~H|<.card body="inset_panel" size="canvas"><:title>T</:title>x</.card>|)
+      assert html =~ "[--card-inner:"
+      assert html =~ "[&>[data-part=card-body]]:mx-(--card-gap)"
+    end
+
+    test "the other bodies have no inner panel" do
+      for body <- ~w(seamless divided separated inset flush) do
+        assigns = %{body: body}
+        html = unesc(~H|<.card body={@body} variant="soft"><:title>T</:title>x</.card>|)
+        refute html =~ "--card-inner"
+        refute html =~ "--card-edge"
+      end
+    end
+  end
+
   test "loading swaps the body for skeleton lines and keeps header and footer" do
     assigns = %{}
 

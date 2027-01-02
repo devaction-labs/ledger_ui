@@ -105,6 +105,17 @@ rounded by the card itself. Without `body` nothing below applies and the markup 
     `flush`, which since the refinement are the standard surface: header with `border-b`, footer with
     `border-t`, a body without border (the inner-panel "tray" look is gone; `flush` is kept as an
     alias of `inset`). `divided` no longer tints the header.
+  * `body="inset_panel"`: the body is a panel of its own, a small gap in from the card's edges
+    (`--card-gap`), with a corner concentric with the card's. `body="flush_panel"`: the same panel
+    running to the card's sides. On a tinted card (`soft`, `muted`, `filled`) the panel is raised; on
+    `default` and `flat` it is a recessed well; on `outline` it is a light tint. Header and footer sit on
+    the card, without rules, and their text lines up with the text of the panel.
+
+        <.card body="inset_panel" variant="soft">
+          <:title>Notifications</:title>
+          <:description>Choose what you hear about</:description>
+          <.switch name="updates" label="Product updates" />
+        </.card>
   * `size` (`xs`, `sm`, `md`, `lg`) sets, through the variables `--card-p` (horizontal padding),
     `--card-py`, `--card-r` (8/12/18/20px), `--card-gap` and the type
     scale, the padding, radius, gap and typography.
@@ -130,6 +141,20 @@ rounded by the card itself. Without `body` nothing below applies and the markup 
     `<:actions placement="start">` puts them before the heading.
   * `<:bleed>` is content that fills the body edge to edge (an image) up to the rounded corners
     up to the card's rounded corners; the footer keeps its padding.
+    With `body="inset_panel"` the image is the panel: the same small gap and its own corner. The caption
+    goes in the footer:
+
+        <.card body="inset_panel">
+          <:bleed><img src="/images/forest.jpg" alt="Forest path" /></:bleed>
+          <:footer>
+            <div>
+              <.card_heading level={3}>Forest path</.card_heading>
+              <.card_subheading>woodscape.png</.card_subheading>
+            </div>
+            <.button size="sm" variant="ghost" icon="huge-download-01" aria-label="Download" />
+          </:footer>
+        </.card>
+
     `<.table bleed wrapper={false}>` inside a `card_body padded={false}` bleeds a table.
   * `canvas` with `body` keeps the parts (`card_header/1`, `card_body/1`, `card_footer/1`) as the content:
     the card applies the same treatments to them. `card_header` and `card_footer` take `padded={false}` to be
@@ -159,7 +184,7 @@ The storage stat is plain composition (the figure and the bar are ordinary marku
 | `loading` | `:boolean` | `false` | Swaps the body (the content, or the `canvas` parts) for skeleton lines while the data has not arrived (a first result, an `assign_async`). Header and footer stay. Not applied to link cards and plain surfaces. |
 | `loading_rows` | `:integer` | `3` | Skeleton lines shown by `loading`. |
 | `canvas` | `:boolean` | `false` | The bare tray: the content is `card_header/1`, `card_body/1`, `card_footer/1`. |
-| `body` | `:string` | `nil` | `nil`, `seamless`, `divided`, `separated`, `inset`, `flush` - Turns on the composed card (see the moduledoc): how header, body and footer relate. `nil` is the card of old. |
+| `body` | `:string` | `nil` | `nil`, `seamless`, `divided`, `separated`, `inset`, `flush`, `inset_panel`, `flush_panel` - Turns on the composed card (see the moduledoc): how header, body and footer relate. `inset_panel` and `flush_panel` put the body in a panel of its own. `nil` is the card of old. |
 | `divider` | `:string` | `"full"` | `full`, `inset` - Reserved (see `body`). |
 | `highlight` | `:boolean` | `true` | Reserved (see `body`). |
 | `navigate` | `:string` | `nil` |  |

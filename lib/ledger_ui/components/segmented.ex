@@ -56,7 +56,7 @@ defmodule LedgerUI.Components.Segmented do
       "aria-pressed:bg-fill-brand aria-pressed:text-on-fill-brand aria-pressed:ring-fill-brand aria-selected:bg-fill-brand aria-selected:text-on-fill-brand aria-selected:ring-fill-brand"
   }
 
-  @count "inline-grid h-5 min-w-5 place-items-center rounded-full bg-line-strong px-1 text-[11.5px] leading-none tracking-normal text-ink-2 tabular-nums"
+  @count "inline-grid h-5 min-w-5 place-items-center rounded-full bg-line-strong px-1.5 text-[11.5px] leading-none tracking-normal text-ink-2 tabular-nums"
 
   @doc false
   # The track of a segmented control (`lg` has no look of its own: it is `md`).

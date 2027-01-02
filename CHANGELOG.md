@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.50.0 — 2027-01-02
 
 ### Novidades
 

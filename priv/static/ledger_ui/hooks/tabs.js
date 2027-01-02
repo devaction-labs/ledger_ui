@@ -150,7 +150,18 @@ export default {
         panel.hidden = !on
       }
     }
+    if (this.hasCovers()) this.linkPanels()
     this.cover()
+  },
+
+  // A group shown together unhid the panels of its tabs, and the loop above only looks at the `role="tab"` ones.
+  linkPanels() {
+    for (const t of this.allTabs()) {
+      const panel = t.getAttribute("role") !== "tab" && this.panel(this.nameOf(t))
+      if (!panel) continue
+      keep(this, panel, ["hidden"])
+      panel.hidden = t.getAttribute("data-state") !== "on"
+    }
   },
 
   // ---- a tab that stands for a hidden one (`data-lu-covers`)
@@ -172,7 +183,7 @@ export default {
     const chosen = all.find((t) => t.getAttribute("data-state") === "on")
     if (!chosen) return
     for (const x of covers) {
-      if (!shown(x)) continue
+      if (x.disabled || !shown(x)) continue
       const names = x.getAttribute("data-lu-covers").split(/\s+/).filter(Boolean)
       const hidden = all.filter((t) => t !== x && names.includes(this.nameOf(t)) && !shown(t))
       const group = [x, ...hidden]

@@ -515,7 +515,7 @@ defmodule LedgerUI.Components.Tabs do
         (@opts[:classic] && "rounded-[10px] px-1.5") || (@opts.shape == "rounded" && "rounded-lg") ||
           "rounded-full",
         "bg-line-strong text-[11.5px] leading-none font-medium text-ink-2 tabular-nums",
-        !@opts[:classic] && "px-1"
+        !@opts[:classic] && "px-1.5"
       ]}
     >{@count}</span>
     """

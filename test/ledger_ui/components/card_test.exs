@@ -641,7 +641,10 @@ defmodule LedgerUI.Components.CardTest do
       assert tag =~ "h-(--card-line)"
       assert tag =~ "items-center"
       refute tag =~ "margin-block"
-      assert tag =~ "[&:has(>[data-part=button]:last-child,>:last-child_[data-part=button])]"
+
+      assert tag =~
+               "[&:has(>:is([data-part=button],[data-part=icon-button]):last-child,>:last-child_:is([data-part=button],[data-part=icon-button]))]"
+
       assert tag =~ "]:[margin-inline-end:calc("
       assert html =~ "data-part=\"button\""
     end
@@ -664,8 +667,13 @@ defmodule LedgerUI.Components.CardTest do
       [lead, trail] = actions_tags(html)
       # the lead slot is first in the markup, the trail one after the heading
       assert lead =~ "h-(--card-line)" and trail =~ "h-(--card-line)"
-      assert lead =~ "[&:has(>[data-part=button]:first-child,>:first-child_[data-part=button])]"
-      assert trail =~ "[&:has(>[data-part=button]:last-child,>:last-child_[data-part=button])]"
+
+      assert lead =~
+               "[&:has(>:is([data-part=button],[data-part=icon-button]):first-child,>:first-child_:is([data-part=button],[data-part=icon-button]))]"
+
+      assert trail =~
+               "[&:has(>:is([data-part=button],[data-part=icon-button]):last-child,>:last-child_:is([data-part=button],[data-part=icon-button]))]"
+
       # the margin sits only behind the :has() variant
       refute lead =~ ~r/(?<!\]:)\[margin-inline-start/
       refute trail =~ ~r/(?<!\]:)\[margin-inline-end/
@@ -688,10 +696,10 @@ defmodule LedgerUI.Components.CardTest do
       html = String.replace(html, "&gt;", ">")
 
       assert html =~
-               "card-actions].ml-auto:has(>[data-part=button]:last-child,>:last-child_[data-part=button])]:[margin-inline-end:-4px]"
+               "card-actions].ml-auto:has(>:is([data-part=button],[data-part=icon-button]):last-child,>:last-child_:is([data-part=button],[data-part=icon-button]))]:[margin-inline-end:-4px]"
 
       assert html =~
-               "card-actions]:not(.ml-auto):has(>[data-part=button]:first-child,>:first-child_[data-part=button])]:[margin-inline-start:-4px]"
+               "card-actions]:not(.ml-auto):has(>:is([data-part=button],[data-part=icon-button]):first-child,>:first-child_:is([data-part=button],[data-part=icon-button]))]:[margin-inline-start:-4px]"
 
       refute html =~ "[margin-block:-4px]"
     end

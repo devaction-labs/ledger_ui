@@ -146,7 +146,7 @@ defmodule LedgerUI.Components.Drawer do
 
   # the sliding frame: a side panel (`lu-drawer`) or the bottom sheet; the hook slides it with `translate`
   @panel "absolute z-[41] flex flex-col overflow-hidden border border-line-strong bg-nest shadow-popover midone:overflow-visible midone:bg-popover"
-  @sheet "absolute inset-x-2 bottom-2 rounded-lg border border-line-strong bg-nest shadow-popover midone:bg-popover"
+  @sheet "absolute inset-x-2 bottom-2 flex flex-col overflow-hidden rounded-lg border border-line-strong bg-nest shadow-popover midone:overflow-visible midone:bg-popover"
   # side x (floating | flush against the edge)
   @position %{
     {"right", false} => "top-3 right-3 bottom-3 rounded-lg",

@@ -216,6 +216,30 @@ test("link tabs: a patch that selects another tab takes the paint away", {skip},
   t.hook.destroyed()
 })
 
+test("a disabled tab never covers: the next one that covers is painted", {skip}, () => {
+  const html = buttons().replace('id="t-tab-a"', 'id="t-tab-a" disabled').replace('id="t-tab-c"', 'id="t-tab-c" data-lu-covers="b"')
+  const t = mount(html)
+  assert.equal(t.$("a").hasAttribute("data-lu-covering"), false)
+  assert.equal(painted(t.$("c")).tabindex, "0")
+  assert.equal(painted(t.$("c")).covering, true)
+  t.hook.destroyed()
+})
+
+test("link tabs with panels: the group shows together and its panels hide again", {skip}, () => {
+  const panels = NAMES.map((n) => `<div role="tabpanel" id="t-panel-${n}" ${n === "b" ? "" : "hidden"}>panel ${n}</div>`).join("")
+  const t = mount(links() + panels)
+  assert.deepEqual(t.shownPanels(), ["a", "b"])
+  t.show("b")
+  assert.deepEqual(t.shownPanels(), ["b"])
+  t.hide("b")
+  for (const n of ["a", "b"]) t.$(n).removeAttribute("data-state")
+  t.$("a").removeAttribute("data-lu-covering")
+  t.$("c").setAttribute("data-state", "on")
+  t.hook.updated()
+  assert.deepEqual(t.shownPanels(), ["c"])
+  t.hook.destroyed()
+})
+
 test("without covers nothing is painted, nothing listens", {skip}, () => {
   const added = []
   const add = w.addEventListener.bind(w)

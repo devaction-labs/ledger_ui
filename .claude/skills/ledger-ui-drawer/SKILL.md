@@ -94,8 +94,7 @@ the left, the others to the right; without one, all go right. Write it first, so
 
 An open sheet never starts on a button: an Enter right after it opens must not run an action ("Cancel the
 order"). The focus goes to the element with `autofocus`, else to the first field of the panel, else to the panel
-itself (the next Tab takes the first button). A bare drawer (a menu, with no header or footer) starts on its first
-link. `initial_focus` picks another place: `"title"`, `"close"`, `"panel"` or a CSS selector:
+itself (the next Tab takes the first button). A bare drawer (a menu, not a sheet) starts on its first link. `initial_focus` picks another place: `"title"`, `"close"`, `"panel"` or a CSS selector:
 
     <.drawer id="order" title="Order" initial_focus="title">...</.drawer>
     <.drawer id="order" title="Order" initial_focus="#order-note">...</.drawer>

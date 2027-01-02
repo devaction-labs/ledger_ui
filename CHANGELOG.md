@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.49.0 — 2027-01-01
 
 ### Novidades
 
@@ -10,7 +10,9 @@
 
 ### Correções
 
-- **`drawer` e `sheet` · foco inicial seguro:** ao abrir, o foco não cai mais num botão, como uma ação do cabeçalho, em que um Enter executaria a ação. Vai para o elemento com `autofocus`, senão para o primeiro campo, senão para o painel. Um drawer sem cabeçalho nem rodapé (um menu) continua começando no primeiro link (#385).
+- **`drawer` e `sheet` · foco inicial seguro:** ao abrir, o foco não cai mais num botão, como uma ação do cabeçalho, em que um Enter executaria a ação. Vai para o elemento com `autofocus`, senão para o primeiro campo, senão para o painel. Em `layout="page"`, vai direto para o painel. Um drawer simples (um menu) continua começando no primeiro link (#385).
+- **`drawer` e `sheet` · ação do cabeçalho em tela estreita:** o texto do botão não passa mais por cima do ×; o título quebra em linhas.
+- **`autocomplete` · erro:** o campo com `errors` agora tem `aria-invalid="true"`, como os outros.
 - **`drawer`, `sheet` e `modal` · entrada suave:** um painel que o servidor coloca já aberto na tela (`:if={@pedido} open`) surgia de uma vez, só o fechamento tinha animação. Agora ele entra animado. No carregamento da página, continua já no lugar. O drawer também desliza de forma mais gradual: antes fazia dois terços do caminho nos primeiros 65ms.
 - **`filter_chip` · `autocomplete` e `date_picker`:** seguem a regra dos outros controles: sem moldura própria, com 30px de altura, alinhados ao rótulo e sem passar da largura do chip (#383).
 

@@ -82,6 +82,7 @@ Slots:
 - Source: `lib/ledger_ui/components/switch.ex`
 - Tests:
   - `test/ledger_ui/components/board_gaps_test.exs`
+  - `test/ledger_ui/components/card_test.exs`
   - `test/ledger_ui/components/switch_test.exs`
 - Hook files: none
 - i18n files: none, this module has no `LedgerUI.I18n` texts

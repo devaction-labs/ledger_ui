@@ -4,6 +4,8 @@ defmodule LedgerUI.Components.CardTest do
   import Phoenix.LiveViewTest
   import LedgerUI.Components.Card
   import LedgerUI.Components.Button
+  import LedgerUI.Components.Switch
+  import LedgerUI.Components.Segmented
 
   test "the default is one surface: panel, hairline border, shadow-xs, header and footer rules" do
     assigns = %{}
@@ -614,5 +616,84 @@ defmodule LedgerUI.Components.CardTest do
 
     plain = rendered_to_string(~H|<.card variant="default">x</.card>|)
     refute plain =~ "data-part=progress"
+  end
+
+  describe "header actions (#391)" do
+    defp actions_tags(html) do
+      ~r/<div data-part="card-actions" class="[^"]*"/
+      |> Regex.scan(String.replace(html, "&gt;", ">"))
+      |> Enum.map(&hd/1)
+    end
+
+    test "trailing actions: a line-high box, the hang to the side only with a kit button at the end" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.card body="inset">
+          <:title>T</:title>
+          <:actions><.button size="sm">R</.button></:actions>
+          x
+        </.card>
+        """)
+
+      [tag] = actions_tags(html)
+      assert tag =~ "h-(--card-line)"
+      assert tag =~ "items-center"
+      refute tag =~ "margin-block"
+      assert tag =~ "[&:has(>[data-part=button]:last-child,>:last-child_[data-part=button])]"
+      assert tag =~ "]:[margin-inline-end:calc("
+      assert html =~ "data-part=\"button\""
+    end
+
+    test "a switch or a segmented at the end gets the same box and no bare margin" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.card body="inset">
+          <:title>T</:title>
+          <:actions><.switch id="sw" name="a" label="On" /></:actions>
+          <:actions placement="start">
+            <.segmented id="sg" value="a" options={~w(a b)} />
+          </:actions>
+          x
+        </.card>
+        """)
+
+      [lead, trail] = actions_tags(html)
+      # the lead slot is first in the markup, the trail one after the heading
+      assert lead =~ "h-(--card-line)" and trail =~ "h-(--card-line)"
+      assert lead =~ "[&:has(>[data-part=button]:first-child,>:first-child_[data-part=button])]"
+      assert trail =~ "[&:has(>[data-part=button]:last-child,>:last-child_[data-part=button])]"
+      # the margin sits only behind the :has() variant
+      refute lead =~ ~r/(?<!\]:)\[margin-inline-start/
+      refute trail =~ ~r/(?<!\]:)\[margin-inline-end/
+      assert html =~ ~s(data-part="switch")
+      assert html =~ ~s(data-part="segmented")
+    end
+
+    test "size canvas hangs -4px only behind the button condition" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.card body="inset" size="canvas">
+          <:title>T</:title>
+          <:actions><.button size="sm">R</.button></:actions>
+          x
+        </.card>
+        """)
+
+      html = String.replace(html, "&gt;", ">")
+
+      assert html =~
+               "card-actions].ml-auto:has(>[data-part=button]:last-child,>:last-child_[data-part=button])]:[margin-inline-end:-4px]"
+
+      assert html =~
+               "card-actions]:not(.ml-auto):has(>[data-part=button]:first-child,>:first-child_[data-part=button])]:[margin-inline-start:-4px]"
+
+      refute html =~ "[margin-block:-4px]"
+    end
   end
 end

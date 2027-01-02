@@ -123,7 +123,7 @@ rounded by the card itself. Without `body` nothing below applies and the markup 
   * `size="canvas"` is the metric of the Aurora canvas (`lu-card` of the Nexus Pro boards), opt-in: radius
     20px, no shadow, one `bg-panel` surface in light and dark (no banded panel), header `min-h-[52px]`
     with `py-3 px-4` and a bottom border, title 14px weight 500 (`tracking-[-.005em]`), `<:meta>` and
-    description 12.5px, header actions with a -4px margin, footer `py-2.5 px-4` at 12.5px with a top
+    description 12.5px, header actions with a -4px margin when a button is at the end, footer `py-2.5 px-4` at 12.5px with a top
     border. `shape="plain"` gives the canvas radius without Aurora (14px).
 
         <.card body="inset" size="canvas">
@@ -136,7 +136,9 @@ rounded by the card itself. Without `body` nothing below applies and the markup 
 
   * `<:description>` goes under the title. `<:actions>` hang into the header padding: the buttons
     are vertically centred on the first line of the heading without making the header taller and
-    their distance to the top and to the side edge is the same. Use `size="xs"` buttons in `xs`/`sm`
+    their distance to the top and to the side edge is the same. The hang to the side only applies when
+    the control at the end is a kit button (alone or inside a wrapper); a `switch` or `segmented`
+    stays aligned to the content of the card and centred on the heading line. Use `size="xs"` buttons in `xs`/`sm`
     cards and `size="sm"` buttons in `md`/`lg` cards (the sizes the hang is computed for);
     `<:actions placement="start">` puts them before the heading.
   * `<:bleed>` is content that fills the body edge to edge (an image) up to the rounded corners

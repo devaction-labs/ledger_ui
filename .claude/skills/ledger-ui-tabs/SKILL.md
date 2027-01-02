@@ -68,6 +68,27 @@ canvas demo where the panels come in from the left or from below by themselves).
 Under the Midone palette (`data-palette="midone"`) the `boxed` tabs are the Midone tabs: a bordered
 list with no fill (`p-[3px]`), the chosen tab the white panel with the item radius (`rounded-sm`).
 
+## A tab that stands for a hidden one
+
+On a tall screen an app may hide a tab by CSS (`class="[@media(min-height:900px)]:hidden"`) and show the content
+of two tabs together. When the hidden tab is the chosen one, no tab would look chosen. `covers` on a visible tab
+names the tabs it stands for (`covers="b"` or `covers={["b", "c"]}`, names have no space; it is
+`data-lu-covers="b c"`, on link tabs too):
+
+    <.tabs id="t" selected="b">
+      <:tab name="a" covers="b">A</:tab>
+      <:tab name="b" class="[@media(min-height:900px)]:hidden">B</:tab>
+      <:panel name="a">...</:panel>
+      <:panel name="b">...</:panel>
+    </.tabs>
+
+While the chosen tab is `display: none` and a visible tab covers it, the hook marks the one that covers it
+(`data-state="on"`, `aria-selected="true"` or `aria-current="page"` on a link, `tabindex="0"`, `data-lu-covering`);
+the hidden one keeps `tabindex="-1"`, and the chosen name (the server's, the saved one, the one reported) is still
+`b`: back on a low screen `b` is marked again. The panels of the group show together, and `aria-controls` of the
+tab that covers lists them. The hook looks again when the window (or the list) changes size. Without `covers`
+nothing changes. The arrows, Home and End skip a tab with `display: none`.
+
 Every part carries `data-part`: `tabs`, `tabs-list`, `tab`, `tab-count`, `tabs-panels`, `tabs-panel`.
 
 Additive tab attrs: `role` (pass `nil` to drop it) and `count_tone` (`acc`, `neg`...).
@@ -106,7 +127,7 @@ Any other HTML/phx attribute goes to the root element.
 Slots:
 
 - `<:panel>` - attrs: `name` (required), `class`
-- `<:tab>` (required) - attrs: `name`, `active`, `disabled`, `count`, `overdue`, `count_tone`, `patch`, `navigate`, `href`, `replace`, `soon`, `role`, `aria-selected`, `title`, `id`, `class`, `phx-click`, `phx-target`, `phx-value-id`, `phx-value-name`
+- `<:tab>` (required) - attrs: `name`, `active`, `disabled`, `count`, `overdue`, `count_tone`, `patch`, `navigate`, `href`, `replace`, `soon`, `covers`, `role`, `aria-selected`, `title`, `id`, `class`, `phx-click`, `phx-target`, `phx-value-id`, `phx-value-name`
 - `<:trailing>` - Something at the end of the tab row (a date range, the actions); not a tab. Horizontal tabs.
 
 ## Implement / change
